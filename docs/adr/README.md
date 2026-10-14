@@ -35,5 +35,6 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | [0011](0011-coleta-github-token-somente-leitura.md) | API do GitHub com token somente leitura, mais git | Proposto |
 | [0012](0012-entrega-docker-compose.md) | Docker Compose | Proposto |
 | [0013](0013-desenvolvimento-sdd-com-claude-code.md) | Só Claude Code, guiado por specs (SDD); substitui o 0006 | Proposto |
+| [0014](0014-fluxo-de-entrega-gitflow.md) | Entregas por commands, com GitFlow, status da spec por pasta e revisão acadêmica | Proposto |
 
 Os ADRs 0007 a 0012 correspondem às escolhas "Assumido, confirmar" da especificação.

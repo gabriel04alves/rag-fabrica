@@ -24,5 +24,7 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 ## Lacunas de documentação
 
 - [ ] **ADR-0013:** aceitar o desenvolvimento só com Claude Code e marcar o ADR-0006 como substituído.
+- [ ] **ADR-0014:** aceitar o fluxo de entrega por commands, com GitFlow e status da spec por pasta. Ao aceitar, ajustar a regra 9 da skill `tcc-rag-fabrica`, que ainda pede commits em português.
+- [ ] **Skill `tcc-rag-fabrica`:** a tabela de stack da skill ainda cita "Claude Code e Codex", superado pelo ADR-0013.
 - [ ] Recuperar os links dos dois Docs de análise e do guia de stack citados na especificação.
 - [ ] Trazer a definição dos códigos de CBB (B2, B3, B4, C1, C2, C4) para `glossario.md`.

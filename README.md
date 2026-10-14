@@ -67,16 +67,29 @@ uv run lint-imports       # fronteiras da arquitetura
 ├── AGENTS.md            # instruções para o agente de código (Claude Code)
 ├── README.md            # este arquivo
 ├── .python-version      # 3.13
+├── .claude/
+│   ├── commands/        # fluxo de entrega: /roadmap, /plano, /implementar, /verificar, /revisar, /pr, /merge, /release, /hotfix
+│   └── skills/          # skills do agente, incluindo tcc-rag-fabrica (contexto acadêmico)
+├── .github/             # template de PR
 └── docs/
     ├── README.md        # mapa da documentação e hierarquia de verdade
     ├── contexto/        # documentos de origem, imutáveis
     ├── arquitetura/     # visão atual: contêineres, módulos, fluxo, regras
     ├── requisitos/      # RFs e RNFs vigentes
     ├── adr/             # decisões de arquitetura numeradas
-    ├── specs/           # specs do SDD, uma por entrega
+    ├── specs/           # specs do SDD em backlog/, ativas/ e finalizadas/, mais o roadmap
+    ├── processo/        # GitFlow e fluxo de entrega
     └── memoria/         # estado, pendências, aprendizados e glossário
 ```
 
 ## Desenvolvimento
 
 O projeto é desenvolvido com Claude Code, guiado por specs (SDD). Cada entrega tem uma spec em [`docs/specs/`](docs/specs/) com critério de aceite; decisões de arquitetura viram ADR; o estado entre sessões fica em [`docs/memoria/`](docs/memoria/). As regras para os agentes estão no [`AGENTS.md`](AGENTS.md).
+
+Cada entrega percorre os mesmos commands do Claude Code, do plano ao merge:
+
+```text
+/roadmap → /plano → /implementar → /verificar → /revisar → /pr → /merge  (→ /release)
+```
+
+O `/revisar` confere a entrega contra a tese, com a skill `tcc-rag-fabrica`. O Git segue um GitFlow simplificado: branches de trabalho saem da `dev` e voltam por PR, e a `dev` vai para a `main` numa release com tag. Os guias estão em [`docs/processo/fluxo-de-entrega.md`](docs/processo/fluxo-de-entrega.md) e [`docs/processo/gitflow.md`](docs/processo/gitflow.md).

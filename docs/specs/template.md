@@ -1,9 +1,14 @@
 # SPEC-NNN: Título da entrega
 
-- **Status:** Rascunho | Aprovada | Em andamento | Concluída | Abandonada
+- **Status:** Rascunho | Aprovada (AAAA-MM-DD) | Em andamento | Concluída (AAAA-MM-DD) | Abandonada (motivo)
+- **Tipo:** feat | fix | docs | chore | refactor | test
 - **Requisitos:** RFxx, RNFxx
+- **CBBs:** B2, B3, B4, C1, C2, C4 ou Suporte
 - **ADRs relacionados:** ADR-NNNN
-- **Depende de:** SPEC-NNN ou nada
+- **Depende de:** SPEC-NNN, `pendência: nome` ou nada
+- **Marco:** nome do marco (AAAA-MM-DD), Bônus ou Hotfix
+- **Branch:** preenchida pelo `/plano`
+- **PR:** preenchido pelo `/implementar`
 
 ## Objetivo
 
@@ -22,13 +27,21 @@ Uma ou duas frases: o que passa a funcionar quando esta entrega fechar, e para q
 
 ## Plano
 
-Como o agente pretende implementar: módulos tocados, portas e adaptadores novos, tabelas, migrações. Preenchido antes de codar e revisado pelo humano.
+Como o agente pretende implementar: módulos tocados, portas e adaptadores novos, tabelas, migrações, e que RF, CBB e métrica cada parte serve. Preenchido pelo `/plano`, antes de codar, e aprovado pelo humano.
 
 ## Tarefas
 
 - [ ] Tarefa 1
 - [ ] Tarefa 2
 
+## Verificação
+
+Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+
+## Revisão acadêmica
+
+Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+
 ## Desvios e notas
 
-Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR.
+Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.

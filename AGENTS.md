@@ -65,14 +65,40 @@ docker compose up        # app e worker
 2. **Plano na spec.** Preencha a seção "Plano" antes de codar.
 3. **Escopo fechado.** Não implemente o que está em "Fora do escopo" nem melhorias não pedidas; anote-as como sugestão na spec.
 4. **Pronto é verificado.** Uma tarefa só está concluída quando os critérios de "Pronto quando" passam e você executou a verificação. Relate falhas com a saída real.
-5. **Feche a sessão.** Atualize a memória (abaixo) e marque tarefas e status na spec.
+5. **Alinhado à tese.** Antes do PR, a entrega passa pela revisão acadêmica com o humano (`/revisar`).
+6. **Feche a sessão.** Atualize a memória (abaixo) e marque tarefas e status na spec.
+
+Cada entrega percorre os commands de `.claude/commands/`, que só o humano dispara. Rode a etapa pedida e pare no fim dela; não pule etapas. O guia está em [`docs/processo/fluxo-de-entrega.md`](docs/processo/fluxo-de-entrega.md).
+
+| Command | Etapa |
+| --- | --- |
+| `/roadmap [ajuste]` | Planeja ou replaneja as entregas; uma spec Rascunho por entrega em `docs/specs/backlog/` |
+| `/plano [NNN]` | Abre a entrega: branch, spec em `ativas/`, Plano, aprovação do humano e PR em rascunho |
+| `/implementar` | Executa as tarefas, com um commit por tarefa |
+| `/verificar` | Roda os testes e os critérios de "Pronto quando" e registra a evidência |
+| `/revisar [foco]` | Confere a entrega contra a tese com a skill `tcc-rag-fabrica` e pondera os pontos com o humano |
+| `/pr [nota]` | Encerra a spec em `finalizadas/` e deixa o PR pronto para revisão |
+| `/merge [N]` | Merge com merge commit e limpeza da branch; na `main`, tag e realinhamento da `dev` |
+| `/release [vX.Y.Z]` | PR da `dev` para a `main`, com as notas |
+| `/hotfix <defeito>` | Correção urgente a partir da `main` |
+
+## Git
+
+GitFlow descrito em [`docs/processo/gitflow.md`](docs/processo/gitflow.md) (ADR-0014): as branches de trabalho saem da `dev` e voltam por PR, e a `dev` vai para a `main` numa release.
+
+- Não commite direto na `main` nem na `dev`. A única exceção é o realinhamento da `dev` depois de uma release ou de um hotfix. Nunca use force-push nelas.
+- O nome da branch é `<tipo>/NNN-slug`, com o número da spec: `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`, `test/` ou `hotfix/`.
+- Commits em inglês, no padrão Conventional Commits, um por tarefa. Título de PR em inglês; corpo em português.
+- O merge é só com merge commit, pelo `/merge`.
+- A spec muda de pasta (`backlog/`, `ativas/`, `finalizadas/`) só pelos commands, com `git mv`.
 
 ## Skills
 
-As skills em `.claude/skills/` são genéricas e estão em inglês. Elas não conhecem este projeto. Em conflito, valem este arquivo, os ADRs e a spec ativa, nessa ordem; a skill é só conselho técnico. Nenhuma skill autoriza trocar a stack, adicionar dependência ou mudar de arquitetura sem ADR.
+Quase todas as skills em `.claude/skills/` são genéricas, estão em inglês e não conhecem este projeto. A exceção é a `tcc-rag-fabrica`, em português, que traz o contexto acadêmico do TCC. Em conflito, valem este arquivo, os ADRs e a spec ativa, nessa ordem; a skill é só conselho. Nenhuma skill autoriza trocar a stack, adicionar dependência ou mudar de arquitetura sem ADR.
 
 | Skill | Use quando | Ajuste ou limite neste projeto |
 | --- | --- | --- |
+| `tcc-rag-fabrica` | Sempre que a tarefa tocar requisitos, escopo, taxonomia, CBBs, avaliação ou o texto do TCC. É obrigatória no `/roadmap`, no `/plano` e no `/revisar`. | Dá o porquê acadêmico; os detalhes ficam com os documentos do repositório. O `ARQUITETURA.md` da skill corresponde a `docs/arquitetura/visao-geral.md`, e o `DECISOES.md` a `docs/adr/` mais `docs/memoria/pendencias.md`. A regra 9 da skill (commits em português) está superada: commits em inglês (ADR-0014). Aponte as divergências em vez de escolher em silêncio. |
 | `brainstorming` | A ideia ainda está vaga e é preciso entender o que o humano quer antes de propor uma spec. | O resultado vai para `docs/specs/` no formato de [`template.md`](docs/specs/template.md), não para `docs/superpowers/specs/`. Não serve para tarefa com spec aprovada. |
 | `grill-me` | Só quando o humano pedir (`/grill-me`) para questionar um plano ou spec. | Não invoque por conta própria. As decisões vão para a spec, `pendencias.md` ou um ADR Proposto. |
 | `python-patterns` | Escrever ou revisar código Python do núcleo, adaptadores, worker e CLIs. | Portas são `Protocol`; entidades, `dataclass`. Siga Python 3.13 e as fronteiras do import-linter, mesmo que a skill sugira outra organização de pacotes. |
@@ -92,6 +118,7 @@ Situações sem skill adequada (ingestão do GitHub, SQLite, Docker Compose, imp
 | Escolha ou troca de tecnologia, mudança de regra de arquitetura ou de escopo | ADR novo em `docs/adr/`, status Proposto ([como](docs/adr/README.md)) |
 | Decisão que precisa do humano ou do orientador | `docs/memoria/pendencias.md`; pergunte em vez de decidir |
 | Fim de sessão com mudança no projeto | `docs/memoria/estado.md` |
+| Entrega muda de etapa | A spec muda de pasta em `docs/specs/` e a linha do roadmap em `docs/specs/README.md` acompanha, pelos commands |
 | Armadilha de biblioteca, API ou ambiente | `docs/memoria/aprendizados.md` |
 | Termo novo do domínio | `docs/memoria/glossario.md` |
 | Arquitetura mudou no código | `docs/arquitetura/visao-geral.md` |

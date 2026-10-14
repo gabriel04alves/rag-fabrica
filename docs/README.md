@@ -8,7 +8,8 @@ Mapa da pasta `docs/`. Cada pasta tem um papel diferente, e o que muda com frequ
 | [`arquitetura/`](arquitetura/) | Visão atual da arquitetura: contêineres, módulos, fluxos e regras | Humano e agente | Sim, acompanha o código |
 | [`requisitos/`](requisitos/) | RFs e RNFs vigentes, com critério de aceite | Humano e agente | Sim, só com decisão registrada |
 | [`adr/`](adr/) | Decisões de arquitetura, uma por arquivo, numeradas | Humano e agente | Só o status; a decisão nova vira outro ADR |
-| [`specs/`](specs/) | Specs do SDD: uma por entrega, com "pronto quando" | Humano e agente | Sim, até a entrega fechar |
+| [`specs/`](specs/) | Specs do SDD: uma por entrega, com "pronto quando", em `backlog/`, `ativas/` e `finalizadas/`, mais o roadmap | Humano e agente, pelos commands | Sim, até a entrega fechar |
+| [`processo/`](processo/) | Como o trabalho anda: GitFlow e fluxo de entrega com os commands | Humano e agente | Só com decisão registrada (ADR-0014) |
 | [`memoria/`](memoria/) | Memória de trabalho: estado atual, pendências, aprendizados, glossário | Agente, revisado pelo humano | Sim, a cada sessão |
 
 ## Ordem de leitura para quem chega
@@ -18,6 +19,7 @@ Mapa da pasta `docs/`. Cada pasta tem um papel diferente, e o que muda com frequ
 3. [`requisitos/funcionais.md`](requisitos/funcionais.md) e [`requisitos/nao-funcionais.md`](requisitos/nao-funcionais.md).
 4. [`adr/README.md`](adr/README.md): o índice das decisões.
 5. A spec ativa em [`specs/`](specs/), se houver.
+6. [`processo/fluxo-de-entrega.md`](processo/fluxo-de-entrega.md), antes da primeira entrega.
 
 ## Hierarquia de verdade
 

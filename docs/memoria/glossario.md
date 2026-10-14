@@ -13,10 +13,15 @@
 | Camada prata | Texto extraído e tratado pelo worker, com segredos mascarados, antes do embedding |
 | CBB | Código da análise associado a cada requisito (B2, B3, B4, C1, C2, C4). Definição nos Docs de análise, ainda não trazida para cá |
 | Collection | Coleção do ChromaDB; há uma por repositório |
+| Entrega | Unidade de trabalho do roadmap: uma spec, uma branch e um PR |
 | Escopo | Projeto, repositórios e documentos de uma conversa; fixo durante a conversa |
 | Fatia vertical | Primeira entrega que atravessa todas as camadas, de ingestão a resposta |
 | Golden | Conjunto de perguntas com resposta esperada usado na avaliação |
 | Job | Pedido gravado na tabela `jobs` pela interface e executado pelo worker |
+| Marco | Data do cronograma que agrupa entregas do roadmap e costuma fechar com uma release (por exemplo, o núcleo em 2026-10-25) |
 | Perfil | Configuração versionada do modelo: gerador, temperatura, top-k, limiar e política (RF09, RF10) |
 | POC | Prova de conceito anterior a este artefato |
+| Release | PR da `dev` para a `main` que gera uma versão com tag `vX.Y.Z` |
+| Revisão acadêmica | Etapa do `/revisar`: confere a entrega contra a tese (CBB → requisito → funcionalidade → métrica) com o humano |
+| Roadmap | Lista ordenada das entregas, na tabela de `docs/specs/README.md` |
 | SDD | Desenvolvimento guiado por specs (spec-driven development) |
