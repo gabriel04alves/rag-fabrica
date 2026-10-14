@@ -1,0 +1,61 @@
+# SPEC-003: Ingestão completa: issues, PRs e commits, classificação e filtro de segredos
+
+- **Status:** Rascunho
+- **Tipo:** feat
+- **Requisitos:** RF15, RF18, RF12, RNF02
+- **CBBs:** C1, C2
+- **ADRs relacionados:** ADR-0003, ADR-0009, ADR-0010, ADR-0011
+- **Depende de:** SPEC-002
+- **Marco:** Fatia vertical (2026-10-18)
+- **Branch:** preenchida pelo `/plano`
+- **PR:** preenchido pelo `/implementar`
+
+## Objetivo
+
+A ingestão passa a cobrir a classe A3 (issues, PRs com comentários de revisão e mensagens de commit), guarda a camada bruta em disco, classifica todo ativo na taxonomia e mascara segredos antes do embedding. Uma pergunta de "por quê" passa a ser respondida citando uma issue ou um PR, que é o diferencial da tese.
+
+## Fora do escopo
+
+- Sincronização incremental e agendada (SPEC-015); aqui cada ingestão é completa.
+- Autoria por arquivo, classe A5 (SPEC-008).
+- Upload de documentos (SPEC-016).
+- Medir a acurácia da classificação numa amostra (SPEC-012).
+
+## Pronto quando
+
+- [ ] O worker coleta issues, PRs com comentários de revisão e mensagens de commit e grava o JSON bruto em disco; reprocessar o repositório lê do disco, sem chamar a API (ADR-0009, teste).
+- [ ] Todo chunk no Chroma tem a classe vinda do `Enum` do domínio, pela regra: código é A1; README, docs e ADR são A2; issue, PR, comentário de revisão e mensagem de commit são A3 (RF15, teste).
+- [ ] Um token de teste plantado num arquivo e numa issue de um repositório de teste não aparece no índice nem no SQLite (RF18, teste).
+- [ ] A citação de uma issue ou de um PR leva ao link dele no GitHub, e a de um commit, ao link do commit (RF12, teste).
+- [ ] Uma pergunta de "por quê" sobre o repositório ingerido é respondida citando ao menos uma issue ou PR (passo manual descrito na Verificação).
+- [ ] Cada execução registra em `jobs` o status, a contagem de ativos por classe e os erros, sem falha silenciosa (RNF02, teste).
+- [ ] Os parâmetros do HNSW ficam fixos e registrados por collection.
+- [ ] `uv run lint-imports` passa (RNF01).
+- [ ] Testes passam.
+
+## Plano
+
+Como o agente pretende implementar: módulos tocados, portas e adaptadores novos, tabelas, migrações, e que RF, CBB e métrica cada parte serve. Preenchido pelo `/plano`, antes de codar, e aprovado pelo humano.
+
+## Tarefas
+
+Preliminares; o `/plano` refina.
+
+- [ ] Coleta de issues, PRs, comentários de revisão e commits pela API e pelo git
+- [ ] Camada bruta em disco e releitura sem API
+- [ ] Filtro de segredos na camada prata
+- [ ] Classificação por origem e caminho
+- [ ] Chunking de issues e PRs e links de citação
+- [ ] Contagem por classe em `jobs`
+
+## Verificação
+
+Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+
+## Revisão acadêmica
+
+Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+
+## Desvios e notas
+
+Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
