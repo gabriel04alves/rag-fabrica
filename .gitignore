@@ -1,0 +1,12 @@
+# Segredos (RNF05)
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Configuração pessoal do Claude Code
+.claude/settings.local.json
