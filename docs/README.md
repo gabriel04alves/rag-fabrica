@@ -1,0 +1,31 @@
+# Documentação
+
+Mapa da pasta `docs/`. Cada pasta tem um papel diferente, e o que muda com frequência fica separado do que é registro histórico.
+
+| Pasta | O que guarda | Quem atualiza | Muda? |
+| --- | --- | --- | --- |
+| [`contexto/`](contexto/) | Documentos de origem: especificações, análises, atas, e-mails do orientador | Humano | Não. Cada arquivo é um retrato datado |
+| [`arquitetura/`](arquitetura/) | Visão atual da arquitetura: contêineres, módulos, fluxos e regras | Humano e agente | Sim, acompanha o código |
+| [`requisitos/`](requisitos/) | RFs e RNFs vigentes, com critério de aceite | Humano e agente | Sim, só com decisão registrada |
+| [`adr/`](adr/) | Decisões de arquitetura, uma por arquivo, numeradas | Humano e agente | Só o status; a decisão nova vira outro ADR |
+| [`specs/`](specs/) | Specs do SDD: uma por entrega, com "pronto quando" | Humano e agente | Sim, até a entrega fechar |
+| [`memoria/`](memoria/) | Memória de trabalho: estado atual, pendências, aprendizados, glossário | Agente, revisado pelo humano | Sim, a cada sessão |
+
+## Ordem de leitura para quem chega
+
+1. [`memoria/estado.md`](memoria/estado.md): onde o projeto está agora.
+2. [`arquitetura/visao-geral.md`](arquitetura/visao-geral.md): como o sistema se organiza.
+3. [`requisitos/funcionais.md`](requisitos/funcionais.md) e [`requisitos/nao-funcionais.md`](requisitos/nao-funcionais.md).
+4. [`adr/README.md`](adr/README.md): o índice das decisões.
+5. A spec ativa em [`specs/`](specs/), se houver.
+
+## Hierarquia de verdade
+
+Quando dois documentos discordam, vale nesta ordem:
+
+1. ADR aceito mais recente sobre o assunto.
+2. Requisitos e arquitetura vigentes (`requisitos/`, `arquitetura/`).
+3. Spec ativa, dentro do escopo dela.
+4. Documentos de `contexto/`, que mostram a intenção original mas podem estar superados.
+
+Uma discordância encontrada é registrada em [`memoria/pendencias.md`](memoria/pendencias.md) e resolvida com um ADR ou uma correção no documento vigente.

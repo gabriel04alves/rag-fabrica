@@ -1,0 +1,82 @@
+# Artefato RAG — memória organizacional de repositórios
+
+Artefato do TCC de Gabriel Alves: um assistente que responde perguntas sobre os projetos da organização a partir do código, da documentação, das issues e dos PRs do GitHub, citando as fontes e indicando quem trabalhou em cada parte.
+
+> **Status:** especificação concluída, código ainda não iniciado. Veja [`docs/memoria/estado.md`](docs/memoria/estado.md).
+
+## O que o sistema faz
+
+- **Chat com escopo:** o usuário conversa dentro de um projeto e dos repositórios escolhidos, com histórico salvo.
+- **Respostas com fonte:** toda resposta cita link permanente do GitHub, issue, PR ou documento; sem evidência, o sistema se abstém.
+- **Autoria:** mostra quem trabalhou nos arquivos citados e responde "quem sabe sobre X".
+- **Administração:** o admin cria projetos, associa repositórios, dispara sincronização e reindexação, envia documentos e ajusta o perfil do modelo.
+- **Avaliação reproduzível:** uma CLI roda o golden com RAGAS sobre índice e perfil congelados.
+
+A lista completa está em [`docs/requisitos/`](docs/requisitos/).
+
+## Arquitetura
+
+Um app Streamlit sobre um núcleo de portas e adaptadores, com um worker de ingestão e uma CLI de avaliação, sobre ChromaDB e SQLite locais.
+
+```mermaid
+flowchart LR
+    app[App Streamlit] --> nucleo[Núcleo<br/>casos de uso e portas]
+    worker[Worker de ingestão] --> nucleo
+    cli[CLI de avaliação] --> nucleo
+    nucleo --> adapt[Adaptadores]
+    adapt --> chroma[(ChromaDB)]
+    adapt --> sqlite[(SQLite WAL)]
+    adapt --> disco[(Disco: camada bruta)]
+    adapt --> gemini[[Gemini API]]
+    adapt --> github[[GitHub API + git]]
+```
+
+Só o worker escreve no índice; o app e a CLI só leem. Detalhes em [`docs/arquitetura/visao-geral.md`](docs/arquitetura/visao-geral.md).
+
+## Stack
+
+| Camada | Escolha |
+| --- | --- |
+| Interface | Streamlit 1.59 ou superior, com `st.login` (Google) |
+| Linguagem | Python 3.13, dependências fixadas com uv |
+| Índice vetorial | ChromaDB local, uma collection por repositório |
+| Dados operacionais | SQLite em modo WAL |
+| Embeddings | `gemini-embedding-001`, 768 dimensões |
+| Geração | Gemini Flash (versão a definir) |
+| Avaliação | RAGAS, versão fixada |
+| Arquitetura | Portas e adaptadores, fronteiras checadas pelo import-linter |
+| Entrega | Docker Compose |
+
+O motivo de cada escolha está nos [ADRs](docs/adr/README.md).
+
+## Como rodar
+
+Ainda não há código. Quando a primeira entrega fechar, esta seção trará:
+
+```sh
+cp .env.example .env      # chaves do Gemini, token do GitHub e OAuth do Google
+docker compose up         # app e worker
+uv run pytest             # testes
+uv run lint-imports       # fronteiras da arquitetura
+```
+
+## Estrutura do repositório
+
+```text
+.
+├── AGENTS.md            # instruções para o agente de código (Claude Code)
+├── README.md            # este arquivo
+├── .python-version      # 3.13
+└── docs/
+    ├── README.md        # mapa da documentação e hierarquia de verdade
+    ├── contexto/        # documentos de origem, imutáveis
+    ├── arquitetura/     # visão atual: contêineres, módulos, fluxo, regras
+    ├── requisitos/      # RFs e RNFs vigentes
+    ├── adr/             # decisões de arquitetura numeradas
+    ├── specs/           # specs do SDD, uma por entrega
+    └── memoria/         # estado, pendências, aprendizados e glossário
+```
+
+## Desenvolvimento
+
+O projeto é desenvolvido com Claude Code, guiado por specs (SDD). Cada entrega tem uma spec em [`docs/specs/`](docs/specs/) com critério de aceite; decisões de arquitetura viram ADR; o estado entre sessões fica em [`docs/memoria/`](docs/memoria/). As regras para os agentes estão no [`AGENTS.md`](AGENTS.md).

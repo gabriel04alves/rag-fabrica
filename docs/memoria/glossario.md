@@ -1,0 +1,22 @@
+# Glossário
+
+| Termo | Significado |
+| --- | --- |
+| Abstenção | Resposta que diz não ter encontrado evidência, quando nenhum resultado passa do limiar do perfil (RF14) |
+| Ativo | Unidade de conhecimento ingerida: arquivo de código, documento, issue, PR, mensagem de commit |
+| A1 | Classe da taxonomia: código ("onde está") |
+| A2 | Classe da taxonomia: documentação deliberada — README, docs, ADR, documentos enviados ("como fazer") |
+| A3 | Classe da taxonomia: issue, PR e mensagem de commit ("por que foi assim") |
+| A4 | Classe da taxonomia: atas e planos (uso no upload pendente; ver RF04) |
+| A5 | Classe da taxonomia: autoria ("quem trabalhou") |
+| Camada bruta | Dados como vieram do GitHub, em disco: clones e JSON de issues e PRs |
+| Camada prata | Texto extraído e tratado pelo worker, com segredos mascarados, antes do embedding |
+| CBB | Código da análise associado a cada requisito (B2, B3, B4, C1, C2, C4). Definição nos Docs de análise, ainda não trazida para cá |
+| Collection | Coleção do ChromaDB; há uma por repositório |
+| Escopo | Projeto, repositórios e documentos de uma conversa; fixo durante a conversa |
+| Fatia vertical | Primeira entrega que atravessa todas as camadas, de ingestão a resposta |
+| Golden | Conjunto de perguntas com resposta esperada usado na avaliação |
+| Job | Pedido gravado na tabela `jobs` pela interface e executado pelo worker |
+| Perfil | Configuração versionada do modelo: gerador, temperatura, top-k, limiar e política (RF09, RF10) |
+| POC | Prova de conceito anterior a este artefato |
+| SDD | Desenvolvimento guiado por specs (spec-driven development) |

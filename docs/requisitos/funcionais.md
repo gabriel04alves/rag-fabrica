@@ -1,0 +1,143 @@
+# Requisitos funcionais
+
+São 19 requisitos: 11 levantados pelo autor e 8 acrescentados na análise. Cada um traz como fazer no Streamlit e um critério de aceite, que vira o "pronto quando" das specs do SDD.
+
+Fonte: [especificação de 2026-10-04](../contexto/2026-10-04-especificacao-artefato-rag.md). Mudar um requisito exige ADR ou decisão registrada em `memoria/pendencias.md`.
+
+## Resumo
+
+| ID | Requisito | Origem | Prioridade | CBB |
+| --- | --- | --- | --- | --- |
+| RF01 | O admin cria projetos e associa repositórios a eles | Autor | Must | B3, C1 |
+| RF02 | O admin vê o estado dos repositórios e dispara sincronizar, reindexar, pausar e remover | Autor | Must | C1, C2 |
+| RF03 | O sistema sincroniza por agenda e sob demanda, reprocessando só o que mudou | Autor, reformulado | Should | C1 |
+| RF04 | O admin envia documentos técnicos e os vincula a projetos | Autor | Should | C1, C2 |
+| RF05 | Base técnica externa, com livros em PDF | Autor | Won't | Nenhum |
+| RF06 | O usuário conversa com histórico salvo, num escopo de projeto e repositórios | Autor | Must | B2 |
+| RF07 | As respostas saem em markdown, com mermaid quando cabe | Autor | Could | B2 |
+| RF08 | O sistema responde aos tipos de pergunta da taxonomia | Autor, a confirmar | Pendente | B2 |
+| RF09 | O admin ajusta o modelo em perfis versionados; a chave fica no `.env` | Autor, reformulado | Should | Suporte |
+| RF10 | O admin escreve a política de resposta; as regras fixas ficam no código | Autor, reformulado | Should | Suporte |
+| RF11 | Login pelo Google e dois papéis, admin e usuário | Autor, reformulado | Pendente | Suporte |
+| RF12 | Toda resposta cita as fontes com link | Análise | Must | B2 |
+| RF13 | A resposta mostra a autoria e o sistema responde "quem sabe sobre X" | Análise | Must | B4 |
+| RF14 | Sem evidência, o sistema se abstém | Análise | Must | B2 |
+| RF15 | Todo ativo é classificado na taxonomia | Análise | Must | C2 |
+| RF16 | Toda consulta é registrada, com painel de uso | Análise | Must | C4 |
+| RF17 | O usuário avalia cada resposta | Análise | Should | C4 |
+| RF18 | Segredos são filtrados na ingestão | Análise | Must | Suporte |
+| RF19 | A avaliação roda com índice e perfil congelados | Análise | Must | Avaliação |
+
+RF08 e RF11 ficam sem prioridade até as respostas pendentes; o RF11 vira Must se os bolsistas usarem o sistema.
+
+## Detalhe
+
+### RF01 — Projetos com repositórios
+
+- **Como:** página Admin › Projetos, com as tabelas `projetos` e `repositorios`. O admin escolhe os repositórios a partir do inventário da organização feito no levantamento.
+- **Aceite:** um projeto com dois repositórios aparece no seletor de escopo do chat.
+
+### RF02 — Gestão dos repositórios
+
+- **Como:** página Admin › Repositórios com último SHA, data, contagem por classe e erros. Cada ação grava um pedido em `jobs`, e o worker executa.
+- **Aceite:** "reindexar" termina com o job concluído e a contagem por classe atualizada, sem travar a interface.
+
+### RF03 — Sincronização incremental
+
+- **Como:** o worker compara o SHA remoto com o último ingerido e busca issues e PRs por `updated_at`. Arquivo removido ou renomeado apaga seus chunks. Webhook fica como trabalho futuro.
+- **Aceite:** um commit que altera um arquivo reindexa só os chunks desse arquivo.
+
+### RF04 — Documentação técnica
+
+- **Como:** `st.file_uploader` na página do projeto, aceitando PDF com texto, DOCX e Markdown. O original vai para o disco, e o texto vira ativo A2, guardado uma vez e vinculado a vários projetos.
+- **Aceite:** uma pergunta no escopo do projeto cita o documento enviado.
+
+### RF05 — Base técnica externa
+
+- Fora do escopo; o motivo está em [Fora do escopo](#fora-do-escopo).
+
+### RF06 — Chat conversacional
+
+- **Como:** `st.chat_message` e `st.chat_input`, com as conversas na barra lateral. A conversa tem escopo fixo, e trocar o escopo abre conversa nova. A busca junta as collections do escopo com limite por repositório.
+- **Aceite:** uma pergunta de acompanhamento, como "e no frontend?", é respondida com o contexto da anterior.
+
+### RF07 — Markdown com mermaid
+
+- **Como:** o `st.markdown` renderiza mermaid desde a 1.59. Se o diagrama vier com erro, o app mostra o código. O prompt só pede diagrama quando a pergunta é sobre estrutura ou fluxo.
+- **Aceite:** uma pergunta sobre um fluxo exibe o diagrama renderizado.
+
+### RF08 — Tipos de pergunta
+
+- **Como:** é requisito de qualidade, sem tela própria. As categorias do golden cobrem onde está (A1), como fazer (A2), por que foi assim (A3) e quem trabalhou (A5).
+- **Aceite:** o relatório de avaliação traz métricas por categoria.
+
+### RF09 — Configuração do modelo
+
+- **Como:** página Admin › Configuração com modelo gerador, temperatura, top-k e limiar de abstenção. Cada alteração cria uma versão do perfil, e a tela só mostra se a chave existe no `.env`.
+- **Aceite:** mudar a temperatura cria a versão seguinte, e as consultas depois disso registram essa versão.
+
+### RF10 — Guardrails
+
+- **Como:** um campo de texto no perfil do RF09, anexado às instruções do sistema. Citar fontes, abster-se, não exibir segredos e tratar o contexto como dado ficam fixos no código.
+- **Aceite:** uma política que proíbe um tema faz o sistema recusar perguntas sobre ele.
+
+### RF11 — Usuários e papéis
+
+- **Como:** `st.login` com Google e a tabela `usuarios` (e-mail, papel, ativo), editada pelo admin. O `st.navigation` mostra as páginas por papel, e o núcleo confere o papel em cada caso de uso de admin.
+- **Aceite:** quem não é admin não vê nem executa as páginas de admin.
+
+### RF12 — Citação com link
+
+- **Como:** link permanente do GitHub no SHA ingerido, com intervalo de linhas; link da issue ou do PR; nome e página do documento.
+- **Aceite:** toda resposta que não é abstenção traz ao menos uma fonte clicável.
+
+### RF13 — Autoria
+
+- **Como:** autores por arquivo derivados do `git log`, exibidos pelo handle do GitHub, nunca pelo e-mail.
+- **Aceite:** as respostas às perguntas de autoria do golden batem com o histórico do git.
+
+### RF14 — Abstenção
+
+- **Como:** abaixo do limiar do perfil, a resposta diz que não encontrou e sugere quem trabalhou na área, quando houver.
+- **Aceite:** as perguntas sobre projeto inexistente recebem abstenção.
+
+### RF15 — Classificação na taxonomia
+
+- **Como:** regra por origem e caminho: código é A1; README, docs e ADR são A2; issue, PR e mensagem de commit são A3; autoria é A5. No upload, o admin escolhe a classe.
+- **Aceite:** uma amostra conferida à mão tem a acurácia reportada.
+
+### RF16 — Log e painel de uso
+
+- **Como:** tabela `consultas` desde o primeiro dia. A página Admin › Painel usa os gráficos nativos do Streamlit e lista as perguntas sem resposta.
+- **Aceite:** toda resposta gera uma linha em `consultas`, com ativos, classes, versão do perfil, latência e tokens.
+
+### RF17 — Feedback
+
+- **Como:** `st.feedback` em cada resposta, com comentário opcional.
+- **Aceite:** o voto fica gravado e ligado à consulta.
+
+### RF18 — Filtro de segredos
+
+- **Como:** varredura por padrões de credencial na camada prata, com o trecho mascarado antes do embedding.
+- **Aceite:** um token de teste plantado num repositório não aparece no índice.
+
+### RF19 — Modo avaliação
+
+- **Como:** a rodada congela o índice no SHA de cada repositório, fixa uma versão do perfil e pausa a sincronização.
+- **Aceite:** o relatório lista os SHAs e a versão, e repetir a rodada reproduz as métricas dentro da dispersão.
+
+## Fora do escopo
+
+O que fica fora tem motivo registrado, para virar delimitação no texto e não omissão.
+
+- **Livros e base técnica externa (RF05):** não são memória organizacional, competem com issues e PRs na recuperação e levantam questão de direito autoral.
+- **Ingestão por webhook a cada commit:** exige endpoint público; a sincronização agendada cobre o pedido (RF03).
+- **Comparação de embeddings e de estratégias de chunking:** responde outra pergunta de pesquisa e dobraria a indexação.
+- **tept e infraestrutura AWS:** removidos; a entrega é local, via Docker Compose.
+
+## Bônus
+
+Só entram se o núcleo fechar no prazo.
+
+- **Busca híbrida (BM25 com vetorial):** entra se o núcleo fechar até 25/10; usa o FTS5 no mesmo SQLite, sem refazer os embeddings.
+- **Exposição via MCP:** cenário futuro opcional, que vira só mais uma entrada do núcleo.

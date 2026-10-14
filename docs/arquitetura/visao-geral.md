@@ -1,0 +1,109 @@
+# Visão geral da arquitetura
+
+O artefato é um app Streamlit sobre um núcleo de portas e adaptadores, com um worker de ingestão e uma CLI de avaliação, sobre ChromaDB e SQLite locais.
+
+Fonte: [especificação de 2026-10-04](../contexto/2026-10-04-especificacao-artefato-rag.md). Os diagramas abaixo foram reconstruídos a partir do texto, porque os originais se perderam na cópia.
+
+## Contêineres
+
+Três processos usam o núcleo como biblioteca. Só o worker escreve no índice; o app e a CLI só leem.
+
+```mermaid
+flowchart LR
+    user([Usuário / Admin])
+    subgraph compose[Docker Compose]
+        app[App Streamlit]
+        worker[Worker de ingestão]
+        cli[CLI de avaliação]
+        chroma[(ChromaDB<br/>uma collection por repositório)]
+        sqlite[(SQLite WAL<br/>catálogo, conversas, jobs, consultas)]
+        raw[(Disco<br/>clones e JSON de issues e PRs)]
+    end
+    github[[API do GitHub + git]]
+    gemini[[Gemini API<br/>embeddings e geração]]
+    google[[Google OAuth]]
+
+    user --> app
+    app -- login --> google
+    app -- lê --> chroma
+    app -- lê e escreve --> sqlite
+    app -- enfileira em jobs --> sqlite
+    worker -- consome jobs --> sqlite
+    worker -- escreve --> chroma
+    worker -- escreve --> raw
+    worker -- coleta --> github
+    worker -- embeddings --> gemini
+    app -- embeddings e geração --> gemini
+    cli -- lê --> chroma
+    cli -- lê e escreve --> sqlite
+    cli -- geração e juiz --> gemini
+```
+
+## Módulos
+
+O núcleo não importa Streamlit, Chroma nem o SDK do Gemini; trocar qualquer um deles é trocar um adaptador.
+
+```mermaid
+flowchart TB
+    subgraph entradas[Entradas]
+        ui[app Streamlit]
+        wk[worker]
+        ev[CLI de avaliação]
+    end
+    comp[composição<br/>lê o .env e liga adaptadores às portas]
+    subgraph nucleo[Núcleo]
+        uc[casos de uso<br/>responder, ingerir, avaliar, administrar]
+        dom[domínio]
+        portas[portas]
+    end
+    subgraph adaptadores[Adaptadores]
+        a_chroma[índice vetorial: Chroma]
+        a_llm[LLM e embeddings: Gemini]
+        a_gh[coleta: GitHub e git]
+        a_sql[repositórios: SQLite]
+        a_disk[camada bruta: disco]
+    end
+
+    ui --> uc
+    wk --> uc
+    ev --> uc
+    comp --> adaptadores
+    comp --> entradas
+    uc --> dom
+    uc --> portas
+    adaptadores -. implementam .-> portas
+```
+
+Os nomes dos pacotes ainda não existem no código. Quando existirem, este diagrama passa a usar os nomes reais, e o contrato do import-linter fica em `pyproject.toml`.
+
+## Fluxo de uma pergunta
+
+Cada pergunta passa por duas chamadas ao LLM e uma busca no escopo da conversa, e termina registrada no log.
+
+1. O app recebe a pergunta e o escopo da conversa: um projeto, os repositórios escolhidos e os documentos do projeto.
+2. Primeira chamada ao LLM: reescreve a pergunta como autônoma, usando o histórico da conversa.
+3. O núcleo gera o embedding da pergunta e busca o top-k em cada collection do escopo.
+4. Os resultados são juntados com um limite por repositório. Se nenhum passa do limiar do perfil, o sistema se abstém e sugere quem trabalhou na área (RF14, RF13).
+5. Segunda chamada ao LLM: gera a resposta a partir do contexto, citando as fontes (RF12).
+6. O núcleo anexa a autoria dos arquivos citados e registra a consulta com ativos, classes, versão do perfil, latência e tokens (RF13, RF16).
+7. O app renderiza o markdown, com mermaid quando houver (RF07).
+
+## Camadas de dados
+
+| Camada | Onde | Conteúdo |
+| --- | --- | --- |
+| Bruta | Disco | Clones dos repositórios e JSON de issues e PRs, como vieram do GitHub |
+| Prata | Processamento do worker | Texto extraído, com segredos mascarados antes do embedding (RF18) |
+| Índice | ChromaDB | Chunks de até 2.048 tokens com embedding de 768 dimensões, uma collection por repositório |
+| Operacional | SQLite | Projetos, repositórios, usuários, conversas, perfis versionados, `jobs`, `consultas`, feedback |
+
+## Regras de arquitetura
+
+Estas regras valem para todo código novo. Quebrar uma delas exige um ADR.
+
+- A interface e as CLIs só chamam casos de uso; SDK externo só aparece nos adaptadores (RNF01).
+- Só o worker escreve no Chroma; o app e a CLI de avaliação só leem.
+- A interface enfileira pedidos na tabela `jobs`, e o worker executa (RF02).
+- A CLI de avaliação chama o mesmo `responder`, com histórico vazio e índice congelado (RF19).
+- Um módulo de composição lê o `.env` e liga cada adaptador à sua porta; os segredos não saem dali (RNF05).
+- O papel do usuário é conferido no núcleo, em cada caso de uso de admin, e não só na navegação (RF11).

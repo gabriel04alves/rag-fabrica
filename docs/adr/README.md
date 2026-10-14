@@ -1,0 +1,39 @@
+# Registros de decisão de arquitetura (ADR)
+
+Um ADR registra uma decisão que muda a estrutura do sistema, a stack ou uma regra de arquitetura, junto com o motivo. Serve para que humano e agente não refaçam a mesma discussão.
+
+## Quando escrever um
+
+- Escolher ou trocar uma tecnologia, biblioteca crítica ou modelo.
+- Criar, mudar ou quebrar uma regra de [`arquitetura/visao-geral.md`](../arquitetura/visao-geral.md).
+- Mudar o escopo ou a prioridade de um requisito.
+- Fechar uma decisão de [`memoria/pendencias.md`](../memoria/pendencias.md).
+
+Detalhe de implementação que cabe numa spec não precisa de ADR.
+
+## Como escrever
+
+1. Copie [`template.md`](template.md) para `NNNN-titulo-em-kebab-case.md`, com o próximo número livre.
+2. Comece com status **Proposto**. Só o humano muda para **Aceito**.
+3. Para mudar uma decisão aceita, escreva um ADR novo e marque o antigo como **Substituído por ADR-NNNN**. Não reescreva o conteúdo do antigo.
+4. Atualize o índice abaixo e, se for o caso, `memoria/pendencias.md`.
+
+## Índice
+
+| ADR | Decisão | Status |
+| --- | --- | --- |
+| [0001](0001-interface-streamlit.md) | Streamlit 1.59 ou superior como interface | Aceito |
+| [0002](0002-login-google-papeis-no-nucleo.md) | `st.login` com Google; papéis checados no núcleo | Aceito |
+| [0003](0003-chromadb-collection-por-repositorio.md) | ChromaDB local, uma collection por repositório | Aceito |
+| [0004](0004-ragas-versao-fixada.md) | RAGAS com versão fixada no lock | Aceito |
+| [0005](0005-portas-e-adaptadores.md) | Portas e adaptadores, com import-linter | Aceito |
+| [0006](0006-desenvolvimento-sdd-com-agentes.md) | Claude Code e Codex guiados por specs (SDD) | Aceito |
+| [0007](0007-python-313-com-uv.md) | Python 3.13, fixado com uv | Proposto |
+| [0008](0008-sqlite-wal.md) | SQLite em modo WAL | Proposto |
+| [0009](0009-camada-bruta-em-disco.md) | Camada bruta em disco | Proposto |
+| [0010](0010-embeddings-gemini-001.md) | `gemini-embedding-001` a 768 dimensões | Proposto |
+| [0011](0011-coleta-github-token-somente-leitura.md) | API do GitHub com token somente leitura, mais git | Proposto |
+| [0012](0012-entrega-docker-compose.md) | Docker Compose | Proposto |
+| [0013](0013-desenvolvimento-sdd-com-claude-code.md) | Só Claude Code, guiado por specs (SDD); substitui o 0006 | Proposto |
+
+Os ADRs 0007 a 0012 correspondem às escolhas "Assumido, confirmar" da especificação.
