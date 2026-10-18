@@ -69,7 +69,7 @@ Nenhuma dependência nova e nenhum ADR.
 - [x] 1. Porta `Catalogo` (`renomear_projeto`, `remover_projeto`), fake e teste de conformidade.
 - [x] 2. SQLite: implementação, com testes (nome único, cascata em `projeto_repositorios`, repositórios intactos).
 - [x] 3. Casos de uso `RenomearProjeto` e `RemoverProjeto`, com `exigir_admin`, na composição; testes, incluindo a edição pelo `AssociarRepositorios` refletida no `EscopoDoProjeto`.
-- [ ] 4. Página Admin › Projetos: renomear e remover com confirmação por checkbox, com testes `AppTest`.
+- [x] 4. Página Admin › Projetos: renomear e remover com confirmação por checkbox, com testes `AppTest`.
 - [ ] 5. `visao-geral.md`.
 
 ## Verificação
