@@ -39,6 +39,8 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 
 - [x] **Chunking configurável e guia de chunking:** o humano quer o chunking flexível no app, mas só para contas de admin: a página fica no menu de admin, e o núcleo confere o papel no caso de uso (RF11). Seria um perfil de indexação versionado, em que trocar o chunking cria outra collection e reindexa por job. Por depender da fila (SPEC-005) e do perfil (SPEC-006), o `/roadmap` encaixa a spec depois delas. Ao final, um guia indica a melhor abordagem para esta arquitetura, com foco em repositórios grandes. O guia se baseia na literatura e nas restrições do projeto (limite de 2.048 tokens, collection por repositório, RAM), sem experimento comparativo: comparar chunkings continua fora do escopo (revisão da SPEC-001). Fechada em 2026-10-18: virou a [SPEC-023](../specs/backlog/023-chunking-configuravel.md).
 
+- [ ] **Acompanhar a indexação em tempo real (verificação da SPEC-005, 2026-10-18):** o humano quer uma tela ou interface para acompanhar a indexação e o status em tempo de execução. Hoje o job só grava o resultado no fim, e a página mostra pendente, executando e concluído. Pede que o worker grave o progresso (etapa, ramos, textos embeddados sobre o total) durante o job (RF02, RNF02). O `/roadmap` cria a spec e a encaixa na ordem; perto da SPEC-015 é o lugar natural.
+
 ## Lacunas de documentação
 
 - [ ] **ADR-0013:** aceitar o desenvolvimento só com Claude Code e marcar o ADR-0006 como substituído.

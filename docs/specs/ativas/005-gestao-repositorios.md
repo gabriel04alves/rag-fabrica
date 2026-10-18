@@ -24,16 +24,16 @@ O admin acompanha cada repositório (as pontas dos ramos na última ingestão, d
 
 ## Pronto quando
 
-- [ ] A página Admin › Repositórios mostra, por repositório, os ramos e o SHA da ponta de cada um na última ingestão (ADR-0017), a data, a contagem por classe e os erros da última execução.
+- [x] A página Admin › Repositórios mostra, por repositório, os ramos e o SHA da ponta de cada um na última ingestão (ADR-0017), a data, a contagem por classe e os erros da última execução.
 - [ ] "Reindexar" termina com o job concluído e a contagem por classe atualizada, sem travar a interface (RF02; teste do caso de uso e passo manual).
 - [ ] "Sincronizar" grava um job que o worker executa, e as pontas mostradas passam a ser as do remoto.
-- [ ] "Pausar" impede que o worker sincronize ou reindexe o repositório até ele ser retomado, tanto no pedido quanto num job que já estava na fila (teste).
-- [ ] "Remover" apaga a collection do repositório e o tira dos projetos e do seletor de escopo (teste).
-- [ ] Um repositório tem no máximo um job pendente ou em execução: um segundo pedido é recusado com mensagem (teste).
-- [ ] Um job que falha fica com status de erro e mensagem visível na página, sem falha silenciosa (RNF02, teste).
-- [ ] Os casos de uso dessas ações conferem o papel de admin no núcleo (teste).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] "Pausar" impede que o worker sincronize ou reindexe o repositório até ele ser retomado, tanto no pedido quanto num job que já estava na fila (teste).
+- [x] "Remover" apaga a collection do repositório e o tira dos projetos e do seletor de escopo (teste).
+- [x] Um repositório tem no máximo um job pendente ou em execução: um segundo pedido é recusado com mensagem (teste).
+- [x] Um job que falha fica com status de erro e mensagem visível na página, sem falha silenciosa (RNF02, teste).
+- [x] Os casos de uso dessas ações conferem o papel de admin no núcleo (teste).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -130,7 +130,28 @@ Sem dependência nova e sem ADR: as portas ganham métodos, e as regras de arqui
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**2026-10-18, commit `481635a`.** Primeira rodada: oito critérios passaram; Reindexar e Sincronizar ficam pendentes do passo manual.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Página mostra pontas, data, contagens e erros | `tests/app/test_repositorios.py` e passo manual no app real com `FabricaAD_backend` e `fabricaTransparencia` | Passou |
+| Reindexar conclui e atualiza a contagem | `test_reindexar_atualiza_a_contagem_por_classe` passou. No passo manual, o botão gravou o job 12 (`reprocessar: true`), mas o worker não rodou | Pendente: o job 12 segue `pendente` no banco |
+| Sincronizar atualiza as pontas | Testes do job de ingestão passaram. O passo manual depende do job 11 (`fabricaTransparencia`), que o worker não executou | Pendente: o job 11 segue `pendente` |
+| Pausar | `test_repositorio_pausado_nao_sincroniza_nem_reindexa`, `test_job_de_repositorio_pausado_depois_de_enfileirado_vira_erro`, `test_app_e_worker_gerenciam_repositorios` | Passou |
+| Remover | `test_worker_remove_o_repositorio`, `tests/aplicacao/test_remocao.py`, `test_remover_tira_do_indice_dos_projetos_e_da_pausa` (SQLite), `test_remover_apaga_a_collection` (Chroma) | Passou |
+| Um job ativo por repositório | `test_um_job_ativo_por_repositorio`, `test_segundo_pedido_mostra_aviso` | Passou |
+| Erro visível | `test_mostra_pontas_contagem_e_erro`, `test_estado_junta_indice_pausa_e_ultimo_job` | Passou |
+| Papel de admin | `test_gestao_so_para_admin`, `test_usuario_sem_papel_nao_ve_a_pagina` | Passou |
+| Fronteiras | `uv run lint-imports` | Passou |
+| Testes | `uv run pytest` | Passou |
+
+O humano respondeu "passou" para Reindexar e Sincronizar. No banco, porém, os jobs 10, 11 e 12 continuavam pendentes, sem início nem fim, e as datas de ingestão eram as de antes (20:47 e 20:53 UTC). Por decisão do humano, os dois critérios ficam pendentes nesta rodada. Para fechá-los: `uv run rag-worker executar --uma-vez`, que roda antes o inventário (job 10) e gasta perto de 800 textos de embedding (risco de 429 na cota diária), e depois conferir o banco e a página.
+
+```text
+================ 321 passed, 1 deselected, 3 warnings in 10.74s ================
+A interface não executa trabalho do worker (RF02) KEPT
+Contracts: 6 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
@@ -145,5 +166,6 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - **Tarefa 5:** o `SolicitarIngestao` do Inventário pula o repositório pausado ou ocupado em vez de recusar o lote, para que um pedido de vários repositórios não pare num só; a página compara o número de jobs gravados com o de pedidos. O `EstadoDosRepositorios` esconde o repositório cuja remoção terminou, para que ele saia da página.
 - **Tarefa 6:** o `ExecutarProximoJob` recebe o catálogo e o `remover`, e a composição do worker já os liga nesta tarefa, para que o worker real continue montando; a tarefa 7 liga os casos de uso do app. A remoção limpa o catálogo antes da collection: se a collection falhar, o repositório já saiu do escopo e o erro fica no job.
 - **Tarefa 8:** as ações rodam em `on_click`, antes do script, para que os botões já reflitam o pedido (Sincronizar e Reindexar ficam desabilitados com o repositório pausado ou ocupado, e Pausar vira Retomar). Remover não fica desabilitado quando o repositório está ocupado: o núcleo recusa, e a página mostra o aviso. O Inventário avisa quantos repositórios foram pulados.
+- **Sugestão do humano na verificação (2026-10-18):** uma tela ou interface para acompanhar a indexação e o status em tempo de execução (etapa atual, progresso dos embeddings, ramos e textos processados). Fora do escopo desta spec: hoje o worker só grava o resultado no fim do job. Registrada em `pendencias.md` para o `/roadmap` criar a spec.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
