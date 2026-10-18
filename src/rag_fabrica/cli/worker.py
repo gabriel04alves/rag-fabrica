@@ -1,11 +1,12 @@
 """Worker de ingestão: o único processo que escreve no índice.
 
     uv run rag-worker executar [--uma-vez] [--intervalo 5]
-    uv run rag-worker ingerir <owner/repo> [--reprocessar]
+    uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]
 
 `executar` consome a fila `jobs` que a interface preenche (RF02); `ingerir`
 roda uma ingestão direto, sem passar pela fila. `--reprocessar` refaz o índice
-só a partir da camada bruta, sem chamar o GitHub (ADR-0009).
+só a partir da camada bruta, sem chamar o GitHub (ADR-0009). `--estimar` conta
+ramos, blobs, chunks e textos a embeddar sem chamar o embedding nem gravar.
 """
 
 import argparse
@@ -25,10 +26,15 @@ def main(argv: list[str] | None = None) -> int:
     ingerir = comandos.add_parser("ingerir", help="Ingere código, docs, issues, PRs e commits de um repositório")
     ingerir.add_argument("repositorio", help="owner/nome no GitHub")
     ingerir.add_argument("--reprocessar", action="store_true", help="Lê só a camada bruta, sem rede")
+    ingerir.add_argument(
+        "--estimar", action="store_true", help="Só conta o custo, sem embedding nem índice"
+    )
     args = parser.parse_args(argv)
 
     if args.comando == "executar":
         return _executar(args.uma_vez, args.intervalo)
+    if args.estimar:
+        return _estimar(args.repositorio, args.reprocessar)
     return _ingerir(args.repositorio, args.reprocessar)
 
 
@@ -72,9 +78,28 @@ def _ingerir(nome_completo: str, reprocessar: bool) -> int:
         print(f"  {classe.value}: {total} chunks, {resultado.ativos_por_classe.get(classe, 0)} ativos")
     for tipo, total in sorted(resultado.ativos_por_tipo.items()):
         print(f"  fonte {tipo.value}: {total} ativos")
+    print(f"ramos: {len(indexado.ramos)}, blobs distintos: {resultado.blobs_distintos}")
+    print(f"chunks: {sum(indexado.chunks_por_classe.values())}, textos embeddados: {resultado.textos_embeddados}")
     print(f"segredos mascarados: {resultado.segredos_mascarados}")
     if resultado.discussoes_truncadas:
         print(f"discussões truncadas pela API: {resultado.discussoes_truncadas}")
+    return 0
+
+
+def _estimar(nome_completo: str, reprocessar: bool) -> int:
+    try:
+        repositorio = Repositorio.de_nome_completo(nome_completo)
+        estimativa = montar_worker(carregar_configuracao()).ingerir.estimar(
+            repositorio, atualizar=not reprocessar
+        )
+    except Exception as erro:  # nenhuma falha silenciosa (RNF02)
+        print(f"Falha ao estimar {nome_completo}: {erro}", file=sys.stderr)
+        return 1
+
+    print(f"{repositorio.nome_completo}: estimativa, sem embedding e sem gravar")
+    print(f"ramos: {estimativa.ramos}, blobs distintos: {estimativa.blobs_distintos}")
+    print(f"chunks: {estimativa.chunks}, textos a embeddar: {estimativa.textos_a_embeddar}")
+    print(f"caracteres a embeddar: {estimativa.caracteres}")
     return 0
 
 

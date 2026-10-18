@@ -65,4 +65,10 @@ def resultado_da_ingestao(resultado: ResultadoIngestao) -> dict[str, Any]:
         "segredos_mascarados": resultado.segredos_mascarados,
         "discussoes_truncadas": resultado.discussoes_truncadas,
         "indice": resultado.parametros_indice,
+        # Todos os ramos (SPEC-024): as pontas reproduzem o índice (RNF03).
+        "ramos": {r.nome: r.sha for r in indexado.ramos},
+        "ramo_padrao": next((r.nome for r in indexado.ramos if r.padrao), None),
+        "blobs_distintos": resultado.blobs_distintos,
+        "chunks": sum(indexado.chunks_por_classe.values()),
+        "textos_embeddados": resultado.textos_embeddados,
     }
