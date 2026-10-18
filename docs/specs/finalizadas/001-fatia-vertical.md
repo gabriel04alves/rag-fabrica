@@ -1,6 +1,6 @@
 # SPEC-001: Fatia vertical: scaffold, um repositório e uma pergunta com citação
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-18)
 - **Tipo:** feat
 - **Requisitos:** RF06 (parcial), RF12, RF16 (parcial), RNF01, RNF05, RNF08
 - **CBBs:** B2, Suporte

@@ -5,17 +5,20 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-001** (fatia vertical): as 13 tarefas estão concluídas na branch `feat/001-fatia-vertical` ([PR #3](https://github.com/gabriel04alves/rag-fabrica/pull/3), em rascunho).
-  - Há 103 testes sem rede, e os 5 contratos do import-linter passam.
-  - Falta a verificação: o CI no PR e o passo manual com um repositório real.
+- **SPEC-001** (fatia vertical) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/001-fatia-vertical.md). O [PR #3](https://github.com/gabriel04alves/rag-fabrica/pull/3) está pronto para revisão.
+  - Está verificada: 103 testes, 5 contratos do import-linter, CI verde e ingestão real de `fabricadesoftware-ifc/fabricaTransparencia`.
+  - Está revisada, sem ajustes.
 - O código fica em `src/rag_fabrica/`: domínio, portas, aplicação (`ingerir`, `responder`), adaptadores (git, Chroma, Gemini, SQLite), composição, app Streamlit e o worker `rag-worker`.
-- Pendências da primeira indexação fechadas: ADRs 0007 a 0012 aceitos; ADR-0015 (nomes da taxonomia) e ADR-0016 (permissão por projeto).
+- O marco Fatia vertical não fechou: a pergunta de "por quê" depende da classe A3 (SPEC-003). Ver `pendencias.md`.
 
 ## Próximo passo
 
-1. Criar o `.env` (`GEMINI_API_KEY`, `GEMINI_MODELO_GERADOR`, e `GITHUB_TOKEN` se o repositório for privado) e escolher um repositório pequeno e sem credenciais.
-2. `/verificar` da SPEC-001: CI verde no PR, ingestão real e pergunta no app com fonte clicável e linha em `consultas`.
-3. Depois da fatia: `/roadmap` para criar a spec de permissão por projeto (ADR-0016).
+1. Revisar o PR #3 no GitHub e rodar `/merge`.
+2. `/roadmap` para:
+   - replanejar o marco Fatia vertical;
+   - criar a spec de permissão por projeto (ADR-0016);
+   - criar a spec de chunking configurável só para admin, com o guia.
+3. `/plano 002`: inventário e projetos.
 
 ## Prazos conhecidos
 
@@ -38,3 +41,4 @@
 | 2026-10-18 | Pendências da primeira indexação fechadas: ADRs 0007 a 0012 aceitos; ADR-0015 (nomes da taxonomia) e ADR-0016 (permissão por projeto) |
 | 2026-10-18 | SPEC-001 (fatia vertical) planejada e aprovada |
 | 2026-10-18 | SPEC-001: tarefas concluídas (scaffold, fronteiras, CI, ingestão, `responder`, chat) |
+| 2026-10-18 | SPEC-001 concluída |
