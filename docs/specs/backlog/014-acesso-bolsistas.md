@@ -16,7 +16,8 @@ Se a avaliação com bolsistas entrar, eles entram no sistema com a conta Google
 
 ## Fora do escopo
 
-- Senha própria, convite e permissão por projeto.
+- Senha própria e convite.
+- Permissão por projeto (SPEC-022, ADR-0016).
 - O instrumento da avaliação com bolsistas, que é texto do TCC, não código.
 - Infraestrutura de nuvem própria.
 

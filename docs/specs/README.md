@@ -42,8 +42,8 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | Ordem | Spec | Título | Requisitos | CBBs | Depende de | Marco | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | [001](finalizadas/001-fatia-vertical.md) | Fatia vertical: scaffold, um repositório e uma pergunta com citação | RF06 (parcial), RF12, RF16 (parcial), RNF01, RNF05, RNF08 | B2, Suporte | — | Fatia vertical (2026-10-18) | Concluída |
-| 2 | [002](backlog/002-inventario-projetos.md) | Inventário da organização e projetos na interface | RF01, RNF02, RNF05 | C1, B3 | SPEC-001 | Fatia vertical (2026-10-18) | Rascunho |
-| 3 | [003](backlog/003-ingestao-completa.md) | Ingestão completa: issues, PRs e commits, classificação e filtro de segredos | RF15, RF18, RF12, RNF02 | C1, C2 | SPEC-002 | Fatia vertical (2026-10-18) | Rascunho |
+| 2 | [003](backlog/003-ingestao-completa.md) | Ingestão completa: issues, PRs e commits, classificação e filtro de segredos | RF15, RF18, RF12, RNF02 | C1, C2 | SPEC-001 | Fatia vertical (2026-10-21) | Rascunho |
+| 3 | [002](backlog/002-inventario-projetos.md) | Inventário da organização e projetos na interface | RF01, RNF02, RNF05 | C1, B3 | SPEC-001 | Núcleo (2026-10-25) | Rascunho |
 | 4 | [004](backlog/004-golden.md) | Golden: formato, validador, teste do A3 e primeiras perguntas | RF08 | B2, Avaliação | SPEC-002, SPEC-003, `pendência: Golden` | Núcleo (2026-10-25) | Rascunho |
 | 5 | [005](backlog/005-gestao-repositorios.md) | Gestão dos repositórios: estado e ações por `jobs` | RF02, RNF02 | C1, C2 | SPEC-002, SPEC-003 | Núcleo (2026-10-25) | Rascunho |
 | 6 | [006](backlog/006-perfil-consultas.md) | Perfil versionado e registro de consultas | RF16, RF09 (só a versão do perfil), RNF03, RNF04, RNF09 | C4, Suporte | SPEC-001 | Núcleo (2026-10-25) | Rascunho |
@@ -60,14 +60,16 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | 17 | [017](backlog/017-perfis-politica.md) | Perfis editáveis e política de resposta | RF09, RF10 | Suporte | SPEC-002, SPEC-006 | Complementos | Rascunho |
 | 18 | [018](backlog/018-feedback.md) | Feedback nas respostas | RF17 | C4 | SPEC-007 | Complementos | Rascunho |
 | 19 | [019](backlog/019-mermaid.md) | Diagramas mermaid nas respostas | RF07 | B2 | SPEC-007 | Complementos | Rascunho |
-| 20 | [020](backlog/020-busca-hibrida.md) | Busca híbrida (BM25 com vetorial) | Bônus dos requisitos funcionais; toca RF06 e RF09 (peso entre busca léxica e vetorial) | B2 | SPEC-007, SPEC-010 | Bônus | Rascunho |
-| 21 | [021](backlog/021-mcp.md) | Exposição via MCP | Bônus dos requisitos funcionais | B2 | SPEC-007 | Bônus | Rascunho |
+| 20 | [022](backlog/022-permissao-projeto.md) | Permissão por projeto | RF11 (ADR-0016), RF01, RF06, RF13 | Suporte, B3 | SPEC-002, SPEC-007, SPEC-008, SPEC-014 | Complementos | Rascunho |
+| 21 | [023](backlog/023-chunking-configuravel.md) | Chunking configurável pelo admin e guia de chunking | RF09, RF02, RF11, RF19 | B3, Suporte | SPEC-005, SPEC-006, SPEC-014 | Complementos | Rascunho |
+| 22 | [020](backlog/020-busca-hibrida.md) | Busca híbrida (BM25 com vetorial) | Bônus dos requisitos funcionais; toca RF06 e RF09 (peso entre busca léxica e vetorial) | B2 | SPEC-007, SPEC-010 | Bônus | Rascunho |
+| 23 | [021](backlog/021-mcp.md) | Exposição via MCP | Bônus dos requisitos funcionais | B2 | SPEC-007 | Bônus | Rascunho |
 
 Marcos:
 
 | Marco | Data | Fecha com |
 | --- | --- | --- |
-| Fatia vertical | 2026-10-18 | Uma pergunta de "por quê" respondida com citação e o catálogo com contagem por classe |
+| Fatia vertical | 2026-10-21 (era 2026-10-18) | Uma pergunta de "por quê" respondida com citação e o catálogo com contagem por classe |
 | Núcleo | 2026-10-25 | Os requisitos Must no chat, consulta registrada em `consultas` e o golden validado |
 | Avaliação | 2026-11-01 | A tabela de resultados das quatro configurações e uma métrica por CBB |
 | Complementos | Sem data | Requisitos Should e Could; só entram se os Must fecharem |
