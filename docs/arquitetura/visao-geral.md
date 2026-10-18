@@ -81,10 +81,10 @@ No código, tudo fica em `src/rag_fabrica/`:
 | `dominio/` | Entidades, a taxonomia `ClasseAtivo` (ADR-0015), o `TipoFonte` (código, doc, issue, PR, commit) que define o link da citação, o `Ativo` da camada prata, `Discussao` e `MensagemCommit`, papéis (`Papel`, `Usuario`), inventário, projetos e `Job` |
 | `portas/` | `Protocol`s: `Coletor`, `Historico` (commits e mensagens de todos os ramos), `Rastreador` (issues e PRs), `Organizacao`, `Embedder`, `IndiceVetorial`, `Gerador`, `Catalogo`, `Fila` e `Relogio` |
 | `aplicacao/` | Casos de uso: `ingerir`, `responder`, `catalogo`, `levantamento` (inventário), `inventario`, `projetos`, `jobs` e `execucao` (worker), com `acesso.exigir_admin`; mais a seleção e a classificação (`selecao`), o filtro de segredos (`segredos`), a camada prata (`ativos`), o chunking e o prompt |
-| `adaptadores/` | `git.py` (clone e `git log`), `github.py` (GraphQL com `urllib`: inventário e o `RastreadorGitHub`, que grava issues e PRs na camada bruta), `chroma.py`, `gemini.py`, `sqlite/` (catálogo, fila `jobs` e migrações em SQL) e `relogio.py` |
+| `adaptadores/` | `git.py` (clone, árvore de cada ramo com `ls-tree` e `cat-file --batch`, sem checkout, e `git log`), `github.py` (GraphQL com `urllib`: inventário e o `RastreadorGitHub`, que grava issues e PRs na camada bruta), `chroma.py`, `gemini.py`, `sqlite/` (catálogo, fila `jobs` e migrações em SQL) e `relogio.py` |
 | `composicao.py` | Lê o `.env`, monta os casos de uso e define o admin local até o login (SPEC-014) |
 | `app/` | Streamlit: `main.py` com `st.navigation` por papel e as páginas em `app_pages/` (chat, Admin › Inventário, Admin › Projetos) |
-| `cli/` | `worker.py` (`rag-worker executar` consome `jobs`; `rag-worker ingerir` roda direto); a CLI de avaliação vem na SPEC-010 |
+| `cli/` | `worker.py` (`rag-worker executar` consome `jobs`; `rag-worker ingerir` roda direto, e `--estimar` só conta o custo); a CLI de avaliação vem na SPEC-010 |
 
 Os contratos do import-linter ficam em `pyproject.toml`, e o CI os confere em todo PR. Um deles impede o app de importar `ingerir`, `levantamento` e `execucao`: o trabalho longo só roda no worker.
 
@@ -104,10 +104,10 @@ Cada pergunta passa por duas chamadas ao LLM e uma busca no escopo da conversa, 
 
 | Camada | Onde | Conteúdo |
 | --- | --- | --- |
-| Bruta | Disco (`dados/bruto/<owner>/`) | Clone de cada repositório e `<nome>.discussoes.json` com issues e PRs, como vieram do GitHub. Reprocessar (`--reprocessar`) lê só daqui |
-| Prata | Memória do worker | `Ativo`s: arquivos, issues, PRs e commits, cada um com classe (RF15) e texto com segredos mascarados (RF18) |
-| Índice | ChromaDB | Chunks de até 2.048 tokens com embedding de 768 dimensões, uma collection por repositório |
-| Operacional | SQLite | Projetos, repositórios, usuários, conversas, perfis versionados, `jobs`, `consultas`, feedback |
+| Bruta | Disco (`dados/bruto/<owner>/`) | Clone de cada repositório, com todos os ramos do remoto, e `<nome>.discussoes.json` com issues e PRs, como vieram do GitHub. Reprocessar (`--reprocessar`) lê só daqui |
+| Prata | Memória do worker | `Ativo`s: versões de arquivo de todos os ramos (uma por par caminho e blob), issues, PRs e commits, cada um com classe (RF15) e texto com segredos mascarados (RF18) |
+| Índice | ChromaDB | Chunks de até 2.048 tokens com embedding de 768 dimensões, uma collection por repositório. O ramo é metadado (`ramos`, `ramo_citado`, `blob`), e a citação usa a ponta do ramo padrão ou, se o arquivo não está nele, a do ramo mais recente que o contém (ADR-0017) |
+| Operacional | SQLite | Projetos, repositórios (com os ramos e as pontas da última ingestão em `repositorios_ramos`), usuários, conversas, perfis versionados, `jobs`, `consultas`, feedback |
 
 ## Regras de arquitetura
 

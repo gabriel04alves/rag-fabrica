@@ -58,7 +58,7 @@ uv run pytest                                    # testes, sem rede (CI)
 uv run pytest -m integracao                      # testes que chamam a Gemini API
 uv run lint-imports                              # fronteiras da arquitetura
 uv run rag-worker executar [--uma-vez]           # worker: consome a fila jobs
-uv run rag-worker ingerir <owner/repo> [--reprocessar]  # worker: ingere um repositório, sem a fila; --reprocessar lê só o disco
+uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]  # worker: ingere um repositório, sem a fila; --reprocessar lê só o disco; --estimar só conta o custo
 uv run streamlit run src/rag_fabrica/app/main.py # app
 ```
 

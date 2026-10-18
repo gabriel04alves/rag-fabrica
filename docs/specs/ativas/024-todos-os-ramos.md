@@ -134,7 +134,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 5. Chroma: metadados `ramos`, `blob` e `ramo_citado`, ida e volta
 - [x] 6. SQLite: migração `006` e `repositorios_ramos` no `registrar_repositorio`
 - [x] 7. Worker: contagens no resultado do job e na saída de `ingerir`; flag `--estimar`
-- [ ] 8. Documentação: `visao-geral.md` (leitura por ramo, metadados), `AGENTS.md` (comando `--estimar`) e `aprendizados.md` (lista nos metadados do Chroma)
+- [x] 8. Documentação: `visao-geral.md` (leitura por ramo, metadados), `AGENTS.md` (comando `--estimar`) e `aprendizados.md` (lista nos metadados do Chroma)
 - [ ] 9. Medir o custo no `FabricaAD_backend` e no `fabricaHackathon_frontEnd` com `--estimar`, antes de qualquer ingestão em escala
 
 ## Verificação

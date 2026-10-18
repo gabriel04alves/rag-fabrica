@@ -9,6 +9,7 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 - **2026-10-04:** o Streamlit 1.59 renderiza mermaid no `st.markdown` e tem `st.mermaid_chart` ([notas](https://github.com/streamlit/docs/pull/1498)).
 
 - **2026-10-18:** no ChromaDB 1.5, a collection precisa de `embedding_function=None` ao criar e ao abrir. Sem isso, o Chroma usa a função padrão, que baixa um modelo ONNX. O espaço cosseno e os parâmetros HNSW vão em `configuration={"hnsw": {...}}`, não mais em `metadata`. Com `embedding_function=None`, ler `collection.configuration` emite um `DeprecationWarning` ("legacy embedding function config"), que é inofensivo.
+- **2026-10-18:** o ChromaDB 1.5.9 aceita lista de strings como valor de metadado e filtra com `where={"campo": {"$contains": "valor"}}`, mas recusa lista vazia (`ValueError: Expected metadata list value ... to be non-empty`). Omita a chave quando a lista está vazia (SPEC-024).
 - **2026-10-18:** o ChromaDB exige nome de collection com 3 a 512 caracteres de `[a-zA-Z0-9._-]`, começando e terminando em letra ou número.
 - **2026-10-18:** o import-linter com `include_external_packages = true` também confere módulos da biblioteca padrão. Um contrato `forbidden` com `sqlite3` pega o import no núcleo.
 - **2026-10-18:** o import-linter só confere módulos de pacotes com `__init__.py`. As páginas do `st.navigation` em `app/app_pages/` precisam dele, ou os imports delas escapam dos contratos.
