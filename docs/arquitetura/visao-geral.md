@@ -74,7 +74,19 @@ flowchart TB
     adaptadores -. implementam .-> portas
 ```
 
-Os nomes dos pacotes ainda não existem no código. Quando existirem, este diagrama passa a usar os nomes reais, e o contrato do import-linter fica em `pyproject.toml`.
+No código, tudo fica em `src/rag_fabrica/`:
+
+| Pacote | Papel |
+| --- | --- |
+| `dominio/` | Entidades e a taxonomia `ClasseAtivo` (ADR-0015) |
+| `portas/` | `Protocol`s: `Coletor`, `Embedder`, `IndiceVetorial`, `Gerador`, `Catalogo` e `Relogio` |
+| `aplicacao/` | Casos de uso (`ingerir`, `responder`, `catalogo`), mais a seleção de arquivos, o chunking e o prompt |
+| `adaptadores/` | `git.py`, `chroma.py`, `gemini.py`, `sqlite/` (com migrações em SQL) e `relogio.py` |
+| `composicao.py` | Lê o `.env` e monta os casos de uso |
+| `app/` | Streamlit (`main.py`) |
+| `cli/` | `worker.py` (`rag-worker`); a CLI de avaliação vem na SPEC-010 |
+
+Os contratos do import-linter ficam em `pyproject.toml`, e o CI os confere em todo PR.
 
 ## Fluxo de uma pergunta
 
