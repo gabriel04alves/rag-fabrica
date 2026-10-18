@@ -14,7 +14,7 @@
 
 ## Próximo passo
 
-1. `/verificar` da SPEC-002, com um novo levantamento real (as pontas dos ramos só se preenchem ao rodar o inventário de novo); depois `/revisar`.
+1. `/pr` da SPEC-002: verificada (commit `83ebdbc`) e revisada três vezes, sem ajustes pendentes.
 2. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, fazer o teste decisivo da classe A3 e levar o resultado ao orientador.
 3. Decidir o ADR-0017 e criar a spec de ingestão de todos os ramos com o `/roadmap`, antes ou junto da SPEC-003.
 
@@ -47,3 +47,4 @@
 | 2026-10-18 | SPEC-002: tarefas da revisão concluídas (ramos, SHA, repositório vazio) |
 | 2026-10-18 | SPEC-002: segunda verificação (ramos e SHA no inventário real) e segunda revisão, com uma tarefa nova (ponta de cada ramo) |
 | 2026-10-18 | SPEC-002: tarefa da segunda revisão concluída (ponta de cada ramo e CSV dos ramos) |
+| 2026-10-18 | SPEC-002: terceira verificação (pontas dos ramos reproduzem as contagens) e terceira revisão, sem ajustes |

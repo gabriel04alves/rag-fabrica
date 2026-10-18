@@ -203,7 +203,7 @@ página sem exceção: True | botões: ['Baixar CSV', 'Baixar CSV dos ramos']
 
 ## Revisão acadêmica
 
-**Segunda revisão: 2026-10-18, commit `32bb3a7`.** Ela confere as tarefas 11 a 13, que vieram da primeira revisão (commit `f6b73de`, decisões na tabela abaixo).
+**Terceira revisão: 2026-10-18, commit `1e52304`.** Ela confere a tarefa 14, que veio da segunda revisão (commit `32bb3a7`). A primeira revisão (commit `f6b73de`) abriu as tarefas 11 a 13. A tabela abaixo reúne as decisões das três.
 
 - **CBBs:** C1 (identificação: o inventário da organização) e B3 (projetos como estrutura do repositório de ativos), com a fila `jobs` como suporte de RF02 e RNF02.
 - **Objetivo específico 1:** caracterizar o estado atual; o inventário é a tabela do diagnóstico. Em parte, também o objetivo 3 (segregação de contextos por projeto).
@@ -214,7 +214,8 @@ página sem exceção: True | botões: ['Baixar CSV', 'Baixar CSV dos ramos']
   - a avaliação: nenhum caminho paralelo;
   - os segredos: token testado e conferido no banco real;
   - o escopo;
-  - os ramos, coerentes com o ADR-0017.
+  - os ramos, coerentes com o ADR-0017;
+  - a reprodução das contagens: a partir das pontas gravadas, o `git rev-list` refaz os 143 commits de `FabricaAD_backend` (RNF03).
 
 | Ponto | Decisão | Onde ficou |
 | --- | --- | --- |
@@ -225,7 +226,8 @@ página sem exceção: True | botões: ['Baixar CSV', 'Baixar CSV dos ramos']
 | Mensagem crua do git para repositório vazio | Ajustado | Tarefa 13 (feita) |
 | Campo Requisitos omitia RNF04, RF02 e RF11 parciais | Corrigido na spec | Spec |
 | "Contribuidores" conta e-mails de autor distintos | Aceito como está | Delimitação no texto (Cap. 5) |
-| As contagens de todos os ramos não se reproduzem só pelo SHA do ramo padrão | Ajustar nesta entrega: guardar a ponta de cada ramo | Tarefa nova (segunda revisão) |
+| As contagens de todos os ramos não se reproduzem só pelo SHA do ramo padrão | Ajustado: a ponta de cada ramo fica em `inventario_ramos` e no CSV dos ramos | Tarefa 14 (feita) |
+| O CSV dos ramos exporta os nomes de ramo como estão; o código não garante que nenhum tenha nome de pessoa (RNF04) | Aceito como está: nenhum dos 393 nomes distintos do levantamento real tem nome de pessoa | Delimitação no texto (Cap. 5) |
 
 ### Para o texto
 
@@ -239,6 +241,7 @@ página sem exceção: True | botões: ['Baixar CSV', 'Baixar CSV dos ramos']
   - papel conferido no núcleo (ADR-0002).
 - **Pergunta da banca que se abre:** "se as issues quase não têm discussão, onde está o porquê?". A resposta depende do teste decisivo e da conversa com o orientador: mensagens de commit, descrições de PR e proveniência (B4).
 - **Delimitações:**
+  - os nomes de ramo são exportados sem alteração; o levantamento de 2026-10-18 não teve nenhum com nome de pessoa;
   - contribuidores contados por e-mail distinto;
   - arquivos e linhas medidos no ramo padrão até o ADR-0017;
   - o inventário conta candidatos e não julga se uma thread explica uma decisão.
