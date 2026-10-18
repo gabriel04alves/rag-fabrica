@@ -157,7 +157,7 @@ Cada tarefa é um commit, com testes quando é código.
 - [x] 8. Adaptador Gemini (embeddings normalizados a 768 e geração), com teste marcado `integracao`
 - [x] 9. Adaptador SQLite: WAL, migrações, `repositorios` e `consultas`, com testes
 - [x] 10. Caso de uso `responder`: prompt, citação `[n]`, fontes e registro em `consultas`, testado com fakes
-- [ ] 11. Composição e comando `rag-worker ingerir`
+- [x] 11. Composição e comando `rag-worker ingerir`
 - [ ] 12. Página de chat no Streamlit, com teste de fumaça via `AppTest` e composição falsa
 - [ ] 13. Documentação: comandos no `AGENTS.md` e no `README.md`, nomes reais dos pacotes em `visao-geral.md` e armadilhas em `aprendizados.md`
 
@@ -178,3 +178,6 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
   - As citações `[n]` do modelo são renumeradas na ordem das fontes citadas, para que o número no texto bata com a lista exibida.
   - Citações fora do intervalo ficam como estão.
   - Entrou o caso de uso `ListarRepositorios` (`aplicacao/catalogo.py`), para o app montar o escopo sem tocar no catálogo (RNF01).
+- **Tarefa 11, composição:**
+  - Variáveis do processo têm precedência sobre o `.env`, para que o Docker Compose (SPEC-009) possa passá-las. A leitura continua só na composição.
+  - O relógio real ficou em `adaptadores/relogio.py`.
