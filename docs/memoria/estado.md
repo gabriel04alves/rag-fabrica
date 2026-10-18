@@ -5,7 +5,7 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-005** (gestão dos repositórios: estado e ações por `jobs`) foi aprovada em 2026-10-18 e está em [`ativas/`](../specs/ativas/005-gestao-repositorios.md), na branch `feat/005-gestao-repositorios`, com PR em rascunho. Nenhum ADR novo.
+- **SPEC-005** (gestão dos repositórios: estado e ações por `jobs`): tarefas concluídas em 2026-10-18, na branch `feat/005-gestao-repositorios` ([PR #12](https://github.com/gabriel04alves/rag-fabrica/pull/12), em rascunho). 321 testes e 6 contratos passam; falta o passo manual com o worker real.
 - **SPEC-024** (arquivos de todos os ramos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/024-todos-os-ramos.md). O [PR #10](https://github.com/gabriel04alves/rag-fabrica/pull/10) está pronto para revisão.
   - Verificada em três rodadas. A primeira parou na cota diária do `gemini-embedding-001`, o que levou à troca para o `gemini-embedding-2` (ADRs 0020 e 0021, aceitos). A segunda e a terceira passaram em todos os critérios: 274 testes, 6 contratos e o `FabricaAD_backend` real com 281 chunks de código, nenhum no `main`.
   - Revisada duas vezes. A primeira deixou a tarefa 13 (arquivos distintos para a métrica C1); as demais decisões viraram pendências para a SPEC-007 e critérios nas SPEC-004, 006 e 012.
@@ -22,7 +22,7 @@
 
 ## Próximo passo
 
-1. `/implementar` da SPEC-005 (9 tarefas). O passo manual de sincronizar e reindexar gasta cota de embedding: usar o menor repositório ingerido.
+1. `/verificar` da SPEC-005, com o passo manual no app e no worker. Sincronizar e reindexar gastam cota de embedding: usar o menor repositório ingerido.
 2. Revisão do PR #10 no GitHub e `/merge`, se ainda não foi feito.
 3. Depois, a SPEC-006 (perfil e consultas). `/plano 026` e `/plano 027` pedem antes os ADRs 0018 e 0019 aceitos.
 4. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
@@ -75,3 +75,4 @@
 | 2026-10-18 | SPEC-024: troca para o `gemini-embedding-2` (ADRs 0020 e 0021 aceitos), segunda verificação com todos os critérios e revisão acadêmica com a tarefa 13 |
 | 2026-10-18 | SPEC-024 concluída |
 | 2026-10-18 | SPEC-005 (gestão dos repositórios) planejada e aprovada |
+| 2026-10-18 | SPEC-005: tarefas concluídas (domínio, SQLite, Chroma, portas, casos de uso, worker, composição, página Admin › Repositórios e docs) |
