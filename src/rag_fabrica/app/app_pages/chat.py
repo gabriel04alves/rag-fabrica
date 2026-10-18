@@ -10,8 +10,7 @@ casos = servicos()
 
 def fontes_em_markdown(resposta: Resposta) -> str:
     linhas = [
-        f"{n}. [{f.repositorio.nome_completo} · `{f.caminho}` "
-        f"L{f.linha_inicial}–L{f.linha_final}]({f.permalink()})"
+        f"{n}. [{f.repositorio.nome_completo} · {f.rotulo()}]({f.permalink()})"
         for n, f in enumerate(resposta.fontes, start=1)
     ]
     return "\n".join(linhas)
