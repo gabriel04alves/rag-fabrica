@@ -1,6 +1,6 @@
 # SPEC-028: Gestão dos projetos: renomear, editar repositórios e remover
 
-- **Status:** Aprovada (2026-10-18)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF01, RF11 (papel de admin no núcleo)
 - **CBBs:** B3, C1
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-002
 - **Marco:** Núcleo (2026-10-25)
 - **Branch:** `feat/028-gestao-projetos`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#14](https://github.com/gabriel04alves/rag-fabrica/pull/14)
 
 ## Objetivo
 
