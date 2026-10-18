@@ -5,18 +5,18 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-002** (inventário da organização e projetos): verificada e revisada em 2026-10-18, na branch `feat/002-inventario-projetos` ([PR #5](https://github.com/gabriel04alves/rag-fabrica/pull/5), em rascunho).
-  - Inventário real: 46 repositórios da `fabricadesoftware-ifc`; só 2 issues e 25 PRs com 3 ou mais comentários (classe A3 fraca, a levar ao orientador).
-  - As tarefas das duas revisões estão concluídas: commits de todos os ramos, SHA medido, mensagem para repositório vazio e ponta de cada ramo (migrações 003 a 005). 179 testes e 6 contratos passam.
-  - A revisão também propôs o [ADR-0017](../adr/0017-ingerir-todos-os-ramos.md): ingerir todos os ramos e commits, a pedido do humano.
+- **SPEC-002** (inventário da organização e projetos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/002-inventario-projetos.md). O [PR #5](https://github.com/gabriel04alves/rag-fabrica/pull/5) está pronto para revisão.
+  - Verificada: 179 testes, 6 contratos do import-linter e o inventário real dos 46 repositórios da `fabricadesoftware-ifc`, com as pontas de 576 ramos.
+  - Revisada três vezes; as decisões abriram pendências para o orientador (classe A3 fraca), para o ADR-0017 (todos os ramos) e para o acesso do token aos privados.
 - **SPEC-001** (fatia vertical) foi concluída e integrada à `dev` (PR #3), assim como o roadmap revisado (PR #4).
 - O código fica em `src/rag_fabrica/`: domínio, portas, aplicação (`ingerir`, `responder`), adaptadores (git, Chroma, Gemini, SQLite), composição, app Streamlit e o worker `rag-worker`.
 
 ## Próximo passo
 
-1. `/pr` da SPEC-002: verificada (commit `83ebdbc`) e revisada três vezes, sem ajustes pendentes.
-2. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, fazer o teste decisivo da classe A3 e levar o resultado ao orientador.
-3. Decidir o ADR-0017 e criar a spec de ingestão de todos os ramos com o `/roadmap`, antes ou junto da SPEC-003.
+1. Revisão do PR #5 no GitHub e `/merge`.
+2. Decidir o ADR-0017 e encaixar a spec de ingestão de todos os ramos com o `/roadmap`, antes ou junto da SPEC-003.
+3. `/plano 003`: ingestão completa (classe A3, classificação e segredos), do marco Fatia vertical (2026-10-21).
+4. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
 
@@ -48,3 +48,4 @@
 | 2026-10-18 | SPEC-002: segunda verificação (ramos e SHA no inventário real) e segunda revisão, com uma tarefa nova (ponta de cada ramo) |
 | 2026-10-18 | SPEC-002: tarefa da segunda revisão concluída (ponta de cada ramo e CSV dos ramos) |
 | 2026-10-18 | SPEC-002: terceira verificação (pontas dos ramos reproduzem as contagens) e terceira revisão, sem ajustes |
+| 2026-10-18 | SPEC-002 concluída |

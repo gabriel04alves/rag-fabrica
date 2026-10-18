@@ -1,6 +1,6 @@
 # SPEC-002: Inventário da organização e projetos na interface
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-18)
 - **Tipo:** feat
 - **Requisitos:** RF01, RNF02, RNF05, RNF04, RF02 (parcial: a fila `jobs`), RF11 (parcial: papel conferido no núcleo, sem login)
 - **CBBs:** C1, B3

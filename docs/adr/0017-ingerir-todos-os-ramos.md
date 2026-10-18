@@ -3,7 +3,7 @@
 - **Status:** Proposto
 - **Data:** 2026-10-18
 - **Requisitos:** RF02, RF03, RF12, RF13, RF15, RNF03
-- **Origem:** revisão acadêmica da [SPEC-002](../specs/ativas/002-inventario-projetos.md), com o humano
+- **Origem:** revisão acadêmica da [SPEC-002](../specs/finalizadas/002-inventario-projetos.md), com o humano
 
 ## Contexto
 
