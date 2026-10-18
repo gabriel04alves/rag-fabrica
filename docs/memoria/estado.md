@@ -14,7 +14,7 @@
 
 ## Próximo passo
 
-1. `/verificar` da SPEC-002, com um novo levantamento real (as colunas de ramos e SHA só se preenchem ao rodar o inventário de novo); depois `/revisar`.
+1. `/implementar` da tarefa da segunda revisão da SPEC-002 (ponta de cada ramo no inventário, migração 005); depois `/verificar` e `/revisar`.
 2. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, fazer o teste decisivo da classe A3 e levar o resultado ao orientador.
 3. Decidir o ADR-0017 e criar a spec de ingestão de todos os ramos com o `/roadmap`, antes ou junto da SPEC-003.
 
@@ -45,3 +45,4 @@
 | 2026-10-18 | SPEC-002: tarefas concluídas (domínio, SQLite, portas, casos de uso, GitHub, worker, páginas de admin) |
 | 2026-10-18 | SPEC-002 verificada (inventário real de 46 repositórios) e revisada; ADR-0017 (todos os ramos) proposto |
 | 2026-10-18 | SPEC-002: tarefas da revisão concluídas (ramos, SHA, repositório vazio) |
+| 2026-10-18 | SPEC-002: segunda verificação (ramos e SHA no inventário real) e segunda revisão, com uma tarefa nova (ponta de cada ramo) |

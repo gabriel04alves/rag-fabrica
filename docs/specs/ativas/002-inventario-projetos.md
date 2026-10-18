@@ -170,6 +170,7 @@ Os módulos novos cabem nos cinco contratos atuais. Entra um sexto, "A interface
 - [x] Inventário conta commits e contribuidores de todos os ramos (`git log --all`) e registra o número de ramos e o ramo mais ativo; arquivos e linhas seguem no ramo padrão até o ADR-0017 (revisão acadêmica)
 - [x] Inventário guarda o SHA medido de cada repositório, na tabela e no CSV, com a migração 003 (RNF03, revisão acadêmica)
 - [x] Repositório vazio aparece como "repositório vazio, sem commits", e não com a mensagem crua do git (revisão acadêmica)
+- [ ] Inventário guarda o nome, o SHA da ponta e a data do último commit de cada ramo (tabela `inventario_ramos`, migração 005), para reproduzir as contagens de todos os ramos; a página de inventário oferece um segundo CSV com os ramos (RNF03, segunda revisão acadêmica)
 
 ## Verificação
 
@@ -206,27 +207,35 @@ O que a segunda rodada mudou nos números:
 
 ## Revisão acadêmica
 
-**2026-10-18, commit `f6b73de`.**
+**Segunda revisão: 2026-10-18, commit `32bb3a7`.** Ela confere as tarefas 11 a 13, que vieram da primeira revisão (commit `f6b73de`, decisões na tabela abaixo).
 
 - **CBBs:** C1 (identificação: o inventário da organização) e B3 (projetos como estrutura do repositório de ativos), com a fila `jobs` como suporte de RF02 e RNF02.
 - **Objetivo específico 1:** caracterizar o estado atual; o inventário é a tabela do diagnóstico. Em parte, também o objetivo 3 (segregação de contextos por projeto).
 - **Etapa da DSR:** projeto e desenvolvimento (3), com uma primeira demonstração (4) sobre a organização real.
-- **Sem ressalva:** a regra "RAG, não agente" (o `responder` não mudou), a taxonomia (o filtro reaproveita o `classificar` do `Enum` único), a avaliação (nenhum caminho paralelo), os segredos (token testado e conferido no banco real) e o escopo.
+- **Sem ressalva:**
+  - a regra "RAG, não agente": o `responder` não mudou;
+  - a taxonomia: o filtro reaproveita o `classificar` do `Enum` único;
+  - a avaliação: nenhum caminho paralelo;
+  - os segredos: token testado e conferido no banco real;
+  - o escopo;
+  - os ramos, coerentes com o ADR-0017.
 
 | Ponto | Decisão | Onde ficou |
 | --- | --- | --- |
 | Classe A3 fraca: 2 issues e 25 PRs com 3 ou mais comentários nos 46 repositórios | Levar ao orientador, depois do teste decisivo nos três projetos | `pendencias.md` (Com o Fábio, classe A3 fraca) |
-| O inventário e a ingestão medem só o ramo padrão; vários repositórios trabalham em `dev` | O humano quer ingerir sempre todos os ramos e commits, como parte central do trabalho. O inventário conta todos os ramos nesta entrega; a ingestão ganha ADR e spec própria | Tarefa nova; [ADR-0017](../../adr/0017-ingerir-todos-os-ramos.md) Proposto; `pendencias.md` |
+| O inventário e a ingestão mediam só o ramo padrão; em 28 dos 46 repositórios, o trabalho mais recente está fora dele | Ingerir sempre todos os ramos e commits é parte central do trabalho. O inventário já conta todos os ramos; a ingestão ganha ADR e spec própria | Tarefa 11 (feita); [ADR-0017](../../adr/0017-ingerir-todos-os-ramos.md) Proposto; `pendencias.md` |
 | Nenhum repositório privado no inventário, embora o humano tenha acesso a alguns | Conferir o acesso do token e rodar de novo; se não houver privados, a SPEC-022 entra na ordem de corte | `pendencias.md` (Repositórios privados no token) |
-| O inventário não guarda o SHA medido (RNF03) | Ajustar nesta entrega | Tarefa nova |
+| O inventário não guardava o SHA medido (RNF03) | Ajustado | Tarefa 12 (feita) |
+| Mensagem crua do git para repositório vazio | Ajustado | Tarefa 13 (feita) |
 | Campo Requisitos omitia RNF04, RF02 e RF11 parciais | Corrigido na spec | Spec |
-| Mensagem crua do git para repositório vazio | Ajustar nesta entrega | Tarefa nova |
-| "Contribuidores" conta e-mails de autor distintos; uma pessoa com dois e-mails conta duas vezes | Aceito como está | Delimitação no texto (Cap. 5) |
+| "Contribuidores" conta e-mails de autor distintos | Aceito como está | Delimitação no texto (Cap. 5) |
+| As contagens de todos os ramos não se reproduzem só pelo SHA do ramo padrão | Ajustar nesta entrega: guardar a ponta de cada ramo | Tarefa nova (segunda revisão) |
 
 ### Para o texto
 
 - **Cap. 5, diagnóstico (objetivo 1):** a tabela do inventário (CSV) caracteriza a organização: 46 repositórios entre 2019 e 2026, a presença rara de ADR (1 repositório) e de docs, e a atividade por semestre e por ano, que mostra a rotatividade. O ano entra por causa dos bolsistas do ensino médio.
 - **Cap. 5, achado:** a escassez de discussão em issues e PRs. É evidência sobre o CBB C1 e sobre a cultura (B1, fora do escopo) e alimenta as recomendações do objetivo 6.
+- **Cap. 5, achado:** em 28 dos 46 repositórios, o trabalho mais recente está fora do ramo padrão, em geral em `dev`. Um levantamento só do ramo padrão subestimaria a atividade (`FabricaAD_backend`: 1 commit no `main`, 143 em todos os ramos). Isso justifica o ADR-0017 no Cap. 4.
 - **Cap. 4, decisões de projeto:**
   - inventário como job do worker, para não travar a interface (RF02);
   - autor como hash do e-mail, para que a autoria não saia do adaptador (RNF04);
