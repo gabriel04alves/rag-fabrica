@@ -21,8 +21,8 @@
 
 ## Próximo passo
 
-1. Revisão do PR #10 no GitHub e `/merge`.
-2. A SPEC-006 (perfil e consultas, com o embedder, o ramo e o blob no log) é a próxima elegível. Depois, `/plano 026` e `/plano 027`, que pedem antes os ADRs 0018 e 0019 aceitos.
+1. `/plano 028` (gestão dos projetos): não depende da cota de embeddings e pode andar enquanto a SPEC-005 espera o limite diário.
+2. Retomar a SPEC-005 em `feat/005-gestao-repositorios` quando a cota liberar; depois `/plano 029`. A SPEC-006 segue elegível, e as 026 e 027 pedem antes os ADRs 0018 e 0019 aceitos.
 3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
@@ -72,3 +72,4 @@
 | 2026-10-18 | SPEC-024: tarefas concluídas (domínio, leitura por ramo, prata, embedding deduplicado, Chroma, SQLite, worker, docs e custo medido) |
 | 2026-10-18 | SPEC-024: troca para o `gemini-embedding-2` (ADRs 0020 e 0021 aceitos), segunda verificação com todos os critérios e revisão acadêmica com a tarefa 13 |
 | 2026-10-18 | SPEC-024 concluída |
+| 2026-10-18 | Roadmap revisado: SPEC-028 (gestão dos projetos) e SPEC-029 (acompanhamento da indexação) novas, no Núcleo |
