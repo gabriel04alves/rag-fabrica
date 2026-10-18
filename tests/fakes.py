@@ -13,6 +13,7 @@ from rag_fabrica.dominio import (
     Chunk,
     Commit,
     Consulta,
+    Discussao,
     Discussoes,
     Job,
     LinhaInventario,
@@ -64,6 +65,16 @@ class ColetorFalso:
             sha=self.sha,
             arquivos=[Arquivo(c, t) for c, t in self.arquivos.items()],
         )
+
+
+class RastreadorFalso:
+    def __init__(self, discussoes: list[Discussao] | None = None):
+        self.lista = discussoes or []
+        self.atualizacoes: list[bool] = []
+
+    def discussoes(self, repositorio: Repositorio, atualizar: bool = True) -> list[Discussao]:
+        self.atualizacoes.append(atualizar)
+        return self.lista
 
 
 class EmbedderFalso:

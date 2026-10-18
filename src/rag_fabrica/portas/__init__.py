@@ -13,6 +13,7 @@ from rag_fabrica.dominio import (
     Chunk,
     Commit,
     Consulta,
+    Discussao,
     Discussoes,
     Job,
     LinhaInventario,
@@ -61,6 +62,15 @@ class Organizacao(Protocol):
 
     def contar_discussoes(self, repositorio: Repositorio, minimo: int) -> Discussoes:
         """Issues e PRs com `minimo` comentários ou mais, contando os de revisão."""
+        ...
+
+
+@runtime_checkable
+class Rastreador(Protocol):
+    """Issues e PRs de um repositório, a classe A3 (RF15)."""
+
+    def discussoes(self, repositorio: Repositorio, atualizar: bool = True) -> list[Discussao]:
+        """Com `atualizar`, consulta a API e grava o bruto em disco; sem, lê só do disco (ADR-0009)."""
         ...
 
 
@@ -167,6 +177,7 @@ __all__ = [
     "Historico",
     "IndiceVetorial",
     "Organizacao",
+    "Rastreador",
     "Relogio",
     "Vetor",
 ]
