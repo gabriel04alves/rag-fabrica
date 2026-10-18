@@ -1,12 +1,13 @@
-"""Escolhe os arquivos que viram ativos e dá a classe de cada um (RF15).
+"""Escolhe os arquivos que viram ativos e dá a classe de cada ativo (RF15).
 
-O filtro de segredos por padrão de credencial é da SPEC-003; aqui só se
-descartam arquivos `.env`, por higiene.
+A regra fica toda aqui: código é A1; README, docs e ADR são A2; issue, PR e
+mensagem de commit são A3, pela origem. Os arquivos `.env` saem por higiene; o
+filtro de segredos por padrão de credencial está em `segredos.py`.
 """
 
 from pathlib import PurePosixPath
 
-from rag_fabrica.dominio import ClasseAtivo
+from rag_fabrica.dominio import ClasseAtivo, TipoFonte
 
 TAMANHO_MAXIMO = 200 * 1024  # bytes
 
@@ -51,17 +52,47 @@ SUFIXOS_CODIGO = {
 
 NOMES_CODIGO = {"Dockerfile", "Makefile", "Procfile"}
 
+DIRETORIOS_DOCS = {"docs", "doc", "documentation", "wiki"}
+DIRETORIOS_ADR = {"adr", "adrs", "decisions", "decisoes"}
+
+# Marcação e dados dentro de docs ou ADR são documentação; código executável
+# ali (como o `conf.py` do Sphinx) continua código.
+SUFIXOS_MARCACAO = {".html", ".yml", ".yaml", ".json", ".toml"}
+
+CLASSE_POR_FONTE = {
+    TipoFonte.CODIGO: ClasseAtivo.CODIGO,
+    TipoFonte.DOC: ClasseAtivo.DOCUMENTACAO,
+    TipoFonte.ISSUE: ClasseAtivo.RACIOCINIO,
+    TipoFonte.PR: ClasseAtivo.RACIOCINIO,
+    TipoFonte.COMMIT: ClasseAtivo.RACIOCINIO,
+}
+
 
 def classificar(caminho: str, conteudo: str) -> ClasseAtivo | None:
     """Classe do arquivo, ou `None` se ele não deve ser ingerido."""
     path = PurePosixPath(caminho)
     if _e_ruido(path) or _conteudo_invalido(conteudo):
         return None
-    if path.suffix.lower() in SUFIXOS_DOCUMENTACAO:
+    sufixo = path.suffix.lower()
+    if sufixo in SUFIXOS_DOCUMENTACAO or (sufixo in SUFIXOS_MARCACAO and _em_docs(path)):
         return ClasseAtivo.DOCUMENTACAO
     if path.suffix.lower() in SUFIXOS_CODIGO or path.name in NOMES_CODIGO:
         return ClasseAtivo.CODIGO
     return None
+
+
+def classe_da_fonte(tipo: TipoFonte) -> ClasseAtivo:
+    """Classe pela origem: issue, PR e commit guardam o porquê (A3)."""
+    return CLASSE_POR_FONTE[tipo]
+
+
+def tipo_do_arquivo(classe: ClasseAtivo) -> TipoFonte:
+    return TipoFonte.DOC if classe is ClasseAtivo.DOCUMENTACAO else TipoFonte.CODIGO
+
+
+def _em_docs(path: PurePosixPath) -> bool:
+    diretorios = {p.lower() for p in path.parts[:-1]}
+    return bool(diretorios & (DIRETORIOS_DOCS | DIRETORIOS_ADR))
 
 
 def _e_ruido(path: PurePosixPath) -> bool:

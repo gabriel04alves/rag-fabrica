@@ -128,7 +128,7 @@ Cada tarefa é um commit, com teste quando é código.
 
 - [x] 1. Domínio: `TipoFonte`, `Discussao`, `Comentario`, `MensagemCommit`, `Ativo`, `ResultadoIngestao`; `tipo_fonte` em `Chunk` e `Fonte`, com `permalink()` e `rotulo()` por tipo
 - [x] 2. Filtro de segredos (`aplicacao/segredos.py`), com testes por padrão e de falso positivo
-- [ ] 3. Classificação: regra de A2 por diretório em `selecao.py` e classe A3 por tipo de fonte
+- [x] 3. Classificação: regra de A2 por diretório em `selecao.py` e classe A3 por tipo de fonte
 - [ ] 4. `ColetorGit`: `capturar(atualizar=False)` sem `fetch` e `mensagens()` de todos os ramos, sem merges e sem repetir
 - [ ] 5. `Rastreador` no adaptador GitHub: GraphQL de issues e PRs com comentários de revisão, JSON bruto em disco e releitura sem API
 - [ ] 6. Ativos e chunking da prata (`ativos.py`, cabeçalho repetido) e `Ingerir` com reprocessar e `ResultadoIngestao`
@@ -151,5 +151,6 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - **Roadmap de 2026-10-18:** passou a vir antes da SPEC-002 e a depender só da SPEC-001, para que a pergunta de "por quê" (classe A3) feche o marco Fatia vertical.
 
 - **Plano de 2026-10-18, divergência com a skill:** a skill `tcc-rag-fabrica` põe a camada prata no catálogo SQLite; `visao-geral.md` a põe no processamento do worker. O plano segue `visao-geral.md`, o que também mantém o texto das fontes fora do SQLite (RF18). Uma tabela de ativos fica como sugestão para a SPEC-015, se a sincronização incremental precisar dos hashes.
+- **Tarefa 3, regra de A2 por diretório:** o Plano dizia "qualquer arquivo em `docs/` ou num diretório de ADR é A2". O teste da SPEC-001 mantém `docs/conf.py` (Sphinx) como código, e com razão. Ficou: arquivos de marcação e dados (`.html`, `.yml`, `.yaml`, `.json`, `.toml`) em `docs/` ou num diretório de ADR são A2; código executável ali continua A1. As listas de diretórios saíram do `levantamento.py` para o `selecao.py`, para a regra ficar num lugar só.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
