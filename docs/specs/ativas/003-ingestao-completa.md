@@ -169,7 +169,43 @@ Observações do humano, para o `/revisar`:
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-10-18, commit `6dd5ef6`** (o verificado `50823c0` mais commits só de documentação).
+
+- **CBBs:** C1, com a identificação e a captura da classe A3, e C2, com a classificação de todo ativo pela regra e pelo `Enum` único.
+- **Objetivo específico:** o 3 (ingestão, catálogo e classificação).
+- **DSR:** etapas de projeto e desenvolvimento, e de demonstração: a pergunta de "por quê" respondida com citação de commit, issue e PR no `fabricaTransparencia`.
+- **Sem ressalva:**
+  - rastreio: todo o código serve aos RF12, RF15, RF18 e RNF02;
+  - RAG, não agente: o `responder` continua com uma chamada ao LLM;
+  - avaliação honesta: nenhum caminho paralelo de resposta;
+  - a classe vai em cada chunk, e a ablação "RAG sem A3" continua sendo um filtro.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| A classe A3 real é dominada por commits (121 de 155 no `fabricaTransparencia`), o que mistura commits e discussões no resultado central | Levar ao orientador, com a sugestão de reportar a ablação também por tipo de fonte | `pendencias.md`, item "Com o Fábio, classe A3 fraca" |
+| A data de coleta de issues e PRs não é registrada (RNF03, RF19) | Registrar como pendência, até a SPEC-010 | `pendencias.md`, "Data de coleta das discussões" |
+| A cota diária de embeddings não foi medida, e a SPEC-024 multiplica os chunks | Registrar como pendência, antes da SPEC-024 | `pendencias.md`, "Cota diária de embeddings" |
+| A skill põe a camada prata no SQLite; o repositório a mantém em memória | Registrar como lacuna de documentação | `pendencias.md`, "Lacunas de documentação" |
+| O golden referencia o PR por número, e o chunk usa o caminho `pull/N` | Anotado: a SPEC-010 converte um no outro | Esta seção |
+| As perguntas de histórico cobrem só o top-k | Já tratado como spec nova | SPEC-025 (roadmap de 2026-10-18) |
+
+### Para o texto
+
+- **Cap. 4 (artefato):**
+  - as três camadas da ingestão: a bruta em disco (clone e JSON de issues e PRs, reprocessável sem API), a prata em memória (ativo classificado e mascarado) e o índice;
+  - a regra de classificação por origem e caminho;
+  - o filtro de segredos por padrões de credencial, nas regras do gitleaks, aplicado antes do embedding;
+  - os commits de merge descartados, porque o porquê deles está no PR;
+  - a citação por tipo de fonte (permalink no SHA, `/issues/N`, `/pull/N` e `/commit/<sha>`);
+  - a espera da cota de embeddings no 429.
+- **Cap. 5 (diagnóstico e C1):**
+  - ativos por classe e por tipo nos repositórios ingeridos: o `fabricaTransparencia` tem 18 de código, 3 de documentação, 8 issues, 26 PRs e 121 commits, que viram 195 chunks; o `fabricaNews_backEnd`, 245 chunks;
+  - segredos achados por repositório: 1 no `fabricaNews_backEnd`;
+  - a proporção entre commits e discussões na classe A3.
+- **Perguntas da banca que a entrega abre:**
+  - Por que regex e não uma ferramenta de varredura? Resposta: sem dependência nova, com padrões consolidados e a contagem como achado; o limite é falso negativo.
+  - O porquê está nos commits ou nas discussões? Resposta: a ablação por tipo de fonte, que está com o orientador.
+  - Perguntas de resumo do histórico: são uma delimitação de um RAG sem agente, tratada em parte pela SPEC-025.
 
 ## Desvios e notas
 

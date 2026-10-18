@@ -14,7 +14,7 @@
 
 ## Próximo passo
 
-1. `/revisar` da SPEC-003, com duas observações do humano: a ingestão de autores (hoje na SPEC-008) e as perguntas de histórico. Marco Fatia vertical em 2026-10-21.
+1. `/pr` e `/merge` da SPEC-003, revisada em 2026-10-18 sem ajustes; as decisões foram para `pendencias.md`. Marco Fatia vertical em 2026-10-21.
 2. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
@@ -55,3 +55,4 @@
 | 2026-10-18 | SPEC-003: segunda verificação, mesma falha (cota de embeddings); índice do `fabricaTransparencia` ainda é anterior à SPEC-003 |
 | 2026-10-18 | SPEC-003: tarefa 11 concluída (espera da cota de embeddings no 429) |
 | 2026-10-18 | SPEC-003 verificada: todos os critérios passaram (terceira rodada, `fabricaTransparencia` com 155 chunks da classe A3) |
+| 2026-10-18 | SPEC-003 revisada: sem ajustes; pendências novas (data de coleta, cota diária) e dado da classe A3 levado ao orientador |
