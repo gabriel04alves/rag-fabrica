@@ -33,6 +33,7 @@ from rag_fabrica.aplicacao.projetos import (
     EscopoDoProjeto,
     ListarProjetos,
 )
+from rag_fabrica.aplicacao.remocao import RemoverRepositorio
 from rag_fabrica.aplicacao.responder import Responder
 from rag_fabrica.dominio import Papel, Usuario
 
@@ -117,10 +118,11 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
     coletor = ColetorGit(config.dir_dados / "bruto", token=config.github_token)
     catalogo = _catalogo(config)
     relogio = RelogioSistema()
+    indice = IndiceChroma(config.dir_dados / "chroma")
     ingerir = Ingerir(
         coletor=coletor,
         embedder=EmbedderGemini(cliente_gemini(config.gemini_api_key)),
-        indice=IndiceChroma(config.dir_dados / "chroma"),
+        indice=indice,
         catalogo=catalogo,
         relogio=relogio,
         historico=coletor,
@@ -137,7 +139,9 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
 
     return ServicosWorker(
         ingerir=ingerir,
-        executar=ExecutarProximoJob(_fila(config), relogio, levantar, ingerir),
+        executar=ExecutarProximoJob(
+            _fila(config), relogio, levantar, ingerir, catalogo, RemoverRepositorio(indice, catalogo)
+        ),
     )
 
 

@@ -2,8 +2,14 @@ import pytest
 
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
 from rag_fabrica.aplicacao.ingerir import Ingerir
+from rag_fabrica.aplicacao.remocao import RemoverRepositorio
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
-from rag_fabrica.dominio import AcessoNegado, Papel, Repositorio, StatusJob, TipoJob, Usuario
+from rag_fabrica.aplicacao.repositorios import (
+    SolicitarReindexacao,
+    SolicitarRemocao,
+    SolicitarSincronizacao,
+)
+from rag_fabrica.dominio import AcessoNegado, ClasseAtivo, Papel, Repositorio, StatusJob, TipoJob, Usuario
 from tests import fakes
 
 ADMIN = Usuario("local", Papel.ADMIN)
@@ -17,13 +23,15 @@ def fila():
 
 
 def _executor(fila, levantar=None, ingerir=None, indice=None, catalogo=None):
+    indice = indice or fakes.IndiceFalso()
+    catalogo = catalogo or fakes.CatalogoFalso()
     ingerir = ingerir or Ingerir(
         fakes.ColetorFalso({"README.md": "# Oi", "a.py": "x = 1"}, sha="abc123"),
-        fakes.EmbedderFalso(), indice or fakes.IndiceFalso(), catalogo or fakes.CatalogoFalso(),
-        fakes.RelogioFalso(), **fakes.sem_a3(),
+        fakes.EmbedderFalso(), indice, catalogo, fakes.RelogioFalso(), **fakes.sem_a3(),
     )
     return ExecutarProximoJob(
-        fila, fakes.RelogioFalso(), levantar or (lambda org: {"repositorios": 0}), ingerir
+        fila, fakes.RelogioFalso(), levantar or (lambda org: {"repositorios": 0}), ingerir,
+        catalogo, RemoverRepositorio(indice, catalogo),
     )
 
 
@@ -167,3 +175,49 @@ def test_falha_do_git_na_ingestao_vira_erro(fila):
     job = _executor(fila, ingerir=_ingerir_ramos(ColetorQuebrado()))()
     assert job.status is StatusJob.ERRO
     assert job.erro == "git ls-tree falhou: not a tree object"
+
+
+def test_reindexar_atualiza_a_contagem_por_classe(fila):
+    """Critério da SPEC-005: o job conclui e o catálogo traz a contagem nova."""
+    indice, catalogo = fakes.IndiceFalso(), fakes.CatalogoFalso()
+    coletor = fakes.ColetorFalso({"a.py": "x = 1"}, sha="abc123")
+    ingerir = Ingerir(coletor, fakes.EmbedderFalso(), indice, catalogo, fakes.RelogioFalso(), **fakes.sem_a3())
+    SolicitarSincronizacao(catalogo, fila, fakes.RelogioFalso())(ADMIN, fakes.REPO)
+    _executor(fila, ingerir=ingerir, indice=indice, catalogo=catalogo)()
+    coletor.arquivos = {"a.py": "x = 1", "README.md": "# Oi"}
+
+    SolicitarReindexacao(catalogo, fila, fakes.RelogioFalso())(ADMIN, fakes.REPO)
+    job = _executor(fila, ingerir=ingerir, indice=indice, catalogo=catalogo)()
+
+    assert job.status is StatusJob.CONCLUIDO and job.resultado["reprocessado"] is True
+    assert catalogo.listar_repositorios()[0].chunks_por_classe == {
+        ClasseAtivo.CODIGO: 1, ClasseAtivo.DOCUMENTACAO: 1,
+    }
+
+
+def test_job_de_repositorio_pausado_depois_de_enfileirado_vira_erro(fila):
+    catalogo = fakes.CatalogoFalso()
+    chamadas = []
+    SolicitarSincronizacao(catalogo, fila, fakes.RelogioFalso())(ADMIN, fakes.REPO)
+    catalogo.pausar(fakes.REPO, True)
+    job = _executor(fila, ingerir=lambda r, reprocessar=False: chamadas.append(r), catalogo=catalogo)()
+    assert chamadas == []
+    assert job.status is StatusJob.ERRO and "pausado" in job.erro
+
+
+def test_worker_remove_o_repositorio(fila):
+    indice, catalogo = fakes.IndiceFalso(), fakes.CatalogoFalso()
+    SolicitarSincronizacao(catalogo, fila, fakes.RelogioFalso())(ADMIN, fakes.REPO)
+    _executor(fila, indice=indice, catalogo=catalogo)()
+    colecao = catalogo.listar_repositorios()[0].colecao
+    projeto = catalogo.criar_projeto("Portal", fakes.RelogioFalso().agora())
+    catalogo.associar(projeto.id, [fakes.REPO])
+
+    SolicitarRemocao(catalogo, fila, fakes.RelogioFalso())(ADMIN, fakes.REPO)
+    job = _executor(fila, indice=indice, catalogo=catalogo)()
+
+    assert job.status is StatusJob.CONCLUIDO
+    assert job.resultado == {"colecao": colecao, "removida": True}
+    assert colecao not in indice.colecoes
+    assert catalogo.listar_repositorios() == []
+    assert catalogo.listar_projetos()[0].repositorios == []

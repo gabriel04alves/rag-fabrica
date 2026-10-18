@@ -1,5 +1,6 @@
 from rag_fabrica import composicao
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
+from rag_fabrica.aplicacao.remocao import RemoverRepositorio
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.jobs import SolicitarIngestao, SolicitarInventario
 from rag_fabrica.cli import worker
@@ -25,7 +26,11 @@ def _servicos(arquivos, fila=None, levantar=None):
     def falha(org):
         raise RuntimeError("GitHub respondeu 401 ao consultar repositories")
 
-    executar = ExecutarProximoJob(fila, fakes.RelogioFalso(), levantar or falha, ingerir)
+    catalogo = fakes.CatalogoFalso()
+    executar = ExecutarProximoJob(
+        fila, fakes.RelogioFalso(), levantar or falha, ingerir, catalogo,
+        RemoverRepositorio(fakes.IndiceFalso(), catalogo),
+    )
     return composicao.ServicosWorker(ingerir=ingerir, executar=executar)
 
 
