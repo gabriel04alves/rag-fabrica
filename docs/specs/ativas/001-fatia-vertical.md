@@ -111,7 +111,57 @@ O RAGAS fica para a SPEC-011. As versões ficam fixadas no `uv.lock`.
 - `GITHUB_TOKEN`, somente leitura e opcional para repositório público.
 - `RAG_DIR_DADOS`.
 
-### Verificação
+### Verificação de cada critério
+
+| Critério | Como |
+| --- | --- |
+| Ambiente e imports | `uv sync` e `tests/test_ambiente.py` (versão 3.13, imports, `streamlit>=1.59`) |
+| Fronteiras | `uv run lint-imports` e um teste que importa um adaptador a partir do domínio e falha |
+| CI | `.github/workflows/ci.yml` (setup-uv, `uv sync --locked`, pytest, lint-imports) verde no PR |
+| `.env` só na composição | Contrato do `dotenv` e `tests/test_segredos.py` |
+| Ingestão | Testes do `ingerir` com portas falsas, adaptadores git e Chroma testados num repositório local em `tmp_path` e um passo manual com um repositório real |
+| Pergunta no app | Passo manual: `rag-worker ingerir <repo>`, depois `streamlit run`, pergunta e conferência do link e das linhas |
+| `consultas` | Teste do adaptador SQLite (WAL ligado, linha gravada) e o passo manual com `sqlite3` |
+| `responder` sem rede | `tests/aplicacao/test_responder.py` com `Embedder`, `IndiceVetorial`, `Gerador` e `Catalogo` falsos |
+
+Os testes que usam a rede (Gemini) levam a marca `integracao` e ficam fora do `pytest` padrão e do CI.
+
+### Rastreio
+
+| Parte | RF ou RNF | CBB | Métrica que alimenta |
+| --- | --- | --- | --- |
+| Ingestão com classe e collection por repositório | RF15 (classe), RF06 (parcial) | C2, B3 | Base para recall@k e para a ablação sem A3 (o `Enum` já filtra) |
+| `responder` com citação | RF12 | B2 | Fidelidade e precisão de contexto (RAGAS), taxa de respostas com fonte |
+| `consultas` | RF16 (parcial), RNF09 | C4 | Latência por consulta e uso |
+| Fronteiras e CI | RNF01, RNF05, RNF08 | Suporte | Reprodutibilidade (Cap. 4) |
+
+### Riscos
+
+- **Prazo:** o marco é hoje (2026-10-18). Se apertar, a página do Streamlit fica mínima, sem estilo, e o passo manual pode usar um repositório pequeno.
+- **Segredos sem filtro:** até a SPEC-003, um repositório com credencial no código as manda para o Gemini e para o índice. Para mitigar, a fatia ingere um repositório escolhido por você, sabidamente limpo.
+- **Teto de tokens estimado:** a estimativa por caracteres pode errar em arquivo muito denso. O teto de 4.000 caracteres dá folga de cerca de 2x, e o `gemini-embedding-001` trunca em vez de falhar.
+- **API do Chroma:** a configuração de HNSW e de espaço mudou entre versões. Isso fica isolado no adaptador, e a armadilha vai para `aprendizados.md`.
+- **Modelo gerador:** vem do `.env` até a pendência fechar. As consultas registram o modelo, então a troca fica rastreável.
+
+## Tarefas
+
+Cada tarefa é um commit, com testes quando é código.
+
+- [x] 1. Scaffold: `pyproject.toml` com uv, Python 3.13, pacotes vazios em `src/rag_fabrica/`, `uv.lock`, `.env.example`, `dados/` no `.gitignore` e `tests/test_ambiente.py`
+- [x] 2. Fronteiras e CI: contratos do import-linter, `tests/test_segredos.py` e `.github/workflows/ci.yml`
+- [x] 3. Domínio: `ClasseAtivo`, entidades e `Fonte.permalink()`, com testes
+- [x] 4. Portas (`Protocol`) e fakes em memória em `tests/fakes.py`
+- [x] 5. Seleção de arquivos (classe e ruído) e chunking por janela deslizante, com testes de limites e de linhas
+- [x] 6. Caso de uso `ingerir`, testado com fakes
+- [x] 7. Adaptadores git e Chroma, com testes locais (repositório git e Chroma em `tmp_path`, sem rede)
+- [x] 8. Adaptador Gemini (embeddings normalizados a 768 e geração), com teste marcado `integracao`
+- [x] 9. Adaptador SQLite: WAL, migrações, `repositorios` e `consultas`, com testes
+- [x] 10. Caso de uso `responder`: prompt, citação `[n]`, fontes e registro em `consultas`, testado com fakes
+- [x] 11. Composição e comando `rag-worker ingerir`
+- [x] 12. Página de chat no Streamlit, com teste de fumaça via `AppTest` e composição falsa
+- [x] 13. Documentação: comandos no `AGENTS.md` e no `README.md`, nomes reais dos pacotes em `visao-geral.md` e armadilhas em `aprendizados.md`
+
+## Verificação
 
 **2026-10-18**, commit `6ed3627`. Todos os critérios passaram.
 
