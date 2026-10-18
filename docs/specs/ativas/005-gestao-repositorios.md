@@ -125,7 +125,7 @@ Sem dependência nova e sem ADR: as portas ganham métodos, e as regras de arqui
 - [x] 5. Casos de uso da interface (`aplicacao/repositorios.py`) e a regra de pausa e ocupado no `SolicitarIngestao`, com testes de papel, pausa e duplicidade.
 - [x] 6. Worker: `RemoverRepositorio` (`aplicacao/remocao.py`), pausa e remoção no `ExecutarProximoJob`, contrato do import-linter, com testes.
 - [x] 7. Composição: casos de uso novos no app e no worker, com teste.
-- [ ] 8. Página Admin › Repositórios e `tabelas.py`, com testes `AppTest`.
+- [x] 8. Página Admin › Repositórios e `tabelas.py`, com testes `AppTest`.
 - [ ] 9. Documentação: `visao-geral.md` (página, portas e `jobs`) e o `AGENTS.md`, se os comandos mudarem.
 
 ## Verificação
@@ -144,5 +144,6 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - **Ordem das tarefas:** as tarefas 3 e 4 (SQLite e Chroma) vieram antes da 2 (portas e fakes). Se a porta ganhasse os métodos primeiro, o teste que confere se o SQLite cumpre a porta quebraria entre dois commits. Um repositório reingerido continua pausado: a pausa só muda pelo botão ou pela remoção.
 - **Tarefa 5:** o `SolicitarIngestao` do Inventário pula o repositório pausado ou ocupado em vez de recusar o lote, para que um pedido de vários repositórios não pare num só; a página compara o número de jobs gravados com o de pedidos. O `EstadoDosRepositorios` esconde o repositório cuja remoção terminou, para que ele saia da página.
 - **Tarefa 6:** o `ExecutarProximoJob` recebe o catálogo e o `remover`, e a composição do worker já os liga nesta tarefa, para que o worker real continue montando; a tarefa 7 liga os casos de uso do app. A remoção limpa o catálogo antes da collection: se a collection falhar, o repositório já saiu do escopo e o erro fica no job.
+- **Tarefa 8:** as ações rodam em `on_click`, antes do script, para que os botões já reflitam o pedido (Sincronizar e Reindexar ficam desabilitados com o repositório pausado ou ocupado, e Pausar vira Retomar). Remover não fica desabilitado quando o repositório está ocupado: o núcleo recusa, e a página mostra o aviso. O Inventário avisa quantos repositórios foram pulados.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.

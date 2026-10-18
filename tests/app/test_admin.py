@@ -82,6 +82,17 @@ def test_marcar_para_ingestao_grava_jobs(app, estado):
     ]
 
 
+def test_ingestao_avisa_os_repositorios_pulados(app, estado):
+    catalogo, fila = estado
+    catalogo.pausar(fakes.REPO, True)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    at.switch_page(INVENTARIO).run()
+    at.multiselect(key="ingerir").set_value(["fabrica-ifc/portal"]).run()
+    at.button(key="pedir_ingestao").click().run()
+    assert fila.listar(10) == []
+    assert "pausados ou já na fila" in at.toast[0].value
+
+
 def test_csv_para_download(app, estado):
     catalogo, fila = estado
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))

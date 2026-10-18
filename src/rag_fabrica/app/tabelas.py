@@ -1,6 +1,6 @@
 """Converte entidades em linhas de tabela para `st.dataframe`, sem Streamlit."""
 
-from rag_fabrica.dominio import Atividade, Job, LinhaInventario
+from rag_fabrica.dominio import Atividade, EstadoRepositorio, Job, LinhaInventario, Ramo, TipoJob
 
 
 def _periodos(atividades: dict[str, Atividade]) -> str:
@@ -53,3 +53,53 @@ def _resumo(resultado: dict | None) -> str:
     if not resultado:
         return ""
     return ", ".join(f"{k}: {v}" for k, v in resultado.items() if k != "erros")
+
+
+def _acao(job: Job) -> str:
+    """O nome da ação na página, a partir do tipo e dos parâmetros do job."""
+    if job.tipo is TipoJob.REMOCAO:
+        return "remover"
+    if job.tipo is TipoJob.INGESTAO and "reprocessar" in job.parametros:
+        return "reindexar" if job.parametros["reprocessar"] else "sincronizar"
+    return "ingerir" if job.tipo is TipoJob.INGESTAO else job.tipo.value
+
+
+def _situacao(estado: EstadoRepositorio) -> str:
+    partes = []
+    if estado.pausado:
+        partes.append("pausado")
+    if estado.ocupado:
+        partes.append(estado.ultimo_job.status.value)
+    if not partes:
+        partes.append("ativo" if estado.indexado else "fora do índice")
+    return ", ".join(partes)
+
+
+def tabela_repositorios(estados: list[EstadoRepositorio]) -> list[dict]:
+    linhas = []
+    for e in estados:
+        indexado, job = e.indexado, e.ultimo_job
+        padrao = next((r for r in indexado.ramos if r.padrao), None) if indexado else None
+        linhas.append(
+            {
+                "Repositório": e.repositorio.nome_completo,
+                "Situação": _situacao(e),
+                "Ramos": len(indexado.ramos) if indexado else None,
+                "Ponta do ramo padrão": f"{padrao.nome}@{(padrao.sha or '')[:7]}" if padrao else "",
+                "Ingerido em": indexado.ingerido_em if indexado else None,
+                "Chunks por classe": " · ".join(
+                    f"{c.value}: {n}" for c, n in sorted(indexado.chunks_por_classe.items())
+                ) if indexado else "",
+                "Último job": f"{_acao(job)} ({job.status.value})" if job else "",
+                "Erro": e.erro or "",
+            }
+        )
+    return linhas
+
+
+def tabela_ramos(ramos: list[Ramo]) -> list[dict]:
+    """A ponta de cada ramo na última ingestão, para reproduzir o índice (RNF03)."""
+    return [
+        {"Ramo": r.nome, "Padrão": r.padrao, "SHA da ponta": r.sha or "", "Último commit": r.ultimo_commit}
+        for r in ramos
+    ]
