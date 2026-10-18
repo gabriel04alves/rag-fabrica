@@ -5,6 +5,7 @@
 ## Agora
 
 - Fase: implementação.
+- **SPEC-028** (gestão dos projetos) foi aprovada em 2026-10-18, na branch `feat/028-gestao-projetos`, com o PR em rascunho.
 - **SPEC-024** (arquivos de todos os ramos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/024-todos-os-ramos.md). O [PR #10](https://github.com/gabriel04alves/rag-fabrica/pull/10) está pronto para revisão.
   - Verificada em três rodadas. A primeira parou na cota diária do `gemini-embedding-001`, o que levou à troca para o `gemini-embedding-2` (ADRs 0020 e 0021, aceitos). A segunda e a terceira passaram em todos os critérios: 274 testes, 6 contratos e o `FabricaAD_backend` real com 281 chunks de código, nenhum no `main`.
   - Revisada duas vezes. A primeira deixou a tarefa 13 (arquivos distintos para a métrica C1); as demais decisões viraram pendências para a SPEC-007 e critérios nas SPEC-004, 006 e 012.
@@ -21,7 +22,7 @@
 
 ## Próximo passo
 
-1. `/plano 028` (gestão dos projetos): não depende da cota de embeddings e pode andar enquanto a SPEC-005 espera o limite diário.
+1. `/implementar` na SPEC-028.
 2. Retomar a SPEC-005 em `feat/005-gestao-repositorios` quando a cota liberar; depois `/plano 029`. A SPEC-006 segue elegível, e as 026 e 027 pedem antes os ADRs 0018 e 0019 aceitos.
 3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
@@ -73,3 +74,4 @@
 | 2026-10-18 | SPEC-024: troca para o `gemini-embedding-2` (ADRs 0020 e 0021 aceitos), segunda verificação com todos os critérios e revisão acadêmica com a tarefa 13 |
 | 2026-10-18 | SPEC-024 concluída |
 | 2026-10-18 | Roadmap revisado: SPEC-028 (gestão dos projetos) e SPEC-029 (acompanhamento da indexação) novas, no Núcleo |
+| 2026-10-18 | SPEC-028 (gestão dos projetos) planejada e aprovada |

@@ -1,0 +1,87 @@
+# SPEC-028: Gestão dos projetos: renomear, editar repositórios e remover
+
+- **Status:** Aprovada (2026-10-18)
+- **Tipo:** feat
+- **Requisitos:** RF01, RF11 (papel de admin no núcleo)
+- **CBBs:** B3, C1
+- **ADRs relacionados:** ADR-0016
+- **Depende de:** SPEC-002
+- **Marco:** Núcleo (2026-10-25)
+- **Branch:** `feat/028-gestao-projetos`
+- **PR:** preenchido pelo `/implementar`
+
+## Objetivo
+
+O admin mantém os projetos depois de criados: renomeia, acrescenta e tira repositórios e remove o projeto pela página Admin › Projetos. Completa o RF01, que na SPEC-002 só criava e associava, e mantém a segregação por projeto (B3) fiel à organização.
+
+## Fora do escopo
+
+- Apagar collections, o estado de ingestão ou a camada bruta de um repositório: remover um projeto só desfaz as associações, e o índice fica intacto (remover repositório é a SPEC-005).
+- Permissão por projeto, aberto ou restrito (SPEC-022).
+- Histórico de conversa por projeto e limpar a conversa ao trocar de projeto (SPEC-007).
+- Disparar ingestão a partir da página de projetos (Inventário e SPEC-005).
+
+## Pronto quando
+
+- [ ] O admin renomeia um projeto; nome vazio ou já usado é recusado com mensagem (teste do caso de uso e `AppTest`).
+- [ ] O admin acrescenta e tira repositórios de um projeto, e o seletor de escopo do chat passa a mostrar a nova composição (teste de `EscopoDoProjeto` e `AppTest`). Reaproveita o `AssociarRepositorios` da SPEC-002, que já substitui a composição.
+- [ ] O admin remove um projeto depois de confirmar por checkbox, sem diálogo do navegador; o projeto some do seletor, e as collections dos repositórios continuam no índice (teste).
+- [ ] Os casos de uso de editar e remover conferem o papel de admin no núcleo (RF11, teste com usuário comum).
+- [ ] Passo manual no app: renomear, editar e remover um projeto de teste, e conferir o seletor do chat.
+- [ ] `uv run lint-imports` passa (RNF01).
+- [ ] Testes passam.
+
+## Plano
+
+Nada de porta nova, adaptador novo, tabela ou migração. A tabela `projeto_repositorios` já tem `ON DELETE CASCADE` (migração 002), e o `CatalogoSqlite` liga `PRAGMA foreign_keys`. Não toca Chroma, Gemini nem embeddings.
+
+| Parte | Módulo | Serve a |
+| --- | --- | --- |
+| Porta `Catalogo`: `renomear_projeto(projeto_id, nome)` (levanta `ValueError` se o nome já existe) e `remover_projeto(projeto_id)`. A edição dos repositórios reaproveita `associar`. | `portas/__init__.py`, `tests/fakes.py` | RF01, B3 |
+| SQLite: `UPDATE projetos SET nome`, com o `IntegrityError` da `UNIQUE` virando `ValueError` como no `criar_projeto`; `DELETE FROM projetos`, com a cascata limpando `projeto_repositorios`. `repositorios` e `repositorios_ramos` ficam intactos. | `adaptadores/sqlite/__init__.py` | RF01, C1 |
+| Casos de uso `RenomearProjeto` (strip, nome vazio recusado) e `RemoverProjeto`, os dois com `exigir_admin`. Só recebem `Catalogo`, nunca o `Indice`. | `aplicacao/projetos.py` | RF01, RF11 |
+| Composição: os dois casos no `Servicos`. | `composicao.py` | RNF01 |
+| Página Admin › Projetos: em cada projeto, campo de nome com "Renomear", o multiselect atual com "Salvar" e, num `st.expander` "Remover projeto", um `st.checkbox` de confirmação que habilita o botão "Remover". Sem diálogo do navegador; erros com `st.error`. | `app/app_pages/projetos.py` | RF01 |
+| `visao-geral.md`: casos de uso de projetos. | docs | — |
+
+**Contratos do import-linter:** nenhum novo; a página só chama casos de uso (RNF01).
+
+**Métrica da avaliação:** nenhuma direta. O projeto é a unidade de escopo do golden ("50 perguntas em 3 projetos"); manter a composição fiel preserva o escopo das perguntas (B3).
+
+**Como cada critério será verificado:**
+
+- Renomear: teste do caso de uso (vazio, repetido, ok) com o fake e com o SQLite; `AppTest` renomeia e confere o catálogo.
+- Editar repositórios: teste de `EscopoDoProjeto` depois de `associar` com outra composição; `AppTest` muda o multiselect e confere o catálogo.
+- Remover: teste SQLite de que o projeto e suas linhas em `projeto_repositorios` somem e `listar_repositorios` não muda; `AppTest` confere o botão desabilitado sem o checkbox e o projeto fora da lista depois. As collections ficam intactas porque o caso de uso não recebe o `Indice`.
+- RF11: o teste parametrizado `test_casos_de_admin_recusam_usuario` ganha os dois casos novos.
+- Passo manual no app, `uv run lint-imports` e `uv run pytest`.
+
+**Riscos:**
+
+- Conflito com a SPEC-005 (`remover_repositorio` na porta e no `CatalogoSqlite`): pequeno, resolver no merge.
+- No chat, o `selectbox` usa o nome como opção; depois de renomear, a sessão aberta volta ao primeiro projeto. Aceitável; o histórico por projeto é da SPEC-007.
+- Chaves de widget por `projeto.id` evitam que o estado de um projeto removido vaze para outro.
+
+Nenhuma dependência nova e nenhum ADR.
+
+## Tarefas
+
+- [ ] 1. Porta `Catalogo` (`renomear_projeto`, `remover_projeto`), fake e teste de conformidade.
+- [ ] 2. SQLite: implementação, com testes (nome único, cascata em `projeto_repositorios`, repositórios intactos).
+- [ ] 3. Casos de uso `RenomearProjeto` e `RemoverProjeto`, com `exigir_admin`, na composição; testes, incluindo a edição pelo `AssociarRepositorios` refletida no `EscopoDoProjeto`.
+- [ ] 4. Página Admin › Projetos: renomear e remover com confirmação por checkbox, com testes `AppTest`.
+- [ ] 5. `visao-geral.md`.
+
+## Verificação
+
+Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+
+## Revisão acadêmica
+
+Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+
+## Desvios e notas
+
+- **Roadmap de 2026-10-18:** criada a pedido do humano enquanto a SPEC-005 esperava a cota diária de embeddings. Não usa embedding nem Chroma. A SPEC-005 (ainda não integrada à `dev`) também toca `projeto_repositorios` no `remover_repositorio`: esperar conflito pequeno no `CatalogoSqlite` e na porta `Catalogo` no merge.
+
+Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
