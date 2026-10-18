@@ -162,7 +162,7 @@ Os módulos novos cabem nos cinco contratos atuais. Entra um sexto, "A interface
 - [x] Portas `Organizacao`, `Historico` e `Fila`, `Catalogo` estendida, e fakes em `tests/fakes.py`
 - [x] `exigir_admin` e os casos de uso de projetos (`CriarProjeto`, `AssociarRepositorios`, `ListarProjetos`, `EscopoDoProjeto`), com testes de papel
 - [x] `LevantarInventario`, `ListarInventario` e `ExportarInventarioCsv`, com testes das métricas e do CSV sem dados pessoais
-- [ ] Casos de uso da fila (`SolicitarInventario`, `SolicitarIngestao`, `ListarJobs`, `ExecutarProximoJob`), com testes de sucesso, erro e job interrompido
+- [x] Casos de uso da fila (`SolicitarInventario`, `SolicitarIngestao`, `ListarJobs`, `ExecutarProximoJob`), com testes de sucesso, erro e job interrompido
 - [ ] Adaptador `github.py` (GraphQL com `urllib`) e `Historico` no `ColetorGit`, com testes contra servidor HTTP local e repositório git temporário, incluindo o erro que não expõe o token
 - [ ] Composição (`GITHUB_ORG`, admin local, casos de uso novos) e `rag-worker executar`, com testes
 - [ ] Interface: `st.navigation`, páginas Admin › Inventário e Admin › Projetos e seletor de projeto no chat, com testes `AppTest`

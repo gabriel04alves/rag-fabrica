@@ -124,6 +124,9 @@ def test_fila_reserva_conclui_e_falha(caminho):
     assert [(j.id, j.status) for j in recentes] == [(segundo.id, StatusJob.ERRO), (primeiro.id, StatusJob.CONCLUIDO)]
     assert recentes[0].erro == "git clone falhou"
     assert recentes[1].resultado == {"repositorios": 2}
+    assert fila.obter(primeiro.id) == recentes[1]
+    with pytest.raises(KeyError):
+        fila.obter(999)
 
 
 def test_jobs_interrompidos_viram_erro(caminho):

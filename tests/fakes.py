@@ -195,6 +195,9 @@ class FilaFalsa:
             self.falhar(job.id, "interrompido: o worker parou durante a execução", concluido_em)
         return len(executando)
 
+    def obter(self, job_id) -> Job:
+        return self.jobs[job_id]
+
     def listar(self, limite) -> list[Job]:
         return sorted(self.jobs.values(), key=lambda j: -j.id)[:limite]
 

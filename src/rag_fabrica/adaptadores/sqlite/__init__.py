@@ -312,6 +312,13 @@ class FilaSqlite(_Banco):
             )
         return cursor.rowcount
 
+    def obter(self, job_id: int) -> Job:
+        with closing(self._conectar()) as conexao:
+            linha = conexao.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        if linha is None:
+            raise KeyError(f"job {job_id} não existe")
+        return self._job(linha)
+
     def listar(self, limite: int) -> list[Job]:
         with closing(self._conectar()) as conexao:
             linhas = conexao.execute(
