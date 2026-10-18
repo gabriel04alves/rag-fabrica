@@ -23,13 +23,13 @@ O admin mantém os projetos depois de criados: renomeia, acrescenta e tira repos
 
 ## Pronto quando
 
-- [ ] O admin renomeia um projeto; nome vazio ou já usado é recusado com mensagem (teste do caso de uso e `AppTest`).
-- [ ] O admin acrescenta e tira repositórios de um projeto, e o seletor de escopo do chat passa a mostrar a nova composição (teste de `EscopoDoProjeto` e `AppTest`). Reaproveita o `AssociarRepositorios` da SPEC-002, que já substitui a composição.
-- [ ] O admin remove um projeto depois de confirmar por checkbox, sem diálogo do navegador; o projeto some do seletor, e as collections dos repositórios continuam no índice (teste).
-- [ ] Os casos de uso de editar e remover conferem o papel de admin no núcleo (RF11, teste com usuário comum).
-- [ ] Passo manual no app: renomear, editar e remover um projeto de teste, e conferir o seletor do chat.
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] O admin renomeia um projeto; nome vazio ou já usado é recusado com mensagem (teste do caso de uso e `AppTest`).
+- [x] O admin acrescenta e tira repositórios de um projeto, e o seletor de escopo do chat passa a mostrar a nova composição (teste de `EscopoDoProjeto` e `AppTest`). Reaproveita o `AssociarRepositorios` da SPEC-002, que já substitui a composição.
+- [x] O admin remove um projeto depois de confirmar por checkbox, sem diálogo do navegador; o projeto some do seletor, e as collections dos repositórios continuam no índice (teste).
+- [x] Os casos de uso de editar e remover conferem o papel de admin no núcleo (RF11, teste com usuário comum).
+- [x] Passo manual no app: renomear, editar e remover um projeto de teste, e conferir o seletor do chat.
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -74,7 +74,23 @@ Nenhuma dependência nova e nenhum ADR.
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**2026-10-18, commit `dbbcf1c`.** Todos os critérios passaram.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Renomear; vazio ou repetido recusado | `test_renomear_projeto` (caso de uso, SQLite e `AppTest`), `test_renomear_com_nome_invalido_mostra_erro` | Passou |
+| Editar repositórios e seletor do chat | `test_editar_repositorios_muda_o_escopo`, `test_seletor_do_chat_acompanha_a_gestao_dos_projetos` | Passou |
+| Remover com checkbox, collections intactas | `test_remover_projeto_pede_confirmacao`, `test_remover_projeto_desfaz_associacoes_e_mantem_repositorios`, `test_remover_projeto_mantem_os_repositorios` | Passou |
+| RF11 no núcleo | `test_editar_e_remover_recusam_usuario` | Passou |
+| Passo manual no app | App em `localhost:8528`: o humano criou, renomeou (com erro de nome repetido), editou, removeu com confirmação e conferiu o chat | Passou |
+| `uv run lint-imports` | comando | Passou: 6 contratos |
+| Testes | `uv run pytest` | Passou: 286 testes |
+
+```text
+================ 286 passed, 1 deselected, 3 warnings in 10.76s ================
+Contracts: 6 kept, 0 broken.
+====================== 15 passed, 27 deselected in 2.17s =======================  (testes dos critérios)
+```
 
 ## Revisão acadêmica
 
