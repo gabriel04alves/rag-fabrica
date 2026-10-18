@@ -46,7 +46,7 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | 3 | [002](finalizadas/002-inventario-projetos.md) | Inventário da organização e projetos na interface | RF01, RNF02, RNF05 | C1, B3 | SPEC-001 | Núcleo (2026-10-25) | Concluída |
 | 4 | [024](finalizadas/024-todos-os-ramos.md) | Ingestão de todos os ramos: blobs deduplicados, ramo como metadado e SHA citável | RF12, RF15, RNF03, RF02 (parcial), RNF02 | C1, C2 | SPEC-002, SPEC-003 | Núcleo (2026-10-25) | Concluída |
 | 5 | [004](backlog/004-golden.md) | Golden: formato, validador, teste do A3 e primeiras perguntas | RF08 | B2, Avaliação | SPEC-002, SPEC-003, SPEC-024, `pendência: Golden` | Núcleo (2026-10-25) | Rascunho |
-| 6 | [005](backlog/005-gestao-repositorios.md) | Gestão dos repositórios: estado e ações por `jobs` | RF02, RNF02 | C1, C2 | SPEC-002, SPEC-003, SPEC-024 | Núcleo (2026-10-25) | Rascunho |
+| 6 | [005](finalizadas/005-gestao-repositorios.md) | Gestão dos repositórios: estado e ações por `jobs` | RF02, RNF02 | C1, C2 | SPEC-002, SPEC-003, SPEC-024 | Núcleo (2026-10-25) | Concluída |
 | 6a | [028](finalizadas/028-gestao-projetos.md) | Gestão dos projetos: renomear, editar repositórios e remover | RF01, RF11 | B3, C1 | SPEC-002 | Núcleo (2026-10-25) | Concluída |
 | 6b | [029](backlog/029-progresso-indexacao.md) | Acompanhamento da indexação em tempo real | RF02, RNF02 | C1, Suporte | SPEC-005 | Núcleo (2026-10-25) | Rascunho |
 | 7 | [006](backlog/006-perfil-consultas.md) | Perfil versionado e registro de consultas | RF16, RF09 (só a versão do perfil), RNF03, RNF04, RNF09 | C4, Suporte | SPEC-001 | Núcleo (2026-10-25) | Rascunho |

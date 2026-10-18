@@ -35,6 +35,14 @@ from rag_fabrica.aplicacao.projetos import (
     RemoverProjeto,
     RenomearProjeto,
 )
+from rag_fabrica.aplicacao.remocao import RemoverRepositorio
+from rag_fabrica.aplicacao.repositorios import (
+    EstadoDosRepositorios,
+    PausarRepositorio,
+    SolicitarReindexacao,
+    SolicitarRemocao,
+    SolicitarSincronizacao,
+)
 from rag_fabrica.aplicacao.responder import Responder
 from rag_fabrica.dominio import Papel, Usuario
 
@@ -81,6 +89,11 @@ class ServicosApp:
     solicitar_inventario: SolicitarInventario
     solicitar_ingestao: SolicitarIngestao
     listar_jobs: ListarJobs
+    estado_dos_repositorios: EstadoDosRepositorios
+    solicitar_sincronizacao: SolicitarSincronizacao
+    solicitar_reindexacao: SolicitarReindexacao
+    solicitar_remocao: SolicitarRemocao
+    pausar_repositorio: PausarRepositorio
 
 
 @dataclass(frozen=True)
@@ -121,10 +134,11 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
     coletor = ColetorGit(config.dir_dados / "bruto", token=config.github_token)
     catalogo = _catalogo(config)
     relogio = RelogioSistema()
+    indice = IndiceChroma(config.dir_dados / "chroma")
     ingerir = Ingerir(
         coletor=coletor,
         embedder=EmbedderGemini(cliente_gemini(config.gemini_api_key)),
-        indice=IndiceChroma(config.dir_dados / "chroma"),
+        indice=indice,
         catalogo=catalogo,
         relogio=relogio,
         historico=coletor,
@@ -141,7 +155,9 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
 
     return ServicosWorker(
         ingerir=ingerir,
-        executar=ExecutarProximoJob(_fila(config), relogio, levantar, ingerir),
+        executar=ExecutarProximoJob(
+            _fila(config), relogio, levantar, ingerir, catalogo, RemoverRepositorio(indice, catalogo)
+        ),
     )
 
 
@@ -173,6 +189,11 @@ def montar_app(config: Configuracao) -> ServicosApp:
         exportar_inventario_csv=ExportarInventarioCsv(catalogo),
         exportar_ramos_csv=ExportarRamosCsv(catalogo),
         solicitar_inventario=SolicitarInventario(fila, relogio, config.github_org),
-        solicitar_ingestao=SolicitarIngestao(fila, relogio),
+        solicitar_ingestao=SolicitarIngestao(fila, relogio, catalogo),
         listar_jobs=ListarJobs(fila),
+        estado_dos_repositorios=EstadoDosRepositorios(catalogo, fila),
+        solicitar_sincronizacao=SolicitarSincronizacao(catalogo, fila, relogio),
+        solicitar_reindexacao=SolicitarReindexacao(catalogo, fila, relogio),
+        solicitar_remocao=SolicitarRemocao(catalogo, fila, relogio),
+        pausar_repositorio=PausarRepositorio(catalogo),
     )

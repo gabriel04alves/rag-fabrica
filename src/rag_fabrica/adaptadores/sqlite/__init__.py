@@ -148,6 +148,42 @@ class CatalogoSqlite(_Banco):
             for linha in linhas
         ]
 
+    def pausar(self, repositorio: Repositorio, pausado: bool) -> None:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute(
+                "UPDATE repositorios SET pausado = ? WHERE id = ?",
+                (int(pausado), _id_repositorio(conexao, repositorio)),
+            )
+
+    def pausados(self) -> set[Repositorio]:
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute("SELECT owner, nome FROM repositorios WHERE pausado").fetchall()
+        return {Repositorio(l["owner"], l["nome"]) for l in linhas}
+
+    def remover_repositorio(self, repositorio: Repositorio) -> str | None:
+        """Tira o repositório do índice, dos projetos e da pausa; devolve a collection que havia.
+
+        A linha fica, porque o inventário aponta para ela.
+        """
+        with closing(self._conectar()) as conexao, conexao:
+            linha = conexao.execute(
+                "SELECT id, colecao FROM repositorios WHERE owner = ? AND nome = ?",
+                (repositorio.owner, repositorio.nome),
+            ).fetchone()
+            if linha is None:
+                return None
+            conexao.execute(
+                """
+                UPDATE repositorios SET sha = NULL, colecao = NULL, chunks_por_classe = NULL,
+                    ingerido_em = NULL, pausado = 0
+                WHERE id = ?
+                """,
+                (linha["id"],),
+            )
+            conexao.execute("DELETE FROM repositorios_ramos WHERE repositorio_id = ?", (linha["id"],))
+            conexao.execute("DELETE FROM projeto_repositorios WHERE repositorio_id = ?", (linha["id"],))
+        return linha["colecao"]
+
     def registrar_consulta(self, consulta: Consulta) -> None:
         ativos = [
             {
@@ -376,6 +412,20 @@ class FilaSqlite(_Banco):
                 "SELECT * FROM jobs ORDER BY id DESC LIMIT ?", (limite,)
             ).fetchall()
         return [self._job(linha) for linha in linhas]
+
+    def ultimos_por_repositorio(self) -> dict[str, Job]:
+        """O job mais recente de cada repositório; o do inventário não tem repositório."""
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                """
+                SELECT * FROM jobs WHERE id IN (
+                    SELECT max(id) FROM jobs
+                    WHERE json_extract(parametros, '$.repositorio') IS NOT NULL
+                    GROUP BY json_extract(parametros, '$.repositorio')
+                )
+                """
+            ).fetchall()
+        return {job.parametros["repositorio"]: job for job in map(self._job, linhas)}
 
     def _encerrar(
         self, job_id: int, status: StatusJob, concluido_em: datetime,

@@ -76,3 +76,14 @@ def test_ramos_blob_e_ramo_citado_vao_e_voltam_nos_metadados(indice, tmp_path):
     )
     # a lista permite filtrar por ramo mais tarde, sem uma collection por ramo
     assert colecao.get(where={"ramos": {"$contains": "dev"}})["ids"] == [arquivo.id]
+
+
+def test_remover_apaga_a_collection(indice):
+    indice.substituir("col-1", [fakes.chunk("a.py", "a")], [[1.0, 0.0]])
+    indice.remover("col-1")
+    with pytest.raises(LookupError):
+        indice.buscar("col-1", [1.0, 0.0], k=1)
+
+
+def test_remover_collection_inexistente_nao_falha(indice):
+    indice.remover("nunca-existiu")

@@ -8,6 +8,7 @@ import chromadb
 from rag_fabrica.adaptadores.chroma import IndiceChroma
 from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, FilaSqlite
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
+from rag_fabrica.aplicacao.remocao import RemoverRepositorio
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.responder import Responder
 from rag_fabrica.dominio import Discussao, MensagemCommit, StatusJob, TipoFonte, TipoJob
@@ -44,7 +45,9 @@ def test_token_plantado_nao_chega_ao_indice_nem_ao_sqlite(tmp_path):
                       "closed", DATA, []),
         ]),
     )
-    executar = ExecutarProximoJob(fila, fakes.RelogioFalso(), lambda org: {}, ingerir)
+    executar = ExecutarProximoJob(
+        fila, fakes.RelogioFalso(), lambda org: {}, ingerir, catalogo, RemoverRepositorio(indice, catalogo)
+    )
     job = fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", DATA)
     concluido = executar()
     assert concluido.status is StatusJob.CONCLUIDO

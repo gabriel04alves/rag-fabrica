@@ -19,10 +19,7 @@ class IndiceChroma:
     def substituir(
         self, colecao: str, chunks: Sequence[Chunk], vetores: Sequence[list[float]]
     ) -> None:
-        try:
-            self._cliente.delete_collection(colecao)
-        except NotFoundError:
-            pass
+        self.remover(colecao)
         # Sem embedding_function: os vetores vêm prontos do Embedder, e o padrão
         # do Chroma baixaria um modelo ONNX.
         collection = self._cliente.create_collection(
@@ -37,6 +34,13 @@ class IndiceChroma:
                 documents=[c.texto for c in parte],
                 metadatas=[_metadados(c) for c in parte],
             )
+
+    def remover(self, colecao: str) -> None:
+        """Apaga a collection; a que não existe já está removida."""
+        try:
+            self._cliente.delete_collection(colecao)
+        except NotFoundError:
+            pass
 
     def buscar(self, colecao: str, vetor: list[float], k: int) -> list[Trecho]:
         resultado = self._collection(colecao).query(

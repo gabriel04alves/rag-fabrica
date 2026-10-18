@@ -7,8 +7,15 @@ execução termina com status, resultado ou erro gravados em `jobs`.
 from collections.abc import Callable
 from typing import Any
 
-from rag_fabrica.dominio import Job, Repositorio, ResultadoIngestao, StatusJob, TipoJob
-from rag_fabrica.portas import Fila, Relogio
+from rag_fabrica.dominio import (
+    Job,
+    Repositorio,
+    RepositorioPausado,
+    ResultadoIngestao,
+    StatusJob,
+    TipoJob,
+)
+from rag_fabrica.portas import Catalogo, Fila, Relogio
 
 
 class ExecutarProximoJob:
@@ -18,11 +25,15 @@ class ExecutarProximoJob:
         relogio: Relogio,
         levantar: Callable[[str], dict[str, Any]],
         ingerir: Callable[[Repositorio, bool], ResultadoIngestao],
+        catalogo: Catalogo,
+        remover: Callable[[Repositorio], dict[str, Any]],
     ):
         self._fila = fila
         self._relogio = relogio
         self._levantar = levantar
         self._ingerir = ingerir
+        self._catalogo = catalogo
+        self._remover = remover
 
     def recuperar_interrompidos(self) -> int:
         """Chamado ao iniciar o worker: nenhum job fica em execução para sempre."""
@@ -46,11 +57,15 @@ class ExecutarProximoJob:
             case TipoJob.INVENTARIO:
                 return self._levantar(job.parametros["org"])
             case TipoJob.INGESTAO:
+                repositorio = Repositorio.de_nome_completo(job.parametros["repositorio"])
+                # Pausado depois de enfileirado: o job termina em erro, não some (RNF02).
+                if repositorio in self._catalogo.pausados():
+                    raise RepositorioPausado(f"{repositorio.nome_completo} está pausado; o job não foi executado")
                 reprocessar = bool(job.parametros.get("reprocessar", False))
-                resultado = self._ingerir(
-                    Repositorio.de_nome_completo(job.parametros["repositorio"]), reprocessar
-                )
+                resultado = self._ingerir(repositorio, reprocessar)
                 return resultado_da_ingestao(resultado) | {"reprocessado": reprocessar}
+            case TipoJob.REMOCAO:
+                return self._remover(Repositorio.de_nome_completo(job.parametros["repositorio"]))
 
 
 def resultado_da_ingestao(resultado: ResultadoIngestao) -> dict[str, Any]:

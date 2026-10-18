@@ -64,8 +64,10 @@ else:
         )
         if st.button("Ingerir selecionados", icon=":material/upload:", key="pedir_ingestao",
                      disabled=not para_ingerir):
-            casos.solicitar_ingestao(usuario, [Repositorio.de_nome_completo(n) for n in para_ingerir])
-            st.toast(f"{len(para_ingerir)} pedido(s) de ingestão gravado(s).", icon=":material/schedule:")
+            jobs = casos.solicitar_ingestao(usuario, [Repositorio.de_nome_completo(n) for n in para_ingerir])
+            pulados = len(para_ingerir) - len(jobs)
+            aviso = f"; {pulados} ignorado(s): pausados ou já na fila" if pulados else ""
+            st.toast(f"{len(jobs)} pedido(s) de ingestão gravado(s){aviso}.", icon=":material/schedule:")
 
 
 @st.fragment(run_every="5s")

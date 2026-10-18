@@ -94,6 +94,10 @@ class IndiceVetorial(Protocol):
         """Recria a collection com estes chunks. Só o worker chama."""
         ...
 
+    def remover(self, colecao: str) -> None:
+        """Apaga a collection, se existe. Só o worker chama."""
+        ...
+
     def buscar(self, colecao: str, vetor: Vetor, k: int) -> list[Trecho]:
         """Os k trechos mais próximos, em ordem crescente de distância cosseno."""
         ...
@@ -116,6 +120,14 @@ class Catalogo(Protocol):
     def registrar_repositorio(self, indexado: RepositorioIndexado) -> None: ...
 
     def listar_repositorios(self) -> list[RepositorioIndexado]: ...
+
+    def pausar(self, repositorio: Repositorio, pausado: bool) -> None: ...
+
+    def pausados(self) -> set[Repositorio]: ...
+
+    def remover_repositorio(self, repositorio: Repositorio) -> str | None:
+        """Tira o repositório do índice, dos projetos e da pausa; devolve a collection que havia."""
+        ...
 
     def registrar_consulta(self, consulta: Consulta) -> None: ...
 
@@ -168,6 +180,10 @@ class Fila(Protocol):
 
     def listar(self, limite: int) -> list[Job]:
         """Os mais recentes primeiro."""
+        ...
+
+    def ultimos_por_repositorio(self) -> dict[str, Job]:
+        """O job mais recente de cada repositório, pelo nome completo."""
         ...
 
 

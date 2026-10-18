@@ -5,6 +5,9 @@
 ## Agora
 
 - Fase: implementação.
+- **SPEC-005** (gestão dos repositórios: estado e ações por `jobs`) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/005-gestao-repositorios.md). O [PR #12](https://github.com/gabriel04alves/rag-fabrica/pull/12) está pronto para revisão.
+  - Encerrada por decisão do humano com dois critérios sem o passo manual (Reindexar e Sincronizar), que parou na cota diária de embedding. 321 testes e 6 contratos passam. O passo manual ficou como pendência herdada na SPEC-006.
+  - Revisada: pausa insuficiente para congelar o índice da avaliação (pendência da SPEC-010) e a tela de progresso da indexação (virou a SPEC-029).
 - **SPEC-028** (gestão dos projetos: renomear, editar repositórios e remover) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/028-gestao-projetos.md). O [PR #14](https://github.com/gabriel04alves/rag-fabrica/pull/14) está pronto para revisão.
   - Verificada: 286 testes, 6 contratos e o passo manual no app.
   - Revisada sem ajustes; a pendência "Escopo do golden e da rodada" vai para as SPEC-004 e 010.
@@ -24,8 +27,8 @@
 
 ## Próximo passo
 
-1. Revisar e fazer o `/merge` do PR #14 (SPEC-028).
-2. Retomar a SPEC-005 em `feat/005-gestao-repositorios` quando a cota liberar; depois `/plano 029`. A SPEC-006 segue elegível, e as 026 e 027 pedem antes os ADRs 0018 e 0019 aceitos.
+1. Revisar e fazer o `/merge` do PR #12 (SPEC-005). Revisar e fazer o `/merge` do PR #14 (SPEC-028) e do PR #10, se ainda não foi feito.
+2. `/plano 006` (perfil e consultas), começando pela pendência herdada da SPEC-005: o passo manual de Reindexar e Sincronizar com o worker real, depois que a cota de embedding renovar. Depois, `/plano 029` (acompanhamento da indexação). As 026 e 027 pedem antes os ADRs 0018 e 0019 aceitos.
 3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
@@ -80,3 +83,6 @@
 | 2026-10-18 | SPEC-028: tarefas concluídas (porta, SQLite, casos de uso, página de admin, docs) |
 | 2026-10-18 | SPEC-028 verificada e revisada, sem ajustes |
 | 2026-10-18 | SPEC-028 concluída |
+| 2026-10-18 | SPEC-005 (gestão dos repositórios) planejada e aprovada |
+| 2026-10-18 | SPEC-005: tarefas concluídas (domínio, SQLite, Chroma, portas, casos de uso, worker, composição, página Admin › Repositórios e docs) |
+| 2026-10-18 | SPEC-005 concluída, com o passo manual de Reindexar e Sincronizar herdado pela SPEC-006 |

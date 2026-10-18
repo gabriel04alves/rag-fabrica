@@ -151,6 +151,9 @@ class IndiceFalso:
     def configuracao(self, colecao) -> dict:
         return {"hnsw": {"space": "cosine"}}
 
+    def remover(self, colecao) -> None:
+        self.colecoes.pop(colecao, None)
+
     def buscar(self, colecao, vetor, k) -> list[Trecho]:
         trechos = [
             Trecho(c, 1.0 - sum(a * b for a, b in zip(v, vetor, strict=True)))
@@ -179,12 +182,26 @@ class CatalogoFalso:
         self.consultas: list[Consulta] = []
         self.inventario: list[LinhaInventario] = []
         self.projetos: dict[int, Projeto] = {}
+        self._pausados: set[Repositorio] = set()
 
     def registrar_repositorio(self, indexado: RepositorioIndexado) -> None:
         self.repositorios[indexado.repositorio.nome_completo] = indexado
 
     def listar_repositorios(self) -> list[RepositorioIndexado]:
         return list(self.repositorios.values())
+
+    def pausar(self, repositorio: Repositorio, pausado: bool) -> None:
+        (self._pausados.add if pausado else self._pausados.discard)(repositorio)
+
+    def pausados(self) -> set[Repositorio]:
+        return set(self._pausados)
+
+    def remover_repositorio(self, repositorio: Repositorio) -> str | None:
+        self._pausados.discard(repositorio)
+        for projeto in self.projetos.values():
+            self.associar(projeto.id, [r for r in projeto.repositorios if r != repositorio])
+        indexado = self.repositorios.pop(repositorio.nome_completo, None)
+        return indexado.colecao if indexado else None
 
     def registrar_consulta(self, consulta: Consulta) -> None:
         self.consultas.append(consulta)
@@ -285,6 +302,13 @@ class FilaFalsa:
 
     def listar(self, limite) -> list[Job]:
         return sorted(self.jobs.values(), key=lambda j: -j.id)[:limite]
+
+    def ultimos_por_repositorio(self) -> dict[str, Job]:
+        ultimos: dict[str, Job] = {}
+        for job in sorted(self.jobs.values(), key=lambda j: j.id):
+            if "repositorio" in job.parametros:
+                ultimos[job.parametros["repositorio"]] = job
+        return ultimos
 
 
 class RelogioFalso:
