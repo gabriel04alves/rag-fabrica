@@ -9,7 +9,16 @@ from collections.abc import Sequence
 
 from rag_fabrica.aplicacao.segredos import mascarar
 from rag_fabrica.aplicacao.selecao import classe_da_fonte, classificar, tipo_do_arquivo
-from rag_fabrica.dominio import Ativo, Captura, Discussao, MensagemCommit, TipoFonte
+from rag_fabrica.dominio import (
+    Arquivo,
+    Ativo,
+    Captura,
+    ClasseAtivo,
+    Discussao,
+    MensagemCommit,
+    TipoFonte,
+    ramo_citavel,
+)
 
 # Um commit que toca muitos arquivos não precisa listar todos para ser achado.
 MAXIMO_ARQUIVOS_COMMIT = 20
@@ -35,13 +44,31 @@ def montar_ativos(
     """Os ativos do repositório e quantos segredos foram mascarados."""
     mascara = _Mascara()
     ativos = [
-        Ativo(tipo_do_arquivo(classe), classe, arquivo.caminho, captura.sha, mascara(arquivo.conteudo))
+        _de_arquivo(arquivo, classe, captura, mascara)
         for arquivo in captura.arquivos
         if (classe := classificar(arquivo.caminho, arquivo.conteudo)) is not None
     ]
     ativos += [_de_discussao(d, captura.sha, mascara) for d in discussoes]
     ativos += [_de_commit(m, mascara) for m in mensagens]
     return ativos, mascara.total
+
+
+def _de_arquivo(arquivo: Arquivo, classe: ClasseAtivo, captura: Captura, mascara: _Mascara) -> Ativo:
+    """Cada versão de arquivo cita a ponta de um ramo onde ela existe (RF12, ADR-0017)."""
+    ramo, sha = "", captura.sha
+    if arquivo.ramos:
+        citado = ramo_citavel(arquivo.ramos, captura.ramos)
+        ramo, sha = citado.nome, citado.sha
+    return Ativo(
+        tipo_fonte=tipo_do_arquivo(classe),
+        classe=classe,
+        caminho=arquivo.caminho,
+        sha=sha,
+        texto=mascara(arquivo.conteudo),
+        blob=arquivo.blob,
+        ramos=arquivo.ramos,
+        ramo=ramo,
+    )
 
 
 def _de_discussao(discussao: Discussao, sha: str, mascara: _Mascara) -> Ativo:

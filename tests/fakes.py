@@ -1,5 +1,6 @@
 """Fakes em memória das portas, para testar o núcleo sem rede."""
 
+import hashlib
 import math
 import re
 from collections.abc import Sequence
@@ -52,19 +53,50 @@ def chunk(
     )
 
 
+RAMOS = [
+    Ramo("main", datetime(2026, 3, 1, tzinfo=UTC), padrao=True, sha="ponta-main"),
+    Ramo("dev", datetime(2026, 3, 20, tzinfo=UTC), sha="ponta-dev"),
+]
+
+
+def versoes(por_ramo: dict[str, dict[str, str]]) -> list[Arquivo]:
+    """Os pares caminho e conteúdo de cada ramo, juntos como o `ColetorGit` junta."""
+    ramos_da_versao: dict[tuple[str, str], list[str]] = {}
+    for ramo, arquivos in sorted(por_ramo.items()):
+        for caminho, conteudo in arquivos.items():
+            ramos_da_versao.setdefault((caminho, conteudo), []).append(ramo)
+    return [
+        Arquivo(c, t, "blob-" + hashlib.sha1(f"{c}\0{t}".encode()).hexdigest(), tuple(r))
+        for (c, t), r in sorted(ramos_da_versao.items())
+    ]
+
+
 class ColetorFalso:
-    def __init__(self, arquivos: dict[str, str], sha: str = "sha1"):
-        self.arquivos = arquivos
+    """Sem `por_ramo`, um só ramo implícito, como antes da SPEC-024."""
+
+    def __init__(
+        self,
+        arquivos: dict[str, str] | None = None,
+        sha: str = "sha1",
+        *,
+        por_ramo: dict[str, dict[str, str]] | None = None,
+        ramos: list[Ramo] | None = None,
+    ):
+        self.arquivos = arquivos or {}
         self.sha = sha
+        self.por_ramo = por_ramo
+        self.ramos = ramos if ramos is not None else (RAMOS if por_ramo else [])
         self.atualizacoes: list[bool] = []
 
     def capturar(self, repositorio: Repositorio, atualizar: bool = True) -> Captura:
         self.atualizacoes.append(atualizar)
-        return Captura(
-            repositorio=repositorio,
-            sha=self.sha,
-            arquivos=[Arquivo(c, t) for c, t in self.arquivos.items()],
-        )
+        if self.por_ramo is None:
+            arquivos = [Arquivo(c, t) for c, t in self.arquivos.items()]
+            sha = self.sha
+        else:
+            arquivos = versoes(self.por_ramo)
+            sha = next(r.sha for r in self.ramos if r.padrao)
+        return Captura(repositorio=repositorio, sha=sha, arquivos=arquivos, ramos=self.ramos)
 
 
 class RastreadorFalso:
