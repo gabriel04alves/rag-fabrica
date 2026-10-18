@@ -59,8 +59,9 @@ class Ingerir:
     def __call__(self, repositorio: Repositorio, reprocessar: bool = False) -> ResultadoIngestao:
         """Com `reprocessar`, não chama a rede: lê clone e JSON da camada bruta."""
         atualizar = not reprocessar
-        captura = self._coletor.capturar(repositorio, atualizar=atualizar)
+        # As discussões vêm antes do clone: sem token, a falha chega antes do trabalho longo.
         discussoes = self._rastreador.discussoes(repositorio, atualizar=atualizar)
+        captura = self._coletor.capturar(repositorio, atualizar=atualizar)
         mensagens = self._historico.mensagens(repositorio)
 
         ativos, segredos = montar_ativos(captura, discussoes, mensagens)

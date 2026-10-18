@@ -36,6 +36,16 @@ def test_ingerir_imprime_sha_collection_e_contagem(monkeypatch, capsys):
     saida = capsys.readouterr().out
     assert "fabrica-ifc/portal" in saida and "abc123" in saida
     assert "codigo: 1" in saida and "documentacao: 1" in saida
+    assert "segredos mascarados: 0" in saida
+
+
+def test_ingerir_com_reprocessar_le_so_a_camada_bruta(monkeypatch, capsys):
+    servicos = _servicos({"a.py": "x = 1"})
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: servicos)
+    assert worker.main(["ingerir", "fabrica-ifc/portal", "--reprocessar"]) == 0
+    assert servicos.ingerir._coletor.atualizacoes == [False]
+    assert "reprocessado da camada bruta" in capsys.readouterr().out
 
 
 def test_falha_sai_com_codigo_1_e_mensagem(monkeypatch, capsys):

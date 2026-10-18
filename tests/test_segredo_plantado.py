@@ -39,7 +39,10 @@ def test_token_plantado_nao_chega_ao_indice_nem_ao_sqlite(tmp_path):
     )
     executar = ExecutarProximoJob(fila, fakes.RelogioFalso(), lambda org: {}, ingerir)
     job = fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", DATA)
-    assert executar().status is StatusJob.CONCLUIDO
+    concluido = executar()
+    assert concluido.status is StatusJob.CONCLUIDO
+    # arquivo, issue e commit: a contagem entra no diagnóstico (Cap. 5)
+    assert concluido.resultado["segredos_mascarados"] == 3
 
     # uma consulta também passa pelo SQLite
     Responder(embedder, indice, fakes.GeradorFalso("Veja [1]."), catalogo, fakes.RelogioFalso())(

@@ -17,7 +17,7 @@ class ExecutarProximoJob:
         fila: Fila,
         relogio: Relogio,
         levantar: Callable[[str], dict[str, Any]],
-        ingerir: Callable[[Repositorio], ResultadoIngestao],
+        ingerir: Callable[[Repositorio, bool], ResultadoIngestao],
     ):
         self._fila = fila
         self._relogio = relogio
@@ -46,11 +46,23 @@ class ExecutarProximoJob:
             case TipoJob.INVENTARIO:
                 return self._levantar(job.parametros["org"])
             case TipoJob.INGESTAO:
-                indexado = self._ingerir(
-                    Repositorio.de_nome_completo(job.parametros["repositorio"])
-                ).indexado
-                return {
-                    "sha": indexado.sha,
-                    "colecao": indexado.colecao,
-                    "chunks_por_classe": {c.value: n for c, n in indexado.chunks_por_classe.items()},
-                }
+                reprocessar = bool(job.parametros.get("reprocessar", False))
+                resultado = self._ingerir(
+                    Repositorio.de_nome_completo(job.parametros["repositorio"]), reprocessar
+                )
+                return resultado_da_ingestao(resultado) | {"reprocessado": reprocessar}
+
+
+def resultado_da_ingestao(resultado: ResultadoIngestao) -> dict[str, Any]:
+    """O que fica em `jobs`: contagens, segredos e índice, nunca texto (RNF02, RF18)."""
+    indexado = resultado.indexado
+    return {
+        "sha": indexado.sha,
+        "colecao": indexado.colecao,
+        "chunks_por_classe": {c.value: n for c, n in indexado.chunks_por_classe.items()},
+        "ativos_por_classe": {c.value: n for c, n in resultado.ativos_por_classe.items()},
+        "ativos_por_tipo": {t.value: n for t, n in resultado.ativos_por_tipo.items()},
+        "segredos_mascarados": resultado.segredos_mascarados,
+        "discussoes_truncadas": resultado.discussoes_truncadas,
+        "indice": resultado.parametros_indice,
+    }

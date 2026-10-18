@@ -134,7 +134,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 6. Ativos e chunking da prata (`ativos.py`, cabeçalho repetido) e `Ingerir` com reprocessar e `ResultadoIngestao`
 - [x] 7. Chroma: `tipo_fonte` nos metadados e `configuracao()` na porta; teste de ponta a ponta do token plantado
 - [x] 8. Citação: dedup pelo link no `responder`, rótulo no prompt e na página de chat
-- [ ] 9. Worker e composição: resultado do job com contagens, segredos e HNSW; `--reprocessar`; token exigido; `.env.example`
+- [x] 9. Worker e composição: resultado do job com contagens, segredos e HNSW; `--reprocessar`; token exigido; `.env.example`
 - [ ] 10. Documentação: `visao-geral.md` (camada prata, porta `Rastreador`) e `aprendizados.md`, se houver armadilha
 
 ## Verificação

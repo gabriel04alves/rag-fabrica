@@ -116,3 +116,14 @@ def test_erro_nao_expoe_o_token(servidor, tmp_path):
         RastreadorGitHub(TOKEN, tmp_path, url=s.url).discussoes(REPO)
     assert TOKEN not in str(erro.value)
     assert TOKEN not in repr(RastreadorGitHub(TOKEN, tmp_path))
+
+
+def test_sem_token_falha_antes_de_chamar_a_api(tmp_path):
+    with pytest.raises(ErroGitHub, match="GITHUB_TOKEN"):
+        RastreadorGitHub("", tmp_path, url="http://127.0.0.1:9/graphql").discussoes(REPO)
+
+
+def test_sem_token_ainda_rele_a_camada_bruta(servidor, tmp_path):
+    s = servidor(_respostas())
+    RastreadorGitHub(TOKEN, tmp_path, url=s.url).discussoes(REPO)
+    assert len(RastreadorGitHub("", tmp_path).discussoes(REPO, atualizar=False)) == 2

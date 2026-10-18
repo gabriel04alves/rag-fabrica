@@ -1,10 +1,11 @@
 """Worker de ingestão: o único processo que escreve no índice.
 
     uv run rag-worker executar [--uma-vez] [--intervalo 5]
-    uv run rag-worker ingerir <owner/repo>
+    uv run rag-worker ingerir <owner/repo> [--reprocessar]
 
 `executar` consome a fila `jobs` que a interface preenche (RF02); `ingerir`
-roda uma ingestão direto, sem passar pela fila.
+roda uma ingestão direto, sem passar pela fila. `--reprocessar` refaz o índice
+só a partir da camada bruta, sem chamar o GitHub (ADR-0009).
 """
 
 import argparse
@@ -21,13 +22,14 @@ def main(argv: list[str] | None = None) -> int:
     executar = comandos.add_parser("executar", help="Consome a fila de jobs")
     executar.add_argument("--uma-vez", action="store_true", help="Sai quando a fila esvaziar")
     executar.add_argument("--intervalo", type=float, default=5.0, help="Segundos entre consultas à fila")
-    ingerir = comandos.add_parser("ingerir", help="Ingere código e documentação de um repositório")
+    ingerir = comandos.add_parser("ingerir", help="Ingere código, docs, issues, PRs e commits de um repositório")
     ingerir.add_argument("repositorio", help="owner/nome no GitHub")
+    ingerir.add_argument("--reprocessar", action="store_true", help="Lê só a camada bruta, sem rede")
     args = parser.parse_args(argv)
 
     if args.comando == "executar":
         return _executar(args.uma_vez, args.intervalo)
-    return _ingerir(args.repositorio)
+    return _ingerir(args.repositorio, args.reprocessar)
 
 
 def _executar(uma_vez: bool, intervalo: float) -> int:
@@ -54,18 +56,25 @@ def _executar(uma_vez: bool, intervalo: float) -> int:
         return 0
 
 
-def _ingerir(nome_completo: str) -> int:
+def _ingerir(nome_completo: str, reprocessar: bool) -> int:
     try:
         repositorio = Repositorio.de_nome_completo(nome_completo)
-        indexado = montar_worker(carregar_configuracao()).ingerir(repositorio).indexado
+        resultado = montar_worker(carregar_configuracao()).ingerir(repositorio, reprocessar)
     except Exception as erro:  # nenhuma falha silenciosa (RNF02)
         print(f"Falha ao ingerir {nome_completo}: {erro}", file=sys.stderr)
         return 1
 
-    print(f"{repositorio.nome_completo} ingerido no SHA {indexado.sha}")
+    indexado = resultado.indexado
+    origem = "reprocessado da camada bruta" if reprocessar else "ingerido"
+    print(f"{repositorio.nome_completo} {origem} no SHA {indexado.sha}")
     print(f"collection: {indexado.colecao}")
     for classe, total in sorted(indexado.chunks_por_classe.items()):
-        print(f"  {classe.value}: {total} chunks")
+        print(f"  {classe.value}: {total} chunks, {resultado.ativos_por_classe.get(classe, 0)} ativos")
+    for tipo, total in sorted(resultado.ativos_por_tipo.items()):
+        print(f"  fonte {tipo.value}: {total} ativos")
+    print(f"segredos mascarados: {resultado.segredos_mascarados}")
+    if resultado.discussoes_truncadas:
+        print(f"discussões truncadas pela API: {resultado.discussoes_truncadas}")
     return 0
 
 

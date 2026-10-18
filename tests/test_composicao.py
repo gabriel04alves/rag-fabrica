@@ -8,7 +8,7 @@ from rag_fabrica.adaptadores.sqlite import FilaSqlite
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.responder import Responder
-from rag_fabrica.dominio import Papel, StatusJob
+from rag_fabrica.dominio import Papel, Repositorio, StatusJob
 from tests.adaptadores.test_github import Servidor
 
 
@@ -78,6 +78,15 @@ def test_inventario_sem_token_falha_no_job_com_mensagem(tmp_path):
         _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nGITHUB_ORG=fabrica-ifc\nRAG_DIR_DADOS={tmp_path}/d\n")
     )
     composicao.montar_app(config).solicitar_inventario(composicao.usuario_local())
+    job = composicao.montar_worker(config).executar()
+    assert job.status is StatusJob.ERRO and "GITHUB_TOKEN" in job.erro
+
+
+def test_ingestao_sem_token_falha_no_job_com_mensagem(tmp_path):
+    config = composicao.carregar_configuracao(
+        _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_DIR_DADOS={tmp_path}/d\n")
+    )
+    composicao.montar_app(config).solicitar_ingestao(composicao.usuario_local(), [Repositorio("fabrica-ifc", "portal")])
     job = composicao.montar_worker(config).executar()
     assert job.status is StatusJob.ERRO and "GITHUB_TOKEN" in job.erro
 

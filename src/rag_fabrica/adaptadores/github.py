@@ -198,6 +198,9 @@ class RastreadorGitHub(_ClienteGraphQL):
 
     def discussoes(self, repositorio: Repositorio, atualizar: bool = True) -> list[Discussao]:
         arquivo = self._arquivo(repositorio)
+        if atualizar and not self._token:
+            # A GraphQL não aceita chamada anônima; reler o disco não precisa do token.
+            raise ErroGitHub("Defina GITHUB_TOKEN no .env para coletar issues e PRs")
         if atualizar:
             variaveis = {"owner": repositorio.owner, "nome": repositorio.nome}
             bruto = {
