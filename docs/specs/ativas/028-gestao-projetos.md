@@ -70,7 +70,7 @@ Nenhuma dependência nova e nenhum ADR.
 - [x] 2. SQLite: implementação, com testes (nome único, cascata em `projeto_repositorios`, repositórios intactos).
 - [x] 3. Casos de uso `RenomearProjeto` e `RemoverProjeto`, com `exigir_admin`, na composição; testes, incluindo a edição pelo `AssociarRepositorios` refletida no `EscopoDoProjeto`.
 - [x] 4. Página Admin › Projetos: renomear e remover com confirmação por checkbox, com testes `AppTest`.
-- [ ] 5. `visao-geral.md`.
+- [x] 5. `visao-geral.md`.
 
 ## Verificação
 
@@ -83,5 +83,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 ## Desvios e notas
 
 - **Roadmap de 2026-10-18:** criada a pedido do humano enquanto a SPEC-005 esperava a cota diária de embeddings. Não usa embedding nem Chroma. A SPEC-005 (ainda não integrada à `dev`) também toca `projeto_repositorios` no `remover_repositorio`: esperar conflito pequeno no `CatalogoSqlite` e na porta `Catalogo` no merge.
+
+- **Implementação (2026-10-18):** a tarefa 1 foi para um commit com o teste de conformidade do SQLite ainda vermelho, fechado no commit da tarefa 2. O fake passou a numerar projetos por `max(id) + 1`, porque `len + 1` repetiria ids depois de uma remoção. Além dos `AppTest` da página, um teste do chat faz o caminho completo: edita e remove em Admin › Projetos e confere o seletor do chat.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
