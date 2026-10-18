@@ -61,10 +61,10 @@ def levantar(catalogo):
     historico = fakes.HistoricoFalso(
         {
             "fabrica-ifc/portal": [
-                Commit(_data(2024, 3), "a1"),
-                Commit(_data(2024, 9), "a1"),
-                Commit(_data(2024, 10), "a2"),
-                Commit(_data(2025, 2), "a3"),
+                Commit(_data(2024, 3), "autor-um"),
+                Commit(_data(2024, 9), "autor-um"),
+                Commit(_data(2024, 10), "autor-dois"),
+                Commit(_data(2025, 2), "autor-tres"),
             ]
         },
         ramos={
@@ -95,6 +95,7 @@ def test_metricas_do_levantamento(levantar, catalogo):
     }
     assert portal.anos == {"2024": Atividade(3, 2), "2025": Atividade(1, 1)}
     assert (portal.ramos, portal.ramo_padrao, portal.ramo_mais_recente) == (2, "main", "dev")
+    assert portal.sha == "sha1"  # o SHA do ramo padrão medido, para reproduzir a tabela (RNF03)
     assert MINIMO_COMENTARIOS == 3
 
     assert vazio.repositorio == VAZIO and "vazio" in vazio.erro
@@ -127,9 +128,10 @@ def test_csv_tem_colunas_por_semestre_e_ano_e_nenhum_dado_pessoal(levantar, cata
     assert portal["commits_2024"] == "3" and portal["contribuidores_2024"] == "2"
     assert portal["tem_adr"] == "sim"
     assert (portal["ramos"], portal["ramo_padrao"], portal["ramo_mais_recente"]) == ("2", "main", "dev")
+    assert portal["sha"] == "sha1" and linhas[1]["sha"] == ""
     assert linhas[1]["commits_2024"] == "0" and linhas[1]["erro"]
     assert "@" not in texto
-    assert not any(autor in texto for autor in ("a1", "a2", "a3"))
+    assert not any(autor in texto for autor in ("autor-um", "autor-dois", "autor-tres"))
 
 
 @pytest.mark.parametrize("caso", [ListarInventario, ExportarInventarioCsv])

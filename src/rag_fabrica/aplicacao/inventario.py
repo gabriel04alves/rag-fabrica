@@ -23,6 +23,7 @@ COLUNAS_FIXAS = [
     "ramos",
     "ramo_padrao",
     "ramo_mais_recente",
+    "sha",
 ]
 
 
@@ -81,6 +82,7 @@ def _fixas(linha: LinhaInventario) -> dict[str, object]:
         "ramos": linha.ramos,
         "ramo_padrao": linha.ramo_padrao or "",
         "ramo_mais_recente": linha.ramo_mais_recente or "",
+        "sha": linha.sha or "",
     }
 
 

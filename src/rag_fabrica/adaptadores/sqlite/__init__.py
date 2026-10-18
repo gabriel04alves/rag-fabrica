@@ -172,8 +172,8 @@ class CatalogoSqlite(_Banco):
                         (repositorio_id, visibilidade, linguagem, arquivos, linhas_codigo,
                          tem_readme, tem_docs, tem_adr, issues_discutidas, prs_discutidos,
                          primeiro_commit, ultimo_commit, semestres, anos, erro, levantado_em,
-                         ramos, ramo_padrao, ramo_mais_recente)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         ramos, ramo_padrao, ramo_mais_recente, sha)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         _id_repositorio(conexao, linha.repositorio),
@@ -195,6 +195,7 @@ class CatalogoSqlite(_Banco):
                         linha.ramos,
                         linha.ramo_padrao,
                         linha.ramo_mais_recente,
+                        linha.sha,
                     ),
                 )
 
@@ -228,6 +229,7 @@ class CatalogoSqlite(_Banco):
                 ramos=linha["ramos"],
                 ramo_padrao=linha["ramo_padrao"],
                 ramo_mais_recente=linha["ramo_mais_recente"],
+                sha=linha["sha"],
             )
             for linha in linhas
         ]

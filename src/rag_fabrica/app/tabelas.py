@@ -25,6 +25,7 @@ def tabela_inventario(linhas: list[LinhaInventario]) -> list[dict]:
             "Ramos": l.ramos,
             "Ramo padrão": l.ramo_padrao or "",
             "Ramo mais recente": l.ramo_mais_recente or "",
+            "SHA": (l.sha or "")[:7],
             "Semestres (commits/contribuidores)": _periodos(l.semestres),
             "Anos (commits/contribuidores)": _periodos(l.anos),
             "Erro": l.erro or "",

@@ -47,6 +47,7 @@ def _linha(repo=fakes.REPO, erro=None):
         ramos=3,
         ramo_padrao="main",
         ramo_mais_recente="dev",
+        sha=None if erro else "abc123",
     )
 
 
@@ -67,7 +68,7 @@ def test_migracao_002_preserva_o_catalogo_da_spec_001(caminho):
         RepositorioIndexado(fakes.REPO, "abc", "col", {ClasseAtivo.CODIGO: 3}, INSTANTE)
     ]
     with sqlite3.connect(caminho) as conexao:
-        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 4
 
 
 def test_inventario_salvo_e_lido(caminho):

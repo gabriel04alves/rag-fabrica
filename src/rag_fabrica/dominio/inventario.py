@@ -99,6 +99,7 @@ class LinhaInventario:
     ramos: int = 0
     ramo_padrao: str | None = None
     ramo_mais_recente: str | None = None
+    sha: str | None = None  # SHA do ramo padrão medido (RNF03)
 
     @classmethod
     def com_erro(

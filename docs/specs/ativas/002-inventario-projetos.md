@@ -168,7 +168,7 @@ Os módulos novos cabem nos cinco contratos atuais. Entra um sexto, "A interface
 - [x] Interface: `st.navigation`, páginas Admin › Inventário e Admin › Projetos e seletor de projeto no chat, com testes `AppTest`
 - [x] Contrato do import-linter "A interface não executa trabalho do worker", `README.md`, `AGENTS.md` (comando `rag-worker executar`) e `docs/arquitetura/visao-geral.md` atualizados
 - [x] Inventário conta commits e contribuidores de todos os ramos (`git log --all`) e registra o número de ramos e o ramo mais ativo; arquivos e linhas seguem no ramo padrão até o ADR-0017 (revisão acadêmica)
-- [ ] Inventário guarda o SHA medido de cada repositório, na tabela e no CSV, com a migração 003 (RNF03, revisão acadêmica)
+- [x] Inventário guarda o SHA medido de cada repositório, na tabela e no CSV, com a migração 003 (RNF03, revisão acadêmica)
 - [ ] Repositório vazio aparece como "repositório vazio, sem commits", e não com a mensagem crua do git (revisão acadêmica)
 
 ## Verificação
@@ -247,4 +247,5 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - Tarefa 6: a porta `Fila` ganhou `obter(job_id)`, para o worker devolver o job terminado sem varrer a lista.
 - Tarefa 2: salvar o inventário substitui o levantamento anterior. Um repositório que saiu da organização sai da tabela.
 - Tarefa 11: o "ramo mais ativo" ficou como `ramo_mais_recente`, o ramo com o commit mais recente, que é verificável sem heurística. O inventário também registra o `ramo_padrao`, para mostrar quando o trabalho está fora dele. Os commits vêm de `git log --remotes=origin`: todos os ramos do remoto, cada commit uma vez. As colunas entram pela migração 003.
+- Tarefa 12: o SHA entrou pela migração 004, e não pela 003 prevista, porque a 003 já tinha sido usada pelos ramos na tarefa 11. A migração aplicada ao banco real não pode ser editada depois.
 - Sugestão: colunas "arquivado" e "fork" no inventário, úteis para o diagnóstico; ficam fora porque não estão na lista do levantamento.
