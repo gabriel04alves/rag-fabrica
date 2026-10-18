@@ -155,7 +155,7 @@ Cada tarefa é um commit, com testes quando é código.
 - [x] 6. Caso de uso `ingerir`, testado com fakes
 - [x] 7. Adaptadores git e Chroma, com testes locais (repositório git e Chroma em `tmp_path`, sem rede)
 - [x] 8. Adaptador Gemini (embeddings normalizados a 768 e geração), com teste marcado `integracao`
-- [ ] 9. Adaptador SQLite: WAL, migrações, `repositorios` e `consultas`, com testes
+- [x] 9. Adaptador SQLite: WAL, migrações, `repositorios` e `consultas`, com testes
 - [ ] 10. Caso de uso `responder`: prompt, citação `[n]`, fontes e registro em `consultas`, testado com fakes
 - [ ] 11. Composição e comando `rag-worker ingerir`
 - [ ] 12. Página de chat no Streamlit, com teste de fumaça via `AppTest` e composição falsa
