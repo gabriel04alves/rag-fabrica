@@ -78,6 +78,10 @@ def _id_repositorio(conexao: sqlite3.Connection, repositorio: Repositorio) -> in
     ).fetchone()[0]
 
 
+def _ramo(linha: sqlite3.Row) -> Ramo:
+    return Ramo(linha["nome"], datetime.fromisoformat(linha["ultimo_commit"]), bool(linha["padrao"]), linha["sha"])
+
+
 def _atividades_json(atividades: dict[str, Atividade]) -> str:
     return json.dumps(
         {p: {"commits": a.commits, "contribuidores": a.contribuidores} for p, a in atividades.items()}
@@ -111,6 +115,15 @@ class CatalogoSqlite(_Banco):
                     indexado.ingerido_em.isoformat(),
                 ),
             )
+            repositorio_id = _id_repositorio(conexao, indexado.repositorio)
+            conexao.execute("DELETE FROM repositorios_ramos WHERE repositorio_id = ?", (repositorio_id,))
+            conexao.executemany(
+                "INSERT INTO repositorios_ramos VALUES (?, ?, ?, ?, ?)",
+                [
+                    (repositorio_id, r.nome, r.sha, r.ultimo_commit.isoformat(), int(r.padrao))
+                    for r in indexado.ramos
+                ],
+            )
 
     def listar_repositorios(self) -> list[RepositorioIndexado]:
         """Só os repositórios já ingeridos: são os que podem entrar num escopo."""
@@ -118,6 +131,9 @@ class CatalogoSqlite(_Banco):
             linhas = conexao.execute(
                 "SELECT * FROM repositorios WHERE sha IS NOT NULL ORDER BY owner, nome"
             ).fetchall()
+            ramos: dict[int, list[Ramo]] = {}
+            for ramo in conexao.execute("SELECT * FROM repositorios_ramos ORDER BY rowid"):
+                ramos.setdefault(ramo["repositorio_id"], []).append(_ramo(ramo))
         return [
             RepositorioIndexado(
                 repositorio=Repositorio(linha["owner"], linha["nome"]),
@@ -127,6 +143,7 @@ class CatalogoSqlite(_Banco):
                     ClasseAtivo(c): n for c, n in json.loads(linha["chunks_por_classe"]).items()
                 },
                 ingerido_em=datetime.fromisoformat(linha["ingerido_em"]),
+                ramos=ramos.get(linha["id"], []),
             )
             for linha in linhas
         ]
@@ -219,10 +236,7 @@ class CatalogoSqlite(_Banco):
             ).fetchall()
             pontas: dict[int, list[Ramo]] = {}
             for ramo in conexao.execute("SELECT * FROM inventario_ramos ORDER BY rowid"):
-                pontas.setdefault(ramo["repositorio_id"], []).append(
-                    Ramo(ramo["nome"], datetime.fromisoformat(ramo["ultimo_commit"]),
-                         bool(ramo["padrao"]), ramo["sha"])
-                )
+                pontas.setdefault(ramo["repositorio_id"], []).append(_ramo(ramo))
         return [
             LinhaInventario(
                 repositorio=Repositorio(linha["owner"], linha["nome"]),

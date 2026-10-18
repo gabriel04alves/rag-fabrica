@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 import pytest
 
 from rag_fabrica.adaptadores.sqlite import CatalogoSqlite
-from rag_fabrica.dominio import ClasseAtivo, Consulta, RepositorioIndexado, Trecho
+from rag_fabrica.dominio import ClasseAtivo, Consulta, Ramo, RepositorioIndexado, Trecho
 from tests import fakes
 
 INSTANTE = datetime(2026, 10, 18, 12, 0, tzinfo=UTC)
@@ -16,13 +16,14 @@ def caminho(tmp_path):
     return tmp_path / "catalogo.db"
 
 
-def _indexado(sha="abc"):
+def _indexado(sha="abc", ramos=()):
     return RepositorioIndexado(
         repositorio=fakes.REPO,
         sha=sha,
         colecao="repo-fabrica-ifc-portal__e__j",
         chunks_por_classe={ClasseAtivo.CODIGO: 3, ClasseAtivo.DOCUMENTACAO: 1},
         ingerido_em=INSTANTE,
+        ramos=list(ramos),
     )
 
 
@@ -31,7 +32,7 @@ def test_banco_em_wal_com_migracoes_aplicadas(caminho):
     CatalogoSqlite(caminho)  # reabrir não reaplica
     with sqlite3.connect(caminho) as conexao:
         assert conexao.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
-        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 5
+        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 6
 
 
 def test_registrar_repositorio_insere_e_atualiza(caminho):
@@ -39,6 +40,20 @@ def test_registrar_repositorio_insere_e_atualiza(caminho):
     catalogo.registrar_repositorio(_indexado("abc"))
     catalogo.registrar_repositorio(_indexado("def"))
     assert catalogo.listar_repositorios() == [_indexado("def")]
+
+
+def test_cada_ingestao_registra_os_ramos_e_as_pontas(caminho):
+    """RNF03: os ramos e o SHA da ponta de cada um, substituídos a cada ingestão."""
+    catalogo = CatalogoSqlite(caminho)
+    primeira = [Ramo("main", INSTANTE, True, "ponta-1"), Ramo("dev", INSTANTE, False, "ponta-2")]
+    catalogo.registrar_repositorio(_indexado("abc", primeira))
+    assert catalogo.listar_repositorios() == [_indexado("abc", primeira)]
+
+    segunda = [Ramo("main", INSTANTE, True, "ponta-3")]  # o dev foi apagado
+    catalogo.registrar_repositorio(_indexado("def", segunda))
+    assert catalogo.listar_repositorios() == [_indexado("def", segunda)]
+    with sqlite3.connect(caminho) as conexao:
+        assert conexao.execute("SELECT nome, sha FROM repositorios_ramos").fetchall() == [("main", "ponta-3")]
 
 
 def test_registrar_consulta_grava_pergunta_ativos_e_latencia(caminho):
