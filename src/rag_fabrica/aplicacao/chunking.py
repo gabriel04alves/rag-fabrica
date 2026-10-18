@@ -3,7 +3,7 @@
 A janela deslizante fica na fronteira de Pareto entre custo e qualidade no
 estudo de 864 configurações (arXiv 2605.04763). O teto em caracteres mantém o
 chunk abaixo de 2.048 tokens, mesmo no pior caso de 2 caracteres por token. O
-teto vem do ADR-0010 e continua com o `gemini-embedding-2`, que aceita 8.192.
+teto vem do ADR-0010 e não depende do modelo de embedding (ADR-0021).
 """
 
 from dataclasses import dataclass, replace
