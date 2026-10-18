@@ -123,6 +123,8 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
         indice=IndiceChroma(config.dir_dados / "chroma"),
         catalogo=catalogo,
         relogio=relogio,
+        historico=coletor,
+        rastreador=github.RastreadorGitHub(config.github_token or "", config.dir_dados / "bruto"),
     )
 
     def levantar(org: str) -> dict[str, Any]:

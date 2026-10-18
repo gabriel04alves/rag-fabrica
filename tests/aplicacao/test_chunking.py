@@ -1,4 +1,4 @@
-from rag_fabrica.aplicacao.chunking import JANELA_PADRAO, Janela, janelas
+from rag_fabrica.aplicacao.chunking import JANELA_PADRAO, Janela, janelas, janelas_com_cabecalho
 
 
 def _texto(n: int, largura: int = 10) -> str:
@@ -43,3 +43,22 @@ def test_janela_padrao_respeita_2048_tokens_no_pior_caso():
 
 def test_ignora_janelas_so_com_espacos():
     assert janelas("\n\n   \n", JANELA_PADRAO) == []
+
+
+def test_cabecalho_se_repete_a_partir_do_segundo_chunk():
+    janela = Janela(linhas=60, sobreposicao=15, max_caracteres=10_000)
+    resultado = janelas_com_cabecalho(_texto(100, 3), janela, "Issue #12: Login trava")
+    assert [(a, b) for a, b, _ in resultado] == [(1, 60), (46, 100)]
+    assert resultado[0][2].startswith("001\n")  # o primeiro já começa no cabeçalho do ativo
+    assert resultado[1][2].startswith("Issue #12: Login trava\n046\n")
+
+
+def test_teto_desconta_o_cabecalho():
+    janela = Janela(linhas=60, sobreposicao=15, max_caracteres=100)
+    cabecalho = "PR #7: título"
+    for _, _, texto in janelas_com_cabecalho(_texto(200, 9), janela, cabecalho):
+        assert len(texto) <= 100
+
+
+def test_sem_cabecalho_e_a_janela_comum():
+    assert janelas_com_cabecalho("a\nb", JANELA_PADRAO, "") == janelas("a\nb", JANELA_PADRAO)

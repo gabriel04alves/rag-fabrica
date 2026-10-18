@@ -7,7 +7,7 @@ execução termina com status, resultado ou erro gravados em `jobs`.
 from collections.abc import Callable
 from typing import Any
 
-from rag_fabrica.dominio import Job, Repositorio, RepositorioIndexado, StatusJob, TipoJob
+from rag_fabrica.dominio import Job, Repositorio, ResultadoIngestao, StatusJob, TipoJob
 from rag_fabrica.portas import Fila, Relogio
 
 
@@ -17,7 +17,7 @@ class ExecutarProximoJob:
         fila: Fila,
         relogio: Relogio,
         levantar: Callable[[str], dict[str, Any]],
-        ingerir: Callable[[Repositorio], RepositorioIndexado],
+        ingerir: Callable[[Repositorio], ResultadoIngestao],
     ):
         self._fila = fila
         self._relogio = relogio
@@ -46,7 +46,9 @@ class ExecutarProximoJob:
             case TipoJob.INVENTARIO:
                 return self._levantar(job.parametros["org"])
             case TipoJob.INGESTAO:
-                indexado = self._ingerir(Repositorio.de_nome_completo(job.parametros["repositorio"]))
+                indexado = self._ingerir(
+                    Repositorio.de_nome_completo(job.parametros["repositorio"])
+                ).indexado
                 return {
                     "sha": indexado.sha,
                     "colecao": indexado.colecao,

@@ -17,7 +17,7 @@ ARQUIVOS = {
 @pytest.fixture
 def ambiente():
     embedder, indice, catalogo = fakes.EmbedderFalso(), fakes.IndiceFalso(), fakes.CatalogoFalso()
-    ingerir = Ingerir(fakes.ColetorFalso(ARQUIVOS, sha="abc123"), embedder, indice, catalogo, fakes.RelogioFalso())
+    ingerir = Ingerir(fakes.ColetorFalso(ARQUIVOS, sha="abc123"), embedder, indice, catalogo, fakes.RelogioFalso(), **fakes.sem_a3())
     ingerir(fakes.REPO)
     return embedder, indice, catalogo
 
@@ -104,7 +104,7 @@ def test_junta_collections_por_distancia_e_limita_a_k(ambiente):
     outro = Repositorio("fabrica-ifc", "api")
     Ingerir(
         fakes.ColetorFalso({"auth.py": "def login(): pass"}, sha="s2"),
-        embedder, indice, catalogo, fakes.RelogioFalso(),
+        embedder, indice, catalogo, fakes.RelogioFalso(), **fakes.sem_a3(),
     )(outro)
     gerador = fakes.GeradorFalso("ok [1]")
     caso = Responder(embedder, indice, gerador, catalogo, fakes.RelogioFalso(), k=2)

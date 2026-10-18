@@ -57,7 +57,7 @@ def _executar(uma_vez: bool, intervalo: float) -> int:
 def _ingerir(nome_completo: str) -> int:
     try:
         repositorio = Repositorio.de_nome_completo(nome_completo)
-        indexado = montar_worker(carregar_configuracao()).ingerir(repositorio)
+        indexado = montar_worker(carregar_configuracao()).ingerir(repositorio).indexado
     except Exception as erro:  # nenhuma falha silenciosa (RNF02)
         print(f"Falha ao ingerir {nome_completo}: {erro}", file=sys.stderr)
         return 1

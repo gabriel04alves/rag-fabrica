@@ -24,7 +24,7 @@ def _servicos(resposta: str, ingerido: bool = True, projeto: bool = True) -> com
         for repo, arquivos in ((fakes.REPO, {"src/login.py": "def login(): pass"}), (FRONT, {"tela.js": "tela()"})):
             Ingerir(
                 fakes.ColetorFalso(arquivos, sha="abc123"),
-                embedder, indice, catalogo, fakes.RelogioFalso(),
+                embedder, indice, catalogo, fakes.RelogioFalso(), **fakes.sem_a3(),
             )(repo)
     if projeto:
         criado = catalogo.criar_projeto("Portal", fakes.RelogioFalso().agora())

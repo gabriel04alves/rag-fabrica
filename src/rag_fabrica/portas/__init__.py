@@ -98,6 +98,10 @@ class IndiceVetorial(Protocol):
         """Os k trechos mais próximos, em ordem crescente de distância cosseno."""
         ...
 
+    def configuracao(self, colecao: str) -> dict[str, Any]:
+        """Parâmetros fixos do índice da collection, como o HNSW, para registro (RNF03)."""
+        ...
+
 
 @runtime_checkable
 class Gerador(Protocol):

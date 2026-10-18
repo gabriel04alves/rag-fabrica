@@ -77,6 +77,11 @@ class RastreadorFalso:
         return self.lista
 
 
+def sem_a3() -> dict:
+    """Argumentos do `Ingerir` para um repositório sem issues, PRs nem commits."""
+    return {"historico": HistoricoFalso({}), "rastreador": RastreadorFalso()}
+
+
 class EmbedderFalso:
     """Saco de palavras com hash: textos com palavras em comum ficam próximos."""
 
@@ -110,6 +115,9 @@ class IndiceFalso:
 
     def substituir(self, colecao, chunks, vetores) -> None:
         self.colecoes[colecao] = list(zip(chunks, vetores, strict=True))
+
+    def configuracao(self, colecao) -> dict:
+        return {"hnsw": {"space": "cosine"}}
 
     def buscar(self, colecao, vetor, k) -> list[Trecho]:
         trechos = [

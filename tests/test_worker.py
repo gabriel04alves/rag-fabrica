@@ -14,6 +14,7 @@ def _ingerir(arquivos):
         fakes.IndiceFalso(),
         fakes.CatalogoFalso(),
         fakes.RelogioFalso(),
+        **fakes.sem_a3(),
     )
 
 
@@ -41,7 +42,7 @@ def test_falha_sai_com_codigo_1_e_mensagem(monkeypatch, capsys):
     monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
     monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({"uv.lock": "x"}))
     assert worker.main(["ingerir", "fabrica-ifc/portal"]) == 1
-    assert "nenhum arquivo ingerível" in capsys.readouterr().err
+    assert "nenhum ativo ingerível" in capsys.readouterr().err
 
 
 def test_nome_invalido_sai_com_codigo_1(monkeypatch, capsys):

@@ -20,7 +20,7 @@ def _executor(fila, levantar=None, ingerir=None, indice=None, catalogo=None):
     ingerir = ingerir or Ingerir(
         fakes.ColetorFalso({"README.md": "# Oi", "a.py": "x = 1"}, sha="abc123"),
         fakes.EmbedderFalso(), indice or fakes.IndiceFalso(), catalogo or fakes.CatalogoFalso(),
-        fakes.RelogioFalso(),
+        fakes.RelogioFalso(), **fakes.sem_a3(),
     )
     return ExecutarProximoJob(
         fila, fakes.RelogioFalso(), levantar or (lambda org: {"repositorios": 0}), ingerir

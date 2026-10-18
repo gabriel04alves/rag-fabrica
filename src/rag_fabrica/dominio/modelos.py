@@ -202,7 +202,7 @@ class ResultadoIngestao:
     ativos_por_tipo: dict[TipoFonte, int]
     segredos_mascarados: int
     discussoes_truncadas: int
-    hnsw: dict[str, Any]
+    parametros_indice: dict[str, Any]  # como o HNSW da collection (RNF03)
 
 
 @dataclass(frozen=True)
