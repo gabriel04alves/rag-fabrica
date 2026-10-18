@@ -4,8 +4,8 @@
 - **Tipo:** feat
 - **Requisitos:** RF03
 - **CBBs:** C1
-- **ADRs relacionados:** ADR-0009, ADR-0011
-- **Depende de:** SPEC-005
+- **ADRs relacionados:** ADR-0009, ADR-0011, ADR-0017
+- **Depende de:** SPEC-005, SPEC-024
 - **Marco:** Complementos
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
@@ -23,6 +23,7 @@ O worker sincroniza os repositórios por agenda e sob demanda, reprocessando só
 
 - [ ] Um commit que altera um arquivo reindexa só os chunks desse arquivo (RF03, teste).
 - [ ] Arquivo removido ou renomeado tem seus chunks apagados (teste).
+- [ ] Um ramo novo no remoto é ingerido; um ramo apagado sai dos metadados dos chunks, e o blob que fica sem nenhum ramo tem seus chunks apagados (ADR-0017, teste).
 - [ ] Issues e PRs são buscados por `updated_at` desde a última sincronização (teste).
 - [ ] O worker grava jobs de sincronização numa agenda configurável, e cada execução fica registrada em `jobs` (RNF02).
 - [ ] Repositório pausado e rodada de avaliação em curso não são sincronizados (teste).
@@ -50,5 +51,7 @@ Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critér
 Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
 
 ## Desvios e notas
+
+- **Roadmap de 2026-10-18 (ADR-0017):** ganhou o critério de ramo novo e ramo apagado e passou a depender da SPEC-024.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.

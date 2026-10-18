@@ -14,8 +14,8 @@
 ## Próximo passo
 
 1. Revisão do PR #5 no GitHub e `/merge`.
-2. Decidir o ADR-0017 e encaixar a spec de ingestão de todos os ramos com o `/roadmap`, antes ou junto da SPEC-003.
-3. `/plano 003`: ingestão completa (classe A3, classificação e segredos), do marco Fatia vertical (2026-10-21).
+2. Revisão e `/merge` do PR do roadmap (ADR-0017 aceito, SPEC-024 nova).
+3. `/plano 003`: ingestão completa (classe A3 com commits de todos os ramos, classificação e segredos), do marco Fatia vertical (2026-10-21). Depois, `/plano 024` (arquivos de todos os ramos).
 4. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
@@ -49,3 +49,4 @@
 | 2026-10-18 | SPEC-002: tarefa da segunda revisão concluída (ponta de cada ramo e CSV dos ramos) |
 | 2026-10-18 | SPEC-002: terceira verificação (pontas dos ramos reproduzem as contagens) e terceira revisão, sem ajustes |
 | 2026-10-18 | SPEC-002 concluída |
+| 2026-10-18 | Roadmap revisado: ADR-0017 aceito, SPEC-024 (todos os ramos) depois da 003; ajustes nas 003, 004, 005 e 015 |

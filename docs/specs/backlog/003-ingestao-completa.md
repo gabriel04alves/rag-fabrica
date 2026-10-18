@@ -1,10 +1,10 @@
-# SPEC-003: Ingestão completa: issues, PRs e commits, classificação e filtro de segredos
+# SPEC-003: Ingestão completa: issues, PRs e commits de todos os ramos, classificação e filtro de segredos
 
 - **Status:** Rascunho
 - **Tipo:** feat
 - **Requisitos:** RF15, RF18, RF12, RNF02
 - **CBBs:** C1, C2
-- **ADRs relacionados:** ADR-0003, ADR-0009, ADR-0010, ADR-0011
+- **ADRs relacionados:** ADR-0003, ADR-0009, ADR-0010, ADR-0011, ADR-0017
 - **Depende de:** SPEC-001
 - **Marco:** Fatia vertical (2026-10-21)
 - **Branch:** preenchida pelo `/plano`
@@ -19,11 +19,12 @@ A ingestão passa a cobrir a classe A3 (issues, PRs com comentários de revisão
 - Sincronização incremental e agendada (SPEC-015); aqui cada ingestão é completa.
 - Autoria por arquivo, classe A5 (SPEC-008).
 - Upload de documentos (SPEC-016).
+- Arquivos de todos os ramos, com deduplicação de blobs e escolha do SHA citado (SPEC-024); aqui os arquivos seguem do ramo padrão.
 - Medir a acurácia da classificação numa amostra (SPEC-012).
 
 ## Pronto quando
 
-- [ ] O worker coleta issues, PRs com comentários de revisão e mensagens de commit e grava o JSON bruto em disco; reprocessar o repositório lê do disco, sem chamar a API (ADR-0009, teste).
+- [ ] O worker coleta issues, PRs com comentários de revisão e as mensagens de commit de todos os ramos do remoto, cada commit uma vez (ADR-0017), e grava o JSON bruto em disco; reprocessar o repositório lê do disco, sem chamar a API (ADR-0009, teste).
 - [ ] Todo chunk no Chroma tem a classe vinda do `Enum` do domínio, pela regra: código é A1; README, docs e ADR são A2; issue, PR, comentário de revisão e mensagem de commit são A3 (RF15, teste).
 - [ ] Um token de teste plantado num arquivo e numa issue de um repositório de teste não aparece no índice nem no SQLite (RF18, teste).
 - [ ] A citação de uma issue ou de um PR leva ao link dele no GitHub, e a de um commit, ao link do commit (RF12, teste).
@@ -58,6 +59,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 ## Desvios e notas
 
+- **Roadmap de 2026-10-18 (ADR-0017):** as mensagens de commit passam a vir de todos os ramos, como o inventário da SPEC-002 já faz; os arquivos de todos os ramos ficam na SPEC-024.
 - **Roadmap de 2026-10-18:** passou a vir antes da SPEC-002 e a depender só da SPEC-001, para que a pergunta de "por quê" (classe A3) feche o marco Fatia vertical.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.

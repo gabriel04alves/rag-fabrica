@@ -1,6 +1,6 @@
 # ADR-0017: Ingerir todos os ramos e todos os commits de cada repositório
 
-- **Status:** Proposto
+- **Status:** Aceito (2026-10-18)
 - **Data:** 2026-10-18
 - **Requisitos:** RF02, RF03, RF12, RF13, RF15, RNF03
 - **Origem:** revisão acadêmica da [SPEC-002](../specs/finalizadas/002-inventario-projetos.md), com o humano
@@ -17,7 +17,7 @@ A ingestão da SPEC-001 clona e indexa só o ramo padrão (`origin/HEAD`). Nesse
 
 ## Decisão
 
-O sistema ingere todos os ramos e todos os commits de cada repositório. O desenho fica numa spec própria, que precisa responder:
+O sistema ingere todos os ramos e todos os commits de cada repositório. O desenho fica numa spec própria, a [SPEC-024](../specs/backlog/024-todos-os-ramos.md); as mensagens de commit de todos os ramos entram já na [SPEC-003](../specs/backlog/003-ingestao-completa.md). A spec precisa responder:
 
 - **Identidade do chunk:** o mesmo arquivo costuma ser igual em vários ramos. A proposta é deduplicar pelo hash do blob do git, guardando o chunk uma vez, com a lista de ramos e SHAs em que ele aparece.
 - **Citação (RF12):** o permalink aponta para um SHA. Com vários ramos, é preciso escolher qual SHA citar, por exemplo o ramo padrão quando o blob existe nele e, senão, o ramo mais recente.
