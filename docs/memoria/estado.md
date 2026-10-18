@@ -21,6 +21,7 @@
 
 1. `/verificar` da SPEC-024. O passo manual ingere o `FabricaAD_backend` (472 textos, de 5 a 7 minutos na cota por minuto) e confere os chunks da classe A1.
 2. A SPEC-006 já é elegível e pode andar em paralelo.
+   Depois da SPEC-024, `/plano 026` (modelos de geração, fallback para a Groq) e `/plano 027` (provedor de embeddings trocável), que pedem antes os ADRs 0018 e 0019 aceitos.
 3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
@@ -64,6 +65,7 @@
 | 2026-10-18 | SPEC-003 revisada: sem ajustes; pendências novas (data de coleta, cota diária) e dado da classe A3 levado ao orientador |
 | 2026-10-18 | Roadmap revisado: SPEC-025 (linha do tempo e perguntas de histórico) nova; SPEC-008 com a autoria de commits, PRs e revisões pelo handle |
 | 2026-10-18 | SPEC-003 concluída |
+| 2026-10-18 | Roadmap revisado: SPEC-026 (modelos de geração com fallback para a Groq) e SPEC-027 (provedor de embeddings trocável: Mistral e Ollama) novas, depois da 006; ADRs 0018 e 0019 propostos; o modelo sai da SPEC-017, e a SPEC-023 reaproveita o perfil de indexação |
 | 2026-10-18 | Tag `v0.1.0` na `main` (PR #9): marco Fatia vertical |
 | 2026-10-18 | SPEC-024 (arquivos de todos os ramos) planejada e aprovada |
 | 2026-10-18 | SPEC-024: tarefas concluídas (domínio, leitura por ramo, prata, embedding deduplicado, Chroma, SQLite, worker, docs e custo medido) |
