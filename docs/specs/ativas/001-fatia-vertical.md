@@ -153,7 +153,7 @@ Cada tarefa é um commit, com testes quando é código.
 - [x] 4. Portas (`Protocol`) e fakes em memória em `tests/fakes.py`
 - [x] 5. Seleção de arquivos (classe e ruído) e chunking por janela deslizante, com testes de limites e de linhas
 - [x] 6. Caso de uso `ingerir`, testado com fakes
-- [ ] 7. Adaptadores git e Chroma, com testes locais (repositório git e Chroma em `tmp_path`, sem rede)
+- [x] 7. Adaptadores git e Chroma, com testes locais (repositório git e Chroma em `tmp_path`, sem rede)
 - [ ] 8. Adaptador Gemini (embeddings normalizados a 768 e geração), com teste marcado `integracao`
 - [ ] 9. Adaptador SQLite: WAL, migrações, `repositorios` e `consultas`, com testes
 - [ ] 10. Caso de uso `responder`: prompt, citação `[n]`, fontes e registro em `consultas`, testado com fakes
@@ -172,3 +172,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 ## Desvios e notas
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+
+- **Tarefa 7, coletor git:** o clone é completo, e não raso, porque a SPEC-008 lê o `git log`. A lista de arquivos vem de `git ls-files`, então o que está no `.gitignore` nunca entra. O token vai num cabeçalho HTTP por variáveis `GIT_CONFIG_*` do subprocesso, e não na URL. Por isso o adaptador repassa o ambiente do processo ao git com `dict(os.environ)`. Para isso, o `tests/test_segredos.py` passou a proibir a *leitura* de variáveis (`getenv`, `os.environ[...]`, `os.environ.get`) fora da composição, e não qualquer menção a `os.environ`.
