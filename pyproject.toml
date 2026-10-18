@@ -1,0 +1,30 @@
+[project]
+name = "rag-fabrica"
+version = "0.1.0"
+description = "RAG sobre os repositórios da Fábrica de Software (artefato do TCC)"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "chromadb>=1.5.9",
+    "google-genai>=2.31.0",
+    "python-dotenv>=1.2.4",
+    "streamlit>=1.59",
+]
+
+[project.scripts]
+rag-worker = "rag_fabrica.cli.worker:main"
+
+[build-system]
+requires = ["uv_build>=0.8,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integracao: usa rede ou serviço externo; fora do pytest padrão"]
+addopts = "-m 'not integracao'"
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.15",
+    "pytest>=9.1.1",
+]

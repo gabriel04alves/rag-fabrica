@@ -10,3 +10,6 @@ __pycache__/
 
 # Configuração pessoal do Claude Code
 .claude/settings.local.json
+
+# Dados locais (camada bruta, Chroma, catálogo)
+dados/
