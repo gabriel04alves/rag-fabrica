@@ -285,6 +285,18 @@ class CatalogoSqlite(_Banco):
                     (projeto_id, _id_repositorio(conexao, repositorio)),
                 )
 
+    def renomear_projeto(self, projeto_id: int, nome: str) -> None:
+        try:
+            with closing(self._conectar()) as conexao, conexao:
+                conexao.execute("UPDATE projetos SET nome = ? WHERE id = ?", (nome, projeto_id))
+        except sqlite3.IntegrityError as erro:
+            raise ValueError(f"Já existe um projeto chamado {nome!r}") from erro
+
+    def remover_projeto(self, projeto_id: int) -> None:
+        """A cascata apaga as linhas de `projeto_repositorios`; o resto fica."""
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute("DELETE FROM projetos WHERE id = ?", (projeto_id,))
+
     def listar_projetos(self) -> list[Projeto]:
         with closing(self._conectar()) as conexao:
             projetos = conexao.execute("SELECT id, nome FROM projetos ORDER BY nome").fetchall()
