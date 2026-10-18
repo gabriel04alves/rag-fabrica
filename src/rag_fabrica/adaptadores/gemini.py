@@ -1,0 +1,127 @@
+"""Embeddings e geração pela Gemini API (ADR-0010)."""
+
+import math
+import time
+from collections.abc import Callable, Sequence
+
+from google import genai
+from google.genai import errors, types
+
+MODELO_EMBEDDING = "gemini-embedding-001"
+DIMENSAO = 768
+TENTATIVAS = 5
+
+
+def cliente_gemini(api_key: str) -> genai.Client:
+    return genai.Client(api_key=api_key)
+
+
+# A cota gratuita do embedding conta cada texto do lote como uma requisição
+# (100 por minuto). No 429, a API diz quanto esperar; sem isso, um minuto.
+ESPERA_COTA = 60.0
+ESPERA_COTA_MAXIMA = 120.0  # acima disso é cota diária: melhor falhar com a mensagem
+FOLGA_COTA = 1.0
+
+
+def _atraso_pedido(erro: errors.APIError) -> float | None:
+    """O `retryDelay` do `RetryInfo` de um 429, em segundos, se a API mandou."""
+    detalhes = ((erro.details or {}).get("error") or {}).get("details") or []
+    for detalhe in detalhes:
+        atraso = str(detalhe.get("retryDelay", "")).removesuffix("s")
+        try:
+            return float(atraso)
+        except ValueError:
+            continue
+    return None
+
+
+def _espera_do_erro(erro: errors.APIError, tentativa: int) -> float | None:
+    """Quanto esperar antes de repetir, ou `None` se o erro não é temporário."""
+    if erro.code == 429:
+        atraso = _atraso_pedido(erro)
+        if atraso is None:
+            return ESPERA_COTA
+        return atraso + FOLGA_COTA if atraso <= ESPERA_COTA_MAXIMA else None
+    if erro.code >= 500:
+        return 2**tentativa
+    return None
+
+
+def _com_repeticao(chamada: Callable, espera: Callable[[float], None]):
+    """Repete em erro temporário: no 429, o tempo que a cota pede; no 5xx, espera crescente."""
+    for tentativa in range(TENTATIVAS):
+        try:
+            return chamada()
+        except errors.APIError as erro:
+            segundos = _espera_do_erro(erro, tentativa)
+            if segundos is None or tentativa == TENTATIVAS - 1:
+                raise
+            espera(segundos)
+
+
+def _normalizar(vetor: Sequence[float]) -> list[float]:
+    # Abaixo de 3.072 dimensões, o gemini-embedding-001 não devolve vetor unitário.
+    norma = math.sqrt(sum(v * v for v in vetor)) or 1.0
+    return [v / norma for v in vetor]
+
+
+class EmbedderGemini:
+    def __init__(self, cliente, lote: int = 100, espera: Callable[[float], None] = time.sleep):
+        self._cliente = cliente
+        self._lote = lote
+        self._espera = espera
+
+    @property
+    def nome(self) -> str:
+        return f"{MODELO_EMBEDDING}-{DIMENSAO}"
+
+    def embeddar_documentos(self, textos: Sequence[str]) -> list[list[float]]:
+        vetores = []
+        for i in range(0, len(textos), self._lote):
+            vetores += self._embeddar(textos[i : i + self._lote], "RETRIEVAL_DOCUMENT")
+        return vetores
+
+    def embeddar_consulta(self, texto: str) -> list[float]:
+        return self._embeddar([texto], "RETRIEVAL_QUERY")[0]
+
+    def _embeddar(self, textos: Sequence[str], tarefa: str) -> list[list[float]]:
+        config = types.EmbedContentConfig(task_type=tarefa, output_dimensionality=DIMENSAO)
+        resposta = _com_repeticao(
+            lambda: self._cliente.models.embed_content(
+                model=MODELO_EMBEDDING, contents=list(textos), config=config
+            ),
+            self._espera,
+        )
+        return [_normalizar(e.values) for e in resposta.embeddings]
+
+
+class GeradorGemini:
+    def __init__(
+        self,
+        cliente,
+        modelo: str,
+        temperatura: float = 0.2,
+        espera: Callable[[float], None] = time.sleep,
+    ):
+        self._cliente = cliente
+        self._modelo = modelo
+        self._temperatura = temperatura
+        self._espera = espera
+
+    @property
+    def modelo(self) -> str:
+        return self._modelo
+
+    def gerar(self, instrucoes: str, conteudo: str) -> str:
+        config = types.GenerateContentConfig(
+            system_instruction=instrucoes, temperature=self._temperatura
+        )
+        resposta = _com_repeticao(
+            lambda: self._cliente.models.generate_content(
+                model=self._modelo, contents=conteudo, config=config
+            ),
+            self._espera,
+        )
+        if not resposta.text:
+            raise RuntimeError(f"O modelo {self._modelo} devolveu resposta vazia")
+        return resposta.text

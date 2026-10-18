@@ -1,23 +1,32 @@
 # Estado do projeto
 
-**Atualizado em:** 2026-10-14
+**Atualizado em:** 2026-10-18
 
 ## Agora
 
-- Fase: especificação concluída; nenhum código escrito.
-- O repositório tem só documentação, a configuração do agente (`.claude/`) e o `.python-version` (3.13). Está no GitHub (privado), por enquanto só com a `main`.
-- A especificação de 2026-10-04 foi distribuída em `docs/` (arquitetura, requisitos, ADRs) e o original está em `docs/contexto/`.
-- O fluxo de entrega está definido: commands em `.claude/commands/` e guias em `docs/processo/` (ADR-0014 proposto). O roadmap ainda não foi planejado.
+- Fase: implementação.
+- **SPEC-003** (ingestão completa: classe A3, classificação e segredos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/003-ingestao-completa.md). O [PR #7](https://github.com/gabriel04alves/rag-fabrica/pull/7) está pronto para revisão.
+  - Verificada em três rodadas. A terceira passou em todos os critérios: 251 testes, 6 contratos e o `fabricaTransparencia` real com 195 chunks, 155 deles da classe A3. A pergunta de "por quê" foi respondida citando commit, issue e PR.
+  - Revisada sem ajustes. As decisões abriram pendências (data de coleta e cota diária de embeddings), uma lacuna na skill e o dado da classe A3 para o orientador.
+- O roadmap revisado (PR #8, SPEC-025 nova) foi integrado à `dev`.
+- **SPEC-002** (inventário da organização e projetos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/002-inventario-projetos.md). O [PR #5](https://github.com/gabriel04alves/rag-fabrica/pull/5) está pronto para revisão.
+  - Verificada: 179 testes, 6 contratos do import-linter e o inventário real dos 46 repositórios da `fabricadesoftware-ifc`, com as pontas de 576 ramos.
+  - Revisada três vezes; as decisões abriram pendências para o orientador (classe A3 fraca), para o ADR-0017 (todos os ramos) e para o acesso do token aos privados.
+- **SPEC-001** (fatia vertical) foi concluída e integrada à `dev` (PR #3), assim como o roadmap revisado (PR #4).
+- O código fica em `src/rag_fabrica/`: domínio, portas, aplicação (`ingerir`, `responder`), adaptadores (git, GitHub, Chroma, Gemini, SQLite), composição, app Streamlit e o worker `rag-worker`.
 
 ## Próximo passo
 
-1. Criar a `dev` a partir da `main` e publicá-la (passo 3 da [configuração inicial](../processo/gitflow.md#configuração-inicial)).
-2. Fechar as escolhas assumidas (ADRs 0007 a 0012) e as pendências que bloqueiam a primeira indexação (ver `pendencias.md`).
-3. Rodar `/roadmap` para planejar as entregas. A primeira é a fatia vertical: scaffold do projeto (uv, import-linter, testes, CI), ingestão de um repositório e uma pergunta respondida com citação.
+1. Revisão do PR #7 no GitHub e `/merge`: fecha o marco Fatia vertical (2026-10-21).
+2. `/plano 024` (arquivos de todos os ramos), elegível quando a SPEC-003 chegar à `dev`. A SPEC-006 já é elegível e pode andar em paralelo.
+3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
 
+- 2026-10-21 (era 2026-10-18): marco Fatia vertical (uma pergunta de "por quê" respondida com citação; catálogo com contagem por classe).
 - 2026-10-25: data-limite para o núcleo fechar e a busca híbrida entrar como bônus.
+- 2026-11-01: marco Avaliação (tabela de resultados das quatro configurações).
+- Meados de novembro de 2026: texto final com o orientador.
 
 ## Histórico
 
@@ -29,3 +38,27 @@
 | 2026-10-14 | Codex retirado dos documentos; ADR-0013 proposto para substituir o 0006 |
 | 2026-10-14 | Repositório publicado no GitHub (privado) |
 | 2026-10-14 | Fluxo de entrega por commands, GitFlow e revisão acadêmica documentados; ADR-0014 proposto |
+| 2026-10-14 | Roadmap planejado: 21 entregas, da fatia vertical (SPEC-001) ao bônus (SPEC-021) |
+| 2026-10-18 | Pendências da primeira indexação fechadas: ADRs 0007 a 0012 aceitos; ADR-0015 (nomes da taxonomia) e ADR-0016 (permissão por projeto) |
+| 2026-10-18 | SPEC-001 (fatia vertical) planejada e aprovada |
+| 2026-10-18 | SPEC-001: tarefas concluídas (scaffold, fronteiras, CI, ingestão, `responder`, chat) |
+| 2026-10-18 | SPEC-001 concluída |
+| 2026-10-18 | Roadmap revisado: SPEC-003 antes da 002, Fatia vertical em 2026-10-21, SPEC-022 e 023 novas |
+| 2026-10-18 | SPEC-002 (inventário e projetos) planejada e aprovada, antes da SPEC-003 |
+| 2026-10-18 | SPEC-002: tarefas concluídas (domínio, SQLite, portas, casos de uso, GitHub, worker, páginas de admin) |
+| 2026-10-18 | SPEC-002 verificada (inventário real de 46 repositórios) e revisada; ADR-0017 (todos os ramos) proposto |
+| 2026-10-18 | SPEC-002: tarefas da revisão concluídas (ramos, SHA, repositório vazio) |
+| 2026-10-18 | SPEC-002: segunda verificação (ramos e SHA no inventário real) e segunda revisão, com uma tarefa nova (ponta de cada ramo) |
+| 2026-10-18 | SPEC-002: tarefa da segunda revisão concluída (ponta de cada ramo e CSV dos ramos) |
+| 2026-10-18 | SPEC-002: terceira verificação (pontas dos ramos reproduzem as contagens) e terceira revisão, sem ajustes |
+| 2026-10-18 | SPEC-002 concluída |
+| 2026-10-18 | Roadmap revisado: ADR-0017 aceito, SPEC-024 (todos os ramos) depois da 003; ajustes nas 003, 004, 005 e 015 |
+| 2026-10-18 | SPEC-003 (ingestão completa) planejada e aprovada |
+| 2026-10-18 | SPEC-003: tarefas concluídas (domínio, segredos, classificação, commits, issues e PRs, prata, citação, worker) |
+| 2026-10-18 | SPEC-003 verificada: oito critérios passaram; a ingestão real falhou na cota de embeddings |
+| 2026-10-18 | SPEC-003: segunda verificação, mesma falha (cota de embeddings); índice do `fabricaTransparencia` ainda é anterior à SPEC-003 |
+| 2026-10-18 | SPEC-003: tarefa 11 concluída (espera da cota de embeddings no 429) |
+| 2026-10-18 | SPEC-003 verificada: todos os critérios passaram (terceira rodada, `fabricaTransparencia` com 155 chunks da classe A3) |
+| 2026-10-18 | SPEC-003 revisada: sem ajustes; pendências novas (data de coleta, cota diária) e dado da classe A3 levado ao orientador |
+| 2026-10-18 | Roadmap revisado: SPEC-025 (linha do tempo e perguntas de histórico) nova; SPEC-008 com a autoria de commits, PRs e revisões pelo handle |
+| 2026-10-18 | SPEC-003 concluída |

@@ -1,6 +1,6 @@
 # ADR-0009: Guardar a camada bruta em disco (clones e JSON de issues e PRs)
 
-- **Status:** Proposto (assumido, confirmar)
+- **Status:** Aceito (2026-10-18)
 - **Data:** 2026-10-04
 - **Requisitos:** RF03, RF19
 - **Origem:** [especificação](../contexto/2026-10-04-especificacao-artefato-rag.md)

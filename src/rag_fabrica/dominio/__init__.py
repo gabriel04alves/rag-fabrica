@@ -1,0 +1,68 @@
+"""Domínio: entidades e taxonomia, sem dependência de tecnologia."""
+
+from rag_fabrica.dominio.acesso import AcessoNegado, Papel, Usuario
+from rag_fabrica.dominio.inventario import (
+    Atividade,
+    Commit,
+    Discussoes,
+    LinhaInventario,
+    MetadadosRepositorio,
+    Ramo,
+    ano,
+    atividade_por_periodo,
+    semestre,
+)
+from rag_fabrica.dominio.jobs import Job, Projeto, StatusJob, TipoJob
+from rag_fabrica.dominio.modelos import (
+    Arquivo,
+    Ativo,
+    Captura,
+    Chunk,
+    Comentario,
+    Consulta,
+    Discussao,
+    Fonte,
+    MensagemCommit,
+    Repositorio,
+    RepositorioIndexado,
+    Resposta,
+    ResultadoIngestao,
+    TipoFonte,
+    Trecho,
+)
+from rag_fabrica.dominio.taxonomia import ClasseAtivo
+
+__all__ = [
+    "AcessoNegado",
+    "Arquivo",
+    "Atividade",
+    "Ativo",
+    "Captura",
+    "Chunk",
+    "ClasseAtivo",
+    "Comentario",
+    "Commit",
+    "Consulta",
+    "Discussao",
+    "Discussoes",
+    "Fonte",
+    "Job",
+    "LinhaInventario",
+    "MensagemCommit",
+    "MetadadosRepositorio",
+    "Papel",
+    "Projeto",
+    "Ramo",
+    "Repositorio",
+    "RepositorioIndexado",
+    "Resposta",
+    "ResultadoIngestao",
+    "StatusJob",
+    "TipoFonte",
+    "TipoJob",
+    "Trecho",
+    "Usuario",
+    "ano",
+    "atividade_por_periodo",
+    "semestre",
+]

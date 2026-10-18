@@ -1,0 +1,71 @@
+"""Camada prata: ativos classificados e mascarados (RF15, RF18)."""
+
+from datetime import UTC, datetime
+
+from rag_fabrica.aplicacao.ativos import montar_ativos
+from rag_fabrica.aplicacao.segredos import MASCARA
+from rag_fabrica.dominio import (
+    Arquivo,
+    Captura,
+    ClasseAtivo,
+    Comentario,
+    Discussao,
+    MensagemCommit,
+    TipoFonte,
+)
+from tests import fakes
+
+DATA = datetime(2026, 3, 1, 10, tzinfo=UTC)
+TOKEN = "ghp_" + "Z9y8X7w6V5" * 4
+
+
+def _captura(arquivos):
+    return Captura(fakes.REPO, "abc123", [Arquivo(c, t) for c, t in arquivos.items()])
+
+
+def test_arquivos_seguem_a_classificacao_e_o_ruido_sai():
+    ativos, _ = montar_ativos(_captura({"README.md": "# Portal", "src/app.py": "x = 1", "uv.lock": "x"}), [], [])
+    assert [(a.caminho, a.classe, a.tipo_fonte, a.sha) for a in ativos] == [
+        ("README.md", ClasseAtivo.DOCUMENTACAO, TipoFonte.DOC, "abc123"),
+        ("src/app.py", ClasseAtivo.CODIGO, TipoFonte.CODIGO, "abc123"),
+    ]
+    assert ativos[0].texto == "# Portal" and ativos[0].cabecalho == ""
+
+
+def test_issue_e_pr_viram_a3_com_cabecalho_e_comentarios():
+    issue = Discussao(TipoFonte.ISSUE, 12, "Login trava", "Trava com dois workers.", "closed", DATA,
+                      [Comentario("Era o SQLite.", DATA)])
+    pr = Discussao(TipoFonte.PR, 7, "Troca o banco", "", "merged", DATA,
+                   [Comentario("Por que não pool?", DATA, "src/banco.py")])
+    ativos, _ = montar_ativos(_captura({}), [issue, pr], [])
+    a_issue, a_pr = ativos
+    assert (a_issue.caminho, a_issue.classe, a_issue.tipo_fonte) == ("issues/12", ClasseAtivo.RACIOCINIO, TipoFonte.ISSUE)
+    assert a_issue.cabecalho == "Issue #12: Login trava (closed)"
+    assert a_issue.texto.splitlines()[0] == a_issue.cabecalho
+    assert "Trava com dois workers." in a_issue.texto and "Era o SQLite." in a_issue.texto
+    assert a_issue.sha == "abc123"
+    assert (a_pr.caminho, a_pr.tipo_fonte) == ("pull/7", TipoFonte.PR)
+    assert a_pr.cabecalho == "PR #7: Troca o banco (merged)"
+    assert "Comentário de revisão em src/banco.py" in a_pr.texto
+
+
+def test_commit_vira_a3_com_mensagem_e_arquivos():
+    commit = MensagemCommit("f00dbabe1234", DATA, "Troca o banco\n\nO SQLite travava.",
+                            [f"src/m{i}.py" for i in range(25)])
+    [ativo], _ = montar_ativos(_captura({}), [], [commit])
+    assert (ativo.caminho, ativo.classe, ativo.tipo_fonte, ativo.sha) == (
+        "commit/f00dbabe1234", ClasseAtivo.RACIOCINIO, TipoFonte.COMMIT, "f00dbabe1234"
+    )
+    assert ativo.cabecalho == "Commit f00dbab (2026-03-01): Troca o banco"
+    assert "O SQLite travava." in ativo.texto
+    assert "src/m19.py" in ativo.texto and "src/m20.py" not in ativo.texto
+    assert "e mais 5" in ativo.texto
+
+
+def test_segredos_saem_do_texto_e_do_cabecalho_antes_do_chunk():
+    issue = Discussao(TipoFonte.ISSUE, 1, f"token {TOKEN}", f"usei {TOKEN}", "open", DATA, [])
+    commit = MensagemCommit("abc", DATA, f"remove {TOKEN}", [])
+    ativos, segredos = montar_ativos(_captura({"src/cfg.py": f"T = '{TOKEN}'"}), [issue], [commit])
+    assert all(TOKEN not in a.texto and TOKEN not in a.cabecalho for a in ativos)
+    assert all(MASCARA in a.texto for a in ativos)
+    assert segredos == 4  # arquivo, título, corpo e commit

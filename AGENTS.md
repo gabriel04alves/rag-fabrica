@@ -50,14 +50,19 @@ Python 3.13 com uv · Streamlit 1.59+ · ChromaDB · SQLite WAL · `gemini-embed
 
 ## Comandos
 
-Ainda não há código. Quando houver, estes serão os comandos de referência; atualize esta seção se mudarem.
+Atualize esta seção se os comandos mudarem.
 
 ```sh
-uv sync                  # instala dependências
-uv run pytest            # testes
-uv run lint-imports      # fronteiras da arquitetura
-docker compose up        # app e worker
+uv sync                                          # instala dependências
+uv run pytest                                    # testes, sem rede (CI)
+uv run pytest -m integracao                      # testes que chamam a Gemini API
+uv run lint-imports                              # fronteiras da arquitetura
+uv run rag-worker executar [--uma-vez]           # worker: consome a fila jobs
+uv run rag-worker ingerir <owner/repo> [--reprocessar]  # worker: ingere um repositório, sem a fila; --reprocessar lê só o disco
+uv run streamlit run src/rag_fabrica/app/main.py # app
 ```
+
+O Docker Compose (`docker compose up`) chega com a SPEC-009.
 
 ## Fluxo de trabalho (SDD)
 

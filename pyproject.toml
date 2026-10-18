@@ -1,0 +1,98 @@
+[project]
+name = "rag-fabrica"
+version = "0.1.0"
+description = "RAG sobre os repositórios da Fábrica de Software (artefato do TCC)"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "chromadb>=1.5.9",
+    "google-genai>=2.31.0",
+    "python-dotenv>=1.2.4",
+    "streamlit>=1.59",
+]
+
+[project.scripts]
+rag-worker = "rag_fabrica.cli.worker:main"
+
+[build-system]
+requires = ["uv_build>=0.8,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integracao: usa rede ou serviço externo; fora do pytest padrão"]
+addopts = "-m 'not integracao'"
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.15",
+    "pytest>=9.1.1",
+]
+
+[tool.importlinter]
+root_package = "rag_fabrica"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Camadas: as dependências apontam para o núcleo (ADR-0005)"
+type = "layers"
+layers = [
+    "rag_fabrica.app | rag_fabrica.cli",
+    "rag_fabrica.composicao",
+    "rag_fabrica.adaptadores",
+    "rag_fabrica.aplicacao",
+    "rag_fabrica.portas",
+    "rag_fabrica.dominio",
+]
+
+[[tool.importlinter.contracts]]
+name = "O núcleo não importa SDK externo (RNF01)"
+type = "forbidden"
+source_modules = ["rag_fabrica.dominio", "rag_fabrica.portas", "rag_fabrica.aplicacao"]
+forbidden_modules = ["streamlit", "chromadb", "google", "sqlite3", "dotenv"]
+
+[[tool.importlinter.contracts]]
+name = "Interface e CLIs só chamam casos de uso, sem adaptadores (RNF01)"
+type = "forbidden"
+source_modules = ["rag_fabrica.app", "rag_fabrica.cli"]
+forbidden_modules = ["rag_fabrica.adaptadores", "chromadb", "google", "sqlite3"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Só a composição lê o .env (RNF05)"
+type = "forbidden"
+source_modules = [
+    "rag_fabrica.dominio",
+    "rag_fabrica.portas",
+    "rag_fabrica.aplicacao",
+    "rag_fabrica.adaptadores",
+    "rag_fabrica.app",
+    "rag_fabrica.cli",
+]
+forbidden_modules = ["dotenv"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Streamlit só na interface (RNF01)"
+type = "forbidden"
+source_modules = [
+    "rag_fabrica.dominio",
+    "rag_fabrica.portas",
+    "rag_fabrica.aplicacao",
+    "rag_fabrica.adaptadores",
+    "rag_fabrica.cli",
+    "rag_fabrica.composicao",
+]
+forbidden_modules = ["streamlit"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "A interface não executa trabalho do worker (RF02)"
+type = "forbidden"
+source_modules = ["rag_fabrica.app"]
+forbidden_modules = [
+    "rag_fabrica.aplicacao.ingerir",
+    "rag_fabrica.aplicacao.levantamento",
+    "rag_fabrica.aplicacao.execucao",
+]
+allow_indirect_imports = true

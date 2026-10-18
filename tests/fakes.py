@@ -1,0 +1,260 @@
+"""Fakes em memória das portas, para testar o núcleo sem rede."""
+
+import math
+import re
+from collections.abc import Sequence
+from dataclasses import replace
+from datetime import UTC, datetime
+
+from rag_fabrica.dominio import (
+    Arquivo,
+    Captura,
+    ClasseAtivo,
+    Chunk,
+    Commit,
+    Consulta,
+    Discussao,
+    Discussoes,
+    Job,
+    LinhaInventario,
+    MensagemCommit,
+    MetadadosRepositorio,
+    Projeto,
+    Ramo,
+    Repositorio,
+    RepositorioIndexado,
+    StatusJob,
+    TipoFonte,
+    Trecho,
+)
+
+REPO = Repositorio("fabrica-ifc", "portal")
+
+
+def chunk(
+    caminho: str,
+    texto: str,
+    classe: ClasseAtivo = ClasseAtivo.CODIGO,
+    tipo_fonte: TipoFonte | None = None,
+) -> Chunk:
+    if tipo_fonte is None:
+        tipo_fonte = TipoFonte.DOC if classe is ClasseAtivo.DOCUMENTACAO else TipoFonte.CODIGO
+    return Chunk(
+        repositorio=REPO,
+        caminho=caminho,
+        classe=classe,
+        sha="sha1",
+        linha_inicial=1,
+        linha_final=texto.count("\n") + 1,
+        texto=texto,
+        hash_ativo="h-" + caminho,
+        tipo_fonte=tipo_fonte,
+    )
+
+
+class ColetorFalso:
+    def __init__(self, arquivos: dict[str, str], sha: str = "sha1"):
+        self.arquivos = arquivos
+        self.sha = sha
+        self.atualizacoes: list[bool] = []
+
+    def capturar(self, repositorio: Repositorio, atualizar: bool = True) -> Captura:
+        self.atualizacoes.append(atualizar)
+        return Captura(
+            repositorio=repositorio,
+            sha=self.sha,
+            arquivos=[Arquivo(c, t) for c, t in self.arquivos.items()],
+        )
+
+
+class RastreadorFalso:
+    def __init__(self, discussoes: list[Discussao] | None = None):
+        self.lista = discussoes or []
+        self.atualizacoes: list[bool] = []
+
+    def discussoes(self, repositorio: Repositorio, atualizar: bool = True) -> list[Discussao]:
+        self.atualizacoes.append(atualizar)
+        return self.lista
+
+
+def sem_a3() -> dict:
+    """Argumentos do `Ingerir` para um repositório sem issues, PRs nem commits."""
+    return {"historico": HistoricoFalso({}), "rastreador": RastreadorFalso()}
+
+
+class EmbedderFalso:
+    """Saco de palavras com hash: textos com palavras em comum ficam próximos."""
+
+    DIMENSAO = 64
+
+    def __init__(self):
+        self.lotes: list[int] = []
+
+    @property
+    def nome(self) -> str:
+        return "falso-64"
+
+    def _vetor(self, texto: str) -> list[float]:
+        vetor = [0.0] * self.DIMENSAO
+        for palavra in re.findall(r"\w+", texto.lower()):
+            vetor[sum(map(ord, palavra)) % self.DIMENSAO] += 1.0
+        norma = math.sqrt(sum(v * v for v in vetor)) or 1.0
+        return [v / norma for v in vetor]
+
+    def embeddar_documentos(self, textos: Sequence[str]) -> list[list[float]]:
+        self.lotes.append(len(textos))
+        return [self._vetor(t) for t in textos]
+
+    def embeddar_consulta(self, texto: str) -> list[float]:
+        return self._vetor(texto)
+
+
+class IndiceFalso:
+    def __init__(self):
+        self.colecoes: dict[str, list[tuple[Chunk, list[float]]]] = {}
+
+    def substituir(self, colecao, chunks, vetores) -> None:
+        self.colecoes[colecao] = list(zip(chunks, vetores, strict=True))
+
+    def configuracao(self, colecao) -> dict:
+        return {"hnsw": {"space": "cosine"}}
+
+    def buscar(self, colecao, vetor, k) -> list[Trecho]:
+        trechos = [
+            Trecho(c, 1.0 - sum(a * b for a, b in zip(v, vetor, strict=True)))
+            for c, v in self.colecoes.get(colecao, [])
+        ]
+        return sorted(trechos, key=lambda t: t.distancia)[:k]
+
+
+class GeradorFalso:
+    def __init__(self, resposta: str):
+        self.resposta = resposta
+        self.chamadas: list[tuple[str, str]] = []
+
+    @property
+    def modelo(self) -> str:
+        return "gerador-falso"
+
+    def gerar(self, instrucoes: str, conteudo: str) -> str:
+        self.chamadas.append((instrucoes, conteudo))
+        return self.resposta
+
+
+class CatalogoFalso:
+    def __init__(self):
+        self.repositorios: dict[str, RepositorioIndexado] = {}
+        self.consultas: list[Consulta] = []
+        self.inventario: list[LinhaInventario] = []
+        self.projetos: dict[int, Projeto] = {}
+
+    def registrar_repositorio(self, indexado: RepositorioIndexado) -> None:
+        self.repositorios[indexado.repositorio.nome_completo] = indexado
+
+    def listar_repositorios(self) -> list[RepositorioIndexado]:
+        return list(self.repositorios.values())
+
+    def registrar_consulta(self, consulta: Consulta) -> None:
+        self.consultas.append(consulta)
+
+    def salvar_inventario(self, linhas) -> None:
+        self.inventario = list(linhas)
+
+    def listar_inventario(self) -> list[LinhaInventario]:
+        return list(self.inventario)
+
+    def criar_projeto(self, nome: str, criado_em: datetime) -> Projeto:
+        if any(p.nome == nome for p in self.projetos.values()):
+            raise ValueError(f"Já existe um projeto chamado {nome!r}")
+        projeto = Projeto(len(self.projetos) + 1, nome, [])
+        self.projetos[projeto.id] = projeto
+        return projeto
+
+    def associar(self, projeto_id: int, repositorios) -> None:
+        self.projetos[projeto_id] = replace(self.projetos[projeto_id], repositorios=list(repositorios))
+
+    def listar_projetos(self) -> list[Projeto]:
+        return sorted(self.projetos.values(), key=lambda p: p.nome)
+
+
+class OrganizacaoFalsa:
+    def __init__(self, metadados: list[MetadadosRepositorio], discussoes: dict[str, Discussoes] | None = None):
+        self.metadados = metadados
+        self.discussoes = discussoes or {}
+
+    def listar_repositorios(self, org: str) -> list[MetadadosRepositorio]:
+        return [m for m in self.metadados if m.repositorio.owner == org]
+
+    def contar_discussoes(self, repositorio: Repositorio, minimo: int) -> Discussoes:
+        return self.discussoes.get(repositorio.nome_completo, Discussoes(0, 0))
+
+
+class HistoricoFalso:
+    def __init__(
+        self,
+        commits: dict[str, list[Commit]],
+        ramos: dict[str, list[Ramo]] | None = None,
+        mensagens: dict[str, list[MensagemCommit]] | None = None,
+    ):
+        self.commits_por_repo = commits
+        self.ramos_por_repo = ramos or {}
+        self.mensagens_por_repo = mensagens or {}
+
+    def mensagens(self, repositorio: Repositorio) -> list[MensagemCommit]:
+        return self.mensagens_por_repo.get(repositorio.nome_completo, [])
+
+    def commits(self, repositorio: Repositorio) -> list[Commit]:
+        return self.commits_por_repo.get(repositorio.nome_completo, [])
+
+    def ramos(self, repositorio: Repositorio) -> list[Ramo]:
+        return self.ramos_por_repo.get(repositorio.nome_completo, [])
+
+
+class FilaFalsa:
+    def __init__(self):
+        self.jobs: dict[int, Job] = {}
+
+    def enfileirar(self, tipo, parametros, solicitado_por, criado_em) -> Job:
+        job = Job(len(self.jobs) + 1, tipo, dict(parametros), StatusJob.PENDENTE, solicitado_por, criado_em)
+        self.jobs[job.id] = job
+        return job
+
+    def proximo(self, iniciado_em) -> Job | None:
+        for job in sorted(self.jobs.values(), key=lambda j: j.id):
+            if job.status is StatusJob.PENDENTE:
+                self.jobs[job.id] = replace(job, status=StatusJob.EXECUTANDO, iniciado_em=iniciado_em)
+                return self.jobs[job.id]
+        return None
+
+    def concluir(self, job_id, resultado, concluido_em) -> None:
+        self.jobs[job_id] = replace(
+            self.jobs[job_id], status=StatusJob.CONCLUIDO, resultado=resultado, concluido_em=concluido_em
+        )
+
+    def falhar(self, job_id, erro, concluido_em) -> None:
+        self.jobs[job_id] = replace(self.jobs[job_id], status=StatusJob.ERRO, erro=erro, concluido_em=concluido_em)
+
+    def interromper_executando(self, concluido_em) -> int:
+        executando = [j for j in self.jobs.values() if j.status is StatusJob.EXECUTANDO]
+        for job in executando:
+            self.falhar(job.id, "interrompido: o worker parou durante a execução", concluido_em)
+        return len(executando)
+
+    def obter(self, job_id) -> Job:
+        return self.jobs[job_id]
+
+    def listar(self, limite) -> list[Job]:
+        return sorted(self.jobs.values(), key=lambda j: -j.id)[:limite]
+
+
+class RelogioFalso:
+    def __init__(self, passo: float = 0.25):
+        self.passo = passo
+        self._segundos = 0.0
+
+    def agora(self) -> datetime:
+        return datetime(2026, 10, 18, 12, 0, tzinfo=UTC)
+
+    def segundos(self) -> float:
+        self._segundos += self.passo
+        return self._segundos

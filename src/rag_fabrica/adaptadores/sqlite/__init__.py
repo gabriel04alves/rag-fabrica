@@ -1,0 +1,377 @@
+"""Catálogo e fila de jobs no SQLite em modo WAL (ADR-0008).
+
+Cada operação abre a sua conexão: o app, o worker e a CLI são processos
+diferentes, e o Streamlit roda cada sessão numa thread.
+"""
+
+import json
+import sqlite3
+from collections.abc import Sequence
+from contextlib import closing
+from datetime import datetime
+from importlib import resources
+from pathlib import Path
+from typing import Any
+
+from rag_fabrica.dominio import (
+    Atividade,
+    ClasseAtivo,
+    Consulta,
+    Job,
+    LinhaInventario,
+    Projeto,
+    Ramo,
+    Repositorio,
+    RepositorioIndexado,
+    StatusJob,
+    TipoJob,
+)
+
+
+def _data(texto: str | None) -> datetime | None:
+    return datetime.fromisoformat(texto) if texto else None
+
+
+def _iso(data: datetime | None) -> str | None:
+    return data.isoformat() if data else None
+
+
+class _Banco:
+    def __init__(self, caminho: Path):
+        self._caminho = caminho
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        self._migrar()
+
+    def _conectar(self) -> sqlite3.Connection:
+        conexao = sqlite3.connect(self._caminho, timeout=10)
+        conexao.row_factory = sqlite3.Row
+        conexao.execute("PRAGMA foreign_keys = ON")
+        return conexao
+
+    def _migrar(self) -> None:
+        migracoes = sorted(
+            (m for m in resources.files(__package__).joinpath("migracoes").iterdir()
+             if m.name.endswith(".sql")),
+            key=lambda m: m.name,
+        )
+        with closing(self._conectar()) as conexao:
+            conexao.execute("PRAGMA journal_mode = WAL")
+            versao = conexao.execute("PRAGMA user_version").fetchone()[0]
+            for numero, migracao in enumerate(migracoes, start=1):
+                if numero <= versao:
+                    continue
+                conexao.executescript(
+                    f"BEGIN;\n{migracao.read_text(encoding='utf-8')}\n"
+                    f"PRAGMA user_version = {numero};\nCOMMIT;"
+                )
+
+
+def _id_repositorio(conexao: sqlite3.Connection, repositorio: Repositorio) -> int:
+    """Id do repositório, criando a linha se ele ainda não é conhecido."""
+    conexao.execute(
+        "INSERT INTO repositorios (owner, nome) VALUES (?, ?) ON CONFLICT DO NOTHING",
+        (repositorio.owner, repositorio.nome),
+    )
+    return conexao.execute(
+        "SELECT id FROM repositorios WHERE owner = ? AND nome = ?",
+        (repositorio.owner, repositorio.nome),
+    ).fetchone()[0]
+
+
+def _atividades_json(atividades: dict[str, Atividade]) -> str:
+    return json.dumps(
+        {p: {"commits": a.commits, "contribuidores": a.contribuidores} for p, a in atividades.items()}
+    )
+
+
+def _atividades(texto: str) -> dict[str, Atividade]:
+    return {p: Atividade(**a) for p, a in json.loads(texto).items()}
+
+
+class CatalogoSqlite(_Banco):
+    def registrar_repositorio(self, indexado: RepositorioIndexado) -> None:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute(
+                """
+                INSERT INTO repositorios
+                    (owner, nome, sha, colecao, chunks_por_classe, ingerido_em)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (owner, nome) DO UPDATE SET
+                    sha = excluded.sha,
+                    colecao = excluded.colecao,
+                    chunks_por_classe = excluded.chunks_por_classe,
+                    ingerido_em = excluded.ingerido_em
+                """,
+                (
+                    indexado.repositorio.owner,
+                    indexado.repositorio.nome,
+                    indexado.sha,
+                    indexado.colecao,
+                    json.dumps({c.value: n for c, n in indexado.chunks_por_classe.items()}),
+                    indexado.ingerido_em.isoformat(),
+                ),
+            )
+
+    def listar_repositorios(self) -> list[RepositorioIndexado]:
+        """Só os repositórios já ingeridos: são os que podem entrar num escopo."""
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                "SELECT * FROM repositorios WHERE sha IS NOT NULL ORDER BY owner, nome"
+            ).fetchall()
+        return [
+            RepositorioIndexado(
+                repositorio=Repositorio(linha["owner"], linha["nome"]),
+                sha=linha["sha"],
+                colecao=linha["colecao"],
+                chunks_por_classe={
+                    ClasseAtivo(c): n for c, n in json.loads(linha["chunks_por_classe"]).items()
+                },
+                ingerido_em=datetime.fromisoformat(linha["ingerido_em"]),
+            )
+            for linha in linhas
+        ]
+
+    def registrar_consulta(self, consulta: Consulta) -> None:
+        ativos = [
+            {
+                "repositorio": t.chunk.repositorio.nome_completo,
+                "caminho": t.chunk.caminho,
+                "linha_inicial": t.chunk.linha_inicial,
+                "linha_final": t.chunk.linha_final,
+                "classe": t.chunk.classe.value,
+                "sha": t.chunk.sha,
+                "hash_ativo": t.chunk.hash_ativo,
+                "distancia": t.distancia,
+            }
+            for t in consulta.trechos
+        ]
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute(
+                """
+                INSERT INTO consultas
+                    (criada_em, pergunta, escopo, ativos, modelo, latencia_ms)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    consulta.criada_em.isoformat(),
+                    consulta.pergunta,
+                    json.dumps(consulta.repositorios, ensure_ascii=False),
+                    json.dumps(ativos, ensure_ascii=False),
+                    consulta.modelo,
+                    consulta.latencia_ms,
+                ),
+            )
+
+    def salvar_inventario(self, linhas: Sequence[LinhaInventario]) -> None:
+        """Substitui o levantamento anterior: o inventário é uma foto da organização."""
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute("DELETE FROM inventario")
+            for linha in linhas:
+                repositorio_id = _id_repositorio(conexao, linha.repositorio)
+                conexao.execute(
+                    """
+                    INSERT OR REPLACE INTO inventario
+                        (repositorio_id, visibilidade, linguagem, arquivos, linhas_codigo,
+                         tem_readme, tem_docs, tem_adr, issues_discutidas, prs_discutidos,
+                         primeiro_commit, ultimo_commit, semestres, anos, erro, levantado_em,
+                         ramos, ramo_padrao, ramo_mais_recente, sha)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        repositorio_id,
+                        linha.visibilidade,
+                        linha.linguagem,
+                        linha.arquivos,
+                        linha.linhas_codigo,
+                        linha.tem_readme,
+                        linha.tem_docs,
+                        linha.tem_adr,
+                        linha.issues_discutidas,
+                        linha.prs_discutidos,
+                        _iso(linha.primeiro_commit),
+                        _iso(linha.ultimo_commit),
+                        _atividades_json(linha.semestres),
+                        _atividades_json(linha.anos),
+                        linha.erro,
+                        linha.levantado_em.isoformat(),
+                        linha.ramos,
+                        linha.ramo_padrao,
+                        linha.ramo_mais_recente,
+                        linha.sha,
+                    ),
+                )
+                conexao.executemany(
+                    "INSERT INTO inventario_ramos VALUES (?, ?, ?, ?, ?)",
+                    [
+                        (repositorio_id, r.nome, r.sha, r.ultimo_commit.isoformat(), r.padrao)
+                        for r in linha.pontas
+                    ],
+                )
+
+    def listar_inventario(self) -> list[LinhaInventario]:
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                """
+                SELECT r.owner, r.nome, i.* FROM inventario i
+                JOIN repositorios r ON r.id = i.repositorio_id
+                ORDER BY r.owner, r.nome
+                """
+            ).fetchall()
+            pontas: dict[int, list[Ramo]] = {}
+            for ramo in conexao.execute("SELECT * FROM inventario_ramos ORDER BY rowid"):
+                pontas.setdefault(ramo["repositorio_id"], []).append(
+                    Ramo(ramo["nome"], datetime.fromisoformat(ramo["ultimo_commit"]),
+                         bool(ramo["padrao"]), ramo["sha"])
+                )
+        return [
+            LinhaInventario(
+                repositorio=Repositorio(linha["owner"], linha["nome"]),
+                visibilidade=linha["visibilidade"],
+                linguagem=linha["linguagem"],
+                arquivos=linha["arquivos"],
+                linhas_codigo=linha["linhas_codigo"],
+                tem_readme=bool(linha["tem_readme"]),
+                tem_docs=bool(linha["tem_docs"]),
+                tem_adr=bool(linha["tem_adr"]),
+                issues_discutidas=linha["issues_discutidas"],
+                prs_discutidos=linha["prs_discutidos"],
+                primeiro_commit=_data(linha["primeiro_commit"]),
+                ultimo_commit=_data(linha["ultimo_commit"]),
+                semestres=_atividades(linha["semestres"]),
+                anos=_atividades(linha["anos"]),
+                levantado_em=datetime.fromisoformat(linha["levantado_em"]),
+                erro=linha["erro"],
+                ramos=linha["ramos"],
+                ramo_padrao=linha["ramo_padrao"],
+                ramo_mais_recente=linha["ramo_mais_recente"],
+                sha=linha["sha"],
+                pontas=pontas.get(linha["repositorio_id"], []),
+            )
+            for linha in linhas
+        ]
+
+    def criar_projeto(self, nome: str, criado_em: datetime) -> Projeto:
+        try:
+            with closing(self._conectar()) as conexao, conexao:
+                cursor = conexao.execute(
+                    "INSERT INTO projetos (nome, criado_em) VALUES (?, ?)",
+                    (nome, criado_em.isoformat()),
+                )
+        except sqlite3.IntegrityError as erro:
+            raise ValueError(f"Já existe um projeto chamado {nome!r}") from erro
+        return Projeto(cursor.lastrowid, nome, [])
+
+    def associar(self, projeto_id: int, repositorios: Sequence[Repositorio]) -> None:
+        """Substitui os repositórios do projeto por estes."""
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute("DELETE FROM projeto_repositorios WHERE projeto_id = ?", (projeto_id,))
+            for repositorio in repositorios:
+                conexao.execute(
+                    "INSERT OR IGNORE INTO projeto_repositorios VALUES (?, ?)",
+                    (projeto_id, _id_repositorio(conexao, repositorio)),
+                )
+
+    def listar_projetos(self) -> list[Projeto]:
+        with closing(self._conectar()) as conexao:
+            projetos = conexao.execute("SELECT id, nome FROM projetos ORDER BY nome").fetchall()
+            membros = conexao.execute(
+                """
+                SELECT pr.projeto_id, r.owner, r.nome FROM projeto_repositorios pr
+                JOIN repositorios r ON r.id = pr.repositorio_id
+                ORDER BY r.owner, r.nome
+                """
+            ).fetchall()
+        return [
+            Projeto(
+                p["id"],
+                p["nome"],
+                [Repositorio(m["owner"], m["nome"]) for m in membros if m["projeto_id"] == p["id"]],
+            )
+            for p in projetos
+        ]
+
+
+class FilaSqlite(_Banco):
+    """A tabela `jobs`: a interface enfileira, o worker reserva e executa (RF02)."""
+
+    def enfileirar(
+        self, tipo: TipoJob, parametros: dict[str, Any], solicitado_por: str, criado_em: datetime
+    ) -> Job:
+        with closing(self._conectar()) as conexao, conexao:
+            linha = conexao.execute(
+                """
+                INSERT INTO jobs (tipo, parametros, status, solicitado_por, criado_em)
+                VALUES (?, ?, ?, ?, ?) RETURNING *
+                """,
+                (tipo.value, json.dumps(parametros), StatusJob.PENDENTE.value,
+                 solicitado_por, criado_em.isoformat()),
+            ).fetchone()
+        return self._job(linha)
+
+    def proximo(self, iniciado_em: datetime) -> Job | None:
+        """Reserva o job pendente mais antigo. Um só UPDATE, então dois workers não pegam o mesmo."""
+        with closing(self._conectar()) as conexao, conexao:
+            linha = conexao.execute(
+                """
+                UPDATE jobs SET status = ?, iniciado_em = ?
+                WHERE id = (SELECT id FROM jobs WHERE status = ? ORDER BY id LIMIT 1)
+                RETURNING *
+                """,
+                (StatusJob.EXECUTANDO.value, iniciado_em.isoformat(), StatusJob.PENDENTE.value),
+            ).fetchone()
+        return self._job(linha) if linha else None
+
+    def concluir(self, job_id: int, resultado: dict[str, Any], concluido_em: datetime) -> None:
+        self._encerrar(job_id, StatusJob.CONCLUIDO, concluido_em, resultado=json.dumps(resultado))
+
+    def falhar(self, job_id: int, erro: str, concluido_em: datetime) -> None:
+        self._encerrar(job_id, StatusJob.ERRO, concluido_em, erro=erro)
+
+    def interromper_executando(self, concluido_em: datetime) -> int:
+        """Jobs que ficaram em execução quando o worker parou viram erro (RNF02)."""
+        with closing(self._conectar()) as conexao, conexao:
+            cursor = conexao.execute(
+                "UPDATE jobs SET status = ?, erro = ?, concluido_em = ? WHERE status = ?",
+                (StatusJob.ERRO.value, "interrompido: o worker parou durante a execução",
+                 concluido_em.isoformat(), StatusJob.EXECUTANDO.value),
+            )
+        return cursor.rowcount
+
+    def obter(self, job_id: int) -> Job:
+        with closing(self._conectar()) as conexao:
+            linha = conexao.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        if linha is None:
+            raise KeyError(f"job {job_id} não existe")
+        return self._job(linha)
+
+    def listar(self, limite: int) -> list[Job]:
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                "SELECT * FROM jobs ORDER BY id DESC LIMIT ?", (limite,)
+            ).fetchall()
+        return [self._job(linha) for linha in linhas]
+
+    def _encerrar(
+        self, job_id: int, status: StatusJob, concluido_em: datetime,
+        resultado: str | None = None, erro: str | None = None,
+    ) -> None:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute(
+                "UPDATE jobs SET status = ?, concluido_em = ?, resultado = ?, erro = ? WHERE id = ?",
+                (status.value, concluido_em.isoformat(), resultado, erro, job_id),
+            )
+
+    @staticmethod
+    def _job(linha: sqlite3.Row) -> Job:
+        return Job(
+            id=linha["id"],
+            tipo=TipoJob(linha["tipo"]),
+            parametros=json.loads(linha["parametros"]),
+            status=StatusJob(linha["status"]),
+            solicitado_por=linha["solicitado_por"],
+            criado_em=datetime.fromisoformat(linha["criado_em"]),
+            iniciado_em=_data(linha["iniciado_em"]),
+            concluido_em=_data(linha["concluido_em"]),
+            resultado=json.loads(linha["resultado"]) if linha["resultado"] else None,
+            erro=linha["erro"],
+        )

@@ -41,12 +41,46 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 
 | Ordem | Spec | Título | Requisitos | CBBs | Depende de | Marco | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| — | — | Roadmap ainda não planejado: rode `/roadmap` | — | — | — | — | — |
+| 1 | [001](finalizadas/001-fatia-vertical.md) | Fatia vertical: scaffold, um repositório e uma pergunta com citação | RF06 (parcial), RF12, RF16 (parcial), RNF01, RNF05, RNF08 | B2, Suporte | — | Fatia vertical (2026-10-18) | Concluída |
+| 2 | [003](finalizadas/003-ingestao-completa.md) | Ingestão completa: issues, PRs e commits de todos os ramos, classificação e filtro de segredos | RF15, RF18, RF12, RNF02 | C1, C2 | SPEC-001 | Fatia vertical (2026-10-21) | Concluída |
+| 3 | [002](finalizadas/002-inventario-projetos.md) | Inventário da organização e projetos na interface | RF01, RNF02, RNF05 | C1, B3 | SPEC-001 | Núcleo (2026-10-25) | Concluída |
+| 4 | [024](backlog/024-todos-os-ramos.md) | Ingestão de todos os ramos: blobs deduplicados, ramo como metadado e SHA citável | RF12, RF15, RNF03, RF02 (parcial), RNF02 | C1, C2 | SPEC-002, SPEC-003 | Núcleo (2026-10-25) | Rascunho |
+| 5 | [004](backlog/004-golden.md) | Golden: formato, validador, teste do A3 e primeiras perguntas | RF08 | B2, Avaliação | SPEC-002, SPEC-003, SPEC-024, `pendência: Golden` | Núcleo (2026-10-25) | Rascunho |
+| 6 | [005](backlog/005-gestao-repositorios.md) | Gestão dos repositórios: estado e ações por `jobs` | RF02, RNF02 | C1, C2 | SPEC-002, SPEC-003, SPEC-024 | Núcleo (2026-10-25) | Rascunho |
+| 7 | [006](backlog/006-perfil-consultas.md) | Perfil versionado e registro de consultas | RF16, RF09 (só a versão do perfil), RNF03, RNF04, RNF09 | C4, Suporte | SPEC-001 | Núcleo (2026-10-25) | Rascunho |
+| 8 | [007](backlog/007-chat-conversacional.md) | Chat conversacional com escopo e abstenção | RF06, RF14, RF10 (regras fixas), RNF06 | B2, B3 | SPEC-002, SPEC-006 | Núcleo (2026-10-25) | Rascunho |
+| 9 | [008](backlog/008-autoria.md) | Autoria na resposta (arquivos, commits, PRs e revisões, pelo handle) e "quem sabe sobre X" | RF13, RNF04 (e a sugestão de autores na abstenção do RF14) | B4 | SPEC-007 | Núcleo (2026-10-25) | Rascunho |
+| 10 | [009](backlog/009-docker-compose.md) | Entrega com Docker Compose | RNF07 | Suporte | SPEC-002 | Núcleo (2026-10-25) | Rascunho |
+| 11 | [010](backlog/010-modo-avaliacao.md) | Modo avaliação e métricas de recuperação | RF19, RF08, RNF03 | B2, B3, Avaliação | SPEC-004, SPEC-006, SPEC-007, SPEC-008, `pendência: Gerador`, `pendência: RF08` | Avaliação (2026-11-01) | Rascunho |
+| 12 | [011](backlog/011-metricas-juiz.md) | Métricas com juiz (RAGAS) | RF19, RNF03 | B2, Avaliação | SPEC-010, `pendência: Juiz do RAGAS` | Avaliação (2026-11-01) | Rascunho |
+| 13 | [012](backlog/012-metricas-cbb.md) | Métricas descritivas por CBB e recall do índice | RF15 (acurácia), RF13, RF16 | C1, C2, B4, C4 | SPEC-010 | Avaliação (2026-11-01) | Rascunho |
+| 14 | [013](backlog/013-painel-uso.md) | Painel de uso | RF16 (painel) | C4 | SPEC-002, SPEC-006 | Avaliação (2026-11-01) | Rascunho |
+| 15 | [014](backlog/014-acesso-bolsistas.md) | Acesso dos bolsistas: login Google, papéis e HTTPS | RF11, RNF10, RNF04 | Suporte | SPEC-002, SPEC-009, `pendência: Com o Fábio` (avaliação com bolsistas e CEP) | Avaliação (2026-11-01) | Rascunho |
+| 16 | [025](backlog/025-linha-do-tempo.md) | Linha do tempo e perguntas de histórico | RF15, RF12, RF06, RF08 (perguntas da classe A3) | B2, C2 | SPEC-003, SPEC-007 | Complementos | Rascunho |
+| 17 | [015](backlog/015-sincronizacao-incremental.md) | Sincronização incremental e agendada | RF03 | C1 | SPEC-005, SPEC-024 | Complementos | Rascunho |
+| 18 | [016](backlog/016-documentos-upload.md) | Documentos técnicos por upload | RF04, RF12, RF15 | C1, C2 | SPEC-002, SPEC-007, `pendência: RF04` | Complementos | Rascunho |
+| 19 | [017](backlog/017-perfis-politica.md) | Perfis editáveis e política de resposta | RF09, RF10 | Suporte | SPEC-002, SPEC-006 | Complementos | Rascunho |
+| 20 | [018](backlog/018-feedback.md) | Feedback nas respostas | RF17 | C4 | SPEC-007 | Complementos | Rascunho |
+| 21 | [019](backlog/019-mermaid.md) | Diagramas mermaid nas respostas | RF07 | B2 | SPEC-007 | Complementos | Rascunho |
+| 22 | [022](backlog/022-permissao-projeto.md) | Permissão por projeto | RF11 (ADR-0016), RF01, RF06, RF13 | Suporte, B3 | SPEC-002, SPEC-007, SPEC-008, SPEC-014 | Complementos | Rascunho |
+| 23 | [023](backlog/023-chunking-configuravel.md) | Chunking configurável pelo admin e guia de chunking | RF09, RF02, RF11, RF19 | B3, Suporte | SPEC-005, SPEC-006, SPEC-014 | Complementos | Rascunho |
+| 24 | [020](backlog/020-busca-hibrida.md) | Busca híbrida (BM25 com vetorial) | Bônus dos requisitos funcionais; toca RF06 e RF09 (peso entre busca léxica e vetorial) | B2 | SPEC-007, SPEC-010 | Bônus | Rascunho |
+| 25 | [021](backlog/021-mcp.md) | Exposição via MCP | Bônus dos requisitos funcionais | B2 | SPEC-007 | Bônus | Rascunho |
 
-A primeira entrega sugerida é a fatia vertical: scaffold do projeto e uma pergunta respondida de ponta a ponta sobre um repositório, com citação e linha em `consultas` (RF06, RF12, RF16, RNF01, RNF08).
+Marcos:
+
+| Marco | Data | Fecha com |
+| --- | --- | --- |
+| Fatia vertical | 2026-10-21 (era 2026-10-18) | Uma pergunta de "por quê" respondida com citação e o catálogo com contagem por classe |
+| Núcleo | 2026-10-25 | Os requisitos Must no chat, consulta registrada em `consultas` e o golden validado |
+| Avaliação | 2026-11-01 | A tabela de resultados das quatro configurações e uma métrica por CBB |
+| Complementos | Sem data | Requisitos Should e Could; só entram se os Must fecharem |
+| Bônus | Sem data | Na ordem da skill `tcc-rag-fabrica`: busca híbrida, depois MCP |
+
+Se atrasar, corte nesta ordem: primeiro a busca híbrida (SPEC-020); depois reduza a SPEC-024 ao ramo padrão mais o ramo mais recente (alternativa 2 do ADR-0017); por fim, a autoria (SPEC-008).
 
 ### Fora do roadmap
 
 Requisitos vigentes que nenhuma spec cobre, com o motivo. Preenchido pelo `/roadmap`.
 
-- Nada ainda.
+- **RF05 (base técnica externa, livros):** prioridade Won't e listado em "Fora do escopo" dos requisitos; não é memória organizacional, competiria com a classe A3 na recuperação e levanta questão de direito autoral. A confirmação ainda está em `memoria/pendencias.md`.

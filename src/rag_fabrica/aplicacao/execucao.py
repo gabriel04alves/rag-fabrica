@@ -1,0 +1,68 @@
+"""Caso de uso do worker: executa o próximo job da fila (RF02, RNF02).
+
+Só o worker chama este módulo, porque a ingestão escreve no índice. Toda
+execução termina com status, resultado ou erro gravados em `jobs`.
+"""
+
+from collections.abc import Callable
+from typing import Any
+
+from rag_fabrica.dominio import Job, Repositorio, ResultadoIngestao, StatusJob, TipoJob
+from rag_fabrica.portas import Fila, Relogio
+
+
+class ExecutarProximoJob:
+    def __init__(
+        self,
+        fila: Fila,
+        relogio: Relogio,
+        levantar: Callable[[str], dict[str, Any]],
+        ingerir: Callable[[Repositorio, bool], ResultadoIngestao],
+    ):
+        self._fila = fila
+        self._relogio = relogio
+        self._levantar = levantar
+        self._ingerir = ingerir
+
+    def recuperar_interrompidos(self) -> int:
+        """Chamado ao iniciar o worker: nenhum job fica em execução para sempre."""
+        return self._fila.interromper_executando(self._relogio.agora())
+
+    def __call__(self) -> Job | None:
+        """Executa um job e devolve como ele terminou, ou `None` se a fila está vazia."""
+        job = self._fila.proximo(self._relogio.agora())
+        if job is None:
+            return None
+        try:
+            resultado = self._executar(job)
+        except Exception as erro:  # nenhuma falha silenciosa (RNF02)
+            self._fila.falhar(job.id, str(erro) or type(erro).__name__, self._relogio.agora())
+        else:
+            self._fila.concluir(job.id, resultado, self._relogio.agora())
+        return self._fila.obter(job.id)
+
+    def _executar(self, job: Job) -> dict[str, Any]:
+        match job.tipo:
+            case TipoJob.INVENTARIO:
+                return self._levantar(job.parametros["org"])
+            case TipoJob.INGESTAO:
+                reprocessar = bool(job.parametros.get("reprocessar", False))
+                resultado = self._ingerir(
+                    Repositorio.de_nome_completo(job.parametros["repositorio"]), reprocessar
+                )
+                return resultado_da_ingestao(resultado) | {"reprocessado": reprocessar}
+
+
+def resultado_da_ingestao(resultado: ResultadoIngestao) -> dict[str, Any]:
+    """O que fica em `jobs`: contagens, segredos e índice, nunca texto (RNF02, RF18)."""
+    indexado = resultado.indexado
+    return {
+        "sha": indexado.sha,
+        "colecao": indexado.colecao,
+        "chunks_por_classe": {c.value: n for c, n in indexado.chunks_por_classe.items()},
+        "ativos_por_classe": {c.value: n for c, n in resultado.ativos_por_classe.items()},
+        "ativos_por_tipo": {t.value: n for t, n in resultado.ativos_por_tipo.items()},
+        "segredos_mascarados": resultado.segredos_mascarados,
+        "discussoes_truncadas": resultado.discussoes_truncadas,
+        "indice": resultado.parametros_indice,
+    }

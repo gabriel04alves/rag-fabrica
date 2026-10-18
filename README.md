@@ -51,14 +51,22 @@ O motivo de cada escolha está nos [ADRs](docs/adr/README.md).
 
 ## Como rodar
 
-Ainda não há código. Quando a primeira entrega fechar, esta seção trará:
+Até a SPEC-002. O Docker Compose chega com a SPEC-009.
 
 ```sh
-cp .env.example .env      # chaves do Gemini, token do GitHub e OAuth do Google
-docker compose up         # app e worker
-uv run pytest             # testes
-uv run lint-imports       # fronteiras da arquitetura
+uv sync                                          # Python 3.13 e dependências do uv.lock
+cp .env.example .env                             # GEMINI_API_KEY, GEMINI_MODELO_GERADOR, GITHUB_TOKEN, GITHUB_ORG
+uv run rag-worker executar                       # worker: consome a fila de jobs (inventário e ingestão)
+uv run rag-worker ingerir <owner/repo> [--reprocessar]  # ingere um repositório direto, sem a fila
+uv run streamlit run src/rag_fabrica/app/main.py # chat e páginas de admin
+uv run pytest                                    # testes, sem rede
+uv run pytest -m integracao                      # testes que chamam a Gemini API
+uv run lint-imports                              # fronteiras da arquitetura
 ```
+
+Os dados locais (clones, Chroma e `catalogo.db`) ficam em `dados/`, fora do Git.
+
+Fluxo do admin: em Admin › Inventário, "Atualizar inventário" pede o levantamento da organização; com o worker rodando, a tabela aparece e pode ser baixada em CSV. Dali se pede a ingestão dos repositórios escolhidos, e em Admin › Projetos eles são agrupados em projetos, que aparecem no seletor do chat.
 
 ## Estrutura do repositório
 
@@ -70,7 +78,11 @@ uv run lint-imports       # fronteiras da arquitetura
 ├── .claude/
 │   ├── commands/        # fluxo de entrega: /roadmap, /plano, /implementar, /verificar, /revisar, /pr, /merge, /release, /hotfix
 │   └── skills/          # skills do agente, incluindo tcc-rag-fabrica (contexto acadêmico)
-├── .github/             # template de PR
+├── pyproject.toml       # dependências e contratos do import-linter
+├── uv.lock
+├── src/rag_fabrica/     # código: domínio, portas, aplicação, adaptadores, composição, app e cli
+├── tests/               # testes, com fakes das portas em tests/fakes.py
+├── .github/             # template de PR e CI
 └── docs/
     ├── README.md        # mapa da documentação e hierarquia de verdade
     ├── contexto/        # documentos de origem, imutáveis

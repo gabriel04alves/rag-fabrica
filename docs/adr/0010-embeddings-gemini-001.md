@@ -1,6 +1,6 @@
 # ADR-0010: Usar `gemini-embedding-001` a 768 dimensões
 
-- **Status:** Proposto (assumido, confirmar)
+- **Status:** Aceito (2026-10-18)
 - **Data:** 2026-10-04
 - **Requisitos:** RF06, RF19
 - **Origem:** [especificação](../contexto/2026-10-04-especificacao-artefato-rag.md)

@@ -1,0 +1,58 @@
+"""Adaptador Chroma num diretório temporário, sem rede."""
+
+import pytest
+
+from rag_fabrica.adaptadores.chroma import HNSW, IndiceChroma
+from rag_fabrica.dominio import ClasseAtivo, TipoFonte
+from tests import fakes
+
+
+@pytest.fixture
+def indice(tmp_path) -> IndiceChroma:
+    return IndiceChroma(tmp_path / "chroma")
+
+
+def test_grava_e_busca_por_distancia_cosseno(indice):
+    chunks = [
+        fakes.chunk("a.py", "banco"),
+        fakes.chunk("README.md", "login", ClasseAtivo.DOCUMENTACAO),
+    ]
+    indice.substituir("repo-x__e__j", chunks, [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])
+    trechos = indice.buscar("repo-x__e__j", [0.0, 2.0, 0.0], k=2)
+    assert [t.chunk for t in trechos] == [chunks[1], chunks[0]]
+    assert trechos[0].distancia == pytest.approx(0.0, abs=1e-6)
+    assert trechos[1].distancia == pytest.approx(1.0, abs=1e-6)
+    assert trechos[0].chunk.classe is ClasseAtivo.DOCUMENTACAO
+
+
+def test_substituir_recria_a_collection(indice):
+    indice.substituir("col-1", [fakes.chunk("a.py", "a")], [[1.0, 0.0]])
+    indice.substituir("col-1", [fakes.chunk("b.py", "b")], [[0.0, 1.0]])
+    assert [t.chunk.caminho for t in indice.buscar("col-1", [1.0, 0.0], k=5)] == ["b.py"]
+
+
+def test_collection_usa_cosseno_e_hnsw_fixo(indice):
+    indice.substituir("col-1", [fakes.chunk("a.py", "a")], [[1.0, 0.0]])
+    hnsw = indice.configuracao("col-1")["hnsw"]
+    assert hnsw["space"] == "cosine"
+    assert (hnsw["max_neighbors"], hnsw["ef_construction"], hnsw["ef_search"]) == (16, 100, 100)
+
+
+def test_collection_inexistente_falha_com_mensagem(indice):
+    with pytest.raises(LookupError, match="nao-existe"):
+        indice.buscar("nao-existe", [1.0], k=1)
+
+
+def test_tipo_de_fonte_vai_nos_metadados_e_volta_no_chunk(indice):
+    issue = fakes.chunk("issues/12", "Issue #12: Login trava", ClasseAtivo.RACIOCINIO, TipoFonte.ISSUE)
+    indice.substituir("col-1", [issue], [[1.0, 0.0]])
+    [trecho] = indice.buscar("col-1", [1.0, 0.0], k=1)
+    assert trecho.chunk == issue
+    assert trecho.chunk.fonte().permalink() == "https://github.com/fabrica-ifc/portal/issues/12"
+
+
+def test_configuracao_registra_so_o_hnsw(indice):
+    indice.substituir("col-1", [fakes.chunk("a.py", "a")], [[1.0, 0.0]])
+    configuracao = indice.configuracao("col-1")
+    assert list(configuracao) == ["hnsw"]
+    assert {k: configuracao["hnsw"][k] for k in HNSW} == HNSW

@@ -1,0 +1,134 @@
+import pytest
+
+from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
+from rag_fabrica.aplicacao.ingerir import Ingerir
+from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
+from rag_fabrica.dominio import AcessoNegado, Papel, Repositorio, StatusJob, TipoJob, Usuario
+from tests import fakes
+
+ADMIN = Usuario("local", Papel.ADMIN)
+USUARIO = Usuario("u1", Papel.USUARIO)
+FRONT = Repositorio("fabrica-ifc", "portal-front")
+
+
+@pytest.fixture
+def fila():
+    return fakes.FilaFalsa()
+
+
+def _executor(fila, levantar=None, ingerir=None, indice=None, catalogo=None):
+    ingerir = ingerir or Ingerir(
+        fakes.ColetorFalso({"README.md": "# Oi", "a.py": "x = 1"}, sha="abc123"),
+        fakes.EmbedderFalso(), indice or fakes.IndiceFalso(), catalogo or fakes.CatalogoFalso(),
+        fakes.RelogioFalso(), **fakes.sem_a3(),
+    )
+    return ExecutarProximoJob(
+        fila, fakes.RelogioFalso(), levantar or (lambda org: {"repositorios": 0}), ingerir
+    )
+
+
+def test_solicitar_grava_jobs_pendentes(fila):
+    inventario = SolicitarInventario(fila, fakes.RelogioFalso(), "fabrica-ifc")(ADMIN)
+    ingestoes = SolicitarIngestao(fila, fakes.RelogioFalso())(ADMIN, [fakes.REPO, FRONT])
+    assert (inventario.tipo, inventario.parametros) == (TipoJob.INVENTARIO, {"org": "fabrica-ifc"})
+    assert [j.parametros for j in ingestoes] == [
+        {"repositorio": "fabrica-ifc/portal"},
+        {"repositorio": "fabrica-ifc/portal-front"},
+    ]
+    assert all(j.status is StatusJob.PENDENTE and j.solicitado_por == "local" for j in fila.jobs.values())
+    assert [j.id for j in ListarJobs(fila)(ADMIN)] == [3, 2, 1]
+
+
+@pytest.mark.parametrize(
+    "chamar",
+    [
+        lambda f: SolicitarInventario(f, fakes.RelogioFalso(), "fabrica-ifc")(USUARIO),
+        lambda f: SolicitarIngestao(f, fakes.RelogioFalso())(USUARIO, [fakes.REPO]),
+        lambda f: ListarJobs(f)(USUARIO),
+    ],
+)
+def test_fila_so_para_admin(fila, chamar):
+    with pytest.raises(AcessoNegado):
+        chamar(fila)
+    assert fila.jobs == {}
+
+
+def test_worker_executa_inventario(fila):
+    chamadas = []
+
+    def levantar(org):
+        chamadas.append(org)
+        return {"repositorios": 2, "com_erro": 0, "erros": []}
+
+    SolicitarInventario(fila, fakes.RelogioFalso(), "fabrica-ifc")(ADMIN)
+    job = _executor(fila, levantar=levantar)()
+    assert chamadas == ["fabrica-ifc"]
+    assert job.status is StatusJob.CONCLUIDO
+    assert job.resultado == {"repositorios": 2, "com_erro": 0, "erros": []}
+    assert job.concluido_em is not None
+
+
+def test_worker_executa_ingestao_com_o_caso_de_uso_da_spec_001(fila):
+    indice, catalogo = fakes.IndiceFalso(), fakes.CatalogoFalso()
+    SolicitarIngestao(fila, fakes.RelogioFalso())(ADMIN, [fakes.REPO])
+    job = _executor(fila, indice=indice, catalogo=catalogo)()
+    assert job.status is StatusJob.CONCLUIDO
+    assert job.resultado["sha"] == "abc123"
+    assert job.resultado["chunks_por_classe"] == {"codigo": 1, "documentacao": 1}
+    assert job.resultado["ativos_por_classe"] == {"codigo": 1, "documentacao": 1}
+    assert job.resultado["ativos_por_tipo"] == {"codigo": 1, "doc": 1}
+    assert job.resultado["segredos_mascarados"] == 0
+    assert job.resultado["discussoes_truncadas"] == 0
+    assert job.resultado["indice"] == {"hnsw": {"space": "cosine"}}
+    assert job.resultado["reprocessado"] is False
+    assert len(indice.colecoes) == 1
+    assert [r.repositorio for r in catalogo.listar_repositorios()] == [fakes.REPO]
+
+
+def test_falha_vira_erro_com_mensagem(fila):
+    def levantar(org):
+        raise RuntimeError("GitHub respondeu 401")
+
+    SolicitarInventario(fila, fakes.RelogioFalso(), "fabrica-ifc")(ADMIN)
+    job = _executor(fila, levantar=levantar)()
+    assert job.status is StatusJob.ERRO
+    assert job.erro == "GitHub respondeu 401"
+
+
+def test_falha_sem_mensagem_mostra_o_tipo(fila):
+    def levantar(org):
+        raise KeyError()
+
+    SolicitarInventario(fila, fakes.RelogioFalso(), "fabrica-ifc")(ADMIN)
+    assert _executor(fila, levantar=levantar)().erro == "KeyError"
+
+
+def test_fila_vazia_devolve_none(fila):
+    assert _executor(fila)() is None
+
+
+def test_recupera_jobs_interrompidos(fila):
+    SolicitarInventario(fila, fakes.RelogioFalso(), "fabrica-ifc")(ADMIN)
+    fila.proximo(fakes.RelogioFalso().agora())  # o worker morreu aqui
+    assert _executor(fila).recuperar_interrompidos() == 1
+    assert fila.jobs[1].status is StatusJob.ERRO and "interrompido" in fila.jobs[1].erro
+
+
+def test_inventario_sem_organizacao_e_recusado(fila):
+    with pytest.raises(ValueError, match="organização"):
+        SolicitarInventario(fila, fakes.RelogioFalso(), None)(ADMIN)
+    assert fila.jobs == {}
+
+
+def test_job_de_ingestao_pode_reprocessar_da_camada_bruta(fila):
+    chamadas = []
+
+    def ingerir(repositorio, reprocessar=False):
+        chamadas.append(reprocessar)
+        raise RuntimeError("issues e PRs não estão na camada bruta")
+
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": "fabrica-ifc/portal", "reprocessar": True},
+                    "admin-local", fakes.RelogioFalso().agora())
+    job = _executor(fila, ingerir=ingerir)()
+    assert chamadas == [True]
+    assert job.status is StatusJob.ERRO and "camada bruta" in job.erro

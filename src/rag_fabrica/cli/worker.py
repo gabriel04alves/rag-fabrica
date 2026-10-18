@@ -1,0 +1,82 @@
+"""Worker de ingestão: o único processo que escreve no índice.
+
+    uv run rag-worker executar [--uma-vez] [--intervalo 5]
+    uv run rag-worker ingerir <owner/repo> [--reprocessar]
+
+`executar` consome a fila `jobs` que a interface preenche (RF02); `ingerir`
+roda uma ingestão direto, sem passar pela fila. `--reprocessar` refaz o índice
+só a partir da camada bruta, sem chamar o GitHub (ADR-0009).
+"""
+
+import argparse
+import sys
+import time
+
+from rag_fabrica.composicao import carregar_configuracao, montar_worker
+from rag_fabrica.dominio import Repositorio, StatusJob
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="rag-worker", description="Worker de ingestão")
+    comandos = parser.add_subparsers(dest="comando", required=True)
+    executar = comandos.add_parser("executar", help="Consome a fila de jobs")
+    executar.add_argument("--uma-vez", action="store_true", help="Sai quando a fila esvaziar")
+    executar.add_argument("--intervalo", type=float, default=5.0, help="Segundos entre consultas à fila")
+    ingerir = comandos.add_parser("ingerir", help="Ingere código, docs, issues, PRs e commits de um repositório")
+    ingerir.add_argument("repositorio", help="owner/nome no GitHub")
+    ingerir.add_argument("--reprocessar", action="store_true", help="Lê só a camada bruta, sem rede")
+    args = parser.parse_args(argv)
+
+    if args.comando == "executar":
+        return _executar(args.uma_vez, args.intervalo)
+    return _ingerir(args.repositorio, args.reprocessar)
+
+
+def _executar(uma_vez: bool, intervalo: float) -> int:
+    try:
+        servicos = montar_worker(carregar_configuracao())
+    except Exception as erro:
+        print(f"Falha ao iniciar o worker: {erro}", file=sys.stderr)
+        return 1
+
+    if interrompidos := servicos.executar.recuperar_interrompidos():
+        print(f"{interrompidos} job interrompido marcado como erro")
+    try:
+        while True:
+            job = servicos.executar()
+            if job is None:
+                if uma_vez:
+                    return 0
+                time.sleep(intervalo)
+            elif job.status is StatusJob.ERRO:
+                print(f"job {job.id} ({job.tipo.value}) erro: {job.erro}", file=sys.stderr)
+            else:
+                print(f"job {job.id} ({job.tipo.value}) {job.status.value}: {job.resultado}")
+    except KeyboardInterrupt:
+        return 0
+
+
+def _ingerir(nome_completo: str, reprocessar: bool) -> int:
+    try:
+        repositorio = Repositorio.de_nome_completo(nome_completo)
+        resultado = montar_worker(carregar_configuracao()).ingerir(repositorio, reprocessar)
+    except Exception as erro:  # nenhuma falha silenciosa (RNF02)
+        print(f"Falha ao ingerir {nome_completo}: {erro}", file=sys.stderr)
+        return 1
+
+    indexado = resultado.indexado
+    origem = "reprocessado da camada bruta" if reprocessar else "ingerido"
+    print(f"{repositorio.nome_completo} {origem} no SHA {indexado.sha}")
+    print(f"collection: {indexado.colecao}")
+    for classe, total in sorted(indexado.chunks_por_classe.items()):
+        print(f"  {classe.value}: {total} chunks, {resultado.ativos_por_classe.get(classe, 0)} ativos")
+    for tipo, total in sorted(resultado.ativos_por_tipo.items()):
+        print(f"  fonte {tipo.value}: {total} ativos")
+    print(f"segredos mascarados: {resultado.segredos_mascarados}")
+    if resultado.discussoes_truncadas:
+        print(f"discussões truncadas pela API: {resultado.discussoes_truncadas}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

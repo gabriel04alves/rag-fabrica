@@ -1,0 +1,173 @@
+"""Adaptador git testado contra um repositório local, sem rede."""
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from rag_fabrica.adaptadores.git import ColetorGit, ambiente_com_token
+from rag_fabrica.dominio import Repositorio
+
+REPO = Repositorio("fabrica-ifc", "portal")
+
+
+def _git(cwd: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", "-c", "user.name=teste", "-c", "user.email=teste@exemplo.invalid", *args],
+        cwd=cwd, check=True, capture_output=True, text=True,
+    ).stdout.strip()
+
+
+@pytest.fixture
+def origem(tmp_path) -> Path:
+    raiz = tmp_path / "origem" / "fabrica-ifc" / "portal"
+    raiz.mkdir(parents=True)
+    _git(raiz, "init", "-q", "-b", "main")
+    (raiz / "README.md").write_text("# Portal\n")
+    (raiz / "src").mkdir()
+    (raiz / "src" / "app.py").write_text("print('oi')\n")
+    (raiz / "logo.bin").write_bytes(b"\x89PNG\x00\xff\xfe")
+    (raiz / ".gitignore").write_text("ignorado.txt\n")
+    (raiz / "ignorado.txt").write_text("fora do git\n")
+    _git(raiz, "add", ".")
+    _git(raiz, "commit", "-q", "-m", "inicial")
+    return raiz
+
+
+def _coletor(tmp_path) -> ColetorGit:
+    return ColetorGit(tmp_path / "bruto", token=None, url_base=(tmp_path / "origem").as_uri())
+
+
+def test_clona_na_camada_bruta_e_le_os_arquivos_versionados(tmp_path, origem):
+    captura = _coletor(tmp_path).capturar(REPO)
+    assert (tmp_path / "bruto" / "fabrica-ifc" / "portal" / ".git").is_dir()
+    assert captura.sha == _git(origem, "rev-parse", "HEAD")
+    conteudos = {a.caminho: a.conteudo for a in captura.arquivos}
+    assert conteudos == {
+        ".gitignore": "ignorado.txt\n",
+        "README.md": "# Portal\n",
+        "src/app.py": "print('oi')\n",
+    }
+
+
+def test_segunda_captura_atualiza_o_clone(tmp_path, origem):
+    coletor = _coletor(tmp_path)
+    coletor.capturar(REPO)
+    (origem / "NOVO.md").write_text("novo\n")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "novo")
+    captura = coletor.capturar(REPO)
+    assert captura.sha == _git(origem, "rev-parse", "HEAD")
+    assert "NOVO.md" in {a.caminho for a in captura.arquivos}
+
+
+def test_token_vai_no_cabecalho_e_nunca_na_url():
+    ambiente = ambiente_com_token({"PATH": "/bin"}, "tok")
+    assert ambiente["GIT_CONFIG_KEY_0"] == "http.extraHeader"
+    assert ambiente["GIT_CONFIG_VALUE_0"].startswith("Authorization: Basic ")
+    assert "tok" not in ambiente["GIT_CONFIG_VALUE_0"]  # vai em base64
+    assert ambiente["PATH"] == "/bin"
+
+
+def test_sem_token_o_ambiente_nao_muda():
+    assert ambiente_com_token({"PATH": "/bin"}, None) == {"PATH": "/bin"}
+
+
+def test_historico_le_o_git_log_sem_expor_o_email(tmp_path, origem):
+    subprocess.run(
+        ["git", "-c", "user.name=Outra Pessoa", "-c", "user.email=outra@exemplo.invalid",
+         "commit", "-q", "--allow-empty", "-m", "segundo", "--date=2025-08-01T10:00:00+00:00"],
+        cwd=origem, check=True, env={"GIT_COMMITTER_DATE": "2025-08-01T10:00:00+00:00", "PATH": "/usr/bin:/bin"},
+    )
+    coletor = _coletor(tmp_path)
+    coletor.capturar(REPO)
+    commits = coletor.commits(REPO)
+    assert len(commits) == 2
+    # do mais antigo ao mais recente na história: o último é o datado de 2025
+    assert commits[1].data.year == 2025 and commits[1].data.tzinfo is not None
+    assert commits[0].autor != commits[1].autor
+    assert all("@" not in c.autor and "exemplo" not in c.autor for c in commits)
+
+
+def test_historico_sem_clone_falha_com_mensagem(tmp_path):
+    with pytest.raises(RuntimeError, match="camada bruta"):
+        _coletor(tmp_path).commits(REPO)
+
+
+def test_historico_le_todos_os_ramos(tmp_path, origem):
+    _git(origem, "switch", "-q", "-c", "dev")
+    (origem / "src" / "novo.py").write_text("x = 1\n")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "trabalho no dev")
+    _git(origem, "switch", "-q", "main")
+    coletor = _coletor(tmp_path)
+    captura = coletor.capturar(REPO)
+    # os arquivos continuam os do ramo padrão
+    assert "src/novo.py" not in {a.caminho for a in captura.arquivos}
+    # os commits vêm de todos os ramos, sem repetir
+    assert len(coletor.commits(REPO)) == 2
+    ramos = {r.nome: r for r in coletor.ramos(REPO)}
+    assert set(ramos) == {"main", "dev"}
+    assert ramos["main"].padrao and not ramos["dev"].padrao
+    assert ramos["dev"].ultimo_commit >= ramos["main"].ultimo_commit
+    # a ponta de cada ramo, para reproduzir a contagem (RNF03)
+    assert ramos["main"].sha == _git(origem, "rev-parse", "main")
+    assert ramos["dev"].sha == _git(origem, "rev-parse", "dev")
+
+
+def test_repositorio_vazio_falha_com_mensagem_clara(tmp_path):
+    vazio = tmp_path / "origem" / "fabrica-ifc" / "portal"
+    vazio.mkdir(parents=True)
+    _git(vazio, "init", "-q", "-b", "main")
+    coletor = _coletor(tmp_path)
+    for _ in range(2):  # no clone novo e no clone que já existe
+        with pytest.raises(RuntimeError) as erro:
+            coletor.capturar(REPO)
+        assert str(erro.value) == "repositório vazio, sem commits"
+
+
+def test_captura_sem_atualizar_nao_faz_fetch(tmp_path, origem):
+    coletor = _coletor(tmp_path)
+    primeira = coletor.capturar(REPO)
+    (origem / "NOVO.md").write_text("novo\n")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "novo")
+    # reprocessar lê só a camada bruta (ADR-0009)
+    captura = coletor.capturar(REPO, atualizar=False)
+    assert captura.sha == primeira.sha
+    assert "NOVO.md" not in {a.caminho for a in captura.arquivos}
+
+
+def test_captura_sem_atualizar_exige_o_clone(tmp_path, origem):
+    with pytest.raises(RuntimeError, match="camada bruta"):
+        _coletor(tmp_path).capturar(REPO, atualizar=False)
+
+
+def test_mensagens_de_todos_os_ramos_sem_merges_e_sem_repetir(tmp_path, origem):
+    _git(origem, "switch", "-q", "-c", "dev")
+    (origem / "src" / "banco.py").write_text("x = 1\n")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "Troca o SQLite pelo Postgres\n\nO SQLite travava com dois workers.")
+    _git(origem, "switch", "-q", "main")
+    (origem / "README.md").write_text("# Portal\n\nNovo.\n")
+    _git(origem, "commit", "-q", "-am", "docs: atualiza o README")
+    _git(origem, "merge", "-q", "--no-ff", "dev", "-m", "Merge branch 'dev'")
+    coletor = _coletor(tmp_path)
+    coletor.capturar(REPO)
+
+    mensagens = coletor.mensagens(REPO)
+
+    # inicial, o do dev e o do main; o merge fica de fora, e o commit do dev,
+    # que está nos dois ramos, aparece uma vez
+    assert sorted(m.mensagem.splitlines()[0] for m in mensagens) == [
+        "Troca o SQLite pelo Postgres",
+        "docs: atualiza o README",
+        "inicial",
+    ]
+    por_titulo = {m.mensagem.splitlines()[0]: m for m in mensagens}
+    dev = por_titulo["Troca o SQLite pelo Postgres"]
+    assert dev.mensagem == "Troca o SQLite pelo Postgres\n\nO SQLite travava com dois workers."
+    assert dev.arquivos == ["src/banco.py"]
+    assert dev.sha == _git(origem, "rev-parse", "dev")
+    assert dev.data.tzinfo is not None
+    assert sorted(por_titulo["inicial"].arquivos) == [".gitignore", "README.md", "logo.bin", "src/app.py"]
