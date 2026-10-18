@@ -22,6 +22,7 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 - **2026-10-04:** o Gemini Embedding 2 só existe como preview na Gemini API ([modelo](https://ai.google.dev/gemini-api/docs/models/gemini-embedding-2-preview)). O `gemini-embedding-001` limita o chunk a 2.048 tokens.
 - **2026-10-18:** abaixo das 3.072 dimensões, os vetores do `gemini-embedding-001` não vêm normalizados. Com `output_dimensionality=768`, é preciso renormalizar antes de gravar, ou a distância cosseno e o ranking mudam sem nenhum erro visível ([documentação](https://ai.google.dev/gemini-api/docs/embeddings)).
 
+- **2026-10-18:** a cota gratuita do `gemini-embedding-001` também tem teto diário: 1.000 textos por dia, por projeto e modelo (`EmbedContentRequestsPerDayPerUserPerProjectPerModel-FreeTier`). Acima dele, o 429 traz um `retryDelay` de horas, e esperar no worker não resolve (verificação da SPEC-024).
 - **2026-10-18:** na cota gratuita do `gemini-embedding-001`, cada texto de um `embed_content` em lote conta como uma requisição: o limite é de 100 textos por minuto, não de 100 chamadas. Acima disso vem `429 RESOURCE_EXHAUSTED` com `RetryInfo.retryDelay` de quase um minuto, e uma repetição de poucos segundos não basta (verificação da SPEC-003).
 
 ## Processo
