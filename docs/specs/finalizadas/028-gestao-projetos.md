@@ -1,6 +1,6 @@
 # SPEC-028: Gestão dos projetos: renomear, editar repositórios e remover
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-18)
 - **Tipo:** feat
 - **Requisitos:** RF01, RF11 (papel de admin no núcleo)
 - **CBBs:** B3, C1

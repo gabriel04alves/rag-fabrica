@@ -5,7 +5,9 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-028** (gestão dos projetos): tarefas concluídas em 2026-10-18, na branch `feat/028-gestao-projetos` ([PR #14](https://github.com/gabriel04alves/rag-fabrica/pull/14), rascunho). 286 testes e 6 contratos passam; falta o passo manual no app.
+- **SPEC-028** (gestão dos projetos: renomear, editar repositórios e remover) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/028-gestao-projetos.md). O [PR #14](https://github.com/gabriel04alves/rag-fabrica/pull/14) está pronto para revisão.
+  - Verificada: 286 testes, 6 contratos e o passo manual no app.
+  - Revisada sem ajustes; a pendência "Escopo do golden e da rodada" vai para as SPEC-004 e 010.
 - **SPEC-024** (arquivos de todos os ramos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/024-todos-os-ramos.md). O [PR #10](https://github.com/gabriel04alves/rag-fabrica/pull/10) está pronto para revisão.
   - Verificada em três rodadas. A primeira parou na cota diária do `gemini-embedding-001`, o que levou à troca para o `gemini-embedding-2` (ADRs 0020 e 0021, aceitos). A segunda e a terceira passaram em todos os critérios: 274 testes, 6 contratos e o `FabricaAD_backend` real com 281 chunks de código, nenhum no `main`.
   - Revisada duas vezes. A primeira deixou a tarefa 13 (arquivos distintos para a métrica C1); as demais decisões viraram pendências para a SPEC-007 e critérios nas SPEC-004, 006 e 012.
@@ -22,7 +24,7 @@
 
 ## Próximo passo
 
-1. `/verificar` na SPEC-028, com o passo manual no app.
+1. Revisar e fazer o `/merge` do PR #14 (SPEC-028).
 2. Retomar a SPEC-005 em `feat/005-gestao-repositorios` quando a cota liberar; depois `/plano 029`. A SPEC-006 segue elegível, e as 026 e 027 pedem antes os ADRs 0018 e 0019 aceitos.
 3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
@@ -76,3 +78,5 @@
 | 2026-10-18 | Roadmap revisado: SPEC-028 (gestão dos projetos) e SPEC-029 (acompanhamento da indexação) novas, no Núcleo |
 | 2026-10-18 | SPEC-028 (gestão dos projetos) planejada e aprovada |
 | 2026-10-18 | SPEC-028: tarefas concluídas (porta, SQLite, casos de uso, página de admin, docs) |
+| 2026-10-18 | SPEC-028 verificada e revisada, sem ajustes |
+| 2026-10-18 | SPEC-028 concluída |
