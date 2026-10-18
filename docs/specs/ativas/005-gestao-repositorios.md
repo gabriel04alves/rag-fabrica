@@ -155,7 +155,25 @@ Contracts: 6 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-10-18, commit `9c6c0e8`.** Revisão feita com dois critérios ainda pendentes na verificação (Reindexar e Sincronizar, que esperam o worker real), por escolha do humano.
+
+- **CBBs:** C1 (identificação e captura: a face visível do ciclo de vida de cada repositório) e C2 (contagem por classe na página).
+- **Objetivo específico:** 3 (fluxo de identificação, captura, perfilamento e classificação, com segregação por projeto). Etapa da DSR: 3, projeto e desenvolvimento, e apoio à 4, demonstração, porque é por esta página que os três projetos escolhidos são mantidos no índice.
+- **Sem ressalva:** rastreio (RF02, RNF02), RAG não agente (o `responder` não mudou), taxonomia (as classes vêm do `ClasseAtivo`), reprodutibilidade (pontas completas de cada ramo na página), escopo e segredos.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| A pausa manual por repositório não basta para congelar o índice da avaliação (RF19): a remoção ignora a pausa, e o `rag-worker ingerir` direto passa por cima dela | Pendência para a SPEC-010 | `pendencias.md`, "Bloqueiam a avaliação" |
+| A página mostra chunks por classe, e a métrica C1 conta ativos e arquivos por classe | Aceito: a página é operacional; a tabela do Cap. 5 sai do resultado do job, na SPEC-012 | Aceito, delimitação abaixo |
+| A tela de acompanhamento da indexação em tempo real, pedida na verificação, é escopo novo | Entra no marco Núcleo, por decisão do humano | `pendencias.md`; o `/roadmap` cria a spec |
+| A skill diz "último SHA ingerido" no RF02; a entrega mostra a ponta de cada ramo (ADR-0017) | Lacuna de documentação | `pendencias.md`, "Lacunas de documentação" |
+
+### Para o texto
+
+- **Cap. 4 (artefato):** a gestão dos repositórios separa pedir de executar. A interface grava o pedido em `jobs`, e só o worker escreve no índice (regras 3 e 4 do trabalho). A regra de um job ativo por repositório evita que remover corra com uma ingestão. Sincronizar refaz a ingestão inteira; a incremental é o RF03 (SPEC-015).
+- **Cap. 4, reprodutibilidade:** a página mostra o SHA completo da ponta de cada ramo na última ingestão, o mesmo que a rodada de avaliação registra (RNF03, ADR-0017).
+- **Delimitação:** a contagem da página é de chunks, a unidade do índice. A métrica C1 do Cap. 5 conta ativos e arquivos por classe e vem do resultado da ingestão (SPEC-012).
+- **Pergunta provável da banca:** "por que sincronizar reembedda tudo?". Resposta: a sincronização incremental (RF03) é Should e vem depois; a cota de embedding medida na SPEC-024 justifica a ordem.
 
 ## Desvios e notas
 
