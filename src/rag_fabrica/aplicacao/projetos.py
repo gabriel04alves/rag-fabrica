@@ -35,6 +35,30 @@ class AssociarRepositorios:
         self._catalogo.associar(projeto_id, repositorios)
 
 
+class RenomearProjeto:
+    def __init__(self, catalogo: Catalogo):
+        self._catalogo = catalogo
+
+    def __call__(self, usuario: Usuario, projeto_id: int, nome: str) -> None:
+        exigir_admin(usuario)
+        nome = nome.strip()
+        if not nome:
+            raise ValueError("O projeto precisa de um nome")
+        self._catalogo.renomear_projeto(projeto_id, nome)
+
+
+class RemoverProjeto:
+    """Desfaz o projeto e suas associações. Não recebe o índice: as collections
+    e o estado de ingestão dos repositórios ficam intactos."""
+
+    def __init__(self, catalogo: Catalogo):
+        self._catalogo = catalogo
+
+    def __call__(self, usuario: Usuario, projeto_id: int) -> None:
+        exigir_admin(usuario)
+        self._catalogo.remover_projeto(projeto_id)
+
+
 class ListarProjetos:
     """Todos os projetos. A permissão por projeto chega com a SPEC-022."""
 

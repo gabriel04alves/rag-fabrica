@@ -7,6 +7,8 @@ from rag_fabrica.aplicacao.projetos import (
     CriarProjeto,
     EscopoDoProjeto,
     ListarProjetos,
+    RemoverProjeto,
+    RenomearProjeto,
 )
 from rag_fabrica.dominio import AcessoNegado, Papel, Repositorio, Usuario
 from tests import fakes
@@ -60,3 +62,50 @@ def test_casos_de_admin_recusam_usuario(catalogo, chamar):
     with pytest.raises(AcessoNegado):
         chamar(catalogo)
     assert catalogo.listar_projetos() == []
+
+
+def _portal(catalogo):
+    projeto = CriarProjeto(catalogo, fakes.RelogioFalso())(ADMIN, "Portal")
+    AssociarRepositorios(catalogo)(ADMIN, projeto.id, [fakes.REPO, FRONT])
+    return projeto
+
+
+def test_renomear_projeto(catalogo):
+    projeto = _portal(catalogo)
+    CriarProjeto(catalogo, fakes.RelogioFalso())(ADMIN, "Hackathon")
+    RenomearProjeto(catalogo)(ADMIN, projeto.id, "  Portal novo  ")
+    assert [p.nome for p in ListarProjetos(catalogo)()] == ["Hackathon", "Portal novo"]
+    with pytest.raises(ValueError, match="nome"):
+        RenomearProjeto(catalogo)(ADMIN, projeto.id, "  ")
+    with pytest.raises(ValueError, match="Hackathon"):
+        RenomearProjeto(catalogo)(ADMIN, projeto.id, "Hackathon")
+
+
+def test_editar_repositorios_muda_o_escopo(catalogo):
+    projeto = _portal(catalogo)
+    AssociarRepositorios(catalogo)(ADMIN, projeto.id, [FRONT])
+    [lido] = ListarProjetos(catalogo)()
+    assert [r.repositorio for r in EscopoDoProjeto(catalogo)(lido)] == [FRONT]
+
+
+def test_remover_projeto_mantem_os_repositorios(catalogo):
+    projeto = _portal(catalogo)
+    indexados = catalogo.listar_repositorios()
+    RemoverProjeto(catalogo)(ADMIN, projeto.id)
+    assert ListarProjetos(catalogo)() == []
+    assert catalogo.listar_repositorios() == indexados
+
+
+@pytest.mark.parametrize(
+    "chamar",
+    [
+        lambda c, id: RenomearProjeto(c)(USUARIO, id, "Outro"),
+        lambda c, id: RemoverProjeto(c)(USUARIO, id),
+    ],
+)
+def test_editar_e_remover_recusam_usuario(catalogo, chamar):
+    projeto = _portal(catalogo)
+    antes = catalogo.listar_projetos()
+    with pytest.raises(AcessoNegado):
+        chamar(catalogo, projeto.id)
+    assert catalogo.listar_projetos() == antes
