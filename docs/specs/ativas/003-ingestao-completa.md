@@ -1,6 +1,6 @@
 # SPEC-003: Ingestão completa: issues, PRs e commits de todos os ramos, classificação e filtro de segredos
 
-- **Status:** Aprovada (2026-10-18)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF15, RF18, RF12, RNF02
 - **CBBs:** C1, C2
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-001
 - **Marco:** Fatia vertical (2026-10-21)
 - **Branch:** `feat/003-ingestao-completa`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#7](https://github.com/gabriel04alves/rag-fabrica/pull/7)
 
 ## Objetivo
 
