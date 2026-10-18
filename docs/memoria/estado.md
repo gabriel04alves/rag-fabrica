@@ -5,7 +5,7 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-024** (arquivos de todos os ramos) foi planejada e aprovada em 2026-10-18, na branch `feat/024-todos-os-ramos`, com PR em rascunho. O plano lê a árvore de cada ramo sem checkout, indexa cada par (caminho, blob) uma vez com a lista de ramos e cita o SHA do ramo padrão ou da ponta mais recente. A flag `--estimar` mede o custo antes de embeddar.
+- **SPEC-024** (arquivos de todos os ramos): tarefas concluídas em 2026-10-18, na branch `feat/024-todos-os-ramos` ([PR #10](https://github.com/gabriel04alves/rag-fabrica/pull/10), em rascunho). Ficaram com 271 testes e 6 contratos passando. O `--estimar` mediu 472 textos no `FabricaAD_backend` e 625 no `fabricaHackathon_frontEnd`; nos dois, o ramo padrão só tem o README.
 - A `v0.1.0` foi publicada na `main` (PR #9), com o marco Fatia vertical.
 - **SPEC-003** (ingestão completa: classe A3, classificação e segredos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/003-ingestao-completa.md). O [PR #7](https://github.com/gabriel04alves/rag-fabrica/pull/7) está pronto para revisão.
   - Verificada em três rodadas. A terceira passou em todos os critérios: 251 testes, 6 contratos e o `fabricaTransparencia` real com 195 chunks, 155 deles da classe A3. A pergunta de "por quê" foi respondida citando commit, issue e PR.
@@ -19,7 +19,7 @@
 
 ## Próximo passo
 
-1. `/implementar` da SPEC-024. A tarefa 9 (`--estimar` no `FabricaAD_backend` e no `fabricaHackathon_frontEnd`) mede o custo antes de qualquer ingestão em escala e alimenta a pendência "Cota diária de embeddings".
+1. `/verificar` da SPEC-024. O passo manual ingere o `FabricaAD_backend` (472 textos, de 5 a 7 minutos na cota por minuto) e confere os chunks da classe A1.
 2. A SPEC-006 já é elegível e pode andar em paralelo.
 3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
@@ -66,3 +66,4 @@
 | 2026-10-18 | SPEC-003 concluída |
 | 2026-10-18 | Tag `v0.1.0` na `main` (PR #9): marco Fatia vertical |
 | 2026-10-18 | SPEC-024 (arquivos de todos os ramos) planejada e aprovada |
+| 2026-10-18 | SPEC-024: tarefas concluídas (domínio, leitura por ramo, prata, embedding deduplicado, Chroma, SQLite, worker, docs e custo medido) |
