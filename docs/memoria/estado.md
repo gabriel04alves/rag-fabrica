@@ -5,15 +5,16 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-002** (inventário da organização e projetos) está aprovada desde 2026-10-18, na branch `feat/002-inventario-projetos`, com o PR em rascunho.
-  - Saiu antes da SPEC-003, a pedido do humano: não depende dela e passa a criar a tabela `jobs`.
-  - No plano, os commits e contribuidores são contados por semestre e por ano, porque a Fábrica também tem bolsistas do ensino médio.
+- **SPEC-002** (inventário da organização e projetos): tarefas concluídas, na branch `feat/002-inventario-projetos` ([PR #5](https://github.com/gabriel04alves/rag-fabrica/pull/5), em rascunho).
+  - 173 testes e 6 contratos do import-linter passam.
+  - Falta o passo manual: levantar o inventário da organização real com `rag-worker executar` e conferir as páginas.
+  - Saiu antes da SPEC-003, a pedido do humano, e criou a tabela `jobs`.
 - **SPEC-001** (fatia vertical) foi concluída e integrada à `dev` (PR #3), assim como o roadmap revisado (PR #4).
 - O código fica em `src/rag_fabrica/`: domínio, portas, aplicação (`ingerir`, `responder`), adaptadores (git, Chroma, Gemini, SQLite), composição, app Streamlit e o worker `rag-worker`.
 
 ## Próximo passo
 
-1. `/implementar` da SPEC-002.
+1. `/verificar` da SPEC-002, com o passo manual na organização real (exige `GITHUB_TOKEN` e `GITHUB_ORG` no `.env`).
 2. `/plano 003`: ingestão completa (classe A3, classificação e segredos), que fecha o marco Fatia vertical em 2026-10-21.
 
 ## Prazos conhecidos
@@ -40,3 +41,4 @@
 | 2026-10-18 | SPEC-001 concluída |
 | 2026-10-18 | Roadmap revisado: SPEC-003 antes da 002, Fatia vertical em 2026-10-21, SPEC-022 e 023 novas |
 | 2026-10-18 | SPEC-002 (inventário e projetos) planejada e aprovada, antes da SPEC-003 |
+| 2026-10-18 | SPEC-002: tarefas concluídas (domínio, SQLite, portas, casos de uso, GitHub, worker, páginas de admin) |
