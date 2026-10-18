@@ -5,6 +5,8 @@
 ## Agora
 
 - Fase: implementação.
+- **SPEC-024** (arquivos de todos os ramos) foi planejada e aprovada em 2026-10-18, na branch `feat/024-todos-os-ramos`, com PR em rascunho. O plano lê a árvore de cada ramo sem checkout, indexa cada par (caminho, blob) uma vez com a lista de ramos e cita o SHA do ramo padrão ou da ponta mais recente. A flag `--estimar` mede o custo antes de embeddar.
+- A `v0.1.0` foi publicada na `main` (PR #9), com o marco Fatia vertical.
 - **SPEC-003** (ingestão completa: classe A3, classificação e segredos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/003-ingestao-completa.md). O [PR #7](https://github.com/gabriel04alves/rag-fabrica/pull/7) está pronto para revisão.
   - Verificada em três rodadas. A terceira passou em todos os critérios: 251 testes, 6 contratos e o `fabricaTransparencia` real com 195 chunks, 155 deles da classe A3. A pergunta de "por quê" foi respondida citando commit, issue e PR.
   - Revisada sem ajustes. As decisões abriram pendências (data de coleta e cota diária de embeddings), uma lacuna na skill e o dado da classe A3 para o orientador.
@@ -17,8 +19,8 @@
 
 ## Próximo passo
 
-1. Revisão do PR #7 no GitHub e `/merge`: fecha o marco Fatia vertical (2026-10-21).
-2. `/plano 024` (arquivos de todos os ramos), elegível quando a SPEC-003 chegar à `dev`. A SPEC-006 já é elegível e pode andar em paralelo.
+1. `/implementar` da SPEC-024. A tarefa 9 (`--estimar` no `FabricaAD_backend` e no `fabricaHackathon_frontEnd`) mede o custo antes de qualquer ingestão em escala e alimenta a pendência "Cota diária de embeddings".
+2. A SPEC-006 já é elegível e pode andar em paralelo.
 3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
@@ -62,3 +64,5 @@
 | 2026-10-18 | SPEC-003 revisada: sem ajustes; pendências novas (data de coleta, cota diária) e dado da classe A3 levado ao orientador |
 | 2026-10-18 | Roadmap revisado: SPEC-025 (linha do tempo e perguntas de histórico) nova; SPEC-008 com a autoria de commits, PRs e revisões pelo handle |
 | 2026-10-18 | SPEC-003 concluída |
+| 2026-10-18 | Tag `v0.1.0` na `main` (PR #9): marco Fatia vertical |
+| 2026-10-18 | SPEC-024 (arquivos de todos os ramos) planejada e aprovada |
