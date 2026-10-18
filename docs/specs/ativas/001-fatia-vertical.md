@@ -1,6 +1,6 @@
 # SPEC-001: Fatia vertical: scaffold, um repositório e uma pergunta com citação
 
-- **Status:** Aprovada (2026-10-18)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF06 (parcial), RF12, RF16 (parcial), RNF01, RNF05, RNF08
 - **CBBs:** B2, Suporte
@@ -8,7 +8,7 @@
 - **Depende de:** —
 - **Marco:** Fatia vertical (2026-10-18)
 - **Branch:** `feat/001-fatia-vertical`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#3](https://github.com/gabriel04alves/rag-fabrica/pull/3)
 
 ## Objetivo
 
