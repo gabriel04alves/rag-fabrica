@@ -127,7 +127,7 @@ Nenhuma dependência nova: a GraphQL segue com `urllib`, e o filtro de segredos 
 Cada tarefa é um commit, com teste quando é código.
 
 - [x] 1. Domínio: `TipoFonte`, `Discussao`, `Comentario`, `MensagemCommit`, `Ativo`, `ResultadoIngestao`; `tipo_fonte` em `Chunk` e `Fonte`, com `permalink()` e `rotulo()` por tipo
-- [ ] 2. Filtro de segredos (`aplicacao/segredos.py`), com testes por padrão e de falso positivo
+- [x] 2. Filtro de segredos (`aplicacao/segredos.py`), com testes por padrão e de falso positivo
 - [ ] 3. Classificação: regra de A2 por diretório em `selecao.py` e classe A3 por tipo de fonte
 - [ ] 4. `ColetorGit`: `capturar(atualizar=False)` sem `fetch` e `mensagens()` de todos os ramos, sem merges e sem repetir
 - [ ] 5. `Rastreador` no adaptador GitHub: GraphQL de issues e PRs com comentários de revisão, JSON bruto em disco e releitura sem API
