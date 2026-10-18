@@ -161,7 +161,7 @@ Os módulos novos cabem nos cinco contratos atuais. Entra um sexto, "A interface
 - [x] Migração 002 e adaptador SQLite: `repositorios` reconstruída, `inventario`, `projetos`, `projeto_repositorios` e `jobs`, com teste da migração sobre um banco da SPEC-001
 - [x] Portas `Organizacao`, `Historico` e `Fila`, `Catalogo` estendida, e fakes em `tests/fakes.py`
 - [x] `exigir_admin` e os casos de uso de projetos (`CriarProjeto`, `AssociarRepositorios`, `ListarProjetos`, `EscopoDoProjeto`), com testes de papel
-- [ ] `LevantarInventario`, `ListarInventario` e `ExportarInventarioCsv`, com testes das métricas e do CSV sem dados pessoais
+- [x] `LevantarInventario`, `ListarInventario` e `ExportarInventarioCsv`, com testes das métricas e do CSV sem dados pessoais
 - [ ] Casos de uso da fila (`SolicitarInventario`, `SolicitarIngestao`, `ListarJobs`, `ExecutarProximoJob`), com testes de sucesso, erro e job interrompido
 - [ ] Adaptador `github.py` (GraphQL com `urllib`) e `Historico` no `ColetorGit`, com testes contra servidor HTTP local e repositório git temporário, incluindo o erro que não expõe o token
 - [ ] Composição (`GITHUB_ORG`, admin local, casos de uso novos) e `rag-worker executar`, com testes
