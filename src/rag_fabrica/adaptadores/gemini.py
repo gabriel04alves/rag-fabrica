@@ -92,12 +92,19 @@ class EmbedderGemini:
 
     def _embeddar(self, textos: Sequence[str], prefixo: str) -> list[list[float]]:
         config = types.EmbedContentConfig(output_dimensionality=DIMENSAO)
+        # Um `Content` por texto: o `gemini-embedding-2` junta uma lista de
+        # strings num só conteúdo e devolve um vetor só, sem erro.
+        conteudos = [types.Content(parts=[types.Part(text=prefixo + t)]) for t in textos]
         resposta = _com_repeticao(
             lambda: self._cliente.models.embed_content(
-                model=MODELO_EMBEDDING, contents=[prefixo + t for t in textos], config=config
+                model=MODELO_EMBEDDING, contents=conteudos, config=config
             ),
             self._espera,
         )
+        if len(resposta.embeddings) != len(textos):
+            raise RuntimeError(
+                f"{MODELO_EMBEDDING} devolveu {len(resposta.embeddings)} vetores para {len(textos)} textos"
+            )
         return [_normalizar(e.values) for e in resposta.embeddings]
 
 

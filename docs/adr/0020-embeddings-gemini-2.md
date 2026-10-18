@@ -18,6 +18,7 @@
 
 Os embeddings passam a usar o `gemini-embedding-2`, a 768 dimensões.
 
+- O adaptador manda cada texto como um `Content` próprio. Uma lista de strings vira um conteúdo só e volta como **um** vetor, sem erro; o adaptador falha se a contagem de vetores não bater com a de textos.
 - O adaptador põe `title: none | text: ` antes de cada documento e `task: search result | query: ` antes de cada consulta, e não manda `task_type`. O título fica `none` porque a porta `Embedder` recebe só o texto, e o cabeçalho de issue, PR e commit já está nele.
 - O teto de 2.048 tokens por chunk continua (ADR-0010, `chunking.py`). O limite de 8.192 do modelo não muda o chunking sem experimento, que continua fora do escopo.
 - O nome do embedder (`gemini-embedding-2-768`) entra no nome da collection, como antes. As collections do `gemini-embedding-001` ficam no disco até a reingestão.
