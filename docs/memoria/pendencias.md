@@ -8,7 +8,13 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 - [x] **Repositórios privados:** ingerir só o que todos os membros já veem, em vez de construir permissão por projeto. Fechada em 2026-10-18 contra a recomendação: privados podem ser ingeridos, com permissão por projeto aberto ou restrito atribuída pelo admin ([ADR-0016](../adr/0016-permissao-por-projeto.md)). Falta o `/roadmap` criar a spec, depois da SPEC-014.
 - [x] **Escolhas assumidas:** confirmar Python 3.13 com uv, SQLite WAL, camada bruta em disco, `gemini-embedding-001`, token do GitHub somente leitura e Docker Compose (ADRs 0007 a 0012). Fechada em 2026-10-18: os seis ADRs aceitos.
 
+## Cronograma
+
+- [ ] **Marco Fatia vertical:** não fechou em 2026-10-18. A "pergunta de por quê" depende da classe A3, que só chega na SPEC-003. Replanejar o marco com `/roadmap`, com nova data e as SPEC-002 e SPEC-003 dentro dele (revisão da SPEC-001).
+
 ## Bloqueiam a avaliação
+
+- [ ] **Meta de latência (RNF09):** a fatia mediu 5,0 s e 8,2 s por consulta com `gemini-3.8-flash` e uma só chamada ao LLM. Fixar a meta depois da SPEC-007, que acrescenta a reescrita da pergunta (revisão da SPEC-001).
 
 - [ ] **Gerador:** escolher a versão do Gemini Flash e congelá-la. A POC usa o 2.5 Flash, e a API já anuncia o 3.8 Flash.
 - [ ] **Juiz do RAGAS:** escolher o modelo, diferente do gerador.
@@ -20,6 +26,8 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 - [ ] **RF05:** confirmar que os livros saem do escopo.
 - [ ] **RF04:** upload só de documentação deliberada (A2) ou também de atas e planos (A4)? A recomendação é só A2.
 - [ ] **Com o Fábio:** a avaliação com bolsistas entra e é dispensada de CEP? Isso define o RF11 e o RNF10.
+
+- [ ] **Chunking configurável e guia de chunking:** o humano quer o chunking flexível no app. Seria um perfil de indexação versionado, em que trocar o chunking cria outra collection e reindexa por job. Por depender da fila (SPEC-005) e do perfil (SPEC-006), o `/roadmap` encaixa a spec depois delas. Ao final, um guia indica a melhor abordagem para esta arquitetura, com foco em repositórios grandes. O guia se baseia na literatura e nas restrições do projeto (limite de 2.048 tokens, collection por repositório, RAM), sem experimento comparativo: comparar chunkings continua fora do escopo (revisão da SPEC-001).
 
 ## Lacunas de documentação
 

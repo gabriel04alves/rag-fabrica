@@ -211,7 +211,35 @@ Observações para o `/revisar`:
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-10-18**, commit `b1edb6e`.
+
+- **CBBs:** B2 (resposta com citação e link no SHA), B3 (uma collection por repositório e o catálogo `repositorios`), C2 (classe vinda do `Enum` em cada chunk) e C4 (a tabela `consultas` desde o primeiro dia). O C1 aparece em parte: um repositório, por comando.
+- **Objetivos específicos:** avança o 3 (captura e classificação, sem segregação por projeto ainda) e o 4 (recuperação em linguagem natural com citação e registro de uso).
+- **DSR:** etapa 3 (projeto e desenvolvimento), com uma primeira demonstração (etapa 4) sobre `fabricadesoftware-ifc/fabricaTransparencia`.
+- **Passaram sem ressalva:**
+  - rastreio;
+  - RAG e não agente: uma chamada ao LLM, sem ferramentas nem laços;
+  - avaliação pelo mesmo `responder`;
+  - segredos: varredura de padrões de credencial no repositório ingerido sem nenhum achado, e o token fora do clone;
+  - escopo, com `PENDENTE:` marcado no modelo gerador e no top-k.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| O marco Fatia vertical pede uma pergunta de "por quê" (classe A3), que só chega na SPEC-003 | Registrar pendência e replanejar com `/roadmap` | `pendencias.md`, Cronograma |
+| `consultas` sem o texto da resposta, as fontes citadas, a falha de geração, os tokens e a versão do perfil | Levar para a SPEC-006 | Critério novo na SPEC-006; os tokens e a versão do perfil já estavam lá |
+| Os parâmetros do chunking (60, 15 e 4.000) não têm fonte própria | O humano quer o chunking configurável no app e um guia da melhor abordagem para repositórios grandes. Registrado como pendência de escopo: perfil de indexação com reindexação por job, depois das SPEC-005 e SPEC-006, e um guia baseado na literatura, sem experimento comparativo | `pendencias.md`, Escopo |
+| Falta a meta de latência do RNF09 (medido: 5,0 s e 8,2 s) | Registrar pendência e fixar a meta depois da SPEC-007 | `pendencias.md`, Bloqueiam a avaliação |
+| A skill está desatualizada em relação aos ADRs 0015 e 0016 e à regra de commits | Nada novo: já estava anotado | `pendencias.md`, Lacunas de documentação |
+
+**Para o texto:**
+
+- **Cap. 4 (artefato):**
+  - A arquitetura de portas e adaptadores com fronteiras conferidas pelo import-linter no CI (5 contratos). É o argumento de que a avaliação mede o mesmo caminho do usuário (RF19) e de que o núcleo foi testado sem rede (103 testes, com fakes das portas).
+  - A ingestão em camadas: o clone completo na camada bruta, a seleção por `git ls-files` com o filtro de ruído, e a janela deslizante justificada pela literatura (arXiv 2605.04763), com os parâmetros fixos e registrados no nome da collection. A delimitação é que comparar chunkings está fora do escopo.
+  - Os vetores do `gemini-embedding-001` renormalizados a 768 dimensões, com distância cosseno e HNSW fixo.
+  - O prompt com regras fixas no código, em que o contexto é tratado como dado, e a citação `[n]` renumerada com permalink no SHA ingerido (RF12).
+- **Cap. 5 (resultados):** a primeira demonstração gerou 40 chunks (37 de código e 3 de documentação) e consultas com latência de 5 a 8 s, que só viram resultado com a meta do RNF09.
+- **Pergunta que a banca pode fazer:** "por que 60 linhas?". A resposta é a delimitação acima, e o guia de chunking vira material de apoio.
 
 ## Desvios e notas
 

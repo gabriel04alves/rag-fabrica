@@ -28,6 +28,7 @@ O `responder` passa a ler a configuração de um perfil versionado (modelo gerad
 - [ ] Toda resposta gera uma linha em `consultas` com pergunta, escopo, ativos e classes recuperados, versão do perfil, modelo, latência e tokens (RF16, RNF03, RNF09, teste).
 - [ ] As consultas feitas depois de uma versão nova do perfil registram essa versão (teste).
 - [ ] `consultas` guarda um id pseudônimo do usuário, nunca o e-mail (RNF04, teste).
+- [ ] `consultas` guarda também o texto da resposta e as fontes citadas. Uma falha de geração vira uma linha com o erro, sem resposta, em vez de não deixar registro (C4, objetivo 6; vindo da revisão da SPEC-001, teste).
 - [ ] `uv run lint-imports` passa (RNF01).
 - [ ] Testes passam.
 
