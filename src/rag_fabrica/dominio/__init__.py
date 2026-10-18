@@ -13,7 +13,15 @@ from rag_fabrica.dominio.inventario import (
     ramo_citavel,
     semestre,
 )
-from rag_fabrica.dominio.jobs import Job, Projeto, StatusJob, TipoJob
+from rag_fabrica.dominio.jobs import (
+    EstadoRepositorio,
+    Job,
+    Projeto,
+    RepositorioOcupado,
+    RepositorioPausado,
+    StatusJob,
+    TipoJob,
+)
 from rag_fabrica.dominio.modelos import (
     Arquivo,
     Ativo,
@@ -47,6 +55,7 @@ __all__ = [
     "Consulta",
     "Discussao",
     "Discussoes",
+    "EstadoRepositorio",
     "Estimativa",
     "Fonte",
     "Job",
@@ -58,6 +67,8 @@ __all__ = [
     "Ramo",
     "Repositorio",
     "RepositorioIndexado",
+    "RepositorioOcupado",
+    "RepositorioPausado",
     "Resposta",
     "ResultadoIngestao",
     "StatusJob",

@@ -118,7 +118,7 @@ Sem dependência nova e sem ADR: as portas ganham métodos, e as regras de arqui
 
 ## Tarefas
 
-- [ ] 1. Domínio: `TipoJob.REMOCAO`, `EstadoRepositorio` e `RepositorioPausado`, com testes.
+- [x] 1. Domínio: `TipoJob.REMOCAO`, `EstadoRepositorio` e `RepositorioPausado`, com testes.
 - [ ] 2. Portas e fakes: `IndiceVetorial.remover`, `Catalogo.pausar`, `pausados` e `remover_repositorio`, `Fila.ultimos_por_repositorio`; teste de conformidade das portas.
 - [ ] 3. SQLite: migração 007, `pausar`, `pausados`, `remover_repositorio` e `ultimos_por_repositorio`, com testes.
 - [ ] 4. Chroma: `IndiceChroma.remover`, com teste.
@@ -140,5 +140,6 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 - **Roadmap de 2026-10-18 (ADR-0017):** a página mostra a ponta de cada ramo em vez de um único SHA, e a spec passa a depender da SPEC-024.
 - **`/plano` de 2026-10-18:** a pausa vale também para reindexar e para um job que já estava na fila; entrou o critério de um job ativo por repositório, para que remover não corra com uma ingestão; o Fora do escopo passou a dizer que remover não apaga a camada bruta, não cancela job em execução e não vale para o `rag-worker ingerir` direto.
+- **Tarefa 1:** além de `RepositorioPausado`, o domínio ganhou `RepositorioOcupado` e `Job.ativo`, para que a recusa de um segundo job tenha um tipo próprio e a página a mostre sem confundir com erro de validação.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
