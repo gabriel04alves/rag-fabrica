@@ -119,7 +119,7 @@ Sem dependência nova e sem ADR: as portas ganham métodos, e as regras de arqui
 ## Tarefas
 
 - [x] 1. Domínio: `TipoJob.REMOCAO`, `EstadoRepositorio` e `RepositorioPausado`, com testes.
-- [ ] 2. Portas e fakes: `IndiceVetorial.remover`, `Catalogo.pausar`, `pausados` e `remover_repositorio`, `Fila.ultimos_por_repositorio`; teste de conformidade das portas.
+- [x] 2. Portas e fakes: `IndiceVetorial.remover`, `Catalogo.pausar`, `pausados` e `remover_repositorio`, `Fila.ultimos_por_repositorio`; teste de conformidade das portas.
 - [x] 3. SQLite: migração 007, `pausar`, `pausados`, `remover_repositorio` e `ultimos_por_repositorio`, com testes.
 - [x] 4. Chroma: `IndiceChroma.remover`, com teste.
 - [ ] 5. Casos de uso da interface (`aplicacao/repositorios.py`) e a regra de pausa e ocupado no `SolicitarIngestao`, com testes de papel, pausa e duplicidade.

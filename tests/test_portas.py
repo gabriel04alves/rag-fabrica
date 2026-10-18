@@ -4,6 +4,7 @@ exercitam os mesmos contratos dos adaptadores reais."""
 import pytest
 
 from rag_fabrica import portas
+from rag_fabrica.adaptadores.chroma import IndiceChroma
 from rag_fabrica.adaptadores.git import ColetorGit
 from rag_fabrica.adaptadores.github import OrganizacaoGitHub, RastreadorGitHub
 from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, FilaSqlite
@@ -32,6 +33,10 @@ def test_fake_cumpre_a_porta(fake, porta):
 def test_adaptadores_sqlite_cumprem_as_portas(tmp_path):
     assert isinstance(CatalogoSqlite(tmp_path / "c.db"), portas.Catalogo)
     assert isinstance(FilaSqlite(tmp_path / "c.db"), portas.Fila)
+
+
+def test_indice_chroma_cumpre_a_porta(tmp_path):
+    assert isinstance(IndiceChroma(tmp_path / "chroma"), portas.IndiceVetorial)
 
 
 def test_indice_falso_ordena_por_distancia():
