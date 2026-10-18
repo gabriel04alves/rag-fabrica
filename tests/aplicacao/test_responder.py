@@ -1,10 +1,12 @@
 """`responder` testado com portas falsas, sem rede (SPEC-001)."""
 
+from dataclasses import replace
+
 import pytest
 
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.responder import RESPOSTA_SEM_TRECHOS, Responder
-from rag_fabrica.dominio import Repositorio
+from rag_fabrica.dominio import ClasseAtivo, Repositorio, RepositorioIndexado, TipoFonte
 from tests import fakes
 
 ARQUIVOS = {
@@ -17,7 +19,7 @@ ARQUIVOS = {
 @pytest.fixture
 def ambiente():
     embedder, indice, catalogo = fakes.EmbedderFalso(), fakes.IndiceFalso(), fakes.CatalogoFalso()
-    ingerir = Ingerir(fakes.ColetorFalso(ARQUIVOS, sha="abc123"), embedder, indice, catalogo, fakes.RelogioFalso())
+    ingerir = Ingerir(fakes.ColetorFalso(ARQUIVOS, sha="abc123"), embedder, indice, catalogo, fakes.RelogioFalso(), **fakes.sem_a3())
     ingerir(fakes.REPO)
     return embedder, indice, catalogo
 
@@ -104,7 +106,7 @@ def test_junta_collections_por_distancia_e_limita_a_k(ambiente):
     outro = Repositorio("fabrica-ifc", "api")
     Ingerir(
         fakes.ColetorFalso({"auth.py": "def login(): pass"}, sha="s2"),
-        embedder, indice, catalogo, fakes.RelogioFalso(),
+        embedder, indice, catalogo, fakes.RelogioFalso(), **fakes.sem_a3(),
     )(outro)
     gerador = fakes.GeradorFalso("ok [1]")
     caso = Responder(embedder, indice, gerador, catalogo, fakes.RelogioFalso(), k=2)
@@ -119,3 +121,27 @@ def test_escopo_vazio_e_recusado(ambiente):
     caso, _, _ = _responder(ambiente, "ok")
     with pytest.raises(ValueError):
         caso("login", [])
+
+
+def test_dois_chunks_da_mesma_issue_viram_uma_fonte():
+    embedder, indice, catalogo = fakes.EmbedderFalso(), fakes.IndiceFalso(), fakes.CatalogoFalso()
+    a3 = [
+        replace(fakes.chunk("issues/12", f"login trava parte {i}", ClasseAtivo.RACIOCINIO, TipoFonte.ISSUE),
+                linha_inicial=i * 10 + 1, linha_final=i * 10 + 10)
+        for i in range(2)
+    ]
+    chunks = a3 + [fakes.chunk("src/login.py", "def login(): pass")]
+    indice.substituir("c", chunks, embedder.embeddar_documentos([c.texto for c in chunks]))
+    escopo = [RepositorioIndexado(fakes.REPO, "sha1", "c", {}, fakes.RelogioFalso().agora())]
+    gerador = fakes.GeradorFalso("")
+    caso = Responder(embedder, indice, gerador, catalogo, fakes.RelogioFalso())
+    caso("login trava", escopo)
+    conteudo = gerador.chamadas[0][1]
+    issues = [n for n in (1, 2, 3) if "issue #12" in conteudo.split(f'<trecho n="{n}"')[1].split(">")[0]]
+    assert len(issues) == 2
+    gerador.resposta = f"Travava [{issues[0]}] e foi corrigido [{issues[1]}]."
+
+    resposta = caso("login trava", escopo)
+
+    assert resposta.texto == "Travava [1] e foi corrigido [1]."
+    assert [f.permalink() for f in resposta.fontes] == ["https://github.com/fabrica-ifc/portal/issues/12"]

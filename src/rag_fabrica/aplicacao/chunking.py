@@ -6,7 +6,7 @@ chunk abaixo dos 2.048 tokens do `gemini-embedding-001`, mesmo no pior caso de
 2 caracteres por token.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 
 @dataclass(frozen=True)
@@ -53,3 +53,20 @@ def _maior_janela(linhas: list[str], inicio: int, janela: Janela) -> tuple[int, 
     if fim == inicio:  # uma linha sozinha passa do teto
         return inicio + 1, linhas[inicio][: janela.max_caracteres]
     return fim, "\n".join(linhas[inicio:fim])
+
+
+def janelas_com_cabecalho(
+    conteudo: str, janela: Janela, cabecalho: str
+) -> list[tuple[int, int, str]]:
+    """Janelas em que o cabeçalho do ativo se repete a partir do segundo chunk.
+
+    Uma issue longa partida em chunks continua dizendo, em cada um, de que
+    issue se trata. O teto desconta o cabeçalho, e o chunk fica no limite.
+    """
+    if not cabecalho:
+        return janelas(conteudo, janela)
+    menor = replace(janela, max_caracteres=janela.max_caracteres - len(cabecalho) - 1)
+    return [
+        (inicio, fim, texto if inicio == 1 else f"{cabecalho}\n{texto}")
+        for inicio, fim, texto in janelas(conteudo, menor)
+    ]

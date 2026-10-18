@@ -23,7 +23,7 @@ def catalogo():
     for repo in (fakes.REPO, FRONT):
         Ingerir(
             fakes.ColetorFalso({"a.py": "x = 1"}), fakes.EmbedderFalso(), fakes.IndiceFalso(),
-            catalogo, fakes.RelogioFalso(),
+            catalogo, fakes.RelogioFalso(), **fakes.sem_a3(),
         )(repo)
     return catalogo
 

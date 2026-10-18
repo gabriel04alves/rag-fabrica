@@ -20,7 +20,7 @@ def _executor(fila, levantar=None, ingerir=None, indice=None, catalogo=None):
     ingerir = ingerir or Ingerir(
         fakes.ColetorFalso({"README.md": "# Oi", "a.py": "x = 1"}, sha="abc123"),
         fakes.EmbedderFalso(), indice or fakes.IndiceFalso(), catalogo or fakes.CatalogoFalso(),
-        fakes.RelogioFalso(),
+        fakes.RelogioFalso(), **fakes.sem_a3(),
     )
     return ExecutarProximoJob(
         fila, fakes.RelogioFalso(), levantar or (lambda org: {"repositorios": 0}), ingerir
@@ -75,6 +75,12 @@ def test_worker_executa_ingestao_com_o_caso_de_uso_da_spec_001(fila):
     assert job.status is StatusJob.CONCLUIDO
     assert job.resultado["sha"] == "abc123"
     assert job.resultado["chunks_por_classe"] == {"codigo": 1, "documentacao": 1}
+    assert job.resultado["ativos_por_classe"] == {"codigo": 1, "documentacao": 1}
+    assert job.resultado["ativos_por_tipo"] == {"codigo": 1, "doc": 1}
+    assert job.resultado["segredos_mascarados"] == 0
+    assert job.resultado["discussoes_truncadas"] == 0
+    assert job.resultado["indice"] == {"hnsw": {"space": "cosine"}}
+    assert job.resultado["reprocessado"] is False
     assert len(indice.colecoes) == 1
     assert [r.repositorio for r in catalogo.listar_repositorios()] == [fakes.REPO]
 
@@ -112,3 +118,17 @@ def test_inventario_sem_organizacao_e_recusado(fila):
     with pytest.raises(ValueError, match="organização"):
         SolicitarInventario(fila, fakes.RelogioFalso(), None)(ADMIN)
     assert fila.jobs == {}
+
+
+def test_job_de_ingestao_pode_reprocessar_da_camada_bruta(fila):
+    chamadas = []
+
+    def ingerir(repositorio, reprocessar=False):
+        chamadas.append(reprocessar)
+        raise RuntimeError("issues e PRs não estão na camada bruta")
+
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": "fabrica-ifc/portal", "reprocessar": True},
+                    "admin-local", fakes.RelogioFalso().agora())
+    job = _executor(fila, ingerir=ingerir)()
+    assert chamadas == [True]
+    assert job.status is StatusJob.ERRO and "camada bruta" in job.erro

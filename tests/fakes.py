@@ -13,22 +13,32 @@ from rag_fabrica.dominio import (
     Chunk,
     Commit,
     Consulta,
+    Discussao,
     Discussoes,
     Job,
     LinhaInventario,
+    MensagemCommit,
     MetadadosRepositorio,
     Projeto,
     Ramo,
     Repositorio,
     RepositorioIndexado,
     StatusJob,
+    TipoFonte,
     Trecho,
 )
 
 REPO = Repositorio("fabrica-ifc", "portal")
 
 
-def chunk(caminho: str, texto: str, classe: ClasseAtivo = ClasseAtivo.CODIGO) -> Chunk:
+def chunk(
+    caminho: str,
+    texto: str,
+    classe: ClasseAtivo = ClasseAtivo.CODIGO,
+    tipo_fonte: TipoFonte | None = None,
+) -> Chunk:
+    if tipo_fonte is None:
+        tipo_fonte = TipoFonte.DOC if classe is ClasseAtivo.DOCUMENTACAO else TipoFonte.CODIGO
     return Chunk(
         repositorio=REPO,
         caminho=caminho,
@@ -38,6 +48,7 @@ def chunk(caminho: str, texto: str, classe: ClasseAtivo = ClasseAtivo.CODIGO) ->
         linha_final=texto.count("\n") + 1,
         texto=texto,
         hash_ativo="h-" + caminho,
+        tipo_fonte=tipo_fonte,
     )
 
 
@@ -45,13 +56,30 @@ class ColetorFalso:
     def __init__(self, arquivos: dict[str, str], sha: str = "sha1"):
         self.arquivos = arquivos
         self.sha = sha
+        self.atualizacoes: list[bool] = []
 
-    def capturar(self, repositorio: Repositorio) -> Captura:
+    def capturar(self, repositorio: Repositorio, atualizar: bool = True) -> Captura:
+        self.atualizacoes.append(atualizar)
         return Captura(
             repositorio=repositorio,
             sha=self.sha,
             arquivos=[Arquivo(c, t) for c, t in self.arquivos.items()],
         )
+
+
+class RastreadorFalso:
+    def __init__(self, discussoes: list[Discussao] | None = None):
+        self.lista = discussoes or []
+        self.atualizacoes: list[bool] = []
+
+    def discussoes(self, repositorio: Repositorio, atualizar: bool = True) -> list[Discussao]:
+        self.atualizacoes.append(atualizar)
+        return self.lista
+
+
+def sem_a3() -> dict:
+    """Argumentos do `Ingerir` para um repositório sem issues, PRs nem commits."""
+    return {"historico": HistoricoFalso({}), "rastreador": RastreadorFalso()}
 
 
 class EmbedderFalso:
@@ -87,6 +115,9 @@ class IndiceFalso:
 
     def substituir(self, colecao, chunks, vetores) -> None:
         self.colecoes[colecao] = list(zip(chunks, vetores, strict=True))
+
+    def configuracao(self, colecao) -> dict:
+        return {"hnsw": {"space": "cosine"}}
 
     def buscar(self, colecao, vetor, k) -> list[Trecho]:
         trechos = [
@@ -159,9 +190,18 @@ class OrganizacaoFalsa:
 
 
 class HistoricoFalso:
-    def __init__(self, commits: dict[str, list[Commit]], ramos: dict[str, list[Ramo]] | None = None):
+    def __init__(
+        self,
+        commits: dict[str, list[Commit]],
+        ramos: dict[str, list[Ramo]] | None = None,
+        mensagens: dict[str, list[MensagemCommit]] | None = None,
+    ):
         self.commits_por_repo = commits
         self.ramos_por_repo = ramos or {}
+        self.mensagens_por_repo = mensagens or {}
+
+    def mensagens(self, repositorio: Repositorio) -> list[MensagemCommit]:
+        return self.mensagens_por_repo.get(repositorio.nome_completo, [])
 
     def commits(self, repositorio: Repositorio) -> list[Commit]:
         return self.commits_por_repo.get(repositorio.nome_completo, [])

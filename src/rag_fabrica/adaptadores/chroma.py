@@ -6,7 +6,7 @@ from pathlib import Path
 import chromadb
 from chromadb.errors import NotFoundError
 
-from rag_fabrica.dominio import Chunk, ClasseAtivo, Repositorio, Trecho
+from rag_fabrica.dominio import Chunk, ClasseAtivo, Repositorio, TipoFonte, Trecho
 
 # Congelados em todas as configurações, para não mexer no recall do índice.
 HNSW = {"space": "cosine", "max_neighbors": 16, "ef_construction": 100, "ef_search": 100}
@@ -55,7 +55,8 @@ class IndiceChroma:
         ]
 
     def configuracao(self, colecao: str) -> dict:
-        return self._collection(colecao).configuration
+        """O HNSW gravado na collection, para o registro da ingestão (RNF03)."""
+        return {"hnsw": dict(self._collection(colecao).configuration["hnsw"])}
 
     def _collection(self, colecao: str):
         try:
@@ -70,7 +71,7 @@ def _metadados(chunk: Chunk) -> dict:
         "repositorio": chunk.repositorio.nome,
         "caminho": chunk.caminho,
         "classe": chunk.classe.value,
-        "tipo_fonte": "doc" if chunk.classe is ClasseAtivo.DOCUMENTACAO else "codigo",
+        "tipo_fonte": chunk.tipo_fonte.value,
         "sha": chunk.sha,
         "linha_inicial": chunk.linha_inicial,
         "linha_final": chunk.linha_final,
@@ -88,4 +89,5 @@ def _chunk(texto: str, meta: dict) -> Chunk:
         linha_final=meta["linha_final"],
         texto=texto,
         hash_ativo=meta["hash_ativo"],
+        tipo_fonte=TipoFonte(meta["tipo_fonte"]),
     )

@@ -1,5 +1,6 @@
 """Teste de fumaça da página de chat com AppTest e composição falsa."""
 
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -8,7 +9,7 @@ from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
 from rag_fabrica.aplicacao.ingerir import Ingerir
-from rag_fabrica.dominio import Repositorio
+from rag_fabrica.dominio import Discussao, Repositorio, TipoFonte
 from tests import fakes
 from tests.app.servicos import servicos_falsos
 
@@ -18,13 +19,17 @@ APP = str(Path(__file__).resolve().parents[2] / "src" / "rag_fabrica" / "app" / 
 FRONT = Repositorio("fabrica-ifc", "portal-front")
 
 
-def _servicos(resposta: str, ingerido: bool = True, projeto: bool = True) -> composicao.ServicosApp:
+def _servicos(
+    resposta: str, ingerido: bool = True, projeto: bool = True, discussoes=()
+) -> composicao.ServicosApp:
     embedder, indice, catalogo = fakes.EmbedderFalso(), fakes.IndiceFalso(), fakes.CatalogoFalso()
     if ingerido:
         for repo, arquivos in ((fakes.REPO, {"src/login.py": "def login(): pass"}), (FRONT, {"tela.js": "tela()"})):
             Ingerir(
                 fakes.ColetorFalso(arquivos, sha="abc123"),
                 embedder, indice, catalogo, fakes.RelogioFalso(),
+                historico=fakes.HistoricoFalso({}),
+                rastreador=fakes.RastreadorFalso(list(discussoes) if repo == fakes.REPO else []),
             )(repo)
     if projeto:
         criado = catalogo.criar_projeto("Portal", fakes.RelogioFalso().agora())
@@ -61,6 +66,17 @@ def test_pergunta_volta_com_resposta_e_fonte_clicavel(app):
     assert any(
         "https://github.com/fabrica-ifc/portal/blob/abc123/src/login.py#L1-L1" in t for t in textos
     )
+
+
+def test_fonte_de_issue_mostra_o_rotulo_e_o_link_da_issue(app):
+    issue = Discussao(TipoFonte.ISSUE, 12, "Login trava", "O login trava.", "closed",
+                      datetime(2026, 3, 1, tzinfo=UTC), [])
+    at = app(_servicos("Travava [1][2][3].", discussoes=[issue]))
+    at.chat_input[0].set_value("Por que o login trava?").run()
+    assert not at.exception
+    fontes = next(m.value for m in at.markdown if "https://github.com" in m.value)
+    assert "[fabrica-ifc/portal · issue #12](https://github.com/fabrica-ifc/portal/issues/12)" in fontes
+    assert "fabrica-ifc/portal · src/login.py, L1–L1" in fontes
 
 
 def test_projeto_sem_repositorio_ingerido_orienta_a_ingestao(app):

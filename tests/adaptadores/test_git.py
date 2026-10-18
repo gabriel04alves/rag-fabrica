@@ -124,3 +124,50 @@ def test_repositorio_vazio_falha_com_mensagem_clara(tmp_path):
         with pytest.raises(RuntimeError) as erro:
             coletor.capturar(REPO)
         assert str(erro.value) == "repositório vazio, sem commits"
+
+
+def test_captura_sem_atualizar_nao_faz_fetch(tmp_path, origem):
+    coletor = _coletor(tmp_path)
+    primeira = coletor.capturar(REPO)
+    (origem / "NOVO.md").write_text("novo\n")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "novo")
+    # reprocessar lê só a camada bruta (ADR-0009)
+    captura = coletor.capturar(REPO, atualizar=False)
+    assert captura.sha == primeira.sha
+    assert "NOVO.md" not in {a.caminho for a in captura.arquivos}
+
+
+def test_captura_sem_atualizar_exige_o_clone(tmp_path, origem):
+    with pytest.raises(RuntimeError, match="camada bruta"):
+        _coletor(tmp_path).capturar(REPO, atualizar=False)
+
+
+def test_mensagens_de_todos_os_ramos_sem_merges_e_sem_repetir(tmp_path, origem):
+    _git(origem, "switch", "-q", "-c", "dev")
+    (origem / "src" / "banco.py").write_text("x = 1\n")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "Troca o SQLite pelo Postgres\n\nO SQLite travava com dois workers.")
+    _git(origem, "switch", "-q", "main")
+    (origem / "README.md").write_text("# Portal\n\nNovo.\n")
+    _git(origem, "commit", "-q", "-am", "docs: atualiza o README")
+    _git(origem, "merge", "-q", "--no-ff", "dev", "-m", "Merge branch 'dev'")
+    coletor = _coletor(tmp_path)
+    coletor.capturar(REPO)
+
+    mensagens = coletor.mensagens(REPO)
+
+    # inicial, o do dev e o do main; o merge fica de fora, e o commit do dev,
+    # que está nos dois ramos, aparece uma vez
+    assert sorted(m.mensagem.splitlines()[0] for m in mensagens) == [
+        "Troca o SQLite pelo Postgres",
+        "docs: atualiza o README",
+        "inicial",
+    ]
+    por_titulo = {m.mensagem.splitlines()[0]: m for m in mensagens}
+    dev = por_titulo["Troca o SQLite pelo Postgres"]
+    assert dev.mensagem == "Troca o SQLite pelo Postgres\n\nO SQLite travava com dois workers."
+    assert dev.arquivos == ["src/banco.py"]
+    assert dev.sha == _git(origem, "rev-parse", "dev")
+    assert dev.data.tzinfo is not None
+    assert sorted(por_titulo["inicial"].arquivos) == [".gitignore", "README.md", "logo.bin", "src/app.py"]

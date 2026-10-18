@@ -21,12 +21,15 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 - [ ] **Golden:** trocar "50 perguntas em 3 repositórios" por "50 perguntas em 3 projetos".
 - [ ] **RF08:** confirmar a leitura "tipos de pergunta da taxonomia".
 
+- [ ] **Data de coleta das discussões (RNF03, RF19):** o JSON bruto de issues e PRs não guarda quando foi coletado, e o resultado da ingestão só registra o SHA do código. Issues e PRs mudam com o tempo e não têm SHA. Registrar a data de coleta (no JSON bruto, no resultado e no relatório da rodada) até a SPEC-010, que congela o índice (revisão da SPEC-003).
+- [ ] **Cota diária de embeddings:** a cota gratuita do `gemini-embedding-001` é de 100 textos por minuto; o `fabricaTransparencia` (195 chunks) levou 4 min 17 s. A cota diária não foi medida, e a SPEC-024 (todos os ramos) multiplica os chunks. Medir a cota e decidir entre o plano gratuito e o pago antes da SPEC-024 (revisão da SPEC-003).
+
 ## Escopo
 
 - [ ] **RF05:** confirmar que os livros saem do escopo.
 - [ ] **RF04:** upload só de documentação deliberada (A2) ou também de atas e planos (A4)? A recomendação é só A2.
 - [ ] **Com o Fábio:** a avaliação com bolsistas entra e é dispensada de CEP? Isso define o RF11 e o RNF10.
-- [ ] **Com o Fábio, classe A3 fraca:** o levantamento real (SPEC-002, 2026-10-18) achou só 2 issues e 25 PRs com 3 ou mais comentários nos 46 repositórios. Pela tabela do levantamento, menos de 10 nos três projetos escolhidos pede aviso ao orientador, e o diferencial migra para mensagens de commit e proveniência (B4). Levar a tabela do inventário. Antes, fazer o teste decisivo: escolher os três projetos e ler as melhores threads. Bloqueia a distribuição do golden (SPEC-004).
+- [ ] **Com o Fábio, classe A3 fraca:** o levantamento real (SPEC-002, 2026-10-18) achou só 2 issues e 25 PRs com 3 ou mais comentários nos 46 repositórios. Pela tabela do levantamento, menos de 10 nos três projetos escolhidos pede aviso ao orientador, e o diferencial migra para mensagens de commit e proveniência (B4). Levar a tabela do inventário. Antes, fazer o teste decisivo: escolher os três projetos e ler as melhores threads. Bloqueia a distribuição do golden (SPEC-004). **Dado novo (revisão da SPEC-003, 2026-10-18):** a classe A3 real é dominada por mensagens de commit. No `fabricaTransparencia` são 155 ativos A3: 121 commits, 8 issues e 26 PRs. No `fabricaNews_backEnd`, 77 commits e 78 discussões. Perguntar se o resultado central ("RAG sem A3") também deve sair por tipo de fonte, com discussões de um lado e commits do outro. O metadado `tipo_fonte` já permite isso na SPEC-010 ou na SPEC-012.
 - [x] **Ingerir todos os ramos:** o humano quer ingerir sempre todos os ramos e commits. Sem isso, os repositórios que trabalham em `dev` entram quase vazios no índice. Fechada em 2026-10-18: [ADR-0017](../adr/0017-ingerir-todos-os-ramos.md) aceito; commits de todos os ramos na SPEC-003 e arquivos de todos os ramos na [SPEC-024](../specs/backlog/024-todos-os-ramos.md), logo depois dela. Se o Núcleo apertar, a SPEC-024 se reduz ao ramo padrão mais o ramo mais recente, antes de cortar a autoria.
 - [ ] **Repositórios privados no token:** o inventário só achou repositórios públicos, e o humano acredita que tem acesso a alguns privados. Conferir o *Repository access* do token (*All repositories*) e se a organização aprovou o token, e rodar o inventário de novo. Se não houver privados, a SPEC-022 entra na ordem de corte.
 
@@ -39,4 +42,5 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 - [ ] **Skill `tcc-rag-fabrica`:** a tabela de stack da skill ainda cita "Claude Code e Codex", superado pelo ADR-0013.
 - [ ] Recuperar os links dos dois Docs de análise e do guia de stack citados na especificação.
 - [ ] **Skill `tcc-rag-fabrica`:** `references/decisoes.md` e `references/requisitos.md` (RF11) ainda dizem que não há permissão por projeto, superado pelo ADR-0016.
+- [ ] **Skill `tcc-rag-fabrica`, camada prata:** `references/arquitetura.md` e o vocabulário põem a prata ("ativos no catálogo") no SQLite; o repositório a mantém em memória no worker (`visao-geral.md`, SPEC-003). Alinhar a skill antes do Cap. 4.
 - [ ] Trazer a definição dos códigos de CBB (B2, B3, B4, C1, C2, C4) para `glossario.md`.

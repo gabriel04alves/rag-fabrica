@@ -73,8 +73,12 @@ class Responder:
 
 
 def _com_fontes(texto: str, trechos: Sequence[Trecho]) -> Resposta:
-    """Fontes citadas, na ordem em que aparecem, com o texto renumerado (RF12)."""
-    fontes: list[Fonte] = []
+    """Fontes citadas, na ordem em que aparecem, com o texto renumerado (RF12).
+
+    Fontes com o mesmo link viram uma só: dois chunks da mesma issue são uma
+    citação da issue.
+    """
+    fontes: dict[str, Fonte] = {}
     novo_numero: dict[int, int] = {}
 
     def renumerar(citacao: re.Match) -> str:
@@ -83,14 +87,16 @@ def _com_fontes(texto: str, trechos: Sequence[Trecho]) -> Resposta:
             return citacao.group(0)
         if n not in novo_numero:
             fonte = trechos[n - 1].chunk.fonte()
-            if fonte not in fontes:
-                fontes.append(fonte)
-            novo_numero[n] = fontes.index(fonte) + 1
+            fontes.setdefault(fonte.permalink(), fonte)
+            novo_numero[n] = list(fontes).index(fonte.permalink()) + 1
         return f"[{novo_numero[n]}]"
 
     texto = _CITACAO.sub(renumerar, texto)
     if fontes:
-        return Resposta(texto, fontes)
+        return Resposta(texto, list(fontes.values()))
     # O modelo não citou: mostra o que foi consultado, para manter a fonte (RF12).
-    consultadas = list(dict.fromkeys(t.chunk.fonte() for t in trechos))
-    return Resposta(texto, consultadas, fontes_citadas=False)
+    consultadas: dict[str, Fonte] = {}
+    for trecho in trechos:
+        fonte = trecho.chunk.fonte()
+        consultadas.setdefault(fonte.permalink(), fonte)
+    return Resposta(texto, list(consultadas.values()), fontes_citadas=False)

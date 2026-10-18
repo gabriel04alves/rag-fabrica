@@ -1,7 +1,7 @@
 import pytest
 
-from rag_fabrica.aplicacao.selecao import TAMANHO_MAXIMO, classificar
-from rag_fabrica.dominio import ClasseAtivo
+from rag_fabrica.aplicacao.selecao import TAMANHO_MAXIMO, classe_da_fonte, classificar, tipo_do_arquivo
+from rag_fabrica.dominio import ClasseAtivo, TipoFonte
 
 
 @pytest.mark.parametrize(
@@ -14,6 +14,11 @@ from rag_fabrica.dominio import ClasseAtivo
         ("src/app.py", ClasseAtivo.CODIGO),
         ("frontend/src/App.vue", ClasseAtivo.CODIGO),
         ("docs/conf.py", ClasseAtivo.CODIGO),
+        ("docs/mkdocs.yml", ClasseAtivo.DOCUMENTACAO),
+        ("documentation/api.html", ClasseAtivo.DOCUMENTACAO),
+        ("adr/0002-banco.yaml", ClasseAtivo.DOCUMENTACAO),
+        ("src/decisions/regras.json", ClasseAtivo.DOCUMENTACAO),
+        ("src/config.yml", ClasseAtivo.CODIGO),
         ("Dockerfile", ClasseAtivo.CODIGO),
         ("docker-compose.yml", ClasseAtivo.CODIGO),
     ],
@@ -56,3 +61,22 @@ def test_descarta_binario():
 
 def test_descarta_vazio():
     assert classificar("src/app.py", "  \n\n") is None
+
+
+@pytest.mark.parametrize(
+    ("tipo", "classe"),
+    [
+        (TipoFonte.CODIGO, ClasseAtivo.CODIGO),
+        (TipoFonte.DOC, ClasseAtivo.DOCUMENTACAO),
+        (TipoFonte.ISSUE, ClasseAtivo.RACIOCINIO),
+        (TipoFonte.PR, ClasseAtivo.RACIOCINIO),
+        (TipoFonte.COMMIT, ClasseAtivo.RACIOCINIO),
+    ],
+)
+def test_classe_pela_origem(tipo, classe):
+    assert classe_da_fonte(tipo) is classe
+
+
+def test_tipo_do_arquivo_segue_a_classe():
+    assert tipo_do_arquivo(ClasseAtivo.DOCUMENTACAO) is TipoFonte.DOC
+    assert tipo_do_arquivo(ClasseAtivo.CODIGO) is TipoFonte.CODIGO

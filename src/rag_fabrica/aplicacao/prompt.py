@@ -23,10 +23,7 @@ def montar_conteudo(pergunta: str, trechos: Sequence[Trecho]) -> str:
     blocos = []
     for n, trecho in enumerate(trechos, start=1):
         chunk = trecho.chunk
-        origem = (
-            f"{chunk.repositorio.nome_completo}:{chunk.caminho}"
-            f"#L{chunk.linha_inicial}-L{chunk.linha_final}"
-        )
+        origem = f"{chunk.repositorio.nome_completo} · {chunk.fonte().rotulo()}"
         # Impede que o texto do trecho feche o delimitador.
         texto = chunk.texto.replace("</trecho", "<\\/trecho")
         blocos.append(

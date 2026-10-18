@@ -5,7 +5,7 @@ import pytest
 
 from rag_fabrica import portas
 from rag_fabrica.adaptadores.git import ColetorGit
-from rag_fabrica.adaptadores.github import OrganizacaoGitHub
+from rag_fabrica.adaptadores.github import OrganizacaoGitHub, RastreadorGitHub
 from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, FilaSqlite
 from tests import fakes
 
@@ -22,6 +22,7 @@ from tests import fakes
         (fakes.OrganizacaoFalsa([]), portas.Organizacao),
         (fakes.HistoricoFalso({}), portas.Historico),
         (fakes.FilaFalsa(), portas.Fila),
+        (fakes.RastreadorFalso(), portas.Rastreador),
     ],
 )
 def test_fake_cumpre_a_porta(fake, porta):
@@ -47,3 +48,4 @@ def test_adaptadores_do_inventario_cumprem_as_portas(tmp_path):
     assert isinstance(OrganizacaoGitHub("t"), portas.Organizacao)
     coletor = ColetorGit(tmp_path, token=None)
     assert isinstance(coletor, portas.Historico) and isinstance(coletor, portas.Coletor)
+    assert isinstance(RastreadorGitHub("t", tmp_path), portas.Rastreador)

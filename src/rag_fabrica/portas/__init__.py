@@ -13,9 +13,11 @@ from rag_fabrica.dominio import (
     Chunk,
     Commit,
     Consulta,
+    Discussao,
     Discussoes,
     Job,
     LinhaInventario,
+    MensagemCommit,
     MetadadosRepositorio,
     Projeto,
     Ramo,
@@ -32,7 +34,9 @@ Vetor = list[float]
 class Coletor(Protocol):
     """Traz um repositório para a camada bruta e lê seus arquivos de texto."""
 
-    def capturar(self, repositorio: Repositorio) -> Captura: ...
+    def capturar(self, repositorio: Repositorio, atualizar: bool = True) -> Captura:
+        """Sem `atualizar`, lê só a camada bruta, sem rede (ADR-0009)."""
+        ...
 
 
 @runtime_checkable
@@ -41,6 +45,10 @@ class Historico(Protocol):
 
     def commits(self, repositorio: Repositorio) -> list[Commit]:
         """Commits de todos os ramos, sem repetir, com o autor como id opaco (RNF04)."""
+        ...
+
+    def mensagens(self, repositorio: Repositorio) -> list[MensagemCommit]:
+        """Mensagens de todos os ramos, sem merges e sem repetir (ADR-0017)."""
         ...
 
     def ramos(self, repositorio: Repositorio) -> list[Ramo]: ...
@@ -54,6 +62,15 @@ class Organizacao(Protocol):
 
     def contar_discussoes(self, repositorio: Repositorio, minimo: int) -> Discussoes:
         """Issues e PRs com `minimo` comentários ou mais, contando os de revisão."""
+        ...
+
+
+@runtime_checkable
+class Rastreador(Protocol):
+    """Issues e PRs de um repositório, a classe A3 (RF15)."""
+
+    def discussoes(self, repositorio: Repositorio, atualizar: bool = True) -> list[Discussao]:
+        """Com `atualizar`, consulta a API e grava o bruto em disco; sem, lê só do disco (ADR-0009)."""
         ...
 
 
@@ -79,6 +96,10 @@ class IndiceVetorial(Protocol):
 
     def buscar(self, colecao: str, vetor: Vetor, k: int) -> list[Trecho]:
         """Os k trechos mais próximos, em ordem crescente de distância cosseno."""
+        ...
+
+    def configuracao(self, colecao: str) -> dict[str, Any]:
+        """Parâmetros fixos do índice da collection, como o HNSW, para registro (RNF03)."""
         ...
 
 
@@ -160,6 +181,7 @@ __all__ = [
     "Historico",
     "IndiceVetorial",
     "Organizacao",
+    "Rastreador",
     "Relogio",
     "Vetor",
 ]

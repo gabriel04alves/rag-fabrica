@@ -9,7 +9,7 @@ import re
 from pathlib import PurePosixPath
 from typing import Any
 
-from rag_fabrica.aplicacao.selecao import classificar
+from rag_fabrica.aplicacao.selecao import DIRETORIOS_ADR, DIRETORIOS_DOCS, classificar
 from rag_fabrica.dominio import (
     Captura,
     ClasseAtivo,
@@ -25,8 +25,6 @@ from rag_fabrica.portas import Catalogo, Coletor, Historico, Organizacao, Relogi
 # Issues e PRs com 3 comentários ou mais são os candidatos a guardar um porquê.
 MINIMO_COMENTARIOS = 3
 
-DIRETORIOS_DOCS = {"docs", "doc", "documentation", "wiki"}
-DIRETORIOS_ADR = {"adr", "adrs", "decisions", "decisoes"}
 ARQUIVO_ADR = re.compile(r"^adr[-_ ]?\d+", re.IGNORECASE)
 
 

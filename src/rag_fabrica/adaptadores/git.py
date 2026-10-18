@@ -11,7 +11,7 @@ from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
 
-from rag_fabrica.dominio import Arquivo, Captura, Commit, Ramo, Repositorio
+from rag_fabrica.dominio import Arquivo, Captura, Commit, MensagemCommit, Ramo, Repositorio
 
 
 def ambiente_com_token(base: Mapping[str, str], token: str | None) -> dict[str, str]:
@@ -41,9 +41,12 @@ class ColetorGit:
     def _destino(self, repositorio: Repositorio) -> Path:
         return self._dir_bruto / repositorio.owner / repositorio.nome
 
-    def capturar(self, repositorio: Repositorio) -> Captura:
+    def capturar(self, repositorio: Repositorio, atualizar: bool = True) -> Captura:
+        """Clona ou atualiza o repositório; sem `atualizar`, só lê o clone (ADR-0009)."""
         destino = self._destino(repositorio)
-        if (destino / ".git").is_dir():
+        if not atualizar:
+            destino = self._clone(repositorio)
+        elif (destino / ".git").is_dir():
             self._git(destino, "fetch", "--prune", "--quiet", "origin")
             self._exigir_commits(destino)
             self._git(destino, "reset", "--hard", "--quiet", "origin/HEAD")
@@ -77,6 +80,31 @@ class ColetorGit:
             autor = hashlib.sha256(email.strip().lower().encode()).hexdigest()[:16]
             commits.append(Commit(datetime.fromisoformat(data), autor))
         return commits
+
+    def mensagens(self, repositorio: Repositorio) -> list[MensagemCommit]:
+        """Mensagens de todos os ramos do remoto, cada commit uma vez (ADR-0017).
+
+        Os merges ficam de fora: o do GitHub repete o título do PR, que entra
+        inteiro como discussão, e o local só diz que ramos se juntaram. O
+        autor não sai do adaptador (RNF04).
+        """
+        destino = self._clone(repositorio)
+        saida = self._git(
+            destino, "log", "--remotes=origin", "--no-merges", "--reverse", "--name-only",
+            "--format=%x1e%H%x1f%aI%x1f%B%x1f",
+        )
+        mensagens = []
+        for registro in saida.split("\x1e")[1:]:
+            sha, data, mensagem, arquivos = registro.split("\x1f", 3)
+            mensagens.append(
+                MensagemCommit(
+                    sha=sha,
+                    data=datetime.fromisoformat(data),
+                    mensagem=mensagem.strip(),
+                    arquivos=[a for a in arquivos.splitlines() if a],
+                )
+            )
+        return mensagens
 
     def ramos(self, repositorio: Repositorio) -> list[Ramo]:
         """Os ramos do remoto, com a data do último commit e qual é o padrão."""
