@@ -92,3 +92,21 @@ def test_historico_le_o_git_log_sem_expor_o_email(tmp_path, origem):
 def test_historico_sem_clone_falha_com_mensagem(tmp_path):
     with pytest.raises(RuntimeError, match="camada bruta"):
         _coletor(tmp_path).commits(REPO)
+
+
+def test_historico_le_todos_os_ramos(tmp_path, origem):
+    _git(origem, "switch", "-q", "-c", "dev")
+    (origem / "src" / "novo.py").write_text("x = 1\n")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "trabalho no dev")
+    _git(origem, "switch", "-q", "main")
+    coletor = _coletor(tmp_path)
+    captura = coletor.capturar(REPO)
+    # os arquivos continuam os do ramo padrão
+    assert "src/novo.py" not in {a.caminho for a in captura.arquivos}
+    # os commits vêm de todos os ramos, sem repetir
+    assert len(coletor.commits(REPO)) == 2
+    ramos = {r.nome: r for r in coletor.ramos(REPO)}
+    assert set(ramos) == {"main", "dev"}
+    assert ramos["main"].padrao and not ramos["dev"].padrao
+    assert ramos["dev"].ultimo_commit >= ramos["main"].ultimo_commit

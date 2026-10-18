@@ -11,6 +11,7 @@ from rag_fabrica.dominio import (
     MetadadosRepositorio,
     Papel,
     Projeto,
+    Ramo,
     Repositorio,
     StatusJob,
     TipoJob,
@@ -88,3 +89,13 @@ def test_projeto_e_job():
     assert job.iniciado_em is None and job.resultado is None and job.erro is None
     assert TipoJob("inventario") is TipoJob.INVENTARIO
     assert [s.value for s in StatusJob] == ["pendente", "executando", "concluido", "erro"]
+
+
+def test_ramo_mais_recente():
+    ramos = [
+        Ramo("main", _data(2025, 1), padrao=True),
+        Ramo("dev", _data(2025, 9)),
+        Ramo("feat-1", _data(2025, 5)),
+    ]
+    assert Ramo.mais_recente(ramos).nome == "dev"
+    assert Ramo.mais_recente([]) is None

@@ -18,6 +18,7 @@ from rag_fabrica.dominio import (
     LinhaInventario,
     MetadadosRepositorio,
     Projeto,
+    Ramo,
     Repositorio,
     RepositorioIndexado,
     StatusJob,
@@ -158,11 +159,15 @@ class OrganizacaoFalsa:
 
 
 class HistoricoFalso:
-    def __init__(self, commits: dict[str, list[Commit]]):
+    def __init__(self, commits: dict[str, list[Commit]], ramos: dict[str, list[Ramo]] | None = None):
         self.commits_por_repo = commits
+        self.ramos_por_repo = ramos or {}
 
     def commits(self, repositorio: Repositorio) -> list[Commit]:
         return self.commits_por_repo.get(repositorio.nome_completo, [])
+
+    def ramos(self, repositorio: Repositorio) -> list[Ramo]:
+        return self.ramos_por_repo.get(repositorio.nome_completo, [])
 
 
 class FilaFalsa:

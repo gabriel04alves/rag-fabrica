@@ -18,6 +18,7 @@ from rag_fabrica.dominio import (
     LinhaInventario,
     MetadadosRepositorio,
     Projeto,
+    Ramo,
     Repositorio,
     RepositorioIndexado,
     TipoJob,
@@ -39,8 +40,10 @@ class Historico(Protocol):
     """Commits de um repositório já capturado na camada bruta."""
 
     def commits(self, repositorio: Repositorio) -> list[Commit]:
-        """Do mais antigo ao mais recente, com o autor como id opaco (RNF04)."""
+        """Commits de todos os ramos, sem repetir, com o autor como id opaco (RNF04)."""
         ...
+
+    def ramos(self, repositorio: Repositorio) -> list[Ramo]: ...
 
 
 @runtime_checkable

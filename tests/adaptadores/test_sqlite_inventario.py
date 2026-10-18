@@ -44,6 +44,9 @@ def _linha(repo=fakes.REPO, erro=None):
         anos={"2024": Atividade(10, 2), "2025": Atividade(3, 1)},
         levantado_em=INSTANTE,
         erro=erro,
+        ramos=3,
+        ramo_padrao="main",
+        ramo_mais_recente="dev",
     )
 
 
@@ -64,7 +67,7 @@ def test_migracao_002_preserva_o_catalogo_da_spec_001(caminho):
         RepositorioIndexado(fakes.REPO, "abc", "col", {ClasseAtivo.CODIGO: 3}, INSTANTE)
     ]
     with sqlite3.connect(caminho) as conexao:
-        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 3
 
 
 def test_inventario_salvo_e_lido(caminho):

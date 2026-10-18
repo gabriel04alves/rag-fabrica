@@ -29,6 +29,18 @@ class Commit:
 
 
 @dataclass(frozen=True)
+class Ramo:
+    nome: str
+    ultimo_commit: datetime
+    padrao: bool = False
+
+    @staticmethod
+    def mais_recente(ramos: Iterable["Ramo"]) -> "Ramo | None":
+        """O ramo com o commit mais recente: onde o trabalho está acontecendo."""
+        return max(ramos, key=lambda r: r.ultimo_commit, default=None)
+
+
+@dataclass(frozen=True)
 class Discussoes:
     """Issues e PRs com comentários suficientes para guardar um porquê."""
 
@@ -82,6 +94,11 @@ class LinhaInventario:
     anos: dict[str, Atividade]
     levantado_em: datetime = field(compare=False)
     erro: str | None = None
+    # Commits e contribuidores vêm de todos os ramos; arquivos e linhas, do ramo
+    # padrão, até a ingestão de todos os ramos (ADR-0017).
+    ramos: int = 0
+    ramo_padrao: str | None = None
+    ramo_mais_recente: str | None = None
 
     @classmethod
     def com_erro(

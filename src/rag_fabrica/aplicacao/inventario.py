@@ -20,6 +20,9 @@ COLUNAS_FIXAS = [
     "prs_3_ou_mais_comentarios",
     "primeiro_commit",
     "ultimo_commit",
+    "ramos",
+    "ramo_padrao",
+    "ramo_mais_recente",
 ]
 
 
@@ -75,6 +78,9 @@ def _fixas(linha: LinhaInventario) -> dict[str, object]:
         "prs_3_ou_mais_comentarios": linha.prs_discutidos,
         "primeiro_commit": linha.primeiro_commit.date().isoformat() if linha.primeiro_commit else "",
         "ultimo_commit": linha.ultimo_commit.date().isoformat() if linha.ultimo_commit else "",
+        "ramos": linha.ramos,
+        "ramo_padrao": linha.ramo_padrao or "",
+        "ramo_mais_recente": linha.ramo_mais_recente or "",
     }
 
 

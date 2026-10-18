@@ -13,6 +13,7 @@ from rag_fabrica.dominio import (
     Discussoes,
     MetadadosRepositorio,
     Papel,
+    Ramo,
     Repositorio,
     Usuario,
 )
@@ -65,7 +66,13 @@ def levantar(catalogo):
                 Commit(_data(2024, 10), "a2"),
                 Commit(_data(2025, 2), "a3"),
             ]
-        }
+        },
+        ramos={
+            "fabrica-ifc/portal": [
+                Ramo("main", _data(2025, 2), padrao=True),
+                Ramo("dev", _data(2025, 6)),
+            ]
+        },
     )
     return LevantarInventario(organizacao, ColetorPorRepo(), historico, catalogo, fakes.RelogioFalso())
 
@@ -87,6 +94,7 @@ def test_metricas_do_levantamento(levantar, catalogo):
         "2025.1": Atividade(1, 1),
     }
     assert portal.anos == {"2024": Atividade(3, 2), "2025": Atividade(1, 1)}
+    assert (portal.ramos, portal.ramo_padrao, portal.ramo_mais_recente) == (2, "main", "dev")
     assert MINIMO_COMENTARIOS == 3
 
     assert vazio.repositorio == VAZIO and "vazio" in vazio.erro
@@ -118,6 +126,7 @@ def test_csv_tem_colunas_por_semestre_e_ano_e_nenhum_dado_pessoal(levantar, cata
     assert portal["commits_2024.2"] == "2" and portal["contribuidores_2024.2"] == "2"
     assert portal["commits_2024"] == "3" and portal["contribuidores_2024"] == "2"
     assert portal["tem_adr"] == "sim"
+    assert (portal["ramos"], portal["ramo_padrao"], portal["ramo_mais_recente"]) == ("2", "main", "dev")
     assert linhas[1]["commits_2024"] == "0" and linhas[1]["erro"]
     assert "@" not in texto
     assert not any(autor in texto for autor in ("a1", "a2", "a3"))

@@ -171,8 +171,9 @@ class CatalogoSqlite(_Banco):
                     INSERT OR REPLACE INTO inventario
                         (repositorio_id, visibilidade, linguagem, arquivos, linhas_codigo,
                          tem_readme, tem_docs, tem_adr, issues_discutidas, prs_discutidos,
-                         primeiro_commit, ultimo_commit, semestres, anos, erro, levantado_em)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         primeiro_commit, ultimo_commit, semestres, anos, erro, levantado_em,
+                         ramos, ramo_padrao, ramo_mais_recente)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         _id_repositorio(conexao, linha.repositorio),
@@ -191,6 +192,9 @@ class CatalogoSqlite(_Banco):
                         _atividades_json(linha.anos),
                         linha.erro,
                         linha.levantado_em.isoformat(),
+                        linha.ramos,
+                        linha.ramo_padrao,
+                        linha.ramo_mais_recente,
                     ),
                 )
 
@@ -221,6 +225,9 @@ class CatalogoSqlite(_Banco):
                 anos=_atividades(linha["anos"]),
                 levantado_em=datetime.fromisoformat(linha["levantado_em"]),
                 erro=linha["erro"],
+                ramos=linha["ramos"],
+                ramo_padrao=linha["ramo_padrao"],
+                ramo_mais_recente=linha["ramo_mais_recente"],
             )
             for linha in linhas
         ]

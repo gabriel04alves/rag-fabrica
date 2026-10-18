@@ -15,6 +15,7 @@ from rag_fabrica.dominio import (
     ClasseAtivo,
     LinhaInventario,
     MetadadosRepositorio,
+    Ramo,
     ano,
     atividade_por_periodo,
     semestre,
@@ -61,6 +62,9 @@ class LevantarInventario:
         repositorio = metadados.repositorio
         captura = self._coletor.capturar(repositorio)
         commits = self._historico.commits(repositorio)
+        ramos = self._historico.ramos(repositorio)
+        padrao = next((r.nome for r in ramos if r.padrao), None)
+        mais_recente = Ramo.mais_recente(ramos)
         discussoes = self._organizacao.contar_discussoes(repositorio, MINIMO_COMENTARIOS)
         classes = _classes(captura)
         datas = [c.data for c in commits]
@@ -84,6 +88,9 @@ class LevantarInventario:
             semestres=atividade_por_periodo(commits, semestre),
             anos=atividade_por_periodo(commits, ano),
             levantado_em=self._relogio.agora(),
+            ramos=len(ramos),
+            ramo_padrao=padrao,
+            ramo_mais_recente=mais_recente.nome if mais_recente else None,
         )
 
 

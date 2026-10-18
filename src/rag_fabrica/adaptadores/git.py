@@ -11,7 +11,7 @@ from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
 
-from rag_fabrica.dominio import Arquivo, Captura, Commit, Repositorio
+from rag_fabrica.dominio import Arquivo, Captura, Commit, Ramo, Repositorio
 
 
 def ambiente_com_token(base: Mapping[str, str], token: str | None) -> dict[str, str]:
@@ -56,21 +56,43 @@ class ColetorGit:
             arquivos=list(self._arquivos(destino)),
         )
 
-    def commits(self, repositorio: Repositorio) -> list[Commit]:
-        """Commits do ramo atual do clone, do mais antigo ao mais recente.
-
-        O e-mail do autor vira um hash aqui mesmo e não sai do adaptador (RNF04).
-        """
+    def _clone(self, repositorio: Repositorio) -> Path:
         destino = self._destino(repositorio)
         if not (destino / ".git").is_dir():
             raise RuntimeError(f"{repositorio.nome_completo} não está na camada bruta")
-        saida = self._git(destino, "log", "--reverse", "--format=%aI%x09%ae")
+        return destino
+
+    def commits(self, repositorio: Repositorio) -> list[Commit]:
+        """Commits de todos os ramos do remoto, cada um uma vez (ADR-0017).
+
+        O e-mail do autor vira um hash aqui mesmo e não sai do adaptador (RNF04).
+        """
+        destino = self._clone(repositorio)
+        saida = self._git(destino, "log", "--remotes=origin", "--reverse", "--format=%aI%x09%ae")
         commits = []
         for linha in saida.splitlines():
             data, email = linha.split("\t", 1)
             autor = hashlib.sha256(email.strip().lower().encode()).hexdigest()[:16]
             commits.append(Commit(datetime.fromisoformat(data), autor))
         return commits
+
+    def ramos(self, repositorio: Repositorio) -> list[Ramo]:
+        """Os ramos do remoto, com a data do último commit e qual é o padrão."""
+        destino = self._clone(repositorio)
+        padrao = self._git(destino, "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD").strip()
+        saida = self._git(
+            destino, "for-each-ref", "--format=%(refname)%09%(committerdate:iso-strict)",
+            "refs/remotes/origin",
+        )
+        ramos = []
+        for linha in saida.splitlines():
+            ref, data = linha.split("\t", 1)
+            if ref == "refs/remotes/origin/HEAD":
+                continue
+            ramos.append(
+                Ramo(ref.removeprefix("refs/remotes/origin/"), datetime.fromisoformat(data), ref == padrao)
+            )
+        return ramos
 
     def _arquivos(self, raiz: Path):
         for caminho in self._git(raiz, "ls-files", "-z").split("\0"):
