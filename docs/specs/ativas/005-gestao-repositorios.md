@@ -126,7 +126,7 @@ Sem dependência nova e sem ADR: as portas ganham métodos, e as regras de arqui
 - [x] 6. Worker: `RemoverRepositorio` (`aplicacao/remocao.py`), pausa e remoção no `ExecutarProximoJob`, contrato do import-linter, com testes.
 - [x] 7. Composição: casos de uso novos no app e no worker, com teste.
 - [x] 8. Página Admin › Repositórios e `tabelas.py`, com testes `AppTest`.
-- [ ] 9. Documentação: `visao-geral.md` (página, portas e `jobs`) e o `AGENTS.md`, se os comandos mudarem.
+- [x] 9. Documentação: `visao-geral.md` (página, portas e `jobs`) e o `AGENTS.md`, se os comandos mudarem.
 
 ## Verificação
 
