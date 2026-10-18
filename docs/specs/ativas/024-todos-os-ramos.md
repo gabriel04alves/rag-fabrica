@@ -130,7 +130,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 1. Domínio: `blob` e `ramos` em `Arquivo`, `Ativo` e `Chunk`; `ramos` em `Captura` e `RepositorioIndexado`; `Chunk.id` com o blob; `sha_citavel` com testes
 - [x] 2. `ColetorGit.capturar`: ramos do remoto, `ls-tree` por ramo e `cat-file --batch`, sem checkout; testes com repositório local de dois ramos
 - [x] 3. Prata: ativo de arquivo com ramos, blob e SHA citável; levantamento só no ramo padrão; teste do segredo plantado só em `dev`
-- [ ] 4. `Ingerir`: embedding dos textos distintos, contagens e `estimar`; testes com o embedder que conta
+- [x] 4. `Ingerir`: embedding dos textos distintos, contagens e `estimar`; testes com o embedder que conta
 - [ ] 5. Chroma: metadados `ramos`, `blob` e `ramo_citado`, ida e volta
 - [ ] 6. SQLite: migração `006` e `repositorios_ramos` no `registrar_repositorio`
 - [ ] 7. Worker: contagens no resultado do job e na saída de `ingerir`; flag `--estimar`

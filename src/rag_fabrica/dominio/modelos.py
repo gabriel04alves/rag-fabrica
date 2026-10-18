@@ -231,6 +231,17 @@ class ResultadoIngestao:
 
 
 @dataclass(frozen=True)
+class Estimativa:
+    """O custo de uma ingestão antes de embeddar (SPEC-024, pendência da cota)."""
+
+    ramos: int
+    blobs_distintos: int
+    chunks: int
+    textos_a_embeddar: int  # textos distintos, que é o que a cota conta
+    caracteres: int  # dos textos distintos, para estimar tokens
+
+
+@dataclass(frozen=True)
 class Trecho:
     """Chunk recuperado, com a distância cosseno à pergunta."""
 
