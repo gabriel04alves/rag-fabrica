@@ -167,6 +167,6 @@ def montar_app(config: Configuracao) -> ServicosApp:
         exportar_inventario_csv=ExportarInventarioCsv(catalogo),
         exportar_ramos_csv=ExportarRamosCsv(catalogo),
         solicitar_inventario=SolicitarInventario(fila, relogio, config.github_org),
-        solicitar_ingestao=SolicitarIngestao(fila, relogio),
+        solicitar_ingestao=SolicitarIngestao(fila, relogio, catalogo),
         listar_jobs=ListarJobs(fila),
     )

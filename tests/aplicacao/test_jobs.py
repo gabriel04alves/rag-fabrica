@@ -29,7 +29,7 @@ def _executor(fila, levantar=None, ingerir=None, indice=None, catalogo=None):
 
 def test_solicitar_grava_jobs_pendentes(fila):
     inventario = SolicitarInventario(fila, fakes.RelogioFalso(), "fabrica-ifc")(ADMIN)
-    ingestoes = SolicitarIngestao(fila, fakes.RelogioFalso())(ADMIN, [fakes.REPO, FRONT])
+    ingestoes = SolicitarIngestao(fila, fakes.RelogioFalso(), fakes.CatalogoFalso())(ADMIN, [fakes.REPO, FRONT])
     assert (inventario.tipo, inventario.parametros) == (TipoJob.INVENTARIO, {"org": "fabrica-ifc"})
     assert [j.parametros for j in ingestoes] == [
         {"repositorio": "fabrica-ifc/portal"},
@@ -43,7 +43,7 @@ def test_solicitar_grava_jobs_pendentes(fila):
     "chamar",
     [
         lambda f: SolicitarInventario(f, fakes.RelogioFalso(), "fabrica-ifc")(USUARIO),
-        lambda f: SolicitarIngestao(f, fakes.RelogioFalso())(USUARIO, [fakes.REPO]),
+        lambda f: SolicitarIngestao(f, fakes.RelogioFalso(), fakes.CatalogoFalso())(USUARIO, [fakes.REPO]),
         lambda f: ListarJobs(f)(USUARIO),
     ],
 )
@@ -70,7 +70,7 @@ def test_worker_executa_inventario(fila):
 
 def test_worker_executa_ingestao_com_o_caso_de_uso_da_spec_001(fila):
     indice, catalogo = fakes.IndiceFalso(), fakes.CatalogoFalso()
-    SolicitarIngestao(fila, fakes.RelogioFalso())(ADMIN, [fakes.REPO])
+    SolicitarIngestao(fila, fakes.RelogioFalso(), fakes.CatalogoFalso())(ADMIN, [fakes.REPO])
     job = _executor(fila, indice=indice, catalogo=catalogo)()
     assert job.status is StatusJob.CONCLUIDO
     assert job.resultado["sha"] == "abc123"
@@ -147,7 +147,7 @@ def test_ingestao_registra_ramos_blobs_chunks_e_textos(fila):
         "main": {"README.md": "# Oi"},
         "dev": {"README.md": "# Oi", "a.py": "x = 1"},
     })
-    SolicitarIngestao(fila, fakes.RelogioFalso())(ADMIN, [fakes.REPO])
+    SolicitarIngestao(fila, fakes.RelogioFalso(), fakes.CatalogoFalso())(ADMIN, [fakes.REPO])
     job = _executor(fila, ingerir=_ingerir_ramos(coletor))()
     assert job.status is StatusJob.CONCLUIDO
     assert job.resultado["ramos"] == {"main": "ponta-main", "dev": "ponta-dev"}
@@ -163,7 +163,7 @@ def test_falha_do_git_na_ingestao_vira_erro(fila):
         def capturar(self, repositorio, atualizar=True):
             raise RuntimeError("git ls-tree falhou: not a tree object")
 
-    SolicitarIngestao(fila, fakes.RelogioFalso())(ADMIN, [fakes.REPO])
+    SolicitarIngestao(fila, fakes.RelogioFalso(), fakes.CatalogoFalso())(ADMIN, [fakes.REPO])
     job = _executor(fila, ingerir=_ingerir_ramos(ColetorQuebrado()))()
     assert job.status is StatusJob.ERRO
     assert job.erro == "git ls-tree falhou: not a tree object"

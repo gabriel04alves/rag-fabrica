@@ -7,8 +7,16 @@ parâmetros de um job nunca levam segredo, só nomes (RNF05).
 from collections.abc import Sequence
 
 from rag_fabrica.aplicacao.acesso import exigir_admin
-from rag_fabrica.dominio import Job, Repositorio, TipoJob, Usuario
-from rag_fabrica.portas import Fila, Relogio
+from rag_fabrica.aplicacao.repositorios import conferir_livre
+from rag_fabrica.dominio import (
+    Job,
+    Repositorio,
+    RepositorioOcupado,
+    RepositorioPausado,
+    TipoJob,
+    Usuario,
+)
+from rag_fabrica.portas import Catalogo, Fila, Relogio
 
 
 class SolicitarInventario:
@@ -27,22 +35,30 @@ class SolicitarInventario:
 
 
 class SolicitarIngestao:
-    def __init__(self, fila: Fila, relogio: Relogio):
+    def __init__(self, fila: Fila, relogio: Relogio, catalogo: Catalogo):
         self._fila = fila
         self._relogio = relogio
+        self._catalogo = catalogo
 
     def __call__(self, usuario: Usuario, repositorios: Sequence[Repositorio]) -> list[Job]:
-        """Um job por repositório, para que a falha de um não esconda os outros."""
+        """Um job por repositório, para que a falha de um não esconda os outros.
+
+        Pula o repositório pausado e o que já tem job ativo (SPEC-005); a
+        interface compara o número de jobs com o de pedidos.
+        """
         exigir_admin(usuario)
-        return [
-            self._fila.enfileirar(
-                TipoJob.INGESTAO,
-                {"repositorio": r.nome_completo},
-                usuario.id,
-                self._relogio.agora(),
+        jobs = []
+        for r in repositorios:
+            try:
+                conferir_livre(self._catalogo, self._fila, r)
+            except (RepositorioPausado, RepositorioOcupado):
+                continue
+            jobs.append(
+                self._fila.enfileirar(
+                    TipoJob.INGESTAO, {"repositorio": r.nome_completo}, usuario.id, self._relogio.agora()
+                )
             )
-            for r in repositorios
-        ]
+        return jobs
 
 
 class ListarJobs:

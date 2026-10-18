@@ -43,6 +43,6 @@ def servicos_falsos(
         exportar_inventario_csv=ExportarInventarioCsv(catalogo),
         exportar_ramos_csv=ExportarRamosCsv(catalogo),
         solicitar_inventario=SolicitarInventario(fila, relogio, org),
-        solicitar_ingestao=SolicitarIngestao(fila, relogio),
+        solicitar_ingestao=SolicitarIngestao(fila, relogio, catalogo),
         listar_jobs=ListarJobs(fila),
     )

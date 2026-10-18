@@ -122,7 +122,7 @@ Sem dependência nova e sem ADR: as portas ganham métodos, e as regras de arqui
 - [x] 2. Portas e fakes: `IndiceVetorial.remover`, `Catalogo.pausar`, `pausados` e `remover_repositorio`, `Fila.ultimos_por_repositorio`; teste de conformidade das portas.
 - [x] 3. SQLite: migração 007, `pausar`, `pausados`, `remover_repositorio` e `ultimos_por_repositorio`, com testes.
 - [x] 4. Chroma: `IndiceChroma.remover`, com teste.
-- [ ] 5. Casos de uso da interface (`aplicacao/repositorios.py`) e a regra de pausa e ocupado no `SolicitarIngestao`, com testes de papel, pausa e duplicidade.
+- [x] 5. Casos de uso da interface (`aplicacao/repositorios.py`) e a regra de pausa e ocupado no `SolicitarIngestao`, com testes de papel, pausa e duplicidade.
 - [ ] 6. Worker: `RemoverRepositorio` (`aplicacao/remocao.py`), pausa e remoção no `ExecutarProximoJob`, contrato do import-linter, com testes.
 - [ ] 7. Composição: casos de uso novos no app e no worker, com teste.
 - [ ] 8. Página Admin › Repositórios e `tabelas.py`, com testes `AppTest`.
@@ -142,5 +142,6 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - **`/plano` de 2026-10-18:** a pausa vale também para reindexar e para um job que já estava na fila; entrou o critério de um job ativo por repositório, para que remover não corra com uma ingestão; o Fora do escopo passou a dizer que remover não apaga a camada bruta, não cancela job em execução e não vale para o `rag-worker ingerir` direto.
 - **Tarefa 1:** além de `RepositorioPausado`, o domínio ganhou `RepositorioOcupado` e `Job.ativo`, para que a recusa de um segundo job tenha um tipo próprio e a página a mostre sem confundir com erro de validação.
 - **Ordem das tarefas:** as tarefas 3 e 4 (SQLite e Chroma) vieram antes da 2 (portas e fakes). Se a porta ganhasse os métodos primeiro, o teste que confere se o SQLite cumpre a porta quebraria entre dois commits. Um repositório reingerido continua pausado: a pausa só muda pelo botão ou pela remoção.
+- **Tarefa 5:** o `SolicitarIngestao` do Inventário pula o repositório pausado ou ocupado em vez de recusar o lote, para que um pedido de vários repositórios não pare num só; a página compara o número de jobs gravados com o de pedidos. O `EstadoDosRepositorios` esconde o repositório cuja remoção terminou, para que ele saia da página.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
