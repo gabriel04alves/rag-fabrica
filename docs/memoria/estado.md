@@ -5,7 +5,9 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-005** (gestão dos repositórios: estado e ações por `jobs`): tarefas concluídas em 2026-10-18, na branch `feat/005-gestao-repositorios` ([PR #12](https://github.com/gabriel04alves/rag-fabrica/pull/12), em rascunho). 321 testes e 6 contratos passam; falta o passo manual com o worker real.
+- **SPEC-005** (gestão dos repositórios: estado e ações por `jobs`) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/005-gestao-repositorios.md). O [PR #12](https://github.com/gabriel04alves/rag-fabrica/pull/12) está pronto para revisão.
+  - Encerrada por decisão do humano com dois critérios sem o passo manual (Reindexar e Sincronizar), que parou na cota diária de embedding. 321 testes e 6 contratos passam. O passo manual ficou como pendência herdada na SPEC-006.
+  - Revisada: pausa insuficiente para congelar o índice da avaliação (pendência da SPEC-010) e a tela de progresso da indexação (pendência para o `/roadmap`).
 - **SPEC-024** (arquivos de todos os ramos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/024-todos-os-ramos.md). O [PR #10](https://github.com/gabriel04alves/rag-fabrica/pull/10) está pronto para revisão.
   - Verificada em três rodadas. A primeira parou na cota diária do `gemini-embedding-001`, o que levou à troca para o `gemini-embedding-2` (ADRs 0020 e 0021, aceitos). A segunda e a terceira passaram em todos os critérios: 274 testes, 6 contratos e o `FabricaAD_backend` real com 281 chunks de código, nenhum no `main`.
   - Revisada duas vezes. A primeira deixou a tarefa 13 (arquivos distintos para a métrica C1); as demais decisões viraram pendências para a SPEC-007 e critérios nas SPEC-004, 006 e 012.
@@ -22,9 +24,9 @@
 
 ## Próximo passo
 
-1. `/verificar` da SPEC-005, com o passo manual no app e no worker. Sincronizar e reindexar gastam cota de embedding: usar o menor repositório ingerido.
-2. Revisão do PR #10 no GitHub e `/merge`, se ainda não foi feito.
-3. Depois, a SPEC-006 (perfil e consultas). `/plano 026` e `/plano 027` pedem antes os ADRs 0018 e 0019 aceitos.
+1. Revisão do PR #12 no GitHub e `/merge`. Revisão do PR #10 e `/merge`, se ainda não foi feito.
+2. `/plano 006` (perfil e consultas), começando pela pendência herdada da SPEC-005: o passo manual de Reindexar e Sincronizar com o worker real, depois que a cota de embedding renovar.
+3. `/roadmap` para criar a spec da tela de progresso da indexação (pendência da revisão da SPEC-005). `/plano 026` e `/plano 027` pedem antes os ADRs 0018 e 0019 aceitos.
 4. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
@@ -76,3 +78,4 @@
 | 2026-10-18 | SPEC-024 concluída |
 | 2026-10-18 | SPEC-005 (gestão dos repositórios) planejada e aprovada |
 | 2026-10-18 | SPEC-005: tarefas concluídas (domínio, SQLite, Chroma, portas, casos de uso, worker, composição, página Admin › Repositórios e docs) |
+| 2026-10-18 | SPEC-005 concluída, com o passo manual de Reindexar e Sincronizar herdado pela SPEC-006 |

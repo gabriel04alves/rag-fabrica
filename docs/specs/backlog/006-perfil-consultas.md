@@ -41,6 +41,7 @@ Como o agente pretende implementar: módulos tocados, portas e adaptadores novos
 
 Preliminares; o `/plano` refina.
 
+- [ ] Pendência herdada da SPEC-005: fechar o passo manual de Reindexar e Sincronizar com o worker real (ver nota abaixo)
 - [ ] Entidade e tabela do perfil, com semente
 - [ ] Caso de uso que cria versão do perfil
 - [ ] `responder` lendo o perfil ativo
@@ -55,5 +56,6 @@ Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critér
 Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
 
 ## Desvios e notas
+- **Pendência herdada da SPEC-005 (2026-10-18):** a SPEC-005 foi encerrada por decisão do humano com dois critérios sem o passo manual: "Reindexar" (job concluído e contagem por classe atualizada) e "Sincronizar" (pontas mostradas passam a ser as do remoto). Os testes automáticos passaram; o passo manual parou na cota diária de embedding. Para fechar: com a cota renovada, rodar `uv run rag-worker executar --uma-vez` (marca como interrompido o job 12, que ficou `executando`), pedir Sincronizar e Reindexar pela página Admin › Repositórios com o menor repositório ingerido e rodar o worker de novo. Registrar o resultado na Verificação desta spec.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.

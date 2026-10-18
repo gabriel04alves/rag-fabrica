@@ -1,6 +1,6 @@
 # SPEC-005: Gestão dos repositórios: estado e ações por `jobs`
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-18), por decisão do humano com dois critérios sem o passo manual (Reindexar e Sincronizar)
 - **Tipo:** feat
 - **Requisitos:** RF02, RNF02
 - **CBBs:** C1, C2
@@ -186,5 +186,6 @@ job 11 (ingestao) erro: 429 RESOURCE_EXHAUSTED. ... limit: 1000, model: gemini-e
 - **Tarefa 8:** as ações rodam em `on_click`, antes do script, para que os botões já reflitam o pedido (Sincronizar e Reindexar ficam desabilitados com o repositório pausado ou ocupado, e Pausar vira Retomar). Remover não fica desabilitado quando o repositório está ocupado: o núcleo recusa, e a página mostra o aviso. O Inventário avisa quantos repositórios foram pulados.
 - **Sugestão do humano na verificação (2026-10-18):** uma tela ou interface para acompanhar a indexação e o status em tempo de execução (etapa atual, progresso dos embeddings, ramos e textos processados). Fora do escopo desta spec: hoje o worker só grava o resultado no fim do job. Registrada em `pendencias.md` para o `/roadmap` criar a spec.
 - **Observação da terceira verificação (2026-10-18):** um ^C no `rag-worker executar` deixa o job em execução como `executando`, e o repositório fica bloqueado na página até o próximo start do worker, que o marca como erro "interrompido" (comportamento da SPEC-002). Sugestão: o worker marcar o job como interrompido ao receber o ^C. Não implementado: fica para decisão do humano.
+- **Encerramento (2026-10-18), decisão do humano:** a spec foi encerrada com Reindexar e Sincronizar desmarcados. Os testes automáticos dos dois passaram; falta só o passo manual com o worker real, que parou na cota diária de embedding (causa externa). O humano julgou a entrega suficiente para subir. O passo manual ficou registrado como pendência herdada na SPEC-006.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
