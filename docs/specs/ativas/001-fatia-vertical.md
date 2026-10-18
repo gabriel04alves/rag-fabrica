@@ -159,7 +159,7 @@ Cada tarefa é um commit, com testes quando é código.
 - [x] 10. Caso de uso `responder`: prompt, citação `[n]`, fontes e registro em `consultas`, testado com fakes
 - [x] 11. Composição e comando `rag-worker ingerir`
 - [x] 12. Página de chat no Streamlit, com teste de fumaça via `AppTest` e composição falsa
-- [ ] 13. Documentação: comandos no `AGENTS.md` e no `README.md`, nomes reais dos pacotes em `visao-geral.md` e armadilhas em `aprendizados.md`
+- [x] 13. Documentação: comandos no `AGENTS.md` e no `README.md`, nomes reais dos pacotes em `visao-geral.md` e armadilhas em `aprendizados.md`
 
 ## Verificação
 
