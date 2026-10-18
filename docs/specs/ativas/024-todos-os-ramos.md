@@ -139,7 +139,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 10. Verificação de 2026-10-18: embeddings com o `gemini-embedding-2`, com a tarefa em prefixo no texto (ADR-0020, Proposto)
 - [x] 11. `responder` recusa collection gerada por outro embedder, com mensagem que pede a reingestão
 - [x] 12. Verificação de 2026-10-18: o `EmbedderGemini` manda um `Content` por texto e falha se a API devolver menos vetores do que textos
-- [ ] 13. Revisão de 2026-10-18: o resultado do job e a saída do worker contam também os caminhos distintos por classe (arquivos), além das versões, para a métrica C1
+- [x] 13. Revisão de 2026-10-18: o resultado do job e a saída do worker contam também os caminhos distintos por classe (arquivos), além das versões, para a métrica C1
 
 ## Verificação
 

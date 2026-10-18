@@ -69,6 +69,7 @@ def resultado_da_ingestao(resultado: ResultadoIngestao) -> dict[str, Any]:
         "ramos": {r.nome: r.sha for r in indexado.ramos},
         "ramo_padrao": next((r.nome for r in indexado.ramos if r.padrao), None),
         "blobs_distintos": resultado.blobs_distintos,
+        "arquivos_por_classe": {c.value: n for c, n in resultado.arquivos_por_classe.items()},
         "chunks": sum(indexado.chunks_por_classe.values()),
         "textos_embeddados": resultado.textos_embeddados,
     }

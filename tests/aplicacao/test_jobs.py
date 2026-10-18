@@ -153,6 +153,7 @@ def test_ingestao_registra_ramos_blobs_chunks_e_textos(fila):
     assert job.resultado["ramos"] == {"main": "ponta-main", "dev": "ponta-dev"}
     assert job.resultado["ramo_padrao"] == "main"
     assert job.resultado["blobs_distintos"] == 2
+    assert job.resultado["arquivos_por_classe"] == {"codigo": 1, "documentacao": 1}
     assert job.resultado["chunks"] == 2
     assert job.resultado["textos_embeddados"] == 2
 

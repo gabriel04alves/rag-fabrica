@@ -93,6 +93,7 @@ def test_ingerir_imprime_ramos_blobs_e_textos(monkeypatch, capsys):
     assert worker.main(["ingerir", "fabrica-ifc/portal"]) == 0
     saida = capsys.readouterr().out
     assert "blobs distintos: 2" in saida and "chunks: 2" in saida and "textos embeddados: 2" in saida
+    assert "codigo: 1 chunks, 1 ativos, 1 arquivos" in saida
 
 
 def test_estimar_conta_sem_embeddar_nem_gravar(monkeypatch, capsys):

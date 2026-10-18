@@ -75,7 +75,9 @@ def _ingerir(nome_completo: str, reprocessar: bool) -> int:
     print(f"{repositorio.nome_completo} {origem} no SHA {indexado.sha}")
     print(f"collection: {indexado.colecao}")
     for classe, total in sorted(indexado.chunks_por_classe.items()):
-        print(f"  {classe.value}: {total} chunks, {resultado.ativos_por_classe.get(classe, 0)} ativos")
+        arquivos = resultado.arquivos_por_classe.get(classe)
+        sufixo = f", {arquivos} arquivos" if arquivos else ""
+        print(f"  {classe.value}: {total} chunks, {resultado.ativos_por_classe.get(classe, 0)} ativos{sufixo}")
     for tipo, total in sorted(resultado.ativos_por_tipo.items()):
         print(f"  fonte {tipo.value}: {total} ativos")
     print(f"ramos: {len(indexado.ramos)}, blobs distintos: {resultado.blobs_distintos}")

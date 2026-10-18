@@ -199,3 +199,11 @@ def test_estimar_conta_sem_embedding_nem_indice():
     assert caso._embedder.lotes == [] and caso._indice.colecoes == {}
     assert caso._catalogo.listar_repositorios() == []
     assert caso._coletor.atualizacoes == [False]
+
+
+def test_conta_caminhos_distintos_por_classe_alem_das_versoes():
+    """Métrica C1: arquivos (caminhos) e versões são contagens diferentes (revisão da SPEC-024)."""
+    caso = _caso_de_ramos({"main": MAIN, "dev": MAIN | {"src/app.py": "x = 1\ny = 3"}})
+    resultado = caso(fakes.REPO)
+    assert resultado.ativos_por_classe[ClasseAtivo.CODIGO] == 2  # duas versões do app.py
+    assert resultado.arquivos_por_classe == {ClasseAtivo.CODIGO: 1, ClasseAtivo.DOCUMENTACAO: 1}

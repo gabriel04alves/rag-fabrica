@@ -17,6 +17,7 @@ from rag_fabrica.dominio import (
     Ativo,
     Captura,
     Chunk,
+    ClasseAtivo,
     Discussao,
     Estimativa,
     Repositorio,
@@ -95,6 +96,7 @@ class Ingerir:
             parametros_indice=self._indice.configuracao(colecao),
             blobs_distintos=preparo.blobs_distintos,
             textos_embeddados=len(textos),
+            arquivos_por_classe=preparo.arquivos_por_classe,
         )
 
     def estimar(self, repositorio: Repositorio, atualizar: bool = True) -> Estimativa:
@@ -156,3 +158,9 @@ class _Preparo:
     def blobs_distintos(self) -> int:
         """Versões de arquivo que viraram ativo, pelo par caminho e blob."""
         return len({(a.caminho, a.blob) for a in self.ativos if a.tipo_fonte.e_arquivo})
+
+    @property
+    def arquivos_por_classe(self) -> dict[ClasseAtivo, int]:
+        """Caminhos distintos por classe, que é o que a métrica C1 conta como arquivo."""
+        caminhos = {(a.caminho, a.classe) for a in self.ativos if a.tipo_fonte.e_arquivo}
+        return dict(Counter(classe for _, classe in caminhos))
