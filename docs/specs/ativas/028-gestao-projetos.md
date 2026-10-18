@@ -94,7 +94,23 @@ Contracts: 6 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-10-18, commit `4b36557`.** Sem ajustes.
+
+- **CBBs:** B3 (repositório de ativos segregado por projeto) e C1 (o catálogo continua fiel à organização). RF01 completo, RF11 no núcleo.
+- **Objetivo:** 3, a segregação de contextos por projeto. Na DSR, entra no projeto e desenvolvimento.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| Projeto mutável e o escopo do golden e da rodada (RNF03, RF19) | Registrar como pendência | `pendencias.md`, "Escopo do golden e da rodada", para as SPEC-004 e 010 |
+| Renomear e remover sem registro de quem fez; remoção sem desfazer | Aceito: só o admin faz isso, e o índice não é afetado | Delimitação no texto |
+| Fora do caminho crítico | Aceito: está pronta e não gasta a cota de embeddings | — |
+
+Os itens 1, 3, 4, 5, 6, 7, 8, 9 e 11 passaram sem ressalva: não toca o `responder`, o LLM, a taxonomia nem o índice.
+
+**Para o texto:**
+
+- Cap. 4: o projeto como unidade de escopo, mantido pelo admin. Remover um projeto desfaz só as associações; a camada ouro (collections) é do repositório, não do projeto. Isso reforça a decisão de uma collection por repositório.
+- Pergunta da banca possível: "como garantir que a avaliação não muda se o admin editar um projeto?" A resposta é a pendência acima: o golden fixa os repositórios.
 
 ## Desvios e notas
 

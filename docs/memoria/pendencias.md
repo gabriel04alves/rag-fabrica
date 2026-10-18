@@ -19,6 +19,7 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 - [ ] **Gerador:** escolher a versão do Gemini Flash e congelá-la. A POC usa o 2.5 Flash, e a API já anuncia o 3.8 Flash.
 - [ ] **Juiz do RAGAS:** escolher o modelo, diferente do gerador.
 - [ ] **Golden:** trocar "50 perguntas em 3 repositórios" por "50 perguntas em 3 projetos". **Revisão da SPEC-024 (2026-10-18), decidido pelo humano:** o ativo de referência de arquivo é identificado pelo caminho, e qualquer versão dele (de qualquer ramo) conta como acerto no Recall@k e no MRR.
+- [ ] **Escopo do golden e da rodada (revisão da SPEC-028):** o projeto agora pode ser renomeado, ter a composição trocada ou ser removido. O golden (SPEC-004) e a rodada de avaliação (SPEC-010) devem guardar os repositórios do escopo de cada pergunta, além do projeto, para que uma edição não mude o escopo sem rastro (RNF03, RF19).
 - [ ] **RF08:** confirmar a leitura "tipos de pergunta da taxonomia".
 
 - [ ] **Data de coleta das discussões (RNF03, RF19):** o JSON bruto de issues e PRs não guarda quando foi coletado, e o resultado da ingestão só registra o SHA do código. Issues e PRs mudam com o tempo e não têm SHA. Registrar a data de coleta (no JSON bruto, no resultado e no relatório da rodada) até a SPEC-010, que congela o índice (revisão da SPEC-003).
