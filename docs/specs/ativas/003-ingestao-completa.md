@@ -129,7 +129,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 1. Domínio: `TipoFonte`, `Discussao`, `Comentario`, `MensagemCommit`, `Ativo`, `ResultadoIngestao`; `tipo_fonte` em `Chunk` e `Fonte`, com `permalink()` e `rotulo()` por tipo
 - [x] 2. Filtro de segredos (`aplicacao/segredos.py`), com testes por padrão e de falso positivo
 - [x] 3. Classificação: regra de A2 por diretório em `selecao.py` e classe A3 por tipo de fonte
-- [ ] 4. `ColetorGit`: `capturar(atualizar=False)` sem `fetch` e `mensagens()` de todos os ramos, sem merges e sem repetir
+- [x] 4. `ColetorGit`: `capturar(atualizar=False)` sem `fetch` e `mensagens()` de todos os ramos, sem merges e sem repetir
 - [ ] 5. `Rastreador` no adaptador GitHub: GraphQL de issues e PRs com comentários de revisão, JSON bruto em disco e releitura sem API
 - [ ] 6. Ativos e chunking da prata (`ativos.py`, cabeçalho repetido) e `Ingerir` com reprocessar e `ResultadoIngestao`
 - [ ] 7. Chroma: `tipo_fonte` nos metadados e `configuracao()` na porta; teste de ponta a ponta do token plantado

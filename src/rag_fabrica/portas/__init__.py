@@ -16,6 +16,7 @@ from rag_fabrica.dominio import (
     Discussoes,
     Job,
     LinhaInventario,
+    MensagemCommit,
     MetadadosRepositorio,
     Projeto,
     Ramo,
@@ -32,7 +33,9 @@ Vetor = list[float]
 class Coletor(Protocol):
     """Traz um repositório para a camada bruta e lê seus arquivos de texto."""
 
-    def capturar(self, repositorio: Repositorio) -> Captura: ...
+    def capturar(self, repositorio: Repositorio, atualizar: bool = True) -> Captura:
+        """Sem `atualizar`, lê só a camada bruta, sem rede (ADR-0009)."""
+        ...
 
 
 @runtime_checkable
@@ -41,6 +44,10 @@ class Historico(Protocol):
 
     def commits(self, repositorio: Repositorio) -> list[Commit]:
         """Commits de todos os ramos, sem repetir, com o autor como id opaco (RNF04)."""
+        ...
+
+    def mensagens(self, repositorio: Repositorio) -> list[MensagemCommit]:
+        """Mensagens de todos os ramos, sem merges e sem repetir (ADR-0017)."""
         ...
 
     def ramos(self, repositorio: Repositorio) -> list[Ramo]: ...

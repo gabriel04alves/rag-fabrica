@@ -16,6 +16,7 @@ from rag_fabrica.dominio import (
     Discussoes,
     Job,
     LinhaInventario,
+    MensagemCommit,
     MetadadosRepositorio,
     Projeto,
     Ramo,
@@ -54,8 +55,10 @@ class ColetorFalso:
     def __init__(self, arquivos: dict[str, str], sha: str = "sha1"):
         self.arquivos = arquivos
         self.sha = sha
+        self.atualizacoes: list[bool] = []
 
-    def capturar(self, repositorio: Repositorio) -> Captura:
+    def capturar(self, repositorio: Repositorio, atualizar: bool = True) -> Captura:
+        self.atualizacoes.append(atualizar)
         return Captura(
             repositorio=repositorio,
             sha=self.sha,
@@ -168,9 +171,18 @@ class OrganizacaoFalsa:
 
 
 class HistoricoFalso:
-    def __init__(self, commits: dict[str, list[Commit]], ramos: dict[str, list[Ramo]] | None = None):
+    def __init__(
+        self,
+        commits: dict[str, list[Commit]],
+        ramos: dict[str, list[Ramo]] | None = None,
+        mensagens: dict[str, list[MensagemCommit]] | None = None,
+    ):
         self.commits_por_repo = commits
         self.ramos_por_repo = ramos or {}
+        self.mensagens_por_repo = mensagens or {}
+
+    def mensagens(self, repositorio: Repositorio) -> list[MensagemCommit]:
+        return self.mensagens_por_repo.get(repositorio.nome_completo, [])
 
     def commits(self, repositorio: Repositorio) -> list[Commit]:
         return self.commits_por_repo.get(repositorio.nome_completo, [])
