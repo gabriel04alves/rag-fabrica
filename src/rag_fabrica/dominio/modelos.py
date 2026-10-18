@@ -36,6 +36,26 @@ class Arquivo:
 
 
 @dataclass(frozen=True)
+class Captura:
+    """Estado de um repositório na camada bruta: o SHA e os arquivos dele."""
+
+    repositorio: Repositorio
+    sha: str
+    arquivos: list[Arquivo]
+
+
+@dataclass(frozen=True)
+class RepositorioIndexado:
+    """Repositório já ingerido, com a collection onde estão seus chunks."""
+
+    repositorio: Repositorio
+    sha: str
+    colecao: str
+    chunks_por_classe: dict[ClasseAtivo, int]
+    ingerido_em: datetime
+
+
+@dataclass(frozen=True)
 class Fonte:
     """Ativo citado numa resposta, com link permanente (RF12)."""
 
