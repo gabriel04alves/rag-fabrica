@@ -9,20 +9,18 @@
   - Está verificada: 103 testes, 5 contratos do import-linter, CI verde e ingestão real de `fabricadesoftware-ifc/fabricaTransparencia`.
   - Está revisada, sem ajustes.
 - O código fica em `src/rag_fabrica/`: domínio, portas, aplicação (`ingerir`, `responder`), adaptadores (git, Chroma, Gemini, SQLite), composição, app Streamlit e o worker `rag-worker`.
-- O marco Fatia vertical não fechou: a pergunta de "por quê" depende da classe A3 (SPEC-003). Ver `pendencias.md`.
+- Roadmap revisado em 2026-10-18 (branch `docs/roadmap-2026-10-18`):
+  - a SPEC-003 vem antes da 002, e o marco Fatia vertical passa para 2026-10-21;
+  - SPEC-022 (permissão por projeto) e SPEC-023 (chunking configurável pelo admin, com guia) entram em Complementos.
 
 ## Próximo passo
 
-1. Revisar o PR #3 no GitHub e rodar `/merge`.
-2. `/roadmap` para:
-   - replanejar o marco Fatia vertical;
-   - criar a spec de permissão por projeto (ADR-0016);
-   - criar a spec de chunking configurável só para admin, com o guia.
-3. `/plano 002`: inventário e projetos.
+1. `/pr` e `/merge` do roadmap revisado (`docs/roadmap-2026-10-18`).
+2. `/plano 003`: ingestão completa (classe A3, classificação e segredos), que fecha o marco Fatia vertical em 2026-10-21.
 
 ## Prazos conhecidos
 
-- 2026-10-18: marco Fatia vertical (uma pergunta de "por quê" respondida com citação; catálogo com contagem por classe).
+- 2026-10-21 (era 2026-10-18): marco Fatia vertical (uma pergunta de "por quê" respondida com citação; catálogo com contagem por classe).
 - 2026-10-25: data-limite para o núcleo fechar e a busca híbrida entrar como bônus.
 - 2026-11-01: marco Avaliação (tabela de resultados das quatro configurações).
 - Meados de novembro de 2026: texto final com o orientador.
@@ -42,3 +40,4 @@
 | 2026-10-18 | SPEC-001 (fatia vertical) planejada e aprovada |
 | 2026-10-18 | SPEC-001: tarefas concluídas (scaffold, fronteiras, CI, ingestão, `responder`, chat) |
 | 2026-10-18 | SPEC-001 concluída |
+| 2026-10-18 | Roadmap revisado: SPEC-003 antes da 002, Fatia vertical em 2026-10-21, SPEC-022 e 023 novas |

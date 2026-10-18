@@ -5,12 +5,12 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 ## Bloqueiam a primeira indexação
 
 - [x] **Nome das classes da taxonomia:** A1–A5 colide com os CBBs A1–A3. Fechada em 2026-10-18: nomes descritivos no `Enum`, A1–A5 só no texto ([ADR-0015](../adr/0015-nomes-das-classes-da-taxonomia.md)).
-- [x] **Repositórios privados:** ingerir só o que todos os membros já veem, em vez de construir permissão por projeto. Fechada em 2026-10-18 contra a recomendação: privados podem ser ingeridos, com permissão por projeto aberto ou restrito atribuída pelo admin ([ADR-0016](../adr/0016-permissao-por-projeto.md)). Falta o `/roadmap` criar a spec, depois da SPEC-014.
+- [x] **Repositórios privados:** ingerir só o que todos os membros já veem, em vez de construir permissão por projeto. Fechada em 2026-10-18 contra a recomendação: privados podem ser ingeridos, com permissão por projeto aberto ou restrito atribuída pelo admin ([ADR-0016](../adr/0016-permissao-por-projeto.md)). A spec é a [SPEC-022](../specs/backlog/022-permissao-projeto.md), criada no roadmap de 2026-10-18.
 - [x] **Escolhas assumidas:** confirmar Python 3.13 com uv, SQLite WAL, camada bruta em disco, `gemini-embedding-001`, token do GitHub somente leitura e Docker Compose (ADRs 0007 a 0012). Fechada em 2026-10-18: os seis ADRs aceitos.
 
 ## Cronograma
 
-- [ ] **Marco Fatia vertical:** não fechou em 2026-10-18. A "pergunta de por quê" depende da classe A3, que só chega na SPEC-003. Replanejar o marco com `/roadmap`, com nova data e as SPEC-002 e SPEC-003 dentro dele (revisão da SPEC-001).
+- [x] **Marco Fatia vertical:** não fechou em 2026-10-18. A "pergunta de por quê" depende da classe A3, que só chega na SPEC-003. Replanejar o marco com `/roadmap`, com nova data e as SPEC-002 e SPEC-003 dentro dele (revisão da SPEC-001). Fechada em 2026-10-18 pelo roadmap revisado: a SPEC-003 vem antes da SPEC-002, e o marco passa para 2026-10-21.
 
 ## Bloqueiam a avaliação
 
@@ -27,7 +27,7 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 - [ ] **RF04:** upload só de documentação deliberada (A2) ou também de atas e planos (A4)? A recomendação é só A2.
 - [ ] **Com o Fábio:** a avaliação com bolsistas entra e é dispensada de CEP? Isso define o RF11 e o RNF10.
 
-- [ ] **Chunking configurável e guia de chunking:** o humano quer o chunking flexível no app, mas só para contas de admin: a página fica no menu de admin, e o núcleo confere o papel no caso de uso (RF11). Seria um perfil de indexação versionado, em que trocar o chunking cria outra collection e reindexa por job. Por depender da fila (SPEC-005) e do perfil (SPEC-006), o `/roadmap` encaixa a spec depois delas. Ao final, um guia indica a melhor abordagem para esta arquitetura, com foco em repositórios grandes. O guia se baseia na literatura e nas restrições do projeto (limite de 2.048 tokens, collection por repositório, RAM), sem experimento comparativo: comparar chunkings continua fora do escopo (revisão da SPEC-001).
+- [x] **Chunking configurável e guia de chunking:** o humano quer o chunking flexível no app, mas só para contas de admin: a página fica no menu de admin, e o núcleo confere o papel no caso de uso (RF11). Seria um perfil de indexação versionado, em que trocar o chunking cria outra collection e reindexa por job. Por depender da fila (SPEC-005) e do perfil (SPEC-006), o `/roadmap` encaixa a spec depois delas. Ao final, um guia indica a melhor abordagem para esta arquitetura, com foco em repositórios grandes. O guia se baseia na literatura e nas restrições do projeto (limite de 2.048 tokens, collection por repositório, RAM), sem experimento comparativo: comparar chunkings continua fora do escopo (revisão da SPEC-001). Fechada em 2026-10-18: virou a [SPEC-023](../specs/backlog/023-chunking-configuravel.md).
 
 ## Lacunas de documentação
 

@@ -6,7 +6,7 @@
 - **CBBs:** C1, B3
 - **ADRs relacionados:** ADR-0001, ADR-0002, ADR-0005, ADR-0008, ADR-0011
 - **Depende de:** SPEC-001
-- **Marco:** Fatia vertical (2026-10-18)
+- **Marco:** Núcleo (2026-10-25)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
@@ -19,7 +19,7 @@ O admin vê numa página o inventário dos repositórios da organização, com a
 - Estado detalhado dos repositórios e as ações sincronizar, reindexar, pausar e remover (SPEC-005).
 - Coleta de issues, PRs e commits para o índice (SPEC-003); aqui o inventário só conta.
 - Login pelo Google e tabela `usuarios` (SPEC-014); o papel vem de um admin local definido na composição.
-- Permissão por projeto (fora do escopo dos requisitos).
+- Permissão por projeto (SPEC-022, ADR-0016).
 
 ## Pronto quando
 

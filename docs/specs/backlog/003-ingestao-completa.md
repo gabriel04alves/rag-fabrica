@@ -5,8 +5,8 @@
 - **Requisitos:** RF15, RF18, RF12, RNF02
 - **CBBs:** C1, C2
 - **ADRs relacionados:** ADR-0003, ADR-0009, ADR-0010, ADR-0011
-- **Depende de:** SPEC-002
-- **Marco:** Fatia vertical (2026-10-18)
+- **Depende de:** SPEC-001
+- **Marco:** Fatia vertical (2026-10-21)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
@@ -28,7 +28,7 @@ A ingestão passa a cobrir a classe A3 (issues, PRs com comentários de revisão
 - [ ] Um token de teste plantado num arquivo e numa issue de um repositório de teste não aparece no índice nem no SQLite (RF18, teste).
 - [ ] A citação de uma issue ou de um PR leva ao link dele no GitHub, e a de um commit, ao link do commit (RF12, teste).
 - [ ] Uma pergunta de "por quê" sobre o repositório ingerido é respondida citando ao menos uma issue ou PR (passo manual descrito na Verificação).
-- [ ] Cada execução registra em `jobs` o status, a contagem de ativos por classe e os erros, sem falha silenciosa (RNF02, teste).
+- [ ] Cada execução registra em `jobs` o status, a contagem de ativos por classe e os erros, sem falha silenciosa. Se a SPEC-002 ainda não tiver criado a tabela `jobs`, esta spec cria a versão mínima (RNF02, teste).
 - [ ] Os parâmetros do HNSW ficam fixos e registrados por collection.
 - [ ] `uv run lint-imports` passa (RNF01).
 - [ ] Testes passam.
@@ -57,5 +57,7 @@ Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critér
 Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
 
 ## Desvios e notas
+
+- **Roadmap de 2026-10-18:** passou a vir antes da SPEC-002 e a depender só da SPEC-001, para que a pergunta de "por quê" (classe A3) feche o marco Fatia vertical.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
