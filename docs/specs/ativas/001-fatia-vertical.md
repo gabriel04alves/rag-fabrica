@@ -151,7 +151,7 @@ Cada tarefa é um commit, com testes quando é código.
 - [x] 2. Fronteiras e CI: contratos do import-linter, `tests/test_segredos.py` e `.github/workflows/ci.yml`
 - [x] 3. Domínio: `ClasseAtivo`, entidades e `Fonte.permalink()`, com testes
 - [x] 4. Portas (`Protocol`) e fakes em memória em `tests/fakes.py`
-- [ ] 5. Seleção de arquivos (classe e ruído) e chunking por janela deslizante, com testes de limites e de linhas
+- [x] 5. Seleção de arquivos (classe e ruído) e chunking por janela deslizante, com testes de limites e de linhas
 - [ ] 6. Caso de uso `ingerir`, testado com fakes
 - [ ] 7. Adaptadores git e Chroma, com testes locais (repositório git e Chroma em `tmp_path`, sem rede)
 - [ ] 8. Adaptador Gemini (embeddings normalizados a 768 e geração), com teste marcado `integracao`
