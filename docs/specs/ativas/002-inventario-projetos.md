@@ -158,7 +158,7 @@ Os módulos novos cabem nos cinco contratos atuais. Entra um sexto, "A interface
 ## Tarefas
 
 - [x] Domínio: `Papel`, `Usuario`, `AcessoNegado`, `Projeto`, `MetadadosRepositorio`, `Commit`, `LinhaInventario`, `Job` e o cálculo do semestre e do ano, com testes
-- [ ] Migração 002 e adaptador SQLite: `repositorios` reconstruída, `inventario`, `projetos`, `projeto_repositorios` e `jobs`, com teste da migração sobre um banco da SPEC-001
+- [x] Migração 002 e adaptador SQLite: `repositorios` reconstruída, `inventario`, `projetos`, `projeto_repositorios` e `jobs`, com teste da migração sobre um banco da SPEC-001
 - [ ] Portas `Organizacao`, `Historico` e `Fila`, `Catalogo` estendida, e fakes em `tests/fakes.py`
 - [ ] `exigir_admin` e os casos de uso de projetos (`CriarProjeto`, `AssociarRepositorios`, `ListarProjetos`, `EscopoDoProjeto`), com testes de papel
 - [ ] `LevantarInventario`, `ListarInventario` e `ExportarInventarioCsv`, com testes das métricas e do CSV sem dados pessoais
