@@ -83,16 +83,21 @@ class ColetorGit:
         destino = self._clone(repositorio)
         padrao = self._git(destino, "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD").strip()
         saida = self._git(
-            destino, "for-each-ref", "--format=%(refname)%09%(committerdate:iso-strict)",
+            destino, "for-each-ref", "--format=%(refname)%09%(committerdate:iso-strict)%09%(objectname)",
             "refs/remotes/origin",
         )
         ramos = []
         for linha in saida.splitlines():
-            ref, data = linha.split("\t", 1)
+            ref, data, sha = linha.split("\t", 2)
             if ref == "refs/remotes/origin/HEAD":
                 continue
             ramos.append(
-                Ramo(ref.removeprefix("refs/remotes/origin/"), datetime.fromisoformat(data), ref == padrao)
+                Ramo(
+                    ref.removeprefix("refs/remotes/origin/"),
+                    datetime.fromisoformat(data),
+                    ref == padrao,
+                    sha,
+                )
             )
         return ramos
 

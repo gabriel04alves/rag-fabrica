@@ -110,6 +110,9 @@ def test_historico_le_todos_os_ramos(tmp_path, origem):
     assert set(ramos) == {"main", "dev"}
     assert ramos["main"].padrao and not ramos["dev"].padrao
     assert ramos["dev"].ultimo_commit >= ramos["main"].ultimo_commit
+    # a ponta de cada ramo, para reproduzir a contagem (RNF03)
+    assert ramos["main"].sha == _git(origem, "rev-parse", "main")
+    assert ramos["dev"].sha == _git(origem, "rev-parse", "dev")
 
 
 def test_repositorio_vazio_falha_com_mensagem_clara(tmp_path):

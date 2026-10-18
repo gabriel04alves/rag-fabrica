@@ -62,6 +62,34 @@ class ExportarInventarioCsv:
         return saida.getvalue()
 
 
+class ExportarRamosCsv:
+    """Uma linha por ramo, com a ponta: refaz as contagens de todos os ramos (RNF03)."""
+
+    def __init__(self, catalogo: Catalogo):
+        self._catalogo = catalogo
+
+    def __call__(self, usuario: Usuario) -> str:
+        exigir_admin(usuario)
+        saida = io.StringIO()
+        escritor = csv.DictWriter(
+            saida, fieldnames=["repositorio", "ramo", "padrao", "sha", "ultimo_commit", "levantado_em"]
+        )
+        escritor.writeheader()
+        for linha in self._catalogo.listar_inventario():
+            for ramo in linha.pontas:
+                escritor.writerow(
+                    {
+                        "repositorio": linha.repositorio.nome_completo,
+                        "ramo": ramo.nome,
+                        "padrao": "sim" if ramo.padrao else "não",
+                        "sha": ramo.sha or "",
+                        "ultimo_commit": ramo.ultimo_commit.isoformat(),
+                        "levantado_em": linha.levantado_em.isoformat(),
+                    }
+                )
+        return saida.getvalue()
+
+
 def _fixas(linha: LinhaInventario) -> dict[str, object]:
     def sim_nao(valor: bool) -> str:
         return "sim" if valor else "não"

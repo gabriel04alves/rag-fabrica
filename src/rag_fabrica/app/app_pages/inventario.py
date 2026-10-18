@@ -34,6 +34,15 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
         icon=":material/download:",
         disabled=not linhas,
     )
+    st.download_button(
+        "Baixar CSV dos ramos",
+        data=casos.exportar_ramos_csv(usuario),
+        file_name="inventario_ramos.csv",
+        mime="text/csv",
+        icon=":material/account_tree:",
+        disabled=not linhas,
+        help="A ponta de cada ramo no levantamento, para refazer as contagens de commits.",
+    )
 
 if not linhas:
     st.info(

@@ -2,7 +2,7 @@
 
 from rag_fabrica import composicao
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
-from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ListarInventario
+from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
@@ -41,6 +41,7 @@ def servicos_falsos(
         associar_repositorios=AssociarRepositorios(catalogo),
         listar_inventario=ListarInventario(catalogo),
         exportar_inventario_csv=ExportarInventarioCsv(catalogo),
+        exportar_ramos_csv=ExportarRamosCsv(catalogo),
         solicitar_inventario=SolicitarInventario(fila, relogio, org),
         solicitar_ingestao=SolicitarIngestao(fila, relogio),
         listar_jobs=ListarJobs(fila),

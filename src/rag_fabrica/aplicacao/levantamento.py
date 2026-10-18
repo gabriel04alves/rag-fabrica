@@ -92,6 +92,7 @@ class LevantarInventario:
             ramo_padrao=padrao,
             ramo_mais_recente=mais_recente.nome if mais_recente else None,
             sha=captura.sha,
+            pontas=ramos,
         )
 
 

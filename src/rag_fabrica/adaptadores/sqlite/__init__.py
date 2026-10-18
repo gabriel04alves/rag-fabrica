@@ -20,6 +20,7 @@ from rag_fabrica.dominio import (
     Job,
     LinhaInventario,
     Projeto,
+    Ramo,
     Repositorio,
     RepositorioIndexado,
     StatusJob,
@@ -166,6 +167,7 @@ class CatalogoSqlite(_Banco):
         with closing(self._conectar()) as conexao, conexao:
             conexao.execute("DELETE FROM inventario")
             for linha in linhas:
+                repositorio_id = _id_repositorio(conexao, linha.repositorio)
                 conexao.execute(
                     """
                     INSERT OR REPLACE INTO inventario
@@ -176,7 +178,7 @@ class CatalogoSqlite(_Banco):
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
-                        _id_repositorio(conexao, linha.repositorio),
+                        repositorio_id,
                         linha.visibilidade,
                         linha.linguagem,
                         linha.arquivos,
@@ -198,6 +200,13 @@ class CatalogoSqlite(_Banco):
                         linha.sha,
                     ),
                 )
+                conexao.executemany(
+                    "INSERT INTO inventario_ramos VALUES (?, ?, ?, ?, ?)",
+                    [
+                        (repositorio_id, r.nome, r.sha, r.ultimo_commit.isoformat(), r.padrao)
+                        for r in linha.pontas
+                    ],
+                )
 
     def listar_inventario(self) -> list[LinhaInventario]:
         with closing(self._conectar()) as conexao:
@@ -208,6 +217,12 @@ class CatalogoSqlite(_Banco):
                 ORDER BY r.owner, r.nome
                 """
             ).fetchall()
+            pontas: dict[int, list[Ramo]] = {}
+            for ramo in conexao.execute("SELECT * FROM inventario_ramos ORDER BY rowid"):
+                pontas.setdefault(ramo["repositorio_id"], []).append(
+                    Ramo(ramo["nome"], datetime.fromisoformat(ramo["ultimo_commit"]),
+                         bool(ramo["padrao"]), ramo["sha"])
+                )
         return [
             LinhaInventario(
                 repositorio=Repositorio(linha["owner"], linha["nome"]),
@@ -230,6 +245,7 @@ class CatalogoSqlite(_Banco):
                 ramo_padrao=linha["ramo_padrao"],
                 ramo_mais_recente=linha["ramo_mais_recente"],
                 sha=linha["sha"],
+                pontas=pontas.get(linha["repositorio_id"], []),
             )
             for linha in linhas
         ]

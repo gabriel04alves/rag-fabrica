@@ -87,7 +87,8 @@ def test_csv_para_download(app, estado):
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     at.switch_page(INVENTARIO).run()
     assert not at.exception
-    assert any(b.label == "Baixar CSV" for b in at.get("download_button"))
+    rotulos = [b.label for b in at.get("download_button")]
+    assert "Baixar CSV" in rotulos and "Baixar CSV dos ramos" in rotulos
 
 
 def test_painel_de_jobs_mostra_erro_sem_token(app, estado):

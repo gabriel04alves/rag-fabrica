@@ -10,6 +10,7 @@ from rag_fabrica.dominio import (
     Atividade,
     ClasseAtivo,
     LinhaInventario,
+    Ramo,
     Repositorio,
     RepositorioIndexado,
     StatusJob,
@@ -48,6 +49,10 @@ def _linha(repo=fakes.REPO, erro=None):
         ramo_padrao="main",
         ramo_mais_recente="dev",
         sha=None if erro else "abc123",
+        pontas=[] if erro else [
+            Ramo("main", datetime(2025, 9, 1, tzinfo=UTC), padrao=True, sha="abc123"),
+            Ramo("dev", datetime(2025, 10, 1, tzinfo=UTC), sha="def456"),
+        ],
     )
 
 
@@ -68,7 +73,7 @@ def test_migracao_002_preserva_o_catalogo_da_spec_001(caminho):
         RepositorioIndexado(fakes.REPO, "abc", "col", {ClasseAtivo.CODIGO: 3}, INSTANTE)
     ]
     with sqlite3.connect(caminho) as conexao:
-        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 5
 
 
 def test_inventario_salvo_e_lido(caminho):
@@ -149,3 +154,12 @@ def test_parametros_em_json(caminho):
         assert json.loads(conexao.execute("SELECT parametros FROM jobs").fetchone()[0]) == {
             "repositorio": "fabrica-ifc/portal"
         }
+
+
+def test_novo_levantamento_substitui_as_pontas(caminho):
+    catalogo = CatalogoSqlite(caminho)
+    catalogo.salvar_inventario([_linha()])
+    catalogo.salvar_inventario([_linha(erro="sem acesso")])
+    assert catalogo.listar_inventario()[0].pontas == []
+    with sqlite3.connect(caminho) as conexao:
+        assert conexao.execute("SELECT count(*) FROM inventario_ramos").fetchone()[0] == 0

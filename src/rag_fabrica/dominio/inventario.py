@@ -33,6 +33,7 @@ class Ramo:
     nome: str
     ultimo_commit: datetime
     padrao: bool = False
+    sha: str | None = None  # ponta do ramo, para reproduzir as contagens (RNF03)
 
     @staticmethod
     def mais_recente(ramos: Iterable["Ramo"]) -> "Ramo | None":
@@ -100,6 +101,7 @@ class LinhaInventario:
     ramo_padrao: str | None = None
     ramo_mais_recente: str | None = None
     sha: str | None = None  # SHA do ramo padrão medido (RNF03)
+    pontas: list[Ramo] = field(default_factory=list)
 
     @classmethod
     def com_erro(

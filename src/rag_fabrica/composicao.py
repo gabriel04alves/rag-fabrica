@@ -20,7 +20,11 @@ from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, FilaSqlite
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
 from rag_fabrica.aplicacao.ingerir import Ingerir
-from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ListarInventario
+from rag_fabrica.aplicacao.inventario import (
+    ExportarInventarioCsv,
+    ExportarRamosCsv,
+    ListarInventario,
+)
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
 from rag_fabrica.aplicacao.projetos import (
@@ -69,6 +73,7 @@ class ServicosApp:
     associar_repositorios: AssociarRepositorios
     listar_inventario: ListarInventario
     exportar_inventario_csv: ExportarInventarioCsv
+    exportar_ramos_csv: ExportarRamosCsv
     solicitar_inventario: SolicitarInventario
     solicitar_ingestao: SolicitarIngestao
     listar_jobs: ListarJobs
@@ -158,6 +163,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
         associar_repositorios=AssociarRepositorios(catalogo),
         listar_inventario=ListarInventario(catalogo),
         exportar_inventario_csv=ExportarInventarioCsv(catalogo),
+        exportar_ramos_csv=ExportarRamosCsv(catalogo),
         solicitar_inventario=SolicitarInventario(fila, relogio, config.github_org),
         solicitar_ingestao=SolicitarIngestao(fila, relogio),
         listar_jobs=ListarJobs(fila),

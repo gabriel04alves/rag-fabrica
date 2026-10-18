@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ListarInventario
+from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
 from rag_fabrica.aplicacao.levantamento import MINIMO_COMENTARIOS, LevantarInventario
 from rag_fabrica.dominio import (
     AcessoNegado,
@@ -69,8 +69,8 @@ def levantar(catalogo):
         },
         ramos={
             "fabrica-ifc/portal": [
-                Ramo("main", _data(2025, 2), padrao=True),
-                Ramo("dev", _data(2025, 6)),
+                Ramo("main", _data(2025, 2), padrao=True, sha="ponta-main"),
+                Ramo("dev", _data(2025, 6), sha="ponta-dev"),
             ]
         },
     )
@@ -96,6 +96,7 @@ def test_metricas_do_levantamento(levantar, catalogo):
     assert portal.anos == {"2024": Atividade(3, 2), "2025": Atividade(1, 1)}
     assert (portal.ramos, portal.ramo_padrao, portal.ramo_mais_recente) == (2, "main", "dev")
     assert portal.sha == "sha1"  # o SHA do ramo padrão medido, para reproduzir a tabela (RNF03)
+    assert [(r.nome, r.sha) for r in portal.pontas] == [("main", "ponta-main"), ("dev", "ponta-dev")]
     assert MINIMO_COMENTARIOS == 3
 
     assert vazio.repositorio == VAZIO and "vazio" in vazio.erro
@@ -134,7 +135,7 @@ def test_csv_tem_colunas_por_semestre_e_ano_e_nenhum_dado_pessoal(levantar, cata
     assert not any(autor in texto for autor in ("autor-um", "autor-dois", "autor-tres"))
 
 
-@pytest.mark.parametrize("caso", [ListarInventario, ExportarInventarioCsv])
+@pytest.mark.parametrize("caso", [ListarInventario, ExportarInventarioCsv, ExportarRamosCsv])
 def test_inventario_so_para_admin(catalogo, caso):
     with pytest.raises(AcessoNegado):
         caso(catalogo)(Usuario("u1", Papel.USUARIO))
@@ -144,3 +145,14 @@ def test_listar_inventario(levantar, catalogo):
     levantar("fabrica-ifc")
     assert [l.repositorio for l in ListarInventario(catalogo)(ADMIN)] == [fakes.REPO, VAZIO]
 
+
+
+def test_csv_dos_ramos_reproduz_as_pontas(levantar, catalogo):
+    levantar("fabrica-ifc")
+    linhas = list(csv.DictReader(io.StringIO(ExportarRamosCsv(catalogo)(ADMIN))))
+    assert [(l["repositorio"], l["ramo"], l["padrao"], l["sha"]) for l in linhas] == [
+        ("fabrica-ifc/portal", "main", "sim", "ponta-main"),
+        ("fabrica-ifc/portal", "dev", "não", "ponta-dev"),
+    ]
+    assert linhas[0]["ultimo_commit"].startswith("2025-02-10")
+    assert linhas[0]["levantado_em"]
