@@ -15,7 +15,8 @@
 ## Próximo passo
 
 1. `/pr` e `/merge` da SPEC-003, revisada em 2026-10-18 sem ajustes; as decisões foram para `pendencias.md`. Marco Fatia vertical em 2026-10-21.
-2. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
+2. `/plano 024` (arquivos de todos os ramos), elegível quando a SPEC-003 chegar à `dev`. A SPEC-006 já é elegível e pode andar em paralelo.
+3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
 
@@ -56,3 +57,4 @@
 | 2026-10-18 | SPEC-003: tarefa 11 concluída (espera da cota de embeddings no 429) |
 | 2026-10-18 | SPEC-003 verificada: todos os critérios passaram (terceira rodada, `fabricaTransparencia` com 155 chunks da classe A3) |
 | 2026-10-18 | SPEC-003 revisada: sem ajustes; pendências novas (data de coleta, cota diária) e dado da classe A3 levado ao orientador |
+| 2026-10-18 | Roadmap revisado: SPEC-025 (linha do tempo e perguntas de histórico) nova; SPEC-008 com a autoria de commits, PRs e revisões pelo handle |
