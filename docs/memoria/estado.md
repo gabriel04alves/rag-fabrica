@@ -5,6 +5,7 @@
 ## Agora
 
 - Fase: implementação.
+- **SPEC-003** (ingestão completa: classe A3, classificação e segredos) está em andamento na branch `feat/003-ingestao-completa`, com o Plano aprovado em 2026-10-18. A spec está em [`ativas/`](../specs/ativas/003-ingestao-completa.md).
 - **SPEC-002** (inventário da organização e projetos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/002-inventario-projetos.md). O [PR #5](https://github.com/gabriel04alves/rag-fabrica/pull/5) está pronto para revisão.
   - Verificada: 179 testes, 6 contratos do import-linter e o inventário real dos 46 repositórios da `fabricadesoftware-ifc`, com as pontas de 576 ramos.
   - Revisada três vezes; as decisões abriram pendências para o orientador (classe A3 fraca), para o ADR-0017 (todos os ramos) e para o acesso do token aos privados.
@@ -13,10 +14,8 @@
 
 ## Próximo passo
 
-1. Revisão do PR #5 no GitHub e `/merge`.
-2. Revisão e `/merge` do PR do roadmap (ADR-0017 aceito, SPEC-024 nova).
-3. `/plano 003`: ingestão completa (classe A3 com commits de todos os ramos, classificação e segredos), do marco Fatia vertical (2026-10-21). Depois, `/plano 024` (arquivos de todos os ramos).
-4. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
+1. `/implementar` da SPEC-003, do marco Fatia vertical (2026-10-21). Depois, `/plano 024` (arquivos de todos os ramos).
+2. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
 
@@ -50,3 +49,4 @@
 | 2026-10-18 | SPEC-002: terceira verificação (pontas dos ramos reproduzem as contagens) e terceira revisão, sem ajustes |
 | 2026-10-18 | SPEC-002 concluída |
 | 2026-10-18 | Roadmap revisado: ADR-0017 aceito, SPEC-024 (todos os ramos) depois da 003; ajustes nas 003, 004, 005 e 015 |
+| 2026-10-18 | SPEC-003 (ingestão completa) planejada e aprovada |
