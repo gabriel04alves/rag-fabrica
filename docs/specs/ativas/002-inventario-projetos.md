@@ -173,36 +173,36 @@ Os módulos novos cabem nos cinco contratos atuais. Entra um sexto, "A interface
 
 ## Verificação
 
-**2026-10-18, commit `cfe1133`.** Todos os critérios passaram.
+**2026-10-18, commit `4b80ac3`.** Segunda rodada, depois das tarefas 11 a 13 da revisão. Todos os critérios passaram. A rodada anterior (commit `cfe1133`) incluiu os passos manuais na interface, conferidos pelo humano.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
-| Inventário com as métricas | `test_metricas_do_levantamento`, `test_sem_readme_docs_nem_adr`; job real 4 na organização `fabricadesoftware-ifc`; página conferida pelo humano | Passou: 46 repositórios em 2 min 13 s, 3 vazios como linha com erro |
-| Job de inventário sem travar, com status e erros | `test_worker_executa_inventario`, `test_recupera_jobs_interrompidos`, `test_executar_*`; leitura de `jobs` por outro processo durante o job real (1 ms, status `executando`); painel de jobs conferido pelo humano | Passou. Os jobs reais 1 a 3 falharam por token e ficaram com `erro` e mensagem (RNF02) |
-| CSV sem dados pessoais | `test_csv_tem_colunas_por_semestre_e_ano_e_nenhum_dado_pessoal`; CSV real sem `@`; download conferido pelo humano | Passou |
-| Projeto com dois repositórios no seletor | `test_projeto_com_dois_repositorios_no_seletor_de_escopo`, `test_projeto_com_dois_repositorios_vira_escopo`; manual: projeto criado, associado e visível no seletor do chat | Passou. O passo manual usou um repositório; os dois repositórios ficam cobertos pelo `AppTest` |
-| Ingestão por job com o `Ingerir` | `test_worker_executa_ingestao_com_o_caso_de_uso_da_spec_001`, `test_marcar_para_ingestao_grava_jobs`, `test_pagina_executando_trabalho_do_worker_quebra_o_contrato`; job real 5 pela interface | Passou: `fabricaTransparencia` com 37 chunks de código e 3 de documentação, e uma pergunta respondida com fontes |
-| Papel de admin no núcleo | `test_casos_de_admin_recusam_usuario`, `test_fila_so_para_admin`, `test_inventario_so_para_admin`, `test_usuario_sem_papel_nao_ve_as_paginas_de_admin` | Passou |
-| Token fora de log, `jobs` e tela | `test_erro_http_nao_expoe_o_token`, `test_token_nao_vaza_para_jobs_quando_a_api_falha`, `test_painel_de_jobs_mostra_erro_sem_token`, `test_so_a_composicao_le_o_ambiente`; busca do token real em `catalogo.db`, no WAL e nos logs do worker | Passou: não aparece em nenhum |
+| Inventário com as métricas | Testes de `LevantarInventario` (com ramos e SHA); job real 6 na `fabricadesoftware-ifc`; página renderizada com `AppTest` sobre o banco real | Passou: 46 repositórios em 1 min 29 s, com as colunas Ramos, Ramo padrão, Ramo mais recente e SHA |
+| Job de inventário sem travar, com status e erros | Testes do worker e da fila; leitura de `jobs` por outro processo durante o job real (status `executando`, abaixo de 1 ms) | Passou. Os 3 repositórios vazios ficaram como "repositório vazio, sem commits" |
+| CSV sem dados pessoais | `test_csv_tem_colunas_por_semestre_e_ano_e_nenhum_dado_pessoal`; CSV real com `ramos`, `ramo_padrao`, `ramo_mais_recente` e `sha`, sem `@` | Passou |
+| Projeto com dois repositórios no seletor | `AppTest` com dois repositórios; chat real renderizado com o projeto criado na primeira rodada | Passou |
+| Ingestão por job com o `Ingerir` | Testes e contrato do import-linter; job real 5 da primeira rodada | Passou |
+| Papel de admin no núcleo | Testes de recusa em cada caso de uso de admin | Passou |
+| Token fora de log, `jobs` e tela | Testes do adaptador e da composição; busca do token real no `catalogo.db` e no log do worker | Passou: não aparece |
 | `uv run lint-imports` | Comando | Passou: 6 contratos |
-| Testes | `uv run pytest` | Passou: 173 |
+| Testes | `uv run pytest` | Passou: 176 |
 
 ```text
-================= 173 passed, 1 deselected, 1 warning in 6.67s =================
+================= 176 passed, 1 deselected, 1 warning in 6.29s =================
 A interface não executa trabalho do worker (RF02) KEPT
 Contracts: 6 kept, 0 broken.
 
-job 4 (inventario) concluido: {'repositorios': 46, 'com_erro': 3, 'erros': [...]}
-job 5 (ingestao) concluido: {'codigo': 37, 'documentacao': 3}
+job 6 (inventario) concluido: {'repositorios': 46, 'com_erro': 3, 'erros': [... 'repositório vazio, sem commits' ...]}
+FabricaAD_backend            ramos=56 padrao=main recente=dev sha=69086be commits=143
+fabricaHackathon_frontEnd    ramos=18 padrao=main recente=dev sha=84018a7 commits=235
+banco na versão 4 (migrações 003 e 004 aplicadas)
 ```
 
-O que o levantamento real mostrou, para o `/revisar`:
+O que a segunda rodada mudou nos números:
 
-- **Classe A3 fraca na organização:** 2 issues e 25 PRs com 3 ou mais comentários, somando os 46 repositórios. Pela tabela do levantamento na skill, menos de 10 nos três projetos escolhidos pede aviso ao orientador.
-- **Ramo padrão:** o inventário mede só o ramo padrão do clone. Dez repositórios têm só o README nele, e alguns têm muitos commits (`fabricaHackathon_frontEnd`: 157), o que sugere que o código está em outro ramo.
-- **Visibilidade:** nenhum repositório privado apareceu; falta saber se a organização não tem nenhum ou se o token não os alcança.
-- **ADR:** só um repositório tem ADR (`Fabroku_BackEnd`).
-- **Repositório vazio:** a linha de erro traz a mensagem crua do git; uma mensagem como "repositório vazio" leria melhor.
+- **Commits de todos os ramos:** `FabricaAD_backend` passou de 1 para 143 commits contados, e `fabricaHackathon_frontEnd`, de 157 para 235.
+- **Trabalho fora do ramo padrão:** em 28 dos 46 repositórios, o ramo com o commit mais recente não é o padrão (em geral, `dev`). Isso reforça o [ADR-0017](../../adr/0017-ingerir-todos-os-ramos.md).
+- **Arquivos e linhas:** continuam medidos no ramo padrão, como previsto até o ADR-0017.
 
 ## Revisão acadêmica
 
