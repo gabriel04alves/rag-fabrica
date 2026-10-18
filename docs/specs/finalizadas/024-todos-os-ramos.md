@@ -1,6 +1,6 @@
 # SPEC-024: Ingestão de todos os ramos: blobs deduplicados, ramo como metadado e SHA citável
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-18)
 - **Tipo:** feat
 - **Requisitos:** RF12, RF15, RNF03, RF02 (parcial), RNF02
 - **CBBs:** C1, C2

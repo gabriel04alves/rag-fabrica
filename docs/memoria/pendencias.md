@@ -26,7 +26,7 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 
 - [ ] **Versões quase iguais no top-k (revisão da SPEC-024):** com todos os ramos, a busca "Onde está definido o model de usuário no Django?" no `FabricaAD_backend` trouxe 4 versões do mesmo `usuario/models.py` entre os 5 primeiros. Decidir na SPEC-007 se a recuperação mantém só a versão mais próxima de cada caminho, antes do golden e da SPEC-010, porque muda o Recall@k.
 - [ ] **Ramo na citação (revisão da SPEC-024):** o rótulo da fonte não mostra o ramo, e o código de um ramo de feature antigo parece ser o atual. Decidir na SPEC-007 se o rótulo e o prompt mostram o ramo quando ele não é o padrão (RF12).
-- [ ] **Skill `tcc-rag-fabrica`, ordem de corte:** `references/decisoes.md` e `docs/specs/README.md` ainda citam reduzir a SPEC-024 num atraso; ela foi entregue inteira. Tirar o passo no `/pr` da SPEC-024.
+- [x] **Ordem de corte:** `docs/specs/README.md` ainda citava reduzir a SPEC-024 num atraso; ela foi entregue inteira. Fechada em 2026-10-18 no `/pr` da SPEC-024: o passo saiu da ordem de corte. A skill (`references/decisoes.md`) não citava a SPEC-024.
 
 ## Escopo
 
