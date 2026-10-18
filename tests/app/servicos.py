@@ -9,6 +9,8 @@ from rag_fabrica.aplicacao.projetos import (
     CriarProjeto,
     EscopoDoProjeto,
     ListarProjetos,
+    RemoverProjeto,
+    RenomearProjeto,
 )
 from rag_fabrica.aplicacao.responder import Responder
 from rag_fabrica.dominio import Usuario
@@ -38,6 +40,8 @@ def servicos_falsos(
         listar_projetos=ListarProjetos(catalogo),
         escopo_do_projeto=EscopoDoProjeto(catalogo),
         criar_projeto=CriarProjeto(catalogo, relogio),
+        renomear_projeto=RenomearProjeto(catalogo),
+        remover_projeto=RemoverProjeto(catalogo),
         associar_repositorios=AssociarRepositorios(catalogo),
         listar_inventario=ListarInventario(catalogo),
         exportar_inventario_csv=ExportarInventarioCsv(catalogo),
