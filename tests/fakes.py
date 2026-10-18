@@ -3,6 +3,7 @@
 import math
 import re
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import UTC, datetime
 
 from rag_fabrica.dominio import (
@@ -10,9 +11,17 @@ from rag_fabrica.dominio import (
     Captura,
     ClasseAtivo,
     Chunk,
+    Commit,
     Consulta,
+    Discussoes,
+    Job,
+    LinhaInventario,
+    MetadadosRepositorio,
+    Projeto,
+    Ramo,
     Repositorio,
     RepositorioIndexado,
+    StatusJob,
     Trecho,
 )
 
@@ -105,6 +114,8 @@ class CatalogoFalso:
     def __init__(self):
         self.repositorios: dict[str, RepositorioIndexado] = {}
         self.consultas: list[Consulta] = []
+        self.inventario: list[LinhaInventario] = []
+        self.projetos: dict[int, Projeto] = {}
 
     def registrar_repositorio(self, indexado: RepositorioIndexado) -> None:
         self.repositorios[indexado.repositorio.nome_completo] = indexado
@@ -114,6 +125,86 @@ class CatalogoFalso:
 
     def registrar_consulta(self, consulta: Consulta) -> None:
         self.consultas.append(consulta)
+
+    def salvar_inventario(self, linhas) -> None:
+        self.inventario = list(linhas)
+
+    def listar_inventario(self) -> list[LinhaInventario]:
+        return list(self.inventario)
+
+    def criar_projeto(self, nome: str, criado_em: datetime) -> Projeto:
+        if any(p.nome == nome for p in self.projetos.values()):
+            raise ValueError(f"Já existe um projeto chamado {nome!r}")
+        projeto = Projeto(len(self.projetos) + 1, nome, [])
+        self.projetos[projeto.id] = projeto
+        return projeto
+
+    def associar(self, projeto_id: int, repositorios) -> None:
+        self.projetos[projeto_id] = replace(self.projetos[projeto_id], repositorios=list(repositorios))
+
+    def listar_projetos(self) -> list[Projeto]:
+        return sorted(self.projetos.values(), key=lambda p: p.nome)
+
+
+class OrganizacaoFalsa:
+    def __init__(self, metadados: list[MetadadosRepositorio], discussoes: dict[str, Discussoes] | None = None):
+        self.metadados = metadados
+        self.discussoes = discussoes or {}
+
+    def listar_repositorios(self, org: str) -> list[MetadadosRepositorio]:
+        return [m for m in self.metadados if m.repositorio.owner == org]
+
+    def contar_discussoes(self, repositorio: Repositorio, minimo: int) -> Discussoes:
+        return self.discussoes.get(repositorio.nome_completo, Discussoes(0, 0))
+
+
+class HistoricoFalso:
+    def __init__(self, commits: dict[str, list[Commit]], ramos: dict[str, list[Ramo]] | None = None):
+        self.commits_por_repo = commits
+        self.ramos_por_repo = ramos or {}
+
+    def commits(self, repositorio: Repositorio) -> list[Commit]:
+        return self.commits_por_repo.get(repositorio.nome_completo, [])
+
+    def ramos(self, repositorio: Repositorio) -> list[Ramo]:
+        return self.ramos_por_repo.get(repositorio.nome_completo, [])
+
+
+class FilaFalsa:
+    def __init__(self):
+        self.jobs: dict[int, Job] = {}
+
+    def enfileirar(self, tipo, parametros, solicitado_por, criado_em) -> Job:
+        job = Job(len(self.jobs) + 1, tipo, dict(parametros), StatusJob.PENDENTE, solicitado_por, criado_em)
+        self.jobs[job.id] = job
+        return job
+
+    def proximo(self, iniciado_em) -> Job | None:
+        for job in sorted(self.jobs.values(), key=lambda j: j.id):
+            if job.status is StatusJob.PENDENTE:
+                self.jobs[job.id] = replace(job, status=StatusJob.EXECUTANDO, iniciado_em=iniciado_em)
+                return self.jobs[job.id]
+        return None
+
+    def concluir(self, job_id, resultado, concluido_em) -> None:
+        self.jobs[job_id] = replace(
+            self.jobs[job_id], status=StatusJob.CONCLUIDO, resultado=resultado, concluido_em=concluido_em
+        )
+
+    def falhar(self, job_id, erro, concluido_em) -> None:
+        self.jobs[job_id] = replace(self.jobs[job_id], status=StatusJob.ERRO, erro=erro, concluido_em=concluido_em)
+
+    def interromper_executando(self, concluido_em) -> int:
+        executando = [j for j in self.jobs.values() if j.status is StatusJob.EXECUTANDO]
+        for job in executando:
+            self.falhar(job.id, "interrompido: o worker parou durante a execução", concluido_em)
+        return len(executando)
+
+    def obter(self, job_id) -> Job:
+        return self.jobs[job_id]
+
+    def listar(self, limite) -> list[Job]:
+        return sorted(self.jobs.values(), key=lambda j: -j.id)[:limite]
 
 
 class RelogioFalso:

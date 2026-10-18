@@ -6,14 +6,22 @@ fakes em memória.
 
 from collections.abc import Sequence
 from datetime import datetime
-from typing import Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 from rag_fabrica.dominio import (
     Captura,
     Chunk,
+    Commit,
     Consulta,
+    Discussoes,
+    Job,
+    LinhaInventario,
+    MetadadosRepositorio,
+    Projeto,
+    Ramo,
     Repositorio,
     RepositorioIndexado,
+    TipoJob,
     Trecho,
 )
 
@@ -25,6 +33,28 @@ class Coletor(Protocol):
     """Traz um repositório para a camada bruta e lê seus arquivos de texto."""
 
     def capturar(self, repositorio: Repositorio) -> Captura: ...
+
+
+@runtime_checkable
+class Historico(Protocol):
+    """Commits de um repositório já capturado na camada bruta."""
+
+    def commits(self, repositorio: Repositorio) -> list[Commit]:
+        """Commits de todos os ramos, sem repetir, com o autor como id opaco (RNF04)."""
+        ...
+
+    def ramos(self, repositorio: Repositorio) -> list[Ramo]: ...
+
+
+@runtime_checkable
+class Organizacao(Protocol):
+    """Metadados da organização no GitHub, para o inventário (C1)."""
+
+    def listar_repositorios(self, org: str) -> list[MetadadosRepositorio]: ...
+
+    def contar_discussoes(self, repositorio: Repositorio, minimo: int) -> Discussoes:
+        """Issues e PRs com `minimo` comentários ou mais, contando os de revisão."""
+        ...
 
 
 @runtime_checkable
@@ -68,6 +98,49 @@ class Catalogo(Protocol):
 
     def registrar_consulta(self, consulta: Consulta) -> None: ...
 
+    def salvar_inventario(self, linhas: Sequence[LinhaInventario]) -> None:
+        """Substitui o levantamento anterior."""
+        ...
+
+    def listar_inventario(self) -> list[LinhaInventario]: ...
+
+    def criar_projeto(self, nome: str, criado_em: datetime) -> Projeto:
+        """Levanta `ValueError` se o nome já existe."""
+        ...
+
+    def associar(self, projeto_id: int, repositorios: Sequence[Repositorio]) -> None:
+        """Substitui os repositórios do projeto."""
+        ...
+
+    def listar_projetos(self) -> list[Projeto]: ...
+
+
+@runtime_checkable
+class Fila(Protocol):
+    """A tabela `jobs` (RF02, RNF02)."""
+
+    def enfileirar(
+        self, tipo: TipoJob, parametros: dict[str, Any], solicitado_por: str, criado_em: datetime
+    ) -> Job: ...
+
+    def proximo(self, iniciado_em: datetime) -> Job | None:
+        """Reserva o job pendente mais antigo, ou `None` se a fila está vazia."""
+        ...
+
+    def concluir(self, job_id: int, resultado: dict[str, Any], concluido_em: datetime) -> None: ...
+
+    def falhar(self, job_id: int, erro: str, concluido_em: datetime) -> None: ...
+
+    def interromper_executando(self, concluido_em: datetime) -> int:
+        """Marca como erro os jobs que ficaram em execução; devolve quantos."""
+        ...
+
+    def obter(self, job_id: int) -> Job: ...
+
+    def listar(self, limite: int) -> list[Job]:
+        """Os mais recentes primeiro."""
+        ...
+
 
 @runtime_checkable
 class Relogio(Protocol):
@@ -82,8 +155,11 @@ __all__ = [
     "Catalogo",
     "Coletor",
     "Embedder",
+    "Fila",
     "Gerador",
+    "Historico",
     "IndiceVetorial",
+    "Organizacao",
     "Relogio",
     "Vetor",
 ]

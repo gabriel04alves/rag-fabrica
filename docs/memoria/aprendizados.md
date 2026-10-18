@@ -11,8 +11,16 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 - **2026-10-18:** no ChromaDB 1.5, a collection precisa de `embedding_function=None` ao criar e ao abrir. Sem isso, o Chroma usa a função padrão, que baixa um modelo ONNX. O espaço cosseno e os parâmetros HNSW vão em `configuration={"hnsw": {...}}`, não mais em `metadata`. Com `embedding_function=None`, ler `collection.configuration` emite um `DeprecationWarning` ("legacy embedding function config"), que é inofensivo.
 - **2026-10-18:** o ChromaDB exige nome de collection com 3 a 512 caracteres de `[a-zA-Z0-9._-]`, começando e terminando em letra ou número.
 - **2026-10-18:** o import-linter com `include_external_packages = true` também confere módulos da biblioteca padrão. Um contrato `forbidden` com `sqlite3` pega o import no núcleo.
+- **2026-10-18:** o import-linter só confere módulos de pacotes com `__init__.py`. As páginas do `st.navigation` em `app/app_pages/` precisam dele, ou os imports delas escapam dos contratos.
+- **2026-10-18:** o `AppTest` do Streamlit não simula a seleção de linhas de `st.dataframe(on_select=...)`. Para uma ação que precisa de teste, use um widget de seleção (`st.multiselect`) ao lado da tabela.
+
+- **2026-10-18:** a organização `fabricadesoftware-ifc` recusa fine-grained token com validade acima de 366 dias (403 `FORBIDDEN` na GraphQL), mesmo para dados públicos. No GitHub, mudar a validade é regenerar o token, o que invalida o valor anterior (401 até trocar no `.env`).
 
 ## Modelos
 
 - **2026-10-04:** o Gemini Embedding 2 só existe como preview na Gemini API ([modelo](https://ai.google.dev/gemini-api/docs/models/gemini-embedding-2-preview)). O `gemini-embedding-001` limita o chunk a 2.048 tokens.
 - **2026-10-18:** abaixo das 3.072 dimensões, os vetores do `gemini-embedding-001` não vêm normalizados. Com `output_dimensionality=768`, é preciso renormalizar antes de gravar, ou a distância cosseno e o ranking mudam sem nenhum erro visível ([documentação](https://ai.google.dev/gemini-api/docs/embeddings)).
+
+## Processo
+
+- **2026-10-18:** a spec tem `## Verificação` e, dentro do Plano, `### Verificação de cada critério`. Um script que procura `"## Verificação"` casa primeiro com o subtítulo e apaga o fim do Plano e as Tarefas, como aconteceu na SPEC-001 e na SPEC-002. Procure o título com a quebra de linha: `"\n## Verificação\n"`.

@@ -71,3 +71,56 @@ def test_token_vai_no_cabecalho_e_nunca_na_url():
 
 def test_sem_token_o_ambiente_nao_muda():
     assert ambiente_com_token({"PATH": "/bin"}, None) == {"PATH": "/bin"}
+
+
+def test_historico_le_o_git_log_sem_expor_o_email(tmp_path, origem):
+    subprocess.run(
+        ["git", "-c", "user.name=Outra Pessoa", "-c", "user.email=outra@exemplo.invalid",
+         "commit", "-q", "--allow-empty", "-m", "segundo", "--date=2025-08-01T10:00:00+00:00"],
+        cwd=origem, check=True, env={"GIT_COMMITTER_DATE": "2025-08-01T10:00:00+00:00", "PATH": "/usr/bin:/bin"},
+    )
+    coletor = _coletor(tmp_path)
+    coletor.capturar(REPO)
+    commits = coletor.commits(REPO)
+    assert len(commits) == 2
+    # do mais antigo ao mais recente na história: o último é o datado de 2025
+    assert commits[1].data.year == 2025 and commits[1].data.tzinfo is not None
+    assert commits[0].autor != commits[1].autor
+    assert all("@" not in c.autor and "exemplo" not in c.autor for c in commits)
+
+
+def test_historico_sem_clone_falha_com_mensagem(tmp_path):
+    with pytest.raises(RuntimeError, match="camada bruta"):
+        _coletor(tmp_path).commits(REPO)
+
+
+def test_historico_le_todos_os_ramos(tmp_path, origem):
+    _git(origem, "switch", "-q", "-c", "dev")
+    (origem / "src" / "novo.py").write_text("x = 1\n")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "trabalho no dev")
+    _git(origem, "switch", "-q", "main")
+    coletor = _coletor(tmp_path)
+    captura = coletor.capturar(REPO)
+    # os arquivos continuam os do ramo padrão
+    assert "src/novo.py" not in {a.caminho for a in captura.arquivos}
+    # os commits vêm de todos os ramos, sem repetir
+    assert len(coletor.commits(REPO)) == 2
+    ramos = {r.nome: r for r in coletor.ramos(REPO)}
+    assert set(ramos) == {"main", "dev"}
+    assert ramos["main"].padrao and not ramos["dev"].padrao
+    assert ramos["dev"].ultimo_commit >= ramos["main"].ultimo_commit
+    # a ponta de cada ramo, para reproduzir a contagem (RNF03)
+    assert ramos["main"].sha == _git(origem, "rev-parse", "main")
+    assert ramos["dev"].sha == _git(origem, "rev-parse", "dev")
+
+
+def test_repositorio_vazio_falha_com_mensagem_clara(tmp_path):
+    vazio = tmp_path / "origem" / "fabrica-ifc" / "portal"
+    vazio.mkdir(parents=True)
+    _git(vazio, "init", "-q", "-b", "main")
+    coletor = _coletor(tmp_path)
+    for _ in range(2):  # no clone novo e no clone que já existe
+        with pytest.raises(RuntimeError) as erro:
+            coletor.capturar(REPO)
+        assert str(erro.value) == "repositório vazio, sem commits"

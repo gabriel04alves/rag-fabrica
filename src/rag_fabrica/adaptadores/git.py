@@ -4,12 +4,14 @@ O clone é completo, e não raso, porque a autoria (SPEC-008) lê o `git log`.
 """
 
 import base64
+import hashlib
 import os
 import subprocess
 from collections.abc import Mapping
+from datetime import datetime
 from pathlib import Path
 
-from rag_fabrica.dominio import Arquivo, Captura, Repositorio
+from rag_fabrica.dominio import Arquivo, Captura, Commit, Ramo, Repositorio
 
 
 def ambiente_com_token(base: Mapping[str, str], token: str | None) -> dict[str, str]:
@@ -36,20 +38,73 @@ class ColetorGit:
         # Herda PATH e afins do processo; o token entra só como cabeçalho.
         self._ambiente = ambiente_com_token(dict(os.environ), token)
 
+    def _destino(self, repositorio: Repositorio) -> Path:
+        return self._dir_bruto / repositorio.owner / repositorio.nome
+
     def capturar(self, repositorio: Repositorio) -> Captura:
-        destino = self._dir_bruto / repositorio.owner / repositorio.nome
+        destino = self._destino(repositorio)
         if (destino / ".git").is_dir():
             self._git(destino, "fetch", "--prune", "--quiet", "origin")
+            self._exigir_commits(destino)
             self._git(destino, "reset", "--hard", "--quiet", "origin/HEAD")
         else:
             destino.parent.mkdir(parents=True, exist_ok=True)
             url = f"{self._url_base}/{repositorio.nome_completo}"
             self._git(destino.parent, "clone", "--quiet", url, destino.name)
+            self._exigir_commits(destino)
         return Captura(
             repositorio=repositorio,
             sha=self._git(destino, "rev-parse", "HEAD").strip(),
             arquivos=list(self._arquivos(destino)),
         )
+
+    def _clone(self, repositorio: Repositorio) -> Path:
+        destino = self._destino(repositorio)
+        if not (destino / ".git").is_dir():
+            raise RuntimeError(f"{repositorio.nome_completo} não está na camada bruta")
+        return destino
+
+    def commits(self, repositorio: Repositorio) -> list[Commit]:
+        """Commits de todos os ramos do remoto, cada um uma vez (ADR-0017).
+
+        O e-mail do autor vira um hash aqui mesmo e não sai do adaptador (RNF04).
+        """
+        destino = self._clone(repositorio)
+        saida = self._git(destino, "log", "--remotes=origin", "--reverse", "--format=%aI%x09%ae")
+        commits = []
+        for linha in saida.splitlines():
+            data, email = linha.split("\t", 1)
+            autor = hashlib.sha256(email.strip().lower().encode()).hexdigest()[:16]
+            commits.append(Commit(datetime.fromisoformat(data), autor))
+        return commits
+
+    def ramos(self, repositorio: Repositorio) -> list[Ramo]:
+        """Os ramos do remoto, com a data do último commit e qual é o padrão."""
+        destino = self._clone(repositorio)
+        padrao = self._git(destino, "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD").strip()
+        saida = self._git(
+            destino, "for-each-ref", "--format=%(refname)%09%(committerdate:iso-strict)%09%(objectname)",
+            "refs/remotes/origin",
+        )
+        ramos = []
+        for linha in saida.splitlines():
+            ref, data, sha = linha.split("\t", 2)
+            if ref == "refs/remotes/origin/HEAD":
+                continue
+            ramos.append(
+                Ramo(
+                    ref.removeprefix("refs/remotes/origin/"),
+                    datetime.fromisoformat(data),
+                    ref == padrao,
+                    sha,
+                )
+            )
+        return ramos
+
+    def _exigir_commits(self, destino: Path) -> None:
+        """Um repositório criado no GitHub e nunca usado clona sem nenhum ramo."""
+        if not self._git(destino, "for-each-ref", "--count=1", "refs/remotes/origin").strip():
+            raise RuntimeError("repositório vazio, sem commits")
 
     def _arquivos(self, raiz: Path):
         for caminho in self._git(raiz, "ls-files", "-z").split("\0"):
