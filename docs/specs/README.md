@@ -42,7 +42,7 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | Ordem | Spec | Título | Requisitos | CBBs | Depende de | Marco | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | [001](finalizadas/001-fatia-vertical.md) | Fatia vertical: scaffold, um repositório e uma pergunta com citação | RF06 (parcial), RF12, RF16 (parcial), RNF01, RNF05, RNF08 | B2, Suporte | — | Fatia vertical (2026-10-18) | Concluída |
-| 2 | [003](ativas/003-ingestao-completa.md) | Ingestão completa: issues, PRs e commits de todos os ramos, classificação e filtro de segredos | RF15, RF18, RF12, RNF02 | C1, C2 | SPEC-001 | Fatia vertical (2026-10-21) | Em andamento |
+| 2 | [003](finalizadas/003-ingestao-completa.md) | Ingestão completa: issues, PRs e commits de todos os ramos, classificação e filtro de segredos | RF15, RF18, RF12, RNF02 | C1, C2 | SPEC-001 | Fatia vertical (2026-10-21) | Concluída |
 | 3 | [002](finalizadas/002-inventario-projetos.md) | Inventário da organização e projetos na interface | RF01, RNF02, RNF05 | C1, B3 | SPEC-001 | Núcleo (2026-10-25) | Concluída |
 | 4 | [024](backlog/024-todos-os-ramos.md) | Ingestão de todos os ramos: blobs deduplicados, ramo como metadado e SHA citável | RF12, RF15, RNF03, RF02 (parcial), RNF02 | C1, C2 | SPEC-002, SPEC-003 | Núcleo (2026-10-25) | Rascunho |
 | 5 | [004](backlog/004-golden.md) | Golden: formato, validador, teste do A3 e primeiras perguntas | RF08 | B2, Avaliação | SPEC-002, SPEC-003, SPEC-024, `pendência: Golden` | Núcleo (2026-10-25) | Rascunho |

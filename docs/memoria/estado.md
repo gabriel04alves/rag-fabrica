@@ -5,16 +5,19 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-003** (ingestão completa: classe A3, classificação e segredos): tarefas concluídas em 2026-10-18 na branch `feat/003-ingestao-completa` ([PR #7](https://github.com/gabriel04alves/rag-fabrica/pull/7), em rascunho), inclusive a tarefa 11, que respeita a cota de embeddings no 429. São 251 testes e 6 contratos do import-linter. A spec está em [`ativas/`](../specs/ativas/003-ingestao-completa.md).
+- **SPEC-003** (ingestão completa: classe A3, classificação e segredos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/003-ingestao-completa.md). O [PR #7](https://github.com/gabriel04alves/rag-fabrica/pull/7) está pronto para revisão.
+  - Verificada em três rodadas. A terceira passou em todos os critérios: 251 testes, 6 contratos e o `fabricaTransparencia` real com 195 chunks, 155 deles da classe A3. A pergunta de "por quê" foi respondida citando commit, issue e PR.
+  - Revisada sem ajustes. As decisões abriram pendências (data de coleta e cota diária de embeddings), uma lacuna na skill e o dado da classe A3 para o orientador.
+- O roadmap revisado (PR #8, SPEC-025 nova) foi integrado à `dev`.
 - **SPEC-002** (inventário da organização e projetos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/002-inventario-projetos.md). O [PR #5](https://github.com/gabriel04alves/rag-fabrica/pull/5) está pronto para revisão.
   - Verificada: 179 testes, 6 contratos do import-linter e o inventário real dos 46 repositórios da `fabricadesoftware-ifc`, com as pontas de 576 ramos.
   - Revisada três vezes; as decisões abriram pendências para o orientador (classe A3 fraca), para o ADR-0017 (todos os ramos) e para o acesso do token aos privados.
 - **SPEC-001** (fatia vertical) foi concluída e integrada à `dev` (PR #3), assim como o roadmap revisado (PR #4).
-- O código fica em `src/rag_fabrica/`: domínio, portas, aplicação (`ingerir`, `responder`), adaptadores (git, Chroma, Gemini, SQLite), composição, app Streamlit e o worker `rag-worker`.
+- O código fica em `src/rag_fabrica/`: domínio, portas, aplicação (`ingerir`, `responder`), adaptadores (git, GitHub, Chroma, Gemini, SQLite), composição, app Streamlit e o worker `rag-worker`.
 
 ## Próximo passo
 
-1. `/pr` e `/merge` da SPEC-003, revisada em 2026-10-18 sem ajustes; as decisões foram para `pendencias.md`. Marco Fatia vertical em 2026-10-21.
+1. Revisão do PR #7 no GitHub e `/merge`: fecha o marco Fatia vertical (2026-10-21).
 2. `/plano 024` (arquivos de todos os ramos), elegível quando a SPEC-003 chegar à `dev`. A SPEC-006 já é elegível e pode andar em paralelo.
 3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
@@ -58,3 +61,4 @@
 | 2026-10-18 | SPEC-003 verificada: todos os critérios passaram (terceira rodada, `fabricaTransparencia` com 155 chunks da classe A3) |
 | 2026-10-18 | SPEC-003 revisada: sem ajustes; pendências novas (data de coleta, cota diária) e dado da classe A3 levado ao orientador |
 | 2026-10-18 | Roadmap revisado: SPEC-025 (linha do tempo e perguntas de histórico) nova; SPEC-008 com a autoria de commits, PRs e revisões pelo handle |
+| 2026-10-18 | SPEC-003 concluída |

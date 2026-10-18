@@ -1,6 +1,6 @@
 # SPEC-003: Ingestão completa: issues, PRs e commits de todos os ramos, classificação e filtro de segredos
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-18)
 - **Tipo:** feat
 - **Requisitos:** RF15, RF18, RF12, RNF02
 - **CBBs:** C1, C2
