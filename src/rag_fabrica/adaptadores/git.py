@@ -1,6 +1,7 @@
 """Coletor por git: clone completo na camada bruta (ADR-0009, ADR-0011).
 
 O clone é completo, e não raso, porque a autoria (SPEC-008) lê o `git log`.
+Os arquivos saem da árvore de cada ramo do remoto, sem checkout (ADR-0017).
 """
 
 import base64
@@ -12,6 +13,8 @@ from datetime import datetime
 from pathlib import Path
 
 from rag_fabrica.dominio import Arquivo, Captura, Commit, MensagemCommit, Ramo, Repositorio
+
+MODO_LINK = "120000"
 
 
 def ambiente_com_token(base: Mapping[str, str], token: str | None) -> dict[str, str]:
@@ -42,23 +45,29 @@ class ColetorGit:
         return self._dir_bruto / repositorio.owner / repositorio.nome
 
     def capturar(self, repositorio: Repositorio, atualizar: bool = True) -> Captura:
-        """Clona ou atualiza o repositório; sem `atualizar`, só lê o clone (ADR-0009)."""
+        """Clona ou atualiza o repositório; sem `atualizar`, só lê o clone (ADR-0009).
+
+        Os arquivos são as versões de todos os ramos do remoto, cada par
+        caminho e blob uma vez, com os ramos que o contêm.
+        """
         destino = self._destino(repositorio)
         if not atualizar:
             destino = self._clone(repositorio)
         elif (destino / ".git").is_dir():
             self._git(destino, "fetch", "--prune", "--quiet", "origin")
             self._exigir_commits(destino)
-            self._git(destino, "reset", "--hard", "--quiet", "origin/HEAD")
         else:
             destino.parent.mkdir(parents=True, exist_ok=True)
             url = f"{self._url_base}/{repositorio.nome_completo}"
             self._git(destino.parent, "clone", "--quiet", url, destino.name)
             self._exigir_commits(destino)
+        ramos = self._ramos(destino)
+        padrao = next(r for r in ramos if r.padrao)
         return Captura(
             repositorio=repositorio,
-            sha=self._git(destino, "rev-parse", "HEAD").strip(),
-            arquivos=list(self._arquivos(destino)),
+            sha=padrao.sha,
+            arquivos=self._versoes(destino, ramos),
+            ramos=ramos,
         )
 
     def _clone(self, repositorio: Repositorio) -> Path:
@@ -108,7 +117,9 @@ class ColetorGit:
 
     def ramos(self, repositorio: Repositorio) -> list[Ramo]:
         """Os ramos do remoto, com a data do último commit e qual é o padrão."""
-        destino = self._clone(repositorio)
+        return self._ramos(self._clone(repositorio))
+
+    def _ramos(self, destino: Path) -> list[Ramo]:
         padrao = self._git(destino, "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD").strip()
         saida = self._git(
             destino, "for-each-ref", "--format=%(refname)%09%(committerdate:iso-strict)%09%(objectname)",
@@ -134,20 +145,49 @@ class ColetorGit:
         if not self._git(destino, "for-each-ref", "--count=1", "refs/remotes/origin").strip():
             raise RuntimeError("repositório vazio, sem commits")
 
-    def _arquivos(self, raiz: Path):
-        for caminho in self._git(raiz, "ls-files", "-z").split("\0"):
-            arquivo = raiz / caminho
-            if not caminho or arquivo.is_symlink() or not arquivo.is_file():
-                continue
+    def _versoes(self, raiz: Path, ramos: list[Ramo]) -> list[Arquivo]:
+        """Os pares caminho e blob de todos os ramos, lidos sem checkout."""
+        ramos_da_versao: dict[tuple[str, str], list[str]] = {}
+        for ramo in sorted(ramos, key=lambda r: r.nome):
+            arvore = self._git(raiz, "ls-tree", "-r", "-z", f"refs/remotes/origin/{ramo.nome}")
+            for entrada in filter(None, arvore.split("\0")):
+                meta, caminho = entrada.split("\t", 1)
+                modo, tipo, blob = meta.split()
+                # link simbólico e submódulo não são arquivos do repositório
+                if tipo == "blob" and modo != MODO_LINK:
+                    ramos_da_versao.setdefault((caminho, blob), []).append(ramo.nome)
+        conteudos = self._blobs(raiz, {blob for _, blob in ramos_da_versao})
+        versoes = []
+        for (caminho, blob), nomes in sorted(ramos_da_versao.items()):
             try:
-                yield Arquivo(caminho, arquivo.read_bytes().decode("utf-8"))
+                conteudo = conteudos[blob].decode("utf-8")
             except UnicodeDecodeError:
                 continue  # binário
+            versoes.append(Arquivo(caminho, conteudo, blob, tuple(nomes)))
+        return versoes
+
+    def _blobs(self, raiz: Path, blobs: set[str]) -> dict[str, bytes]:
+        """Lê todos os blobs num só processo, com `git cat-file --batch`."""
+        ordem = sorted(blobs)
+        saida = self._executar(raiz, ["cat-file", "--batch"], "".join(f"{b}\n" for b in ordem).encode())
+        conteudos = {}
+        posicao = 0
+        for blob in ordem:
+            fim_cabecalho = saida.index(b"\n", posicao)
+            _, _, tamanho = saida[posicao:fim_cabecalho].split()
+            inicio = fim_cabecalho + 1
+            conteudos[blob] = saida[inicio : inicio + int(tamanho)]
+            posicao = inicio + int(tamanho) + 1  # o conteúdo termina com uma quebra de linha
+        return conteudos
 
     def _git(self, cwd: Path, *args: str) -> str:
+        # Mesmas quebras de linha do modo texto do `subprocess`, para o `git log`.
+        return self._executar(cwd, list(args)).decode().replace("\r\n", "\n").replace("\r", "\n")
+
+    def _executar(self, cwd: Path, args: list[str], entrada: bytes | None = None) -> bytes:
         resultado = subprocess.run(
-            ["git", *args], cwd=cwd, env=self._ambiente, capture_output=True, text=True
+            ["git", *args], cwd=cwd, env=self._ambiente, input=entrada, capture_output=True
         )
         if resultado.returncode != 0:
-            raise RuntimeError(f"git {args[0]} falhou: {resultado.stderr.strip()}")
+            raise RuntimeError(f"git {args[0]} falhou: {resultado.stderr.decode(errors='replace').strip()}")
         return resultado.stdout
