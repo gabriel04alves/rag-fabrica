@@ -1,0 +1,144 @@
+# SPEC-005: Gestão dos repositórios: estado e ações por `jobs`
+
+- **Status:** Aprovada (2026-10-18)
+- **Tipo:** feat
+- **Requisitos:** RF02, RNF02
+- **CBBs:** C1, C2
+- **ADRs relacionados:** ADR-0003, ADR-0005, ADR-0008
+- **Depende de:** SPEC-002, SPEC-003, SPEC-024
+- **Marco:** Núcleo (2026-10-25)
+- **Branch:** `feat/005-gestao-repositorios`
+- **PR:** preenchido pelo `/implementar`
+
+## Objetivo
+
+O admin acompanha cada repositório (as pontas dos ramos na última ingestão, data, contagem por classe e erros) e dispara sincronizar, reindexar, pausar e remover pela interface, sem travar o app. É a face visível do C1.
+
+## Fora do escopo
+
+- Sincronização incremental e agendada (SPEC-015); aqui sincronizar refaz a ingestão do repositório.
+- Inventário e criação de projetos (SPEC-002).
+- Apagar a camada bruta (clone e JSON de discussões) ao remover: remover tira o repositório do índice e do escopo, e o bruto fica para reingerir sem rede.
+- Cancelar um job em execução.
+- Pausa no comando direto `rag-worker ingerir`, que é ação manual do operador fora da fila.
+
+## Pronto quando
+
+- [ ] A página Admin › Repositórios mostra, por repositório, os ramos e o SHA da ponta de cada um na última ingestão (ADR-0017), a data, a contagem por classe e os erros da última execução.
+- [ ] "Reindexar" termina com o job concluído e a contagem por classe atualizada, sem travar a interface (RF02; teste do caso de uso e passo manual).
+- [ ] "Sincronizar" grava um job que o worker executa, e as pontas mostradas passam a ser as do remoto.
+- [ ] "Pausar" impede que o worker sincronize ou reindexe o repositório até ele ser retomado, tanto no pedido quanto num job que já estava na fila (teste).
+- [ ] "Remover" apaga a collection do repositório e o tira dos projetos e do seletor de escopo (teste).
+- [ ] Um repositório tem no máximo um job pendente ou em execução: um segundo pedido é recusado com mensagem (teste).
+- [ ] Um job que falha fica com status de erro e mensagem visível na página, sem falha silenciosa (RNF02, teste).
+- [ ] Os casos de uso dessas ações conferem o papel de admin no núcleo (teste).
+- [ ] `uv run lint-imports` passa (RNF01).
+- [ ] Testes passam.
+
+## Plano
+
+### Rastreio
+
+| Parte | Requisito | CBB | Métrica ou uso na avaliação |
+| --- | --- | --- | --- |
+| Estado por repositório (pontas, data, contagens, último erro) | RF02, RNF02, RNF03 | C1, C2 | Mostra os SHAs que a SPEC-010 congela; contagem por classe é a base das métricas C1 e C2 da SPEC-012 |
+| Sincronizar e reindexar por `jobs` | RF02 | C1 | Mantém o índice igual ao remoto (recall do índice, SPEC-012) |
+| Pausar | RF02, RF19 | C1 | Congela o índice durante a avaliação (RF03 da skill: "durante a avaliação, a sincronização fica pausada") |
+| Remover | RF02 | C1 | Tira do escopo o que não deve ser avaliado |
+| Erro do job na página | RNF02 | Suporte | Nenhuma falha silenciosa |
+
+### Domínio (`dominio/`)
+
+- `TipoJob.REMOCAO` novo. Sincronizar e reindexar continuam como `TipoJob.INGESTAO`, com `reprocessar` falso ou verdadeiro nos parâmetros, que o worker já entende.
+- `EstadoRepositorio` (dataclass): `repositorio`, `indexado: RepositorioIndexado | None`, `pausado: bool`, `ultimo_job: Job | None`, com `ocupado` (job pendente ou em execução).
+- `RepositorioPausado(Exception)`, para o pedido e para o worker.
+
+### Portas (`portas/`)
+
+- `IndiceVetorial.remover(colecao)`: apaga a collection; não falha se ela não existe. Só o worker chama.
+- `Catalogo.pausar(repositorio, pausado)`, `Catalogo.pausados() -> set[Repositorio]` e `Catalogo.remover_repositorio(repositorio) -> str | None` (limpa o estado de ingestão e os ramos, tira dos projetos e devolve a collection que havia).
+- `Fila.ultimos_por_repositorio() -> dict[str, Job]`: o job mais recente de cada repositório, pelo parâmetro `repositorio`.
+
+### Casos de uso (`aplicacao/`)
+
+- `aplicacao/repositorios.py`, para a interface, todos com `exigir_admin` (RF11):
+  - `EstadoDosRepositorios`: junta o catálogo (ingeridos e pausados) e o último job de cada repositório; entra todo repositório ingerido ou com job de ingestão ou remoção.
+  - `SolicitarSincronizacao`, `SolicitarReindexacao`, `SolicitarRemocao`: gravam o job. Recusam repositório pausado (sincronizar e reindexar) e repositório ocupado.
+  - `PausarRepositorio(usuario, repositorio, pausado)`: só escreve a flag no SQLite, sem job, porque não toca o Chroma.
+- `SolicitarIngestao` (do Inventário) passa a recusar repositório pausado e a pular o ocupado, pela mesma regra.
+- `aplicacao/remocao.py` com `RemoverRepositorio(indice, catalogo)`: chamado só pelo worker. Limpa o catálogo e apaga a collection. Entra no contrato "A interface não executa trabalho do worker".
+- `ExecutarProximoJob` recebe o `Catalogo` e o `remover`: antes de uma ingestão, confere a pausa e falha o job com "repositório pausado" (RNF02); `REMOCAO` chama o `remover`.
+
+### Adaptadores
+
+- `adaptadores/sqlite/migracoes/007_repositorios_pausado.sql`: `ALTER TABLE repositorios ADD COLUMN pausado INTEGER NOT NULL DEFAULT 0`.
+- `CatalogoSqlite`: `pausar`, `pausados` e `remover_repositorio` (zera `sha`, `colecao`, `chunks_por_classe`, `ingerido_em` e `pausado`; apaga `repositorios_ramos` e `projeto_repositorios`). A linha fica, porque o inventário aponta para ela; `listar_repositorios` já ignora `sha` nulo, o que tira o repositório do seletor de escopo.
+- `FilaSqlite.ultimos_por_repositorio`: `json_extract(parametros, '$.repositorio')` com o maior `id`.
+- `IndiceChroma.remover`: `delete_collection`, ignorando `NotFoundError`.
+
+### Composição, interface e worker
+
+- `composicao.py`: os casos de uso novos no `ServicosApp`; `RemoverRepositorio` e o catálogo no `ExecutarProximoJob` do worker.
+- `app/app_pages/repositorios.py`, no menu Admin: tabela com Repositório, Situação (ativo, pausado, ocupado), Ramos, Ingerido em, Chunks por classe, Último job e Erro, num `st.fragment(run_every="5s")` para acompanhar sem travar. Abaixo, um `st.selectbox` escolhe o repositório (o `AppTest` não simula seleção de linha do `st.dataframe`) e mostra a tabela das pontas dos ramos e os botões Sincronizar, Reindexar, Pausar ou Retomar e Remover. Remover pede uma confirmação por `st.checkbox`, sem diálogo do navegador. Mensagens de recusa (`AcessoNegado`, `RepositorioPausado`, ocupado) viram `st.error` ou `st.warning`.
+- `app/tabelas.py`: `tabela_repositorios` e `tabela_ramos`, sem Streamlit, testadas à parte.
+- `cli/worker.py`: sem mudança além da saída do job de remoção, que já sai pelo `print` genérico.
+
+### Import-linter
+
+- Contrato "A interface não executa trabalho do worker" ganha `rag_fabrica.aplicacao.remocao`. Os demais contratos não mudam.
+
+### Verificação de cada critério
+
+| Critério | Como |
+| --- | --- |
+| Página mostra pontas, data, contagens e erros | `AppTest` com fakes; teste de `tabela_repositorios` e `tabela_ramos`; passo manual no app com um repositório real |
+| Reindexar | Teste do caso de uso e do `ExecutarProximoJob` com `reprocessar`; passo manual: clicar, ver o job concluir com o worker rodando e a contagem atualizada |
+| Sincronizar | Teste: o job tem `reprocessar` falso e, executado, atualiza as pontas no catálogo; passo manual com o `FabricaAD_backend` ou o `fabricaTransparencia` |
+| Pausar | Teste do pedido recusado e do job já na fila que termina em erro "pausado"; retomar libera |
+| Remover | Teste do `RemoverRepositorio` (collection apagada no fake e no `IndiceChroma`, fora de `listar_repositorios` e dos projetos) e do `CatalogoSqlite` |
+| Um job ativo por repositório | Teste do pedido duplicado |
+| Erro visível | `AppTest`: job em erro mostra a mensagem na tabela |
+| Papel de admin | Teste de cada caso de uso com usuário comum (`AcessoNegado`) |
+| Fronteiras | `uv run lint-imports` |
+| Testes | `uv run pytest` |
+
+O passo manual de sincronizar e reindexar gasta cota de embedding (1.000 textos por dia no plano gratuito). Reindexar um repositório já ingerido reembedda todos os textos: usar o menor repositório ingerido.
+
+### Riscos
+
+| Risco | Mitigação |
+| --- | --- |
+| Corrida: o app remove enquanto o worker ingere o mesmo repositório | Regra de um job ativo por repositório, conferida no pedido |
+| Pausar depois de enfileirar | O worker confere a pausa ao executar e falha o job com mensagem |
+| Cota de embedding no passo manual | Repositório pequeno; o teste automático não usa rede |
+| Remover sem querer | Confirmação por checkbox; o bruto fica no disco, e reindexar a partir dele não chama o GitHub |
+| `json_extract` sobre parâmetros antigos sem `repositorio` (inventário) | O filtro ignora jobs sem a chave |
+
+Sem dependência nova e sem ADR: as portas ganham métodos, e as regras de arquitetura não mudam.
+
+## Tarefas
+
+- [ ] 1. Domínio: `TipoJob.REMOCAO`, `EstadoRepositorio` e `RepositorioPausado`, com testes.
+- [ ] 2. Portas e fakes: `IndiceVetorial.remover`, `Catalogo.pausar`, `pausados` e `remover_repositorio`, `Fila.ultimos_por_repositorio`; teste de conformidade das portas.
+- [ ] 3. SQLite: migração 007, `pausar`, `pausados`, `remover_repositorio` e `ultimos_por_repositorio`, com testes.
+- [ ] 4. Chroma: `IndiceChroma.remover`, com teste.
+- [ ] 5. Casos de uso da interface (`aplicacao/repositorios.py`) e a regra de pausa e ocupado no `SolicitarIngestao`, com testes de papel, pausa e duplicidade.
+- [ ] 6. Worker: `RemoverRepositorio` (`aplicacao/remocao.py`), pausa e remoção no `ExecutarProximoJob`, contrato do import-linter, com testes.
+- [ ] 7. Composição: casos de uso novos no app e no worker, com teste.
+- [ ] 8. Página Admin › Repositórios e `tabelas.py`, com testes `AppTest`.
+- [ ] 9. Documentação: `visao-geral.md` (página, portas e `jobs`) e o `AGENTS.md`, se os comandos mudarem.
+
+## Verificação
+
+Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+
+## Revisão acadêmica
+
+Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+
+## Desvios e notas
+
+- **Roadmap de 2026-10-18 (ADR-0017):** a página mostra a ponta de cada ramo em vez de um único SHA, e a spec passa a depender da SPEC-024.
+- **`/plano` de 2026-10-18:** a pausa vale também para reindexar e para um job que já estava na fila; entrou o critério de um job ativo por repositório, para que remover não corra com uma ingestão; o Fora do escopo passou a dizer que remover não apaga a camada bruta, não cancela job em execução e não vale para o `rag-worker ingerir` direto.
+
+Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
