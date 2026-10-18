@@ -139,30 +139,31 @@ Cada tarefa é um commit, com teste quando é código.
 
 ## Verificação
 
-**2026-10-18, commit `63704eb`.** Resultado: **falhou** um critério (a pergunta de "por quê" num repositório real). Os outros oito passaram.
+**2026-10-18, commit `b16d6bd` (segunda rodada).** Resultado: **falhou** um critério, o mesmo da primeira rodada (`63704eb`). Desde ela, só a documentação mudou.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
-| Coleta, camada bruta e releitura sem API | `test_rastreador.py` e `test_git.py` (mensagens, `atualizar=False`): 7 testes. Real: `rag-worker ingerir fabricadesoftware-ifc/fabricaNews_backEnd` gravou `fabricaNews_backEnd.discussoes.json` (38 issues, 40 PRs). Reprocessar do disco, sem token e sem rede, montou 77 commits de todos os ramos | Passou |
-| Classe de todo chunk | `test_ingerir.py` e `test_selecao.py`: 47 testes. Real, reprocessado do disco: 245 chunks (82 `codigo`, 7 `documentacao`, 156 `raciocinio`) | Passou |
-| Token plantado | `test_segredo_plantado.py` (Chroma e SQLite reais, inclusive o `-wal`), `test_segredos.py` e `test_ativos.py`: 25 testes. Real: 1 segredo mascarado no `fabricaNews_backEnd` | Passou |
-| Links de citação | `test_modelos.py`, `test_responder.py`, `test_prompt.py` e `test_chat.py` (`AppTest`): 31 testes | Passou |
-| Pergunta de "por quê" (manual) | A ingestão real falhou antes de gravar o índice: `429 RESOURCE_EXHAUSTED`, cota `embed_content_free_tier_requests` de 100 por minuto, "Please retry in 56s". Os 245 chunks vão em lotes de 100 textos, cada texto conta como uma requisição, e a repetição do `EmbedderGemini` espera só 1, 2 e 4 s. Sem índice, a pergunta não pôde ser feita | **Falhou** |
-| Contagens em `jobs` | `test_jobs.py`, `test_worker.py` e `test_composicao.py`: 28 testes. A falha real saiu com mensagem e código 1, sem silêncio | Passou |
-| HNSW fixo e registrado | `test_chroma.py` (`hnsw`, `configuracao`): 2 testes | Passou |
+| Coleta, camada bruta e releitura sem API | `test_rastreador.py` e `test_git.py`. Real, na primeira rodada: `fabricaNews_backEnd.discussoes.json` gravado (38 issues, 40 PRs); o reprocessamento do disco, sem token e sem rede, montou 77 commits. Nesta rodada: a coleta do `fabricaTransparencia` trouxe 8 issues, 26 PRs e 121 commits | Passou |
+| Classe de todo chunk | `test_ingerir.py` e `test_selecao.py`. Real, sem embeddar: `fabricaNews_backEnd` com 245 chunks (156 `raciocinio`), `fabricaTransparencia` com 195 (37 `codigo`, 3 `documentacao`, 155 `raciocinio`) | Passou |
+| Token plantado | `test_segredo_plantado.py` (Chroma e SQLite reais, inclusive o `-wal`), `test_segredos.py` e `test_ativos.py` | Passou |
+| Links de citação | `test_modelos.py`, `test_responder.py`, `test_prompt.py` e `test_chat.py`. No app real, o rótulo novo aparece (`home.py, L1–L60`) | Passou |
+| Pergunta de "por quê" (manual) | O humano perguntou no chat sobre o histórico do `fabricaTransparencia`. O sistema respondeu que não tinha commits nos trechos e citou só código e README. O comportamento é esperado: o índice desse repositório é de antes da SPEC-003 (18:37, 37 `codigo` e 3 `documentacao`, nenhum `raciocinio`). Reingerir não fecha: 195 chunks passam da cota de 100 textos por minuto (`429` da primeira rodada), e o job 8 está pendente | **Falhou** |
+| Contagens em `jobs` | `test_jobs.py`, `test_worker.py` e `test_composicao.py`. Falha real com mensagem e código 1 | Passou |
+| HNSW fixo e registrado | `test_chroma.py` | Passou |
 | `uv run lint-imports` | 6 contratos mantidos | Passou |
 | Testes | `uv run pytest` | Passou |
 
 ```text
-================ 248 passed, 1 deselected, 3 warnings in 9.24s =================
+================ 248 passed, 1 deselected, 3 warnings in 10.19s ================
 Contracts: 6 kept, 0 broken.
 
-Falha ao ingerir fabricadesoftware-ifc/fabricaNews_backEnd: 429 RESOURCE_EXHAUSTED.
-... Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests,
-limit: 100, model: gemini-embedding-1.0 ... Please retry in 56.636230888s.
+(1ª rodada) Falha ao ingerir fabricadesoftware-ifc/fabricaNews_backEnd: 429 RESOURCE_EXHAUSTED.
+... embed_content_free_tier_requests, limit: 100 ... Please retry in 56.636230888s.
 ```
 
-Correção sugerida para o `/implementar`, como tarefa nova: o `EmbedderGemini` respeita a cota por minuto. Ele espera o `retryDelay` que a API devolve no 429, ou cerca de 60 s, em vez de 1, 2 e 4 s. Um teste com 250 textos e um cliente falso que recusa acima de 100 por minuto cobre o caso. A SPEC-003 tornou isso urgente: os commits e as discussões multiplicam os chunks (de 40 na SPEC-001 para 245 aqui).
+Correção para o `/implementar`, como tarefa nova: o `EmbedderGemini` passa a respeitar a cota por minuto. No 429, ele espera o `retryDelay` que a API devolve, ou cerca de 60 s, em vez de 1, 2 e 4 s. Um teste com 250 textos e um cliente falso que recusa acima de 100 por minuto cobre o caso.
+
+Nota para o `/revisar`: as perguntas do humano ("como ocorreu o desenvolvimento?") são de resumo do histórico inteiro. Mesmo com os commits no índice, o top-k de 8 traz no máximo oito commits, e a resposta cobre só parte da história. A pergunta de "por quê" do critério deve ser pontual, como "por que o gráfico mensal virou barras?". Dar conta de perguntas de resumo é limitação de um RAG sem agente (regra 1 da skill), e cabe no texto como delimitação.
 
 ## Revisão acadêmica
 
