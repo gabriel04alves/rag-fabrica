@@ -136,6 +136,8 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 7. Worker: contagens no resultado do job e na saída de `ingerir`; flag `--estimar`
 - [x] 8. Documentação: `visao-geral.md` (leitura por ramo, metadados), `AGENTS.md` (comando `--estimar`) e `aprendizados.md` (lista nos metadados do Chroma)
 - [x] 9. Medir o custo no `FabricaAD_backend` e no `fabricaHackathon_frontEnd` com `--estimar`, antes de qualquer ingestão em escala
+- [x] 10. Verificação de 2026-10-18: embeddings com o `gemini-embedding-2`, com a tarefa em prefixo no texto (ADR-0020, Proposto)
+- [ ] 11. `responder` recusa collection gerada por outro embedder, com mensagem que pede a reingestão
 
 ## Verificação
 
@@ -192,6 +194,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
   | `fabricaHackathon_frontEnd` | 18 | 225 | 647 | 625 | 546.699 | 358 / 1 |
 
   Nos dois, o ramo padrão tem um só chunk de arquivo (o README); sem a SPEC-024, o código não entraria no índice. Na cota de 100 textos por minuto, cada ingestão leva de 5 a 7 minutos. A deduplicação pelo texto poupa 10 e 22 chamadas. A estimativa levou de 6 a 7 s e usou cerca de 135 MB de memória.
+- **Verificação de 2026-10-18, troca do modelo de embedding:** a cota diária do `gemini-embedding-001` (1.000 textos) acabou na ingestão real, e o humano pediu para trocar para o outro modelo de embedding da Gemini. A API já tem o `gemini-embedding-2` estável, com cota própria por modelo; ele foi preferido ao `-preview`. Ele ignora o `task_type` em silêncio, então a tarefa vai em prefixo no texto. A decisão está no ADR-0020 (Proposto, substitui o 0010 ao ser aceito); as tarefas 10 e 11 entram por causa dela. O `fabricaTransparencia`, indexado com o modelo antigo, precisa de `--reprocessar`.
 - **Sugestão (SPEC-015):** reaproveitar os vetores da collection anterior pelo hash do chunk evitaria reembeddar o que não mudou entre ingestões, que é o maior custo com todos os ramos.
 - **Sugestão (SPEC-012):** medir quantas versões distintas de um mesmo caminho entram no índice e quanto elas ocupam do top-k.
 

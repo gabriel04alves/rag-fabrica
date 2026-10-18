@@ -41,7 +41,7 @@ Só o worker escreve no índice; o app e a CLI só leem. Detalhes em [`docs/arqu
 | Linguagem | Python 3.13, dependências fixadas com uv |
 | Índice vetorial | ChromaDB local, uma collection por repositório |
 | Dados operacionais | SQLite em modo WAL |
-| Embeddings | `gemini-embedding-001`, 768 dimensões |
+| Embeddings | `gemini-embedding-2`, 768 dimensões (ADR-0020, Proposto) |
 | Geração | Gemini Flash (versão a definir) |
 | Avaliação | RAGAS, versão fixada |
 | Arquitetura | Portas e adaptadores, fronteiras checadas pelo import-linter |

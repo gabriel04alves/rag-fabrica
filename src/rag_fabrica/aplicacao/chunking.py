@@ -2,8 +2,8 @@
 
 A janela deslizante fica na fronteira de Pareto entre custo e qualidade no
 estudo de 864 configurações (arXiv 2605.04763). O teto em caracteres mantém o
-chunk abaixo dos 2.048 tokens do `gemini-embedding-001`, mesmo no pior caso de
-2 caracteres por token.
+chunk abaixo de 2.048 tokens, mesmo no pior caso de 2 caracteres por token. O
+teto vem do ADR-0010 e continua com o `gemini-embedding-2`, que aceita 8.192.
 """
 
 from dataclasses import dataclass, replace
