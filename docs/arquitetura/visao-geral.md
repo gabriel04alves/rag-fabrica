@@ -114,6 +114,7 @@ Cada pergunta passa por duas chamadas ao LLM e uma busca no escopo da conversa, 
 Estas regras valem para todo código novo. Quebrar uma delas exige um ADR.
 
 - A interface e as CLIs só chamam casos de uso; SDK externo só aparece nos adaptadores (RNF01).
+- Nenhum modelo nem provedor de embedding ou de geração fica acoplado à aplicação: o núcleo só usa as portas `Embedder` e `Gerador`, um provedor novo é um adaptador, e o modelo vem da configuração. Ainda faltam duas partes: o modelo de embedding sai da constante do adaptador e a composição deixa de ser só da Gemini, nas SPEC-026 e SPEC-027 (ADR-0021).
 - Só o worker escreve no Chroma; o app e a CLI de avaliação só leem.
 - A interface enfileira pedidos na tabela `jobs`, e o worker executa (RF02).
 - A CLI de avaliação chama o mesmo `responder`, com histórico vazio e índice congelado (RF19).

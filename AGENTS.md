@@ -23,6 +23,7 @@ Invioláveis sem um ADR aceito que diga o contrário:
 
 - A interface e as CLIs só chamam casos de uso. SDK externo (Streamlit fora da interface, Chroma, Gemini, GitHub) só aparece em adaptadores. O import-linter confere (RNF01).
 - O núcleo não importa Streamlit, Chroma nem o SDK do Gemini.
+- A aplicação não se acopla a um modelo nem a um provedor de embedding ou de geração: o núcleo só conhece as portas `Embedder` e `Gerador`, provedor é adaptador e modelo é configuração. Não acrescente nome de modelo ou de provedor fora dos adaptadores e da composição (ADR-0021, pedido do humano).
 - Só o worker escreve no Chroma; o app e a CLI de avaliação só leem.
 - A interface enfileira trabalho longo na tabela `jobs`; o worker executa (RF02).
 - A CLI de avaliação usa o mesmo `responder` do app, com histórico vazio e índice congelado (RF19).
