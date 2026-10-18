@@ -1,6 +1,6 @@
 # SPEC-024: Ingestão de todos os ramos: blobs deduplicados, ramo como metadado e SHA citável
 
-- **Status:** Aprovada (2026-10-18)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF12, RF15, RNF03, RF02 (parcial), RNF02
 - **CBBs:** C1, C2
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-003, SPEC-002
 - **Marco:** Núcleo (2026-10-25)
 - **Branch:** `feat/024-todos-os-ramos`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#10](https://github.com/gabriel04alves/rag-fabrica/pull/10)
 
 ## Objetivo
 
