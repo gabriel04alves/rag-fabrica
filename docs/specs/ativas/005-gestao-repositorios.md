@@ -1,6 +1,6 @@
 # SPEC-005: Gestão dos repositórios: estado e ações por `jobs`
 
-- **Status:** Aprovada (2026-10-18)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF02, RNF02
 - **CBBs:** C1, C2
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-002, SPEC-003, SPEC-024
 - **Marco:** Núcleo (2026-10-25)
 - **Branch:** `feat/005-gestao-repositorios`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#12](https://github.com/gabriel04alves/rag-fabrica/pull/12)
 
 ## Objetivo
 
