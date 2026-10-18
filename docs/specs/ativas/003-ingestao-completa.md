@@ -135,7 +135,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 7. Chroma: `tipo_fonte` nos metadados e `configuracao()` na porta; teste de ponta a ponta do token plantado
 - [x] 8. Citação: dedup pelo link no `responder`, rótulo no prompt e na página de chat
 - [x] 9. Worker e composição: resultado do job com contagens, segredos e HNSW; `--reprocessar`; token exigido; `.env.example`
-- [ ] 10. Documentação: `visao-geral.md` (camada prata, porta `Rastreador`) e `aprendizados.md`, se houver armadilha
+- [x] 10. Documentação: `visao-geral.md` (camada prata, porta `Rastreador`) e `aprendizados.md`, se houver armadilha
 
 ## Verificação
 
@@ -153,5 +153,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - **Plano de 2026-10-18, divergência com a skill:** a skill `tcc-rag-fabrica` põe a camada prata no catálogo SQLite; `visao-geral.md` a põe no processamento do worker. O plano segue `visao-geral.md`, o que também mantém o texto das fontes fora do SQLite (RF18). Uma tabela de ativos fica como sugestão para a SPEC-015, se a sincronização incremental precisar dos hashes.
 - **Tarefa 3, regra de A2 por diretório:** o Plano dizia "qualquer arquivo em `docs/` ou num diretório de ADR é A2". O teste da SPEC-001 mantém `docs/conf.py` (Sphinx) como código, e com razão. Ficou: arquivos de marcação e dados (`.html`, `.yml`, `.yaml`, `.json`, `.toml`) em `docs/` ou num diretório de ADR são A2; código executável ali continua A1. As listas de diretórios saíram do `levantamento.py` para o `selecao.py`, para a regra ficar num lugar só.
 - **Tarefa 6:** o `configuracao()` entrou na porta `IndiceVetorial` já aqui, e não na tarefa 7, porque o `ResultadoIngestao` precisa dele. O campo se chama `parametros_indice`, e não `hnsw`, para o domínio não nomear um detalhe do Chroma. A composição já liga o `Rastreador`; a exigência do token fica na tarefa 9.
+- **Tarefa 9:** a falta do token é conferida no `RastreadorGitHub` quando ele vai à API, e não na composição. Assim, `--reprocessar` funciona sem token, porque só lê o disco. O `Ingerir` passou a coletar as discussões antes do clone, para que a falta do token apareça antes do trabalho longo. O `AGENTS.md` e o `README.md` ganharam o `--reprocessar` na seção de comandos.
+- **Tarefa 10:** nenhuma armadilha nova para `aprendizados.md`, e o glossário já tinha "Ativo" e "Camada prata".
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
