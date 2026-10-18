@@ -215,12 +215,20 @@ class CatalogoFalso:
     def criar_projeto(self, nome: str, criado_em: datetime) -> Projeto:
         if any(p.nome == nome for p in self.projetos.values()):
             raise ValueError(f"Já existe um projeto chamado {nome!r}")
-        projeto = Projeto(len(self.projetos) + 1, nome, [])
+        projeto = Projeto(max(self.projetos, default=0) + 1, nome, [])
         self.projetos[projeto.id] = projeto
         return projeto
 
     def associar(self, projeto_id: int, repositorios) -> None:
         self.projetos[projeto_id] = replace(self.projetos[projeto_id], repositorios=list(repositorios))
+
+    def renomear_projeto(self, projeto_id: int, nome: str) -> None:
+        if any(p.nome == nome and p.id != projeto_id for p in self.projetos.values()):
+            raise ValueError(f"Já existe um projeto chamado {nome!r}")
+        self.projetos[projeto_id] = replace(self.projetos[projeto_id], nome=nome)
+
+    def remover_projeto(self, projeto_id: int) -> None:
+        self.projetos.pop(projeto_id, None)
 
     def listar_projetos(self) -> list[Projeto]:
         return sorted(self.projetos.values(), key=lambda p: p.nome)

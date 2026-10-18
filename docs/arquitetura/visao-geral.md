@@ -83,7 +83,7 @@ No código, tudo fica em `src/rag_fabrica/`:
 | `aplicacao/` | Casos de uso: `ingerir`, `responder`, `catalogo`, `levantamento` (inventário), `inventario`, `projetos`, `jobs`, `repositorios` (estado, sincronizar, reindexar, pausar e remover), `execucao` e `remocao` (só o worker), com `acesso.exigir_admin`; mais a seleção e a classificação (`selecao`), o filtro de segredos (`segredos`), a camada prata (`ativos`), o chunking e o prompt |
 | `adaptadores/` | `git.py` (clone, árvore de cada ramo com `ls-tree` e `cat-file --batch`, sem checkout, e `git log`), `github.py` (GraphQL com `urllib`: inventário e o `RastreadorGitHub`, que grava issues e PRs na camada bruta), `chroma.py`, `gemini.py`, `sqlite/` (catálogo, fila `jobs` e migrações em SQL) e `relogio.py` |
 | `composicao.py` | Lê o `.env`, monta os casos de uso e define o admin local até o login (SPEC-014) |
-| `app/` | Streamlit: `main.py` com `st.navigation` por papel e as páginas em `app_pages/` (chat, Admin › Inventário, Admin › Projetos, Admin › Repositórios) |
+| `app/` | Streamlit: `main.py` com `st.navigation` por papel e as páginas em `app_pages/` (chat, Admin › Inventário, Admin › Projetos, onde o admin cria, renomeia, edita os repositórios e remove projetos; remover só desfaz as associações, e o índice fica; Admin › Repositórios) |
 | `cli/` | `worker.py` (`rag-worker executar` consome `jobs`; `rag-worker ingerir` roda direto, e `--estimar` só conta o custo); a CLI de avaliação vem na SPEC-010 |
 
 Os contratos do import-linter ficam em `pyproject.toml`, e o CI os confere em todo PR. Um deles impede o app de importar `ingerir`, `levantamento`, `execucao` e `remocao`: o trabalho longo e a escrita no índice só rodam no worker.

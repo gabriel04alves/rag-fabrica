@@ -32,6 +32,8 @@ from rag_fabrica.aplicacao.projetos import (
     CriarProjeto,
     EscopoDoProjeto,
     ListarProjetos,
+    RemoverProjeto,
+    RenomearProjeto,
 )
 from rag_fabrica.aplicacao.remocao import RemoverRepositorio
 from rag_fabrica.aplicacao.repositorios import (
@@ -78,6 +80,8 @@ class ServicosApp:
     listar_projetos: ListarProjetos
     escopo_do_projeto: EscopoDoProjeto
     criar_projeto: CriarProjeto
+    renomear_projeto: RenomearProjeto
+    remover_projeto: RemoverProjeto
     associar_repositorios: AssociarRepositorios
     listar_inventario: ListarInventario
     exportar_inventario_csv: ExportarInventarioCsv
@@ -178,6 +182,8 @@ def montar_app(config: Configuracao) -> ServicosApp:
         listar_projetos=ListarProjetos(catalogo),
         escopo_do_projeto=EscopoDoProjeto(catalogo),
         criar_projeto=CriarProjeto(catalogo, relogio),
+        renomear_projeto=RenomearProjeto(catalogo),
+        remover_projeto=RemoverProjeto(catalogo),
         associar_repositorios=AssociarRepositorios(catalogo),
         listar_inventario=ListarInventario(catalogo),
         exportar_inventario_csv=ExportarInventarioCsv(catalogo),

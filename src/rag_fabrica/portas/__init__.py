@@ -145,6 +145,14 @@ class Catalogo(Protocol):
         """Substitui os repositórios do projeto."""
         ...
 
+    def renomear_projeto(self, projeto_id: int, nome: str) -> None:
+        """Levanta `ValueError` se o nome já existe."""
+        ...
+
+    def remover_projeto(self, projeto_id: int) -> None:
+        """Desfaz as associações do projeto; repositórios e índice ficam intactos."""
+        ...
+
     def listar_projetos(self) -> list[Projeto]: ...
 
 

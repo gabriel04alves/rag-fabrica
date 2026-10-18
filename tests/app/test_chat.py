@@ -103,3 +103,18 @@ def test_configuracao_invalida_mostra_erro(app, monkeypatch):
     monkeypatch.setattr(composicao, "montar_app", falha)
     at = AppTest.from_file(APP, default_timeout=10).run()
     assert "GEMINI_MODELO_GERADOR" in at.error[0].value
+
+
+def test_seletor_do_chat_acompanha_a_gestao_dos_projetos(app):
+    servicos = _servicos("x")
+    portal, vazio = servicos.listar_projetos()
+    at = app(servicos)
+    at.switch_page("app_pages/projetos.py").run()
+    at.multiselect(key=f"repos-{portal.id}").set_value(["fabrica-ifc/portal-front"]).run()
+    at.button(key=f"salvar-{portal.id}").click().run()
+    at.checkbox(key=f"confirmar-{vazio.id}").check().run()
+    at.button(key=f"remover-{vazio.id}").click().run()
+    at.switch_page("app_pages/chat.py").run()
+    assert not at.exception
+    assert at.selectbox[0].options == ["Portal"]
+    assert at.multiselect[0].options == ["fabrica-ifc/portal-front"]
