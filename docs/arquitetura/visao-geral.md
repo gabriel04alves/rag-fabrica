@@ -78,15 +78,15 @@ No código, tudo fica em `src/rag_fabrica/`:
 
 | Pacote | Papel |
 | --- | --- |
-| `dominio/` | Entidades e a taxonomia `ClasseAtivo` (ADR-0015) |
-| `portas/` | `Protocol`s: `Coletor`, `Embedder`, `IndiceVetorial`, `Gerador`, `Catalogo` e `Relogio` |
-| `aplicacao/` | Casos de uso (`ingerir`, `responder`, `catalogo`), mais a seleção de arquivos, o chunking e o prompt |
-| `adaptadores/` | `git.py`, `chroma.py`, `gemini.py`, `sqlite/` (com migrações em SQL) e `relogio.py` |
-| `composicao.py` | Lê o `.env` e monta os casos de uso |
-| `app/` | Streamlit (`main.py`) |
-| `cli/` | `worker.py` (`rag-worker`); a CLI de avaliação vem na SPEC-010 |
+| `dominio/` | Entidades, a taxonomia `ClasseAtivo` (ADR-0015), papéis (`Papel`, `Usuario`), inventário, projetos e `Job` |
+| `portas/` | `Protocol`s: `Coletor`, `Historico`, `Organizacao`, `Embedder`, `IndiceVetorial`, `Gerador`, `Catalogo`, `Fila` e `Relogio` |
+| `aplicacao/` | Casos de uso: `ingerir`, `responder`, `catalogo`, `levantamento` (inventário), `inventario`, `projetos`, `jobs` e `execucao` (worker), com `acesso.exigir_admin`; mais a seleção de arquivos, o chunking e o prompt |
+| `adaptadores/` | `git.py` (clone e `git log`), `github.py` (GraphQL com `urllib`), `chroma.py`, `gemini.py`, `sqlite/` (catálogo, fila `jobs` e migrações em SQL) e `relogio.py` |
+| `composicao.py` | Lê o `.env`, monta os casos de uso e define o admin local até o login (SPEC-014) |
+| `app/` | Streamlit: `main.py` com `st.navigation` por papel e as páginas em `app_pages/` (chat, Admin › Inventário, Admin › Projetos) |
+| `cli/` | `worker.py` (`rag-worker executar` consome `jobs`; `rag-worker ingerir` roda direto); a CLI de avaliação vem na SPEC-010 |
 
-Os contratos do import-linter ficam em `pyproject.toml`, e o CI os confere em todo PR.
+Os contratos do import-linter ficam em `pyproject.toml`, e o CI os confere em todo PR. Um deles impede o app de importar `ingerir`, `levantamento` e `execucao`: o trabalho longo só roda no worker.
 
 ## Fluxo de uma pergunta
 

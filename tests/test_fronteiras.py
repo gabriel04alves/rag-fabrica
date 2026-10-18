@@ -41,3 +41,13 @@ def test_app_importando_adaptador_quebra_o_contrato(tmp_path):
     )
     resultado = _lint_imports(tmp_path)
     assert resultado.returncode != 0
+
+
+def test_pagina_executando_trabalho_do_worker_quebra_o_contrato(tmp_path):
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    (tmp_path / "rag_fabrica" / "app" / "app_pages" / "infratora.py").write_text(
+        "from rag_fabrica.aplicacao.ingerir import Ingerir\n"
+    )
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "rag_fabrica.app.app_pages.infratora -> rag_fabrica.aplicacao.ingerir" in resultado.stdout

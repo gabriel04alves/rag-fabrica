@@ -166,7 +166,7 @@ Os módulos novos cabem nos cinco contratos atuais. Entra um sexto, "A interface
 - [x] Adaptador `github.py` (GraphQL com `urllib`) e `Historico` no `ColetorGit`, com testes contra servidor HTTP local e repositório git temporário, incluindo o erro que não expõe o token
 - [x] Composição (`GITHUB_ORG`, admin local, casos de uso novos) e `rag-worker executar`, com testes
 - [x] Interface: `st.navigation`, páginas Admin › Inventário e Admin › Projetos e seletor de projeto no chat, com testes `AppTest`
-- [ ] Contrato do import-linter "A interface não executa trabalho do worker", `README.md`, `AGENTS.md` (comando `rag-worker executar`) e `docs/arquitetura/visao-geral.md` atualizados
+- [x] Contrato do import-linter "A interface não executa trabalho do worker", `README.md`, `AGENTS.md` (comando `rag-worker executar`) e `docs/arquitetura/visao-geral.md` atualizados
 
 ## Verificação
 
