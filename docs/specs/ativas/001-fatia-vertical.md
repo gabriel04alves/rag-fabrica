@@ -26,15 +26,15 @@ O projeto ganha estrutura de pacotes, lock, fronteiras checadas e CI. Uma pergun
 
 ## Pronto quando
 
-- [ ] `uv sync` instala o ambiente em Python 3.13, e Streamlit 1.59 ou superior, ChromaDB, o SDK do Gemini e o import-linter importam num teste (RNF08).
-- [ ] `uv run lint-imports` passa, com contratos que proíbem o núcleo de importar Streamlit, Chroma e o SDK do Gemini e a interface de importar adaptadores (RNF01).
-- [ ] O CI do GitHub Actions roda `uv run pytest` e `uv run lint-imports` em todo PR para `dev` e `main` e está verde neste PR.
-- [ ] Só o módulo de composição lê o `.env`, garantido por teste ou contrato do import-linter (RNF05).
-- [ ] Um comando do worker ingere o código e a documentação de um repositório, clonado com git, numa collection própria do Chroma (espaço cosseno), com chunks de até 2.048 tokens (teto conservador em caracteres, conferido em teste) e a classe vinda do `Enum` da taxonomia no domínio (ADR-0015).
-- [ ] No app, uma pergunta sobre o repositório ingerido volta com resposta em português e ao menos uma fonte com link permanente do GitHub no SHA ingerido, com intervalo de linhas (RF12; passo manual descrito na Verificação).
-- [ ] A pergunta gera uma linha em `consultas`, no SQLite em modo WAL, com a pergunta, os ativos recuperados e a latência (RF16, parcial).
-- [ ] O `responder` é testado com portas falsas, sem rede.
-- [ ] Testes passam.
+- [x] `uv sync` instala o ambiente em Python 3.13, e Streamlit 1.59 ou superior, ChromaDB, o SDK do Gemini e o import-linter importam num teste (RNF08).
+- [x] `uv run lint-imports` passa, com contratos que proíbem o núcleo de importar Streamlit, Chroma e o SDK do Gemini e a interface de importar adaptadores (RNF01).
+- [x] O CI do GitHub Actions roda `uv run pytest` e `uv run lint-imports` em todo PR para `dev` e `main` e está verde neste PR.
+- [x] Só o módulo de composição lê o `.env`, garantido por teste ou contrato do import-linter (RNF05).
+- [x] Um comando do worker ingere o código e a documentação de um repositório, clonado com git, numa collection própria do Chroma (espaço cosseno), com chunks de até 2.048 tokens (teto conservador em caracteres, conferido em teste) e a classe vinda do `Enum` da taxonomia no domínio (ADR-0015).
+- [x] No app, uma pergunta sobre o repositório ingerido volta com resposta em português e ao menos uma fonte com link permanente do GitHub no SHA ingerido, com intervalo de linhas (RF12; passo manual descrito na Verificação).
+- [x] A pergunta gera uma linha em `consultas`, no SQLite em modo WAL, com a pergunta, os ativos recuperados e a latência (RF16, parcial).
+- [x] O `responder` é testado com portas falsas, sem rede.
+- [x] Testes passam.
 
 ## Plano
 
@@ -111,59 +111,53 @@ O RAGAS fica para a SPEC-011. As versões ficam fixadas no `uv.lock`.
 - `GITHUB_TOKEN`, somente leitura e opcional para repositório público.
 - `RAG_DIR_DADOS`.
 
-### Verificação de cada critério
+### Verificação
 
-| Critério | Como |
-| --- | --- |
-| Ambiente e imports | `uv sync` e `tests/test_ambiente.py` (versão 3.13, imports, `streamlit>=1.59`) |
-| Fronteiras | `uv run lint-imports` e um teste que importa um adaptador a partir do domínio e falha |
-| CI | `.github/workflows/ci.yml` (setup-uv, `uv sync --locked`, pytest, lint-imports) verde no PR |
-| `.env` só na composição | Contrato do `dotenv` e `tests/test_segredos.py` |
-| Ingestão | Testes do `ingerir` com portas falsas, adaptadores git e Chroma testados num repositório local em `tmp_path` e um passo manual com um repositório real |
-| Pergunta no app | Passo manual: `rag-worker ingerir <repo>`, depois `streamlit run`, pergunta e conferência do link e das linhas |
-| `consultas` | Teste do adaptador SQLite (WAL ligado, linha gravada) e o passo manual com `sqlite3` |
-| `responder` sem rede | `tests/aplicacao/test_responder.py` com `Embedder`, `IndiceVetorial`, `Gerador` e `Catalogo` falsos |
+**2026-10-18**, commit `6ed3627`. Todos os critérios passaram.
 
-Os testes que usam a rede (Gemini) levam a marca `integracao` e ficam fora do `pytest` padrão e do CI.
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Ambiente 3.13 e imports (RNF08) | `uv sync`; `tests/test_ambiente.py` (Python 3.13, Streamlit 1.66, ChromaDB 1.5.9, `google-genai` 2.31, import-linter 2.15) | Passou |
+| Fronteiras (RNF01) | `uv run lint-imports` (5 contratos); `tests/test_fronteiras.py` confirma que `dominio → chromadb` e `app → adaptadores` quebram | Passou |
+| CI verde no PR | Job `testes` do `.github/workflows/ci.yml` no PR #3, conferido pelo humano no GitHub (o token do MCP não lê os check runs, erro 403) | Passou |
+| `.env` só na composição (RNF05) | Contrato "Só a composição lê o .env" e `tests/test_segredos.py` | Passou |
+| Ingestão de um repositório | `uv run rag-worker ingerir fabricadesoftware-ifc/fabricaTransparencia`: 40 chunks (37 `codigo`, 3 `documentacao`), em 4,8 s | Passou |
+| Ingestão: detalhes | Inspeção da collection: maior chunk com 2.191 caracteres (teto de 4.000), vetores de 768 dimensões, espaço `cosine`, classes vindas do `Enum`; `.git/config` do clone sem token | Passou |
+| Pergunta no app com fonte (RF12) | Passo manual em `streamlit run`, confirmado pelo humano: resposta em português, fonte numerada, link no SHA `d388e5a` com intervalo de linhas. Antes, uma chamada direta ao `responder` voltou com 5 fontes citadas | Passou |
+| Linha em `consultas` (RF16, parcial) | `sqlite3`: `journal_mode` = `wal`; 2 linhas (a chamada direta e a do app) com pergunta, 8 ativos, modelo e latência (8.222 ms e 5.033 ms) | Passou |
+| `responder` sem rede | `tests/aplicacao/test_responder.py`, com portas falsas | Passou |
+| Testes | `uv run pytest` (103) e `uv run pytest -m integracao` (1, embedding real de 768 dimensões) | Passou |
 
-### Rastreio
+Saída:
 
-| Parte | RF ou RNF | CBB | Métrica que alimenta |
-| --- | --- | --- | --- |
-| Ingestão com classe e collection por repositório | RF15 (classe), RF06 (parcial) | C2, B3 | Base para recall@k e para a ablação sem A3 (o `Enum` já filtra) |
-| `responder` com citação | RF12 | B2 | Fidelidade e precisão de contexto (RAGAS), taxa de respostas com fonte |
-| `consultas` | RF16 (parcial), RNF09 | C4 | Latência por consulta e uso |
-| Fronteiras e CI | RNF01, RNF05, RNF08 | Suporte | Reprodutibilidade (Cap. 4) |
+```text
+$ uv run pytest
+================= 103 passed, 1 deselected, 1 warning in 2.02s =================
 
-### Riscos
+$ uv run pytest -m integracao -q
+1 passed, 103 deselected in 2.35s
 
-- **Prazo:** o marco é hoje (2026-10-18). Se apertar, a página do Streamlit fica mínima, sem estilo, e o passo manual pode usar um repositório pequeno.
-- **Segredos sem filtro:** até a SPEC-003, um repositório com credencial no código as manda para o Gemini e para o índice. Para mitigar, a fatia ingere um repositório escolhido por você, sabidamente limpo.
-- **Teto de tokens estimado:** a estimativa por caracteres pode errar em arquivo muito denso. O teto de 4.000 caracteres dá folga de cerca de 2x, e o `gemini-embedding-001` trunca em vez de falhar.
-- **API do Chroma:** a configuração de HNSW e de espaço mudou entre versões. Isso fica isolado no adaptador, e a armadilha vai para `aprendizados.md`.
-- **Modelo gerador:** vem do `.env` até a pendência fechar. As consultas registram o modelo, então a troca fica rastreável.
+$ uv run lint-imports
+Camadas: as dependências apontam para o núcleo (ADR-0005) KEPT
+O núcleo não importa SDK externo (RNF01) KEPT
+Interface e CLIs só chamam casos de uso, sem adaptadores (RNF01) KEPT
+Só a composição lê o .env (RNF05) KEPT
+Streamlit só na interface (RNF01) KEPT
+Contracts: 5 kept, 0 broken.
 
-## Tarefas
+$ uv run rag-worker ingerir fabricadesoftware-ifc/fabricaTransparencia
+fabricadesoftware-ifc/fabricaTransparencia ingerido no SHA d388e5a33d9d58dcf6305dfcf5fc78d7284c78da
+collection: repo-fabricadesoftware-ifc-fabricatransparencia__gemini-embedding-001-768__janela-60-15
+  codigo: 37 chunks
+  documentacao: 3 chunks
+```
 
-Cada tarefa é um commit, com testes quando é código.
+Observações para o `/revisar`:
 
-- [x] 1. Scaffold: `pyproject.toml` com uv, Python 3.13, pacotes vazios em `src/rag_fabrica/`, `uv.lock`, `.env.example`, `dados/` no `.gitignore` e `tests/test_ambiente.py`
-- [x] 2. Fronteiras e CI: contratos do import-linter, `tests/test_segredos.py` e `.github/workflows/ci.yml`
-- [x] 3. Domínio: `ClasseAtivo`, entidades e `Fonte.permalink()`, com testes
-- [x] 4. Portas (`Protocol`) e fakes em memória em `tests/fakes.py`
-- [x] 5. Seleção de arquivos (classe e ruído) e chunking por janela deslizante, com testes de limites e de linhas
-- [x] 6. Caso de uso `ingerir`, testado com fakes
-- [x] 7. Adaptadores git e Chroma, com testes locais (repositório git e Chroma em `tmp_path`, sem rede)
-- [x] 8. Adaptador Gemini (embeddings normalizados a 768 e geração), com teste marcado `integracao`
-- [x] 9. Adaptador SQLite: WAL, migrações, `repositorios` e `consultas`, com testes
-- [x] 10. Caso de uso `responder`: prompt, citação `[n]`, fontes e registro em `consultas`, testado com fakes
-- [x] 11. Composição e comando `rag-worker ingerir`
-- [x] 12. Página de chat no Streamlit, com teste de fumaça via `AppTest` e composição falsa
-- [x] 13. Documentação: comandos no `AGENTS.md` e no `README.md`, nomes reais dos pacotes em `visao-geral.md` e armadilhas em `aprendizados.md`
-
-## Verificação
-
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+- **Modelo gerador.** Na primeira tentativa, o `.env` tinha `GEMINI_MODELO_GERADOR=gemini-embedding-2`, um modelo de embedding, e a geração falhou com 404. A verificação seguiu com `gemini-3.8-flash`, escolhido pelo humano. A escolha final e o congelamento do modelo continuam na `pendência: Gerador`.
+- **Consulta com falha não é registrada.** Quando a geração falha, nenhuma linha vai para `consultas`. Vale decidir na SPEC-006 se a falha entra no log.
+- **Sem abstenção ainda.** A pergunta "oi" recuperou 8 trechos e foi respondida. A abstenção por limiar é da SPEC-007.
+- **O `DeprecationWarning` do Chroma** é inofensivo (ver `aprendizados.md`).
 
 ## Revisão acadêmica
 
