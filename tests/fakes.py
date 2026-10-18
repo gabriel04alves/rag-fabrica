@@ -22,13 +22,21 @@ from rag_fabrica.dominio import (
     Repositorio,
     RepositorioIndexado,
     StatusJob,
+    TipoFonte,
     Trecho,
 )
 
 REPO = Repositorio("fabrica-ifc", "portal")
 
 
-def chunk(caminho: str, texto: str, classe: ClasseAtivo = ClasseAtivo.CODIGO) -> Chunk:
+def chunk(
+    caminho: str,
+    texto: str,
+    classe: ClasseAtivo = ClasseAtivo.CODIGO,
+    tipo_fonte: TipoFonte | None = None,
+) -> Chunk:
+    if tipo_fonte is None:
+        tipo_fonte = TipoFonte.DOC if classe is ClasseAtivo.DOCUMENTACAO else TipoFonte.CODIGO
     return Chunk(
         repositorio=REPO,
         caminho=caminho,
@@ -38,6 +46,7 @@ def chunk(caminho: str, texto: str, classe: ClasseAtivo = ClasseAtivo.CODIGO) ->
         linha_final=texto.count("\n") + 1,
         texto=texto,
         hash_ativo="h-" + caminho,
+        tipo_fonte=tipo_fonte,
     )
 
 

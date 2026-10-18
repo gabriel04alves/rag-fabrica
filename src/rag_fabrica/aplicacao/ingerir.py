@@ -9,7 +9,14 @@ from collections import Counter
 
 from rag_fabrica.aplicacao.chunking import JANELA_PADRAO, Janela, janelas
 from rag_fabrica.aplicacao.selecao import classificar
-from rag_fabrica.dominio import Captura, Chunk, Repositorio, RepositorioIndexado
+from rag_fabrica.dominio import (
+    Captura,
+    Chunk,
+    ClasseAtivo,
+    Repositorio,
+    RepositorioIndexado,
+    TipoFonte,
+)
 from rag_fabrica.portas import Catalogo, Coletor, Embedder, IndiceVetorial, Relogio
 
 
@@ -78,6 +85,11 @@ class Ingerir:
                         linha_final=fim,
                         texto=texto,
                         hash_ativo=hash_ativo,
+                        tipo_fonte=(
+                            TipoFonte.DOC
+                            if classe is ClasseAtivo.DOCUMENTACAO
+                            else TipoFonte.CODIGO
+                        ),
                     )
                 )
         return chunks

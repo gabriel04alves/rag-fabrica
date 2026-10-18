@@ -2,8 +2,24 @@
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from enum import StrEnum
+from typing import Any
 
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
+
+
+class TipoFonte(StrEnum):
+    """De onde veio o ativo. Define o link da citação (RF12)."""
+
+    CODIGO = "codigo"
+    DOC = "doc"
+    ISSUE = "issue"
+    PR = "pr"
+    COMMIT = "commit"
+
+    @property
+    def e_arquivo(self) -> bool:
+        return self in (TipoFonte.CODIGO, TipoFonte.DOC)
 
 
 @dataclass(frozen=True)
@@ -45,6 +61,66 @@ class Captura:
 
 
 @dataclass(frozen=True)
+class Comentario:
+    """Comentário de issue ou PR. O de revisão traz o arquivo comentado."""
+
+    corpo: str
+    criado_em: datetime
+    caminho: str | None = None
+
+
+@dataclass(frozen=True)
+class Discussao:
+    """Issue ou PR, sem autor: a autoria é da SPEC-008 (RNF04)."""
+
+    tipo: TipoFonte
+    numero: int
+    titulo: str
+    corpo: str
+    estado: str
+    criada_em: datetime
+    comentarios: list[Comentario]
+    # Falso quando a API tinha mais comentários do que a consulta trouxe.
+    completa: bool = True
+
+    def __post_init__(self) -> None:
+        if self.tipo not in (TipoFonte.ISSUE, TipoFonte.PR):
+            raise ValueError(f"Discussão é issue ou PR, não {self.tipo}")
+
+    @property
+    def localizador(self) -> str:
+        """Caminho da discussão no GitHub, que também é o caminho do ativo."""
+        return f"{'issues' if self.tipo is TipoFonte.ISSUE else 'pull'}/{self.numero}"
+
+
+@dataclass(frozen=True)
+class MensagemCommit:
+    """Mensagem de um commit, sem autor (RNF04)."""
+
+    sha: str
+    data: datetime
+    mensagem: str
+    arquivos: list[str]
+
+    @property
+    def localizador(self) -> str:
+        return f"commit/{self.sha}"
+
+
+@dataclass(frozen=True)
+class Ativo:
+    """Ativo da camada prata: classificado e com o texto já mascarado (RF15, RF18)."""
+
+    tipo_fonte: TipoFonte
+    classe: ClasseAtivo
+    caminho: str  # arquivo, ou `issues/N`, `pull/N`, `commit/<sha>`
+    sha: str
+    texto: str
+    # Repetido no início de cada chunk depois do primeiro, como "Issue #12: título".
+    cabecalho: str = ""
+
+
+@dataclass(frozen=True)
 class RepositorioIndexado:
     """Repositório já ingerido, com a collection onde estão seus chunks."""
 
@@ -65,12 +141,28 @@ class Fonte:
     linha_inicial: int
     linha_final: int
     classe: ClasseAtivo
+    tipo_fonte: TipoFonte
 
     def permalink(self) -> str:
+        if not self.tipo_fonte.e_arquivo:
+            # O caminho de issue, PR e commit já é o caminho no GitHub.
+            return f"{self.repositorio.url}/{self.caminho}"
         return (
             f"{self.repositorio.url}/blob/{self.sha}/{self.caminho}"
             f"#L{self.linha_inicial}-L{self.linha_final}"
         )
+
+    def rotulo(self) -> str:
+        """Texto curto do link, sem o repositório."""
+        numero = self.caminho.rsplit("/", 1)[-1]
+        match self.tipo_fonte:
+            case TipoFonte.ISSUE:
+                return f"issue #{numero}"
+            case TipoFonte.PR:
+                return f"PR #{numero}"
+            case TipoFonte.COMMIT:
+                return f"commit {numero[:7]}"
+        return f"{self.caminho}, L{self.linha_inicial}–L{self.linha_final}"
 
 
 @dataclass(frozen=True)
@@ -83,6 +175,7 @@ class Chunk:
     linha_final: int
     texto: str
     hash_ativo: str
+    tipo_fonte: TipoFonte
 
     @property
     def id(self) -> str:
@@ -96,7 +189,20 @@ class Chunk:
             linha_inicial=self.linha_inicial,
             linha_final=self.linha_final,
             classe=self.classe,
+            tipo_fonte=self.tipo_fonte,
         )
+
+
+@dataclass(frozen=True)
+class ResultadoIngestao:
+    """O que uma ingestão registra em `jobs` (RNF02, RNF03)."""
+
+    indexado: RepositorioIndexado
+    ativos_por_classe: dict[ClasseAtivo, int]
+    ativos_por_tipo: dict[TipoFonte, int]
+    segredos_mascarados: int
+    discussoes_truncadas: int
+    hnsw: dict[str, Any]
 
 
 @dataclass(frozen=True)
