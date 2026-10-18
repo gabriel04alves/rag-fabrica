@@ -41,7 +41,7 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 
 | Ordem | Spec | Título | Requisitos | CBBs | Depende de | Marco | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | [001](backlog/001-fatia-vertical.md) | Fatia vertical: scaffold, um repositório e uma pergunta com citação | RF06 (parcial), RF12, RF16 (parcial), RNF01, RNF05, RNF08 | B2, Suporte | `pendência: Escolhas assumidas` (ADRs 0007 a 0012), `pendência: Nome das classes da taxonomia`, `pendência: Repositórios privados` | Fatia vertical (2026-10-18) | Rascunho |
+| 1 | [001](backlog/001-fatia-vertical.md) | Fatia vertical: scaffold, um repositório e uma pergunta com citação | RF06 (parcial), RF12, RF16 (parcial), RNF01, RNF05, RNF08 | B2, Suporte | — | Fatia vertical (2026-10-18) | Rascunho |
 | 2 | [002](backlog/002-inventario-projetos.md) | Inventário da organização e projetos na interface | RF01, RNF02, RNF05 | C1, B3 | SPEC-001 | Fatia vertical (2026-10-18) | Rascunho |
 | 3 | [003](backlog/003-ingestao-completa.md) | Ingestão completa: issues, PRs e commits, classificação e filtro de segredos | RF15, RF18, RF12, RNF02 | C1, C2 | SPEC-002 | Fatia vertical (2026-10-18) | Rascunho |
 | 4 | [004](backlog/004-golden.md) | Golden: formato, validador, teste do A3 e primeiras perguntas | RF08 | B2, Avaliação | SPEC-002, SPEC-003, `pendência: Golden` | Núcleo (2026-10-25) | Rascunho |

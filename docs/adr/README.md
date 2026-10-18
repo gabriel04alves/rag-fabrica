@@ -28,13 +28,15 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | [0004](0004-ragas-versao-fixada.md) | RAGAS com versão fixada no lock | Aceito |
 | [0005](0005-portas-e-adaptadores.md) | Portas e adaptadores, com import-linter | Aceito |
 | [0006](0006-desenvolvimento-sdd-com-agentes.md) | Claude Code e Codex guiados por specs (SDD) | Aceito |
-| [0007](0007-python-313-com-uv.md) | Python 3.13, fixado com uv | Proposto |
-| [0008](0008-sqlite-wal.md) | SQLite em modo WAL | Proposto |
-| [0009](0009-camada-bruta-em-disco.md) | Camada bruta em disco | Proposto |
-| [0010](0010-embeddings-gemini-001.md) | `gemini-embedding-001` a 768 dimensões | Proposto |
-| [0011](0011-coleta-github-token-somente-leitura.md) | API do GitHub com token somente leitura, mais git | Proposto |
-| [0012](0012-entrega-docker-compose.md) | Docker Compose | Proposto |
+| [0007](0007-python-313-com-uv.md) | Python 3.13, fixado com uv | Aceito |
+| [0008](0008-sqlite-wal.md) | SQLite em modo WAL | Aceito |
+| [0009](0009-camada-bruta-em-disco.md) | Camada bruta em disco | Aceito |
+| [0010](0010-embeddings-gemini-001.md) | `gemini-embedding-001` a 768 dimensões | Aceito |
+| [0011](0011-coleta-github-token-somente-leitura.md) | API do GitHub com token somente leitura, mais git | Aceito |
+| [0012](0012-entrega-docker-compose.md) | Docker Compose | Aceito |
 | [0013](0013-desenvolvimento-sdd-com-claude-code.md) | Só Claude Code, guiado por specs (SDD); substitui o 0006 | Proposto |
 | [0014](0014-fluxo-de-entrega-gitflow.md) | Entregas por commands, com GitFlow, status da spec por pasta e revisão acadêmica | Proposto |
+| [0015](0015-nomes-das-classes-da-taxonomia.md) | Classes da taxonomia com nomes descritivos no `Enum`; A1–A5 só no texto | Aceito |
+| [0016](0016-permissao-por-projeto.md) | Permissão por projeto: aberto ou restrito, atribuída pelo admin e conferida no núcleo | Aceito |
 
 Os ADRs 0007 a 0012 correspondem às escolhas "Assumido, confirmar" da especificação.
