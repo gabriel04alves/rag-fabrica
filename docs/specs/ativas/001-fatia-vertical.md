@@ -148,7 +148,7 @@ Os testes que usam a rede (Gemini) levam a marca `integracao` e ficam fora do `p
 Cada tarefa é um commit, com testes quando é código.
 
 - [x] 1. Scaffold: `pyproject.toml` com uv, Python 3.13, pacotes vazios em `src/rag_fabrica/`, `uv.lock`, `.env.example`, `dados/` no `.gitignore` e `tests/test_ambiente.py`
-- [ ] 2. Fronteiras e CI: contratos do import-linter, `tests/test_segredos.py` e `.github/workflows/ci.yml`
+- [x] 2. Fronteiras e CI: contratos do import-linter, `tests/test_segredos.py` e `.github/workflows/ci.yml`
 - [ ] 3. Domínio: `ClasseAtivo`, entidades e `Fonte.permalink()`, com testes
 - [ ] 4. Portas (`Protocol`) e fakes em memória em `tests/fakes.py`
 - [ ] 5. Seleção de arquivos (classe e ruído) e chunking por janela deslizante, com testes de limites e de linhas

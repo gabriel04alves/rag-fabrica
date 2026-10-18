@@ -28,3 +28,60 @@ dev = [
     "import-linter>=2.15",
     "pytest>=9.1.1",
 ]
+
+[tool.importlinter]
+root_package = "rag_fabrica"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Camadas: as dependências apontam para o núcleo (ADR-0005)"
+type = "layers"
+layers = [
+    "rag_fabrica.app | rag_fabrica.cli",
+    "rag_fabrica.composicao",
+    "rag_fabrica.adaptadores",
+    "rag_fabrica.aplicacao",
+    "rag_fabrica.portas",
+    "rag_fabrica.dominio",
+]
+
+[[tool.importlinter.contracts]]
+name = "O núcleo não importa SDK externo (RNF01)"
+type = "forbidden"
+source_modules = ["rag_fabrica.dominio", "rag_fabrica.portas", "rag_fabrica.aplicacao"]
+forbidden_modules = ["streamlit", "chromadb", "google", "sqlite3", "dotenv"]
+
+[[tool.importlinter.contracts]]
+name = "Interface e CLIs só chamam casos de uso, sem adaptadores (RNF01)"
+type = "forbidden"
+source_modules = ["rag_fabrica.app", "rag_fabrica.cli"]
+forbidden_modules = ["rag_fabrica.adaptadores", "chromadb", "google", "sqlite3"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Só a composição lê o .env (RNF05)"
+type = "forbidden"
+source_modules = [
+    "rag_fabrica.dominio",
+    "rag_fabrica.portas",
+    "rag_fabrica.aplicacao",
+    "rag_fabrica.adaptadores",
+    "rag_fabrica.app",
+    "rag_fabrica.cli",
+]
+forbidden_modules = ["dotenv"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Streamlit só na interface (RNF01)"
+type = "forbidden"
+source_modules = [
+    "rag_fabrica.dominio",
+    "rag_fabrica.portas",
+    "rag_fabrica.aplicacao",
+    "rag_fabrica.adaptadores",
+    "rag_fabrica.cli",
+    "rag_fabrica.composicao",
+]
+forbidden_modules = ["streamlit"]
+allow_indirect_imports = true
