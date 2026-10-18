@@ -132,7 +132,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 4. `ColetorGit`: `capturar(atualizar=False)` sem `fetch` e `mensagens()` de todos os ramos, sem merges e sem repetir
 - [x] 5. `Rastreador` no adaptador GitHub: GraphQL de issues e PRs com comentários de revisão, JSON bruto em disco e releitura sem API
 - [x] 6. Ativos e chunking da prata (`ativos.py`, cabeçalho repetido) e `Ingerir` com reprocessar e `ResultadoIngestao`
-- [ ] 7. Chroma: `tipo_fonte` nos metadados e `configuracao()` na porta; teste de ponta a ponta do token plantado
+- [x] 7. Chroma: `tipo_fonte` nos metadados e `configuracao()` na porta; teste de ponta a ponta do token plantado
 - [ ] 8. Citação: dedup pelo link no `responder`, rótulo no prompt e na página de chat
 - [ ] 9. Worker e composição: resultado do job com contagens, segredos e HNSW; `--reprocessar`; token exigido; `.env.example`
 - [ ] 10. Documentação: `visao-geral.md` (camada prata, porta `Rastreador`) e `aprendizados.md`, se houver armadilha

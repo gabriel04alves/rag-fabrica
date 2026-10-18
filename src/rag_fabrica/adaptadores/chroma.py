@@ -55,7 +55,8 @@ class IndiceChroma:
         ]
 
     def configuracao(self, colecao: str) -> dict:
-        return self._collection(colecao).configuration
+        """O HNSW gravado na collection, para o registro da ingestão (RNF03)."""
+        return {"hnsw": dict(self._collection(colecao).configuration["hnsw"])}
 
     def _collection(self, colecao: str):
         try:
