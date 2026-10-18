@@ -1,6 +1,6 @@
 # SPEC-002: Inventário da organização e projetos na interface
 
-- **Status:** Aprovada (2026-10-18)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF01, RNF02, RNF05
 - **CBBs:** C1, B3
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-001
 - **Marco:** Núcleo (2026-10-25)
 - **Branch:** `feat/002-inventario-projetos`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#5](https://github.com/gabriel04alves/rag-fabrica/pull/5)
 
 ## Objetivo
 

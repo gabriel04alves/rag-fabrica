@@ -43,7 +43,7 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | [001](finalizadas/001-fatia-vertical.md) | Fatia vertical: scaffold, um repositório e uma pergunta com citação | RF06 (parcial), RF12, RF16 (parcial), RNF01, RNF05, RNF08 | B2, Suporte | — | Fatia vertical (2026-10-18) | Concluída |
 | 2 | [003](backlog/003-ingestao-completa.md) | Ingestão completa: issues, PRs e commits, classificação e filtro de segredos | RF15, RF18, RF12, RNF02 | C1, C2 | SPEC-001 | Fatia vertical (2026-10-21) | Rascunho |
-| 3 | [002](ativas/002-inventario-projetos.md) | Inventário da organização e projetos na interface | RF01, RNF02, RNF05 | C1, B3 | SPEC-001 | Núcleo (2026-10-25) | Aprovada |
+| 3 | [002](ativas/002-inventario-projetos.md) | Inventário da organização e projetos na interface | RF01, RNF02, RNF05 | C1, B3 | SPEC-001 | Núcleo (2026-10-25) | Em andamento |
 | 4 | [004](backlog/004-golden.md) | Golden: formato, validador, teste do A3 e primeiras perguntas | RF08 | B2, Avaliação | SPEC-002, SPEC-003, `pendência: Golden` | Núcleo (2026-10-25) | Rascunho |
 | 5 | [005](backlog/005-gestao-repositorios.md) | Gestão dos repositórios: estado e ações por `jobs` | RF02, RNF02 | C1, C2 | SPEC-002, SPEC-003 | Núcleo (2026-10-25) | Rascunho |
 | 6 | [006](backlog/006-perfil-consultas.md) | Perfil versionado e registro de consultas | RF16, RF09 (só a versão do perfil), RNF03, RNF04, RNF09 | C4, Suporte | SPEC-001 | Núcleo (2026-10-25) | Rascunho |
