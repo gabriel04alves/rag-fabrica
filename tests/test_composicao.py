@@ -8,7 +8,7 @@ from rag_fabrica.adaptadores.sqlite import FilaSqlite
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.responder import Responder
-from rag_fabrica.dominio import Papel, Repositorio, StatusJob
+from rag_fabrica.dominio import Papel, Repositorio, RepositorioPausado, StatusJob
 from tests.adaptadores.test_github import Servidor
 
 
@@ -115,3 +115,26 @@ def test_app_exige_modelo_gerador(tmp_path):
     config = composicao.carregar_configuracao(_env(tmp_path, f"GEMINI_API_KEY=k\nRAG_DIR_DADOS={tmp_path}/d\n"))
     with pytest.raises(composicao.ConfiguracaoInvalida, match="GEMINI_MODELO_GERADOR"):
         composicao.montar_app(config)
+
+
+def test_app_e_worker_gerenciam_repositorios(tmp_path):
+    """SPEC-005: pausa e remoção pela composição real, com SQLite e Chroma em disco."""
+    config = composicao.carregar_configuracao(
+        _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_DIR_DADOS={tmp_path}/d\n")
+    )
+    app = composicao.montar_app(config)
+    repo = Repositorio("fabrica-ifc", "portal")
+    app.pausar_repositorio(app.usuario, repo, True)
+    with pytest.raises(RepositorioPausado):
+        app.solicitar_sincronizacao(app.usuario, repo)
+    with pytest.raises(RepositorioPausado):
+        app.solicitar_reindexacao(app.usuario, repo)
+    app.solicitar_remocao(app.usuario, repo)
+    (estado,) = app.estado_dos_repositorios(app.usuario)
+    assert estado.pausado and estado.ocupado
+
+    job = composicao.montar_worker(config).executar()
+
+    assert job.status is StatusJob.CONCLUIDO
+    assert job.resultado == {"colecao": None, "removida": False}
+    assert app.estado_dos_repositorios(app.usuario) == []

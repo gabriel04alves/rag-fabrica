@@ -124,7 +124,7 @@ Sem dependência nova e sem ADR: as portas ganham métodos, e as regras de arqui
 - [x] 4. Chroma: `IndiceChroma.remover`, com teste.
 - [x] 5. Casos de uso da interface (`aplicacao/repositorios.py`) e a regra de pausa e ocupado no `SolicitarIngestao`, com testes de papel, pausa e duplicidade.
 - [x] 6. Worker: `RemoverRepositorio` (`aplicacao/remocao.py`), pausa e remoção no `ExecutarProximoJob`, contrato do import-linter, com testes.
-- [ ] 7. Composição: casos de uso novos no app e no worker, com teste.
+- [x] 7. Composição: casos de uso novos no app e no worker, com teste.
 - [ ] 8. Página Admin › Repositórios e `tabelas.py`, com testes `AppTest`.
 - [ ] 9. Documentação: `visao-geral.md` (página, portas e `jobs`) e o `AGENTS.md`, se os comandos mudarem.
 
