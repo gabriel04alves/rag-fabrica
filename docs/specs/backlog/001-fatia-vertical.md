@@ -4,8 +4,8 @@
 - **Tipo:** feat
 - **Requisitos:** RF06 (parcial), RF12, RF16 (parcial), RNF01, RNF05, RNF08
 - **CBBs:** B2, Suporte
-- **ADRs relacionados:** ADR-0001, ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0010, ADR-0011
-- **Depende de:** `pendência: Escolhas assumidas` (ADRs 0007 a 0012), `pendência: Nome das classes da taxonomia`, `pendência: Repositórios privados`
+- **ADRs relacionados:** ADR-0001, ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0010, ADR-0011, ADR-0015
+- **Depende de:** —
 - **Marco:** Fatia vertical (2026-10-18)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`

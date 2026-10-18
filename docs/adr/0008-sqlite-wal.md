@@ -1,6 +1,6 @@
 # ADR-0008: Usar SQLite em modo WAL para catálogo, conversas e log
 
-- **Status:** Proposto (assumido, confirmar)
+- **Status:** Aceito (2026-10-18)
 - **Data:** 2026-10-04
 - **Requisitos:** RF01, RF02, RF06, RF09, RF16, RF17
 - **Origem:** [especificação](../contexto/2026-10-04-especificacao-artefato-rag.md)

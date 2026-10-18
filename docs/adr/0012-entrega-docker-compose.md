@@ -1,6 +1,6 @@
 # ADR-0012: Entregar via Docker Compose
 
-- **Status:** Proposto (assumido, confirmar)
+- **Status:** Aceito (2026-10-18)
 - **Data:** 2026-10-04
 - **Requisitos:** RNF07, RNF10
 - **Origem:** [especificação](../contexto/2026-10-04-especificacao-artefato-rag.md)

@@ -1,6 +1,6 @@
 # ADR-0007: Usar Python 3.13, fixado com uv
 
-- **Status:** Proposto (assumido, confirmar)
+- **Status:** Aceito (2026-10-18)
 - **Data:** 2026-10-04
 - **Requisitos:** RNF08
 - **Origem:** [especificação](../contexto/2026-10-04-especificacao-artefato-rag.md)

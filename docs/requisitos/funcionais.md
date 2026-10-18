@@ -83,7 +83,7 @@ RF08 e RF11 ficam sem prioridade até as respostas pendentes; o RF11 vira Must s
 
 ### RF11 — Usuários e papéis
 
-- **Como:** `st.login` com Google e a tabela `usuarios` (e-mail, papel, ativo), editada pelo admin. O `st.navigation` mostra as páginas por papel, e o núcleo confere o papel em cada caso de uso de admin.
+- **Como:** `st.login` com Google e a tabela `usuarios` (e-mail, papel, ativo), editada pelo admin. O `st.navigation` mostra as páginas por papel, e o núcleo confere o papel em cada caso de uso de admin. Cada projeto é aberto ou restrito, e o admin liga usuários aos projetos restritos; o núcleo confere a permissão ao montar o escopo ([ADR-0016](../adr/0016-permissao-por-projeto.md)).
 - **Aceite:** quem não é admin não vê nem executa as páginas de admin.
 
 ### RF12 — Citação com link

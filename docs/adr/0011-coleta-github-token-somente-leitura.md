@@ -1,6 +1,6 @@
 # ADR-0011: Coletar pela API do GitHub com token somente leitura, mais git
 
-- **Status:** Proposto (assumido, confirmar)
+- **Status:** Aceito (2026-10-18)
 - **Data:** 2026-10-04
 - **Requisitos:** RF03, RF13, RNF05
 - **Origem:** [especificação](../contexto/2026-10-04-especificacao-artefato-rag.md)
@@ -16,4 +16,4 @@ O worker usa um token do GitHub somente leitura, guardado no `.env`, e `git` par
 ## Consequências
 
 - Um token vazado não permite escrita na organização.
-- A política sobre repositórios privados segue pendente (ver `memoria/pendencias.md`).
+- A política sobre repositórios privados está no [ADR-0016](0016-permissao-por-projeto.md): podem ser ingeridos, e a permissão por projeto restringe quem os vê.

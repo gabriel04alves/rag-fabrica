@@ -4,11 +4,11 @@
 | --- | --- |
 | Abstenção | Resposta que diz não ter encontrado evidência, quando nenhum resultado passa do limiar do perfil (RF14) |
 | Ativo | Unidade de conhecimento ingerida: arquivo de código, documento, issue, PR, mensagem de commit |
-| A1 | Classe da taxonomia: código ("onde está") |
-| A2 | Classe da taxonomia: documentação deliberada — README, docs, ADR, documentos enviados ("como fazer") |
-| A3 | Classe da taxonomia: issue, PR e mensagem de commit ("por que foi assim") |
-| A4 | Classe da taxonomia: atas e planos (uso no upload pendente; ver RF04) |
-| A5 | Classe da taxonomia: autoria ("quem trabalhou") |
+| A1 | Classe da taxonomia: código ("onde está"); no código, `CODIGO` (ADR-0015) |
+| A2 | Classe da taxonomia: documentação deliberada — README, docs, ADR, documentos enviados ("como fazer"); no código, `DOCUMENTACAO` (ADR-0015) |
+| A3 | Classe da taxonomia: issue, PR e mensagem de commit ("por que foi assim"); no código, `RACIOCINIO` (ADR-0015) |
+| A4 | Classe da taxonomia: atas e planos (uso no upload pendente; ver RF04); no código, `REUNIOES` (ADR-0015) |
+| A5 | Classe da taxonomia: autoria ("quem trabalhou"); no código, `AUTORIA` (ADR-0015) |
 | Camada bruta | Dados como vieram do GitHub, em disco: clones e JSON de issues e PRs |
 | Camada prata | Texto extraído e tratado pelo worker, com segredos mascarados, antes do embedding |
 | CBB | Código da análise associado a cada requisito (B2, B3, B4, C1, C2, C4). Definição nos Docs de análise, ainda não trazida para cá |
