@@ -1,6 +1,6 @@
 # ADR-0021: Não acoplar a aplicação a um modelo nem a um provedor de embedding ou de geração
 
-- **Status:** Proposto
+- **Status:** Aceito (2026-10-18)
 - **Data:** 2026-10-18
 - **Requisitos:** RNF01, RNF03, RF09, RF19
 - **Origem:** pedido do humano na verificação da [SPEC-024](../specs/ativas/024-todos-os-ramos.md), em 2026-10-18, depois da troca do `gemini-embedding-001` pelo `gemini-embedding-2` (ADR-0020). Generaliza o [ADR-0005](0005-portas-e-adaptadores.md) e é a regra que o [ADR-0018](0018-geracao-com-fallback-entre-provedores.md) e o [ADR-0019](0019-embedder-trocavel-por-perfil-de-indexacao.md) implementam.

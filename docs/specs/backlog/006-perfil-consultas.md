@@ -26,6 +26,7 @@ O `responder` passa a ler a configuração de um perfil versionado (modelo gerad
 - [ ] O perfil fica no SQLite com versões imutáveis; alterar um parâmetro cria a versão seguinte e nunca sobrescreve a anterior (teste).
 - [ ] O `responder` usa o modelo, a temperatura, o top-k e o limiar da versão ativa do perfil (teste com portas falsas).
 - [ ] Toda resposta gera uma linha em `consultas` com pergunta, escopo, ativos e classes recuperados, versão do perfil, modelo, latência e tokens (RF16, RNF03, RNF09, teste).
+- [ ] `consultas` registra o embedder que gerou o índice consultado e, em cada trecho recuperado, o ramo citado e o blob, além do SHA (RNF03; revisão da SPEC-024, que trocou o modelo de embedding e passou a ingerir todos os ramos). A versão do perfil de indexação vem da SPEC-027 (ADR-0019) (teste).
 - [ ] As consultas feitas depois de uma versão nova do perfil registram essa versão (teste).
 - [ ] `consultas` guarda um id pseudônimo do usuário, nunca o e-mail (RNF04, teste).
 - [ ] `consultas` guarda também o texto da resposta e as fontes citadas. Uma falha de geração vira uma linha com o erro, sem resposta, em vez de não deixar registro (C4, objetivo 6; vindo da revisão da SPEC-001, teste).

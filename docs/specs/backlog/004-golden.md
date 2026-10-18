@@ -24,7 +24,7 @@ O golden ganha formato fixo e um validador que confere cada pergunta contra o ca
 
 - [ ] Os três projetos escolhidos na interface e o resultado do teste do A3 (30 ou mais, 10 a 30, ou menos de 10 issues e PRs que explicam decisões) ficam registrados, com a consequência para a distribuição das perguntas (passo manual).
 - [ ] O golden é um JSONL versionado no repositório, uma pergunta por linha, com id, projeto, categoria, pergunta, resposta de referência e ativos de referência.
-- [ ] Os ativos de referência ficam no nível do ativo (caminho e intervalo de linhas, número da issue ou do PR, documento e página), nunca no id do chunk.
+- [ ] Os ativos de referência ficam no nível do ativo (caminho e intervalo de linhas, número da issue ou do PR, documento e página), nunca no id do chunk. Um arquivo é identificado pelo caminho: qualquer versão dele, de qualquer ramo, conta como acerto (revisão da SPEC-024).
 - [ ] Um comando de validação rejeita linha fora do esquema, categoria desconhecida e ativo de referência que não existe no catálogo, apontando a linha (teste).
 - [ ] O validador mostra a distribuição por projeto e por categoria (A1, A2, A3, A5 e abstenção).
 - [ ] O golden tem ao menos 15 perguntas validadas pelo humano.

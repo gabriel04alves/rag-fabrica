@@ -1,6 +1,6 @@
 # ADR-0020: Usar `gemini-embedding-2` a 768 dimensões, com a tarefa em prefixo no texto
 
-- **Status:** Proposto
+- **Status:** Aceito (2026-10-18)
 - **Data:** 2026-10-18
 - **Requisitos:** RF06, RF19, RNF03
 - **Origem:** verificação da [SPEC-024](../specs/ativas/024-todos-os-ramos.md), em que a cota diária gratuita do `gemini-embedding-001` (1.000 textos por dia) acabou. O humano pediu a troca para o outro modelo de embedding da Gemini. Ao ser aceito, substitui o [ADR-0010](0010-embeddings-gemini-001.md).

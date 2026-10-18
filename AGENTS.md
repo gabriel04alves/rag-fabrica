@@ -43,7 +43,7 @@ Ficam no código, não no perfil editável:
 
 ## Stack
 
-Python 3.13 com uv · Streamlit 1.59+ · ChromaDB · SQLite WAL · `gemini-embedding-2` (768 dim, ADR-0020 Proposto) · Gemini Flash · RAGAS · import-linter · Docker Compose. Motivos e status em [`docs/adr/`](docs/adr/README.md).
+Python 3.13 com uv · Streamlit 1.59+ · ChromaDB · SQLite WAL · `gemini-embedding-2` (768 dim, ADR-0020) · Gemini Flash · RAGAS · import-linter · Docker Compose. Motivos e status em [`docs/adr/`](docs/adr/README.md).
 
 - Não suba para Python 3.14: o ChromaDB não importa.
 - Não adicione dependência nova sem dizer por quê; dependência que muda a arquitetura exige ADR.

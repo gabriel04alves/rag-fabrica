@@ -139,6 +139,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 10. Verificação de 2026-10-18: embeddings com o `gemini-embedding-2`, com a tarefa em prefixo no texto (ADR-0020, Proposto)
 - [x] 11. `responder` recusa collection gerada por outro embedder, com mensagem que pede a reingestão
 - [x] 12. Verificação de 2026-10-18: o `EmbedderGemini` manda um `Content` por texto e falha se a API devolver menos vetores do que textos
+- [ ] 13. Revisão de 2026-10-18: o resultado do job e a saída do worker contam também os caminhos distintos por classe (arquivos), além das versões, para a métrica C1
 
 ## Verificação
 
@@ -186,7 +187,47 @@ Observações para o `/revisar`:
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-10-18, commit `743ffab`.** A revisão foi feita com a skill `tcc-rag-fabrica`.
+
+- **CBBs:** C1 (captura de todos os ramos, com a identificação de cada versão de arquivo) e C2 (a classificação e o mascaramento valem para todas as versões). A entrega também apoia o B2, porque a citação aponta para um SHA onde o arquivo existe (RF12).
+- **Objetivos:** 3 (ingestão, catálogo e classificação) e 1 (o diagnóstico do levantamento ganha o dado de que o ramo padrão não representa o trabalho). Na DSR, a entrega fica nas etapas de projeto e demonstração.
+- **Sem ressalva:** RAG, não agente (o `responder` não ganhou chamada ao LLM); taxonomia do `Enum` único e ablação "RAG sem A3" pelo metadado de classe; nenhum caminho paralelo de avaliação; segredos mascarados em todos os ramos.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| A métrica C1 conta versões de arquivo, não arquivos (248 versões A1 em 96 caminhos no `FabricaAD_backend`) | Ajustar nesta entrega: contar também os caminhos distintos por classe. O inventário continua no ramo padrão | Tarefa 13 |
+| Versões quase iguais do mesmo caminho ocupam o top-k (4 de 5 na busca pelo model de usuário) | Registrar como pendência, para decidir na SPEC-007, antes do golden e da SPEC-010 | `pendencias.md`, "Versões quase iguais no top-k" |
+| O rótulo da citação não mostra o ramo | Registrar como pendência, para decidir na SPEC-007 (RF12) | `pendencias.md`, "Ramo na citação" |
+| Identidade do ativo de referência no golden | O caminho identifica o arquivo, e qualquer versão conta como acerto | Critério da SPEC-004 e pendência "Golden" |
+| O log de consultas não tem o embedder, o ramo nem o blob | Registrar na SPEC-006, com a versão do perfil de indexação da SPEC-027 | Critério novo da SPEC-006 |
+| Troca do embedder, que reabriu o ADR-0010 | Aceitar os ADRs 0020 e 0021 (decisão do humano); o ADR-0010 foi substituído e a skill alinhada. O embedder do índice avaliado é congelado antes da SPEC-010 | ADRs 0020 e 0021 Aceitos; `decisoes.md` e `arquitetura.md` da skill; pendência "Cota diária de embeddings" |
+| A ordem de corte ainda cita reduzir a SPEC-024 | Tirar o passo no `/pr` | `pendencias.md`, "Skill, ordem de corte" |
+
+### Para o texto
+
+- **Cap. 5, diagnóstico (C1):** o ramo padrão não representa o trabalho dos bolsistas. Medido em 2026-10-18:
+
+  | Repositório | Ramos | Caminhos no ramo padrão | Caminhos em todos os ramos (A1 / A2) | Versões de arquivo | Chunks de arquivo (todos os ramos / só o padrão) |
+  | --- | --- | --- | --- | --- | --- |
+  | `FabricaAD_backend` | 56 | 1 | 96 / 1 | 251 | 284 / 1 |
+  | `fabricaHackathon_frontEnd` | 18 | 1 | 130 / 4 | 225 | 358 / 1 |
+  | `fabricaTransparencia` | 8 | 21 | 75 / 7 | 99 | — |
+
+  Sem a ingestão de todos os ramos, dois dos três repositórios entrariam no índice só com o README.
+- **Cap. 4, decisões de projeto, com o motivo de cada uma:**
+  - identidade da versão pelo par caminho e blob do git, com a lista de ramos como metadado: evita duplicar o que é igual entre ramos, sem uma collection por ramo (ADR-0003, ADR-0017);
+  - SHA citável: o ramo padrão quando contém o arquivo; senão, a ponta mais recente, com empate pelo nome, para ser reproduzível (RF12);
+  - pontas de cada ramo registradas por ingestão (RNF03);
+  - embedding deduplicado pelo texto do chunk: 472 textos para 482 chunks no `FabricaAD_backend`.
+- **Cap. 4, embedder:** o `gemini-embedding-2` a 768 dimensões, com a tarefa em prefixo no texto (ADR-0020). Ele substituiu o `gemini-embedding-001` quando a cota diária gratuita (1.000 textos por modelo) acabou. A troca aconteceu antes de qualquer avaliação; a regra de não acoplar a aplicação a modelo ou provedor (ADR-0021) é o que tornou a troca barata.
+- **Delimitações:**
+  - cada ingestão é completa e reembedda tudo (a sincronização incremental é da SPEC-015);
+  - versões de ramos diferentes entram como ativos distintos;
+  - a busca não filtra por ramo.
+- **Perguntas da banca que a entrega abre:**
+  - "Código de ramo abandonado não confunde a resposta?" A resposta está no SHA citado e no ramo nos metadados; a decisão sobre mostrá-lo está na pendência "Ramo na citação".
+  - "Por que trocaram o embedder?" A resposta está no ADR-0020: a cota acabou, e a troca veio antes da avaliação.
+  - "O top-k com várias versões não distorce o Recall@k?" A resposta está na decisão do golden pelo caminho e na pendência do top-k.
 
 ## Desvios e notas
 
