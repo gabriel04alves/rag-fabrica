@@ -45,11 +45,13 @@ class ColetorGit:
         destino = self._destino(repositorio)
         if (destino / ".git").is_dir():
             self._git(destino, "fetch", "--prune", "--quiet", "origin")
+            self._exigir_commits(destino)
             self._git(destino, "reset", "--hard", "--quiet", "origin/HEAD")
         else:
             destino.parent.mkdir(parents=True, exist_ok=True)
             url = f"{self._url_base}/{repositorio.nome_completo}"
             self._git(destino.parent, "clone", "--quiet", url, destino.name)
+            self._exigir_commits(destino)
         return Captura(
             repositorio=repositorio,
             sha=self._git(destino, "rev-parse", "HEAD").strip(),
@@ -93,6 +95,11 @@ class ColetorGit:
                 Ramo(ref.removeprefix("refs/remotes/origin/"), datetime.fromisoformat(data), ref == padrao)
             )
         return ramos
+
+    def _exigir_commits(self, destino: Path) -> None:
+        """Um repositório criado no GitHub e nunca usado clona sem nenhum ramo."""
+        if not self._git(destino, "for-each-ref", "--count=1", "refs/remotes/origin").strip():
+            raise RuntimeError("repositório vazio, sem commits")
 
     def _arquivos(self, raiz: Path):
         for caminho in self._git(raiz, "ls-files", "-z").split("\0"):

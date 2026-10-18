@@ -169,7 +169,7 @@ Os módulos novos cabem nos cinco contratos atuais. Entra um sexto, "A interface
 - [x] Contrato do import-linter "A interface não executa trabalho do worker", `README.md`, `AGENTS.md` (comando `rag-worker executar`) e `docs/arquitetura/visao-geral.md` atualizados
 - [x] Inventário conta commits e contribuidores de todos os ramos (`git log --all`) e registra o número de ramos e o ramo mais ativo; arquivos e linhas seguem no ramo padrão até o ADR-0017 (revisão acadêmica)
 - [x] Inventário guarda o SHA medido de cada repositório, na tabela e no CSV, com a migração 003 (RNF03, revisão acadêmica)
-- [ ] Repositório vazio aparece como "repositório vazio, sem commits", e não com a mensagem crua do git (revisão acadêmica)
+- [x] Repositório vazio aparece como "repositório vazio, sem commits", e não com a mensagem crua do git (revisão acadêmica)
 
 ## Verificação
 

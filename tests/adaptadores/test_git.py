@@ -110,3 +110,14 @@ def test_historico_le_todos_os_ramos(tmp_path, origem):
     assert set(ramos) == {"main", "dev"}
     assert ramos["main"].padrao and not ramos["dev"].padrao
     assert ramos["dev"].ultimo_commit >= ramos["main"].ultimo_commit
+
+
+def test_repositorio_vazio_falha_com_mensagem_clara(tmp_path):
+    vazio = tmp_path / "origem" / "fabrica-ifc" / "portal"
+    vazio.mkdir(parents=True)
+    _git(vazio, "init", "-q", "-b", "main")
+    coletor = _coletor(tmp_path)
+    for _ in range(2):  # no clone novo e no clone que já existe
+        with pytest.raises(RuntimeError) as erro:
+            coletor.capturar(REPO)
+        assert str(erro.value) == "repositório vazio, sem commits"
