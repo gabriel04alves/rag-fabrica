@@ -27,7 +27,7 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 - [ ] **RF04:** upload só de documentação deliberada (A2) ou também de atas e planos (A4)? A recomendação é só A2.
 - [ ] **Com o Fábio:** a avaliação com bolsistas entra e é dispensada de CEP? Isso define o RF11 e o RNF10.
 
-- [ ] **Chunking configurável e guia de chunking:** o humano quer o chunking flexível no app. Seria um perfil de indexação versionado, em que trocar o chunking cria outra collection e reindexa por job. Por depender da fila (SPEC-005) e do perfil (SPEC-006), o `/roadmap` encaixa a spec depois delas. Ao final, um guia indica a melhor abordagem para esta arquitetura, com foco em repositórios grandes. O guia se baseia na literatura e nas restrições do projeto (limite de 2.048 tokens, collection por repositório, RAM), sem experimento comparativo: comparar chunkings continua fora do escopo (revisão da SPEC-001).
+- [ ] **Chunking configurável e guia de chunking:** o humano quer o chunking flexível no app, mas só para contas de admin: a página fica no menu de admin, e o núcleo confere o papel no caso de uso (RF11). Seria um perfil de indexação versionado, em que trocar o chunking cria outra collection e reindexa por job. Por depender da fila (SPEC-005) e do perfil (SPEC-006), o `/roadmap` encaixa a spec depois delas. Ao final, um guia indica a melhor abordagem para esta arquitetura, com foco em repositórios grandes. O guia se baseia na literatura e nas restrições do projeto (limite de 2.048 tokens, collection por repositório, RAM), sem experimento comparativo: comparar chunkings continua fora do escopo (revisão da SPEC-001).
 
 ## Lacunas de documentação
 

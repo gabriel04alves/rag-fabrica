@@ -227,7 +227,7 @@ Observações para o `/revisar`:
 | --- | --- | --- |
 | O marco Fatia vertical pede uma pergunta de "por quê" (classe A3), que só chega na SPEC-003 | Registrar pendência e replanejar com `/roadmap` | `pendencias.md`, Cronograma |
 | `consultas` sem o texto da resposta, as fontes citadas, a falha de geração, os tokens e a versão do perfil | Levar para a SPEC-006 | Critério novo na SPEC-006; os tokens e a versão do perfil já estavam lá |
-| Os parâmetros do chunking (60, 15 e 4.000) não têm fonte própria | O humano quer o chunking configurável no app e um guia da melhor abordagem para repositórios grandes. Registrado como pendência de escopo: perfil de indexação com reindexação por job, depois das SPEC-005 e SPEC-006, e um guia baseado na literatura, sem experimento comparativo | `pendencias.md`, Escopo |
+| Os parâmetros do chunking (60, 15 e 4.000) não têm fonte própria | O humano quer o chunking configurável no app, só para admin (papel conferido no núcleo, RF11), e um guia da melhor abordagem para repositórios grandes. Registrado como pendência de escopo: perfil de indexação com reindexação por job, depois das SPEC-005 e SPEC-006, e um guia baseado na literatura, sem experimento comparativo | `pendencias.md`, Escopo |
 | Falta a meta de latência do RNF09 (medido: 5,0 s e 8,2 s) | Registrar pendência e fixar a meta depois da SPEC-007 | `pendencias.md`, Bloqueiam a avaliação |
 | A skill está desatualizada em relação aos ADRs 0015 e 0016 e à regra de commits | Nada novo: já estava anotado | `pendencias.md`, Lacunas de documentação |
 
