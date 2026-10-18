@@ -130,27 +130,27 @@ Sem dependência nova e sem ADR: as portas ganham métodos, e as regras de arqui
 
 ## Verificação
 
-**2026-10-18, commit `fafe0e8`** (segunda rodada; o código é o mesmo do `481635a`, a primeira rodada, e só os docs mudaram). Oito critérios passaram. Reindexar e Sincronizar continuam pendentes do passo manual: o worker ainda não rodou, e o humano decidiu mantê-los pendentes.
+**2026-10-18, commit `df58ceb`** (terceira rodada; o código é o mesmo do `481635a`, e só os docs mudaram). Oito critérios passaram. Reindexar e Sincronizar falharam por causa externa: a cota diária de embedding acabou.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
-| Página mostra pontas, data, contagens e erros | `tests/app/test_repositorios.py` e passo manual no app real com `FabricaAD_backend` e `fabricaTransparencia` | Passou |
-| Reindexar conclui e atualiza a contagem | `test_reindexar_atualiza_a_contagem_por_classe` passou. No passo manual, o botão gravou o job 12 (`reprocessar: true`), mas o worker não rodou | Pendente: o job 12 segue `pendente` no banco |
-| Sincronizar atualiza as pontas | Testes do job de ingestão passaram. O passo manual depende do job 11 (`fabricaTransparencia`), que o worker não executou | Pendente: o job 11 segue `pendente` |
+| Página mostra pontas, data, contagens e erros | `tests/app/test_repositorios.py` e passo manual no app real com `FabricaAD_backend` e `fabricaTransparencia` (segunda rodada) | Passou |
+| Reindexar conclui e atualiza a contagem | `test_reindexar_atualiza_a_contagem_por_classe` passou. Passo manual: o job 12 (`reprocessar: true`) começou às 21:36:01 UTC, e o humano interrompeu o worker com ^C, depois que o job anterior bateu na cota | Falhou: o job não concluiu e segue `executando` no banco |
+| Sincronizar atualiza as pontas | Testes do job de ingestão passaram. Passo manual: o job 11 (`fabricaTransparencia`) terminou em erro `429 RESOURCE_EXHAUSTED`, cota diária de 1.000 textos do `gemini-embedding-2`, com `retryDelay` de 8.638 s | Falhou por cota; o erro ficou gravado e visível (RNF02) |
 | Pausar | `test_repositorio_pausado_nao_sincroniza_nem_reindexa`, `test_job_de_repositorio_pausado_depois_de_enfileirado_vira_erro`, `test_app_e_worker_gerenciam_repositorios` | Passou |
 | Remover | `test_worker_remove_o_repositorio`, `tests/aplicacao/test_remocao.py`, `test_remover_tira_do_indice_dos_projetos_e_da_pausa` (SQLite), `test_remover_apaga_a_collection` (Chroma) | Passou |
 | Um job ativo por repositório | `test_um_job_ativo_por_repositorio`, `test_segundo_pedido_mostra_aviso` | Passou |
-| Erro visível | `test_mostra_pontas_contagem_e_erro`, `test_estado_junta_indice_pausa_e_ultimo_job` | Passou |
+| Erro visível | `test_mostra_pontas_contagem_e_erro`, `test_estado_junta_indice_pausa_e_ultimo_job`; no real, o 429 do job 11 ficou na coluna Erro | Passou |
 | Papel de admin | `test_gestao_so_para_admin`, `test_usuario_sem_papel_nao_ve_a_pagina` | Passou |
 | Fronteiras | `uv run lint-imports` | Passou |
 | Testes | `uv run pytest` | Passou |
 
-O humano respondeu "passou" para Reindexar e Sincronizar. Na primeira e na segunda rodada, porém, os jobs 10, 11 e 12 continuavam pendentes no banco, sem início nem fim, e as datas de ingestão eram as de antes (20:47 e 20:53 UTC). Por decisão do humano, os dois critérios ficam pendentes nesta rodada. Para fechá-los: `uv run rag-worker executar --uma-vez`, que roda antes o inventário (job 10) e gasta perto de 800 textos de embedding (risco de 429 na cota diária), e depois conferir o banco e a página.
+O worker real concluiu o inventário (job 10: 46 repositórios, 3 vazios). O job 11 falhou na cota diária de embeddings. O job 12 foi interrompido por ^C e ficou `executando`. O worker só o marca como erro "interrompido" no próximo start, e até lá o `FabricaAD_backend` aparece ocupado na página. Para fechar os dois critérios: esperar a cota renovar, rodar `uv run rag-worker executar --uma-vez` (que marca o job 12 como interrompido), pedir de novo Sincronizar e Reindexar pela página e rodar o worker outra vez.
 
 ```text
-================ 321 passed, 1 deselected, 3 warnings in 11.27s ================
-A interface não executa trabalho do worker (RF02) KEPT
+================ 321 passed, 1 deselected, 3 warnings in 11.68s ================
 Contracts: 6 kept, 0 broken.
+job 11 (ingestao) erro: 429 RESOURCE_EXHAUSTED. ... limit: 1000, model: gemini-embedding-2
 ```
 
 ## Revisão acadêmica
@@ -185,5 +185,6 @@ Contracts: 6 kept, 0 broken.
 - **Tarefa 6:** o `ExecutarProximoJob` recebe o catálogo e o `remover`, e a composição do worker já os liga nesta tarefa, para que o worker real continue montando; a tarefa 7 liga os casos de uso do app. A remoção limpa o catálogo antes da collection: se a collection falhar, o repositório já saiu do escopo e o erro fica no job.
 - **Tarefa 8:** as ações rodam em `on_click`, antes do script, para que os botões já reflitam o pedido (Sincronizar e Reindexar ficam desabilitados com o repositório pausado ou ocupado, e Pausar vira Retomar). Remover não fica desabilitado quando o repositório está ocupado: o núcleo recusa, e a página mostra o aviso. O Inventário avisa quantos repositórios foram pulados.
 - **Sugestão do humano na verificação (2026-10-18):** uma tela ou interface para acompanhar a indexação e o status em tempo de execução (etapa atual, progresso dos embeddings, ramos e textos processados). Fora do escopo desta spec: hoje o worker só grava o resultado no fim do job. Registrada em `pendencias.md` para o `/roadmap` criar a spec.
+- **Observação da terceira verificação (2026-10-18):** um ^C no `rag-worker executar` deixa o job em execução como `executando`, e o repositório fica bloqueado na página até o próximo start do worker, que o marca como erro "interrompido" (comportamento da SPEC-002). Sugestão: o worker marcar o job como interrompido ao receber o ^C. Não implementado: fica para decisão do humano.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
