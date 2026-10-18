@@ -4,12 +4,14 @@ O clone é completo, e não raso, porque a autoria (SPEC-008) lê o `git log`.
 """
 
 import base64
+import hashlib
 import os
 import subprocess
 from collections.abc import Mapping
+from datetime import datetime
 from pathlib import Path
 
-from rag_fabrica.dominio import Arquivo, Captura, Repositorio
+from rag_fabrica.dominio import Arquivo, Captura, Commit, Repositorio
 
 
 def ambiente_com_token(base: Mapping[str, str], token: str | None) -> dict[str, str]:
@@ -36,8 +38,11 @@ class ColetorGit:
         # Herda PATH e afins do processo; o token entra só como cabeçalho.
         self._ambiente = ambiente_com_token(dict(os.environ), token)
 
+    def _destino(self, repositorio: Repositorio) -> Path:
+        return self._dir_bruto / repositorio.owner / repositorio.nome
+
     def capturar(self, repositorio: Repositorio) -> Captura:
-        destino = self._dir_bruto / repositorio.owner / repositorio.nome
+        destino = self._destino(repositorio)
         if (destino / ".git").is_dir():
             self._git(destino, "fetch", "--prune", "--quiet", "origin")
             self._git(destino, "reset", "--hard", "--quiet", "origin/HEAD")
@@ -50,6 +55,22 @@ class ColetorGit:
             sha=self._git(destino, "rev-parse", "HEAD").strip(),
             arquivos=list(self._arquivos(destino)),
         )
+
+    def commits(self, repositorio: Repositorio) -> list[Commit]:
+        """Commits do ramo atual do clone, do mais antigo ao mais recente.
+
+        O e-mail do autor vira um hash aqui mesmo e não sai do adaptador (RNF04).
+        """
+        destino = self._destino(repositorio)
+        if not (destino / ".git").is_dir():
+            raise RuntimeError(f"{repositorio.nome_completo} não está na camada bruta")
+        saida = self._git(destino, "log", "--reverse", "--format=%aI%x09%ae")
+        commits = []
+        for linha in saida.splitlines():
+            data, email = linha.split("\t", 1)
+            autor = hashlib.sha256(email.strip().lower().encode()).hexdigest()[:16]
+            commits.append(Commit(datetime.fromisoformat(data), autor))
+        return commits
 
     def _arquivos(self, raiz: Path):
         for caminho in self._git(raiz, "ls-files", "-z").split("\0"):
