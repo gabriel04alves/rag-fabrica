@@ -156,7 +156,7 @@ Cada tarefa é um commit, com testes quando é código.
 - [x] 7. Adaptadores git e Chroma, com testes locais (repositório git e Chroma em `tmp_path`, sem rede)
 - [x] 8. Adaptador Gemini (embeddings normalizados a 768 e geração), com teste marcado `integracao`
 - [x] 9. Adaptador SQLite: WAL, migrações, `repositorios` e `consultas`, com testes
-- [ ] 10. Caso de uso `responder`: prompt, citação `[n]`, fontes e registro em `consultas`, testado com fakes
+- [x] 10. Caso de uso `responder`: prompt, citação `[n]`, fontes e registro em `consultas`, testado com fakes
 - [ ] 11. Composição e comando `rag-worker ingerir`
 - [ ] 12. Página de chat no Streamlit, com teste de fumaça via `AppTest` e composição falsa
 - [ ] 13. Documentação: comandos no `AGENTS.md` e no `README.md`, nomes reais dos pacotes em `visao-geral.md` e armadilhas em `aprendizados.md`
@@ -174,3 +174,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
 
 - **Tarefa 7, coletor git:** o clone é completo, e não raso, porque a SPEC-008 lê o `git log`. A lista de arquivos vem de `git ls-files`, então o que está no `.gitignore` nunca entra. O token vai num cabeçalho HTTP por variáveis `GIT_CONFIG_*` do subprocesso, e não na URL. Por isso o adaptador repassa o ambiente do processo ao git com `dict(os.environ)`. Para isso, o `tests/test_segredos.py` passou a proibir a *leitura* de variáveis (`getenv`, `os.environ[...]`, `os.environ.get`) fora da composição, e não qualquer menção a `os.environ`.
+- **Tarefa 10, `responder`:**
+  - As citações `[n]` do modelo são renumeradas na ordem das fontes citadas, para que o número no texto bata com a lista exibida.
+  - Citações fora do intervalo ficam como estão.
+  - Entrou o caso de uso `ListarRepositorios` (`aplicacao/catalogo.py`), para o app montar o escopo sem tocar no catálogo (RNF01).
