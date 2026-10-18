@@ -71,7 +71,7 @@ Nenhuma dependência nova. O Chroma 1.5.9 aceita lista de strings nos metadados 
 | `Captura` | Ganha `ramos: list[Ramo]` (o `Ramo` do inventário, com nome, data, padrão e ponta). `sha` continua a ponta do ramo padrão, usada por issues e PRs | RNF03 |
 | `sha_citavel(ramos_do_blob, ramos) -> Ramo` (nova, em `dominio/`) | O ramo padrão, se contém o blob; senão, o de ponta mais recente; empate pelo nome | RF12 |
 | `Ativo` e `Chunk` | Ganham `ramos` (tupla, vazia para issue, PR e commit) e `blob` (vazio fora de arquivo). O `sha` do ativo de arquivo passa a ser a ponta do ramo citável | RF12 |
-| `Chunk.id` | Passa a incluir o blob curto (`caminho@blob12:L1-L60`), porque o mesmo caminho pode ter versões diferentes em ramos diferentes | ADR-0003 |
+| `Chunk.id` | Passa a incluir o blob curto (`caminho@blob12:1-60`), porque o mesmo caminho pode ter versões diferentes em ramos diferentes | ADR-0003 |
 | `RepositorioIndexado` | Ganha `ramos: list[Ramo]` | RNF03 |
 | `ResultadoIngestao` | Ganha `blobs_distintos` e `textos_embeddados` | RNF02 |
 
@@ -127,7 +127,7 @@ Nenhuma dependência nova. O Chroma 1.5.9 aceita lista de strings nos metadados 
 
 Cada tarefa é um commit, com teste quando é código.
 
-- [ ] 1. Domínio: `blob` e `ramos` em `Arquivo`, `Ativo` e `Chunk`; `ramos` em `Captura` e `RepositorioIndexado`; `Chunk.id` com o blob; `sha_citavel` com testes
+- [x] 1. Domínio: `blob` e `ramos` em `Arquivo`, `Ativo` e `Chunk`; `ramos` em `Captura` e `RepositorioIndexado`; `Chunk.id` com o blob; `sha_citavel` com testes
 - [ ] 2. `ColetorGit.capturar`: ramos do remoto, `ls-tree` por ramo e `cat-file --batch`, sem checkout; testes com repositório local de dois ramos
 - [ ] 3. Prata: ativo de arquivo com ramos, blob e SHA citável; levantamento só no ramo padrão; teste do segredo plantado só em `dev`
 - [ ] 4. `Ingerir`: embedding dos textos distintos, contagens e `estimar`; testes com o embedder que conta
@@ -148,6 +148,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 ## Desvios e notas
 
 - **Roadmap de 2026-10-18 (ADR-0017):** se o prazo do Núcleo apertar, esta spec se reduz a "ramo padrão mais o ramo mais recente" (alternativa 2 do ADR-0017). Esse é o primeiro corte do Núcleo, antes da autoria (SPEC-008). Decidido pelo humano.
+- **Tarefa 1:** a regra do SHA citável virou `ramo_citavel(nomes, ramos) -> Ramo`, em `dominio/inventario.py`, ao lado do `Ramo`. O nome diz o que ela devolve (o ramo, com a ponta), e o `Ativo` e o `Chunk` ganharam também `ramo`, o nome do ramo citado, que vai para o metadado `ramo_citado`. Os campos novos têm padrão vazio, e issue, PR e commit não mudam.
 - **Sugestão (SPEC-015):** reaproveitar os vetores da collection anterior pelo hash do chunk evitaria reembeddar o que não mudou entre ingestões, que é o maior custo com todos os ramos.
 - **Sugestão (SPEC-012):** medir quantas versões distintas de um mesmo caminho entram no índice e quanto elas ocupam do top-k.
 

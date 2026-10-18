@@ -10,6 +10,7 @@ from rag_fabrica.dominio.inventario import (
     Ramo,
     ano,
     atividade_por_periodo,
+    ramo_citavel,
     semestre,
 )
 from rag_fabrica.dominio.jobs import Job, Projeto, StatusJob, TipoJob
@@ -64,5 +65,6 @@ __all__ = [
     "Usuario",
     "ano",
     "atividade_por_periodo",
+    "ramo_citavel",
     "semestre",
 ]

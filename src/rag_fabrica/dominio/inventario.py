@@ -41,6 +41,21 @@ class Ramo:
         return max(ramos, key=lambda r: r.ultimo_commit, default=None)
 
 
+def ramo_citavel(nomes: Iterable[str], ramos: Iterable[Ramo]) -> Ramo:
+    """O ramo cujo SHA a citação usa: um onde o arquivo existe (RF12, ADR-0017).
+
+    O padrão, se contém o blob; senão, o de ponta mais recente, com empate
+    decidido pelo nome para que a escolha seja reproduzível.
+    """
+    nomes = set(nomes)
+    candidatos = [r for r in ramos if r.nome in nomes]
+    if not candidatos:
+        raise ValueError(f"Nenhum ramo conhecido entre {sorted(nomes)}")
+    if padrao := next((r for r in candidatos if r.padrao), None):
+        return padrao
+    return min(candidatos, key=lambda r: (-r.ultimo_commit.timestamp(), r.nome))
+
+
 @dataclass(frozen=True)
 class Discussoes:
     """Issues e PRs com comentários suficientes para guardar um porquê."""
