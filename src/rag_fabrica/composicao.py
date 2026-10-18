@@ -7,19 +7,38 @@ dos adaptadores, nunca para a interface, o log ou o banco.
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from dotenv import dotenv_values
 
+from rag_fabrica.adaptadores import github
 from rag_fabrica.adaptadores.chroma import IndiceChroma
 from rag_fabrica.adaptadores.gemini import EmbedderGemini, GeradorGemini, cliente_gemini
 from rag_fabrica.adaptadores.git import ColetorGit
 from rag_fabrica.adaptadores.relogio import RelogioSistema
-from rag_fabrica.adaptadores.sqlite import CatalogoSqlite
+from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, FilaSqlite
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
+from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
 from rag_fabrica.aplicacao.ingerir import Ingerir
+from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ListarInventario
+from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
+from rag_fabrica.aplicacao.levantamento import LevantarInventario
+from rag_fabrica.aplicacao.projetos import (
+    AssociarRepositorios,
+    CriarProjeto,
+    EscopoDoProjeto,
+    ListarProjetos,
+)
 from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.dominio import Papel, Usuario
 
-CHAVES = ("GEMINI_API_KEY", "GEMINI_MODELO_GERADOR", "GITHUB_TOKEN", "RAG_DIR_DADOS")
+CHAVES = (
+    "GEMINI_API_KEY",
+    "GEMINI_MODELO_GERADOR",
+    "GITHUB_TOKEN",
+    "GITHUB_ORG",
+    "RAG_DIR_DADOS",
+)
 
 
 class ConfiguracaoInvalida(Exception):
@@ -33,6 +52,7 @@ class Configuracao:
     modelo_gerador: str | None
     github_token: str | None = field(repr=False)
     dir_dados: Path
+    github_org: str | None = None
 
 
 @dataclass(frozen=True)
@@ -41,6 +61,28 @@ class ServicosApp:
 
     responder: Responder
     listar_repositorios: ListarRepositorios
+    usuario: Usuario
+    org: str | None
+    listar_projetos: ListarProjetos
+    escopo_do_projeto: EscopoDoProjeto
+    criar_projeto: CriarProjeto
+    associar_repositorios: AssociarRepositorios
+    listar_inventario: ListarInventario
+    exportar_inventario_csv: ExportarInventarioCsv
+    solicitar_inventario: SolicitarInventario
+    solicitar_ingestao: SolicitarIngestao
+    listar_jobs: ListarJobs
+
+
+@dataclass(frozen=True)
+class ServicosWorker:
+    ingerir: Ingerir
+    executar: ExecutarProximoJob
+
+
+def usuario_local() -> Usuario:
+    """O único usuário até o login com Google (SPEC-014): o admin local."""
+    return Usuario("admin-local", Papel.ADMIN)
 
 
 def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
@@ -54,6 +96,7 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
         modelo_gerador=valores.get("GEMINI_MODELO_GERADOR"),
         github_token=valores.get("GITHUB_TOKEN"),
         dir_dados=Path(valores.get("RAG_DIR_DADOS", "dados")),
+        github_org=valores.get("GITHUB_ORG"),
     )
 
 
@@ -61,13 +104,33 @@ def _catalogo(config: Configuracao) -> CatalogoSqlite:
     return CatalogoSqlite(config.dir_dados / "catalogo.db")
 
 
-def montar_worker(config: Configuracao) -> Ingerir:
-    return Ingerir(
-        coletor=ColetorGit(config.dir_dados / "bruto", token=config.github_token),
+def _fila(config: Configuracao) -> FilaSqlite:
+    return FilaSqlite(config.dir_dados / "catalogo.db")
+
+
+def montar_worker(config: Configuracao) -> ServicosWorker:
+    coletor = ColetorGit(config.dir_dados / "bruto", token=config.github_token)
+    catalogo = _catalogo(config)
+    relogio = RelogioSistema()
+    ingerir = Ingerir(
+        coletor=coletor,
         embedder=EmbedderGemini(cliente_gemini(config.gemini_api_key)),
         indice=IndiceChroma(config.dir_dados / "chroma"),
-        catalogo=_catalogo(config),
-        relogio=RelogioSistema(),
+        catalogo=catalogo,
+        relogio=relogio,
+    )
+
+    def levantar(org: str) -> dict[str, Any]:
+        # A GraphQL do GitHub não aceita chamada anônima. A falta do token vira
+        # erro no job, e a ingestão de repositório público segue sem ele.
+        if not config.github_token:
+            raise ConfiguracaoInvalida("Defina GITHUB_TOKEN no .env para levantar o inventário")
+        organizacao = github.OrganizacaoGitHub(config.github_token, url=github.URL_GRAPHQL)
+        return LevantarInventario(organizacao, coletor, coletor, catalogo, relogio)(org)
+
+    return ServicosWorker(
+        ingerir=ingerir,
+        executar=ExecutarProximoJob(_fila(config), relogio, levantar, ingerir),
     )
 
 
@@ -76,13 +139,26 @@ def montar_app(config: Configuracao) -> ServicosApp:
         raise ConfiguracaoInvalida("Defina GEMINI_MODELO_GERADOR no .env (veja o .env.example)")
     cliente = cliente_gemini(config.gemini_api_key)
     catalogo = _catalogo(config)
+    fila = _fila(config)
+    relogio = RelogioSistema()
     return ServicosApp(
         responder=Responder(
             embedder=EmbedderGemini(cliente),
             indice=IndiceChroma(config.dir_dados / "chroma"),
             gerador=GeradorGemini(cliente, config.modelo_gerador),
             catalogo=catalogo,
-            relogio=RelogioSistema(),
+            relogio=relogio,
         ),
         listar_repositorios=ListarRepositorios(catalogo),
+        usuario=usuario_local(),
+        org=config.github_org,
+        listar_projetos=ListarProjetos(catalogo),
+        escopo_do_projeto=EscopoDoProjeto(catalogo),
+        criar_projeto=CriarProjeto(catalogo, relogio),
+        associar_repositorios=AssociarRepositorios(catalogo),
+        listar_inventario=ListarInventario(catalogo),
+        exportar_inventario_csv=ExportarInventarioCsv(catalogo),
+        solicitar_inventario=SolicitarInventario(fila, relogio, config.github_org),
+        solicitar_ingestao=SolicitarIngestao(fila, relogio),
+        listar_jobs=ListarJobs(fila),
     )

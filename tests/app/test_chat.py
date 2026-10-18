@@ -7,10 +7,9 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
-from rag_fabrica.aplicacao.catalogo import ListarRepositorios
 from rag_fabrica.aplicacao.ingerir import Ingerir
-from rag_fabrica.aplicacao.responder import Responder
 from tests import fakes
+from tests.app.servicos import servicos_falsos
 
 APP = str(Path(__file__).resolve().parents[2] / "src" / "rag_fabrica" / "app" / "main.py")
 
@@ -22,10 +21,7 @@ def _servicos(resposta: str, ingerido: bool = True) -> composicao.ServicosApp:
             fakes.ColetorFalso({"src/login.py": "def login(): pass"}, sha="abc123"),
             embedder, indice, catalogo, fakes.RelogioFalso(),
         )(fakes.REPO)
-    return composicao.ServicosApp(
-        responder=Responder(embedder, indice, fakes.GeradorFalso(resposta), catalogo, fakes.RelogioFalso()),
-        listar_repositorios=ListarRepositorios(catalogo),
-    )
+    return servicos_falsos(resposta=resposta, embedder=embedder, indice=indice, catalogo=catalogo)
 
 
 @pytest.fixture

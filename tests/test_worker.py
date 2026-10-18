@@ -1,5 +1,9 @@
+from rag_fabrica import composicao
+from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
 from rag_fabrica.aplicacao.ingerir import Ingerir
+from rag_fabrica.aplicacao.jobs import SolicitarIngestao, SolicitarInventario
 from rag_fabrica.cli import worker
+from rag_fabrica.dominio import StatusJob
 from tests import fakes
 
 
@@ -13,9 +17,20 @@ def _ingerir(arquivos):
     )
 
 
+def _servicos(arquivos, fila=None, levantar=None):
+    ingerir = _ingerir(arquivos)
+    fila = fila or fakes.FilaFalsa()
+
+    def falha(org):
+        raise RuntimeError("GitHub respondeu 401 ao consultar repositories")
+
+    executar = ExecutarProximoJob(fila, fakes.RelogioFalso(), levantar or falha, ingerir)
+    return composicao.ServicosWorker(ingerir=ingerir, executar=executar)
+
+
 def test_ingerir_imprime_sha_collection_e_contagem(monkeypatch, capsys):
     monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
-    monkeypatch.setattr(worker, "montar_worker", lambda _: _ingerir({"README.md": "# Oi", "a.py": "x = 1"}))
+    monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({"README.md": "# Oi", "a.py": "x = 1"}))
     assert worker.main(["ingerir", "fabrica-ifc/portal"]) == 0
     saida = capsys.readouterr().out
     assert "fabrica-ifc/portal" in saida and "abc123" in saida
@@ -24,13 +39,38 @@ def test_ingerir_imprime_sha_collection_e_contagem(monkeypatch, capsys):
 
 def test_falha_sai_com_codigo_1_e_mensagem(monkeypatch, capsys):
     monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
-    monkeypatch.setattr(worker, "montar_worker", lambda _: _ingerir({"uv.lock": "x"}))
+    monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({"uv.lock": "x"}))
     assert worker.main(["ingerir", "fabrica-ifc/portal"]) == 1
     assert "nenhum arquivo ingerível" in capsys.readouterr().err
 
 
 def test_nome_invalido_sai_com_codigo_1(monkeypatch, capsys):
     monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
-    monkeypatch.setattr(worker, "montar_worker", lambda _: _ingerir({}))
+    monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({}))
     assert worker.main(["ingerir", "portal"]) == 1
     assert "owner/nome" in capsys.readouterr().err
+
+
+def test_executar_consome_a_fila_e_para_quando_vazia(monkeypatch, capsys):
+    fila = fakes.FilaFalsa()
+    admin = composicao.usuario_local()
+    SolicitarIngestao(fila, fakes.RelogioFalso())(admin, [fakes.REPO])
+    SolicitarInventario(fila, fakes.RelogioFalso(), "fabrica-ifc")(admin)
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({"a.py": "x = 1"}, fila))
+    assert worker.main(["executar", "--uma-vez"]) == 0
+    assert [j.status for j in fila.listar(10)] == [StatusJob.ERRO, StatusJob.CONCLUIDO]
+    saida = capsys.readouterr()
+    assert "job 1 (ingestao) concluido" in saida.out
+    assert "job 2 (inventario) erro: GitHub respondeu 401" in saida.err
+
+
+def test_executar_recupera_jobs_interrompidos(monkeypatch, capsys):
+    fila = fakes.FilaFalsa()
+    SolicitarIngestao(fila, fakes.RelogioFalso())(composicao.usuario_local(), [fakes.REPO])
+    fila.proximo(fakes.RelogioFalso().agora())
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({}, fila))
+    assert worker.main(["executar", "--uma-vez"]) == 0
+    assert fila.jobs[1].status is StatusJob.ERRO
+    assert "1 job interrompido" in capsys.readouterr().out

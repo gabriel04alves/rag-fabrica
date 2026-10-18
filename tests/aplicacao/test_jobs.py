@@ -106,3 +106,9 @@ def test_recupera_jobs_interrompidos(fila):
     fila.proximo(fakes.RelogioFalso().agora())  # o worker morreu aqui
     assert _executor(fila).recuperar_interrompidos() == 1
     assert fila.jobs[1].status is StatusJob.ERRO and "interrompido" in fila.jobs[1].erro
+
+
+def test_inventario_sem_organizacao_e_recusado(fila):
+    with pytest.raises(ValueError, match="organização"):
+        SolicitarInventario(fila, fakes.RelogioFalso(), None)(ADMIN)
+    assert fila.jobs == {}

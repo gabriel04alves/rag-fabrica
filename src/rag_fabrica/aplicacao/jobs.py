@@ -12,13 +12,15 @@ from rag_fabrica.portas import Fila, Relogio
 
 
 class SolicitarInventario:
-    def __init__(self, fila: Fila, relogio: Relogio, org: str):
+    def __init__(self, fila: Fila, relogio: Relogio, org: str | None):
         self._fila = fila
         self._relogio = relogio
         self._org = org
 
     def __call__(self, usuario: Usuario) -> Job:
         exigir_admin(usuario)
+        if not self._org:
+            raise ValueError("A organização do GitHub não está configurada")
         return self._fila.enfileirar(
             TipoJob.INVENTARIO, {"org": self._org}, usuario.id, self._relogio.agora()
         )
