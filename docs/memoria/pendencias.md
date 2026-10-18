@@ -22,7 +22,7 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 - [ ] **RF08:** confirmar a leitura "tipos de pergunta da taxonomia".
 
 - [ ] **Data de coleta das discussões (RNF03, RF19):** o JSON bruto de issues e PRs não guarda quando foi coletado, e o resultado da ingestão só registra o SHA do código. Issues e PRs mudam com o tempo e não têm SHA. Registrar a data de coleta (no JSON bruto, no resultado e no relatório da rodada) até a SPEC-010, que congela o índice (revisão da SPEC-003).
-- [ ] **Cota diária de embeddings:** a cota gratuita do `gemini-embedding-001` é de 100 textos por minuto; o `fabricaTransparencia` (195 chunks) levou 4 min 17 s. A cota diária não foi medida, e a SPEC-024 (todos os ramos) multiplica os chunks. Medir a cota e decidir entre o plano gratuito e o pago antes da SPEC-024 (revisão da SPEC-003).
+- [ ] **Cota diária de embeddings:** a cota gratuita do `gemini-embedding-001` é de 100 textos por minuto; o `fabricaTransparencia` (195 chunks) levou 4 min 17 s. A cota diária não foi medida, e a SPEC-024 (todos os ramos) multiplica os chunks. Medir a cota e decidir entre o plano gratuito e o pago antes da SPEC-024 (revisão da SPEC-003). **Dado novo (roadmap, 2026-10-18):** o teto foi atingido; a SPEC-027 torna o provedor trocável (ADR-0019). Falta escolher o embedder que gera o índice avaliado e congelá-lo antes da SPEC-010.
 
 ## Escopo
 
@@ -38,6 +38,8 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 ## Lacunas de documentação
 
 - [ ] **ADR-0013:** aceitar o desenvolvimento só com Claude Code e marcar o ADR-0006 como substituído.
+- [ ] **ADR-0018:** aceitar a geração por cadeia de modelos configurável no admin, com a Groq como segundo provedor. Bloqueia a [SPEC-026](../specs/backlog/026-gestao-modelos.md). Motivo: o limite de geração da Gemini foi atingido no chat (roadmap de 2026-10-18).
+- [ ] **ADR-0019:** aceitar o embedder trocável por perfil de indexação, com Mistral e Ollama (`bge-m3`) como alternativas ao `gemini-embedding-001`. Ao aceitar, marcar o ADR-0010 como substituído e ajustar o ADR-0003. Bloqueia a [SPEC-027](../specs/backlog/027-provedor-embeddings.md). Motivo: o limite de embeddings da Gemini foi atingido (roadmap de 2026-10-18).
 - [ ] **ADR-0014:** aceitar o fluxo de entrega por commands, com GitFlow e status da spec por pasta. Ao aceitar, ajustar a regra 9 da skill `tcc-rag-fabrica`, que ainda pede commits em português.
 - [ ] **Skill `tcc-rag-fabrica`:** a tabela de stack da skill ainda cita "Claude Code e Codex", superado pelo ADR-0013.
 - [ ] Recuperar os links dos dois Docs de análise e do guia de stack citados na especificação.
