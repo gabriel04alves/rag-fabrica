@@ -149,7 +149,7 @@ Cada tarefa é um commit, com testes quando é código.
 
 - [x] 1. Scaffold: `pyproject.toml` com uv, Python 3.13, pacotes vazios em `src/rag_fabrica/`, `uv.lock`, `.env.example`, `dados/` no `.gitignore` e `tests/test_ambiente.py`
 - [x] 2. Fronteiras e CI: contratos do import-linter, `tests/test_segredos.py` e `.github/workflows/ci.yml`
-- [ ] 3. Domínio: `ClasseAtivo`, entidades e `Fonte.permalink()`, com testes
+- [x] 3. Domínio: `ClasseAtivo`, entidades e `Fonte.permalink()`, com testes
 - [ ] 4. Portas (`Protocol`) e fakes em memória em `tests/fakes.py`
 - [ ] 5. Seleção de arquivos (classe e ruído) e chunking por janela deslizante, com testes de limites e de linhas
 - [ ] 6. Caso de uso `ingerir`, testado com fakes
