@@ -4,6 +4,7 @@ exercitam os mesmos contratos dos adaptadores reais."""
 import pytest
 
 from rag_fabrica import portas
+from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, FilaSqlite
 from tests import fakes
 
 
@@ -16,10 +17,18 @@ from tests import fakes
         (fakes.GeradorFalso("ok"), portas.Gerador),
         (fakes.CatalogoFalso(), portas.Catalogo),
         (fakes.RelogioFalso(), portas.Relogio),
+        (fakes.OrganizacaoFalsa([]), portas.Organizacao),
+        (fakes.HistoricoFalso({}), portas.Historico),
+        (fakes.FilaFalsa(), portas.Fila),
     ],
 )
 def test_fake_cumpre_a_porta(fake, porta):
     assert isinstance(fake, porta)
+
+
+def test_adaptadores_sqlite_cumprem_as_portas(tmp_path):
+    assert isinstance(CatalogoSqlite(tmp_path / "c.db"), portas.Catalogo)
+    assert isinstance(FilaSqlite(tmp_path / "c.db"), portas.Fila)
 
 
 def test_indice_falso_ordena_por_distancia():
