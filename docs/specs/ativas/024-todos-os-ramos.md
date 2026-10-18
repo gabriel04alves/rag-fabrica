@@ -27,7 +27,7 @@ A ingestão passa a cobrir os arquivos de todos os ramos de cada repositório, e
 
 ## Pronto quando
 
-- [ ] Um repositório de teste com código só em `dev` tem chunks da classe A1 no índice (teste). No passo manual descrito na Verificação, o `FabricaAD_backend` também tem.
+- [x] Um repositório de teste com código só em `dev` tem chunks da classe A1 no índice (teste). No passo manual descrito na Verificação, o `FabricaAD_backend` também tem.
 - [x] Um blob igual, no mesmo caminho, em vários ramos vira um só conjunto de chunks, e os metadados do chunk listam os ramos em que ele aparece (teste).
 - [x] Um ramo sem blob novo não acrescenta nenhum texto às chamadas de embedding da ingestão (teste com um dublê que conta os textos).
 - [x] A citação aponta para um SHA onde o arquivo existe: o do ramo padrão quando o blob está nele e, senão, o da ponta mais recente entre os ramos que o contêm (RF12, teste).
@@ -142,42 +142,47 @@ Cada tarefa é um commit, com teste quando é código.
 
 ## Verificação
 
-**2026-10-18, commit `08f7317`.** Dez dos onze critérios passaram. O primeiro falhou só no passo manual, porque a cota diária gratuita de embeddings acabou durante a ingestão real.
+**2026-10-18, segunda rodada, commit `676960f`.** Os onze critérios passaram, com o `gemini-embedding-2` (ADR-0020). A primeira rodada (commit `08f7317`) parou na cota diária do `gemini-embedding-001`; a troca de modelo e as tarefas 10 a 12 vieram dela. Uma primeira ingestão com o modelo novo, no commit `10a5caa`, falhou com erro (`zip() argument 2 is shorter than argument 1`), sem gravar nada, porque a API devolveu um vetor só por lote. A tarefa 12 corrigiu isso.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
-| Código só em `dev` tem chunks A1 | Testes `test_captura_le_todos_os_ramos_sem_checkout`, `test_historico_le_todos_os_ramos` e `test_codigo_so_em_dev_entra_como_a1_com_os_ramos`. Passo manual: `uv run rag-worker ingerir fabricadesoftware-ifc/FabricaAD_backend` | **Falhou.** Os testes passaram, mas o passo manual parou num `429 RESOURCE_EXHAUSTED` da cota diária (`EmbedContentRequestsPerDayPerUserPerProjectPerModel-FreeTier`, limite de 1.000), com nova tentativa em 3h36 (`retryDelay` de 12.958 s), depois de 333 s. Nada foi gravado, porque o índice só é substituído depois de todos os embeddings. Sem embedding, a prata do `FabricaAD_backend` tem 281 chunks A1 numa só collection |
-| Blob igual em vários ramos vira um só conjunto de chunks, com os ramos nos metadados | `test_blob_igual_em_varios_ramos_vira_um_so_conjunto_de_chunks` e `test_ramos_blob_e_ramo_citado_vao_e_voltam_nos_metadados` (Chroma real, filtro `$contains`) | Passou |
-| Ramo sem blob novo não acrescenta texto ao embedding | `test_ramo_sem_blob_novo_nao_acrescenta_texto_ao_embedding` e `test_texto_repetido_em_caminhos_diferentes_e_embeddado_uma_vez` | Passou |
-| SHA citável (RF12) | `tests/dominio/test_ramos.py` (5 testes) e `test_arquivo_de_varios_ramos_cita_o_padrao_ou_a_ponta_mais_recente`. No clone real do `FabricaAD_backend`, `git rev-parse <sha>:<caminho>` deu o blob do ativo nos 251 ativos de arquivo, com 0 divergências. Ramos mais citados: `dev` (81), `feat-35` (17) e `feat-81` (15) | Passou |
-| Uma collection por repositório, ramo só como metadado | `test_codigo_so_em_dev_entra_como_a1_com_os_ramos` (um só nome de collection) | Passou |
-| Ramos e pontas no SQLite (RNF03) | `test_cada_ingestao_registra_os_ramos_e_as_pontas` (migração 006, substituição a cada ingestão) | Passou |
-| Segredo só em `dev` mascarado e classificado (RF18, RF15) | `test_token_plantado_nao_chega_ao_indice_nem_ao_sqlite`, com Chroma e SQLite reais: 4 segredos, o `src/deploy.py` do `dev` com classe `codigo` e SHA `ponta-dev` | Passou |
-| Contagens no job, sem falha silenciosa (RNF02) | `test_ingestao_registra_ramos_blobs_chunks_e_textos` e `test_falha_do_git_na_ingestao_vira_erro`. Na ingestão real, o 429 saiu com código 1 e a mensagem completa | Passou |
-| Custo medido sem embedding | `uv run rag-worker ingerir <repo> --estimar --reprocessar` nos dois repositórios, mais `test_estimar_conta_sem_embedding_nem_indice` e `test_estimar_conta_sem_embeddar_nem_gravar` | Passou |
+| Código só em `dev` tem chunks A1 | Testes `test_captura_le_todos_os_ramos_sem_checkout`, `test_historico_le_todos_os_ramos` e `test_codigo_so_em_dev_entra_como_a1_com_os_ramos`. Passo manual: `uv run rag-worker ingerir fabricadesoftware-ifc/FabricaAD_backend` | Passou. A ingestão real levou 355 s e gravou 482 chunks, 281 deles da classe A1. Nenhum dos 281 está no `main`, que só tem o README |
+| Blob igual em vários ramos vira um só conjunto de chunks, com os ramos nos metadados | `test_blob_igual_em_varios_ramos_vira_um_so_conjunto_de_chunks` e `test_ramos_blob_e_ramo_citado_vao_e_voltam_nos_metadados` (Chroma real, filtro `$contains`). No índice real: 251 versões distintas em 56 ramos | Passou |
+| Ramo sem blob novo não acrescenta texto ao embedding | `test_ramo_sem_blob_novo_nao_acrescenta_texto_ao_embedding` e `test_texto_repetido_em_caminhos_diferentes_e_embeddado_uma_vez`. No real: 482 chunks e 472 textos embeddados | Passou |
+| SHA citável (RF12) | `tests/dominio/test_ramos.py` (5 testes) e `test_arquivo_de_varios_ramos_cita_o_padrao_ou_a_ponta_mais_recente`. No índice real, `git rev-parse <sha>:<caminho>` deu o `blob` do metadado em todos os chunks de arquivo dos dois repositórios, com 0 divergências. Ramos mais citados no `FabricaAD_backend`: `dev` (85), `feat-35` (19) e `feat-81` (17) | Passou |
+| Uma collection por repositório, ramo só como metadado | `test_codigo_so_em_dev_entra_como_a1_com_os_ramos`. No real, o `FabricaAD_backend` tem uma collection. O `fabricaTransparencia` tem a nova e a antiga do `gemini-embedding-001`, que ficou no disco como prevê o ADR-0020 e que o `responder` recusa | Passou |
+| Ramos e pontas no SQLite (RNF03) | `test_cada_ingestao_registra_os_ramos_e_as_pontas`. No `catalogo.db` real, `repositorios_ramos` tem 56 ramos no `FabricaAD_backend` e 8 no `fabricaTransparencia`, com um padrão cada | Passou |
+| Segredo só em `dev` mascarado e classificado (RF18, RF15) | `test_token_plantado_nao_chega_ao_indice_nem_ao_sqlite`, com Chroma e SQLite reais: 4 segredos, e o `src/deploy.py` do `dev` com classe `codigo` e SHA `ponta-dev`. No real, 11 segredos mascarados no `FabricaAD_backend` | Passou |
+| Contagens no job, sem falha silenciosa (RNF02) | `test_ingestao_registra_ramos_blobs_chunks_e_textos` e `test_falha_do_git_na_ingestao_vira_erro`. As falhas reais (429 e lote de um vetor só) saíram com código 1 e mensagem, e nada foi gravado | Passou |
+| Custo medido sem embedding | `uv run rag-worker ingerir <repo> --estimar --reprocessar`: 472 textos no `FabricaAD_backend`, 625 no `fabricaHackathon_frontEnd` e 317 no `fabricaTransparencia`. A ingestão real confirmou os 472 e os 317 | Passou |
 | `uv run lint-imports` | Comando | Passou: 6 mantidos |
-| Testes | `uv run pytest` | Passou: 271 |
+| Testes | `uv run pytest` | Passou: 273 |
 
 ```text
 $ uv run pytest
-================ 271 passed, 1 deselected, 3 warnings in 10.58s ================
+================ 273 passed, 1 deselected, 3 warnings in 10.19s ================
 $ uv run lint-imports
 Contracts: 6 kept, 0 broken.
-$ uv run rag-worker ingerir fabricadesoftware-ifc/FabricaAD_backend --estimar --reprocessar
-ramos: 56, blobs distintos: 251
-chunks: 482, textos a embeddar: 472
-caracteres a embeddar: 233328
-$ uv run rag-worker ingerir fabricadesoftware-ifc/fabricaHackathon_frontEnd --estimar --reprocessar
-ramos: 18, blobs distintos: 225
-chunks: 647, textos a embeddar: 625
-caracteres a embeddar: 546699
 $ uv run rag-worker ingerir fabricadesoftware-ifc/FabricaAD_backend
-Falha ao ingerir fabricadesoftware-ifc/FabricaAD_backend: 429 RESOURCE_EXHAUSTED. ...
-Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests, limit: 1000 ...
-Please retry in 3h35m58s.
+fabricadesoftware-ifc/FabricaAD_backend ingerido no SHA 69086beeb8efa59bd24d7e1a4bad48b4b8cde6c8
+collection: repo-fabricadesoftware-ifc-fabricaad-backend__gemini-embedding-2-768__janela-60-15
+  codigo: 281 chunks, 248 ativos
+  documentacao: 3 chunks, 3 ativos
+  raciocinio: 198 chunks, 198 ativos
+ramos: 56, blobs distintos: 251
+chunks: 482, textos embeddados: 472
+segredos mascarados: 11
+$ uv run rag-worker ingerir fabricadesoftware-ifc/fabricaTransparencia --reprocessar
+fabricadesoftware-ifc/fabricaTransparencia reprocessado da camada bruta no SHA d388e5a33d9d58dcf6305dfcf5fc78d7284c78da
+ramos: 8, blobs distintos: 99
+chunks: 330, textos embeddados: 317
 ```
 
-Achado para a pendência "Cota diária de embeddings": a cota diária gratuita é de **1.000 textos por dia**, por projeto e modelo. Os 472 textos do `FabricaAD_backend` cabem nela, mas outras chamadas do mesmo dia já tinham consumido parte. O nome da métrica traz `gemini-embedding-1.0`, o mesmo modelo que o `gemini-embedding-001` do ADR-0010.
+Observações para o `/revisar`:
+
+- **Versões quase iguais no top-k (risco do Plano):** a busca "Onde está definido o model de usuário no Django?" no `FabricaAD_backend` trouxe 5 chunks de código, e 4 deles são versões do mesmo `usuario/models.py` em ramos diferentes (`docs-117`, `dev`, `feat-48` e `feat-39`, distâncias de 0,282 a 0,292). O top-k fica com a mesma informação repetida.
+- **A3 na frente na pergunta de "como":** "Como funciona a autenticação de usuários?" trouxe só issues, PR e commit nos 5 primeiros (distâncias de 0,239 a 0,317).
+- **Cota diária gratuita:** 1.000 textos por dia, por projeto e modelo, medida na primeira rodada. O `gemini-embedding-2` tem cota própria. Esta rodada gastou 789 textos nele, mais os testes de integração.
 
 ## Revisão acadêmica
 
