@@ -49,22 +49,23 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | 6 | [005](backlog/005-gestao-repositorios.md) | Gestão dos repositórios: estado e ações por `jobs` | RF02, RNF02 | C1, C2 | SPEC-002, SPEC-003, SPEC-024 | Núcleo (2026-10-25) | Rascunho |
 | 7 | [006](backlog/006-perfil-consultas.md) | Perfil versionado e registro de consultas | RF16, RF09 (só a versão do perfil), RNF03, RNF04, RNF09 | C4, Suporte | SPEC-001 | Núcleo (2026-10-25) | Rascunho |
 | 8 | [007](backlog/007-chat-conversacional.md) | Chat conversacional com escopo e abstenção | RF06, RF14, RF10 (regras fixas), RNF06 | B2, B3 | SPEC-002, SPEC-006 | Núcleo (2026-10-25) | Rascunho |
-| 9 | [008](backlog/008-autoria.md) | Autoria na resposta e "quem sabe sobre X" | RF13, RNF04 (e a sugestão de autores na abstenção do RF14) | B4 | SPEC-007 | Núcleo (2026-10-25) | Rascunho |
+| 9 | [008](backlog/008-autoria.md) | Autoria na resposta (arquivos, commits, PRs e revisões, pelo handle) e "quem sabe sobre X" | RF13, RNF04 (e a sugestão de autores na abstenção do RF14) | B4 | SPEC-007 | Núcleo (2026-10-25) | Rascunho |
 | 10 | [009](backlog/009-docker-compose.md) | Entrega com Docker Compose | RNF07 | Suporte | SPEC-002 | Núcleo (2026-10-25) | Rascunho |
 | 11 | [010](backlog/010-modo-avaliacao.md) | Modo avaliação e métricas de recuperação | RF19, RF08, RNF03 | B2, B3, Avaliação | SPEC-004, SPEC-006, SPEC-007, SPEC-008, `pendência: Gerador`, `pendência: RF08` | Avaliação (2026-11-01) | Rascunho |
 | 12 | [011](backlog/011-metricas-juiz.md) | Métricas com juiz (RAGAS) | RF19, RNF03 | B2, Avaliação | SPEC-010, `pendência: Juiz do RAGAS` | Avaliação (2026-11-01) | Rascunho |
 | 13 | [012](backlog/012-metricas-cbb.md) | Métricas descritivas por CBB e recall do índice | RF15 (acurácia), RF13, RF16 | C1, C2, B4, C4 | SPEC-010 | Avaliação (2026-11-01) | Rascunho |
 | 14 | [013](backlog/013-painel-uso.md) | Painel de uso | RF16 (painel) | C4 | SPEC-002, SPEC-006 | Avaliação (2026-11-01) | Rascunho |
 | 15 | [014](backlog/014-acesso-bolsistas.md) | Acesso dos bolsistas: login Google, papéis e HTTPS | RF11, RNF10, RNF04 | Suporte | SPEC-002, SPEC-009, `pendência: Com o Fábio` (avaliação com bolsistas e CEP) | Avaliação (2026-11-01) | Rascunho |
-| 16 | [015](backlog/015-sincronizacao-incremental.md) | Sincronização incremental e agendada | RF03 | C1 | SPEC-005, SPEC-024 | Complementos | Rascunho |
-| 17 | [016](backlog/016-documentos-upload.md) | Documentos técnicos por upload | RF04, RF12, RF15 | C1, C2 | SPEC-002, SPEC-007, `pendência: RF04` | Complementos | Rascunho |
-| 18 | [017](backlog/017-perfis-politica.md) | Perfis editáveis e política de resposta | RF09, RF10 | Suporte | SPEC-002, SPEC-006 | Complementos | Rascunho |
-| 19 | [018](backlog/018-feedback.md) | Feedback nas respostas | RF17 | C4 | SPEC-007 | Complementos | Rascunho |
-| 20 | [019](backlog/019-mermaid.md) | Diagramas mermaid nas respostas | RF07 | B2 | SPEC-007 | Complementos | Rascunho |
-| 21 | [022](backlog/022-permissao-projeto.md) | Permissão por projeto | RF11 (ADR-0016), RF01, RF06, RF13 | Suporte, B3 | SPEC-002, SPEC-007, SPEC-008, SPEC-014 | Complementos | Rascunho |
-| 22 | [023](backlog/023-chunking-configuravel.md) | Chunking configurável pelo admin e guia de chunking | RF09, RF02, RF11, RF19 | B3, Suporte | SPEC-005, SPEC-006, SPEC-014 | Complementos | Rascunho |
-| 23 | [020](backlog/020-busca-hibrida.md) | Busca híbrida (BM25 com vetorial) | Bônus dos requisitos funcionais; toca RF06 e RF09 (peso entre busca léxica e vetorial) | B2 | SPEC-007, SPEC-010 | Bônus | Rascunho |
-| 24 | [021](backlog/021-mcp.md) | Exposição via MCP | Bônus dos requisitos funcionais | B2 | SPEC-007 | Bônus | Rascunho |
+| 16 | [025](backlog/025-linha-do-tempo.md) | Linha do tempo e perguntas de histórico | RF15, RF12, RF06, RF08 (perguntas da classe A3) | B2, C2 | SPEC-003, SPEC-007 | Complementos | Rascunho |
+| 17 | [015](backlog/015-sincronizacao-incremental.md) | Sincronização incremental e agendada | RF03 | C1 | SPEC-005, SPEC-024 | Complementos | Rascunho |
+| 18 | [016](backlog/016-documentos-upload.md) | Documentos técnicos por upload | RF04, RF12, RF15 | C1, C2 | SPEC-002, SPEC-007, `pendência: RF04` | Complementos | Rascunho |
+| 19 | [017](backlog/017-perfis-politica.md) | Perfis editáveis e política de resposta | RF09, RF10 | Suporte | SPEC-002, SPEC-006 | Complementos | Rascunho |
+| 20 | [018](backlog/018-feedback.md) | Feedback nas respostas | RF17 | C4 | SPEC-007 | Complementos | Rascunho |
+| 21 | [019](backlog/019-mermaid.md) | Diagramas mermaid nas respostas | RF07 | B2 | SPEC-007 | Complementos | Rascunho |
+| 22 | [022](backlog/022-permissao-projeto.md) | Permissão por projeto | RF11 (ADR-0016), RF01, RF06, RF13 | Suporte, B3 | SPEC-002, SPEC-007, SPEC-008, SPEC-014 | Complementos | Rascunho |
+| 23 | [023](backlog/023-chunking-configuravel.md) | Chunking configurável pelo admin e guia de chunking | RF09, RF02, RF11, RF19 | B3, Suporte | SPEC-005, SPEC-006, SPEC-014 | Complementos | Rascunho |
+| 24 | [020](backlog/020-busca-hibrida.md) | Busca híbrida (BM25 com vetorial) | Bônus dos requisitos funcionais; toca RF06 e RF09 (peso entre busca léxica e vetorial) | B2 | SPEC-007, SPEC-010 | Bônus | Rascunho |
+| 25 | [021](backlog/021-mcp.md) | Exposição via MCP | Bônus dos requisitos funcionais | B2 | SPEC-007 | Bônus | Rascunho |
 
 Marcos:
 
