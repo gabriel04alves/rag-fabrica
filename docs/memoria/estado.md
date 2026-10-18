@@ -5,7 +5,10 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-024** (arquivos de todos os ramos): tarefas concluídas em 2026-10-18, na branch `feat/024-todos-os-ramos` ([PR #10](https://github.com/gabriel04alves/rag-fabrica/pull/10), em rascunho). Ficaram com 271 testes e 6 contratos passando. O `--estimar` mediu 472 textos no `FabricaAD_backend` e 625 no `fabricaHackathon_frontEnd`; nos dois, o ramo padrão só tem o README.
+- **SPEC-024** (arquivos de todos os ramos), na branch `feat/024-todos-os-ramos` ([PR #10](https://github.com/gabriel04alves/rag-fabrica/pull/10), em rascunho):
+  - Segunda verificação: os onze critérios passaram com o `gemini-embedding-2` (ADR-0020, aceito). A troca veio da cota diária gratuita do `gemini-embedding-001` (1.000 textos), esgotada na primeira rodada.
+  - Revisão acadêmica: deixou a tarefa 13 (caminhos distintos por classe para a métrica C1), já concluída. As outras decisões viraram pendências (top-k com versões e ramo na citação, na SPEC-007) e critérios novos nas SPEC-004 e SPEC-006.
+  - O `FabricaAD_backend` e o `fabricaTransparencia` estão indexados com o modelo novo.
 - A `v0.1.0` foi publicada na `main` (PR #9), com o marco Fatia vertical.
 - **SPEC-003** (ingestão completa: classe A3, classificação e segredos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/003-ingestao-completa.md). O [PR #7](https://github.com/gabriel04alves/rag-fabrica/pull/7) está pronto para revisão.
   - Verificada em três rodadas. A terceira passou em todos os critérios: 251 testes, 6 contratos e o `fabricaTransparencia` real com 195 chunks, 155 deles da classe A3. A pergunta de "por quê" foi respondida citando commit, issue e PR.
@@ -19,9 +22,8 @@
 
 ## Próximo passo
 
-1. `/verificar` da SPEC-024. O passo manual ingere o `FabricaAD_backend` (472 textos, de 5 a 7 minutos na cota por minuto) e confere os chunks da classe A1.
-2. A SPEC-006 já é elegível e pode andar em paralelo.
-   Depois da SPEC-024, `/plano 026` (modelos de geração, fallback para a Groq) e `/plano 027` (provedor de embeddings trocável), que pedem antes os ADRs 0018 e 0019 aceitos.
+1. `/verificar` e `/revisar` da SPEC-024, por causa da tarefa 13; depois `/pr`, que também tira a SPEC-024 da ordem de corte.
+2. A SPEC-006 já é elegível e pode andar em paralelo. Depois, `/plano 026` e `/plano 027`, que pedem antes o ADR-0018 e o ADR-0019 aceitos.
 3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
@@ -69,3 +71,4 @@
 | 2026-10-18 | Tag `v0.1.0` na `main` (PR #9): marco Fatia vertical |
 | 2026-10-18 | SPEC-024 (arquivos de todos os ramos) planejada e aprovada |
 | 2026-10-18 | SPEC-024: tarefas concluídas (domínio, leitura por ramo, prata, embedding deduplicado, Chroma, SQLite, worker, docs e custo medido) |
+| 2026-10-18 | SPEC-024: troca para o `gemini-embedding-2` (ADRs 0020 e 0021 aceitos), segunda verificação com todos os critérios e revisão acadêmica com a tarefa 13 |
