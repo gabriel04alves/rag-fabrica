@@ -85,3 +85,23 @@ def test_executar_recupera_jobs_interrompidos(monkeypatch, capsys):
     assert worker.main(["executar", "--uma-vez"]) == 0
     assert fila.jobs[1].status is StatusJob.ERRO
     assert "1 job interrompido" in capsys.readouterr().out
+
+
+def test_ingerir_imprime_ramos_blobs_e_textos(monkeypatch, capsys):
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({"README.md": "# Oi", "a.py": "x = 1"}))
+    assert worker.main(["ingerir", "fabrica-ifc/portal"]) == 0
+    saida = capsys.readouterr().out
+    assert "blobs distintos: 2" in saida and "chunks: 2" in saida and "textos embeddados: 2" in saida
+    assert "codigo: 1 chunks, 1 ativos, 1 arquivos" in saida
+
+
+def test_estimar_conta_sem_embeddar_nem_gravar(monkeypatch, capsys):
+    servicos = _servicos({"README.md": "# Oi", "a.py": "x = 1"})
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: servicos)
+    assert worker.main(["ingerir", "fabrica-ifc/portal", "--estimar", "--reprocessar"]) == 0
+    saida = capsys.readouterr().out
+    assert "estimativa" in saida and "textos a embeddar: 2" in saida
+    assert servicos.ingerir._embedder.lotes == [] and servicos.ingerir._indice.colecoes == {}
+    assert servicos.ingerir._coletor.atualizacoes == [False]

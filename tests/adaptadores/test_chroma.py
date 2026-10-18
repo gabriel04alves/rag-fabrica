@@ -56,3 +56,23 @@ def test_configuracao_registra_so_o_hnsw(indice):
     configuracao = indice.configuracao("col-1")
     assert list(configuracao) == ["hnsw"]
     assert {k: configuracao["hnsw"][k] for k in HNSW} == HNSW
+
+
+def test_ramos_blob_e_ramo_citado_vao_e_voltam_nos_metadados(indice, tmp_path):
+    from dataclasses import replace
+
+    arquivo = replace(
+        fakes.chunk("src/app.py", "x = 1"), blob="abc123def4567890", ramos=("dev", "main"), ramo="main"
+    )
+    issue = fakes.chunk("issues/3", "Issue #3", ClasseAtivo.RACIOCINIO, TipoFonte.ISSUE)
+    indice.substituir("repo-x__e__j", [arquivo, issue], [[1.0, 0.0], [0.0, 1.0]])
+
+    trechos = indice.buscar("repo-x__e__j", [1.0, 0.0], k=2)
+    assert [t.chunk for t in trechos] == [arquivo, issue]
+    import chromadb
+
+    colecao = chromadb.PersistentClient(path=str(tmp_path / "chroma")).get_collection(
+        "repo-x__e__j", embedding_function=None
+    )
+    # a lista permite filtrar por ramo mais tarde, sem uma collection por ramo
+    assert colecao.get(where={"ramos": {"$contains": "dev"}})["ids"] == [arquivo.id]

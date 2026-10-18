@@ -11,6 +11,7 @@ from typing import Any
 
 from rag_fabrica.aplicacao.selecao import DIRETORIOS_ADR, DIRETORIOS_DOCS, classificar
 from rag_fabrica.dominio import (
+    Arquivo,
     Captura,
     ClasseAtivo,
     LinhaInventario,
@@ -73,7 +74,7 @@ class LevantarInventario:
             arquivos=len(classes),
             linhas_codigo=sum(
                 len(a.conteudo.splitlines())
-                for a in captura.arquivos
+                for a in _do_ramo_padrao(captura)
                 if classes.get(a.caminho) is ClasseAtivo.CODIGO
             ),
             tem_readme=any(_e_readme(PurePosixPath(c)) for c in classes),
@@ -95,13 +96,22 @@ class LevantarInventario:
 
 
 def _classes(captura: Captura) -> dict[str, ClasseAtivo]:
-    """Arquivos que passam no filtro de ruído da ingestão, com a classe de cada um."""
+    """Arquivos que passam no filtro de ruído da ingestão, com a classe de cada um.
+
+    Só as versões do ramo padrão: o inventário mede arquivos e linhas nele,
+    como na SPEC-002, mesmo com a ingestão de todos os ramos (SPEC-024).
+    """
     classes = {}
-    for arquivo in captura.arquivos:
+    for arquivo in _do_ramo_padrao(captura):
         classe = classificar(arquivo.caminho, arquivo.conteudo)
         if classe is not None:
             classes[arquivo.caminho] = classe
     return classes
+
+
+def _do_ramo_padrao(captura: Captura) -> list[Arquivo]:
+    padrao = next((r.nome for r in captura.ramos if r.padrao), None)
+    return [a for a in captura.arquivos if not a.ramos or padrao in a.ramos]
 
 
 def _e_readme(caminho: PurePosixPath) -> bool:

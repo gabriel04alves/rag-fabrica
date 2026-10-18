@@ -33,15 +33,19 @@ def _cliente(modelos):
 
 
 def test_nome_traz_modelo_e_dimensao():
-    assert EmbedderGemini(_cliente(ModelosFalsos())).nome == "gemini-embedding-001-768"
+    assert EmbedderGemini(_cliente(ModelosFalsos())).nome == "gemini-embedding-2-768"
 
 
-def test_documentos_em_lotes_com_tipo_de_tarefa_e_dimensao():
+def test_documentos_em_lotes_com_prefixo_de_documento_e_dimensao():
+    """O `gemini-embedding-2` ignora o `task_type`: a tarefa vai no texto (ADR-0020)."""
     modelos = ModelosFalsos()
     vetores = EmbedderGemini(_cliente(modelos), lote=100).embeddar_documentos(["t"] * 250)
     assert [len(c[1]) for c in modelos.chamadas] == [100, 100, 50]
-    config = modelos.chamadas[0][2]
-    assert (config.task_type, config.output_dimensionality) == ("RETRIEVAL_DOCUMENT", 768)
+    modelo, conteudos, config = modelos.chamadas[0]
+    assert modelo == "gemini-embedding-2"
+    # um `Content` por texto: uma lista de strings vira um vetor só (ADR-0020)
+    assert [p.text for p in conteudos[0].parts] == ["title: none | text: t"]
+    assert (config.task_type, config.output_dimensionality) == (None, 768)
     assert len(vetores) == 250
 
 
@@ -51,10 +55,11 @@ def test_vetores_saem_normalizados():
     assert math.isclose(sum(v * v for v in vetor), 1.0)
 
 
-def test_consulta_usa_tipo_de_tarefa_de_consulta():
+def test_consulta_usa_o_prefixo_de_busca():
     modelos = ModelosFalsos()
     EmbedderGemini(_cliente(modelos)).embeddar_consulta("pergunta")
-    assert modelos.chamadas[0][2].task_type == "RETRIEVAL_QUERY"
+    assert [c.parts[0].text for c in modelos.chamadas[0][1]] == ["task: search result | query: pergunta"]
+    assert modelos.chamadas[0][2].task_type is None
 
 
 def test_repete_depois_de_erro_temporario():
@@ -131,8 +136,11 @@ def test_embedding_real_tem_768_dimensoes():
     from rag_fabrica.adaptadores.gemini import cliente_gemini
 
     config = carregar_configuracao()
-    vetor = EmbedderGemini(cliente_gemini(config.gemini_api_key)).embeddar_consulta("teste")
-    assert len(vetor) == 768
+    embedder = EmbedderGemini(cliente_gemini(config.gemini_api_key))
+    assert len(embedder.embeddar_consulta("teste")) == 768
+    # um vetor por texto, e textos diferentes dão vetores diferentes
+    a, b = embedder.embeddar_documentos(["login com token", "migração do banco"])
+    assert len(a) == len(b) == 768 and a != b
 
 
 def test_cota_diaria_falha_em_vez_de_esperar_horas():
@@ -145,3 +153,12 @@ def test_cota_diaria_falha_em_vez_de_esperar_horas():
     with pytest.raises(errors.ClientError):
         EmbedderGemini(_cliente(CotaDiaria()), espera=esperas.append).embeddar_consulta("p")
     assert esperas == []
+
+
+def test_menos_vetores_que_textos_falha_com_mensagem():
+    class ModelosQueJuntam(ModelosFalsos):
+        def embed_content(self, model, contents, config):
+            return SimpleNamespace(embeddings=[SimpleNamespace(values=[3.0, 4.0])])
+
+    with pytest.raises(RuntimeError, match="1 vetores para 3 textos"):
+        EmbedderGemini(_cliente(ModelosQueJuntam())).embeddar_documentos(["a", "b", "c"])

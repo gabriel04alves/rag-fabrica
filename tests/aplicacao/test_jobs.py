@@ -132,3 +132,38 @@ def test_job_de_ingestao_pode_reprocessar_da_camada_bruta(fila):
     job = _executor(fila, ingerir=ingerir)()
     assert chamadas == [True]
     assert job.status is StatusJob.ERRO and "camada bruta" in job.erro
+
+
+def _ingerir_ramos(coletor):
+    return Ingerir(
+        coletor, fakes.EmbedderFalso(), fakes.IndiceFalso(), fakes.CatalogoFalso(),
+        fakes.RelogioFalso(), **fakes.sem_a3(),
+    )
+
+
+def test_ingestao_registra_ramos_blobs_chunks_e_textos(fila):
+    """SPEC-024: o job diz quantos ramos, versões e chunks entraram, e quanto custou (RNF02, RNF03)."""
+    coletor = fakes.ColetorFalso(por_ramo={
+        "main": {"README.md": "# Oi"},
+        "dev": {"README.md": "# Oi", "a.py": "x = 1"},
+    })
+    SolicitarIngestao(fila, fakes.RelogioFalso())(ADMIN, [fakes.REPO])
+    job = _executor(fila, ingerir=_ingerir_ramos(coletor))()
+    assert job.status is StatusJob.CONCLUIDO
+    assert job.resultado["ramos"] == {"main": "ponta-main", "dev": "ponta-dev"}
+    assert job.resultado["ramo_padrao"] == "main"
+    assert job.resultado["blobs_distintos"] == 2
+    assert job.resultado["arquivos_por_classe"] == {"codigo": 1, "documentacao": 1}
+    assert job.resultado["chunks"] == 2
+    assert job.resultado["textos_embeddados"] == 2
+
+
+def test_falha_do_git_na_ingestao_vira_erro(fila):
+    class ColetorQuebrado:
+        def capturar(self, repositorio, atualizar=True):
+            raise RuntimeError("git ls-tree falhou: not a tree object")
+
+    SolicitarIngestao(fila, fakes.RelogioFalso())(ADMIN, [fakes.REPO])
+    job = _executor(fila, ingerir=_ingerir_ramos(ColetorQuebrado()))()
+    assert job.status is StatusJob.ERRO
+    assert job.erro == "git ls-tree falhou: not a tree object"

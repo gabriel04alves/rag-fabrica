@@ -31,7 +31,7 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | [0007](0007-python-313-com-uv.md) | Python 3.13, fixado com uv | Aceito |
 | [0008](0008-sqlite-wal.md) | SQLite em modo WAL | Aceito |
 | [0009](0009-camada-bruta-em-disco.md) | Camada bruta em disco | Aceito |
-| [0010](0010-embeddings-gemini-001.md) | `gemini-embedding-001` a 768 dimensões | Aceito |
+| [0010](0010-embeddings-gemini-001.md) | `gemini-embedding-001` a 768 dimensões | Substituído por 0020 |
 | [0011](0011-coleta-github-token-somente-leitura.md) | API do GitHub com token somente leitura, mais git | Aceito |
 | [0012](0012-entrega-docker-compose.md) | Docker Compose | Aceito |
 | [0013](0013-desenvolvimento-sdd-com-claude-code.md) | Só Claude Code, guiado por specs (SDD); substitui o 0006 | Proposto |
@@ -41,5 +41,7 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | [0017](0017-ingerir-todos-os-ramos.md) | Ingerir todos os ramos e todos os commits de cada repositório | Aceito |
 | [0018](0018-geracao-com-fallback-entre-provedores.md) | Geração por cadeia de modelos configurável no admin, com a Groq como segundo provedor | Proposto |
 | [0019](0019-embedder-trocavel-por-perfil-de-indexacao.md) | Embedder trocável por perfil de indexação (Gemini, Mistral, Ollama), sem fallback automático; substitui o 0010 ao ser aceito | Proposto |
+| [0020](0020-embeddings-gemini-2.md) | `gemini-embedding-2` a 768 dimensões, com a tarefa em prefixo no texto; substitui o 0010 | Aceito |
+| [0021](0021-sem-acoplamento-a-modelo-ou-provedor.md) | A aplicação não se acopla a um modelo nem a um provedor de embedding ou geração; a troca é por interface | Aceito |
 
 Os ADRs 0007 a 0012 correspondem às escolhas "Assumido, confirmar" da especificação.

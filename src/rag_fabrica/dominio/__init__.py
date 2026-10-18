@@ -10,6 +10,7 @@ from rag_fabrica.dominio.inventario import (
     Ramo,
     ano,
     atividade_por_periodo,
+    ramo_citavel,
     semestre,
 )
 from rag_fabrica.dominio.jobs import Job, Projeto, StatusJob, TipoJob
@@ -21,6 +22,7 @@ from rag_fabrica.dominio.modelos import (
     Comentario,
     Consulta,
     Discussao,
+    Estimativa,
     Fonte,
     MensagemCommit,
     Repositorio,
@@ -45,6 +47,7 @@ __all__ = [
     "Consulta",
     "Discussao",
     "Discussoes",
+    "Estimativa",
     "Fonte",
     "Job",
     "LinhaInventario",
@@ -64,5 +67,6 @@ __all__ = [
     "Usuario",
     "ano",
     "atividade_por_periodo",
+    "ramo_citavel",
     "semestre",
 ]

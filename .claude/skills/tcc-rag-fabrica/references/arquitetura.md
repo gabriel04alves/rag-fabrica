@@ -24,7 +24,7 @@ Consolidado em 14/10/2026 a partir da especificação do artefato. Nomes de paco
 | Índice vetorial | ChromaDB local, uma collection por repositório | Decidido |
 | Catálogo, conversas e log | SQLite em modo WAL | Assumido |
 | Camada bruta | Disco: clones e JSON de issues e PRs | Assumido |
-| Embeddings | `gemini-embedding-001`, 768 dimensões | Assumido |
+| Embeddings | `gemini-embedding-2`, 768 dimensões | Fechado (ADR-0020) |
 | Geração | Gemini Flash, versão a escolher e congelar | Pendente |
 | Juiz do RAGAS | Modelo diferente do gerador | Pendente |
 | Avaliação | RAGAS, versão fixada no lock | Decidido |
@@ -36,7 +36,7 @@ Consolidado em 14/10/2026 a partir da especificação do artefato. Nomes de paco
 Os porquês que mais geram dúvida:
 
 - **Python 3.13:** a 3.14 quebra o import do ChromaDB (issue 5996 do chroma-core, por causa da camada de compatibilidade com Pydantic v1), e a 3.15 ainda estava em release candidate no início de outubro de 2026. A 3.13 tem correções de segurança até 2029, o que cobre a defesa.
-- **`gemini-embedding-001` e não o 2:** o `gemini-embedding-2` só existe como preview na Gemini API, e um modelo que muda no meio da avaliação invalida a comparação. Reavaliar só se o id estável sair antes da primeira indexação.
+- **`gemini-embedding-2`:** em 2026-10-18 o modelo saiu do preview e virou estável; substituiu o `gemini-embedding-001` quando a cota diária gratuita acabou (ADR-0020). Ele ignora o `task_type`: a tarefa vai num prefixo do texto.
 - **Streamlit 1.59 ou superior:** é a versão que renderiza mermaid no próprio `st.markdown` e traz `st.mermaid_chart`.
 - **Streamlit puro:** escolhido em outubro de 2026 depois de comparar Gradio, Streamlit + Django, Django com templates, DRF + Vue e DRF + Astro. É o que cabe na semana de interface e cobre os requisitos. Não reabrir.
 

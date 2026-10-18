@@ -21,7 +21,7 @@ O relatório de avaliação ganha um número medido para cada CBB implementado e
 
 ## Pronto quando
 
-- [ ] C1: o relatório traz os ativos capturados por classe e por repositório.
+- [ ] C1: o relatório traz os ativos capturados por classe e por repositório, separando arquivos (caminhos distintos) de versões de arquivo, mais o número de ramos. As contagens são recalculadas a partir da camada bruta, sem embedding, e gravadas com a rodada, porque a ingestão direta pela CLI só as imprime (revisão da SPEC-024).
 - [ ] C2: um comando sorteia uma amostra estratificada por classe para conferência manual e guarda os vereditos, e o relatório traz a acurácia da classificação (RF15).
 - [ ] B4: o relatório traz a cobertura de proveniência dos arquivos e o acerto nas perguntas de autoria do golden (RF13).
 - [ ] C4: o relatório traz as classes recuperadas por tipo de pergunta, a latência e os tokens, a partir de `consultas` (RF16).

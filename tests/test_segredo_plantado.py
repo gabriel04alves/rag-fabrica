@@ -24,9 +24,16 @@ def test_token_plantado_nao_chega_ao_indice_nem_ao_sqlite(tmp_path):
     indice = IndiceChroma(tmp_path / "chroma")
     embedder = fakes.EmbedderFalso()
     ingerir = Ingerir(
-        fakes.ColetorFalso({
-            "README.md": "# Portal\nComo configurar o login.",
-            "src/config.py": f"GITHUB_TOKEN = '{TOKEN}'\n",
+        fakes.ColetorFalso(por_ramo={
+            "main": {
+                "README.md": "# Portal\nComo configurar o login.",
+                "src/config.py": f"GITHUB_TOKEN = '{TOKEN}'\n",
+            },
+            # o segredo só no dev também é mascarado (SPEC-024)
+            "dev": {
+                "README.md": "# Portal\nComo configurar o login.",
+                "src/deploy.py": f"TOKEN_DEPLOY = '{TOKEN}'\n",
+            },
         }),
         embedder, indice, catalogo, fakes.RelogioFalso(),
         historico=fakes.HistoricoFalso({}, mensagens={fakes.REPO.nome_completo: [
@@ -41,8 +48,8 @@ def test_token_plantado_nao_chega_ao_indice_nem_ao_sqlite(tmp_path):
     job = fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", DATA)
     concluido = executar()
     assert concluido.status is StatusJob.CONCLUIDO
-    # arquivo, issue e commit: a contagem entra no diagnóstico (Cap. 5)
-    assert concluido.resultado["segredos_mascarados"] == 3
+    # dois arquivos, issue e commit: a contagem entra no diagnóstico (Cap. 5)
+    assert concluido.resultado["segredos_mascarados"] == 4
 
     # uma consulta também passa pelo SQLite
     Responder(embedder, indice, fakes.GeradorFalso("Veja [1]."), catalogo, fakes.RelogioFalso())(
@@ -57,6 +64,8 @@ def test_token_plantado_nao_chega_ao_indice_nem_ao_sqlite(tmp_path):
     assert {m["tipo_fonte"] for m in tudo["metadatas"]} == {"doc", "codigo", "issue", "commit"}
     assert all(TOKEN not in d for d in tudo["documents"])
     assert all(TOKEN not in str(m) for m in tudo["metadatas"])
+    deploy = [m for m in tudo["metadatas"] if m["caminho"] == "src/deploy.py"]
+    assert deploy and all(m["classe"] == "codigo" and m["sha"] == "ponta-dev" for m in deploy)
 
     for arquivo in tmp_path.glob("catalogo.db*"):  # inclui o -wal
         assert TOKEN.encode() not in arquivo.read_bytes(), arquivo.name

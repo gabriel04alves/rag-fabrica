@@ -69,3 +69,18 @@ def test_segredos_saem_do_texto_e_do_cabecalho_antes_do_chunk():
     assert all(TOKEN not in a.texto and TOKEN not in a.cabecalho for a in ativos)
     assert all(MASCARA in a.texto for a in ativos)
     assert segredos == 4  # arquivo, título, corpo e commit
+
+
+def test_arquivo_de_varios_ramos_cita_o_padrao_ou_a_ponta_mais_recente():
+    captura = fakes.ColetorFalso(por_ramo={
+        "main": {"README.md": "# Portal"},
+        "dev": {"README.md": "# Portal", "src/app.py": "x = 1"},
+    }).capturar(fakes.REPO)
+    ativos, _ = montar_ativos(captura, [], [])
+    por_caminho = {a.caminho: a for a in ativos}
+    readme, app = por_caminho["README.md"], por_caminho["src/app.py"]
+    assert (readme.ramos, readme.ramo, readme.sha) == (("dev", "main"), "main", "ponta-main")
+    assert (app.ramos, app.ramo, app.sha) == (("dev",), "dev", "ponta-dev")
+    assert app.blob.startswith("blob-") and app.classe is ClasseAtivo.CODIGO
+    # issues e PRs continuam citando a ponta do ramo padrão
+    assert captura.sha == "ponta-main"

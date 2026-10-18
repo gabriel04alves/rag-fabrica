@@ -23,6 +23,7 @@ Invioláveis sem um ADR aceito que diga o contrário:
 
 - A interface e as CLIs só chamam casos de uso. SDK externo (Streamlit fora da interface, Chroma, Gemini, GitHub) só aparece em adaptadores. O import-linter confere (RNF01).
 - O núcleo não importa Streamlit, Chroma nem o SDK do Gemini.
+- A aplicação não se acopla a um modelo nem a um provedor de embedding ou de geração: o núcleo só conhece as portas `Embedder` e `Gerador`, provedor é adaptador e modelo é configuração. Não acrescente nome de modelo ou de provedor fora dos adaptadores e da composição (ADR-0021, pedido do humano).
 - Só o worker escreve no Chroma; o app e a CLI de avaliação só leem.
 - A interface enfileira trabalho longo na tabela `jobs`; o worker executa (RF02).
 - A CLI de avaliação usa o mesmo `responder` do app, com histórico vazio e índice congelado (RF19).
@@ -42,7 +43,7 @@ Ficam no código, não no perfil editável:
 
 ## Stack
 
-Python 3.13 com uv · Streamlit 1.59+ · ChromaDB · SQLite WAL · `gemini-embedding-001` (768 dim) · Gemini Flash · RAGAS · import-linter · Docker Compose. Motivos e status em [`docs/adr/`](docs/adr/README.md).
+Python 3.13 com uv · Streamlit 1.59+ · ChromaDB · SQLite WAL · `gemini-embedding-2` (768 dim, ADR-0020) · Gemini Flash · RAGAS · import-linter · Docker Compose. Motivos e status em [`docs/adr/`](docs/adr/README.md).
 
 - Não suba para Python 3.14: o ChromaDB não importa.
 - Não adicione dependência nova sem dizer por quê; dependência que muda a arquitetura exige ADR.
@@ -58,7 +59,7 @@ uv run pytest                                    # testes, sem rede (CI)
 uv run pytest -m integracao                      # testes que chamam a Gemini API
 uv run lint-imports                              # fronteiras da arquitetura
 uv run rag-worker executar [--uma-vez]           # worker: consome a fila jobs
-uv run rag-worker ingerir <owner/repo> [--reprocessar]  # worker: ingere um repositório, sem a fila; --reprocessar lê só o disco
+uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]  # worker: ingere um repositório, sem a fila; --reprocessar lê só o disco; --estimar só conta o custo
 uv run streamlit run src/rag_fabrica/app/main.py # app
 ```
 
@@ -107,7 +108,7 @@ Quase todas as skills em `.claude/skills/` são genéricas, estão em inglês e 
 | `brainstorming` | A ideia ainda está vaga e é preciso entender o que o humano quer antes de propor uma spec. | O resultado vai para `docs/specs/` no formato de [`template.md`](docs/specs/template.md), não para `docs/superpowers/specs/`. Não serve para tarefa com spec aprovada. |
 | `grill-me` | Só quando o humano pedir (`/grill-me`) para questionar um plano ou spec. | Não invoque por conta própria. As decisões vão para a spec, `pendencias.md` ou um ADR Proposto. |
 | `python-patterns` | Escrever ou revisar código Python do núcleo, adaptadores, worker e CLIs. | Portas são `Protocol`; entidades, `dataclass`. Siga Python 3.13 e as fronteiras do import-linter, mesmo que a skill sugira outra organização de pacotes. |
-| `rag-implementation` | Desenhar chunking, recuperação, prompt com citação, abstenção ou busca híbrida. | Use os conceitos, não o código: os exemplos usam LangChain, LangGraph, Pinecone e Voyage. Aqui é ChromaDB, `gemini-embedding-001` e Gemini Flash, com chamadas atrás de portas. |
+| `rag-implementation` | Desenhar chunking, recuperação, prompt com citação, abstenção ou busca híbrida. | Use os conceitos, não o código: os exemplos usam LangChain, LangGraph, Pinecone e Voyage. Aqui é ChromaDB, `gemini-embedding-2` e Gemini Flash, com chamadas atrás de portas. |
 | `rag-eval` | Consultar ideias para montar o golden, ler métricas do RAGAS e triar falhas de avaliação. Não serve para medir latência. | Feita para o NVIDIA RAG Blueprint. Não rode `scripts/eval`, não adote `corpus/` + `train.json` e não use `NVIDIA_API_KEY`. A avaliação é a nossa CLI, com o `responder` do app (RF19) e a versão do RAGAS fixada (ADR-0004). |
 | `developing-with-streamlit` | Qualquer código na interface Streamlit: páginas, chat, estado, cache, tema, layout. | É a principal skill de UI. A interface só chama casos de uso (RNF01) e enfileira trabalho longo em `jobs` (RF02); nunca chame Chroma ou Gemini de dentro dela. |
 | `understanding-streamlit-architecture` | Entender o modelo de rerun, `session_state` ou fragments ao depurar um comportamento estranho do app. | Descreve o código-fonte do próprio Streamlit (`lib/streamlit/`, `frontend/`), que não existe aqui. Leia para entender; não procure esses arquivos. |

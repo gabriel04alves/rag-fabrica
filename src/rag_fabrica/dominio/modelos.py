@@ -3,9 +3,12 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
+
+if TYPE_CHECKING:
+    from rag_fabrica.dominio.inventario import Ramo
 
 
 class TipoFonte(StrEnum):
@@ -45,19 +48,29 @@ class Repositorio:
 
 @dataclass(frozen=True)
 class Arquivo:
-    """Arquivo lido da camada bruta, antes da seleção."""
+    """Uma versão de arquivo lida da camada bruta, antes da seleção.
+
+    A identidade é o par caminho e blob: o mesmo arquivo igual em vários ramos
+    vem uma vez só, com os ramos em que aparece (ADR-0017).
+    """
 
     caminho: str
     conteudo: str
+    blob: str = ""
+    ramos: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class Captura:
-    """Estado de um repositório na camada bruta: o SHA e os arquivos dele."""
+    """Estado de um repositório na camada bruta: os ramos e as versões de arquivo.
+
+    O `sha` é a ponta do ramo padrão, que issues e PRs citam.
+    """
 
     repositorio: Repositorio
     sha: str
     arquivos: list[Arquivo]
+    ramos: list["Ramo"] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -118,6 +131,10 @@ class Ativo:
     texto: str
     # Repetido no início de cada chunk depois do primeiro, como "Issue #12: título".
     cabecalho: str = ""
+    # Só de arquivo: o blob, os ramos que o contêm e o ramo cujo SHA é citado.
+    blob: str = ""
+    ramos: tuple[str, ...] = ()
+    ramo: str = ""
 
 
 @dataclass(frozen=True)
@@ -129,6 +146,7 @@ class RepositorioIndexado:
     colecao: str
     chunks_por_classe: dict[ClasseAtivo, int]
     ingerido_em: datetime
+    ramos: list["Ramo"] = field(default_factory=list)  # com as pontas (RNF03)
 
 
 @dataclass(frozen=True)
@@ -176,10 +194,15 @@ class Chunk:
     texto: str
     hash_ativo: str
     tipo_fonte: TipoFonte
+    blob: str = ""
+    ramos: tuple[str, ...] = ()
+    ramo: str = ""
 
     @property
     def id(self) -> str:
-        return f"{self.caminho}:{self.linha_inicial}-{self.linha_final}"
+        """O blob entra no id: o mesmo caminho pode ter outra versão noutro ramo."""
+        versao = f"@{self.blob[:12]}" if self.blob else ""
+        return f"{self.caminho}{versao}:{self.linha_inicial}-{self.linha_final}"
 
     def fonte(self) -> Fonte:
         return Fonte(
@@ -203,6 +226,21 @@ class ResultadoIngestao:
     segredos_mascarados: int
     discussoes_truncadas: int
     parametros_indice: dict[str, Any]  # como o HNSW da collection (RNF03)
+    blobs_distintos: int = 0  # versões de arquivo, pelo par caminho e blob
+    # Caminhos distintos por classe: o arquivo, não a versão (métrica C1).
+    arquivos_por_classe: dict[ClasseAtivo, int] = field(default_factory=dict)
+    textos_embeddados: int = 0  # o custo de embedding da ingestão
+
+
+@dataclass(frozen=True)
+class Estimativa:
+    """O custo de uma ingestão antes de embeddar (SPEC-024, pendência da cota)."""
+
+    ramos: int
+    blobs_distintos: int
+    chunks: int
+    textos_a_embeddar: int  # textos distintos, que é o que a cota conta
+    caracteres: int  # dos textos distintos, para estimar tokens
 
 
 @dataclass(frozen=True)

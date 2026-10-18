@@ -102,8 +102,8 @@ def test_historico_le_todos_os_ramos(tmp_path, origem):
     _git(origem, "switch", "-q", "main")
     coletor = _coletor(tmp_path)
     captura = coletor.capturar(REPO)
-    # os arquivos continuam os do ramo padrão
-    assert "src/novo.py" not in {a.caminho for a in captura.arquivos}
+    # os arquivos vêm de todos os ramos (ADR-0017, SPEC-024)
+    assert {a.caminho: a.ramos for a in captura.arquivos}["src/novo.py"] == ("dev",)
     # os commits vêm de todos os ramos, sem repetir
     assert len(coletor.commits(REPO)) == 2
     ramos = {r.nome: r for r in coletor.ramos(REPO)}
@@ -171,3 +171,44 @@ def test_mensagens_de_todos_os_ramos_sem_merges_e_sem_repetir(tmp_path, origem):
     assert dev.sha == _git(origem, "rev-parse", "dev")
     assert dev.data.tzinfo is not None
     assert sorted(por_titulo["inicial"].arquivos) == [".gitignore", "README.md", "logo.bin", "src/app.py"]
+
+
+def test_captura_le_todos_os_ramos_sem_checkout(tmp_path, origem):
+    """Cada par caminho e blob vem uma vez, com os ramos que o contêm (SPEC-024)."""
+    _git(origem, "switch", "-q", "-c", "dev")
+    (origem / "src" / "app.py").write_text("print('dev')\n")
+    (origem / "src" / "so_dev.py").write_text("x = 1\n")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "trabalho no dev")
+    _git(origem, "switch", "-q", "main")
+    coletor = _coletor(tmp_path)
+
+    captura = coletor.capturar(REPO)
+
+    versoes = sorted((a.caminho, a.ramos, a.conteudo) for a in captura.arquivos)
+    assert versoes == [
+        (".gitignore", ("dev", "main"), "ignorado.txt\n"),
+        ("README.md", ("dev", "main"), "# Portal\n"),
+        ("src/app.py", ("dev",), "print('dev')\n"),
+        ("src/app.py", ("main",), "print('oi')\n"),
+        ("src/so_dev.py", ("dev",), "x = 1\n"),
+    ]
+    blobs = {(a.caminho, a.ramos): a.blob for a in captura.arquivos}
+    assert blobs[("src/app.py", ("dev",))] == _git(origem, "rev-parse", "dev:src/app.py")
+    assert blobs[("src/app.py", ("main",))] != blobs[("src/app.py", ("dev",))]
+    assert captura.sha == _git(origem, "rev-parse", "main")
+    pontas = {r.nome: (r.sha, r.padrao) for r in captura.ramos}
+    assert pontas == {
+        "main": (_git(origem, "rev-parse", "main"), True),
+        "dev": (_git(origem, "rev-parse", "dev"), False),
+    }
+    # sem checkout: a árvore de trabalho do clone não ganha o arquivo do dev
+    assert not (tmp_path / "bruto" / "fabrica-ifc" / "portal" / "src" / "so_dev.py").exists()
+
+
+def test_captura_ignora_link_simbolico(tmp_path, origem):
+    (origem / "atalho.py").symlink_to("src/app.py")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "atalho")
+    captura = _coletor(tmp_path).capturar(REPO)
+    assert "atalho.py" not in {a.caminho for a in captura.arquivos}

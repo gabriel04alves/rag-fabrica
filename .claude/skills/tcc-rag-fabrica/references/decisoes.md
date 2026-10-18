@@ -33,7 +33,7 @@ Foram propostas na especificação e aceitas sem objeção. Siga-as; se uma tare
 
 - Python 3.13 com uv; Streamlit 1.59 ou superior.
 - SQLite em modo WAL para catálogo, conversas e log; disco para a camada bruta.
-- `gemini-embedding-001` a 768 dimensões.
+- `gemini-embedding-2` a 768 dimensões, com a tarefa em prefixo no texto (ADR-0020, 2026-10-18; substituiu o `gemini-embedding-001` quando a cota diária gratuita acabou). O embedder do índice avaliado é congelado antes da avaliação.
 - Docker Compose como forma de entrega, rodando localmente.
 - Núcleo novo, usando a POC antiga (`gabriel04alves/poc_tcc`) só como referência de conhecimento, não como base de código.
 - O projeto é a unidade de escopo da conversa; projetos nunca se misturam.

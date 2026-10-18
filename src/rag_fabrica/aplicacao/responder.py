@@ -40,6 +40,7 @@ class Responder:
     def __call__(self, pergunta: str, escopo: Sequence[RepositorioIndexado]) -> Resposta:
         if not escopo:
             raise ValueError("O escopo precisa de ao menos um repositório")
+        self._exigir_mesmo_embedder(escopo)
         inicio = self._relogio.segundos()
 
         trechos = self._recuperar(pergunta, escopo)
@@ -60,6 +61,18 @@ class Responder:
             )
         )
         return resposta
+
+    def _exigir_mesmo_embedder(self, escopo: Sequence[RepositorioIndexado]) -> None:
+        """Vetores de modelos diferentes não se comparam, e a busca erraria sem aviso.
+
+        O nome da collection traz o embedder entre `__` (`nome_colecao`, ADR-0003).
+        """
+        marca = f"__{self._embedder.nome}__"
+        if outros := [r.repositorio.nome_completo for r in escopo if marca not in r.colecao]:
+            raise ValueError(
+                f"Índice gerado por outro modelo de embedding em {', '.join(outros)}: "
+                f"reingira com `rag-worker ingerir <repo> --reprocessar`."
+            )
 
     def _recuperar(self, pergunta: str, escopo: Sequence[RepositorioIndexado]) -> list[Trecho]:
         vetor = self._embedder.embeddar_consulta(pergunta)
