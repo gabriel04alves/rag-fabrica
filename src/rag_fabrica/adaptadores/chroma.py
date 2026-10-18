@@ -66,7 +66,7 @@ class IndiceChroma:
 
 
 def _metadados(chunk: Chunk) -> dict:
-    return {
+    metadados = {
         "owner": chunk.repositorio.owner,
         "repositorio": chunk.repositorio.nome,
         "caminho": chunk.caminho,
@@ -76,7 +76,13 @@ def _metadados(chunk: Chunk) -> dict:
         "linha_inicial": chunk.linha_inicial,
         "linha_final": chunk.linha_final,
         "hash_ativo": chunk.hash_ativo,
+        "blob": chunk.blob,
+        "ramo_citado": chunk.ramo,
     }
+    # O Chroma recusa lista vazia: issue, PR e commit ficam sem `ramos`.
+    if chunk.ramos:
+        metadados["ramos"] = list(chunk.ramos)
+    return metadados
 
 
 def _chunk(texto: str, meta: dict) -> Chunk:
@@ -90,4 +96,8 @@ def _chunk(texto: str, meta: dict) -> Chunk:
         texto=texto,
         hash_ativo=meta["hash_ativo"],
         tipo_fonte=TipoFonte(meta["tipo_fonte"]),
+        # Collections anteriores à SPEC-024 não têm estes metadados.
+        blob=meta.get("blob", ""),
+        ramos=tuple(meta.get("ramos", ())),
+        ramo=meta.get("ramo_citado", ""),
     )
