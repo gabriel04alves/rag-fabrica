@@ -5,17 +5,18 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-002** (inventário da organização e projetos): tarefas concluídas, na branch `feat/002-inventario-projetos` ([PR #5](https://github.com/gabriel04alves/rag-fabrica/pull/5), em rascunho).
-  - 173 testes e 6 contratos do import-linter passam.
-  - Falta o passo manual: levantar o inventário da organização real com `rag-worker executar` e conferir as páginas.
-  - Saiu antes da SPEC-003, a pedido do humano, e criou a tabela `jobs`.
+- **SPEC-002** (inventário da organização e projetos): verificada e revisada em 2026-10-18, na branch `feat/002-inventario-projetos` ([PR #5](https://github.com/gabriel04alves/rag-fabrica/pull/5), em rascunho).
+  - Inventário real: 46 repositórios da `fabricadesoftware-ifc`; só 2 issues e 25 PRs com 3 ou mais comentários (classe A3 fraca, a levar ao orientador).
+  - A revisão abriu três tarefas: contar commits de todos os ramos, guardar o SHA medido e uma mensagem clara para repositório vazio.
+  - A revisão também propôs o [ADR-0017](../adr/0017-ingerir-todos-os-ramos.md): ingerir todos os ramos e commits, a pedido do humano.
 - **SPEC-001** (fatia vertical) foi concluída e integrada à `dev` (PR #3), assim como o roadmap revisado (PR #4).
 - O código fica em `src/rag_fabrica/`: domínio, portas, aplicação (`ingerir`, `responder`), adaptadores (git, Chroma, Gemini, SQLite), composição, app Streamlit e o worker `rag-worker`.
 
 ## Próximo passo
 
-1. `/verificar` da SPEC-002, com o passo manual na organização real (exige `GITHUB_TOKEN` e `GITHUB_ORG` no `.env`).
-2. `/plano 003`: ingestão completa (classe A3, classificação e segredos), que fecha o marco Fatia vertical em 2026-10-21.
+1. `/implementar` das três tarefas da revisão da SPEC-002; depois `/verificar` e `/revisar` de novo.
+2. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, fazer o teste decisivo da classe A3 e levar o resultado ao orientador.
+3. Decidir o ADR-0017 e criar a spec de ingestão de todos os ramos com o `/roadmap`, antes ou junto da SPEC-003.
 
 ## Prazos conhecidos
 
@@ -42,3 +43,4 @@
 | 2026-10-18 | Roadmap revisado: SPEC-003 antes da 002, Fatia vertical em 2026-10-21, SPEC-022 e 023 novas |
 | 2026-10-18 | SPEC-002 (inventário e projetos) planejada e aprovada, antes da SPEC-003 |
 | 2026-10-18 | SPEC-002: tarefas concluídas (domínio, SQLite, portas, casos de uso, GitHub, worker, páginas de admin) |
+| 2026-10-18 | SPEC-002 verificada (inventário real de 46 repositórios) e revisada; ADR-0017 (todos os ramos) proposto |

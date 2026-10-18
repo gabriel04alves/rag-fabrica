@@ -2,9 +2,9 @@
 
 - **Status:** Em andamento
 - **Tipo:** feat
-- **Requisitos:** RF01, RNF02, RNF05
+- **Requisitos:** RF01, RNF02, RNF05, RNF04, RF02 (parcial: a fila `jobs`), RF11 (parcial: papel conferido no núcleo, sem login)
 - **CBBs:** C1, B3
-- **ADRs relacionados:** ADR-0001, ADR-0002, ADR-0005, ADR-0008, ADR-0011
+- **ADRs relacionados:** ADR-0001, ADR-0002, ADR-0005, ADR-0008, ADR-0011, ADR-0017 (Proposto)
 - **Depende de:** SPEC-001
 - **Marco:** Núcleo (2026-10-25)
 - **Branch:** `feat/002-inventario-projetos`
@@ -167,6 +167,9 @@ Os módulos novos cabem nos cinco contratos atuais. Entra um sexto, "A interface
 - [x] Composição (`GITHUB_ORG`, admin local, casos de uso novos) e `rag-worker executar`, com testes
 - [x] Interface: `st.navigation`, páginas Admin › Inventário e Admin › Projetos e seletor de projeto no chat, com testes `AppTest`
 - [x] Contrato do import-linter "A interface não executa trabalho do worker", `README.md`, `AGENTS.md` (comando `rag-worker executar`) e `docs/arquitetura/visao-geral.md` atualizados
+- [ ] Inventário conta commits e contribuidores de todos os ramos (`git log --all`) e registra o número de ramos e o ramo mais ativo; arquivos e linhas seguem no ramo padrão até o ADR-0017 (revisão acadêmica)
+- [ ] Inventário guarda o SHA medido de cada repositório, na tabela e no CSV, com a migração 003 (RNF03, revisão acadêmica)
+- [ ] Repositório vazio aparece como "repositório vazio, sem commits", e não com a mensagem crua do git (revisão acadêmica)
 
 ## Verificação
 
@@ -203,7 +206,37 @@ O que o levantamento real mostrou, para o `/revisar`:
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-10-18, commit `f6b73de`.**
+
+- **CBBs:** C1 (identificação: o inventário da organização) e B3 (projetos como estrutura do repositório de ativos), com a fila `jobs` como suporte de RF02 e RNF02.
+- **Objetivo específico 1:** caracterizar o estado atual; o inventário é a tabela do diagnóstico. Em parte, também o objetivo 3 (segregação de contextos por projeto).
+- **Etapa da DSR:** projeto e desenvolvimento (3), com uma primeira demonstração (4) sobre a organização real.
+- **Sem ressalva:** a regra "RAG, não agente" (o `responder` não mudou), a taxonomia (o filtro reaproveita o `classificar` do `Enum` único), a avaliação (nenhum caminho paralelo), os segredos (token testado e conferido no banco real) e o escopo.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| Classe A3 fraca: 2 issues e 25 PRs com 3 ou mais comentários nos 46 repositórios | Levar ao orientador, depois do teste decisivo nos três projetos | `pendencias.md` (Com o Fábio, classe A3 fraca) |
+| O inventário e a ingestão medem só o ramo padrão; vários repositórios trabalham em `dev` | O humano quer ingerir sempre todos os ramos e commits, como parte central do trabalho. O inventário conta todos os ramos nesta entrega; a ingestão ganha ADR e spec própria | Tarefa nova; [ADR-0017](../../adr/0017-ingerir-todos-os-ramos.md) Proposto; `pendencias.md` |
+| Nenhum repositório privado no inventário, embora o humano tenha acesso a alguns | Conferir o acesso do token e rodar de novo; se não houver privados, a SPEC-022 entra na ordem de corte | `pendencias.md` (Repositórios privados no token) |
+| O inventário não guarda o SHA medido (RNF03) | Ajustar nesta entrega | Tarefa nova |
+| Campo Requisitos omitia RNF04, RF02 e RF11 parciais | Corrigido na spec | Spec |
+| Mensagem crua do git para repositório vazio | Ajustar nesta entrega | Tarefa nova |
+| "Contribuidores" conta e-mails de autor distintos; uma pessoa com dois e-mails conta duas vezes | Aceito como está | Delimitação no texto (Cap. 5) |
+
+### Para o texto
+
+- **Cap. 5, diagnóstico (objetivo 1):** a tabela do inventário (CSV) caracteriza a organização: 46 repositórios entre 2019 e 2026, a presença rara de ADR (1 repositório) e de docs, e a atividade por semestre e por ano, que mostra a rotatividade. O ano entra por causa dos bolsistas do ensino médio.
+- **Cap. 5, achado:** a escassez de discussão em issues e PRs. É evidência sobre o CBB C1 e sobre a cultura (B1, fora do escopo) e alimenta as recomendações do objetivo 6.
+- **Cap. 4, decisões de projeto:**
+  - inventário como job do worker, para não travar a interface (RF02);
+  - autor como hash do e-mail, para que a autoria não saia do adaptador (RNF04);
+  - token somente leitura sem vazamento em erro (RNF05);
+  - papel conferido no núcleo (ADR-0002).
+- **Pergunta da banca que se abre:** "se as issues quase não têm discussão, onde está o porquê?". A resposta depende do teste decisivo e da conversa com o orientador: mensagens de commit, descrições de PR e proveniência (B4).
+- **Delimitações:**
+  - contribuidores contados por e-mail distinto;
+  - arquivos e linhas medidos no ramo padrão até o ADR-0017;
+  - o inventário conta candidatos e não julga se uma thread explica uma decisão.
 
 ## Desvios e notas
 

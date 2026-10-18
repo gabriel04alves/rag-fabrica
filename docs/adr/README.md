@@ -38,5 +38,6 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | [0014](0014-fluxo-de-entrega-gitflow.md) | Entregas por commands, com GitFlow, status da spec por pasta e revisão acadêmica | Proposto |
 | [0015](0015-nomes-das-classes-da-taxonomia.md) | Classes da taxonomia com nomes descritivos no `Enum`; A1–A5 só no texto | Aceito |
 | [0016](0016-permissao-por-projeto.md) | Permissão por projeto: aberto ou restrito, atribuída pelo admin e conferida no núcleo | Aceito |
+| [0017](0017-ingerir-todos-os-ramos.md) | Ingerir todos os ramos e todos os commits de cada repositório | Proposto |
 
 Os ADRs 0007 a 0012 correspondem às escolhas "Assumido, confirmar" da especificação.
