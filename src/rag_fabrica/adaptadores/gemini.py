@@ -16,16 +16,47 @@ def cliente_gemini(api_key: str) -> genai.Client:
     return genai.Client(api_key=api_key)
 
 
+# A cota gratuita do embedding conta cada texto do lote como uma requisição
+# (100 por minuto). No 429, a API diz quanto esperar; sem isso, um minuto.
+ESPERA_COTA = 60.0
+ESPERA_COTA_MAXIMA = 120.0  # acima disso é cota diária: melhor falhar com a mensagem
+FOLGA_COTA = 1.0
+
+
+def _atraso_pedido(erro: errors.APIError) -> float | None:
+    """O `retryDelay` do `RetryInfo` de um 429, em segundos, se a API mandou."""
+    detalhes = ((erro.details or {}).get("error") or {}).get("details") or []
+    for detalhe in detalhes:
+        atraso = str(detalhe.get("retryDelay", "")).removesuffix("s")
+        try:
+            return float(atraso)
+        except ValueError:
+            continue
+    return None
+
+
+def _espera_do_erro(erro: errors.APIError, tentativa: int) -> float | None:
+    """Quanto esperar antes de repetir, ou `None` se o erro não é temporário."""
+    if erro.code == 429:
+        atraso = _atraso_pedido(erro)
+        if atraso is None:
+            return ESPERA_COTA
+        return atraso + FOLGA_COTA if atraso <= ESPERA_COTA_MAXIMA else None
+    if erro.code >= 500:
+        return 2**tentativa
+    return None
+
+
 def _com_repeticao(chamada: Callable, espera: Callable[[float], None]):
-    """Repete em erro temporário (429 ou 5xx), com espera crescente."""
+    """Repete em erro temporário: no 429, o tempo que a cota pede; no 5xx, espera crescente."""
     for tentativa in range(TENTATIVAS):
         try:
             return chamada()
         except errors.APIError as erro:
-            temporario = erro.code == 429 or erro.code >= 500
-            if not temporario or tentativa == TENTATIVAS - 1:
+            segundos = _espera_do_erro(erro, tentativa)
+            if segundos is None or tentativa == TENTATIVAS - 1:
                 raise
-            espera(2**tentativa)
+            espera(segundos)
 
 
 def _normalizar(vetor: Sequence[float]) -> list[float]:

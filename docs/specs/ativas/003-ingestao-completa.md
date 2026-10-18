@@ -136,6 +136,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 8. Citação: dedup pelo link no `responder`, rótulo no prompt e na página de chat
 - [x] 9. Worker e composição: resultado do job com contagens, segredos e HNSW; `--reprocessar`; token exigido; `.env.example`
 - [x] 10. Documentação: `visao-geral.md` (camada prata, porta `Rastreador`) e `aprendizados.md`, se houver armadilha
+- [x] 11. Verificação de 2026-10-18: o `EmbedderGemini` respeita a cota por minuto, esperando o `retryDelay` do 429 (ou 60 s) em vez de 1, 2 e 4 s
 
 ## Verificação
 
@@ -179,5 +180,6 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - **Tarefa 6:** o `configuracao()` entrou na porta `IndiceVetorial` já aqui, e não na tarefa 7, porque o `ResultadoIngestao` precisa dele. O campo se chama `parametros_indice`, e não `hnsw`, para o domínio não nomear um detalhe do Chroma. A composição já liga o `Rastreador`; a exigência do token fica na tarefa 9.
 - **Tarefa 9:** a falta do token é conferida no `RastreadorGitHub` quando ele vai à API, e não na composição. Assim, `--reprocessar` funciona sem token, porque só lê o disco. O `Ingerir` passou a coletar as discussões antes do clone, para que a falta do token apareça antes do trabalho longo. O `AGENTS.md` e o `README.md` ganharam o `--reprocessar` na seção de comandos.
 - **Tarefa 10:** nenhuma armadilha nova para `aprendizados.md`, e o glossário já tinha "Ativo" e "Camada prata".
+- **Tarefa 11 (da verificação de 2026-10-18):** a ingestão real falhou com `429`, porque a cota gratuita do embedding conta cada texto do lote (100 por minuto), e a SPEC-003 multiplicou os chunks. No 429, o `EmbedderGemini` agora espera o `retryDelay` da API mais 1 s, ou 60 s quando ela não informa. Acima de 120 s, a cota é a diária, e o erro sobe com a mensagem da API em vez de travar o worker. O 5xx segue com espera crescente. Um repositório de 245 chunks leva uns dois minutos a mais na cota gratuita.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
