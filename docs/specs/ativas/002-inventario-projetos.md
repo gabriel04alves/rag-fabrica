@@ -25,15 +25,15 @@ O admin vê numa página o inventário dos repositórios da organização, com a
 
 ## Pronto quando
 
-- [ ] A página Admin › Inventário lista os repositórios da organização (`GITHUB_ORG`) com arquivos e linhas de código depois do filtro de ruído, presença de README, docs e ADR, issues e PRs com 3 ou mais comentários (conversa mais comentários de revisão), commits e contribuidores por semestre e por ano, período de atividade (primeiro e último commit), linguagem e visibilidade (teste do caso de uso com fakes e passo manual).
-- [ ] Atualizar o inventário grava um pedido em `jobs`, que o worker (`rag-worker executar`) executa sem travar a interface; a execução registra status, contagens e erros por repositório em `jobs`, e um job interrompido não fica em "executando" para sempre (RNF02, teste).
-- [ ] A tabela do inventário pode ser baixada em CSV para o diagnóstico do Cap. 5, sem e-mails nem nomes de pessoas; contribuidores entram só como contagem (RNF04, teste).
-- [ ] O admin cria um projeto e associa repositórios do inventário; um projeto com dois repositórios aparece no seletor de escopo do chat (RF01, teste e passo manual).
-- [ ] Marcar um repositório para ingestão grava um job, e o worker o executa com o caso de uso `Ingerir` da SPEC-001; só o worker escreve no Chroma (teste e contrato do import-linter).
-- [ ] Os casos de uso de admin recusam usuário sem papel de admin, conferido no núcleo (teste).
-- [ ] O token do GitHub só é lido na composição e não aparece em log, em `jobs` nem na tela, nem quando a API responde com erro (RNF05, teste).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] A página Admin › Inventário lista os repositórios da organização (`GITHUB_ORG`) com arquivos e linhas de código depois do filtro de ruído, presença de README, docs e ADR, issues e PRs com 3 ou mais comentários (conversa mais comentários de revisão), commits e contribuidores por semestre e por ano, período de atividade (primeiro e último commit), linguagem e visibilidade (teste do caso de uso com fakes e passo manual).
+- [x] Atualizar o inventário grava um pedido em `jobs`, que o worker (`rag-worker executar`) executa sem travar a interface; a execução registra status, contagens e erros por repositório em `jobs`, e um job interrompido não fica em "executando" para sempre (RNF02, teste).
+- [x] A tabela do inventário pode ser baixada em CSV para o diagnóstico do Cap. 5, sem e-mails nem nomes de pessoas; contribuidores entram só como contagem (RNF04, teste).
+- [x] O admin cria um projeto e associa repositórios do inventário; um projeto com dois repositórios aparece no seletor de escopo do chat (RF01, teste e passo manual).
+- [x] Marcar um repositório para ingestão grava um job, e o worker o executa com o caso de uso `Ingerir` da SPEC-001; só o worker escreve no Chroma (teste e contrato do import-linter).
+- [x] Os casos de uso de admin recusam usuário sem papel de admin, conferido no núcleo (teste).
+- [x] O token do GitHub só é lido na composição e não aparece em log, em `jobs` nem na tela, nem quando a API responde com erro (RNF05, teste).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -170,7 +170,36 @@ Os módulos novos cabem nos cinco contratos atuais. Entra um sexto, "A interface
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**2026-10-18, commit `cfe1133`.** Todos os critérios passaram.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Inventário com as métricas | `test_metricas_do_levantamento`, `test_sem_readme_docs_nem_adr`; job real 4 na organização `fabricadesoftware-ifc`; página conferida pelo humano | Passou: 46 repositórios em 2 min 13 s, 3 vazios como linha com erro |
+| Job de inventário sem travar, com status e erros | `test_worker_executa_inventario`, `test_recupera_jobs_interrompidos`, `test_executar_*`; leitura de `jobs` por outro processo durante o job real (1 ms, status `executando`); painel de jobs conferido pelo humano | Passou. Os jobs reais 1 a 3 falharam por token e ficaram com `erro` e mensagem (RNF02) |
+| CSV sem dados pessoais | `test_csv_tem_colunas_por_semestre_e_ano_e_nenhum_dado_pessoal`; CSV real sem `@`; download conferido pelo humano | Passou |
+| Projeto com dois repositórios no seletor | `test_projeto_com_dois_repositorios_no_seletor_de_escopo`, `test_projeto_com_dois_repositorios_vira_escopo`; manual: projeto criado, associado e visível no seletor do chat | Passou. O passo manual usou um repositório; os dois repositórios ficam cobertos pelo `AppTest` |
+| Ingestão por job com o `Ingerir` | `test_worker_executa_ingestao_com_o_caso_de_uso_da_spec_001`, `test_marcar_para_ingestao_grava_jobs`, `test_pagina_executando_trabalho_do_worker_quebra_o_contrato`; job real 5 pela interface | Passou: `fabricaTransparencia` com 37 chunks de código e 3 de documentação, e uma pergunta respondida com fontes |
+| Papel de admin no núcleo | `test_casos_de_admin_recusam_usuario`, `test_fila_so_para_admin`, `test_inventario_so_para_admin`, `test_usuario_sem_papel_nao_ve_as_paginas_de_admin` | Passou |
+| Token fora de log, `jobs` e tela | `test_erro_http_nao_expoe_o_token`, `test_token_nao_vaza_para_jobs_quando_a_api_falha`, `test_painel_de_jobs_mostra_erro_sem_token`, `test_so_a_composicao_le_o_ambiente`; busca do token real em `catalogo.db`, no WAL e nos logs do worker | Passou: não aparece em nenhum |
+| `uv run lint-imports` | Comando | Passou: 6 contratos |
+| Testes | `uv run pytest` | Passou: 173 |
+
+```text
+================= 173 passed, 1 deselected, 1 warning in 6.67s =================
+A interface não executa trabalho do worker (RF02) KEPT
+Contracts: 6 kept, 0 broken.
+
+job 4 (inventario) concluido: {'repositorios': 46, 'com_erro': 3, 'erros': [...]}
+job 5 (ingestao) concluido: {'codigo': 37, 'documentacao': 3}
+```
+
+O que o levantamento real mostrou, para o `/revisar`:
+
+- **Classe A3 fraca na organização:** 2 issues e 25 PRs com 3 ou mais comentários, somando os 46 repositórios. Pela tabela do levantamento na skill, menos de 10 nos três projetos escolhidos pede aviso ao orientador.
+- **Ramo padrão:** o inventário mede só o ramo padrão do clone. Dez repositórios têm só o README nele, e alguns têm muitos commits (`fabricaHackathon_frontEnd`: 157), o que sugere que o código está em outro ramo.
+- **Visibilidade:** nenhum repositório privado apareceu; falta saber se a organização não tem nenhum ou se o token não os alcança.
+- **ADR:** só um repositório tem ADR (`Fabroku_BackEnd`).
+- **Repositório vazio:** a linha de erro traz a mensagem crua do git; uma mensagem como "repositório vazio" leria melhor.
 
 ## Revisão acadêmica
 
