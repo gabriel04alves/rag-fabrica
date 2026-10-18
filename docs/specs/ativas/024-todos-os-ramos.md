@@ -183,7 +183,7 @@ Observações da segunda rodada, já tratadas na revisão acadêmica: versões q
 
 ## Revisão acadêmica
 
-**2026-10-18, commit `743ffab`.** A revisão foi feita com a skill `tcc-rag-fabrica`.
+**2026-10-18, segunda revisão, commit `c5a13fd`.** Foi feita com a skill `tcc-rag-fabrica`. A primeira revisão (`743ffab`) deixou a tarefa 13, que esta revisão confere; desde ela só entrou essa tarefa, além da documentação.
 
 - **CBBs:** C1 (captura de todos os ramos, com a identificação de cada versão de arquivo) e C2 (a classificação e o mascaramento valem para todas as versões). A entrega também apoia o B2, porque a citação aponta para um SHA onde o arquivo existe (RF12).
 - **Objetivos:** 3 (ingestão, catálogo e classificação) e 1 (o diagnóstico do levantamento ganha o dado de que o ramo padrão não representa o trabalho). Na DSR, a entrega fica nas etapas de projeto e demonstração.
@@ -191,7 +191,9 @@ Observações da segunda rodada, já tratadas na revisão acadêmica: versões q
 
 | Ponto | Decisão | Onde ficou |
 | --- | --- | --- |
-| A métrica C1 conta versões de arquivo, não arquivos (248 versões A1 em 96 caminhos no `FabricaAD_backend`) | Ajustar nesta entrega: contar também os caminhos distintos por classe. O inventário continua no ramo padrão | Tarefa 13 |
+| A métrica C1 conta versões de arquivo, não arquivos (248 versões A1 em 96 caminhos no `FabricaAD_backend`) | Ajustar nesta entrega: contar também os caminhos distintos por classe. O inventário continua no ramo padrão | Tarefa 13, concluída e verificada no `ed18bb1` |
+| Segunda revisão: a contagem de arquivos por classe só fica gravada quando a ingestão passa pela fila (`jobs.resultado`); a ingestão direta pela CLI só imprime | Registrar na SPEC-012: ela recalcula as contagens a partir da camada bruta, sem embedding, e as grava com a rodada | Critério do C1 na SPEC-012 |
+| Segunda revisão: a data de consolidação da skill não acompanhou as edições da primeira revisão | Atualizada para 18/10/2026, porque não é decisão | `SKILL.md` da skill |
 | Versões quase iguais do mesmo caminho ocupam o top-k (4 de 5 na busca pelo model de usuário) | Registrar como pendência, para decidir na SPEC-007, antes do golden e da SPEC-010 | `pendencias.md`, "Versões quase iguais no top-k" |
 | O rótulo da citação não mostra o ramo | Registrar como pendência, para decidir na SPEC-007 (RF12) | `pendencias.md`, "Ramo na citação" |
 | Identidade do ativo de referência no golden | O caminho identifica o arquivo, e qualquer versão conta como acerto | Critério da SPEC-004 e pendência "Golden" |
