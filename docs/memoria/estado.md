@@ -14,7 +14,7 @@
 
 ## Próximo passo
 
-1. `/verificar` da SPEC-003, com o passo manual da pergunta de "por quê" num repositório real com PRs discutidos (exige `GITHUB_TOKEN`). Marco Fatia vertical em 2026-10-21. Depois, `/revisar`, `/pr` e `/plano 024` (arquivos de todos os ramos).
+1. `/implementar` da SPEC-003 para corrigir a cota de embeddings: a verificação de 2026-10-18 falhou na ingestão real (`429`, 100 textos por minuto, 245 chunks no `fabricaNews_backEnd`). Depois, `/verificar` de novo, com a pergunta de "por quê". Marco Fatia vertical em 2026-10-21.
 2. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
@@ -51,3 +51,4 @@
 | 2026-10-18 | Roadmap revisado: ADR-0017 aceito, SPEC-024 (todos os ramos) depois da 003; ajustes nas 003, 004, 005 e 015 |
 | 2026-10-18 | SPEC-003 (ingestão completa) planejada e aprovada |
 | 2026-10-18 | SPEC-003: tarefas concluídas (domínio, segredos, classificação, commits, issues e PRs, prata, citação, worker) |
+| 2026-10-18 | SPEC-003 verificada: oito critérios passaram; a ingestão real falhou na cota de embeddings |

@@ -27,15 +27,15 @@ A ingestão passa a cobrir a classe A3 (issues, PRs com comentários de revisão
 
 ## Pronto quando
 
-- [ ] O worker coleta issues, PRs com comentários de revisão e as mensagens de commit de todos os ramos do remoto, cada commit uma vez e sem os commits de merge (ADR-0017), e grava o JSON bruto em disco; reprocessar o repositório lê do disco, sem chamar a API (ADR-0009, teste).
-- [ ] Todo chunk no Chroma tem a classe vinda do `Enum` do domínio, pela regra: código é A1; README, docs e ADR são A2; issue, PR, comentário de revisão e mensagem de commit são A3 (RF15, teste).
-- [ ] Um token de teste plantado num arquivo, numa issue e numa mensagem de commit de um repositório de teste não aparece no índice, no SQLite nem no resultado do job; a contagem de segredos mascarados vai para o resultado (RF18, teste).
-- [ ] A citação de uma issue ou de um PR leva ao link dele no GitHub, e a de um commit, ao link do commit (RF12, teste).
+- [x] O worker coleta issues, PRs com comentários de revisão e as mensagens de commit de todos os ramos do remoto, cada commit uma vez e sem os commits de merge (ADR-0017), e grava o JSON bruto em disco; reprocessar o repositório lê do disco, sem chamar a API (ADR-0009, teste).
+- [x] Todo chunk no Chroma tem a classe vinda do `Enum` do domínio, pela regra: código é A1; README, docs e ADR são A2; issue, PR, comentário de revisão e mensagem de commit são A3 (RF15, teste).
+- [x] Um token de teste plantado num arquivo, numa issue e numa mensagem de commit de um repositório de teste não aparece no índice, no SQLite nem no resultado do job; a contagem de segredos mascarados vai para o resultado (RF18, teste).
+- [x] A citação de uma issue ou de um PR leva ao link dele no GitHub, e a de um commit, ao link do commit (RF12, teste).
 - [ ] Uma pergunta de "por quê" sobre o repositório ingerido é respondida citando ao menos uma issue ou PR (passo manual descrito na Verificação).
-- [ ] Cada execução registra em `jobs` o status, a contagem de ativos por classe e os erros, sem falha silenciosa. Se a SPEC-002 ainda não tiver criado a tabela `jobs`, esta spec cria a versão mínima (RNF02, teste).
-- [ ] Os parâmetros do HNSW ficam fixos e registrados por collection: na configuração da collection e no resultado da ingestão (RNF03, teste).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] Cada execução registra em `jobs` o status, a contagem de ativos por classe e os erros, sem falha silenciosa. Se a SPEC-002 ainda não tiver criado a tabela `jobs`, esta spec cria a versão mínima (RNF02, teste).
+- [x] Os parâmetros do HNSW ficam fixos e registrados por collection: na configuração da collection e no resultado da ingestão (RNF03, teste).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -139,7 +139,30 @@ Cada tarefa é um commit, com teste quando é código.
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**2026-10-18, commit `63704eb`.** Resultado: **falhou** um critério (a pergunta de "por quê" num repositório real). Os outros oito passaram.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Coleta, camada bruta e releitura sem API | `test_rastreador.py` e `test_git.py` (mensagens, `atualizar=False`): 7 testes. Real: `rag-worker ingerir fabricadesoftware-ifc/fabricaNews_backEnd` gravou `fabricaNews_backEnd.discussoes.json` (38 issues, 40 PRs). Reprocessar do disco, sem token e sem rede, montou 77 commits de todos os ramos | Passou |
+| Classe de todo chunk | `test_ingerir.py` e `test_selecao.py`: 47 testes. Real, reprocessado do disco: 245 chunks (82 `codigo`, 7 `documentacao`, 156 `raciocinio`) | Passou |
+| Token plantado | `test_segredo_plantado.py` (Chroma e SQLite reais, inclusive o `-wal`), `test_segredos.py` e `test_ativos.py`: 25 testes. Real: 1 segredo mascarado no `fabricaNews_backEnd` | Passou |
+| Links de citação | `test_modelos.py`, `test_responder.py`, `test_prompt.py` e `test_chat.py` (`AppTest`): 31 testes | Passou |
+| Pergunta de "por quê" (manual) | A ingestão real falhou antes de gravar o índice: `429 RESOURCE_EXHAUSTED`, cota `embed_content_free_tier_requests` de 100 por minuto, "Please retry in 56s". Os 245 chunks vão em lotes de 100 textos, cada texto conta como uma requisição, e a repetição do `EmbedderGemini` espera só 1, 2 e 4 s. Sem índice, a pergunta não pôde ser feita | **Falhou** |
+| Contagens em `jobs` | `test_jobs.py`, `test_worker.py` e `test_composicao.py`: 28 testes. A falha real saiu com mensagem e código 1, sem silêncio | Passou |
+| HNSW fixo e registrado | `test_chroma.py` (`hnsw`, `configuracao`): 2 testes | Passou |
+| `uv run lint-imports` | 6 contratos mantidos | Passou |
+| Testes | `uv run pytest` | Passou |
+
+```text
+================ 248 passed, 1 deselected, 3 warnings in 9.24s =================
+Contracts: 6 kept, 0 broken.
+
+Falha ao ingerir fabricadesoftware-ifc/fabricaNews_backEnd: 429 RESOURCE_EXHAUSTED.
+... Quota exceeded for metric: generativelanguage.googleapis.com/embed_content_free_tier_requests,
+limit: 100, model: gemini-embedding-1.0 ... Please retry in 56.636230888s.
+```
+
+Correção sugerida para o `/implementar`, como tarefa nova: o `EmbedderGemini` respeita a cota por minuto. Ele espera o `retryDelay` que a API devolve no 429, ou cerca de 60 s, em vez de 1, 2 e 4 s. Um teste com 250 textos e um cliente falso que recusa acima de 100 por minuto cobre o caso. A SPEC-003 tornou isso urgente: os commits e as discussões multiplicam os chunks (de 40 na SPEC-001 para 245 aqui).
 
 ## Revisão acadêmica
 
