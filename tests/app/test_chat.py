@@ -8,19 +8,28 @@ from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
 from rag_fabrica.aplicacao.ingerir import Ingerir
+from rag_fabrica.dominio import Repositorio
 from tests import fakes
 from tests.app.servicos import servicos_falsos
 
 APP = str(Path(__file__).resolve().parents[2] / "src" / "rag_fabrica" / "app" / "main.py")
 
 
-def _servicos(resposta: str, ingerido: bool = True) -> composicao.ServicosApp:
+FRONT = Repositorio("fabrica-ifc", "portal-front")
+
+
+def _servicos(resposta: str, ingerido: bool = True, projeto: bool = True) -> composicao.ServicosApp:
     embedder, indice, catalogo = fakes.EmbedderFalso(), fakes.IndiceFalso(), fakes.CatalogoFalso()
     if ingerido:
-        Ingerir(
-            fakes.ColetorFalso({"src/login.py": "def login(): pass"}, sha="abc123"),
-            embedder, indice, catalogo, fakes.RelogioFalso(),
-        )(fakes.REPO)
+        for repo, arquivos in ((fakes.REPO, {"src/login.py": "def login(): pass"}), (FRONT, {"tela.js": "tela()"})):
+            Ingerir(
+                fakes.ColetorFalso(arquivos, sha="abc123"),
+                embedder, indice, catalogo, fakes.RelogioFalso(),
+            )(repo)
+    if projeto:
+        criado = catalogo.criar_projeto("Portal", fakes.RelogioFalso().agora())
+        catalogo.associar(criado.id, [fakes.REPO, FRONT])
+        catalogo.criar_projeto("Vazio", fakes.RelogioFalso().agora())
     return servicos_falsos(resposta=resposta, embedder=embedder, indice=indice, catalogo=catalogo)
 
 
@@ -35,9 +44,16 @@ def app(monkeypatch):
     return iniciar
 
 
+def test_projeto_com_dois_repositorios_no_seletor_de_escopo(app):
+    at = app(_servicos("x"))
+    assert not at.exception
+    assert at.selectbox[0].label == "Projeto"
+    assert at.selectbox[0].options == ["Portal", "Vazio"]
+    assert at.multiselect[0].value == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
+
+
 def test_pergunta_volta_com_resposta_e_fonte_clicavel(app):
     at = app(_servicos("O login está em `login` [1]."))
-    assert at.multiselect[0].value == ["fabrica-ifc/portal"]
     at.chat_input[0].set_value("Onde fica o login?").run()
     assert not at.exception
     textos = [m.value for m in at.markdown]
@@ -47,10 +63,18 @@ def test_pergunta_volta_com_resposta_e_fonte_clicavel(app):
     )
 
 
-def test_sem_repositorio_ingerido_orienta_o_worker(app):
-    at = app(_servicos("x", ingerido=False))
+def test_projeto_sem_repositorio_ingerido_orienta_a_ingestao(app):
+    at = app(_servicos("x"))
+    at.selectbox[0].select("Vazio").run()
     assert not at.exception
-    assert "rag-worker ingerir" in at.info[0].value
+    assert "Admin › Inventário" in at.info[0].value
+    assert len(at.chat_input) == 0
+
+
+def test_sem_projeto_orienta_criar(app):
+    at = app(_servicos("x", projeto=False))
+    assert not at.exception
+    assert "Admin › Projetos" in at.info[0].value
     assert len(at.chat_input) == 0
 
 
