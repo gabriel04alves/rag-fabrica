@@ -5,7 +5,7 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-003** (ingestão completa: classe A3, classificação e segredos): tarefas concluídas em 2026-10-18 na branch `feat/003-ingestao-completa` ([PR #7](https://github.com/gabriel04alves/rag-fabrica/pull/7), em rascunho). 248 testes e 6 contratos do import-linter passam. A spec está em [`ativas/`](../specs/ativas/003-ingestao-completa.md).
+- **SPEC-003** (ingestão completa: classe A3, classificação e segredos): tarefas concluídas em 2026-10-18 na branch `feat/003-ingestao-completa` ([PR #7](https://github.com/gabriel04alves/rag-fabrica/pull/7), em rascunho), inclusive a tarefa 11, que respeita a cota de embeddings no 429. São 251 testes e 6 contratos do import-linter. A spec está em [`ativas/`](../specs/ativas/003-ingestao-completa.md).
 - **SPEC-002** (inventário da organização e projetos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/002-inventario-projetos.md). O [PR #5](https://github.com/gabriel04alves/rag-fabrica/pull/5) está pronto para revisão.
   - Verificada: 179 testes, 6 contratos do import-linter e o inventário real dos 46 repositórios da `fabricadesoftware-ifc`, com as pontas de 576 ramos.
   - Revisada três vezes; as decisões abriram pendências para o orientador (classe A3 fraca), para o ADR-0017 (todos os ramos) e para o acesso do token aos privados.
@@ -14,7 +14,7 @@
 
 ## Próximo passo
 
-1. `/implementar` da SPEC-003 para corrigir a cota de embeddings: a verificação de 2026-10-18 falhou na ingestão real (`429`, 100 textos por minuto, 245 chunks no `fabricaNews_backEnd`). Depois, `/verificar` de novo, com a pergunta de "por quê". Marco Fatia vertical em 2026-10-21.
+1. `/verificar` da SPEC-003: reingerir o `fabricaTransparencia` (195 chunks; o job 8 está pendente) e fazer no chat uma pergunta pontual de "por quê" que cite issue ou PR. Marco Fatia vertical em 2026-10-21.
 2. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
@@ -53,3 +53,4 @@
 | 2026-10-18 | SPEC-003: tarefas concluídas (domínio, segredos, classificação, commits, issues e PRs, prata, citação, worker) |
 | 2026-10-18 | SPEC-003 verificada: oito critérios passaram; a ingestão real falhou na cota de embeddings |
 | 2026-10-18 | SPEC-003: segunda verificação, mesma falha (cota de embeddings); índice do `fabricaTransparencia` ainda é anterior à SPEC-003 |
+| 2026-10-18 | SPEC-003: tarefa 11 concluída (espera da cota de embeddings no 429) |
