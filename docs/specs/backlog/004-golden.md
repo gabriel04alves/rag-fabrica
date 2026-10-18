@@ -5,7 +5,7 @@
 - **Requisitos:** RF08
 - **CBBs:** B2, Avaliação
 - **ADRs relacionados:** ADR-0004
-- **Depende de:** SPEC-002, SPEC-003, `pendência: Golden`
+- **Depende de:** SPEC-002, SPEC-003, SPEC-024, `pendência: Golden`
 - **Marco:** Núcleo (2026-10-25)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
@@ -53,5 +53,7 @@ Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critér
 Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
 
 ## Desvios e notas
+
+- **Roadmap de 2026-10-18 (ADR-0017):** passa a depender da SPEC-024, porque os ativos de referência podem estar em arquivos que só existem fora do ramo padrão.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
