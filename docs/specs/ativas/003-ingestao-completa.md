@@ -31,7 +31,7 @@ A ingestão passa a cobrir a classe A3 (issues, PRs com comentários de revisão
 - [x] Todo chunk no Chroma tem a classe vinda do `Enum` do domínio, pela regra: código é A1; README, docs e ADR são A2; issue, PR, comentário de revisão e mensagem de commit são A3 (RF15, teste).
 - [x] Um token de teste plantado num arquivo, numa issue e numa mensagem de commit de um repositório de teste não aparece no índice, no SQLite nem no resultado do job; a contagem de segredos mascarados vai para o resultado (RF18, teste).
 - [x] A citação de uma issue ou de um PR leva ao link dele no GitHub, e a de um commit, ao link do commit (RF12, teste).
-- [ ] Uma pergunta de "por quê" sobre o repositório ingerido é respondida citando ao menos uma issue ou PR (passo manual descrito na Verificação).
+- [x] Uma pergunta de "por quê" sobre o repositório ingerido é respondida citando ao menos uma issue ou PR (passo manual descrito na Verificação).
 - [x] Cada execução registra em `jobs` o status, a contagem de ativos por classe e os erros, sem falha silenciosa. Se a SPEC-002 ainda não tiver criado a tabela `jobs`, esta spec cria a versão mínima (RNF02, teste).
 - [x] Os parâmetros do HNSW ficam fixos e registrados por collection: na configuração da collection e no resultado da ingestão (RNF03, teste).
 - [x] `uv run lint-imports` passa (RNF01).
@@ -140,31 +140,32 @@ Cada tarefa é um commit, com teste quando é código.
 
 ## Verificação
 
-**2026-10-18, commit `b16d6bd` (segunda rodada).** Resultado: **falhou** um critério, o mesmo da primeira rodada (`63704eb`). Desde ela, só a documentação mudou.
+**2026-10-18, commit `50823c0` (terceira rodada).** Resultado: **todos os critérios passaram**. As rodadas anteriores (`63704eb` e `b16d6bd`) falharam na ingestão real por causa da cota de embeddings, corrigida na tarefa 11.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
-| Coleta, camada bruta e releitura sem API | `test_rastreador.py` e `test_git.py`. Real, na primeira rodada: `fabricaNews_backEnd.discussoes.json` gravado (38 issues, 40 PRs); o reprocessamento do disco, sem token e sem rede, montou 77 commits. Nesta rodada: a coleta do `fabricaTransparencia` trouxe 8 issues, 26 PRs e 121 commits | Passou |
-| Classe de todo chunk | `test_ingerir.py` e `test_selecao.py`. Real, sem embeddar: `fabricaNews_backEnd` com 245 chunks (156 `raciocinio`), `fabricaTransparencia` com 195 (37 `codigo`, 3 `documentacao`, 155 `raciocinio`) | Passou |
+| Coleta, camada bruta e releitura sem API | `test_rastreador.py` e `test_git.py`. Real: o `rag-worker executar --uma-vez` consumiu os jobs 8 e 9 do `fabricaTransparencia`, com 8 issues, 26 PRs e 121 commits de todos os ramos, e gravou `fabricaTransparencia.discussoes.json`. O reprocessamento do disco sem token e sem rede foi conferido no `fabricaNews_backEnd` (primeira rodada) | Passou |
+| Classe de todo chunk | `test_ingerir.py` e `test_selecao.py`. Real: 195 chunks, sendo 37 `codigo`, 3 `documentacao` e 155 `raciocinio` | Passou |
 | Token plantado | `test_segredo_plantado.py` (Chroma e SQLite reais, inclusive o `-wal`), `test_segredos.py` e `test_ativos.py` | Passou |
-| Links de citação | `test_modelos.py`, `test_responder.py`, `test_prompt.py` e `test_chat.py`. No app real, o rótulo novo aparece (`home.py, L1–L60`) | Passou |
-| Pergunta de "por quê" (manual) | O humano perguntou no chat sobre o histórico do `fabricaTransparencia`. O sistema respondeu que não tinha commits nos trechos e citou só código e README. O comportamento é esperado: o índice desse repositório é de antes da SPEC-003 (18:37, 37 `codigo` e 3 `documentacao`, nenhum `raciocinio`). Reingerir não fecha: 195 chunks passam da cota de 100 textos por minuto (`429` da primeira rodada), e o job 8 está pendente | **Falhou** |
-| Contagens em `jobs` | `test_jobs.py`, `test_worker.py` e `test_composicao.py`. Falha real com mensagem e código 1 | Passou |
-| HNSW fixo e registrado | `test_chroma.py` | Passou |
+| Links de citação | Testes de domínio, `responder`, prompt e chat. No app real, as fontes saem como "issue #1", "PR #8" e "commit 6c58189", com link | Passou |
+| Pergunta de "por quê" (manual) | O humano perguntou no chat pelo histórico e pela trajetória do `fabricaTransparencia`. A resposta montou a linha do tempo de maio de 2024 a abril de 2025 e explicou a migração do front-end para Vue/Vuetify "devido a necessidades de responsividade e lógica de interface" (commit `1f17e8e`). Citou a issue #1 e os PRs #8, #10 e #15 | Passou |
+| Contagens em `jobs` | `test_jobs.py`, `test_worker.py` e `test_composicao.py`. Real: o resultado do job 8 traz chunks e ativos por classe e por tipo, 0 segredos, 0 discussões truncadas e o HNSW | Passou |
+| HNSW fixo e registrado | `test_chroma.py`. Real: `{"space": "cosine", "ef_construction": 100, "ef_search": 100, "max_neighbors": 16, ...}` no resultado do job | Passou |
 | `uv run lint-imports` | 6 contratos mantidos | Passou |
 | Testes | `uv run pytest` | Passou |
 
 ```text
-================ 248 passed, 1 deselected, 3 warnings in 10.19s ================
+================ 251 passed, 1 deselected, 3 warnings in 9.18s =================
 Contracts: 6 kept, 0 broken.
-
-(1ª rodada) Falha ao ingerir fabricadesoftware-ifc/fabricaNews_backEnd: 429 RESOURCE_EXHAUSTED.
-... embed_content_free_tier_requests, limit: 100 ... Please retry in 56.636230888s.
+job 8 (ingestao) concluido: {... 'chunks_por_classe': {'codigo': 37, 'documentacao': 3, 'raciocinio': 155},
+  'ativos_por_tipo': {'codigo': 18, 'doc': 3, 'issue': 8, 'pr': 26, 'commit': 121}, 'segredos_mascarados': 0, ...}
+(4 min 17 s para os jobs 8 e 9, com a espera da cota no 429)
 ```
 
-Correção para o `/implementar`, como tarefa nova: o `EmbedderGemini` passa a respeitar a cota por minuto. No 429, ele espera o `retryDelay` que a API devolve, ou cerca de 60 s, em vez de 1, 2 e 4 s. Um teste com 250 textos e um cliente falso que recusa acima de 100 por minuto cobre o caso.
+Observações do humano, para o `/revisar`:
 
-Nota para o `/revisar`: as perguntas do humano ("como ocorreu o desenvolvimento?") são de resumo do histórico inteiro. Mesmo com os commits no índice, o top-k de 8 traz no máximo oito commits, e a resposta cobre só parte da história. A pergunta de "por quê" do critério deve ser pontual, como "por que o gráfico mensal virou barras?". Dar conta de perguntas de resumo é limitação de um RAG sem agente (regra 1 da skill), e cabe no texto como delimitação.
+- **Autoria:** à pergunta "quem foram os principais atores?", o sistema respondeu que a autoria não está nos dados. O comportamento é o esperado, porque a autoria está fora do escopo (SPEC-008), e o modelo não inventou. O humano quer a ingestão dos autores de commits, PRs e revisões.
+- **Perguntas de histórico:** as respostas acertam, mas cobrem só os oito trechos recuperados. O humano quer respostas de histórico mais concisas e completas.
 
 ## Revisão acadêmica
 

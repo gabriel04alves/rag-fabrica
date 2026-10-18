@@ -14,7 +14,7 @@
 
 ## Próximo passo
 
-1. `/verificar` da SPEC-003: reingerir o `fabricaTransparencia` (195 chunks; o job 8 está pendente) e fazer no chat uma pergunta pontual de "por quê" que cite issue ou PR. Marco Fatia vertical em 2026-10-21.
+1. `/revisar` da SPEC-003, com duas observações do humano: a ingestão de autores (hoje na SPEC-008) e as perguntas de histórico. Marco Fatia vertical em 2026-10-21.
 2. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
@@ -54,3 +54,4 @@
 | 2026-10-18 | SPEC-003 verificada: oito critérios passaram; a ingestão real falhou na cota de embeddings |
 | 2026-10-18 | SPEC-003: segunda verificação, mesma falha (cota de embeddings); índice do `fabricaTransparencia` ainda é anterior à SPEC-003 |
 | 2026-10-18 | SPEC-003: tarefa 11 concluída (espera da cota de embeddings no 429) |
+| 2026-10-18 | SPEC-003 verificada: todos os critérios passaram (terceira rodada, `fabricaTransparencia` com 155 chunks da classe A3) |
