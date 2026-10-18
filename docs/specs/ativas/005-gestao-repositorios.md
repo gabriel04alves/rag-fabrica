@@ -130,7 +130,7 @@ Sem dependência nova e sem ADR: as portas ganham métodos, e as regras de arqui
 
 ## Verificação
 
-**2026-10-18, commit `481635a`.** Primeira rodada: oito critérios passaram; Reindexar e Sincronizar ficam pendentes do passo manual.
+**2026-10-18, commit `fafe0e8`** (segunda rodada; o código é o mesmo do `481635a`, a primeira rodada, e só os docs mudaram). Oito critérios passaram. Reindexar e Sincronizar continuam pendentes do passo manual: o worker ainda não rodou, e o humano decidiu mantê-los pendentes.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
@@ -145,10 +145,10 @@ Sem dependência nova e sem ADR: as portas ganham métodos, e as regras de arqui
 | Fronteiras | `uv run lint-imports` | Passou |
 | Testes | `uv run pytest` | Passou |
 
-O humano respondeu "passou" para Reindexar e Sincronizar. No banco, porém, os jobs 10, 11 e 12 continuavam pendentes, sem início nem fim, e as datas de ingestão eram as de antes (20:47 e 20:53 UTC). Por decisão do humano, os dois critérios ficam pendentes nesta rodada. Para fechá-los: `uv run rag-worker executar --uma-vez`, que roda antes o inventário (job 10) e gasta perto de 800 textos de embedding (risco de 429 na cota diária), e depois conferir o banco e a página.
+O humano respondeu "passou" para Reindexar e Sincronizar. Na primeira e na segunda rodada, porém, os jobs 10, 11 e 12 continuavam pendentes no banco, sem início nem fim, e as datas de ingestão eram as de antes (20:47 e 20:53 UTC). Por decisão do humano, os dois critérios ficam pendentes nesta rodada. Para fechá-los: `uv run rag-worker executar --uma-vez`, que roda antes o inventário (job 10) e gasta perto de 800 textos de embedding (risco de 429 na cota diária), e depois conferir o banco e a página.
 
 ```text
-================ 321 passed, 1 deselected, 3 warnings in 10.74s ================
+================ 321 passed, 1 deselected, 3 warnings in 11.27s ================
 A interface não executa trabalho do worker (RF02) KEPT
 Contracts: 6 kept, 0 broken.
 ```
