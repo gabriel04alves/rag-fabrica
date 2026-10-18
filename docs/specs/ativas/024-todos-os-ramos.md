@@ -137,7 +137,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 8. Documentação: `visao-geral.md` (leitura por ramo, metadados), `AGENTS.md` (comando `--estimar`) e `aprendizados.md` (lista nos metadados do Chroma)
 - [x] 9. Medir o custo no `FabricaAD_backend` e no `fabricaHackathon_frontEnd` com `--estimar`, antes de qualquer ingestão em escala
 - [x] 10. Verificação de 2026-10-18: embeddings com o `gemini-embedding-2`, com a tarefa em prefixo no texto (ADR-0020, Proposto)
-- [ ] 11. `responder` recusa collection gerada por outro embedder, com mensagem que pede a reingestão
+- [x] 11. `responder` recusa collection gerada por outro embedder, com mensagem que pede a reingestão
 
 ## Verificação
 

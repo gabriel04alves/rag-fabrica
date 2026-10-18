@@ -15,6 +15,8 @@ ARQUIVOS = {
     "src/banco.py": "def conectar():\n    return postgres()",
 }
 
+COLECAO = "repo-fabrica-ifc-portal__falso-64__janela-60-15"
+
 
 @pytest.fixture
 def ambiente():
@@ -131,8 +133,8 @@ def test_dois_chunks_da_mesma_issue_viram_uma_fonte():
         for i in range(2)
     ]
     chunks = a3 + [fakes.chunk("src/login.py", "def login(): pass")]
-    indice.substituir("c", chunks, embedder.embeddar_documentos([c.texto for c in chunks]))
-    escopo = [RepositorioIndexado(fakes.REPO, "sha1", "c", {}, fakes.RelogioFalso().agora())]
+    indice.substituir(COLECAO, chunks, embedder.embeddar_documentos([c.texto for c in chunks]))
+    escopo = [RepositorioIndexado(fakes.REPO, "sha1", COLECAO, {}, fakes.RelogioFalso().agora())]
     gerador = fakes.GeradorFalso("")
     caso = Responder(embedder, indice, gerador, catalogo, fakes.RelogioFalso())
     caso("login trava", escopo)
@@ -145,3 +147,15 @@ def test_dois_chunks_da_mesma_issue_viram_uma_fonte():
 
     assert resposta.texto == "Travava [1] e foi corrigido [1]."
     assert [f.permalink() for f in resposta.fontes] == ["https://github.com/fabrica-ifc/portal/issues/12"]
+
+
+def test_recusa_collection_de_outro_embedder(ambiente):
+    """Vetores de modelos diferentes não se comparam: o chat pede a reingestão (ADR-0020)."""
+    caso, gerador, catalogo = _responder(ambiente, "")
+    antigo = replace(
+        catalogo.listar_repositorios()[0],
+        colecao="repo-fabrica-ifc-portal__gemini-embedding-001-768__janela-60-15",
+    )
+    with pytest.raises(ValueError, match="fabrica-ifc/portal.*reingira"):
+        caso("Como rodar o portal?", [antigo])
+    assert gerador.chamadas == [] and catalogo.consultas == []
