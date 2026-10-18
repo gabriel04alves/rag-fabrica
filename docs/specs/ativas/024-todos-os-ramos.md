@@ -135,7 +135,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 6. SQLite: migração `006` e `repositorios_ramos` no `registrar_repositorio`
 - [x] 7. Worker: contagens no resultado do job e na saída de `ingerir`; flag `--estimar`
 - [x] 8. Documentação: `visao-geral.md` (leitura por ramo, metadados), `AGENTS.md` (comando `--estimar`) e `aprendizados.md` (lista nos metadados do Chroma)
-- [ ] 9. Medir o custo no `FabricaAD_backend` e no `fabricaHackathon_frontEnd` com `--estimar`, antes de qualquer ingestão em escala
+- [x] 9. Medir o custo no `FabricaAD_backend` e no `fabricaHackathon_frontEnd` com `--estimar`, antes de qualquer ingestão em escala
 
 ## Verificação
 
@@ -149,6 +149,14 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 - **Roadmap de 2026-10-18 (ADR-0017):** se o prazo do Núcleo apertar, esta spec se reduz a "ramo padrão mais o ramo mais recente" (alternativa 2 do ADR-0017). Esse é o primeiro corte do Núcleo, antes da autoria (SPEC-008). Decidido pelo humano.
 - **Tarefa 1:** a regra do SHA citável virou `ramo_citavel(nomes, ramos) -> Ramo`, em `dominio/inventario.py`, ao lado do `Ramo`. O nome diz o que ela devolve (o ramo, com a ponta), e o `Ativo` e o `Chunk` ganharam também `ramo`, o nome do ramo citado, que vai para o metadado `ramo_citado`. Os campos novos têm padrão vazio, e issue, PR e commit não mudam.
+- **Tarefa 9, custo medido em 2026-10-18** (`rag-worker ingerir <repo> --estimar`, com a coleta do GitHub e sem embedding):
+
+  | Repositório | Ramos | Blobs distintos | Chunks | Textos a embeddar | Caracteres | Chunks de arquivo / só no padrão |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | `FabricaAD_backend` | 56 | 251 | 482 | 472 | 233.328 | 284 / 1 |
+  | `fabricaHackathon_frontEnd` | 18 | 225 | 647 | 625 | 546.699 | 358 / 1 |
+
+  Nos dois, o ramo padrão tem um só chunk de arquivo (o README); sem a SPEC-024, o código não entraria no índice. Na cota de 100 textos por minuto, cada ingestão leva de 5 a 7 minutos. A deduplicação pelo texto poupa 10 e 22 chamadas. A estimativa levou de 6 a 7 s e usou cerca de 135 MB de memória.
 - **Sugestão (SPEC-015):** reaproveitar os vetores da collection anterior pelo hash do chunk evitaria reembeddar o que não mudou entre ingestões, que é o maior custo com todos os ramos.
 - **Sugestão (SPEC-012):** medir quantas versões distintas de um mesmo caminho entram no índice e quanto elas ocupam do top-k.
 

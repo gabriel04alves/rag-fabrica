@@ -22,7 +22,7 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 - [ ] **RF08:** confirmar a leitura "tipos de pergunta da taxonomia".
 
 - [ ] **Data de coleta das discussões (RNF03, RF19):** o JSON bruto de issues e PRs não guarda quando foi coletado, e o resultado da ingestão só registra o SHA do código. Issues e PRs mudam com o tempo e não têm SHA. Registrar a data de coleta (no JSON bruto, no resultado e no relatório da rodada) até a SPEC-010, que congela o índice (revisão da SPEC-003).
-- [ ] **Cota diária de embeddings:** a cota gratuita do `gemini-embedding-001` é de 100 textos por minuto; o `fabricaTransparencia` (195 chunks) levou 4 min 17 s. A cota diária não foi medida, e a SPEC-024 (todos os ramos) multiplica os chunks. Medir a cota e decidir entre o plano gratuito e o pago antes da SPEC-024 (revisão da SPEC-003).
+- [ ] **Cota diária de embeddings:** a cota gratuita do `gemini-embedding-001` é de 100 textos por minuto; o `fabricaTransparencia` (195 chunks) levou 4 min 17 s. A cota diária não foi medida, e a SPEC-024 (todos os ramos) multiplica os chunks. Medir a cota e decidir entre o plano gratuito e o pago antes da SPEC-024 (revisão da SPEC-003). **Dado novo (SPEC-024, 2026-10-18):** com todos os ramos, o `FabricaAD_backend` pede 472 textos e o `fabricaHackathon_frontEnd`, 625 (`rag-worker ingerir --estimar`). A cota diária continua sem medida.
 
 ## Escopo
 
