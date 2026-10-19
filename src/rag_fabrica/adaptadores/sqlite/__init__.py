@@ -196,16 +196,33 @@ class CatalogoSqlite(_Banco):
                 "classe": t.chunk.classe.value,
                 "sha": t.chunk.sha,
                 "hash_ativo": t.chunk.hash_ativo,
+                "tipo_fonte": t.chunk.tipo_fonte.value,
+                "ramo": t.chunk.ramo,
+                "blob": t.chunk.blob,
                 "distancia": t.distancia,
             }
             for t in consulta.trechos
         ]
+        resposta = consulta.resposta
+        fontes = (
+            json.dumps(
+                [
+                    {"permalink": f.permalink(), "classe": f.classe.value, "tipo_fonte": f.tipo_fonte.value}
+                    for f in resposta.fontes
+                ],
+                ensure_ascii=False,
+            )
+            if resposta
+            else None
+        )
         with closing(self._conectar()) as conexao, conexao:
             conexao.execute(
                 """
                 INSERT INTO consultas
-                    (criada_em, pergunta, escopo, ativos, modelo, latencia_ms)
-                VALUES (?, ?, ?, ?, ?, ?)
+                    (criada_em, pergunta, escopo, ativos, modelo, latencia_ms, usuario,
+                     perfil_versao, embedder, resposta, fontes, fontes_citadas,
+                     tokens_entrada, tokens_saida, erro)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     consulta.criada_em.isoformat(),
@@ -214,6 +231,15 @@ class CatalogoSqlite(_Banco):
                     json.dumps(ativos, ensure_ascii=False),
                     consulta.modelo,
                     consulta.latencia_ms,
+                    consulta.usuario or None,
+                    consulta.perfil_versao,
+                    consulta.embedder or None,
+                    resposta.texto if resposta else None,
+                    fontes,
+                    int(resposta.fontes_citadas) if resposta else None,
+                    consulta.tokens_entrada,
+                    consulta.tokens_saida,
+                    consulta.erro,
                 ),
             )
 
