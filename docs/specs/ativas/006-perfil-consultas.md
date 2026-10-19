@@ -95,7 +95,7 @@ Sem dependência nova: `hmac` e `hashlib` são da biblioteca padrão. Os contrat
 2. [x] Portas `Perfis` e `Pseudonimizador` e fakes (`test_portas.py`). A mudança do `Gerador` foi para a tarefa 6.
 3. [x] SQLite: migração 008 (`perfis` com gatilhos e colunas de `consultas`) e `PerfisSqlite` (teste de imutabilidade).
 4. [x] SQLite: `registrar_consulta` com os campos novos e `tipo_fonte`, `ramo` e `blob` em cada trecho (teste).
-5. [ ] Casos de uso `SemearPerfil` e `CriarVersaoPerfil`, com `exigir_admin` (teste).
+5. [x] Casos de uso `SemearPerfil` e `CriarVersaoPerfil`, com `exigir_admin` (teste).
 6. [ ] Porta `Gerador` com modelo e temperatura por chamada e `Geracao`, no fake e no `GeradorGemini`; `responder` lendo o perfil ativo: top-k, limiar, modelo, temperatura, tokens, usuário pseudônimo e registro da falha (teste).
 7. [ ] Adaptador `PseudonimizadorHmac` (teste sem rede).
 8. [ ] Composição e chat: `RAG_SAL_PSEUDONIMO`, semente, `criar_versao_perfil`, usuário no `responder` e `st.error` na falha (testes da composição e do chat).
