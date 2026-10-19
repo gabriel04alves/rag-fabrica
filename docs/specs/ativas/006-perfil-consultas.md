@@ -23,16 +23,16 @@ O `responder` passa a ler a configuração de um perfil versionado (modelo gerad
 
 ## Pronto quando
 
-- [ ] O perfil fica no SQLite com versões imutáveis; alterar um parâmetro cria a versão seguinte e nunca sobrescreve a anterior (teste).
-- [ ] O `responder` usa o modelo, a temperatura, o top-k e o limiar da versão ativa do perfil (teste com portas falsas). Aqui o limiar só descarta trechos acima da distância; a mensagem de abstenção e a calibração do limiar são da SPEC-007.
-- [ ] Toda resposta gera uma linha em `consultas` com pergunta, escopo, ativos e classes recuperados, versão do perfil, modelo, latência e tokens (RF16, RNF03, RNF09, teste).
-- [ ] `consultas` registra o embedder que gerou o índice consultado e, em cada trecho recuperado, o ramo citado e o blob, além do SHA (RNF03; revisão da SPEC-024, que trocou o modelo de embedding e passou a ingerir todos os ramos). A versão do perfil de indexação vem da SPEC-027 (ADR-0019) (teste).
-- [ ] As consultas feitas depois de uma versão nova do perfil registram essa versão (teste).
-- [ ] `consultas` guarda um id pseudônimo do usuário, nunca o e-mail (RNF04, teste).
-- [ ] `consultas` guarda também o texto da resposta e as fontes citadas. Uma falha de geração vira uma linha com o erro, sem resposta, em vez de não deixar registro (C4, objetivo 6; vindo da revisão da SPEC-001, teste).
-- [ ] Os critérios "Reindexar" e "Sincronizar" da SPEC-005 passam no passo manual com o worker real, com o resultado na Verificação desta spec (pendência herdada).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] O perfil fica no SQLite com versões imutáveis; alterar um parâmetro cria a versão seguinte e nunca sobrescreve a anterior (teste).
+- [x] O `responder` usa o modelo, a temperatura, o top-k e o limiar da versão ativa do perfil (teste com portas falsas). Aqui o limiar só descarta trechos acima da distância; a mensagem de abstenção e a calibração do limiar são da SPEC-007.
+- [x] Toda resposta gera uma linha em `consultas` com pergunta, escopo, ativos e classes recuperados, versão do perfil, modelo, latência e tokens (RF16, RNF03, RNF09, teste).
+- [x] `consultas` registra o embedder que gerou o índice consultado e, em cada trecho recuperado, o ramo citado e o blob, além do SHA (RNF03; revisão da SPEC-024, que trocou o modelo de embedding e passou a ingerir todos os ramos). A versão do perfil de indexação vem da SPEC-027 (ADR-0019) (teste).
+- [x] As consultas feitas depois de uma versão nova do perfil registram essa versão (teste).
+- [x] `consultas` guarda um id pseudônimo do usuário, nunca o e-mail (RNF04, teste).
+- [x] `consultas` guarda também o texto da resposta e as fontes citadas. Uma falha de geração vira uma linha com o erro, sem resposta, em vez de não deixar registro (C4, objetivo 6; vindo da revisão da SPEC-001, teste).
+- [x] Os critérios "Reindexar" e "Sincronizar" da SPEC-005 passam no passo manual com o worker real, com o resultado na Verificação desta spec (pendência herdada).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -100,11 +100,50 @@ Sem dependência nova: `hmac` e `hashlib` são da biblioteca padrão. Os contrat
 7. [x] Adaptador `PseudonimizadorHmac` (teste sem rede). Feita antes da tarefa 6, que precisa dele.
 8. [x] Composição e chat: `RAG_SAL_PSEUDONIMO`, semente, `criar_versao_perfil`, usuário no `responder` e `st.error` na falha (testes da composição e do chat).
 9. [x] Docs: `.env.example` e `visao-geral.md` (tabela `perfis`).
-10. [ ] Pendência herdada da SPEC-005: com a cota renovada, rodar `uv run rag-worker executar --uma-vez` (marca o job 12 como interrompido), pedir Sincronizar e Reindexar pela página Admin › Repositórios com o menor repositório ingerido, rodar o worker de novo e registrar a saída na Verificação. Sem código; entra no `/verificar`.
+10. [x] Pendência herdada da SPEC-005: com a cota renovada, rodar `uv run rag-worker executar --uma-vez` (marca o job 12 como interrompido), pedir Sincronizar e Reindexar pela página Admin › Repositórios com o menor repositório ingerido, rodar o worker de novo e registrar a saída na Verificação. Sem código; entra no `/verificar`.
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**2026-10-19, commit `847b3f9`.** Todos os critérios passaram.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Versões imutáveis | `test_sqlite_perfis.py` (versão 2 mantém a 1; `UPDATE` e `DELETE` em `perfis` abortam com "imutável") e `test_perfil.py` (versão igual recusada, só admin) | Passou |
+| `responder` usa o perfil ativo | `test_responder.py`: `test_usa_modelo_temperatura_e_top_k_do_perfil_ativo`, `test_trechos_acima_do_limiar_nao_chegam_ao_gerador`, `test_nenhum_trecho_abaixo_do_limiar_nao_chama_o_gerador` | Passou |
+| Linha completa em `consultas` | `test_registra_a_consulta_com_ativos_e_latencia` e `test_registrar_consulta_grava_perfil_usuario_resposta_e_tokens`. Consulta real pelo `responder` da composição: linha com `perfil_versao` 1, `modelo` `gemini-3.8-flash`, 15.109 ms, 2.084 tokens de entrada e 316 de saída, 8 ativos das classes código, documentação e raciocínio | Passou |
+| Embedder, ramo e blob | Mesmo teste do SQLite. Na consulta real, `embedder` `gemini-embedding-2-768`, e cada ativo traz `sha`, `ramo` e `blob` | Passou |
+| Versão nova registrada | `test_versao_nova_do_perfil_vale_na_consulta_seguinte` (versões 1 e 2) e `test_semente_do_perfil_usa_o_modelo_do_env_uma_vez` | Passou |
+| Id pseudônimo | `test_registra_o_pseudonimo_e_nunca_o_id` e `test_pseudonimo.py`. Na consulta real, `usuario` `ff63dd03a27518b7`; o id `admin-local` não aparece em nenhuma linha de `consultas` | Passou |
+| Resposta, fontes e falha | `test_falha_da_geracao_vira_linha_com_erro`, `test_registrar_consulta_com_erro_fica_sem_resposta` e `test_falha_da_geracao_mostra_erro_e_fica_registrada` (chat com `st.error`). Na consulta real, `resposta` e `fontes` gravadas, com `fontes_citadas` 1 | Passou |
+| Reindexar e Sincronizar da SPEC-005 | Passo manual descrito abaixo, com o worker real | Passou |
+| `lint-imports` | `uv run lint-imports` | Passou: 6 contratos |
+| Testes | `uv run pytest` | Passou: 374 testes |
+
+**Passo manual herdado da SPEC-005.** Este clone não tinha `dados/`, então o job 12 citado na SPEC-005 não existe aqui. Com o sal novo no `.env`:
+
+1. `rag-worker ingerir fabricadesoftware-ifc/fabricaNeeds_backEnd`, o menor repositório que o token alcança (53 textos pelo `--estimar`): SHA `3a50926`, 53 chunks (código 24, documentação 3, raciocínio 26) e 5 ramos.
+2. **Sincronizar:** o botão `sincronizar` da página Admin › Repositórios, clicado pelo `AppTest` sobre o `main.py` com a composição real (SQLite e Chroma em disco), enfileirou o job 1 (`reprocessar: false`). `rag-worker executar --uma-vez` o concluiu. As pontas dos 5 ramos em `repositorios_ramos` são iguais às do `git ls-remote --heads` do remoto.
+3. **Reindexar:** o botão `reindexar` enfileirou o job 2 (`reprocessar: true`), e o worker o concluiu. A contagem por classe foi regravada com `ingerido_em` novo (12:38 → 12:39 UTC); os valores são os mesmos porque o repositório não mudou.
+
+O clique foi feito pelo `AppTest` do Streamlit sobre a página real, não com o navegador.
+
+Saída real:
+
+```text
+========== 374 passed, 1 deselected, 3 warnings in 128.24s (0:02:08) ===========
+Contracts: 6 kept, 0 broken.
+job 1 (ingestao) concluido: {'sha': '3a509264b0aabe4f3605dd69e1562b489efde1cc', ... 'reprocessado': False}
+pontas iguais ao remoto
+(2, 'concluido', None)
+depois: ('{"codigo": 24, "documentacao": 3, "raciocinio": 26}', '2026-10-19T12:39:08.348527+00:00')
+{'usuario': 'ff63dd03a27518b7', 'perfil_versao': 1, 'modelo': 'gemini-3.8-flash', 'embedder': 'gemini-embedding-2-768', 'latencia_ms': 15109, 'tokens_entrada': 2084, 'tokens_saida': 316, 'fontes_citadas': 1, 'erro': None}
+```
+
+**Observações para o `/revisar`:**
+
+- A tabela `jobs` guarda o id cru em `solicitado_por` (`admin-local` nos jobs 1 e 2). Com o login Google (SPEC-014), esse id passaria a ser o e-mail. Fora do escopo desta spec, que trata de `consultas` (RNF04).
+- `projetoMarkowitz_backend` e `fabricaEleicoes_backEnd` aparecem no `gh` do humano, mas o token do `.env` recebe `NOT_FOUND` deles. É um dado para a pendência "Repositórios privados no token".
+- A consulta real levou 15,1 s com uma só chamada ao LLM, mais que os 5,0 s e 8,2 s da fatia vertical. É um dado para a pendência "Meta de latência (RNF09)".
 
 ## Revisão acadêmica
 
