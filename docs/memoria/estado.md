@@ -1,10 +1,11 @@
 # Estado do projeto
 
-**Atualizado em:** 2026-10-18
+**Atualizado em:** 2026-10-19
 
 ## Agora
 
 - Fase: implementação.
+- **SPEC-006** (perfil versionado e registro de consultas) está aprovada em 2026-10-19, na branch `feat/006-perfil-consultas`, com a spec em [`ativas/`](../specs/ativas/006-perfil-consultas.md). O plano põe o modelo no perfil (semente do `.env`), muda a porta `Gerador` para receber os parâmetros e devolver tokens, e pseudonimiza o usuário com HMAC (`RAG_SAL_PSEUDONIMO`).
 - **SPEC-005** (gestão dos repositórios: estado e ações por `jobs`) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/005-gestao-repositorios.md). O [PR #12](https://github.com/gabriel04alves/rag-fabrica/pull/12) está pronto para revisão.
   - Encerrada por decisão do humano com dois critérios sem o passo manual (Reindexar e Sincronizar), que parou na cota diária de embedding. 321 testes e 6 contratos passam. O passo manual ficou como pendência herdada na SPEC-006.
   - Revisada: pausa insuficiente para congelar o índice da avaliação (pendência da SPEC-010) e a tela de progresso da indexação (virou a SPEC-029).
@@ -27,9 +28,10 @@
 
 ## Próximo passo
 
-1. Revisar e fazer o `/merge` do PR #12 (SPEC-005). Revisar e fazer o `/merge` do PR #14 (SPEC-028) e do PR #10, se ainda não foi feito.
-2. `/plano 006` (perfil e consultas), começando pela pendência herdada da SPEC-005: o passo manual de Reindexar e Sincronizar com o worker real, depois que a cota de embedding renovar. Depois, `/plano 029` (acompanhamento da indexação). As 026 e 027 pedem antes os ADRs 0018 e 0019 aceitos.
-3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
+1. `/implementar` da SPEC-006. A tarefa 10 (passo manual de Reindexar e Sincronizar herdado da SPEC-005) espera a cota de embedding renovar e entra no `/verificar`.
+2. Revisar e fazer o `/merge` dos PRs #12 (SPEC-005), #14 (SPEC-028) e #10 (SPEC-024), se ainda não foi feito.
+3. Depois, `/plano 029` (acompanhamento da indexação). As 026 e 027 pedem antes os ADRs 0018 e 0019 aceitos.
+4. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
 
@@ -86,3 +88,4 @@
 | 2026-10-18 | SPEC-005 (gestão dos repositórios) planejada e aprovada |
 | 2026-10-18 | SPEC-005: tarefas concluídas (domínio, SQLite, Chroma, portas, casos de uso, worker, composição, página Admin › Repositórios e docs) |
 | 2026-10-18 | SPEC-005 concluída, com o passo manual de Reindexar e Sincronizar herdado pela SPEC-006 |
+| 2026-10-19 | SPEC-006 (perfil versionado e registro de consultas) planejada e aprovada |
