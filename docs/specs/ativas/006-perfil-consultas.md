@@ -1,6 +1,6 @@
 # SPEC-006: Perfil versionado e registro de consultas
 
-- **Status:** Aprovada (2026-10-19)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF16, RF09 (só a versão do perfil), RNF03, RNF04, RNF09
 - **CBBs:** C4, Suporte
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-001
 - **Marco:** Núcleo (2026-10-25)
 - **Branch:** `feat/006-perfil-consultas`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#15](https://github.com/gabriel04alves/rag-fabrica/pull/15)
 
 ## Objetivo
 
