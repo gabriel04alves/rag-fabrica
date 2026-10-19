@@ -32,6 +32,7 @@ from rag_fabrica.dominio.modelos import (
     Discussao,
     Estimativa,
     Fonte,
+    Geracao,
     MensagemCommit,
     Repositorio,
     RepositorioIndexado,
@@ -40,9 +41,11 @@ from rag_fabrica.dominio.modelos import (
     TipoFonte,
     Trecho,
 )
+from rag_fabrica.dominio.perfil import DISTANCIA_MAXIMA, ParametrosPerfil, Perfil
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
 __all__ = [
+    "DISTANCIA_MAXIMA",
     "AcessoNegado",
     "Arquivo",
     "Atividade",
@@ -58,11 +61,14 @@ __all__ = [
     "EstadoRepositorio",
     "Estimativa",
     "Fonte",
+    "Geracao",
     "Job",
     "LinhaInventario",
     "MensagemCommit",
     "MetadadosRepositorio",
     "Papel",
+    "ParametrosPerfil",
+    "Perfil",
     "Projeto",
     "Ramo",
     "Repositorio",

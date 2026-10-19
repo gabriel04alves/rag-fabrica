@@ -91,7 +91,7 @@ Sem dependência nova: `hmac` e `hashlib` são da biblioteca padrão. Os contrat
 
 ## Tarefas
 
-1. [ ] Domínio: `Perfil`, `ParametrosPerfil` e `Geracao`; `Consulta` com os campos novos (teste de validação).
+1. [x] Domínio: `Perfil`, `ParametrosPerfil` e `Geracao`; `Consulta` com os campos novos (teste de validação).
 2. [ ] Portas `Perfis` e `Pseudonimizador`; `Gerador` com parâmetros e `Geracao`; fakes atualizados (`test_portas.py`).
 3. [ ] SQLite: migração 008 (`perfis` com gatilhos e colunas de `consultas`) e `PerfisSqlite` (teste de imutabilidade).
 4. [ ] SQLite: `registrar_consulta` com os campos novos e `tipo_fonte`, `ramo` e `blob` em cada trecho (teste).
