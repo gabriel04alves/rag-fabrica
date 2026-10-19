@@ -15,6 +15,7 @@ from rag_fabrica.dominio import (
     Consulta,
     Discussao,
     Discussoes,
+    Geracao,
     Job,
     LinhaInventario,
     MensagemCommit,
@@ -111,10 +112,9 @@ class IndiceVetorial(Protocol):
 
 @runtime_checkable
 class Gerador(Protocol):
-    @property
-    def modelo(self) -> str: ...
-
-    def gerar(self, instrucoes: str, conteudo: str) -> str: ...
+    def gerar(self, instrucoes: str, conteudo: str, modelo: str, temperatura: float) -> Geracao:
+        """Modelo e temperatura vêm do perfil ativo, a cada chamada (RF09, ADR-0021)."""
+        ...
 
 
 @runtime_checkable

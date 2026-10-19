@@ -16,6 +16,7 @@ from rag_fabrica.dominio import (
     Consulta,
     Discussao,
     Discussoes,
+    Geracao,
     Job,
     LinhaInventario,
     MensagemCommit,
@@ -167,15 +168,14 @@ class IndiceFalso:
 class GeradorFalso:
     def __init__(self, resposta: str):
         self.resposta = resposta
-        self.chamadas: list[tuple[str, str]] = []
+        self.erro: Exception | None = None
+        self.chamadas: list[tuple[str, str, str, float]] = []
 
-    @property
-    def modelo(self) -> str:
-        return "gerador-falso"
-
-    def gerar(self, instrucoes: str, conteudo: str) -> str:
-        self.chamadas.append((instrucoes, conteudo))
-        return self.resposta
+    def gerar(self, instrucoes: str, conteudo: str, modelo: str, temperatura: float) -> Geracao:
+        self.chamadas.append((instrucoes, conteudo, modelo, temperatura))
+        if self.erro:
+            raise self.erro
+        return Geracao(self.resposta, tokens_entrada=100, tokens_saida=20)
 
 
 class CatalogoFalso:

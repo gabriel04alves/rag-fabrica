@@ -40,7 +40,10 @@ def servicos_falsos(
     fila = fila or fakes.FilaFalsa()
     relogio = fakes.RelogioFalso()
     return composicao.ServicosApp(
-        responder=Responder(embedder, indice, fakes.GeradorFalso(resposta), catalogo, relogio),
+        responder=Responder(
+            embedder, indice, fakes.GeradorFalso(resposta), catalogo, relogio,
+            fakes.PerfisFalso(), fakes.PseudonimizadorFalso(),
+        ),
         listar_repositorios=ListarRepositorios(catalogo),
         usuario=usuario or composicao.usuario_local(),
         org=org,

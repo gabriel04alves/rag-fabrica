@@ -26,7 +26,7 @@ def ambiente_limpo(monkeypatch):
 
 def test_le_o_env(tmp_path):
     config = composicao.carregar_configuracao(
-        _env(tmp_path, f"GEMINI_API_KEY=chave\nGEMINI_MODELO_GERADOR=m\nRAG_DIR_DADOS={tmp_path}/d\n")
+        _env(tmp_path, f"GEMINI_API_KEY=chave\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nRAG_DIR_DADOS={tmp_path}/d\n")
     )
     assert config.gemini_api_key == "chave"
     assert config.modelo_gerador == "m"
@@ -55,7 +55,7 @@ def test_segredos_nao_aparecem_no_repr(tmp_path):
 
 def test_monta_worker_e_app(tmp_path):
     config = composicao.carregar_configuracao(
-        _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_DIR_DADOS={tmp_path}/d\n")
+        _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nRAG_DIR_DADOS={tmp_path}/d\n")
     )
     worker = composicao.montar_worker(config)
     assert isinstance(worker.ingerir, Ingerir)
@@ -75,7 +75,7 @@ def test_le_a_organizacao(tmp_path):
 
 def test_inventario_sem_token_falha_no_job_com_mensagem(tmp_path):
     config = composicao.carregar_configuracao(
-        _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nGITHUB_ORG=fabrica-ifc\nRAG_DIR_DADOS={tmp_path}/d\n")
+        _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nGITHUB_ORG=fabrica-ifc\nRAG_DIR_DADOS={tmp_path}/d\n")
     )
     composicao.montar_app(config).solicitar_inventario(composicao.usuario_local())
     job = composicao.montar_worker(config).executar()
@@ -84,7 +84,7 @@ def test_inventario_sem_token_falha_no_job_com_mensagem(tmp_path):
 
 def test_ingestao_sem_token_falha_no_job_com_mensagem(tmp_path):
     config = composicao.carregar_configuracao(
-        _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_DIR_DADOS={tmp_path}/d\n")
+        _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nRAG_DIR_DADOS={tmp_path}/d\n")
     )
     composicao.montar_app(config).solicitar_ingestao(composicao.usuario_local(), [Repositorio("fabrica-ifc", "portal")])
     job = composicao.montar_worker(config).executar()
@@ -97,7 +97,7 @@ def test_token_nao_vaza_para_jobs_quando_a_api_falha(tmp_path, monkeypatch):
     try:
         monkeypatch.setattr(github, "URL_GRAPHQL", servidor.url)
         config = composicao.carregar_configuracao(
-            _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nGITHUB_TOKEN={token}\n"
+            _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nGITHUB_TOKEN={token}\n"
                            f"GITHUB_ORG=fabrica-ifc\nRAG_DIR_DADOS={tmp_path}/d\n")
         )
         app = composicao.montar_app(config)
@@ -112,7 +112,7 @@ def test_token_nao_vaza_para_jobs_quando_a_api_falha(tmp_path, monkeypatch):
 
 
 def test_app_exige_modelo_gerador(tmp_path):
-    config = composicao.carregar_configuracao(_env(tmp_path, f"GEMINI_API_KEY=k\nRAG_DIR_DADOS={tmp_path}/d\n"))
+    config = composicao.carregar_configuracao(_env(tmp_path, f"GEMINI_API_KEY=k\nRAG_SAL_PSEUDONIMO=sal\nRAG_DIR_DADOS={tmp_path}/d\n"))
     with pytest.raises(composicao.ConfiguracaoInvalida, match="GEMINI_MODELO_GERADOR"):
         composicao.montar_app(config)
 
@@ -120,7 +120,7 @@ def test_app_exige_modelo_gerador(tmp_path):
 def test_app_e_worker_gerenciam_repositorios(tmp_path):
     """SPEC-005: pausa e remoção pela composição real, com SQLite e Chroma em disco."""
     config = composicao.carregar_configuracao(
-        _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_DIR_DADOS={tmp_path}/d\n")
+        _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nRAG_DIR_DADOS={tmp_path}/d\n")
     )
     app = composicao.montar_app(config)
     repo = Repositorio("fabrica-ifc", "portal")

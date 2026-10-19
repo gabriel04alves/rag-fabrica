@@ -57,7 +57,7 @@ if pergunta := st.chat_input("Pergunte sobre o projeto", disabled=not escolhidos
     st.session_state.mensagens.append(pedido)
     mostrar(pedido)
     with st.spinner("Buscando nos repositórios..."):
-        resposta = casos.responder(pergunta, [por_nome[n] for n in escolhidos])
+        resposta = casos.responder(casos.usuario, pergunta, [por_nome[n] for n in escolhidos])
     retorno = {"papel": "assistant", "texto": resposta.texto, "resposta": resposta}
     st.session_state.mensagens.append(retorno)
     mostrar(retorno)

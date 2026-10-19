@@ -15,8 +15,9 @@ from rag_fabrica.adaptadores import github
 from rag_fabrica.adaptadores.chroma import IndiceChroma
 from rag_fabrica.adaptadores.gemini import EmbedderGemini, GeradorGemini, cliente_gemini
 from rag_fabrica.adaptadores.git import ColetorGit
+from rag_fabrica.adaptadores.pseudonimo import PseudonimizadorHmac
 from rag_fabrica.adaptadores.relogio import RelogioSistema
-from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, FilaSqlite
+from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, FilaSqlite, PerfisSqlite
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
 from rag_fabrica.aplicacao.ingerir import Ingerir
@@ -27,6 +28,7 @@ from rag_fabrica.aplicacao.inventario import (
 )
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
+from rag_fabrica.aplicacao.perfil import SemearPerfil, parametros_iniciais
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
@@ -52,6 +54,7 @@ CHAVES = (
     "GITHUB_TOKEN",
     "GITHUB_ORG",
     "RAG_DIR_DADOS",
+    "RAG_SAL_PSEUDONIMO",
 )
 
 
@@ -63,10 +66,12 @@ class ConfiguracaoInvalida(Exception):
 class Configuracao:
     gemini_api_key: str = field(repr=False)
     # PENDENTE: modelo gerador a escolher e congelar (pendência "Gerador").
+    # Só semeia a versão 1 do perfil; depois, o modelo é o do perfil (SPEC-006).
     modelo_gerador: str | None
     github_token: str | None = field(repr=False)
     dir_dados: Path
     github_org: str | None = None
+    sal_pseudonimo: str | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True)
@@ -119,6 +124,7 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
         github_token=valores.get("GITHUB_TOKEN"),
         dir_dados=Path(valores.get("RAG_DIR_DADOS", "dados")),
         github_org=valores.get("GITHUB_ORG"),
+        sal_pseudonimo=valores.get("RAG_SAL_PSEUDONIMO"),
     )
 
 
@@ -161,9 +167,19 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
     )
 
 
+def _perfis(config: Configuracao, relogio: RelogioSistema) -> PerfisSqlite:
+    """Semeia a versão 1 do perfil com o modelo do `.env`, se ainda não há perfil."""
+    perfis = PerfisSqlite(config.dir_dados / "catalogo.db")
+    if perfis.ativo() is None:
+        if not config.modelo_gerador:
+            raise ConfiguracaoInvalida("Defina GEMINI_MODELO_GERADOR no .env (veja o .env.example)")
+        SemearPerfil(perfis, relogio)(parametros_iniciais(config.modelo_gerador))
+    return perfis
+
+
 def montar_app(config: Configuracao) -> ServicosApp:
-    if not config.modelo_gerador:
-        raise ConfiguracaoInvalida("Defina GEMINI_MODELO_GERADOR no .env (veja o .env.example)")
+    if not config.sal_pseudonimo:
+        raise ConfiguracaoInvalida("Defina RAG_SAL_PSEUDONIMO no .env (veja o .env.example)")
     cliente = cliente_gemini(config.gemini_api_key)
     catalogo = _catalogo(config)
     fila = _fila(config)
@@ -172,9 +188,11 @@ def montar_app(config: Configuracao) -> ServicosApp:
         responder=Responder(
             embedder=EmbedderGemini(cliente),
             indice=IndiceChroma(config.dir_dados / "chroma"),
-            gerador=GeradorGemini(cliente, config.modelo_gerador),
+            gerador=GeradorGemini(cliente),
             catalogo=catalogo,
             relogio=relogio,
+            perfis=_perfis(config, relogio),
+            pseudonimizador=PseudonimizadorHmac(config.sal_pseudonimo),
         ),
         listar_repositorios=ListarRepositorios(catalogo),
         usuario=usuario_local(),

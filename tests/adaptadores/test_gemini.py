@@ -25,7 +25,10 @@ class ModelosFalsos:
 
     def generate_content(self, model, contents, config):
         self.chamadas.append((model, contents, config))
-        return SimpleNamespace(text="resposta [1]")
+        return SimpleNamespace(
+            text="resposta [1]",
+            usage_metadata=SimpleNamespace(prompt_token_count=120, candidates_token_count=30),
+        )
 
 
 def _cliente(modelos):
@@ -121,13 +124,32 @@ def test_429_sem_atraso_espera_um_minuto():
 
 def test_gerador_passa_instrucoes_como_system_instruction():
     modelos = ModelosFalsos()
-    gerador = GeradorGemini(_cliente(modelos), modelo="gemini-x-flash")
-    assert gerador.modelo == "gemini-x-flash"
-    assert gerador.gerar("regras", "contexto e pergunta") == "resposta [1]"
+    gerador = GeradorGemini(_cliente(modelos))
+    geracao = gerador.gerar("regras", "contexto e pergunta", "gemini-x-flash", 0.3)
+    assert geracao.texto == "resposta [1]"
     modelo, conteudo, config = modelos.chamadas[0]
     assert (modelo, conteudo, config.system_instruction) == (
         "gemini-x-flash", "contexto e pergunta", "regras"
     )
+
+
+def test_gerador_usa_modelo_e_temperatura_da_chamada_e_conta_tokens():
+    """O perfil escolhe modelo e temperatura a cada pergunta (SPEC-006)."""
+    modelos = ModelosFalsos()
+    gerador = GeradorGemini(_cliente(modelos))
+    geracao = gerador.gerar("r", "c", "modelo-b", 0.7)
+    modelo, _, config = modelos.chamadas[0]
+    assert (modelo, config.temperature) == ("modelo-b", 0.7)
+    assert (geracao.tokens_entrada, geracao.tokens_saida) == (120, 30)
+
+
+def test_gerador_sem_contagem_de_tokens_registra_nulo():
+    modelos = ModelosFalsos()
+    modelos.generate_content = lambda model, contents, config: SimpleNamespace(
+        text="ok", usage_metadata=None
+    )
+    geracao = GeradorGemini(_cliente(modelos)).gerar("r", "c", "m", 0.2)
+    assert (geracao.tokens_entrada, geracao.tokens_saida) == (None, None)
 
 
 @pytest.mark.integracao

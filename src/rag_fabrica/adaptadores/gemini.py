@@ -7,6 +7,8 @@ from collections.abc import Callable, Sequence
 from google import genai
 from google.genai import errors, types
 
+from rag_fabrica.dominio import Geracao
+
 MODELO_EMBEDDING = "gemini-embedding-2"
 DIMENSAO = 768
 
@@ -109,32 +111,28 @@ class EmbedderGemini:
 
 
 class GeradorGemini:
-    def __init__(
-        self,
-        cliente,
-        modelo: str,
-        temperatura: float = 0.2,
-        espera: Callable[[float], None] = time.sleep,
-    ):
+    """Modelo e temperatura chegam a cada chamada, do perfil ativo (SPEC-006, ADR-0021)."""
+
+    def __init__(self, cliente, espera: Callable[[float], None] = time.sleep):
         self._cliente = cliente
-        self._modelo = modelo
-        self._temperatura = temperatura
         self._espera = espera
 
-    @property
-    def modelo(self) -> str:
-        return self._modelo
-
-    def gerar(self, instrucoes: str, conteudo: str) -> str:
+    def gerar(self, instrucoes: str, conteudo: str, modelo: str, temperatura: float) -> Geracao:
         config = types.GenerateContentConfig(
-            system_instruction=instrucoes, temperature=self._temperatura
+            system_instruction=instrucoes, temperature=temperatura
         )
         resposta = _com_repeticao(
             lambda: self._cliente.models.generate_content(
-                model=self._modelo, contents=conteudo, config=config
+                model=modelo, contents=conteudo, config=config
             ),
             self._espera,
         )
         if not resposta.text:
-            raise RuntimeError(f"O modelo {self._modelo} devolveu resposta vazia")
-        return resposta.text
+            raise RuntimeError(f"O modelo {modelo} devolveu resposta vazia")
+        # Os tokens de raciocínio, quando o modelo pensa, não entram na saída.
+        uso = resposta.usage_metadata
+        return Geracao(
+            resposta.text,
+            tokens_entrada=uso.prompt_token_count if uso else None,
+            tokens_saida=uso.candidates_token_count if uso else None,
+        )

@@ -5,8 +5,19 @@ versão nova só sai por `CriarVersaoPerfil`.
 """
 
 from rag_fabrica.aplicacao.acesso import exigir_admin
-from rag_fabrica.dominio import ParametrosPerfil, Perfil, Usuario
+from rag_fabrica.dominio import DISTANCIA_MAXIMA, ParametrosPerfil, Perfil, Usuario
 from rag_fabrica.portas import Perfis, Relogio
+
+# Valores da semente; o modelo vem da configuração (ADR-0021).
+TEMPERATURA_INICIAL = 0.2
+TOP_K_INICIAL = 8
+# PENDENTE: calibrar o limiar de abstenção na SPEC-007 (RF14). A distância
+# máxima não descarta nenhum trecho, como antes do perfil.
+LIMIAR_INICIAL = DISTANCIA_MAXIMA
+
+
+def parametros_iniciais(modelo: str) -> ParametrosPerfil:
+    return ParametrosPerfil(modelo, TEMPERATURA_INICIAL, TOP_K_INICIAL, LIMIAR_INICIAL)
 
 
 class SemearPerfil:
