@@ -147,7 +147,28 @@ depois: ('{"codigo": 24, "documentacao": 3, "raciocinio": 26}', '2026-10-19T12:3
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-10-19, commit `afcb021`.** Sem ajustes nesta entrega: os quatro pontos viraram pendências, por decisão do humano.
+
+- **CBBs:** C4 (analítica de uso: o log que alimenta o painel e a métrica C4) e Suporte (perfil versionado, RF09).
+- **Objetivo:** avança o objetivo específico 4 (log de consultas) e dá a base do 6 (perguntas sem resposta, que ainda pedem a abstenção explícita). Na DSR, é projeto e desenvolvimento, e prepara a avaliação: a SPEC-010 lê versão do perfil, modelo, embedder e SHAs de cada resposta.
+- **Passaram sem ressalva:** rastreio (RF16, RF09, RNF03, RNF04, RNF09), RAG e não agente (uma chamada ao LLM), taxonomia (`classe` e `tipo_fonte` em cada ativo registrado, o que serve à ablação "RAG sem A3") e prazo (critério do marco Núcleo fechado em 19/10).
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| O `responder` sempre usa a versão mais recente do perfil; a rodada da avaliação não fixa uma versão (RF19) | Pendência para a SPEC-010 | `pendencias.md`, "Perfil fixo na avaliação" |
+| `consultas` não registra a origem (chat ou avaliação), o projeto nem a abstenção explícita | Pendência, cada campo na spec que o usa (SPEC-007, 010 e 013) | `pendencias.md`, "Campos que faltam em `consultas`" |
+| A pergunta e o texto do erro vão sem máscara para `consultas` e para o embedding (RF18, RNF05) | Pendência, na SPEC-007 ou na SPEC-014 | `pendencias.md`, "Segredo na pergunta e no erro" |
+| `jobs.solicitado_por` grava o id cru, que vira e-mail com o login Google (RNF04) | Pendência para a SPEC-014 | `pendencias.md`, "Id cru em `jobs.solicitado_por`" |
+| Dados da verificação: 15,1 s por consulta e dois repositórios privados fora do alcance do token | Acrescentados às pendências que já existiam | `pendencias.md`, "Meta de latência (RNF09)" e "Repositórios privados no token" |
+
+### Para o texto
+
+- **Cap. 4, perfil versionado:** a versão é imutável no próprio banco (gatilhos recusam UPDATE e DELETE), e cada consulta registra a versão que a respondeu. É a decisão que a skill pede para justificar ("perfil versionado"): reprodutibilidade antes de conveniência (RNF03). O modelo fica na configuração, não no código (ADR-0021); o `.env` só semeia a versão 1.
+- **Cap. 4, privacidade:** o id do usuário vira um HMAC-SHA256 com sal secreto, não um hash simples. Um hash simples de e-mail se desfaz por dicionário, porque os e-mails do IFC seguem um padrão conhecido. Base para a LGPD (RNF04) e para a avaliação com bolsistas, se ela entrar.
+- **Cap. 4, falha como dado:** uma falha de geração também vira linha em `consultas`, com o erro. Liga a analítica de uso (C4) ao objetivo 6.
+- **Cap. 5, números:** uma consulta real levou 15,1 s, com 2.084 tokens de entrada e 316 de saída, numa só chamada ao `gemini-3.8-flash`. A meta do RNF09 sai dessa série, depois da SPEC-007.
+- **Delimitações:** o limiar inicial não filtra nada até a calibração na SPEC-007; o painel e a avaliação ainda dependem de campos que as SPEC-007, 010 e 013 acrescentam.
+- **Perguntas da banca:** "Por que HMAC e não hash?" (dicionário de e-mails). "Como garantir que a avaliação usou um só perfil?" (resposta depende da pendência da SPEC-010). "O log de uso mistura as perguntas da avaliação?" (resposta depende do campo de origem).
 
 ## Desvios e notas
 - **Pendência herdada da SPEC-005 (2026-10-18):** a SPEC-005 foi encerrada por decisão do humano com dois critérios sem o passo manual: "Reindexar" (job concluído e contagem por classe atualizada) e "Sincronizar" (pontas mostradas passam a ser as do remoto). Os testes automáticos passaram; o passo manual parou na cota diária de embedding. Para fechar: com a cota renovada, rodar `uv run rag-worker executar --uma-vez` (marca como interrompido o job 12, que ficou `executando`), pedir Sincronizar e Reindexar pela página Admin › Repositórios com o menor repositório ingerido e rodar o worker de novo. Registrar o resultado na Verificação desta spec.

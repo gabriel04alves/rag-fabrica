@@ -90,3 +90,4 @@
 | 2026-10-18 | SPEC-005 concluída, com o passo manual de Reindexar e Sincronizar herdado pela SPEC-006 |
 | 2026-10-19 | SPEC-006 (perfil versionado e registro de consultas) planejada e aprovada |
 | 2026-10-19 | SPEC-006: tarefas 1 a 9 concluídas (perfil, portas, SQLite, casos de uso, `responder`, pseudônimo, composição, chat e docs) |
+| 2026-10-19 | SPEC-006 verificada (374 testes, passo manual da SPEC-005 com o `fabricaNeeds_backEnd`) e revisada, sem ajustes; quatro pendências novas |
