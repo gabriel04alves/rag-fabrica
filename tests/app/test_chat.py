@@ -1,5 +1,6 @@
 """Teste de fumaça da página de chat com AppTest e composição falsa."""
 
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -20,7 +21,7 @@ FRONT = Repositorio("fabrica-ifc", "portal-front")
 
 
 def _servicos(
-    resposta: str, ingerido: bool = True, projeto: bool = True, discussoes=()
+    resposta: str, ingerido: bool = True, projeto: bool = True, discussoes=(), gerador=None
 ) -> composicao.ServicosApp:
     embedder, indice, catalogo = fakes.EmbedderFalso(), fakes.IndiceFalso(), fakes.CatalogoFalso()
     if ingerido:
@@ -35,7 +36,9 @@ def _servicos(
         criado = catalogo.criar_projeto("Portal", fakes.RelogioFalso().agora())
         catalogo.associar(criado.id, [fakes.REPO, FRONT])
         catalogo.criar_projeto("Vazio", fakes.RelogioFalso().agora())
-    return servicos_falsos(resposta=resposta, embedder=embedder, indice=indice, catalogo=catalogo)
+    return servicos_falsos(
+        resposta=resposta, embedder=embedder, indice=indice, catalogo=catalogo, gerador=gerador
+    )
 
 
 @pytest.fixture
@@ -118,3 +121,27 @@ def test_seletor_do_chat_acompanha_a_gestao_dos_projetos(app):
     assert not at.exception
     assert at.selectbox[0].options == ["Portal"]
     assert at.multiselect[0].options == ["fabrica-ifc/portal-front"]
+
+
+def test_falha_da_geracao_mostra_erro_e_fica_registrada(app):
+    """SPEC-006: a falha vira linha em `consultas`, e o chat não mostra traceback."""
+    gerador = fakes.GeradorFalso("")
+    gerador.erro = RuntimeError("429 RESOURCE_EXHAUSTED")
+    servicos = _servicos("", gerador=gerador)
+    at = app(servicos)
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    assert not at.exception
+    assert "RuntimeError" in at.error[0].value
+    [consulta] = servicos.responder._catalogo.consultas
+    assert consulta.erro.startswith("RuntimeError") and consulta.resposta is None
+
+
+def test_indice_de_outro_embedder_mostra_a_orientacao(app):
+    servicos = _servicos("x")
+    catalogo = servicos.responder._catalogo
+    for nome, indexado in list(catalogo.repositorios.items()):
+        catalogo.repositorios[nome] = replace(indexado, colecao="repo__outro-768__janela")
+    at = app(servicos)
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    assert not at.exception
+    assert "reingira" in at.error[0].value

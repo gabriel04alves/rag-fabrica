@@ -98,7 +98,7 @@ Sem dependência nova: `hmac` e `hashlib` são da biblioteca padrão. Os contrat
 5. [x] Casos de uso `SemearPerfil` e `CriarVersaoPerfil`, com `exigir_admin` (teste).
 6. [x] Porta `Gerador` com modelo e temperatura por chamada e `Geracao`, no fake e no `GeradorGemini`; `responder` lendo o perfil ativo: top-k, limiar, modelo, temperatura, tokens, usuário pseudônimo e registro da falha (teste).
 7. [x] Adaptador `PseudonimizadorHmac` (teste sem rede). Feita antes da tarefa 6, que precisa dele.
-8. [ ] Composição e chat: `RAG_SAL_PSEUDONIMO`, semente, `criar_versao_perfil`, usuário no `responder` e `st.error` na falha (testes da composição e do chat).
+8. [x] Composição e chat: `RAG_SAL_PSEUDONIMO`, semente, `criar_versao_perfil`, usuário no `responder` e `st.error` na falha (testes da composição e do chat).
 9. [ ] Docs: `.env.example` e `visao-geral.md` (tabela `perfis`).
 10. [ ] Pendência herdada da SPEC-005: com a cota renovada, rodar `uv run rag-worker executar --uma-vez` (marca o job 12 como interrompido), pedir Sincronizar e Reindexar pela página Admin › Repositórios com o menor repositório ingerido, rodar o worker de novo e registrar a saída na Verificação. Sem código; entra no `/verificar`.
 

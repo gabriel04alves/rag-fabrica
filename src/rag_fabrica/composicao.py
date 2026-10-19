@@ -28,7 +28,7 @@ from rag_fabrica.aplicacao.inventario import (
 )
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
-from rag_fabrica.aplicacao.perfil import SemearPerfil, parametros_iniciais
+from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil, SemearPerfil, parametros_iniciais
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
@@ -99,6 +99,7 @@ class ServicosApp:
     solicitar_reindexacao: SolicitarReindexacao
     solicitar_remocao: SolicitarRemocao
     pausar_repositorio: PausarRepositorio
+    criar_versao_perfil: CriarVersaoPerfil
 
 
 @dataclass(frozen=True)
@@ -184,6 +185,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
     catalogo = _catalogo(config)
     fila = _fila(config)
     relogio = RelogioSistema()
+    perfis = _perfis(config, relogio)
     return ServicosApp(
         responder=Responder(
             embedder=EmbedderGemini(cliente),
@@ -191,7 +193,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
             gerador=GeradorGemini(cliente),
             catalogo=catalogo,
             relogio=relogio,
-            perfis=_perfis(config, relogio),
+            perfis=perfis,
             pseudonimizador=PseudonimizadorHmac(config.sal_pseudonimo),
         ),
         listar_repositorios=ListarRepositorios(catalogo),
@@ -214,4 +216,5 @@ def montar_app(config: Configuracao) -> ServicosApp:
         solicitar_reindexacao=SolicitarReindexacao(catalogo, fila, relogio),
         solicitar_remocao=SolicitarRemocao(catalogo, fila, relogio),
         pausar_repositorio=PausarRepositorio(catalogo),
+        criar_versao_perfil=CriarVersaoPerfil(perfis, relogio),
     )
