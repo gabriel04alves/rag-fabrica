@@ -1,6 +1,6 @@
 # SPEC-006: Perfil versionado e registro de consultas
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-19)
 - **Tipo:** feat
 - **Requisitos:** RF16, RF09 (só a versão do perfil), RNF03, RNF04, RNF09
 - **CBBs:** C4, Suporte
