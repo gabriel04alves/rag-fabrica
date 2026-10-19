@@ -1,17 +1,33 @@
 """Caso de uso `responder`: o mesmo caminho do chat e, depois, da avaliação (RF19).
 
 Na fatia vertical há uma só chamada ao LLM: sem histórico, não há o que
-reescrever. A abstenção por limiar é da SPEC-007.
+reescrever. Modelo, temperatura, top-k e limiar vêm da versão ativa do perfil,
+lida a cada pergunta (SPEC-006). A mensagem de abstenção é da SPEC-007.
 """
 
 import re
 from collections.abc import Sequence
 
 from rag_fabrica.aplicacao.prompt import INSTRUCOES, montar_conteudo
-from rag_fabrica.dominio import Consulta, Fonte, RepositorioIndexado, Resposta, Trecho
-from rag_fabrica.portas import Catalogo, Embedder, Gerador, IndiceVetorial, Relogio
-
-K_PADRAO = 8  # PENDENTE: vira campo do perfil na SPEC-006.
+from rag_fabrica.dominio import (
+    Consulta,
+    Fonte,
+    Geracao,
+    Perfil,
+    RepositorioIndexado,
+    Resposta,
+    Trecho,
+    Usuario,
+)
+from rag_fabrica.portas import (
+    Catalogo,
+    Embedder,
+    Gerador,
+    IndiceVetorial,
+    Perfis,
+    Pseudonimizador,
+    Relogio,
+)
 
 RESPOSTA_SEM_TRECHOS = (
     "Não encontrei nenhum trecho nos repositórios do escopo para responder a essa pergunta."
@@ -28,39 +44,78 @@ class Responder:
         gerador: Gerador,
         catalogo: Catalogo,
         relogio: Relogio,
-        k: int = K_PADRAO,
+        perfis: Perfis,
+        pseudonimizador: Pseudonimizador,
     ):
         self._embedder = embedder
         self._indice = indice
         self._gerador = gerador
         self._catalogo = catalogo
         self._relogio = relogio
-        self._k = k
+        self._perfis = perfis
+        self._pseudonimizador = pseudonimizador
 
-    def __call__(self, pergunta: str, escopo: Sequence[RepositorioIndexado]) -> Resposta:
+    def __call__(
+        self, usuario: Usuario, pergunta: str, escopo: Sequence[RepositorioIndexado]
+    ) -> Resposta:
         if not escopo:
             raise ValueError("O escopo precisa de ao menos um repositório")
         self._exigir_mesmo_embedder(escopo)
+        perfil = self._perfis.ativo()
+        if perfil is None:
+            raise RuntimeError("Nenhuma versão do perfil: a composição semeia a primeira")
         inicio = self._relogio.segundos()
 
-        trechos = self._recuperar(pergunta, escopo)
-        if trechos:
-            texto = self._gerador.gerar(INSTRUCOES, montar_conteudo(pergunta, trechos))
-            resposta = _com_fontes(texto, trechos)
-        else:
-            resposta = Resposta(RESPOSTA_SEM_TRECHOS, fontes=[], fontes_citadas=False)
+        trechos: list[Trecho] = []
+        geracao: Geracao | None = None
+        try:
+            trechos = self._recuperar(pergunta, escopo, perfil)
+            if trechos:
+                geracao = self._gerador.gerar(
+                    INSTRUCOES,
+                    montar_conteudo(pergunta, trechos),
+                    perfil.parametros.modelo,
+                    perfil.parametros.temperatura,
+                )
+                resposta = _com_fontes(geracao.texto, trechos)
+            else:
+                resposta = Resposta(RESPOSTA_SEM_TRECHOS, fontes=[], fontes_citadas=False)
+        except Exception as erro:
+            # A falha também é dado de uso (C4): registra e deixa a exceção seguir.
+            self._registrar(usuario, pergunta, escopo, perfil, trechos, inicio, erro=erro)
+            raise
+        self._registrar(usuario, pergunta, escopo, perfil, trechos, inicio, resposta, geracao)
+        return resposta
 
+    def _registrar(
+        self,
+        usuario: Usuario,
+        pergunta: str,
+        escopo: Sequence[RepositorioIndexado],
+        perfil: Perfil,
+        trechos: list[Trecho],
+        inicio: float,
+        resposta: Resposta | None = None,
+        geracao: Geracao | None = None,
+        erro: Exception | None = None,
+    ) -> None:
         self._catalogo.registrar_consulta(
             Consulta(
                 pergunta=pergunta,
                 repositorios=[r.repositorio.nome_completo for r in escopo],
                 trechos=trechos,
-                modelo=self._gerador.modelo,
+                modelo=perfil.parametros.modelo,
                 latencia_ms=round((self._relogio.segundos() - inicio) * 1000),
                 criada_em=self._relogio.agora(),
+                usuario=self._pseudonimizador.pseudonimo(usuario.id),
+                perfil_versao=perfil.versao,
+                embedder=self._embedder.nome,
+                resposta=resposta,
+                tokens_entrada=geracao.tokens_entrada if geracao else None,
+                tokens_saida=geracao.tokens_saida if geracao else None,
+                erro=f"{type(erro).__name__}: {erro}" if erro else None,
             )
         )
-        return resposta
 
     def _exigir_mesmo_embedder(self, escopo: Sequence[RepositorioIndexado]) -> None:
         """Vetores de modelos diferentes não se comparam, e a busca erraria sem aviso.
@@ -74,15 +129,20 @@ class Responder:
                 f"reingira com `rag-worker ingerir <repo> --reprocessar`."
             )
 
-    def _recuperar(self, pergunta: str, escopo: Sequence[RepositorioIndexado]) -> list[Trecho]:
+    def _recuperar(
+        self, pergunta: str, escopo: Sequence[RepositorioIndexado], perfil: Perfil
+    ) -> list[Trecho]:
+        k, limiar = perfil.parametros.top_k, perfil.parametros.limiar
         vetor = self._embedder.embeddar_consulta(pergunta)
-        # Top-k de cada collection, depois os k mais próximos no total.
+        # Top-k de cada collection, depois os k mais próximos no total; acima do
+        # limiar, o trecho não é evidência e fica fora do contexto (RF14).
         trechos = [
             trecho
             for repositorio in escopo
-            for trecho in self._indice.buscar(repositorio.colecao, vetor, self._k)
+            for trecho in self._indice.buscar(repositorio.colecao, vetor, k)
+            if trecho.distancia <= limiar
         ]
-        return sorted(trechos, key=lambda t: t.distancia)[: self._k]
+        return sorted(trechos, key=lambda t: t.distancia)[:k]
 
 
 def _com_fontes(texto: str, trechos: Sequence[Trecho]) -> Resposta:

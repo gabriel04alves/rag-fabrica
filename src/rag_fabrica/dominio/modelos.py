@@ -260,8 +260,17 @@ class Resposta:
 
 
 @dataclass(frozen=True)
+class Geracao:
+    """Texto gerado e tokens gastos, quando o provedor informa (RF16)."""
+
+    texto: str
+    tokens_entrada: int | None = None
+    tokens_saida: int | None = None
+
+
+@dataclass(frozen=True)
 class Consulta:
-    """Registro de uma pergunta respondida (RF16, parcial)."""
+    """Registro de uma pergunta, respondida ou não (RF16, RNF03, RNF04, RNF09)."""
 
     pergunta: str
     repositorios: list[str]
@@ -269,3 +278,10 @@ class Consulta:
     modelo: str
     latencia_ms: int
     criada_em: datetime = field(compare=False)
+    usuario: str = ""  # id pseudônimo, nunca o e-mail (RNF04)
+    perfil_versao: int | None = None
+    embedder: str = ""  # o modelo que gerou o índice consultado
+    resposta: Resposta | None = None
+    tokens_entrada: int | None = None
+    tokens_saida: int | None = None
+    erro: str | None = None  # a falha também fica registrada (C4)

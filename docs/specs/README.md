@@ -49,7 +49,7 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | 6 | [005](finalizadas/005-gestao-repositorios.md) | Gestão dos repositórios: estado e ações por `jobs` | RF02, RNF02 | C1, C2 | SPEC-002, SPEC-003, SPEC-024 | Núcleo (2026-10-25) | Concluída |
 | 6a | [028](finalizadas/028-gestao-projetos.md) | Gestão dos projetos: renomear, editar repositórios e remover | RF01, RF11 | B3, C1 | SPEC-002 | Núcleo (2026-10-25) | Concluída |
 | 6b | [029](backlog/029-progresso-indexacao.md) | Acompanhamento da indexação em tempo real | RF02, RNF02 | C1, Suporte | SPEC-005 | Núcleo (2026-10-25) | Rascunho |
-| 7 | [006](backlog/006-perfil-consultas.md) | Perfil versionado e registro de consultas | RF16, RF09 (só a versão do perfil), RNF03, RNF04, RNF09 | C4, Suporte | SPEC-001 | Núcleo (2026-10-25) | Rascunho |
+| 7 | [006](finalizadas/006-perfil-consultas.md) | Perfil versionado e registro de consultas | RF16, RF09 (só a versão do perfil), RNF03, RNF04, RNF09 | C4, Suporte | SPEC-001 | Núcleo (2026-10-25) | Concluída |
 | 8 | [026](backlog/026-gestao-modelos.md) | Gestão dos modelos: provedores, Groq e ordem de fallback no Admin | RF09, RF11, RF19, RNF02, RNF03, RNF05 | Suporte | SPEC-002, SPEC-006, `pendência: ADR-0018` | Núcleo (2026-10-25) | Rascunho |
 | 9 | [027](backlog/027-provedor-embeddings.md) | Provedor de embeddings trocável (Gemini, Mistral, Ollama): perfil de indexação e reindexação | RF09, RF02, RF11, RF19, RNF02, RNF03, RNF05 | Suporte, B2 | SPEC-026, `pendência: ADR-0019` | Núcleo (2026-10-25) | Rascunho |
 | 10 | [007](backlog/007-chat-conversacional.md) | Chat conversacional com escopo e abstenção | RF06, RF14, RF10 (regras fixas), RNF06 | B2, B3 | SPEC-002, SPEC-006 | Núcleo (2026-10-25) | Rascunho |

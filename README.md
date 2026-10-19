@@ -55,7 +55,7 @@ Até a SPEC-002. O Docker Compose chega com a SPEC-009.
 
 ```sh
 uv sync                                          # Python 3.13 e dependências do uv.lock
-cp .env.example .env                             # GEMINI_API_KEY, GEMINI_MODELO_GERADOR, GITHUB_TOKEN, GITHUB_ORG
+cp .env.example .env                             # GEMINI_API_KEY, GEMINI_MODELO_GERADOR, GITHUB_TOKEN, GITHUB_ORG, RAG_SAL_PSEUDONIMO
 uv run rag-worker executar                       # worker: consome a fila de jobs (inventário e ingestão)
 uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]  # ingere um repositório direto, sem a fila; --estimar só conta o custo
 uv run streamlit run src/rag_fabrica/app/main.py # chat e páginas de admin

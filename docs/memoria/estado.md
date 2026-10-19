@@ -1,10 +1,14 @@
 # Estado do projeto
 
-**Atualizado em:** 2026-10-18
+**Atualizado em:** 2026-10-19
 
 ## Agora
 
 - Fase: implementação.
+- **SPEC-006** (perfil versionado e registro de consultas) foi concluída em 2026-10-19 e está em [`finalizadas/`](../specs/finalizadas/006-perfil-consultas.md). O [PR #15](https://github.com/gabriel04alves/rag-fabrica/pull/15) está pronto para revisão.
+  - Verificada: 374 testes, 6 contratos e o passo manual de Sincronizar e Reindexar herdado da SPEC-005, com o `fabricaNeeds_backEnd`. Uma consulta real gravou perfil, modelo, embedder, tokens (2.084 e 316), 15,1 s e o usuário pseudônimo.
+  - Revisada sem ajustes; quatro pendências novas: perfil fixo na avaliação (SPEC-010), campos que faltam em `consultas` (SPEC-007, 010 e 013), segredo na pergunta e no erro (SPEC-007 ou 014) e id cru em `jobs` (SPEC-014).
+  - O app agora exige `RAG_SAL_PSEUDONIMO` no `.env`.
 - **SPEC-005** (gestão dos repositórios: estado e ações por `jobs`) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/005-gestao-repositorios.md). O [PR #12](https://github.com/gabriel04alves/rag-fabrica/pull/12) está pronto para revisão.
   - Encerrada por decisão do humano com dois critérios sem o passo manual (Reindexar e Sincronizar), que parou na cota diária de embedding. 321 testes e 6 contratos passam. O passo manual ficou como pendência herdada na SPEC-006.
   - Revisada: pausa insuficiente para congelar o índice da avaliação (pendência da SPEC-010) e a tela de progresso da indexação (virou a SPEC-029).
@@ -27,8 +31,8 @@
 
 ## Próximo passo
 
-1. Revisar e fazer o `/merge` do PR #12 (SPEC-005). Revisar e fazer o `/merge` do PR #14 (SPEC-028) e do PR #10, se ainda não foi feito.
-2. `/plano 006` (perfil e consultas), começando pela pendência herdada da SPEC-005: o passo manual de Reindexar e Sincronizar com o worker real, depois que a cota de embedding renovar. Depois, `/plano 029` (acompanhamento da indexação). As 026 e 027 pedem antes os ADRs 0018 e 0019 aceitos.
+1. Revisar e fazer o `/merge` do PR #15 (SPEC-006). Revisar e fazer o `/merge` dos PRs #12, #14 e #10, se ainda não foi feito.
+2. `/plano 029` (acompanhamento da indexação) ou `/plano 007` (chat conversacional, que herda a abstenção explícita, o projeto em `consultas` e a máscara de segredos na pergunta). As 026 e 027 pedem antes os ADRs 0018 e 0019 aceitos.
 3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
@@ -86,3 +90,7 @@
 | 2026-10-18 | SPEC-005 (gestão dos repositórios) planejada e aprovada |
 | 2026-10-18 | SPEC-005: tarefas concluídas (domínio, SQLite, Chroma, portas, casos de uso, worker, composição, página Admin › Repositórios e docs) |
 | 2026-10-18 | SPEC-005 concluída, com o passo manual de Reindexar e Sincronizar herdado pela SPEC-006 |
+| 2026-10-19 | SPEC-006 (perfil versionado e registro de consultas) planejada e aprovada |
+| 2026-10-19 | SPEC-006: tarefas 1 a 9 concluídas (perfil, portas, SQLite, casos de uso, `responder`, pseudônimo, composição, chat e docs) |
+| 2026-10-19 | SPEC-006 verificada (374 testes, passo manual da SPEC-005 com o `fabricaNeeds_backEnd`) e revisada, sem ajustes; quatro pendências novas |
+| 2026-10-19 | SPEC-006 concluída |

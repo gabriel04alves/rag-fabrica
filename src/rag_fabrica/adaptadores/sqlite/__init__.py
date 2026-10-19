@@ -19,6 +19,8 @@ from rag_fabrica.dominio import (
     Consulta,
     Job,
     LinhaInventario,
+    ParametrosPerfil,
+    Perfil,
     Projeto,
     Ramo,
     Repositorio,
@@ -194,16 +196,33 @@ class CatalogoSqlite(_Banco):
                 "classe": t.chunk.classe.value,
                 "sha": t.chunk.sha,
                 "hash_ativo": t.chunk.hash_ativo,
+                "tipo_fonte": t.chunk.tipo_fonte.value,
+                "ramo": t.chunk.ramo,
+                "blob": t.chunk.blob,
                 "distancia": t.distancia,
             }
             for t in consulta.trechos
         ]
+        resposta = consulta.resposta
+        fontes = (
+            json.dumps(
+                [
+                    {"permalink": f.permalink(), "classe": f.classe.value, "tipo_fonte": f.tipo_fonte.value}
+                    for f in resposta.fontes
+                ],
+                ensure_ascii=False,
+            )
+            if resposta
+            else None
+        )
         with closing(self._conectar()) as conexao, conexao:
             conexao.execute(
                 """
                 INSERT INTO consultas
-                    (criada_em, pergunta, escopo, ativos, modelo, latencia_ms)
-                VALUES (?, ?, ?, ?, ?, ?)
+                    (criada_em, pergunta, escopo, ativos, modelo, latencia_ms, usuario,
+                     perfil_versao, embedder, resposta, fontes, fontes_citadas,
+                     tokens_entrada, tokens_saida, erro)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     consulta.criada_em.isoformat(),
@@ -212,6 +231,15 @@ class CatalogoSqlite(_Banco):
                     json.dumps(ativos, ensure_ascii=False),
                     consulta.modelo,
                     consulta.latencia_ms,
+                    consulta.usuario or None,
+                    consulta.perfil_versao,
+                    consulta.embedder or None,
+                    resposta.texto if resposta else None,
+                    fontes,
+                    int(resposta.fontes_citadas) if resposta else None,
+                    consulta.tokens_entrada,
+                    consulta.tokens_saida,
+                    consulta.erro,
                 ),
             )
 
@@ -351,6 +379,50 @@ class CatalogoSqlite(_Banco):
             )
             for p in projetos
         ]
+
+
+class PerfisSqlite(_Banco):
+    """A tabela `perfis`: só recebe INSERT; gatilhos recusam UPDATE e DELETE (RNF03)."""
+
+    def ativo(self) -> Perfil | None:
+        with closing(self._conectar()) as conexao:
+            linha = conexao.execute("SELECT * FROM perfis ORDER BY versao DESC LIMIT 1").fetchone()
+        return self._perfil(linha) if linha else None
+
+    def criar_versao(self, parametros: ParametrosPerfil, criado_em: datetime) -> Perfil:
+        with closing(self._conectar()) as conexao, conexao:
+            cursor = conexao.execute(
+                """
+                INSERT INTO perfis (versao, modelo, temperatura, top_k, limiar, criado_em)
+                VALUES ((SELECT COALESCE(MAX(versao), 0) + 1 FROM perfis), ?, ?, ?, ?, ?)
+                """,
+                (
+                    parametros.modelo,
+                    parametros.temperatura,
+                    parametros.top_k,
+                    parametros.limiar,
+                    criado_em.isoformat(),
+                ),
+            )
+            return Perfil(cursor.lastrowid, parametros, criado_em)
+
+    def listar(self) -> list[Perfil]:
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute("SELECT * FROM perfis ORDER BY versao").fetchall()
+        return [self._perfil(linha) for linha in linhas]
+
+    @staticmethod
+    def _perfil(linha: sqlite3.Row) -> Perfil:
+        return Perfil(
+            versao=linha["versao"],
+            parametros=ParametrosPerfil(
+                modelo=linha["modelo"],
+                temperatura=linha["temperatura"],
+                top_k=linha["top_k"],
+                limiar=linha["limiar"],
+            ),
+            criado_em=datetime.fromisoformat(linha["criado_em"]),
+        )
 
 
 class FilaSqlite(_Banco):

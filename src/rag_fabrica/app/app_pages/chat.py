@@ -56,8 +56,20 @@ if pergunta := st.chat_input("Pergunte sobre o projeto", disabled=not escolhidos
     pedido = {"papel": "user", "texto": pergunta}
     st.session_state.mensagens.append(pedido)
     mostrar(pedido)
-    with st.spinner("Buscando nos repositórios..."):
-        resposta = casos.responder(pergunta, [por_nome[n] for n in escolhidos])
+    try:
+        with st.spinner("Buscando nos repositórios..."):
+            resposta = casos.responder(casos.usuario, pergunta, [por_nome[n] for n in escolhidos])
+    except ValueError as erro:
+        # Recusa do núcleo, como índice de outro embedder: a mensagem orienta.
+        st.error(str(erro), icon=":material/error:")
+        st.stop()
+    except Exception as erro:
+        # A falha já ficou em `consultas`; o tipo basta para o usuário (SPEC-006).
+        st.error(
+            f"Não consegui responder agora ({type(erro).__name__}). Tente de novo em instantes.",
+            icon=":material/error:",
+        )
+        st.stop()
     retorno = {"papel": "assistant", "texto": resposta.texto, "resposta": resposta}
     st.session_state.mensagens.append(retorno)
     mostrar(retorno)

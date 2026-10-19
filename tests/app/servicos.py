@@ -4,6 +4,7 @@ from rag_fabrica import composicao
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
 from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
+from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
@@ -31,6 +32,8 @@ def servicos_falsos(
     indice=None,
     catalogo=None,
     fila=None,
+    gerador=None,
+    perfis=None,
     usuario: Usuario | None = None,
     org: str | None = "fabrica-ifc",
 ) -> composicao.ServicosApp:
@@ -39,8 +42,12 @@ def servicos_falsos(
     catalogo = catalogo or fakes.CatalogoFalso()
     fila = fila or fakes.FilaFalsa()
     relogio = fakes.RelogioFalso()
+    perfis = perfis or fakes.PerfisFalso()
     return composicao.ServicosApp(
-        responder=Responder(embedder, indice, fakes.GeradorFalso(resposta), catalogo, relogio),
+        responder=Responder(
+            embedder, indice, gerador or fakes.GeradorFalso(resposta), catalogo, relogio,
+            perfis, fakes.PseudonimizadorFalso(),
+        ),
         listar_repositorios=ListarRepositorios(catalogo),
         usuario=usuario or composicao.usuario_local(),
         org=org,
@@ -61,4 +68,5 @@ def servicos_falsos(
         solicitar_reindexacao=SolicitarReindexacao(catalogo, fila, relogio),
         solicitar_remocao=SolicitarRemocao(catalogo, fila, relogio),
         pausar_repositorio=PausarRepositorio(catalogo),
+        criar_versao_perfil=CriarVersaoPerfil(perfis, relogio),
     )
