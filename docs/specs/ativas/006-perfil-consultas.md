@@ -92,12 +92,12 @@ Sem dependência nova: `hmac` e `hashlib` são da biblioteca padrão. Os contrat
 ## Tarefas
 
 1. [x] Domínio: `Perfil`, `ParametrosPerfil` e `Geracao`; `Consulta` com os campos novos (teste de validação).
-2. [ ] Portas `Perfis` e `Pseudonimizador`; `Gerador` com parâmetros e `Geracao`; fakes atualizados (`test_portas.py`).
+2. [x] Portas `Perfis` e `Pseudonimizador` e fakes (`test_portas.py`). A mudança do `Gerador` foi para a tarefa 6.
 3. [ ] SQLite: migração 008 (`perfis` com gatilhos e colunas de `consultas`) e `PerfisSqlite` (teste de imutabilidade).
 4. [ ] SQLite: `registrar_consulta` com os campos novos e `tipo_fonte`, `ramo` e `blob` em cada trecho (teste).
 5. [ ] Casos de uso `SemearPerfil` e `CriarVersaoPerfil`, com `exigir_admin` (teste).
-6. [ ] `responder` lendo o perfil ativo: top-k, limiar, modelo, temperatura, tokens, usuário pseudônimo e registro da falha (teste).
-7. [ ] Adaptadores: `GeradorGemini` com parâmetros por chamada e tokens; `PseudonimizadorHmac` (testes sem rede).
+6. [ ] Porta `Gerador` com modelo e temperatura por chamada e `Geracao`, no fake e no `GeradorGemini`; `responder` lendo o perfil ativo: top-k, limiar, modelo, temperatura, tokens, usuário pseudônimo e registro da falha (teste).
+7. [ ] Adaptador `PseudonimizadorHmac` (teste sem rede).
 8. [ ] Composição e chat: `RAG_SAL_PSEUDONIMO`, semente, `criar_versao_perfil`, usuário no `responder` e `st.error` na falha (testes da composição e do chat).
 9. [ ] Docs: `.env.example` e `visao-geral.md` (tabela `perfis`).
 10. [ ] Pendência herdada da SPEC-005: com a cota renovada, rodar `uv run rag-worker executar --uma-vez` (marca o job 12 como interrompido), pedir Sincronizar e Reindexar pela página Admin › Repositórios com o menor repositório ingerido, rodar o worker de novo e registrar a saída na Verificação. Sem código; entra no `/verificar`.
@@ -112,5 +112,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 ## Desvios e notas
 - **Pendência herdada da SPEC-005 (2026-10-18):** a SPEC-005 foi encerrada por decisão do humano com dois critérios sem o passo manual: "Reindexar" (job concluído e contagem por classe atualizada) e "Sincronizar" (pontas mostradas passam a ser as do remoto). Os testes automáticos passaram; o passo manual parou na cota diária de embedding. Para fechar: com a cota renovada, rodar `uv run rag-worker executar --uma-vez` (marca como interrompido o job 12, que ficou `executando`), pedir Sincronizar e Reindexar pela página Admin › Repositórios com o menor repositório ingerido e rodar o worker de novo. Registrar o resultado na Verificação desta spec.
+
+- **Tarefas 2, 6 e 7 (2026-10-19):** a mudança da porta `Gerador` saiu da tarefa 2 e o `GeradorGemini` saiu da tarefa 7; os dois foram para a tarefa 6, com o `responder`. Mudar a porta sem mudar quem a chama deixaria commits com testes quebrados. A porta recebe `modelo` e `temperatura` como argumentos, não um objeto `parametros`: o top-k e o limiar não são do gerador.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.

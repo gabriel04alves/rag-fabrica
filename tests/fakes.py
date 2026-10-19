@@ -20,6 +20,8 @@ from rag_fabrica.dominio import (
     LinhaInventario,
     MensagemCommit,
     MetadadosRepositorio,
+    ParametrosPerfil,
+    Perfil,
     Projeto,
     Ramo,
     Repositorio,
@@ -322,3 +324,29 @@ class RelogioFalso:
     def segundos(self) -> float:
         self._segundos += self.passo
         return self._segundos
+
+
+PARAMETROS = ParametrosPerfil(modelo="gerador-falso", temperatura=0.2, top_k=8, limiar=2.0)
+
+
+class PerfisFalso:
+    def __init__(self, parametros: ParametrosPerfil | None = PARAMETROS):
+        self.versoes: list[Perfil] = []
+        if parametros is not None:
+            self.criar_versao(parametros, datetime(2026, 10, 18, tzinfo=UTC))
+
+    def ativo(self) -> Perfil | None:
+        return self.versoes[-1] if self.versoes else None
+
+    def criar_versao(self, parametros: ParametrosPerfil, criado_em: datetime) -> Perfil:
+        perfil = Perfil(len(self.versoes) + 1, parametros, criado_em)
+        self.versoes.append(perfil)
+        return perfil
+
+    def listar(self) -> list[Perfil]:
+        return list(self.versoes)
+
+
+class PseudonimizadorFalso:
+    def pseudonimo(self, id_usuario: str) -> str:
+        return "p-" + hashlib.sha256(id_usuario.encode()).hexdigest()[:8]

@@ -24,6 +24,8 @@ from tests import fakes
         (fakes.HistoricoFalso({}), portas.Historico),
         (fakes.FilaFalsa(), portas.Fila),
         (fakes.RastreadorFalso(), portas.Rastreador),
+        (fakes.PerfisFalso(), portas.Perfis),
+        (fakes.PseudonimizadorFalso(), portas.Pseudonimizador),
     ],
 )
 def test_fake_cumpre_a_porta(fake, porta):

@@ -19,6 +19,8 @@ from rag_fabrica.dominio import (
     LinhaInventario,
     MensagemCommit,
     MetadadosRepositorio,
+    ParametrosPerfil,
+    Perfil,
     Projeto,
     Ramo,
     Repositorio,
@@ -188,6 +190,30 @@ class Fila(Protocol):
 
 
 @runtime_checkable
+class Perfis(Protocol):
+    """Versões do perfil, imutáveis (RF09, RNF03)."""
+
+    def ativo(self) -> Perfil | None:
+        """A versão mais recente, ou `None` antes da semente."""
+        ...
+
+    def criar_versao(self, parametros: ParametrosPerfil, criado_em: datetime) -> Perfil:
+        """Grava a versão seguinte; as anteriores nunca mudam."""
+        ...
+
+    def listar(self) -> list[Perfil]:
+        """Da mais antiga à mais recente."""
+        ...
+
+
+@runtime_checkable
+class Pseudonimizador(Protocol):
+    """Id estável e opaco do usuário para o log (RNF04)."""
+
+    def pseudonimo(self, id_usuario: str) -> str: ...
+
+
+@runtime_checkable
 class Relogio(Protocol):
     def agora(self) -> datetime: ...
 
@@ -205,6 +231,8 @@ __all__ = [
     "Historico",
     "IndiceVetorial",
     "Organizacao",
+    "Perfis",
+    "Pseudonimizador",
     "Rastreador",
     "Relogio",
     "Vetor",
