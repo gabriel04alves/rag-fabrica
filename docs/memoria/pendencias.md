@@ -14,7 +14,7 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 
 ## Bloqueiam a avaliação
 
-- [ ] **Meta de latência (RNF09):** a fatia mediu 5,0 s e 8,2 s por consulta com `gemini-3.8-flash` e uma só chamada ao LLM. Fixar a meta depois da SPEC-007, que acrescenta a reescrita da pergunta (revisão da SPEC-001). **Dado novo (verificação da SPEC-006, 2026-10-19):** uma consulta real no `fabricaNeeds_backEnd` levou 15,1 s com uma só chamada ao `gemini-3.8-flash`, com 2.084 tokens de entrada e 316 de saída. A latência e os tokens agora ficam em `consultas`.
+- [ ] **Meta de latência (RNF09):** a fatia mediu 5,0 s e 8,2 s por consulta com `gemini-3.8-flash` e uma só chamada ao LLM. Fixar a meta depois da SPEC-007, que acrescenta a reescrita da pergunta (revisão da SPEC-001). **Dado novo (verificação da SPEC-006, 2026-10-19):** uma consulta real no `fabricaNeeds_backEnd` levou 15,1 s com uma só chamada ao `gemini-3.8-flash`, com 2.084 tokens de entrada e 316 de saída. A latência e os tokens agora ficam em `consultas`. **Dado novo (verificação da SPEC-007, 2026-10-19):** 4,1 a 11,9 s sem histórico, 7,9 a 23,2 s com a reescrita e 0,4 s na abstenção pelo limiar, com o `gemini-3.8-flash`.
 
 - [ ] **Gerador:** escolher a versão do Gemini Flash e congelá-la. A POC usa o 2.5 Flash, e a API já anuncia o 3.8 Flash.
 - [ ] **Juiz do RAGAS:** escolher o modelo, diferente do gerador.
@@ -31,6 +31,9 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 - [x] **Versões quase iguais no top-k (revisão da SPEC-024):** com todos os ramos, a busca "Onde está definido o model de usuário no Django?" no `FabricaAD_backend` trouxe 4 versões do mesmo `usuario/models.py` entre os 5 primeiros. Decidir na SPEC-007 se a recuperação mantém só a versão mais próxima de cada caminho, antes do golden e da SPEC-010, porque muda o Recall@k. Fechada em 2026-10-19 (SPEC-007): fica um trecho por repositório, caminho e intervalo de linhas, o mais próximo.
 - [x] **Ramo na citação (revisão da SPEC-024):** o rótulo da fonte não mostra o ramo, e o código de um ramo de feature antigo parece ser o atual. Decidir na SPEC-007 se o rótulo e o prompt mostram o ramo quando ele não é o padrão (RF12). Fechada em 2026-10-19 (SPEC-007): o rótulo ganha "(ramo X)" e o trecho, o atributo `ramo`, quando ele não é o padrão.
 - [x] **Ordem de corte:** `docs/specs/README.md` ainda citava reduzir a SPEC-024 num atraso; ela foi entregue inteira. Fechada em 2026-10-18 no `/pr` da SPEC-024: o passo saiu da ordem de corte. A skill (`references/decisoes.md`) não citava a SPEC-024.
+
+- [ ] **Calibração do limiar sem vazamento (revisão da SPEC-007):** o limiar 0,40 do perfil semeado saiu de 23 consultas do humano num projeto só. Calibrar com o golden e avaliar nele infla a taxa de abstenção correta e a configuração Cruzado. Calibrar num conjunto separado do golden, de perguntas legítimas e fora do domínio em mais de um projeto, e congelar o perfil antes da rodada (SPEC-004 e SPEC-010).
+- [ ] **Comportamento fixo sem registro (revisão da SPEC-007):** o texto das instruções, o limite `ceil(k/2)` por repositório, as `N_MENSAGENS` do histórico e a temperatura da reescrita mudam a resposta, mas `consultas` só grava a versão do perfil. Gravar uma versão ou hash desse comportamento em cada consulta e rodada (RNF03), na SPEC-010.
 
 ## Escopo
 
