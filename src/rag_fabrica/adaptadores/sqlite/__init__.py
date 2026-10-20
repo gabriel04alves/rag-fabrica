@@ -269,7 +269,7 @@ class CatalogoSqlite(_Banco):
         with closing(self._conectar()) as conexao:
             linhas = conexao.execute(
                 f"""
-                SELECT criada_em, pergunta, escopo, ativos, latencia_ms, projeto_id, projeto,
+                SELECT criada_em, escopo, ativos, latencia_ms, projeto_id, projeto,
                        abstencao, origem_abstencao, erro, tokens_entrada, tokens_saida
                 FROM consultas {filtro}
                 ORDER BY criada_em, id
@@ -595,7 +595,6 @@ def _consulta_registrada(linha: sqlite3.Row) -> ConsultaRegistrada:
     """Linhas da fatia vertical têm as colunas da SPEC-006 em diante nulas."""
     return ConsultaRegistrada(
         criada_em=datetime.fromisoformat(linha["criada_em"]),
-        pergunta=linha["pergunta"],
         escopo=tuple(json.loads(linha["escopo"])),
         latencia_ms=linha["latencia_ms"],
         classes=frozenset(ClasseAtivo(a["classe"]) for a in json.loads(linha["ativos"])),

@@ -75,6 +75,8 @@ def test_painel_mostra_numeros_graficos_e_perguntas_sem_resposta(app, catalogo):
     tabela = at.dataframe[0].value
     assert list(tabela["Via"]) == ["limiar"]
     assert list(tabela["Projeto"]) == ["Portal"]
+    assert list(tabela["Classes"]) == ["A3 raciocinio"]
+    assert "Pergunta" not in tabela.columns
 
 
 def test_trocar_o_periodo_inclui_consultas_antigas(app, catalogo):
@@ -86,13 +88,12 @@ def test_trocar_o_periodo_inclui_consultas_antigas(app, catalogo):
     assert len(at.dataframe[0].value) == 2
 
 
-def test_painel_nao_mostra_email_nem_segredo(app, catalogo):
+def test_painel_nao_mostra_o_texto_da_pergunta(app, catalogo):
     at = app(servicos_falsos(catalogo=catalogo))
     at.switch_page(PAINEL).run()
 
     tela = repr(at.dataframe[0].value.to_dict()) + " ".join(str(e.value) for e in at.markdown)
-    assert "ana@ifc.edu.br" not in tela and TOKEN not in tela
-    assert "[e-mail removido]" in tela
+    assert "ana@ifc.edu.br" not in tela and TOKEN not in tela and "pôs" not in tela
 
 
 def test_rotulo_da_classe_traz_o_codigo_da_tese():

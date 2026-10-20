@@ -1,24 +1,19 @@
-"""Painel de uso: consultas por dia, projeto e classe, e as perguntas sem resposta (RF16, C4).
+"""Painel de uso: consultas por dia, projeto e classe, e as abstenções (RF16, C4).
 
-As perguntas que terminaram em abstenção são lacunas de documentação da
-Fábrica (objetivo específico 6).
+As abstenções apontam lacunas de documentação da Fábrica (objetivo específico 6),
+por projeto, escopo e classe; o texto da pergunta não chega ao admin.
 """
 
-import re
 from collections import Counter
 from dataclasses import replace
 from datetime import date, datetime, time, timedelta, tzinfo
 from statistics import median
 
 from rag_fabrica.aplicacao.acesso import exigir_admin
-from rag_fabrica.aplicacao.segredos import mascarar
 from rag_fabrica.dominio import ClasseAtivo, ConsultaRegistrada, Painel, Usuario
 from rag_fabrica.portas import Catalogo, Relogio
 
 SEM_PROJETO = "Sem projeto"
-MASCARA_EMAIL = "[e-mail removido]"
-
-_EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 
 
 class PainelDeUso:
@@ -58,13 +53,8 @@ class PainelDeUso:
             por_dia=_por_dia(consultas, inicio, hoje),
             por_projeto=_por_projeto(consultas),
             por_classe=_por_classe(consultas),
-            sem_resposta=[replace(c, pergunta=_ocultar(c.pergunta)) for c in sem_resposta],
+            sem_resposta=sem_resposta,
         )
-
-
-def _ocultar(pergunta: str) -> str:
-    """O painel não exibe e-mail (RNF04) nem segredo digitado na pergunta (RF18)."""
-    return _EMAIL.sub(MASCARA_EMAIL, mascarar(pergunta)[0])
 
 
 def _mediana(valores) -> float | None:

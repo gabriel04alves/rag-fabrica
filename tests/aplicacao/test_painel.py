@@ -1,3 +1,4 @@
+from dataclasses import fields
 from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -8,6 +9,7 @@ from rag_fabrica.dominio import (
     AcessoNegado,
     ClasseAtivo,
     Consulta,
+    ConsultaRegistrada,
     OrigemAbstencao,
     Papel,
     Resposta,
@@ -130,26 +132,23 @@ def test_por_classe_conta_cada_consulta_uma_vez_por_classe():
 
 def test_sem_resposta_lista_as_abstencoes_da_mais_recente_no_fuso_local():
     painel = _painel(
-        _consulta("antiga", AGORA - timedelta(days=1), abstencao=True, origem=OrigemAbstencao.LIMIAR),
-        _consulta("respondida", abstencao=False),
-        _consulta("com erro", erro="x"),
-        _consulta("nova", AGORA, abstencao=True, origem=OrigemAbstencao.MODELO, projeto="Portal"),
+        _consulta(criada_em=AGORA - timedelta(days=1), abstencao=True, origem=OrigemAbstencao.LIMIAR, projeto="Antigo"),
+        _consulta(abstencao=False, projeto="Respondida"),
+        _consulta(erro="x", projeto="Com erro"),
+        _consulta(criada_em=AGORA, abstencao=True, origem=OrigemAbstencao.MODELO, projeto="Portal"),
     )
 
-    assert [c.pergunta for c in painel.sem_resposta] == ["nova", "antiga"]
+    assert [c.projeto for c in painel.sem_resposta] == ["Portal", "Antigo"]
     nova = painel.sem_resposta[0]
     assert nova.origem_abstencao is OrigemAbstencao.MODELO and nova.projeto == "Portal"
     assert nova.criada_em == AGORA and nova.criada_em.tzinfo == FUSO
 
 
-def test_sem_resposta_oculta_email_e_segredo_da_pergunta():
-    """RNF04 e RF18: o banco guarda a pergunta crua até a SPEC-014; o painel mascara."""
+def test_o_painel_nao_carrega_o_texto_da_pergunta():
+    """Pedido do humano: o admin não vê o conteúdo da pergunta, e com ele nenhum e-mail
+    (RNF04) nem segredo digitado (RF18). O texto nem sai do banco."""
     token = "ghp_" + "a" * 36
-    painel = _painel(
-        _consulta(f"O fulano.silva@ifc.edu.br usou {token} no deploy?", abstencao=True),
-    )
+    painel = _painel(_consulta(f"O fulano.silva@ifc.edu.br usou {token} no deploy?", abstencao=True))
 
-    [pergunta] = [c.pergunta for c in painel.sem_resposta]
-    assert "@" not in pergunta and "fulano.silva" not in pergunta
-    assert token not in pergunta
-    assert "[e-mail removido]" in pergunta and "[segredo removido]" in pergunta
+    assert "pergunta" not in {f.name for f in fields(ConsultaRegistrada)}
+    assert "fulano" not in repr(painel) and token not in repr(painel)

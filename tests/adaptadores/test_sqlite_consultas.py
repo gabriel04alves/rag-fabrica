@@ -69,12 +69,12 @@ def test_le_de_volta_o_que_registrar_consulta_gravou(catalogo):
 
 
 def test_filtra_pela_data_inicial_mesmo_em_outro_fuso(catalogo):
-    catalogo.registrar_consulta(_consulta("antes", INSTANTE - timedelta(days=8)))
-    catalogo.registrar_consulta(_consulta("depois", INSTANTE))
+    catalogo.registrar_consulta(_consulta("antes", INSTANTE - timedelta(days=8), latencia_ms=1))
+    catalogo.registrar_consulta(_consulta("depois", INSTANTE, latencia_ms=2))
 
     desde = (INSTANTE - timedelta(days=7)).astimezone(timezone(timedelta(hours=-3)))
 
-    assert [c.pergunta for c in catalogo.listar_consultas(desde)] == ["depois"]
+    assert [c.latencia_ms for c in catalogo.listar_consultas(desde)] == [2]
 
 
 def test_linha_da_fatia_vertical_vira_sem_projeto_e_abstencao_desconhecida(catalogo, tmp_path):
@@ -88,7 +88,6 @@ def test_linha_da_fatia_vertical_vira_sem_projeto_e_abstencao_desconhecida(catal
     assert catalogo.listar_consultas(None) == [
         ConsultaRegistrada(
             criada_em=INSTANTE,
-            pergunta="antiga",
             escopo=("fabrica-ifc/portal",),
             latencia_ms=50,
             classes=frozenset({ClasseAtivo.DOCUMENTACAO}),

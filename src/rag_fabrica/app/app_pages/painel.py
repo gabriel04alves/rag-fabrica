@@ -1,6 +1,6 @@
-"""Admin › Painel: uso do assistente e perguntas sem resposta (RF16, C4).
+"""Admin › Painel: uso do assistente e consultas sem resposta (RF16, C4).
 
-As perguntas que terminaram em abstenção são lacunas de documentação da Fábrica.
+As abstenções apontam lacunas de documentação da Fábrica. O texto da pergunta não aparece.
 """
 
 import streamlit as st
@@ -74,14 +74,17 @@ with st.container(horizontal=True):
             alt="Consultas que recuperaram ao menos um trecho de cada classe, de A1 a A5",
         )
 
-st.subheader("Perguntas sem resposta")
-st.caption("Abstenções do período, da mais recente. Cada uma aponta uma lacuna de documentação.")
+st.subheader("Consultas sem resposta")
+st.caption(
+    "Abstenções do período, da mais recente. Cada uma aponta uma lacuna de documentação no "
+    "projeto e no escopo consultados. O texto da pergunta não é exibido."
+)
 if painel.sem_resposta:
     st.dataframe(
         tabela_sem_resposta(painel.sem_resposta),
         hide_index=True,
         column_config={"Data": st.column_config.DatetimeColumn(format="DD/MM/YYYY HH:mm")},
-        alt="Perguntas que terminaram em abstenção, com data, projeto, escopo e via",
+        alt="Consultas que terminaram em abstenção, com data, projeto, escopo, classes recuperadas e via",
     )
 else:
     st.caption("Nenhuma abstenção no período.")

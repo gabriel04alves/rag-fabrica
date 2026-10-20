@@ -132,13 +132,13 @@ def series_do_painel(painel: Painel) -> dict[str, list[dict]]:
 
 
 def tabela_sem_resposta(consultas: list[ConsultaRegistrada]) -> list[dict]:
-    """A pergunta já vem mascarada do caso de uso (RNF04, RF18)."""
+    """Sem o texto da pergunta, que o caso de uso nem recebe (RNF04, RF18)."""
     return [
         {
             "Data": c.criada_em.replace(tzinfo=None),
-            "Pergunta": c.pergunta,
             "Projeto": c.projeto or "",
             "Escopo": ", ".join(c.escopo),
+            "Classes": ", ".join(rotulo_classe(k) for k in ClasseAtivo if k in c.classes),
             "Via": c.origem_abstencao.value if c.origem_abstencao else "",
         }
         for c in consultas

@@ -248,7 +248,6 @@ def registrada(consulta: Consulta) -> ConsultaRegistrada:
     resposta = consulta.resposta
     return ConsultaRegistrada(
         criada_em=consulta.criada_em,
-        pergunta=consulta.pergunta,
         escopo=tuple(consulta.repositorios),
         latencia_ms=consulta.latencia_ms,
         classes=frozenset(t.chunk.classe for t in consulta.trechos),

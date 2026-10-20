@@ -9,10 +9,10 @@ from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
 @dataclass(frozen=True)
 class ConsultaRegistrada:
-    """Uma linha de `consultas` como o painel a lê. Sem o usuário: o painel não precisa dele (RNF04)."""
+    """Uma linha de `consultas` como o painel a lê. Sem o usuário e sem o texto da pergunta:
+    o admin não vê o conteúdo do que foi perguntado, nem e-mail ou segredo digitado nele (RNF04, RF18)."""
 
     criada_em: datetime
-    pergunta: str
     escopo: tuple[str, ...]
     latencia_ms: int
     classes: frozenset[ClasseAtivo] = frozenset()  # classes recuperadas, distintas

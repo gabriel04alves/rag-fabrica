@@ -81,7 +81,7 @@ def test_catalogo_falso_lista_consultas_desde_uma_data():
         )
     )
 
-    assert [c.pergunta for c in catalogo.listar_consultas(None)] == ["antiga", "nova"]
+    assert [c.latencia_ms for c in catalogo.listar_consultas(None)] == [10, 20]
     [registrada] = catalogo.listar_consultas(datetime(2026, 10, 1, tzinfo=UTC))
     assert registrada.classes == frozenset({ClasseAtivo.DOCUMENTACAO})
     assert registrada.abstencao is True

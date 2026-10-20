@@ -91,7 +91,7 @@ Sem dependência nova e sem ADR: `zoneinfo` é da biblioteca padrão.
 - [x] 4. Composição: `painel_de_uso` em `ServicosApp` e o fuso (teste da composição).
 - [x] 5. Página Admin › Painel, navegação e tabela das abstenções (`AppTest`).
 - [x] 6. Documentos: `visao-geral.md` (página e porta) e `estado.md`.
-- [ ] 7. Tirar o texto da pergunta do painel (pedido do humano depois da verificação): `ConsultaRegistrada` sem `pergunta`, o adaptador não a lê, o caso de uso não mascara mais e a tabela ganha a coluna das classes recuperadas (testes).
+- [x] 7. Tirar o texto da pergunta do painel (pedido do humano depois da verificação): `ConsultaRegistrada` sem `pergunta`, o adaptador não a lê, o caso de uso não mascara mais e a tabela ganha a coluna das classes recuperadas (testes).
 
 ## Verificação
 
