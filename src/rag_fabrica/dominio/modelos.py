@@ -250,6 +250,7 @@ class ResultadoIngestao:
     # Caminhos distintos por classe: o arquivo, não a versão (métrica C1).
     arquivos_por_classe: dict[ClasseAtivo, int] = field(default_factory=dict)
     textos_embeddados: int = 0  # o custo de embedding da ingestão
+    commits_sem_handle: int = 0  # autor sem conta no GitHub ligada ao e-mail (RF13)
 
 
 @dataclass(frozen=True)

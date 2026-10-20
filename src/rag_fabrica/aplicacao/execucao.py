@@ -79,6 +79,7 @@ def resultado_da_ingestao(resultado: ResultadoIngestao) -> dict[str, Any]:
         "ativos_por_tipo": {t.value: n for t, n in resultado.ativos_por_tipo.items()},
         "segredos_mascarados": resultado.segredos_mascarados,
         "discussoes_truncadas": resultado.discussoes_truncadas,
+        "commits_sem_handle": resultado.commits_sem_handle,
         "indice": resultado.parametros_indice,
         # Todos os ramos (SPEC-024): as pontas reproduzem o índice (RNF03).
         "ramos": {r.nome: r.sha for r in indexado.ramos},

@@ -20,6 +20,7 @@ from rag_fabrica.dominio import (
     ClasseAtivo,
     Discussao,
     Estimativa,
+    MensagemCommit,
     Repositorio,
     RepositorioIndexado,
     ResultadoIngestao,
@@ -29,6 +30,7 @@ from rag_fabrica.portas import (
     Coletor,
     Embedder,
     Historico,
+    Identidades,
     IndiceVetorial,
     Rastreador,
     Relogio,
@@ -56,6 +58,7 @@ class Ingerir:
         *,
         historico: Historico,
         rastreador: Rastreador,
+        identidades: Identidades | None = None,
         janela: Janela = JANELA_PADRAO,
     ):
         self._coletor = coletor
@@ -65,6 +68,7 @@ class Ingerir:
         self._relogio = relogio
         self._historico = historico
         self._rastreador = rastreador
+        self._identidades = identidades
         self._janela = janela
 
     def __call__(self, repositorio: Repositorio, reprocessar: bool = False) -> ResultadoIngestao:
@@ -97,6 +101,7 @@ class Ingerir:
             blobs_distintos=preparo.blobs_distintos,
             textos_embeddados=len(textos),
             arquivos_por_classe=preparo.arquivos_por_classe,
+            commits_sem_handle=preparo.commits_sem_handle,
         )
 
     def estimar(self, repositorio: Repositorio, atualizar: bool = True) -> Estimativa:
@@ -116,12 +121,29 @@ class Ingerir:
         discussoes = self._rastreador.discussoes(repositorio, atualizar=atualizar)
         captura = self._coletor.capturar(repositorio, atualizar=atualizar)
         mensagens = self._historico.mensagens(repositorio)
+        logins = self._logins(repositorio, mensagens, atualizar)
 
-        ativos, segredos = montar_ativos(captura, discussoes, mensagens)
+        ativos, segredos = montar_ativos(captura, discussoes, mensagens, logins)
         chunks = [chunk for ativo in ativos for chunk in self._chunks(repositorio, ativo)]
         if not chunks:
             raise ValueError(f"{repositorio.nome_completo}: nenhum ativo ingerível")
-        return _Preparo(captura, discussoes, ativos, segredos, chunks)
+        sem_handle = sum(1 for m in mensagens if m.autor in logins and logins[m.autor] is None)
+        return _Preparo(captura, discussoes, ativos, segredos, chunks, sem_handle)
+
+    def _logins(
+        self, repositorio: Repositorio, mensagens: list[MensagemCommit], atualizar: bool
+    ) -> dict[str, str | None]:
+        """Login de cada autor opaco, pelo SHA de um commit dele (RF13, RNF04)."""
+        if self._identidades is None:
+            return {}
+        representantes: dict[str, str] = {}
+        for mensagem in mensagens:
+            if mensagem.autor:
+                representantes.setdefault(mensagem.autor, mensagem.sha)
+        if not representantes:
+            return {}
+        por_sha = self._identidades.logins(repositorio, list(representantes.values()), atualizar=atualizar)
+        return {autor: por_sha.get(sha) for autor, sha in representantes.items()}
 
     def _chunks(self, repositorio: Repositorio, ativo: Ativo) -> list[Chunk]:
         hash_ativo = hashlib.sha256(ativo.texto.encode("utf-8")).hexdigest()
@@ -139,6 +161,7 @@ class Ingerir:
                 blob=ativo.blob,
                 ramos=ativo.ramos,
                 ramo=ativo.ramo,
+                autores=ativo.autores,
             )
             for inicio, fim, texto in janelas_com_cabecalho(ativo.texto, self._janela, ativo.cabecalho)
         ]
@@ -153,6 +176,7 @@ class _Preparo:
     ativos: list[Ativo]
     segredos: int
     chunks: list[Chunk]
+    commits_sem_handle: int = 0
 
     @property
     def blobs_distintos(self) -> int:
