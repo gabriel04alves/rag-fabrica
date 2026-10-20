@@ -1,6 +1,6 @@
 # SPEC-008: Autoria na resposta e "quem sabe sobre X"
 
-- **Status:** Aprovada (2026-10-19)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF13, RNF04 (e a sugestão de autores na abstenção do RF14)
 - **CBBs:** B4
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-007
 - **Marco:** Núcleo (2026-10-25)
 - **Branch:** `feat/008-autoria`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#18](https://github.com/gabriel04alves/rag-fabrica/pull/18)
 
 ## Objetivo
 
