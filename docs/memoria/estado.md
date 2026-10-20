@@ -36,7 +36,7 @@
 ## Próximo passo
 
 1. Revisar e fazer o `/merge` do PR #16 (SPEC-007), e dos PRs #15, #12, #14 e #10, se ainda não foi feito.
-2. `/plano 008` (autoria na resposta e sugestão de autores na abstenção), que depende da SPEC-007.
+2. `/plano 008` (autoria na resposta e sugestão de autores na abstenção), a primeira elegível do roadmap revisado em 2026-10-19. Depois, a SPEC-009 (Docker Compose).
 3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador. Calibrar o limiar num conjunto separado do golden.
 
 ## Prazos conhecidos
@@ -99,3 +99,4 @@
 | 2026-10-19 | SPEC-006 verificada (374 testes, passo manual da SPEC-005 com o `fabricaNeeds_backEnd`) e revisada, sem ajustes; quatro pendências novas |
 | 2026-10-19 | SPEC-006 concluída |
 | 2026-10-19 | SPEC-007 concluída |
+| 2026-10-19 | Roadmap revisado: SPEC-029 para Complementos, SPEC-026 e 027 para Avaliação, critérios de calibração e de registro nas SPEC-004 e 010 |
