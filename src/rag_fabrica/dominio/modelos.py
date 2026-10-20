@@ -160,6 +160,7 @@ class Fonte:
     linha_final: int
     classe: ClasseAtivo
     tipo_fonte: TipoFonte
+    ramo: str = ""  # só quando não é o padrão: código de outro ramo não parece o atual
 
     def permalink(self) -> str:
         if not self.tipo_fonte.e_arquivo:
@@ -180,7 +181,8 @@ class Fonte:
                 return f"PR #{numero}"
             case TipoFonte.COMMIT:
                 return f"commit {numero[:7]}"
-        return f"{self.caminho}, L{self.linha_inicial}–L{self.linha_final}"
+        rotulo = f"{self.caminho}, L{self.linha_inicial}–L{self.linha_final}"
+        return f"{rotulo} (ramo {self.ramo})" if self.ramo else rotulo
 
 
 @dataclass(frozen=True)
@@ -204,7 +206,9 @@ class Chunk:
         versao = f"@{self.blob[:12]}" if self.blob else ""
         return f"{self.caminho}{versao}:{self.linha_inicial}-{self.linha_final}"
 
-    def fonte(self) -> Fonte:
+    def fonte(self, ramo_padrao: str = "") -> Fonte:
+        """Sem o ramo padrão conhecido, a fonte fica sem ramo."""
+        fora_do_padrao = bool(ramo_padrao) and self.ramo not in ("", ramo_padrao)
         return Fonte(
             repositorio=self.repositorio,
             caminho=self.caminho,
@@ -213,6 +217,7 @@ class Chunk:
             linha_final=self.linha_final,
             classe=self.classe,
             tipo_fonte=self.tipo_fonte,
+            ramo=self.ramo if fora_do_padrao else "",
         )
 
 
@@ -257,6 +262,7 @@ class Resposta:
     fontes: list[Fonte]
     # Falso quando o modelo não citou nada e as fontes são os trechos consultados.
     fontes_citadas: bool = True
+    abstencao: bool = False  # sem evidência acima do limiar (RF14)
 
 
 @dataclass(frozen=True)
@@ -285,3 +291,7 @@ class Consulta:
     tokens_entrada: int | None = None
     tokens_saida: int | None = None
     erro: str | None = None  # a falha também fica registrada (C4)
+    projeto_id: int | None = None
+    projeto: str | None = None  # o nome na hora da consulta: projetos podem ser renomeados
+    conversa_id: int | None = None
+    pergunta_reescrita: str | None = None  # a pergunta autônoma que foi à busca (RF06)

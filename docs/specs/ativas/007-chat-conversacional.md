@@ -112,7 +112,7 @@ Sem contrato novo: `conversas.py` fica na aplicação, e o adaptador, em `adapta
 
 ## Tarefas
 
-- [ ] 1. Domínio: `Conversa`, `Mensagem`, `abstencao` em `Resposta`, campos novos em `Consulta`, ramo em `Fonte` (testes)
+- [x] 1. Domínio: `Conversa`, `Mensagem`, `abstencao` em `Resposta`, campos novos em `Consulta`, ramo em `Fonte` (testes)
 - [ ] 2. Migração 009 e `ConversasSqlite`, com as colunas novas de `consultas` (testes do adaptador)
 - [ ] 3. Recuperação: dedup por caminho e linhas e limite por repositório (testes)
 - [ ] 4. Prompt: regras de segredo e histórico, ramo no trecho, prompt de reescrita; `contem_segredo` (testes do montador)
