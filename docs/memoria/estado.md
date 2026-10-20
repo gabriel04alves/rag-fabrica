@@ -5,7 +5,7 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-007** (chat conversacional com escopo e abstenção): tarefas concluídas em 2026-10-19, na branch `feat/007-chat-conversacional` ([PR #16](https://github.com/gabriel04alves/rag-fabrica/pull/16), em rascunho). 423 testes e 6 contratos passam; faltam os passos manuais da verificação. As pendências de dedup no top-k, de ramo na citação e de campos em `consultas` foram decididas no plano. Para o segredo na pergunta, a decisão foi um alerta do modelo, sem máscara.
+- **SPEC-007** (chat conversacional com escopo e abstenção): tarefas concluídas em 2026-10-19, na branch `feat/007-chat-conversacional` ([PR #16](https://github.com/gabriel04alves/rag-fabrica/pull/16), em rascunho). A primeira verificação falhou na abstenção real; a correção (marcador `SEM_EVIDENCIA` e limiar inicial 0,40, tarefas 9 e 10) está feita, com 427 testes e 6 contratos passando. As pendências de dedup no top-k, de ramo na citação e de campos em `consultas` foram decididas no plano. Para o segredo na pergunta, a decisão foi um alerta do modelo, sem máscara.
 - **SPEC-006** (perfil versionado e registro de consultas) foi concluída em 2026-10-19 e está em [`finalizadas/`](../specs/finalizadas/006-perfil-consultas.md). O [PR #15](https://github.com/gabriel04alves/rag-fabrica/pull/15) está pronto para revisão.
   - Verificada: 374 testes, 6 contratos e o passo manual de Sincronizar e Reindexar herdado da SPEC-005, com o `fabricaNeeds_backEnd`. Uma consulta real gravou perfil, modelo, embedder, tokens (2.084 e 316), 15,1 s e o usuário pseudônimo.
   - Revisada sem ajustes; quatro pendências novas: perfil fixo na avaliação (SPEC-010), campos que faltam em `consultas` (SPEC-007, 010 e 013), segredo na pergunta e no erro (SPEC-007 ou 014) e id cru em `jobs` (SPEC-014).
@@ -32,7 +32,7 @@
 
 ## Próximo passo
 
-1. `/verificar` da SPEC-007: passos manuais com um projeto real (acompanhamento "e no frontend?", reabrir conversa, projeto inexistente, resposta em português) e a latência com a reescrita, para a pendência do RNF09.
+1. `/verificar` da SPEC-007 de novo: criar a v2 do perfil com limiar 0,40 no banco local e repetir a pergunta do Zeppelin e o acompanhamento.
 2. Revisar e fazer o `/merge` dos PRs #15, #12, #14 e #10, se ainda não foi feito.
 3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
