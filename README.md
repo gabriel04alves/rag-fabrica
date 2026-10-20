@@ -2,7 +2,7 @@
 
 Artefato do TCC de Gabriel Alves: um assistente que responde perguntas sobre os projetos da organização a partir do código, da documentação, das issues e dos PRs do GitHub, citando as fontes e indicando quem trabalhou em cada parte.
 
-> **Status:** especificação concluída, código ainda não iniciado. Veja [`docs/memoria/estado.md`](docs/memoria/estado.md).
+> **Status:** em implementação. Veja [`docs/memoria/estado.md`](docs/memoria/estado.md).
 
 ## O que o sistema faz
 
@@ -49,9 +49,26 @@ Só o worker escreve no índice; o app e a CLI só leem. Detalhes em [`docs/arqu
 
 O motivo de cada escolha está nos [ADRs](docs/adr/README.md).
 
-## Como rodar
+## Como subir com Docker Compose
 
-Até a SPEC-002. O Docker Compose chega com a SPEC-009.
+É a forma de entrega (RNF07): basta o Docker com o Compose, sem Python na máquina.
+
+```sh
+cp .env.example .env              # preencha GEMINI_API_KEY, GEMINI_MODELO_GERADOR, GITHUB_TOKEN, GITHUB_ORG e RAG_SAL_PSEUDONIMO
+docker compose up --build -d      # constrói a imagem e sobe o app e o worker
+```
+
+O app fica em <http://localhost:8501>, só na própria máquina. Se a porta estiver ocupada, use outra: `RAG_PORTA=8502 docker compose up -d`.
+
+- **Dados:** a camada bruta, o Chroma e o `catalogo.db` ficam no volume `rag-fabrica_dados`, em `/dados` nos contêineres, e sobrevivem a `docker compose down`. `docker compose down -v` apaga o volume.
+- **Segredos:** o `.env` não entra na imagem; o Compose passa as variáveis aos contêineres em tempo de execução (RNF05). O `RAG_DIR_DADOS` do `.env` é ignorado no contêiner.
+- **Worker:** `docker compose logs -f worker` acompanha a fila. A CLI do worker roda no contêiner: `docker compose run --rm worker rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]`.
+- **Dados que já existem em `dados/`:** com a pilha parada, copie-os para o volume com `docker compose run --rm -v "$PWD/dados:/origem:ro" worker cp -a /origem/. /dados/`.
+- **Atualizar:** depois de um `git pull`, `docker compose up --build -d` reconstrói a imagem com o `uv.lock` novo.
+
+O volume nomeado é de propósito: o SQLite em modo WAL precisa de lock compartilhado entre os dois contêineres, o que falha numa pasta do host em `/mnt/c` (WSL) ou com dono diferente.
+
+## Como rodar para desenvolver
 
 ```sh
 uv sync                                          # Python 3.13 e dependências do uv.lock
@@ -80,6 +97,9 @@ Fluxo do admin: em Admin › Inventário, "Atualizar inventário" pede o levanta
 │   └── skills/          # skills do agente, incluindo tcc-rag-fabrica (contexto acadêmico)
 ├── pyproject.toml       # dependências e contratos do import-linter
 ├── uv.lock
+├── Dockerfile           # imagem única do app e do worker
+├── compose.yaml         # serviços app e worker e o volume dados
+├── .env.example         # variáveis, sem valores
 ├── src/rag_fabrica/     # código: domínio, portas, aplicação, adaptadores, composição, app e cli
 ├── tests/               # testes, com fakes das portas em tests/fakes.py
 ├── .github/             # template de PR e CI

@@ -91,7 +91,7 @@ Serve o RNF07 (sobe com um comando), o RNF08 (mesmo lock e Python 3.13) e o RNF0
 2. [x] `Dockerfile` e `.dockerignore`: imagem única com `git`, `uv` fixado, `uv sync --locked --no-dev`, usuário sem privilégio e `/dados`.
 3. [x] `compose.yaml`: serviços `app` e `worker`, `env_file`, `RAG_DIR_DADOS=/dados`, volume `dados`, porta em `127.0.0.1`, healthcheck do app.
 4. [x] CI: job `imagem` com o `.env` sentinela, `test_ambiente.py` dentro da imagem e `docker compose config`.
-5. [ ] Documentação: README (como subir, dados, migração de `dados/`), `AGENTS.md` (comandos) e `visao-geral.md` (contêineres).
+5. [x] Documentação: README (como subir, dados, migração de `dados/`), `AGENTS.md` (comandos) e `visao-geral.md` (contêineres).
 
 ## Verificação
 
