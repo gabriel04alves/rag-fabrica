@@ -85,7 +85,7 @@ Sem dependência nova e sem ADR: `zoneinfo` é da biblioteca padrão.
 
 ## Tarefas
 
-- [ ] 1. Domínio `ConsultaRegistrada` e `Painel`, e a porta `Catalogo.listar_consultas`, com o catálogo falso (teste de porta).
+- [x] 1. Domínio `ConsultaRegistrada` e `Painel`, e a porta `Catalogo.listar_consultas`, com o catálogo falso (teste de porta).
 - [ ] 2. `CatalogoSqlite.listar_consultas`, com classes a partir de `ativos` e linhas antigas com colunas nulas (teste do adaptador).
 - [ ] 3. Caso de uso `PainelDeUso`: papel de admin, período, agregações, medianas e ocultação de e-mail e segredo (testes).
 - [ ] 4. Composição: `painel_de_uso` em `ServicosApp` e o fuso (teste da composição).

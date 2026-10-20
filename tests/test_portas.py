@@ -56,3 +56,34 @@ def test_adaptadores_do_inventario_cumprem_as_portas(tmp_path):
     coletor = ColetorGit(tmp_path, token=None)
     assert isinstance(coletor, portas.Historico) and isinstance(coletor, portas.Coletor)
     assert isinstance(RastreadorGitHub("t", tmp_path), portas.Rastreador)
+
+
+def test_catalogo_falso_lista_consultas_desde_uma_data():
+    from datetime import UTC, datetime
+
+    from rag_fabrica.dominio import ClasseAtivo, Consulta, OrigemAbstencao, Resposta, Trecho
+
+    catalogo = fakes.CatalogoFalso()
+    antiga = datetime(2026, 9, 1, tzinfo=UTC)
+    nova = datetime(2026, 10, 18, tzinfo=UTC)
+    catalogo.registrar_consulta(Consulta("antiga", ["fabrica-ifc/portal"], [], "m", 10, antiga))
+    catalogo.registrar_consulta(
+        Consulta(
+            "nova",
+            ["fabrica-ifc/portal"],
+            [Trecho(fakes.chunk("README.md", "texto", ClasseAtivo.DOCUMENTACAO), 0.1)],
+            "m",
+            20,
+            nova,
+            resposta=Resposta("Não sei", [], abstencao=True, origem_abstencao=OrigemAbstencao.LIMIAR),
+            projeto_id=1,
+            projeto="Portal",
+        )
+    )
+
+    assert [c.pergunta for c in catalogo.listar_consultas(None)] == ["antiga", "nova"]
+    [registrada] = catalogo.listar_consultas(datetime(2026, 10, 1, tzinfo=UTC))
+    assert registrada.classes == frozenset({ClasseAtivo.DOCUMENTACAO})
+    assert registrada.abstencao is True
+    assert registrada.origem_abstencao is OrigemAbstencao.LIMIAR
+    assert (registrada.projeto_id, registrada.projeto) == (1, "Portal")

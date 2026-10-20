@@ -14,6 +14,7 @@ from rag_fabrica.dominio import (
     Chunk,
     Commit,
     Consulta,
+    ConsultaRegistrada,
     Conversa,
     Discussao,
     Discussoes,
@@ -209,6 +210,11 @@ class CatalogoFalso:
     def registrar_consulta(self, consulta: Consulta) -> None:
         self.consultas.append(consulta)
 
+    def listar_consultas(self, desde: datetime | None) -> list[ConsultaRegistrada]:
+        return [
+            registrada(c) for c in self.consultas if desde is None or c.criada_em >= desde
+        ]
+
     def salvar_inventario(self, linhas) -> None:
         self.inventario = list(linhas)
 
@@ -235,6 +241,25 @@ class CatalogoFalso:
 
     def listar_projetos(self) -> list[Projeto]:
         return sorted(self.projetos.values(), key=lambda p: p.nome)
+
+
+def registrada(consulta: Consulta) -> ConsultaRegistrada:
+    """O que o `CatalogoSqlite` devolveria da linha gravada por `registrar_consulta`."""
+    resposta = consulta.resposta
+    return ConsultaRegistrada(
+        criada_em=consulta.criada_em,
+        pergunta=consulta.pergunta,
+        escopo=tuple(consulta.repositorios),
+        latencia_ms=consulta.latencia_ms,
+        classes=frozenset(t.chunk.classe for t in consulta.trechos),
+        projeto_id=consulta.projeto_id,
+        projeto=consulta.projeto,
+        abstencao=resposta.abstencao if resposta else None,
+        origem_abstencao=resposta.origem_abstencao if resposta else None,
+        erro=consulta.erro is not None,
+        tokens_entrada=consulta.tokens_entrada,
+        tokens_saida=consulta.tokens_saida,
+    )
 
 
 class OrganizacaoFalsa:
