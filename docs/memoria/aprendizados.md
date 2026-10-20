@@ -27,6 +27,8 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 - **2026-10-18:** a cota gratuita do `gemini-embedding-001` também tem teto diário: 1.000 textos por dia, por projeto e modelo (`EmbedContentRequestsPerDayPerUserPerProjectPerModel-FreeTier`). Acima dele, o 429 traz um `retryDelay` de horas, e esperar no worker não resolve (verificação da SPEC-024).
 - **2026-10-18:** na cota gratuita do `gemini-embedding-001`, cada texto de um `embed_content` em lote conta como uma requisição: o limite é de 100 textos por minuto, não de 100 chamadas. Acima disso vem `429 RESOURCE_EXHAUSTED` com `RetryInfo.retryDelay` de quase um minuto, e uma repetição de poucos segundos não basta (verificação da SPEC-003).
 
+- **2026-10-19:** a cota gratuita de geração do `gemini-3.8-flash` é de 20 chamadas por dia, por projeto e modelo (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`). Acima dela, o 429 traz um `retryDelay` de horas. Com a reescrita, uma pergunta de acompanhamento gasta 2 chamadas: uma verificação com uns 10 passos manuais já esgota o dia (verificação da SPEC-008).
+
 ## Processo
 
 - **2026-10-18:** a spec tem `## Verificação` e, dentro do Plano, `### Verificação de cada critério`. Um script que procura `"## Verificação"` casa primeiro com o subtítulo e apaga o fim do Plano e as Tarefas, como aconteceu na SPEC-001 e na SPEC-002. Procure o título com a quebra de linha: `"\n## Verificação\n"`.

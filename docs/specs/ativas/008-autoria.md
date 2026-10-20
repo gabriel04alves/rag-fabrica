@@ -21,15 +21,15 @@ O sistema deriva do `git log` quem trabalhou em cada arquivo (classe A5) e regis
 
 ## Pronto quando
 
-- [ ] A ingestão grava os autores de cada arquivo, derivados do `git log`, no metadado dos chunks de arquivo, e gera ativos A5 de texto: um resumo do repositório e um por diretório de até 2 níveis, com link para o histórico no GitHub (RF12, teste).
-- [ ] Os ativos da classe A3 trazem o autor pelo handle do GitHub: o de cada commit (pela API do GitHub, porque o `git log` só tem nome e e-mail), o de cada PR e issue, e o de cada revisão e comentário (teste).
-- [ ] A pergunta "quem foram os principais atores do projeto?" sobre um repositório ingerido cita handles que batem com o GitHub (passo manual descrito na Verificação).
-- [ ] O autor aparece pelo handle do GitHub, nunca pelo nome do git nem pelo e-mail; o e-mail não sai do adaptador git nem é gravado no índice, na camada bruta nova, em `consultas` ou na tela. O autor sem conta no GitHub aparece como "autor sem conta no GitHub", e a ingestão registra em `jobs` quantos commits ficaram assim (RNF04, decisão do humano em 2026-10-19; teste).
-- [ ] A resposta mostra os autores dos arquivos citados (teste).
+- [x] A ingestão grava os autores de cada arquivo, derivados do `git log`, no metadado dos chunks de arquivo, e gera ativos A5 de texto: um resumo do repositório e um por diretório de até 2 níveis, com link para o histórico no GitHub (RF12, teste).
+- [x] Os ativos da classe A3 trazem o autor pelo handle do GitHub: o de cada commit (pela API do GitHub, porque o `git log` só tem nome e e-mail), o de cada PR e issue, e o de cada revisão e comentário (teste).
+- [x] A pergunta "quem foram os principais atores do projeto?" sobre um repositório ingerido cita handles que batem com o GitHub (passo manual descrito na Verificação).
+- [x] O autor aparece pelo handle do GitHub, nunca pelo nome do git nem pelo e-mail; o e-mail não sai do adaptador git nem é gravado no índice, na camada bruta nova, em `consultas` ou na tela. O autor sem conta no GitHub aparece como "autor sem conta no GitHub", e a ingestão registra em `jobs` quantos commits ficaram assim (RNF04, decisão do humano em 2026-10-19; teste).
+- [x] A resposta mostra os autores dos arquivos citados (teste).
 - [ ] Uma pergunta "quem trabalhou em X?" sobre um repositório ingerido tem resposta que bate com o `git log` (passo manual descrito na Verificação).
-- [ ] Na abstenção, o sistema sugere quem trabalhou na área quando os resultados mais próximos têm autoria (RF14, teste).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] Na abstenção, o sistema sugere quem trabalhou na área quando os resultados mais próximos têm autoria (RF14, teste).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -139,7 +139,38 @@ Sem contrato novo. `IdentidadesGitHub` fica em `adaptadores/github.py`, coberto 
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**2026-10-19, commit `8208a95`.** Oito critérios passaram. Um ficou sem verificar: a cota diária de geração acabou (429 `GenerateRequestsPerDayPerProjectPerModel-FreeTier`, 20 por dia no `gemini-3.8-flash`, com nova tentativa em cerca de 5h30).
+
+O `fabricadesoftware-ifc/fabricaTransparencia` foi reingerido com rede (`rag-worker ingerir`): 360 chunks, 347 textos embeddados, 30 ativos A5 e 39 commits sem conta no GitHub. As perguntas rodaram pelos casos de uso do app, com a Gemini real.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Autores no metadado e ativos A5 do repositório e por diretório, com link | `tests/aplicacao/test_autoria_ingestao.py`; no índice real, 30 ativos A5 (`autoria`, `autoria/src/components`…), e o resumo do repositório bate com o `git log` (tabela abaixo); permalink `…/commits/<sha>/assets/data` | Passou |
+| Ativos A3 com o autor pelo handle (commit, PR, issue, revisão, comentário) | `tests/adaptadores/test_rastreador.py`, `test_identidades.py`, `test_autoria_ingestao.py`; na resposta real, os PRs #16, #21 e #34 saem com `@ldmfabio` | Passou |
+| "Quem foram os principais atores do projeto?" cita handles que batem com o GitHub | A resposta cita `@ldmfabio`, `@mateus-lopes` e `@gabriel04alves`, todos contas reais e autores do repositório. Ressalva: a ordem não segue o `git log` (o `@ldmfabio` aparece primeiro por abrir os PRs), porque o resumo A5 do repositório não ficou entre as fontes recuperadas | Passou, com ressalva |
+| Handle, nunca nome nem e-mail; rótulo genérico; `commits_sem_handle` | Testes; varredura dos 7 e-mails reais do `git log` em `catalogo.db`, no Chroma, em `autores.json` e em `discussoes.json`: 0 ocorrências. `autores.json` traz só `{sha: login}`. O worker imprimiu "commits sem conta no GitHub: 39" | Passou |
+| A resposta mostra os autores dos arquivos citados | Teste `AppTest`; na resposta real, `README.md` sai com `('@mateus-lopes', '@ldmfabio', 'autor sem conta no GitHub')` | Passou |
+| "Quem trabalhou em X?" bate com o `git log` | Não rodou: cota diária de geração esgotada | **Não verificado** |
+| Sugestão de autores na abstenção | `test_abstencao_pelo_limiar_sugere_quem_trabalhou_na_area`, `test_abstencao_pelo_modelo_tambem_sugere`, `test_abstencao_mostra_a_sugestao_de_autores` | Passou |
+| `lint-imports` | `uv run lint-imports` | Passou |
+| Testes | `uv run pytest` | Passou |
+
+**Referência do `git log`** (commits sem merge por handle, pelo SHA representante): `@mateus-lopes` 48, autor sem conta no GitHub 39, `@gabriel04alves` 21, `@ldmfabio` 8, `@eduardo-da-silva` 4, `@renan1811` 1. O ativo A5 do repositório traz os mesmos números.
+
+**Observações, fora dos critérios:**
+
+- Um commit tem o e-mail do autor malformado: o valor é só `=`. Na varredura, isso deu um falso positivo, porque o `=` aparece em qualquer código. Os 7 e-mails reais, com `@`, não aparecem em nenhum lugar.
+- O texto do ativo A5 do repositório sai como "Autoria de o repositório" e "Quem mais fez commits em o repositório", em vez de "do repositório" (português).
+- 39 de 121 commits (32%) ficaram sem handle: a cobertura de proveniência é parcial (métrica da SPEC-012).
+
+Saída:
+
+```
+$ uv run pytest
+461 passed, 1 deselected, 3 warnings in 15.24s
+$ uv run lint-imports
+Contracts: 6 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
