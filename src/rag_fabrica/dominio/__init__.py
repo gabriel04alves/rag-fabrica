@@ -16,7 +16,9 @@ from rag_fabrica.dominio.inventario import (
 )
 from rag_fabrica.dominio.jobs import (
     EstadoRepositorio,
+    EtapaIngestao,
     Job,
+    ProgressoIngestao,
     Projeto,
     RepositorioOcupado,
     RepositorioPausado,
@@ -62,6 +64,7 @@ __all__ = [
     "Discussao",
     "Discussoes",
     "EstadoRepositorio",
+    "EtapaIngestao",
     "Estimativa",
     "Fonte",
     "Geracao",
@@ -75,6 +78,7 @@ __all__ = [
     "PapelMensagem",
     "ParametrosPerfil",
     "Perfil",
+    "ProgressoIngestao",
     "Projeto",
     "Ramo",
     "Repositorio",

@@ -30,6 +30,62 @@ class StatusJob(StrEnum):
     ERRO = "erro"
 
 
+class EtapaIngestao(StrEnum):
+    """Etapas da ingestão na ordem em que o worker passa por elas (SPEC-029)."""
+
+    DISCUSSOES = "discussoes"
+    RAMOS = "ramos"
+    HISTORICO = "historico"
+    ATIVOS = "ativos"
+    EMBEDDING = "embedding"
+    INDICE = "indice"
+
+    @property
+    def rotulo(self) -> str:
+        return _ROTULOS_ETAPA[self]
+
+
+_ROTULOS_ETAPA = {
+    EtapaIngestao.DISCUSSOES: "issues e PRs",
+    EtapaIngestao.RAMOS: "ramos",
+    EtapaIngestao.HISTORICO: "commits e autores",
+    EtapaIngestao.ATIVOS: "ativos e chunks",
+    EtapaIngestao.EMBEDDING: "embedding",
+    EtapaIngestao.INDICE: "gravando no índice",
+}
+
+
+@dataclass(frozen=True)
+class ProgressoIngestao:
+    """Onde a ingestão está. Só etapa e contagens, nunca texto ingerido (RF18)."""
+
+    etapa: EtapaIngestao
+    ramos: int | None = None  # conhecido depois da leitura dos ramos
+    textos_embeddados: int = 0
+    textos_total: int | None = None  # conhecido depois dos chunks
+
+    @property
+    def fracao(self) -> float | None:
+        """Textos embeddados sobre o total, ou `None` antes de saber o total."""
+        if self.textos_total is None:
+            return None
+        return self.textos_embeddados / self.textos_total if self.textos_total else 1.0
+
+    @property
+    def descricao(self) -> str:
+        """Texto curto que a página e a CLI mostram."""
+        partes = [self.etapa.rotulo]
+        if self.textos_total is not None:
+            partes[0] += f" {_milhar(self.textos_embeddados)}/{_milhar(self.textos_total)} textos"
+        if self.ramos is not None:
+            partes.append(f"{self.ramos} ramos")
+        return " · ".join(partes)
+
+
+def _milhar(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
 @dataclass(frozen=True)
 class Job:
     """Pedido da interface que o worker executa. Nunca carrega segredo."""
@@ -44,6 +100,8 @@ class Job:
     concluido_em: datetime | None = None
     resultado: dict[str, Any] | None = field(default=None)
     erro: str | None = None
+    progresso: ProgressoIngestao | None = None  # o último que o worker gravou (SPEC-029)
+    progresso_em: datetime | None = None
 
     @property
     def ativo(self) -> bool:
