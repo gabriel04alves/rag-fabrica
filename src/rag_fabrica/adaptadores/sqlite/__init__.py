@@ -17,7 +17,11 @@ from rag_fabrica.dominio import (
     Atividade,
     ClasseAtivo,
     Consulta,
+    Conversa,
+    Fonte,
     Job,
+    Mensagem,
+    PapelMensagem,
     LinhaInventario,
     ParametrosPerfil,
     Perfil,
@@ -25,7 +29,9 @@ from rag_fabrica.dominio import (
     Ramo,
     Repositorio,
     RepositorioIndexado,
+    Resposta,
     StatusJob,
+    TipoFonte,
     TipoJob,
 )
 
@@ -221,8 +227,9 @@ class CatalogoSqlite(_Banco):
                 INSERT INTO consultas
                     (criada_em, pergunta, escopo, ativos, modelo, latencia_ms, usuario,
                      perfil_versao, embedder, resposta, fontes, fontes_citadas,
-                     tokens_entrada, tokens_saida, erro)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     tokens_entrada, tokens_saida, erro, abstencao, projeto_id, projeto,
+                     conversa_id, pergunta_reescrita)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     consulta.criada_em.isoformat(),
@@ -240,6 +247,11 @@ class CatalogoSqlite(_Banco):
                     consulta.tokens_entrada,
                     consulta.tokens_saida,
                     consulta.erro,
+                    int(resposta.abstencao) if resposta else None,
+                    consulta.projeto_id,
+                    consulta.projeto,
+                    consulta.conversa_id,
+                    consulta.pergunta_reescrita,
                 ),
             )
 
@@ -522,4 +534,132 @@ class FilaSqlite(_Banco):
             concluido_em=_data(linha["concluido_em"]),
             resultado=json.loads(linha["resultado"]) if linha["resultado"] else None,
             erro=linha["erro"],
+        )
+
+
+def _resposta_json(resposta: Resposta) -> str:
+    return json.dumps(
+        {
+            "texto": resposta.texto,
+            "fontes_citadas": resposta.fontes_citadas,
+            "abstencao": resposta.abstencao,
+            "fontes": [
+                {
+                    "repositorio": [f.repositorio.owner, f.repositorio.nome],
+                    "caminho": f.caminho,
+                    "sha": f.sha,
+                    "linha_inicial": f.linha_inicial,
+                    "linha_final": f.linha_final,
+                    "classe": f.classe.value,
+                    "tipo_fonte": f.tipo_fonte.value,
+                    "ramo": f.ramo,
+                }
+                for f in resposta.fontes
+            ],
+        },
+        ensure_ascii=False,
+    )
+
+
+def _resposta(texto: str) -> Resposta:
+    dados = json.loads(texto)
+    fontes = [
+        Fonte(
+            repositorio=Repositorio(*f["repositorio"]),
+            caminho=f["caminho"],
+            sha=f["sha"],
+            linha_inicial=f["linha_inicial"],
+            linha_final=f["linha_final"],
+            classe=ClasseAtivo(f["classe"]),
+            tipo_fonte=TipoFonte(f["tipo_fonte"]),
+            ramo=f["ramo"],
+        )
+        for f in dados["fontes"]
+    ]
+    return Resposta(dados["texto"], fontes, dados["fontes_citadas"], dados["abstencao"])
+
+
+class ConversasSqlite(_Banco):
+    """Conversas e mensagens (RF06). Quem confere o dono é o núcleo."""
+
+    def criar(
+        self,
+        usuario: str,
+        projeto_id: int,
+        projeto: str,
+        repositorios: Sequence[Repositorio],
+        titulo: str,
+        criada_em: datetime,
+    ) -> Conversa:
+        with closing(self._conectar()) as conexao, conexao:
+            cursor = conexao.execute(
+                """
+                INSERT INTO conversas (usuario, projeto_id, projeto, repositorios, titulo, criada_em)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    usuario,
+                    projeto_id,
+                    projeto,
+                    json.dumps([[r.owner, r.nome] for r in repositorios]),
+                    titulo,
+                    criada_em.isoformat(),
+                ),
+            )
+        return Conversa(cursor.lastrowid, usuario, projeto_id, projeto, tuple(repositorios), titulo, criada_em)
+
+    def obter(self, conversa_id: int) -> Conversa | None:
+        with closing(self._conectar()) as conexao:
+            linha = conexao.execute("SELECT * FROM conversas WHERE id = ?", (conversa_id,)).fetchone()
+        return self._conversa(linha) if linha else None
+
+    def listar(self, usuario: str) -> list[Conversa]:
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                "SELECT * FROM conversas WHERE usuario = ? ORDER BY criada_em DESC, id DESC",
+                (usuario,),
+            ).fetchall()
+        return [self._conversa(linha) for linha in linhas]
+
+    def acrescentar(self, conversa_id: int, mensagens: Sequence[Mensagem]) -> None:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.executemany(
+                "INSERT INTO mensagens (conversa_id, papel, texto, resposta, criada_em) VALUES (?, ?, ?, ?, ?)",
+                [
+                    (
+                        conversa_id,
+                        m.papel.value,
+                        m.texto,
+                        _resposta_json(m.resposta) if m.resposta else None,
+                        m.criada_em.isoformat(),
+                    )
+                    for m in mensagens
+                ],
+            )
+
+    def mensagens(self, conversa_id: int) -> list[Mensagem]:
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                "SELECT * FROM mensagens WHERE conversa_id = ? ORDER BY id", (conversa_id,)
+            ).fetchall()
+        return [
+            Mensagem(
+                PapelMensagem(linha["papel"]),
+                linha["texto"],
+                datetime.fromisoformat(linha["criada_em"]),
+                _resposta(linha["resposta"]) if linha["resposta"] else None,
+            )
+            for linha in linhas
+        ]
+
+    @staticmethod
+    def _conversa(linha: sqlite3.Row) -> Conversa:
+        return Conversa(
+            id=linha["id"],
+            usuario=linha["usuario"],
+            projeto_id=linha["projeto_id"],
+            projeto=linha["projeto"],
+            repositorios=tuple(Repositorio(*r) for r in json.loads(linha["repositorios"])),
+            titulo=linha["titulo"],
+            criada_em=datetime.fromisoformat(linha["criada_em"]),
         )

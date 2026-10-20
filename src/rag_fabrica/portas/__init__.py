@@ -13,11 +13,13 @@ from rag_fabrica.dominio import (
     Chunk,
     Commit,
     Consulta,
+    Conversa,
     Discussao,
     Discussoes,
     Geracao,
     Job,
     LinhaInventario,
+    Mensagem,
     MensagemCommit,
     MetadadosRepositorio,
     ParametrosPerfil,
@@ -190,6 +192,33 @@ class Fila(Protocol):
 
 
 @runtime_checkable
+class Conversas(Protocol):
+    """Conversas do chat e suas mensagens (RF06). O dono é conferido no núcleo."""
+
+    def criar(
+        self,
+        usuario: str,
+        projeto_id: int,
+        projeto: str,
+        repositorios: Sequence[Repositorio],
+        titulo: str,
+        criada_em: datetime,
+    ) -> Conversa: ...
+
+    def obter(self, conversa_id: int) -> Conversa | None: ...
+
+    def listar(self, usuario: str) -> list[Conversa]:
+        """As do usuário, as mais recentes primeiro."""
+        ...
+
+    def acrescentar(self, conversa_id: int, mensagens: Sequence[Mensagem]) -> None: ...
+
+    def mensagens(self, conversa_id: int) -> list[Mensagem]:
+        """Na ordem em que foram gravadas."""
+        ...
+
+
+@runtime_checkable
 class Perfis(Protocol):
     """Versões do perfil, imutáveis (RF09, RNF03)."""
 
@@ -225,6 +254,7 @@ class Relogio(Protocol):
 __all__ = [
     "Catalogo",
     "Coletor",
+    "Conversas",
     "Embedder",
     "Fila",
     "Gerador",
