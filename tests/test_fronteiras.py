@@ -51,3 +51,15 @@ def test_pagina_executando_trabalho_do_worker_quebra_o_contrato(tmp_path):
     resultado = _lint_imports(tmp_path)
     assert resultado.returncode != 0
     assert "rag_fabrica.app.app_pages.infratora -> rag_fabrica.aplicacao.ingerir" in resultado.stdout
+
+
+def test_so_o_worker_escreve_o_progresso_do_job():
+    """SPEC-029: fora da porta e do adaptador, só a execução do worker grava o progresso."""
+    pacote = RAIZ / "src" / "rag_fabrica"
+    definem = {pacote / "portas" / "__init__.py", pacote / "adaptadores" / "sqlite" / "__init__.py"}
+    chamam = {
+        caminho.relative_to(pacote).as_posix()
+        for caminho in pacote.rglob("*.py")
+        if caminho not in definem and "registrar_progresso" in caminho.read_text(encoding="utf-8")
+    }
+    assert chamam == {"aplicacao/execucao.py"}
