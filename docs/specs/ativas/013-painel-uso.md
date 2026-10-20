@@ -28,9 +28,9 @@ O admin acompanha o uso numa página com os gráficos nativos do Streamlit e vê
 - [x] A página Admin › Painel mostra as consultas por dia, por projeto e por classe recuperada, com gráficos nativos do Streamlit.
 - [x] A página mostra o total de consultas, a taxa de abstenção, os erros e a mediana de latência e de tokens do período (C4, RNF09).
 - [x] O admin escolhe o período: últimos 7, 30 ou 90 dias, ou tudo.
-- [x] A página lista as perguntas que terminaram em abstenção, com data, projeto, escopo e a via da abstenção (limiar ou modelo).
+- [ ] A página lista as consultas que terminaram em abstenção, com data, projeto, escopo, classes recuperadas e a via da abstenção (limiar ou modelo), sem o texto da pergunta.
 - [x] A página lê `consultas` só por casos de uso, que conferem o papel de admin no núcleo (teste).
-- [x] Nenhum e-mail aparece no painel (RNF04, teste), nem um segredo digitado na pergunta (RF18, teste).
+- [ ] O texto da pergunta não sai do banco para o painel, e com ele nenhum e-mail (RNF04) nem segredo digitado (RF18) (teste).
 - [x] `uv run lint-imports` passa (RNF01).
 - [x] Testes passam.
 
@@ -91,6 +91,7 @@ Sem dependência nova e sem ADR: `zoneinfo` é da biblioteca padrão.
 - [x] 4. Composição: `painel_de_uso` em `ServicosApp` e o fuso (teste da composição).
 - [x] 5. Página Admin › Painel, navegação e tabela das abstenções (`AppTest`).
 - [x] 6. Documentos: `visao-geral.md` (página e porta) e `estado.md`.
+- [ ] 7. Tirar o texto da pergunta do painel (pedido do humano depois da verificação): `ConsultaRegistrada` sem `pergunta`, o adaptador não a lê, o caso de uso não mascara mais e a tabela ganha a coluna das classes recuperadas (testes).
 
 ## Verificação
 
@@ -118,3 +119,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 ## Desvios e notas
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+
+- **2026-10-20, depois da verificação de `a24d556`:** o humano pediu que o conteúdo da pergunta não seja exibido ao admin. Entre ocultar o texto, anonimizá-lo (tirar handles e nomes) ou mostrar só termos-chave, ele escolheu ocultar. A lista de abstenções mostra data, projeto, escopo, classes recuperadas e via, e o texto nem é lido do banco (minimização, RNF04). Com isso, o mascaramento de e-mail e segredo na exibição deixa de existir, e os critérios da lista e da privacidade foram reabertos (tarefa 7). Custo: o painel diz *onde* faltou evidência, não *sobre o quê*; isso afeta o objetivo específico 6 e foi para `pendencias.md`.
