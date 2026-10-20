@@ -75,7 +75,7 @@ Uma coluna nova em `jobs`, um método novo na porta `Fila` e um callback opciona
 
 ## Tarefas
 
-1. [x] Domínio: `EtapaIngestao`, `ProgressoJob` e `Job.progresso`, com testes.
+1. [x] Domínio: `EtapaIngestao`, `ProgressoIngestao` e `Job.progresso`, com testes.
 2. [x] Porta `Fila.registrar_progresso`, `FilaFalsa`, migração 011 e `FilaSqlite`, com testes (só em execução, preservado no erro e na interrupção).
 3. [x] `Ingerir`: callback de progresso por etapa e por lote de embedding, com testes (sequência, contadores, resultado igual sem callback, sem texto).
 4. [x] `ExecutarProximoJob`: callback ligado à fila com a hora do relógio, com testes (progresso durante o job e falha no meio).

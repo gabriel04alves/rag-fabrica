@@ -5,7 +5,8 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-029** (acompanhamento da indexação em tempo real) foi planejada e aprovada em 2026-10-20, na branch `feat/029-progresso-indexacao`. O worker grava a etapa e os textos embeddados em `jobs`; a página Admin › Repositórios e o `rag-worker ingerir` mostram o progresso. Puxada à frente das SPEC-009, 004 e 010 a pedido do humano.
+- **SPEC-029** (acompanhamento da indexação em tempo real), na branch `feat/029-progresso-indexacao` ([PR #19](https://github.com/gabriel04alves/rag-fabrica/pull/19), em rascunho): tarefas concluídas em 2026-10-20. O worker grava a etapa e os textos embeddados em `jobs` (migração 11); a página Admin › Repositórios mostra a coluna e a barra, e o `rag-worker ingerir` imprime o progresso no stderr. Puxada à frente das SPEC-009, 004 e 010 a pedido do humano.
+  - Os testes afetados passaram; a suíte inteira fica para o `/verificar`. O `test_mostra_pontas_contagem_e_erro` (SPEC-005) estoura o tempo-limite do `AppTest` de forma intermitente também sem as mudanças: lentidão do WSL, em diagnóstico numa sessão à parte.
 - **SPEC-008** (autoria na resposta e "quem sabe sobre X") foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/008-autoria.md). O [PR #18](https://github.com/gabriel04alves/rag-fabrica/pull/18) está pronto para revisão.
   - Verificada: 461 testes, 6 contratos e o `fabricaTransparencia` real (30 ativos A5; 39 de 121 commits sem conta no GitHub). Encerrada por decisão do humano com o passo manual "quem trabalhou em X?" pendente.
   - Revisada sem ajustes: e-mail no texto ingerido e sugestão fora do domínio aceitos como delimitação; pendências novas para a SPEC-010 (classes em cada configuração), a skill (tabela `autoria`) e o português do ativo A5.
@@ -40,7 +41,7 @@
 
 ## Próximo passo
 
-1. `/implementar` da SPEC-029.
+1. `/verificar` da SPEC-029, com o passo manual (Reindexar o menor repositório com o worker rodando, e `rag-worker ingerir --reprocessar`), depois que a lentidão do WSL for resolvida.
 2. Revisar e fazer o `/merge` do PR #18 (SPEC-008), e dos PRs #16, #15, #12, #14 e #10, se ainda não foi feito.
 3. `/plano 009` (Docker Compose), a próxima do roadmap.
 4. Fechar a pendência "Passo manual da SPEC-008" antes da SPEC-012.
@@ -110,3 +111,4 @@
 | 2026-10-20 | SPEC-008 verificada (passo manual pendente) e revisada, sem ajustes |
 | 2026-10-20 | SPEC-008 concluída |
 | 2026-10-20 | SPEC-029 (acompanhamento da indexação) planejada e aprovada, com o progresso também na CLI |
+| 2026-10-20 | SPEC-029: tarefas concluídas (domínio, fila e migração 11, `Ingerir`, execução, fronteira, CLI, página e docs) |
