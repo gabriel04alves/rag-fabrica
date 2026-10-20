@@ -187,3 +187,28 @@ def test_abstencao_aparece_como_aviso_sem_fontes(app):
     assert not at.exception
     assert any("evidência suficiente" in i.value for i in at.info)
     assert not any("https://github.com" in m.value for m in at.markdown)
+
+
+def test_fonte_mostra_os_autores(app):
+    servicos = _servicos("O login está em `login` [1].")
+    indice = servicos.responder._indice
+    for colecao, pares in indice.colecoes.items():
+        indice.colecoes[colecao] = [(replace(c, autores=("@ana", "@beto")), v) for c, v in pares]
+    at = app(servicos)
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    assert not at.exception
+    fontes = next(m.value for m in at.markdown if "https://github.com" in m.value)
+    assert "por @ana, @beto" in fontes
+
+
+def test_abstencao_mostra_a_sugestao_de_autores(app):
+    servicos = _servicos("nunca")
+    indice = servicos.responder._indice
+    for colecao, pares in indice.colecoes.items():
+        indice.colecoes[colecao] = [(replace(c, autores=("@ana",)), v) for c, v in pares]
+    perfis = servicos.responder._perfis
+    perfis.criar_versao(replace(perfis.ativo().parametros, limiar=0.0), fakes.RelogioFalso().agora())
+    at = app(servicos)
+    at.chat_input[0].set_value("Qual o cronograma do projeto Zeppelin?").run()
+    assert not at.exception
+    assert any("Quem trabalhou na área: @ana." in i.value for i in at.info)

@@ -19,6 +19,7 @@ class TipoFonte(StrEnum):
     ISSUE = "issue"
     PR = "pr"
     COMMIT = "commit"
+    AUTORIA = "autoria"  # resumo de quem trabalhou no repositório ou num diretório (A5)
 
     @property
     def e_arquivo(self) -> bool:
@@ -80,11 +81,12 @@ class Comentario:
     corpo: str
     criado_em: datetime
     caminho: str | None = None
+    autor: str | None = None  # login do GitHub; nulo se a conta foi apagada
 
 
 @dataclass(frozen=True)
 class Discussao:
-    """Issue ou PR, sem autor: a autoria é da SPEC-008 (RNF04)."""
+    """Issue ou PR, com o login do GitHub de quem abriu (RF13, RNF04)."""
 
     tipo: TipoFonte
     numero: int
@@ -95,6 +97,7 @@ class Discussao:
     comentarios: list[Comentario]
     # Falso quando a API tinha mais comentários do que a consulta trouxe.
     completa: bool = True
+    autor: str | None = None  # login do GitHub
 
     def __post_init__(self) -> None:
         if self.tipo not in (TipoFonte.ISSUE, TipoFonte.PR):
@@ -108,12 +111,13 @@ class Discussao:
 
 @dataclass(frozen=True)
 class MensagemCommit:
-    """Mensagem de um commit, sem autor (RNF04)."""
+    """Mensagem de um commit. O autor é um id opaco, nunca o e-mail (RNF04)."""
 
     sha: str
     data: datetime
     mensagem: str
     arquivos: list[str]
+    autor: str = ""  # hash do e-mail, feito no adaptador git
 
     @property
     def localizador(self) -> str:
@@ -135,6 +139,7 @@ class Ativo:
     blob: str = ""
     ramos: tuple[str, ...] = ()
     ramo: str = ""
+    autores: tuple[str, ...] = ()  # de arquivo e de commit, pelo handle (RF13)
 
 
 @dataclass(frozen=True)
@@ -161,8 +166,13 @@ class Fonte:
     classe: ClasseAtivo
     tipo_fonte: TipoFonte
     ramo: str = ""  # só quando não é o padrão: código de outro ramo não parece o atual
+    autores: tuple[str, ...] = ()  # handles do GitHub (RF13)
 
     def permalink(self) -> str:
+        if self.tipo_fonte is TipoFonte.AUTORIA:
+            # O histórico do diretório no SHA ingerido; sem diretório, o do repositório.
+            diretorio = self.caminho.removeprefix("autoria").strip("/")
+            return f"{self.repositorio.url}/commits/{self.sha}" + (f"/{diretorio}" if diretorio else "")
         if not self.tipo_fonte.e_arquivo:
             # O caminho de issue, PR e commit já é o caminho no GitHub.
             return f"{self.repositorio.url}/{self.caminho}"
@@ -181,6 +191,9 @@ class Fonte:
                 return f"PR #{numero}"
             case TipoFonte.COMMIT:
                 return f"commit {numero[:7]}"
+            case TipoFonte.AUTORIA:
+                diretorio = self.caminho.removeprefix("autoria").strip("/")
+                return f"autoria de {diretorio}/" if diretorio else "autoria do repositório"
         rotulo = f"{self.caminho}, L{self.linha_inicial}–L{self.linha_final}"
         return f"{rotulo} (ramo {self.ramo})" if self.ramo else rotulo
 
@@ -199,6 +212,7 @@ class Chunk:
     blob: str = ""
     ramos: tuple[str, ...] = ()
     ramo: str = ""
+    autores: tuple[str, ...] = ()  # handles de quem mais mexeu no caminho (A5)
 
     @property
     def id(self) -> str:
@@ -218,6 +232,7 @@ class Chunk:
             classe=self.classe,
             tipo_fonte=self.tipo_fonte,
             ramo=self.ramo if fora_do_padrao else "",
+            autores=self.autores,
         )
 
 
@@ -235,6 +250,7 @@ class ResultadoIngestao:
     # Caminhos distintos por classe: o arquivo, não a versão (métrica C1).
     arquivos_por_classe: dict[ClasseAtivo, int] = field(default_factory=dict)
     textos_embeddados: int = 0  # o custo de embedding da ingestão
+    commits_sem_handle: int = 0  # autor sem conta no GitHub ligada ao e-mail (RF13)
 
 
 @dataclass(frozen=True)
@@ -271,6 +287,7 @@ class Resposta:
     fontes_citadas: bool = True
     abstencao: bool = False  # sem evidência que responda (RF14)
     origem_abstencao: OrigemAbstencao | None = None
+    autores_sugeridos: tuple[str, ...] = ()  # na abstenção, quem trabalhou na área (RF14)
 
 
 @dataclass(frozen=True)

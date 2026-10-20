@@ -86,6 +86,8 @@ def _metadados(chunk: Chunk) -> dict:
     # O Chroma recusa lista vazia: issue, PR e commit ficam sem `ramos`.
     if chunk.ramos:
         metadados["ramos"] = list(chunk.ramos)
+    if chunk.autores:
+        metadados["autores"] = list(chunk.autores)
     return metadados
 
 
@@ -104,4 +106,5 @@ def _chunk(texto: str, meta: dict) -> Chunk:
         blob=meta.get("blob", ""),
         ramos=tuple(meta.get("ramos", ())),
         ramo=meta.get("ramo_citado", ""),
+        autores=tuple(meta.get("autores", ())),  # anteriores à SPEC-008 vêm sem
     )

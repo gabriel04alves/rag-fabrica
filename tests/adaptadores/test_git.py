@@ -212,3 +212,20 @@ def test_captura_ignora_link_simbolico(tmp_path, origem):
     _git(origem, "commit", "-q", "-m", "atalho")
     captura = _coletor(tmp_path).capturar(REPO)
     assert "atalho.py" not in {a.caminho for a in captura.arquivos}
+
+
+def test_mensagens_trazem_o_autor_opaco_e_nunca_o_email(tmp_path, origem):
+    subprocess.run(
+        ["git", "-c", "user.name=Outra Pessoa", "-c", "user.email=Outra@Exemplo.invalid",
+         "commit", "-q", "--allow-empty", "-m", "segundo"],
+        cwd=origem, check=True,
+    )
+    coletor = _coletor(tmp_path)
+    coletor.capturar(Repositorio("fabrica-ifc", "portal"))
+    mensagens = coletor.mensagens(Repositorio("fabrica-ifc", "portal"))
+    commits = coletor.commits(Repositorio("fabrica-ifc", "portal"))
+    autores = {m.autor for m in mensagens}
+    assert len(autores) == 2
+    # O mesmo id do inventário, que já não expõe o e-mail.
+    assert autores == {c.autor for c in commits}
+    assert not any("@" in m.autor or "exemplo" in m.autor.lower() for m in mensagens)

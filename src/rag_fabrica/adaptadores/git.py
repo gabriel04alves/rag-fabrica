@@ -17,6 +17,11 @@ from rag_fabrica.dominio import Arquivo, Captura, Commit, MensagemCommit, Ramo, 
 MODO_LINK = "120000"
 
 
+def _autor_opaco(email: str) -> str:
+    """Id estável do autor, sem o e-mail (RNF04). O login vem depois, do GitHub."""
+    return hashlib.sha256(email.strip().lower().encode()).hexdigest()[:16]
+
+
 def ambiente_com_token(base: Mapping[str, str], token: str | None) -> dict[str, str]:
     """Põe o token num cabeçalho HTTP via variáveis do git.
 
@@ -86,8 +91,7 @@ class ColetorGit:
         commits = []
         for linha in saida.splitlines():
             data, email = linha.split("\t", 1)
-            autor = hashlib.sha256(email.strip().lower().encode()).hexdigest()[:16]
-            commits.append(Commit(datetime.fromisoformat(data), autor))
+            commits.append(Commit(datetime.fromisoformat(data), _autor_opaco(email)))
         return commits
 
     def mensagens(self, repositorio: Repositorio) -> list[MensagemCommit]:
@@ -95,22 +99,24 @@ class ColetorGit:
 
         Os merges ficam de fora: o do GitHub repete o título do PR, que entra
         inteiro como discussão, e o local só diz que ramos se juntaram. O
-        autor não sai do adaptador (RNF04).
+        e-mail do autor vira o mesmo id opaco de `commits` e não sai do
+        adaptador (RNF04).
         """
         destino = self._clone(repositorio)
         saida = self._git(
             destino, "log", "--remotes=origin", "--no-merges", "--reverse", "--name-only",
-            "--format=%x1e%H%x1f%aI%x1f%B%x1f",
+            "--format=%x1e%H%x1f%aI%x1f%ae%x1f%B%x1f",
         )
         mensagens = []
         for registro in saida.split("\x1e")[1:]:
-            sha, data, mensagem, arquivos = registro.split("\x1f", 3)
+            sha, data, email, mensagem, arquivos = registro.split("\x1f", 4)
             mensagens.append(
                 MensagemCommit(
                     sha=sha,
                     data=datetime.fromisoformat(data),
                     mensagem=mensagem.strip(),
                     arquivos=[a for a in arquivos.splitlines() if a],
+                    autor=_autor_opaco(email),
                 )
             )
         return mensagens

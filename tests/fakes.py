@@ -375,3 +375,15 @@ class ConversasFalsas:
 
     def mensagens(self, conversa_id) -> list:
         return list(self.por_conversa[conversa_id])
+
+
+class IdentidadesFalsas:
+    """Login por SHA; registra os pedidos para conferir um representante por autor."""
+
+    def __init__(self, logins: dict[str, str | None] | None = None):
+        self.por_sha = logins or {}
+        self.pedidos: list[tuple[list[str], bool]] = []
+
+    def logins(self, repositorio, shas, atualizar=True) -> dict[str, str | None]:
+        self.pedidos.append((list(shas), atualizar))
+        return {sha: self.por_sha.get(sha) for sha in shas}

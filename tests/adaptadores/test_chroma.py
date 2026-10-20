@@ -87,3 +87,13 @@ def test_remover_apaga_a_collection(indice):
 
 def test_remover_collection_inexistente_nao_falha(indice):
     indice.remover("nunca-existiu")
+
+
+def test_autores_vao_e_voltam_nos_metadados_e_lista_vazia_e_omitida(indice):
+    from dataclasses import replace
+
+    com = replace(fakes.chunk("src/app.py", "x = 1"), autores=("@ana", "@beto"))
+    sem = fakes.chunk("b.py", "y = 2")
+    indice.substituir("repo-y__e__j", [com, sem], [[1.0, 0.0], [0.0, 1.0]])
+    trechos = indice.buscar("repo-y__e__j", [1.0, 0.0], k=2)
+    assert [t.chunk.autores for t in trechos] == [("@ana", "@beto"), ()]

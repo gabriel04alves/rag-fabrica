@@ -94,6 +94,7 @@ def test_registrar_consulta_grava_pergunta_ativos_e_latencia(caminho):
             "tipo_fonte": "codigo",
             "ramo": "",
             "blob": "",
+            "autores": [],
             "distancia": 0.125,
         }
     ]

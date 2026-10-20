@@ -155,6 +155,7 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
         relogio=relogio,
         historico=coletor,
         rastreador=github.RastreadorGitHub(config.github_token or "", config.dir_dados / "bruto"),
+        identidades=github.IdentidadesGitHub(config.github_token or "", config.dir_dados / "bruto"),
     )
 
     def levantar(org: str) -> dict[str, Any]:

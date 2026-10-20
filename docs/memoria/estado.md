@@ -1,10 +1,14 @@
 # Estado do projeto
 
-**Atualizado em:** 2026-10-19
+**Atualizado em:** 2026-10-20
 
 ## Agora
 
 - Fase: implementação.
+- **SPEC-008** (autoria na resposta e "quem sabe sobre X") foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/008-autoria.md). O [PR #18](https://github.com/gabriel04alves/rag-fabrica/pull/18) está pronto para revisão.
+  - Verificada: 461 testes, 6 contratos e o `fabricaTransparencia` real (30 ativos A5; 39 de 121 commits sem conta no GitHub). Encerrada por decisão do humano com o passo manual "quem trabalhou em X?" pendente.
+  - Revisada sem ajustes: e-mail no texto ingerido e sugestão fora do domínio aceitos como delimitação; pendências novas para a SPEC-010 (classes em cada configuração), a skill (tabela `autoria`) e o português do ativo A5.
+  - Os dados locais desta cópia estão desatualizados (catálogo antes da migração 9, só o `fabricaNeeds_backEnd` indexado).
 - **SPEC-007** (chat conversacional com escopo e abstenção) foi concluída em 2026-10-19 e está em [`finalizadas/`](../specs/finalizadas/007-chat-conversacional.md). O [PR #16](https://github.com/gabriel04alves/rag-fabrica/pull/16) está pronto para revisão.
   - Verificada em três rodadas. A primeira falhou na abstenção real: a distância cosseno não separa a pergunta sobre projeto inexistente (0,365) das legítimas (até 0,371). A correção pôs duas vias, o limiar 0,40 e o marcador `SEM_EVIDENCIA` do modelo, com a origem em `consultas.origem_abstencao`. 429 testes e 6 contratos passam.
   - Revisada duas vezes: citação em lista corrigida, e três pendências novas (calibração do limiar sem vazamento para o golden, registro do comportamento fixo do prompt e o RF14 desatualizado na skill).
@@ -35,9 +39,10 @@
 
 ## Próximo passo
 
-1. Revisar e fazer o `/merge` do PR #16 (SPEC-007), e dos PRs #15, #12, #14 e #10, se ainda não foi feito.
-2. `/plano 008` (autoria na resposta e sugestão de autores na abstenção), a primeira elegível do roadmap revisado em 2026-10-19. Depois, a SPEC-009 (Docker Compose).
-3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador. Calibrar o limiar num conjunto separado do golden.
+1. Revisar e fazer o `/merge` do PR #18 (SPEC-008), e dos PRs #16, #15, #12, #14 e #10, se ainda não foi feito.
+2. `/plano 009` (Docker Compose), a próxima do roadmap.
+3. Fechar a pendência "Passo manual da SPEC-008" antes da SPEC-012.
+4. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador. Calibrar o limiar num conjunto separado do golden.
 
 ## Prazos conhecidos
 
@@ -100,3 +105,5 @@
 | 2026-10-19 | SPEC-006 concluída |
 | 2026-10-19 | SPEC-007 concluída |
 | 2026-10-19 | Roadmap revisado: SPEC-029 para Complementos, SPEC-026 e 027 para Avaliação, critérios de calibração e de registro nas SPEC-004 e 010 |
+| 2026-10-20 | SPEC-008 verificada (passo manual pendente) e revisada, sem ajustes |
+| 2026-10-20 | SPEC-008 concluída |

@@ -171,3 +171,47 @@ def test_citacao_em_lista_vira_citacoes_separadas_e_renumeradas(ambiente):  # no
     resposta = caso(USUARIO, "login banco docker", escopo)
     assert resposta.texto == "Usa Python [1][2] e docker [3][1]."
     assert len(resposta.fontes) == 3 and resposta.fontes_citadas
+
+
+def _com_autores(ambiente, autores):  # noqa: F811
+    embedder, indice, catalogo = ambiente
+    colecao = catalogo.listar_repositorios()[0].colecao
+    indice.colecoes[colecao] = [(replace(c, autores=autores), v) for c, v in indice.colecoes[colecao]]
+
+
+def test_fonte_leva_os_autores_do_chunk(ambiente):  # noqa: F811
+    _com_autores(ambiente, ("@ana",))
+    gerador = GeradorRoteiro("", "ok [1]")
+    caso, catalogo = _caso(ambiente, gerador)
+    resposta = caso(USUARIO, "login", catalogo.listar_repositorios())
+    assert resposta.fontes[0].autores == ("@ana",)
+
+
+def test_abstencao_pelo_limiar_sugere_quem_trabalhou_na_area(ambiente):  # noqa: F811
+    from rag_fabrica.dominio.autoria import SEM_CONTA
+
+    _com_autores(ambiente, ("@ana", SEM_CONTA, "@beto"))
+    gerador = GeradorRoteiro("", "nunca")
+    caso, catalogo = _caso(ambiente, gerador, limiar=0.0)
+    resposta = caso(USUARIO, "login", catalogo.listar_repositorios())
+    assert resposta.abstencao and gerador.chamadas == []
+    assert resposta.autores_sugeridos == ("@ana", "@beto")
+    assert "Quem trabalhou na área: @ana, @beto." in resposta.texto
+
+
+def test_abstencao_pelo_modelo_tambem_sugere(ambiente):  # noqa: F811
+    from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO
+
+    _com_autores(ambiente, ("@ana",))
+    gerador = GeradorRoteiro("", f"{MARCADOR_ABSTENCAO} falta o deploy")
+    caso, catalogo = _caso(ambiente, gerador)
+    resposta = caso(USUARIO, "login", catalogo.listar_repositorios())
+    assert resposta.abstencao and resposta.autores_sugeridos == ("@ana",)
+    assert resposta.texto.endswith("Quem trabalhou na área: @ana.")
+
+
+def test_abstencao_sem_autoria_nao_sugere(ambiente):  # noqa: F811
+    gerador = GeradorRoteiro("", "nunca")
+    caso, catalogo = _caso(ambiente, gerador, limiar=0.0)
+    resposta = caso(USUARIO, "login", catalogo.listar_repositorios())
+    assert resposta.autores_sugeridos == () and "Quem trabalhou" not in resposta.texto

@@ -16,6 +16,7 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 - **2026-10-18:** o `AppTest` do Streamlit não simula a seleção de linhas de `st.dataframe(on_select=...)`. Para uma ação que precisa de teste, use um widget de seleção (`st.multiselect`) ao lado da tabela.
 
 - **2026-10-18:** a organização `fabricadesoftware-ifc` recusa fine-grained token com validade acima de 366 dias (403 `FORBIDDEN` na GraphQL), mesmo para dados públicos. No GitHub, mudar a validade é regenerar o token, o que invalida o valor anterior (401 até trocar no `.env`).
+- **2026-10-20:** no WSL, com o projeto em `/mnt/c`, dois `uv` ao mesmo tempo (um `uv sync` e um `uv run` do app ou do worker) quebram o `.venv`: um apaga o que o outro instala. Ficou o `python_dateutil-*.dist-info` sem a pasta `dateutil/`, e o app falhou no import do `pandas`; depois, `failed to query metadata of file .venv/bin/rag-worker`. Pare os processos e rode um `uv sync` sozinho. A suíte também fica cerca de 10 vezes mais lenta em `/mnt/c`, o que pode estourar o tempo-limite do `AppTest` (verificação da SPEC-008).
 
 ## Modelos
 
@@ -26,6 +27,8 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 - **2026-10-18:** o `gemini-embedding-2` ignora o `task_type` sem dar erro: documento e consulta saem com o mesmo vetor. A tarefa vai num prefixo do texto (`task: search result | query: ...` na consulta, `title: none | text: ...` no documento), conforme a [documentação](https://ai.google.dev/gemini-api/docs/embeddings). A 768 dimensões, ele já devolve vetor normalizado (ADR-0020).
 - **2026-10-18:** a cota gratuita do `gemini-embedding-001` também tem teto diário: 1.000 textos por dia, por projeto e modelo (`EmbedContentRequestsPerDayPerUserPerProjectPerModel-FreeTier`). Acima dele, o 429 traz um `retryDelay` de horas, e esperar no worker não resolve (verificação da SPEC-024).
 - **2026-10-18:** na cota gratuita do `gemini-embedding-001`, cada texto de um `embed_content` em lote conta como uma requisição: o limite é de 100 textos por minuto, não de 100 chamadas. Acima disso vem `429 RESOURCE_EXHAUSTED` com `RetryInfo.retryDelay` de quase um minuto, e uma repetição de poucos segundos não basta (verificação da SPEC-003).
+
+- **2026-10-19:** a cota gratuita de geração do `gemini-3.8-flash` é de 20 chamadas por dia, por projeto e modelo (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`). Acima dela, o 429 traz um `retryDelay` de horas. Com a reescrita, uma pergunta de acompanhamento gasta 2 chamadas: uma verificação com uns 10 passos manuais já esgota o dia (verificação da SPEC-008).
 
 ## Processo
 

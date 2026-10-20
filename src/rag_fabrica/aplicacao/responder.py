@@ -14,6 +14,7 @@ import math
 import re
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 
 from rag_fabrica.aplicacao.prompt import (
     INSTRUCOES,
@@ -36,6 +37,7 @@ from rag_fabrica.dominio import (
     Trecho,
     Usuario,
 )
+from rag_fabrica.dominio.autoria import SEM_CONTA
 from rag_fabrica.portas import (
     Catalogo,
     Embedder,
@@ -49,6 +51,9 @@ from rag_fabrica.portas import (
 RESPOSTA_SEM_TRECHOS = (
     "Não encontrei nos repositórios do escopo evidência suficiente para responder a essa pergunta."
 )
+
+# Na abstenção, quantas pessoas sugerir (RF14).
+MAXIMO_SUGERIDOS = 3
 
 # A reescrita é paráfrase, não criação: temperatura fixa, fora do perfil.
 TEMPERATURA_REESCRITA = 0.0
@@ -112,7 +117,7 @@ class Responder:
                 registro.geracoes.append(geracao)
                 busca = " ".join(geracao.texto.split()) or pergunta
                 registro.reescrita = busca
-            registro.trechos = self._recuperar(busca, escopo, perfil)
+            registro.trechos, proximos = self._recuperar(busca, escopo, perfil)
             if registro.trechos:
                 geracao = self._gerador.gerar(
                     INSTRUCOES,
@@ -138,6 +143,9 @@ class Responder:
                     abstencao=True,
                     origem_abstencao=OrigemAbstencao.LIMIAR,
                 )
+            if resposta.abstencao:
+                # Na via do limiar, os mais próximos mesmo acima dele: é onde a pergunta caiu.
+                resposta = _com_sugestao(resposta, registro.trechos or proximos)
         except Exception as erro:
             # A falha também é dado de uso (C4): registra e deixa a exceção seguir.
             self._registrar(usuario, escopo, perfil, inicio, registro, erro=erro)
@@ -191,18 +199,15 @@ class Responder:
 
     def _recuperar(
         self, pergunta: str, escopo: Sequence[RepositorioIndexado], perfil: Perfil
-    ) -> list[Trecho]:
+    ) -> tuple[list[Trecho], list[Trecho]]:
+        """Os trechos abaixo do limiar e, para a sugestão de autores, os mais próximos de todos."""
         k, limiar = perfil.parametros.top_k, perfil.parametros.limiar
         vetor = self._embedder.embeddar_consulta(pergunta)
         # Top-k de cada collection; acima do limiar, o trecho não é evidência e
         # fica fora do contexto (RF14).
-        trechos = [
-            trecho
-            for repositorio in escopo
-            for trecho in self._indice.buscar(repositorio.colecao, vetor, k)
-            if trecho.distancia <= limiar
-        ]
-        return juntar_trechos(trechos, k, len(escopo))
+        todos = [t for repositorio in escopo for t in self._indice.buscar(repositorio.colecao, vetor, k)]
+        evidencia = juntar_trechos([t for t in todos if t.distancia <= limiar], k, len(escopo))
+        return evidencia, juntar_trechos(todos, k, len(escopo))
 
 
 def juntar_trechos(trechos: Sequence[Trecho], k: int, repositorios: int) -> list[Trecho]:
@@ -245,6 +250,24 @@ def _abstencao_do_modelo(texto: str) -> Resposta | None:
     return Resposta(
         mensagem, fontes=[], fontes_citadas=False, abstencao=True, origem_abstencao=OrigemAbstencao.MODELO
     )
+
+
+def _com_sugestao(resposta: Resposta, trechos: Sequence[Trecho]) -> Resposta:
+    """Na abstenção, quem trabalhou perto de onde a pergunta caiu (RF14, RF13).
+
+    O conhecimento tácito fica com as pessoas: o sistema aponta para elas, sem
+    chamar o LLM de novo. O rótulo de quem não tem conta não ajuda a procurar.
+    """
+    sugeridos: list[str] = []
+    for trecho in trechos:
+        for autor in trecho.chunk.autores:
+            if autor != SEM_CONTA and autor not in sugeridos:
+                sugeridos.append(autor)
+    sugeridos = sugeridos[:MAXIMO_SUGERIDOS]
+    if not sugeridos:
+        return resposta
+    texto = f"{resposta.texto}\n\nQuem trabalhou na área: {', '.join(sugeridos)}."
+    return replace(resposta, texto=texto, autores_sugeridos=tuple(sugeridos))
 
 
 class _Registro:

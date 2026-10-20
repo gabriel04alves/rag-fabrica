@@ -31,6 +31,8 @@ trecho trouxer algo que pareça um segredo, ou o marcador [segredo removido], \
 avise o usuário sem repetir o valor e recomende remover o segredo de onde está \
 e trocar a credencial.
 - Indique o ramo quando o trecho vier de um ramo que não é o padrão.
+- Autoria só pelo handle do GitHub (como @login), como aparece nos trechos e no \
+atributo autores; nunca invente autor nem cite nome ou e-mail.
 - Responda em markdown, de forma direta.
 """
 
@@ -85,8 +87,9 @@ def montar_conteudo(
         fonte = chunk.fonte(ramos_padrao.get(chunk.repositorio.nome_completo, ""))
         origem = f"{chunk.repositorio.nome_completo} · {fonte.rotulo()}"
         ramo = f' ramo="{fonte.ramo}"' if fonte.ramo else ""
+        autores = f' autores="{", ".join(chunk.autores)}"' if chunk.autores else ""
         blocos.append(
-            f'<trecho n="{n}" origem="{origem}" classe="{chunk.classe.value}"{ramo}>\n'
+            f'<trecho n="{n}" origem="{origem}" classe="{chunk.classe.value}"{ramo}{autores}>\n'
             f"{_escapar(chunk.texto, 'trecho')}\n</trecho>"
         )
     conteudo = _historico(historico) if historico else ""
