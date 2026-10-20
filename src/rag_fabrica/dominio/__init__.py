@@ -1,6 +1,7 @@
 """Domínio: entidades e taxonomia, sem dependência de tecnologia."""
 
 from rag_fabrica.dominio.acesso import AcessoNegado, Papel, Usuario
+from rag_fabrica.dominio.conversa import Conversa, Mensagem, PapelMensagem
 from rag_fabrica.dominio.inventario import (
     Atividade,
     Commit,
@@ -34,6 +35,7 @@ from rag_fabrica.dominio.modelos import (
     Fonte,
     Geracao,
     MensagemCommit,
+    OrigemAbstencao,
     Repositorio,
     RepositorioIndexado,
     Resposta,
@@ -56,6 +58,7 @@ __all__ = [
     "Comentario",
     "Commit",
     "Consulta",
+    "Conversa",
     "Discussao",
     "Discussoes",
     "EstadoRepositorio",
@@ -64,9 +67,12 @@ __all__ = [
     "Geracao",
     "Job",
     "LinhaInventario",
+    "Mensagem",
     "MensagemCommit",
     "MetadadosRepositorio",
+    "OrigemAbstencao",
     "Papel",
+    "PapelMensagem",
     "ParametrosPerfil",
     "Perfil",
     "Projeto",

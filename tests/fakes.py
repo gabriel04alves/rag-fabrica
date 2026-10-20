@@ -14,6 +14,7 @@ from rag_fabrica.dominio import (
     Chunk,
     Commit,
     Consulta,
+    Conversa,
     Discussao,
     Discussoes,
     Geracao,
@@ -350,3 +351,27 @@ class PerfisFalso:
 class PseudonimizadorFalso:
     def pseudonimo(self, id_usuario: str) -> str:
         return "p-" + hashlib.sha256(id_usuario.encode()).hexdigest()[:8]
+
+
+class ConversasFalsas:
+    def __init__(self):
+        self.conversas: dict[int, Conversa] = {}
+        self.por_conversa: dict[int, list] = {}
+
+    def criar(self, usuario, projeto_id, projeto, repositorios, titulo, criada_em) -> Conversa:
+        conversa = Conversa(len(self.conversas) + 1, usuario, projeto_id, projeto, tuple(repositorios), titulo, criada_em)
+        self.conversas[conversa.id] = conversa
+        self.por_conversa[conversa.id] = []
+        return conversa
+
+    def obter(self, conversa_id) -> Conversa | None:
+        return self.conversas.get(conversa_id)
+
+    def listar(self, usuario) -> list[Conversa]:
+        return sorted((c for c in self.conversas.values() if c.usuario == usuario), key=lambda c: -c.id)
+
+    def acrescentar(self, conversa_id, mensagens) -> None:
+        self.por_conversa[conversa_id].extend(mensagens)
+
+    def mensagens(self, conversa_id) -> list:
+        return list(self.por_conversa[conversa_id])

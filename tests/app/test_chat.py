@@ -145,3 +145,45 @@ def test_indice_de_outro_embedder_mostra_a_orientacao(app):
     at.chat_input[0].set_value("Onde fica o login?").run()
     assert not at.exception
     assert "reingira" in at.error[0].value
+
+
+def test_conversa_fica_na_barra_lateral_e_reabre_com_o_historico(app):
+    at = app(_servicos("O login está em `login` [1]."))
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    assert not at.exception
+    [botao] = [b for b in at.sidebar.button if b.key and b.key.startswith("conversa-")]
+    assert botao.label == "Onde fica o login?"
+    at.sidebar.button[0].click().run()  # Nova conversa
+    assert at.selectbox[0].label == "Projeto"
+    at.button(key=botao.key).click().run()
+    assert not at.exception
+    assert "O login está em `login` [1]." in [m.value for m in at.markdown]
+    assert "Portal" in at.caption[0].value
+
+
+def test_acompanhamento_reescreve_com_o_historico_e_o_escopo_fica_fixo(app):
+    from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA
+
+    gerador = fakes.GeradorFalso("ok [1]")
+    servicos = _servicos("", gerador=gerador)
+    at = app(servicos)
+    at.multiselect[0].set_value(["fabrica-ifc/portal"]).run()
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    at.chat_input[0].set_value("e no frontend?").run()
+    assert not at.exception
+    assert len(at.multiselect) == 0  # sem seletor na conversa aberta
+    assert [c[0] for c in gerador.chamadas].count(INSTRUCOES_REESCRITA) == 1
+    consultas = servicos.responder._catalogo.consultas
+    assert all(c.repositorios == ["fabrica-ifc/portal"] for c in consultas)
+    assert consultas[-1].pergunta_reescrita is not None
+
+
+def test_abstencao_aparece_como_aviso_sem_fontes(app):
+    servicos = _servicos("nunca")
+    perfis = servicos.responder._perfis
+    perfis.criar_versao(replace(perfis.ativo().parametros, limiar=0.0), fakes.RelogioFalso().agora())
+    at = app(servicos)
+    at.chat_input[0].set_value("Qual o cronograma do projeto Zeppelin?").run()
+    assert not at.exception
+    assert any("evidência suficiente" in i.value for i in at.info)
+    assert not any("https://github.com" in m.value for m in at.markdown)

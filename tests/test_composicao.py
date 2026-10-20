@@ -66,6 +66,7 @@ def test_monta_worker_e_app(tmp_path):
     assert servicos.listar_repositorios() == []
     assert servicos.usuario.papel is Papel.ADMIN
     assert servicos.listar_projetos() == []
+    assert servicos.listar_conversas(servicos.usuario) == []
     assert (tmp_path / "d" / "catalogo.db").exists()
 
 

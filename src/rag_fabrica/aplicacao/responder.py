@@ -1,19 +1,36 @@
-"""Caso de uso `responder`: o mesmo caminho do chat e, depois, da avaliação (RF19).
+"""Caso de uso `responder`: o mesmo caminho do chat e da avaliação (RF19).
 
-Na fatia vertical há uma só chamada ao LLM: sem histórico, não há o que
-reescrever. Modelo, temperatura, top-k e limiar vêm da versão ativa do perfil,
-lida a cada pergunta (SPEC-006). A mensagem de abstenção é da SPEC-007.
+No máximo duas chamadas ao LLM por pergunta, sem ferramentas nem laço: com
+histórico, a primeira reescreve a pergunta como autônoma para a busca, e a
+segunda responde (RF06). Sem histórico, como na avaliação, só a resposta. Sem
+trecho abaixo do limiar, o sistema se abstém sem chamar a resposta; com
+trechos que não respondem, o modelo abre com o marcador, e a resposta vira
+abstenção (RF14).
+Modelo, temperatura, top-k e limiar vêm da versão ativa do perfil, lida a
+cada pergunta (SPEC-006).
 """
 
+import math
 import re
-from collections.abc import Sequence
+from collections import Counter
+from collections.abc import Mapping, Sequence
 
-from rag_fabrica.aplicacao.prompt import INSTRUCOES, montar_conteudo
+from rag_fabrica.aplicacao.prompt import (
+    INSTRUCOES,
+    INSTRUCOES_REESCRITA,
+    MARCADOR_ABSTENCAO,
+    montar_conteudo,
+    montar_reescrita,
+)
+from rag_fabrica.aplicacao.segredos import contem_segredo
 from rag_fabrica.dominio import (
     Consulta,
     Fonte,
     Geracao,
+    Mensagem,
+    OrigemAbstencao,
     Perfil,
+    Projeto,
     RepositorioIndexado,
     Resposta,
     Trecho,
@@ -30,10 +47,15 @@ from rag_fabrica.portas import (
 )
 
 RESPOSTA_SEM_TRECHOS = (
-    "Não encontrei nenhum trecho nos repositórios do escopo para responder a essa pergunta."
+    "Não encontrei nos repositórios do escopo evidência suficiente para responder a essa pergunta."
 )
 
+# A reescrita é paráfrase, não criação: temperatura fixa, fora do perfil.
+TEMPERATURA_REESCRITA = 0.0
+
 _CITACAO = re.compile(r"\[(\d+)\]")
+# O modelo às vezes junta citações, como "[5, 7, 8]"; vira "[5][7][8]" antes de renumerar.
+_CITACAO_EM_LISTA = re.compile(r"\[(\d+(?:\s*,\s*\d+)+)\]")
 
 
 class Responder:
@@ -56,7 +78,13 @@ class Responder:
         self._pseudonimizador = pseudonimizador
 
     def __call__(
-        self, usuario: Usuario, pergunta: str, escopo: Sequence[RepositorioIndexado]
+        self,
+        usuario: Usuario,
+        pergunta: str,
+        escopo: Sequence[RepositorioIndexado],
+        historico: Sequence[Mensagem] = (),
+        projeto: Projeto | None = None,
+        conversa_id: int | None = None,
     ) -> Resposta:
         if not escopo:
             raise ValueError("O escopo precisa de ao menos um repositório")
@@ -65,45 +93,73 @@ class Responder:
         if perfil is None:
             raise RuntimeError("Nenhuma versão do perfil: a composição semeia a primeira")
         inicio = self._relogio.segundos()
+        ramos_padrao = {
+            r.repositorio.nome_completo: padrao.nome
+            for r in escopo
+            if (padrao := next((ramo for ramo in r.ramos if ramo.padrao), None))
+        }
 
-        trechos: list[Trecho] = []
-        geracao: Geracao | None = None
+        registro = _Registro(pergunta=pergunta, projeto=projeto, conversa_id=conversa_id)
         try:
-            trechos = self._recuperar(pergunta, escopo, perfil)
-            if trechos:
+            busca = pergunta
+            if historico:
+                geracao = self._gerador.gerar(
+                    INSTRUCOES_REESCRITA,
+                    montar_reescrita(historico, pergunta),
+                    perfil.parametros.modelo,
+                    TEMPERATURA_REESCRITA,
+                )
+                registro.geracoes.append(geracao)
+                busca = " ".join(geracao.texto.split()) or pergunta
+                registro.reescrita = busca
+            registro.trechos = self._recuperar(busca, escopo, perfil)
+            if registro.trechos:
                 geracao = self._gerador.gerar(
                     INSTRUCOES,
-                    montar_conteudo(pergunta, trechos),
+                    montar_conteudo(
+                        busca,
+                        registro.trechos,
+                        ramos_padrao,
+                        historico,
+                        segredo_na_pergunta=contem_segredo(pergunta),
+                    ),
                     perfil.parametros.modelo,
                     perfil.parametros.temperatura,
                 )
-                resposta = _com_fontes(geracao.texto, trechos)
+                registro.geracoes.append(geracao)
+                resposta = _abstencao_do_modelo(geracao.texto) or _com_fontes(
+                    geracao.texto, registro.trechos, ramos_padrao
+                )
             else:
-                resposta = Resposta(RESPOSTA_SEM_TRECHOS, fontes=[], fontes_citadas=False)
+                resposta = Resposta(
+                    RESPOSTA_SEM_TRECHOS,
+                    fontes=[],
+                    fontes_citadas=False,
+                    abstencao=True,
+                    origem_abstencao=OrigemAbstencao.LIMIAR,
+                )
         except Exception as erro:
             # A falha também é dado de uso (C4): registra e deixa a exceção seguir.
-            self._registrar(usuario, pergunta, escopo, perfil, trechos, inicio, erro=erro)
+            self._registrar(usuario, escopo, perfil, inicio, registro, erro=erro)
             raise
-        self._registrar(usuario, pergunta, escopo, perfil, trechos, inicio, resposta, geracao)
+        self._registrar(usuario, escopo, perfil, inicio, registro, resposta)
         return resposta
 
     def _registrar(
         self,
         usuario: Usuario,
-        pergunta: str,
         escopo: Sequence[RepositorioIndexado],
         perfil: Perfil,
-        trechos: list[Trecho],
         inicio: float,
+        registro: "_Registro",
         resposta: Resposta | None = None,
-        geracao: Geracao | None = None,
         erro: Exception | None = None,
     ) -> None:
         self._catalogo.registrar_consulta(
             Consulta(
-                pergunta=pergunta,
+                pergunta=registro.pergunta,
                 repositorios=[r.repositorio.nome_completo for r in escopo],
-                trechos=trechos,
+                trechos=registro.trechos,
                 modelo=perfil.parametros.modelo,
                 latencia_ms=round((self._relogio.segundos() - inicio) * 1000),
                 criada_em=self._relogio.agora(),
@@ -111,9 +167,13 @@ class Responder:
                 perfil_versao=perfil.versao,
                 embedder=self._embedder.nome,
                 resposta=resposta,
-                tokens_entrada=geracao.tokens_entrada if geracao else None,
-                tokens_saida=geracao.tokens_saida if geracao else None,
+                tokens_entrada=_soma(g.tokens_entrada for g in registro.geracoes),
+                tokens_saida=_soma(g.tokens_saida for g in registro.geracoes),
                 erro=f"{type(erro).__name__}: {erro}" if erro else None,
+                projeto_id=registro.projeto.id if registro.projeto else None,
+                projeto=registro.projeto.nome if registro.projeto else None,
+                conversa_id=registro.conversa_id,
+                pergunta_reescrita=registro.reescrita,
             )
         )
 
@@ -134,18 +194,78 @@ class Responder:
     ) -> list[Trecho]:
         k, limiar = perfil.parametros.top_k, perfil.parametros.limiar
         vetor = self._embedder.embeddar_consulta(pergunta)
-        # Top-k de cada collection, depois os k mais próximos no total; acima do
-        # limiar, o trecho não é evidência e fica fora do contexto (RF14).
+        # Top-k de cada collection; acima do limiar, o trecho não é evidência e
+        # fica fora do contexto (RF14).
         trechos = [
             trecho
             for repositorio in escopo
             for trecho in self._indice.buscar(repositorio.colecao, vetor, k)
             if trecho.distancia <= limiar
         ]
-        return sorted(trechos, key=lambda t: t.distancia)[:k]
+        return juntar_trechos(trechos, k, len(escopo))
 
 
-def _com_fontes(texto: str, trechos: Sequence[Trecho]) -> Resposta:
+def juntar_trechos(trechos: Sequence[Trecho], k: int, repositorios: int) -> list[Trecho]:
+    """Os k mais próximos, sem versões repetidas e sem um repositório dominar (RF06).
+
+    Com todos os ramos, o mesmo caminho e intervalo de linhas pode vir em várias
+    versões; fica a mais próxima (revisão da SPEC-024). Com mais de um
+    repositório no escopo, nenhum passa de metade do k, arredondada para cima.
+    PENDENTE: o limite é constante no código; pode ir para o perfil (SPEC-017).
+    """
+    limite = math.ceil(k / 2) if repositorios > 1 else k
+    vistos: set[tuple[str, str, int, int]] = set()
+    por_repositorio: Counter[str] = Counter()
+    juntos: list[Trecho] = []
+    for trecho in sorted(trechos, key=lambda t: t.distancia):
+        chunk = trecho.chunk
+        repositorio = chunk.repositorio.nome_completo
+        chave = (repositorio, chunk.caminho, chunk.linha_inicial, chunk.linha_final)
+        if chave in vistos or por_repositorio[repositorio] >= limite:
+            continue
+        vistos.add(chave)
+        por_repositorio[repositorio] += 1
+        juntos.append(trecho)
+        if len(juntos) == k:
+            break
+    return juntos
+
+
+def _abstencao_do_modelo(texto: str) -> Resposta | None:
+    """Abstenção quando o modelo abre com o marcador; o que falta vem depois (RF14).
+
+    Sem fontes: os trechos não sustentam nada, e mostrá-los faria a abstenção
+    parecer resposta (RF12). Eles continuam no registro da consulta.
+    """
+    texto = texto.lstrip()
+    if not texto.startswith(MARCADOR_ABSTENCAO):
+        return None
+    falta = texto.removeprefix(MARCADOR_ABSTENCAO).strip()
+    mensagem = f"{RESPOSTA_SEM_TRECHOS}\n\n{falta}" if falta else RESPOSTA_SEM_TRECHOS
+    return Resposta(
+        mensagem, fontes=[], fontes_citadas=False, abstencao=True, origem_abstencao=OrigemAbstencao.MODELO
+    )
+
+
+class _Registro:
+    """O que a consulta acumula até ser registrada, com sucesso ou com erro."""
+
+    def __init__(self, pergunta: str, projeto: Projeto | None, conversa_id: int | None):
+        self.pergunta = pergunta
+        self.projeto = projeto
+        self.conversa_id = conversa_id
+        self.reescrita: str | None = None
+        self.trechos: list[Trecho] = []
+        self.geracoes: list[Geracao] = []
+
+
+def _soma(valores) -> int | None:
+    """Tokens das duas chamadas; nulo quando nenhuma informou."""
+    informados = [v for v in valores if v is not None]
+    return sum(informados) if informados else None
+
+
+def _com_fontes(texto: str, trechos: Sequence[Trecho], ramos_padrao: Mapping[str, str]) -> Resposta:
     """Fontes citadas, na ordem em que aparecem, com o texto renumerado (RF12).
 
     Fontes com o mesmo link viram uma só: dois chunks da mesma issue são uma
@@ -159,17 +279,22 @@ def _com_fontes(texto: str, trechos: Sequence[Trecho]) -> Resposta:
         if not 1 <= n <= len(trechos):
             return citacao.group(0)
         if n not in novo_numero:
-            fonte = trechos[n - 1].chunk.fonte()
+            chunk = trechos[n - 1].chunk
+            fonte = chunk.fonte(ramos_padrao.get(chunk.repositorio.nome_completo, ""))
             fontes.setdefault(fonte.permalink(), fonte)
             novo_numero[n] = list(fontes).index(fonte.permalink()) + 1
         return f"[{novo_numero[n]}]"
 
+    texto = _CITACAO_EM_LISTA.sub(
+        lambda lista: "".join(f"[{n.strip()}]" for n in lista.group(1).split(",")), texto
+    )
     texto = _CITACAO.sub(renumerar, texto)
     if fontes:
         return Resposta(texto, list(fontes.values()))
     # O modelo não citou: mostra o que foi consultado, para manter a fonte (RF12).
     consultadas: dict[str, Fonte] = {}
     for trecho in trechos:
-        fonte = trecho.chunk.fonte()
+        chunk = trecho.chunk
+        fonte = chunk.fonte(ramos_padrao.get(chunk.repositorio.nome_completo, ""))
         consultadas.setdefault(fonte.permalink(), fonte)
     return Resposta(texto, list(consultadas.values()), fontes_citadas=False)
