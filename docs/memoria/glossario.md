@@ -19,6 +19,7 @@
 | Fatia vertical | Primeira entrega que atravessa todas as camadas, de ingestão a resposta |
 | Pergunta reescrita | A pergunta de acompanhamento reescrita como autônoma pelo LLM, com o histórico, para a busca (RF06) |
 | Golden | Conjunto de perguntas com resposta esperada usado na avaliação |
+| Handle | Login do GitHub com arroba, como `@ana`: a única forma em que a autoria aparece. Quem fez commit com e-mail sem conta aparece como "autor sem conta no GitHub" (RF13, RNF04) |
 | Job | Pedido gravado na tabela `jobs` pela interface e executado pelo worker |
 | Marco | Data do cronograma que agrupa entregas do roadmap e costuma fechar com uma release (por exemplo, o núcleo em 2026-10-25) |
 | Perfil | Configuração versionada do modelo: gerador, temperatura, top-k, limiar e política (RF09, RF10) |

@@ -134,7 +134,7 @@ Sem contrato novo. `IdentidadesGitHub` fica em `adaptadores/github.py`, coberto 
 - [x] 5. Ativos e ingestão: autores nos ativos de arquivo e A3, ativos A5 por diretório e do repositório, `commits_sem_handle`, reprocessar sem rede; composição do worker (testes)
 - [x] 6. Prompt e `responder`: autores no trecho e na fonte, sugestão de autores nas duas vias de abstenção (testes)
 - [x] 7. Chat: autores nas fontes e sugestão na abstenção (teste `AppTest`)
-- [ ] 8. Docs: `visao-geral.md`, glossário (handle, A5), `aprendizados.md` se surgir armadilha
+- [x] 8. Docs: `visao-geral.md`, glossário (handle, A5), `aprendizados.md` se surgir armadilha
 
 
 ## Verificação
@@ -150,3 +150,11 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - **Roadmap de 2026-10-18:** na verificação da SPEC-003, o humano pediu os autores de commits, PRs e revisões e decidiu que eles ficam aqui, pelo handle do GitHub, e não pelo nome do git (RF13). Os critérios ganharam a autoria da classe A3.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+
+Desvios da implementação (2026-10-19):
+
+- `Ingerir` recebe `identidades` como argumento opcional. Sem ele, que é o caso dos testes antigos, não há autoria nem ativos A5.
+- Na issue e no PR, o login nulo (conta apagada ou bruto anterior à SPEC-008) não vira "autor sem conta no GitHub": o autor só fica de fora. O rótulo genérico vale para commits, em que o nulo quer dizer que o e-mail não tem conta ligada.
+- A sugestão de autores na abstenção pelo limiar usa os trechos mais próximos, mesmo acima do limiar. Numa pergunta fora do domínio, como "bolo de cenoura", ela sugere quem trabalhou no que ficou mais perto, que pode não ter relação nenhuma. Fica para o `/verificar` e o `/revisar` se vale cortar a sugestão nessa via.
+- No máximo 3 handles sugeridos (`MAXIMO_SUGERIDOS`), e o rótulo genérico nunca é sugerido.
+- Os ativos A5 por diretório cobrem no máximo 40 diretórios, os com mais arquivos (`MAXIMO_DIRETORIOS_AUTORIA`), para limitar o custo de embedding.
