@@ -1,6 +1,6 @@
 # SPEC-013: Painel de uso
 
-- **Status:** Aprovada (2026-10-20)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF16 (painel), RNF04, RF18 (exibição)
 - **CBBs:** C4
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-002, SPEC-006
 - **Marco:** Avaliação (2026-11-01)
 - **Branch:** `feat/013-painel-uso`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#20](https://github.com/gabriel04alves/rag-fabrica/pull/20)
 
 ## Objetivo
 
