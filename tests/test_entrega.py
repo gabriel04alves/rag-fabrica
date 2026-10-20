@@ -24,3 +24,13 @@ def test_env_example_nao_tem_valores():
     preenchidas = {k: v for k, v in _variaveis_do_exemplo().items() if v and VALORES_PADRAO.get(k) != v}
     assert preenchidas == {}
 
+
+
+def _padroes_ignorados() -> set[str]:
+    linhas = (RAIZ / ".dockerignore").read_text(encoding="utf-8").splitlines()
+    return {linha.strip() for linha in linhas if linha.strip() and not linha.startswith("#")}
+
+
+def test_dockerignore_deixa_segredos_e_dados_fora_da_imagem():
+    padroes = _padroes_ignorados()
+    assert {".env", ".env.*", "!.env.example", "dados/", ".venv/", ".git/"} <= padroes
