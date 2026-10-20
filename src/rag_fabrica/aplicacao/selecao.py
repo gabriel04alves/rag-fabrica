@@ -65,6 +65,7 @@ CLASSE_POR_FONTE = {
     TipoFonte.ISSUE: ClasseAtivo.RACIOCINIO,
     TipoFonte.PR: ClasseAtivo.RACIOCINIO,
     TipoFonte.COMMIT: ClasseAtivo.RACIOCINIO,
+    TipoFonte.AUTORIA: ClasseAtivo.AUTORIA,
 }
 
 

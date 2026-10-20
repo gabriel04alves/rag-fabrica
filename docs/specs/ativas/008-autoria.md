@@ -127,7 +127,7 @@ Sem contrato novo. `IdentidadesGitHub` fica em `adaptadores/github.py`, coberto 
 
 ## Tarefas
 
-- [ ] 1. Domínio: autor opaco no commit, login nas discussões e comentários, `autores` no chunk e na fonte, `TipoFonte.AUTORIA` e `autoria.py`, com `handle`, rótulo genérico, bots e `autores_por_caminho` (testes)
+- [x] 1. Domínio: autor opaco no commit, login nas discussões e comentários, `autores` no chunk e na fonte, `TipoFonte.AUTORIA` e `autoria.py`, com `handle`, rótulo genérico, bots e `autores_por_caminho` (testes)
 - [ ] 2. Adaptador git: id opaco do autor em `mensagens`, sem e-mail (teste com e-mail plantado)
 - [ ] 3. Porta `Identidades` e `IdentidadesGitHub`: consulta por `oid` em lotes e camada bruta `autores.json`; `author { login }` nas discussões (testes com servidor falso)
 - [ ] 4. Chroma: metadado `autores` (teste)
