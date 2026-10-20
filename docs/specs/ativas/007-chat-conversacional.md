@@ -116,7 +116,7 @@ Sem contrato novo: `conversas.py` fica na aplicação, e o adaptador, em `adapta
 - [x] 2. Migração 009 e `ConversasSqlite`, com as colunas novas de `consultas` (testes do adaptador)
 - [x] 3. Recuperação: dedup por caminho e linhas e limite por repositório (testes)
 - [x] 4. Prompt: regras de segredo e histórico, ramo no trecho, prompt de reescrita; `contem_segredo` (testes do montador)
-- [ ] 5. `Responder` com histórico: reescrita, abstenção explícita, no máximo duas chamadas, registro dos campos novos (teste com contador)
+- [x] 5. `Responder` com histórico: reescrita, abstenção explícita, no máximo duas chamadas, registro dos campos novos (teste com contador)
 - [ ] 6. Casos de uso de conversas, com escopo fixo e dono conferido, e a composição (testes)
 - [ ] 7. Página de chat com conversas na barra lateral, seletor de escopo e aviso de abstenção
 - [ ] 8. Docs: `visao-geral.md`, `pendencias.md` (fechar três e atualizar a de segredos), `glossario.md`
