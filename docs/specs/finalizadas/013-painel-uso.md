@@ -1,6 +1,6 @@
 # SPEC-013: Painel de uso
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-20)
 - **Tipo:** feat
 - **Requisitos:** RF16 (painel), RNF04, RF18 (exibição)
 - **CBBs:** C4
