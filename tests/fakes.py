@@ -294,6 +294,11 @@ class FilaFalsa:
     def falhar(self, job_id, erro, concluido_em) -> None:
         self.jobs[job_id] = replace(self.jobs[job_id], status=StatusJob.ERRO, erro=erro, concluido_em=concluido_em)
 
+    def registrar_progresso(self, job_id, progresso, em) -> None:
+        job = self.jobs[job_id]
+        if job.status is StatusJob.EXECUTANDO:
+            self.jobs[job_id] = replace(job, progresso=progresso, progresso_em=em)
+
     def interromper_executando(self, concluido_em) -> int:
         executando = [j for j in self.jobs.values() if j.status is StatusJob.EXECUTANDO]
         for job in executando:

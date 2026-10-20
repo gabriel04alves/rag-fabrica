@@ -24,6 +24,7 @@ from rag_fabrica.dominio import (
     MetadadosRepositorio,
     ParametrosPerfil,
     Perfil,
+    ProgressoIngestao,
     Projeto,
     Ramo,
     Repositorio,
@@ -186,6 +187,13 @@ class Fila(Protocol):
     def concluir(self, job_id: int, resultado: dict[str, Any], concluido_em: datetime) -> None: ...
 
     def falhar(self, job_id: int, erro: str, concluido_em: datetime) -> None: ...
+
+    def registrar_progresso(self, job_id: int, progresso: ProgressoIngestao, em: datetime) -> None:
+        """Grava o último progresso de um job em execução; num job encerrado, não faz nada.
+
+        Só o worker chama (SPEC-029). Encerrar o job não apaga o progresso.
+        """
+        ...
 
     def interromper_executando(self, concluido_em: datetime) -> int:
         """Marca como erro os jobs que ficaram em execução; devolve quantos."""
