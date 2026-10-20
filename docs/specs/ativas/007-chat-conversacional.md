@@ -119,7 +119,7 @@ Sem contrato novo: `conversas.py` fica na aplicação, e o adaptador, em `adapta
 - [x] 5. `Responder` com histórico: reescrita, abstenção explícita, no máximo duas chamadas, registro dos campos novos (teste com contador)
 - [x] 6. Casos de uso de conversas, com escopo fixo e dono conferido, e a composição (testes)
 - [x] 7. Página de chat com conversas na barra lateral, seletor de escopo e aviso de abstenção
-- [ ] 8. Docs: `visao-geral.md`, `pendencias.md` (fechar três e atualizar a de segredos), `glossario.md`
+- [x] 8. Docs: `visao-geral.md`, `pendencias.md` (fechar três e atualizar a de segredos), `glossario.md`
 
 ## Verificação
 
@@ -132,3 +132,12 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 ## Desvios e notas
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+
+Desvios da implementação (2026-10-19):
+
+- A porta `Conversas.obter` recebe só o id; quem confere o dono é o núcleo (`_da_pessoa` em `aplicacao/conversas.py`), não o adaptador. O plano punha o usuário na porta, mas a regra de acesso fica no núcleo, como o RF11.
+- A reescrita usa temperatura 0 (`TEMPERATURA_REESCRITA`), fora do perfil: é paráfrase, não criação.
+- `consultas.conversa_id` ficou sem chave estrangeira: o log não depende da conversa, e a avaliação grava consultas sem conversa.
+- Se a resposta falha, nada vai para o histórico da conversa; a falha fica só em `consultas`.
+- A mensagem de abstenção mudou para "Não encontrei nos repositórios do escopo evidência suficiente para responder a essa pergunta."
+- O `Perguntar` tira do escopo o repositório que saiu do projeto ou do índice depois de a conversa começar, e recusa a pergunta se o projeto foi removido.

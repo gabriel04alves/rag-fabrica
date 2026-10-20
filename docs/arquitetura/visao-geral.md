@@ -80,10 +80,10 @@ No código, tudo fica em `src/rag_fabrica/`:
 | --- | --- |
 | `dominio/` | Entidades, a taxonomia `ClasseAtivo` (ADR-0015), o `TipoFonte` (código, doc, issue, PR, commit) que define o link da citação, o `Ativo` da camada prata, `Discussao` e `MensagemCommit`, papéis (`Papel`, `Usuario`), o `Perfil` versionado (`ParametrosPerfil`: modelo, temperatura, top-k e limiar), a `Consulta` registrada, inventário, projetos, `Job` (inventário, ingestão e remoção) e o `EstadoRepositorio` da gestão |
 | `portas/` | `Protocol`s: `Coletor`, `Historico` (commits e mensagens de todos os ramos), `Rastreador` (issues e PRs), `Organizacao`, `Embedder`, `IndiceVetorial`, `Gerador` (recebe modelo e temperatura do perfil a cada chamada e devolve texto e tokens), `Catalogo`, `Perfis`, `Pseudonimizador`, `Fila` e `Relogio`. A gestão dos repositórios usa `IndiceVetorial.remover`, `Catalogo.pausar`, `pausados` e `remover_repositorio` e `Fila.ultimos_por_repositorio` |
-| `aplicacao/` | Casos de uso: `ingerir`, `responder` (lê o perfil ativo a cada pergunta e registra toda consulta, inclusive a que falha), `perfil` (semente e versão nova, só admin), `catalogo`, `levantamento` (inventário), `inventario`, `projetos`, `jobs`, `repositorios` (estado, sincronizar, reindexar, pausar e remover), `execucao` e `remocao` (só o worker), com `acesso.exigir_admin`; mais a seleção e a classificação (`selecao`), o filtro de segredos (`segredos`), a camada prata (`ativos`), o chunking e o prompt |
+| `aplicacao/` | Casos de uso: `ingerir`, `responder` (lê o perfil ativo a cada pergunta, reescreve a pergunta de acompanhamento com o histórico, se abstém sem evidência e registra toda consulta, inclusive a que falha), `conversas` (iniciar, listar, abrir e perguntar, com escopo fixo e dono conferido), `perfil` (semente e versão nova, só admin), `catalogo`, `levantamento` (inventário), `inventario`, `projetos`, `jobs`, `repositorios` (estado, sincronizar, reindexar, pausar e remover), `execucao` e `remocao` (só o worker), com `acesso.exigir_admin`; mais a seleção e a classificação (`selecao`), o filtro de segredos (`segredos`), a camada prata (`ativos`), o chunking e o prompt |
 | `adaptadores/` | `git.py` (clone, árvore de cada ramo com `ls-tree` e `cat-file --batch`, sem checkout, e `git log`), `github.py` (GraphQL com `urllib`: inventário e o `RastreadorGitHub`, que grava issues e PRs na camada bruta), `chroma.py`, `gemini.py`, `sqlite/` (catálogo, perfis imutáveis, fila `jobs` e migrações em SQL), `pseudonimo.py` (HMAC-SHA256 com o sal do `.env`) e `relogio.py` |
 | `composicao.py` | Lê o `.env`, semeia a versão 1 do perfil com o modelo do `.env` se ainda não há perfil, monta os casos de uso e define o admin local até o login (SPEC-014) |
-| `app/` | Streamlit: `main.py` com `st.navigation` por papel e as páginas em `app_pages/` (chat, Admin › Inventário, Admin › Projetos, onde o admin cria, renomeia, edita os repositórios e remove projetos; remover só desfaz as associações, e o índice fica; Admin › Repositórios) |
+| `app/` | Streamlit: `main.py` com `st.navigation` por papel e as páginas em `app_pages/` (chat, com as conversas do usuário na barra lateral e o escopo escolhido ao abrir a conversa; Admin › Inventário, Admin › Projetos, onde o admin cria, renomeia, edita os repositórios e remove projetos; remover só desfaz as associações, e o índice fica; Admin › Repositórios) |
 | `cli/` | `worker.py` (`rag-worker executar` consome `jobs`; `rag-worker ingerir` roda direto, e `--estimar` só conta o custo); a CLI de avaliação vem na SPEC-010 |
 
 Os contratos do import-linter ficam em `pyproject.toml`, e o CI os confere em todo PR. Um deles impede o app de importar `ingerir`, `levantamento`, `execucao` e `remocao`: o trabalho longo e a escrita no índice só rodam no worker.
@@ -103,12 +103,12 @@ Cada repositório tem no máximo um job pendente ou em execução, para que remo
 
 ## Fluxo de uma pergunta
 
-Cada pergunta passa por duas chamadas ao LLM e uma busca no escopo da conversa, e termina registrada no log.
+Cada pergunta passa por no máximo duas chamadas ao LLM e uma busca no escopo da conversa, e termina registrada no log.
 
-1. O app recebe a pergunta e o escopo da conversa: um projeto, os repositórios escolhidos e os documentos do projeto.
-2. Primeira chamada ao LLM: reescreve a pergunta como autônoma, usando o histórico da conversa.
+1. O app recebe a pergunta, e o caso de uso `Perguntar` monta o escopo da conversa: os repositórios fixados nela que seguem no projeto e no índice (B3).
+2. Com histórico, a primeira chamada ao LLM reescreve a pergunta como autônoma, com temperatura 0. Sem histórico, como na avaliação, não há reescrita.
 3. O núcleo gera o embedding da pergunta e busca o top-k em cada collection do escopo.
-4. Os resultados são juntados com um limite por repositório. Se nenhum passa do limiar do perfil, o sistema se abstém e sugere quem trabalhou na área (RF14, RF13).
+4. Os resultados abaixo do limiar são juntados: um por caminho e intervalo de linhas (a versão mais próxima entre os ramos) e, com mais de um repositório, no máximo metade do k, arredondada para cima, por repositório. Sem nenhum resultado, o sistema se abstém sem chamar a resposta (RF14). A sugestão de quem trabalhou na área chega com a SPEC-008.
 5. Segunda chamada ao LLM: gera a resposta a partir do contexto, citando as fontes (RF12).
 6. O núcleo anexa a autoria dos arquivos citados e registra a consulta com ativos, classes, versão do perfil, latência e tokens (RF13, RF16).
 7. O app renderiza o markdown, com mermaid quando houver (RF07).
@@ -120,7 +120,7 @@ Cada pergunta passa por duas chamadas ao LLM e uma busca no escopo da conversa, 
 | Bruta | Disco (`dados/bruto/<owner>/`) | Clone de cada repositório, com todos os ramos do remoto, e `<nome>.discussoes.json` com issues e PRs, como vieram do GitHub. Reprocessar (`--reprocessar`) lê só daqui |
 | Prata | Memória do worker | `Ativo`s: versões de arquivo de todos os ramos (uma por par caminho e blob), issues, PRs e commits, cada um com classe (RF15) e texto com segredos mascarados (RF18) |
 | Índice | ChromaDB | Chunks de até 2.048 tokens com embedding de 768 dimensões, uma collection por repositório. O ramo é metadado (`ramos`, `ramo_citado`, `blob`), e a citação usa a ponta do ramo padrão ou, se o arquivo não está nele, a do ramo mais recente que o contém (ADR-0017) |
-| Operacional | SQLite | Projetos, repositórios (com os ramos e as pontas da última ingestão em `repositorios_ramos` e a marca `pausado`), usuários, conversas, perfis versionados (`perfis`, só INSERT: gatilhos recusam UPDATE e DELETE), `jobs`, `consultas` (pergunta, escopo, ativos com classe, SHA, ramo e blob, versão do perfil, modelo, embedder, latência, tokens, resposta, fontes, erro e usuário pseudônimo), feedback |
+| Operacional | SQLite | Projetos, repositórios (com os ramos e as pontas da última ingestão em `repositorios_ramos` e a marca `pausado`), usuários, conversas, perfis versionados (`perfis`, só INSERT: gatilhos recusam UPDATE e DELETE), `jobs`, `consultas` (pergunta, escopo, ativos com classe, SHA, ramo e blob, versão do perfil, modelo, embedder, latência, tokens, resposta, fontes, erro, usuário pseudônimo, abstenção, projeto, conversa e pergunta reescrita), `conversas` e `mensagens` (escopo fixo e histórico, com a resposta e as fontes), feedback |
 
 ## Regras de arquitetura
 

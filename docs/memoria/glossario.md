@@ -13,9 +13,11 @@
 | Camada prata | Texto extraído e tratado pelo worker, com segredos mascarados, antes do embedding |
 | CBB | Código da análise associado a cada requisito (B2, B3, B4, C1, C2, C4). Definição nos Docs de análise, ainda não trazida para cá |
 | Collection | Coleção do ChromaDB; há uma por repositório |
+| Conversa | Sequência de perguntas e respostas de um usuário, salva com escopo fixo; trocar o escopo abre outra (RF06) |
 | Entrega | Unidade de trabalho do roadmap: uma spec, uma branch e um PR |
 | Escopo | Projeto, repositórios e documentos de uma conversa; fixo durante a conversa |
 | Fatia vertical | Primeira entrega que atravessa todas as camadas, de ingestão a resposta |
+| Pergunta reescrita | A pergunta de acompanhamento reescrita como autônoma pelo LLM, com o histórico, para a busca (RF06) |
 | Golden | Conjunto de perguntas com resposta esperada usado na avaliação |
 | Job | Pedido gravado na tabela `jobs` pela interface e executado pelo worker |
 | Marco | Data do cronograma que agrupa entregas do roadmap e costuma fechar com uma release (por exemplo, o núcleo em 2026-10-25) |
