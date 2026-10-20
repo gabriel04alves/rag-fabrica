@@ -7,6 +7,8 @@
 roda uma ingestão direto, sem passar pela fila. `--reprocessar` refaz o índice
 só a partir da camada bruta, sem chamar o GitHub (ADR-0009). `--estimar` conta
 ramos, blobs, chunks e textos a embeddar sem chamar o embedding nem gravar.
+
+`ingerir` imprime o progresso no stderr e o resumo no stdout (SPEC-029).
 """
 
 import argparse
@@ -14,7 +16,7 @@ import sys
 import time
 
 from rag_fabrica.composicao import carregar_configuracao, montar_worker
-from rag_fabrica.dominio import Repositorio, StatusJob
+from rag_fabrica.dominio import ProgressoIngestao, Repositorio, StatusJob
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -65,7 +67,7 @@ def _executar(uma_vez: bool, intervalo: float) -> int:
 def _ingerir(nome_completo: str, reprocessar: bool) -> int:
     try:
         repositorio = Repositorio.de_nome_completo(nome_completo)
-        resultado = montar_worker(carregar_configuracao()).ingerir(repositorio, reprocessar)
+        resultado = montar_worker(carregar_configuracao()).ingerir(repositorio, reprocessar, _imprimir_progresso)
     except Exception as erro:  # nenhuma falha silenciosa (RNF02)
         print(f"Falha ao ingerir {nome_completo}: {erro}", file=sys.stderr)
         return 1
@@ -88,6 +90,10 @@ def _ingerir(nome_completo: str, reprocessar: bool) -> int:
     if resultado.discussoes_truncadas:
         print(f"discussões truncadas pela API: {resultado.discussoes_truncadas}")
     return 0
+
+
+def _imprimir_progresso(progresso: ProgressoIngestao) -> None:
+    print(f"[progresso] {progresso.descricao}", file=sys.stderr, flush=True)
 
 
 def _estimar(nome_completo: str, reprocessar: bool) -> int:
