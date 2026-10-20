@@ -23,20 +23,20 @@ O usuário conversa com histórico salvo, num escopo fixo de um projeto e seus r
 
 ## Pronto quando
 
-- [ ] As conversas do usuário ficam na barra lateral e reabrem com o histórico (RF06).
-- [ ] Uma pergunta de acompanhamento, como "e no frontend?", é respondida com o contexto da anterior (RF06; passo manual descrito na Verificação).
-- [ ] Cada conversa tem escopo fixo; trocar o escopo abre conversa nova, e uma conversa nunca mistura projetos (B3, teste).
-- [ ] A busca junta o top-k de cada collection do escopo com limite por repositório (teste).
+- [x] As conversas do usuário ficam na barra lateral e reabrem com o histórico (RF06).
+- [x] Uma pergunta de acompanhamento, como "e no frontend?", é respondida com o contexto da anterior (RF06; passo manual descrito na Verificação).
+- [x] Cada conversa tem escopo fixo; trocar o escopo abre conversa nova, e uma conversa nunca mistura projetos (B3, teste).
+- [x] A busca junta o top-k de cada collection do escopo com limite por repositório (teste).
 - [ ] Sem resultado acima do limiar do perfil, o sistema se abstém, e uma pergunta sobre projeto inexistente recebe abstenção (RF14, teste).
-- [ ] Cada pergunta faz no máximo duas chamadas ao LLM, reescrita e resposta, sem ferramentas nem laços (teste com LLM falso que conta as chamadas).
-- [ ] As regras fixas ficam no código: citar fontes, abster-se, não exibir segredos e tratar o contexto recuperado como dado, delimitado no prompt (RF10, teste do montador do prompt).
-- [ ] A resposta sai em português mesmo com fontes em inglês (RNF06; passo manual).
-- [ ] A recuperação mantém um só trecho por caminho e intervalo de linhas: a versão mais próxima entre os ramos (pendência "Versões quase iguais no top-k", teste).
-- [ ] O rótulo da fonte e o prompt mostram o ramo quando ele não é o padrão (pendência "Ramo na citação", RF12, teste).
-- [ ] `consultas` registra abstenção, projeto, conversa e pergunta reescrita (pendência "Campos que faltam em `consultas`", teste do adaptador).
-- [ ] Quando a pergunta ou um trecho traz algo com cara de segredo, a resposta alerta sem repetir o valor e recomenda remover ou rotacionar (RF18, decisão do humano em 2026-10-19; teste do prompt e da detecção).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] Cada pergunta faz no máximo duas chamadas ao LLM, reescrita e resposta, sem ferramentas nem laços (teste com LLM falso que conta as chamadas).
+- [x] As regras fixas ficam no código: citar fontes, abster-se, não exibir segredos e tratar o contexto recuperado como dado, delimitado no prompt (RF10, teste do montador do prompt).
+- [x] A resposta sai em português mesmo com fontes em inglês (RNF06; passo manual).
+- [x] A recuperação mantém um só trecho por caminho e intervalo de linhas: a versão mais próxima entre os ramos (pendência "Versões quase iguais no top-k", teste).
+- [x] O rótulo da fonte e o prompt mostram o ramo quando ele não é o padrão (pendência "Ramo na citação", RF12, teste).
+- [x] `consultas` registra abstenção, projeto, conversa e pergunta reescrita (pendência "Campos que faltam em `consultas`", teste do adaptador).
+- [x] Quando a pergunta ou um trecho traz algo com cara de segredo, a resposta alerta sem repetir o valor e recomenda remover ou rotacionar (RF18, decisão do humano em 2026-10-19; teste do prompt e da detecção).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -123,7 +123,47 @@ Sem contrato novo: `conversas.py` fica na aplicação, e o adaptador, em `adapta
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**2026-10-19, commit `d552318`.** Um critério falhou: a abstenção no sistema real.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Conversas na barra lateral e reabertura com o histórico | `test_conversa_fica_na_barra_lateral_e_reabre_com_o_historico`; passo manual do humano no app | Passou |
+| Acompanhamento com o contexto da anterior | Casos de uso do app com a Gemini real: "Como funciona o login?" e depois "e no frontend?", reescrita como "Como funciona o login no frontend?" (consulta 25) | Passou |
+| Escopo fixo, sem misturar projetos | `test_conversa_nunca_mistura_projetos`, `test_iniciar_recusa_repositorio_de_outro_projeto`, `test_acompanhamento_reescreve_com_o_historico_e_o_escopo_fica_fixo` | Passou |
+| Top-k por collection com limite por repositório | `tests/aplicacao/test_recuperacao.py` | Passou |
+| Abstenção sem evidência e para projeto inexistente | Testes com limiar baixo passam. No sistema real, com o perfil v1 (limiar 2,0), "Qual o cronograma do projeto Zeppelin?" (consulta 26) não se absteve: o modelo respondeu que não havia informação e citou 2 fontes | **Falhou** |
+| No máximo duas chamadas ao LLM | `test_nunca_passa_de_duas_chamadas`, `test_com_historico_reescreve_e_depois_responde`, `test_abstencao_nao_chama_o_gerador_da_resposta` | Passou |
+| Regras fixas no código, contexto delimitado | `tests/aplicacao/test_prompt.py` | Passou |
+| Resposta em português | Consultas 24 a 26, com fontes em inglês e em português | Passou |
+| Um trecho por caminho e linhas | `test_mantem_so_a_versao_mais_proxima_de_cada_caminho_e_linhas` | Passou |
+| Ramo no rótulo e no prompt | `test_rotulo_mostra_o_ramo_quando_nao_e_o_padrao`, `test_trecho_de_outro_ramo_leva_o_ramo_na_origem_e_no_atributo`, `test_fonte_de_outro_ramo_sai_com_o_ramo` | Passou |
+| `consultas` com abstenção, projeto, conversa e reescrita | `test_consulta_grava_abstencao_projeto_conversa_e_reescrita`; consultas 24 a 26 no banco real | Passou |
+| Alerta de segredo sem repetir o valor | `test_pergunta_com_segredo_pede_o_alerta`, `test_pergunta_com_segredo_pede_alerta_sem_mascarar` | Passou |
+| `lint-imports` | `uv run lint-imports` | Passou |
+| Testes | `uv run pytest` | Passou |
+
+**Por que a abstenção falhou.** No índice real, a menor distância cosseno não separa a pergunta fora do escopo das legítimas:
+
+| Pergunta | Menor distância |
+| --- | --- |
+| Qual a stack do projeto? | 0,278 |
+| e no frontend? | 0,286 |
+| Como funciona o login? | 0,356 |
+| Qual o cronograma do projeto Zeppelin? | 0,365 |
+| Qual a receita de bolo de cenoura? | 0,420 |
+
+Perguntas legítimas anteriores chegaram a 0,371 (consultas 1 a 23). Um limiar de 0,36 faria o passo passar, mas por ajuste ao teste. Com o limiar 2,0, quem "se abstém" é o modelo, sem a marca `abstencao` e mostrando as fontes consultadas, o que também infla o RF12. A correção é decisão do humano (veja "Desvios e notas").
+
+**Latência real (pendência do RNF09):** 4,1 s sem histórico, 7,9 s com a reescrita e 4,5 s, com o `gemini-3.8-flash`. A reescrita soma cerca de 3,8 s.
+
+Saída:
+
+```
+$ uv run pytest
+423 passed, 1 deselected, 3 warnings in 13.52s
+$ uv run lint-imports
+Contracts: 6 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
@@ -141,3 +181,5 @@ Desvios da implementação (2026-10-19):
 - Se a resposta falha, nada vai para o histórico da conversa; a falha fica só em `consultas`.
 - A mensagem de abstenção mudou para "Não encontrei nos repositórios do escopo evidência suficiente para responder a essa pergunta."
 - O `Perguntar` tira do escopo o repositório que saiu do projeto ou do índice depois de a conversa começar, e recusa a pergunta se o projeto foi removido.
+
+Achado da verificação (2026-10-19): o limiar de distância sozinho não basta para a abstenção no índice real (tabela em "Verificação"). Opções para o `/implementar`, a decidir com o humano: (a) calibrar o limiar do perfil semeado com as consultas reais e aceitar que perguntas próximas do domínio, como a do Zeppelin, passem para o modelo; (b) tratar como abstenção a resposta em que o modelo declara não ter encontrado, com um marcador fixo pedido no prompt, sem chamada extra ao LLM; (c) as duas.
