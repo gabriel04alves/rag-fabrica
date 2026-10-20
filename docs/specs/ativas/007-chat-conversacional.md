@@ -1,6 +1,6 @@
 # SPEC-007: Chat conversacional com escopo e abstenção
 
-- **Status:** Aprovada (2026-10-19)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF06, RF14, RF10 (regras fixas), RNF06
 - **CBBs:** B2, B3
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-002, SPEC-006
 - **Marco:** Núcleo (2026-10-25)
 - **Branch:** `feat/007-chat-conversacional`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#16](https://github.com/gabriel04alves/rag-fabrica/pull/16)
 
 ## Objetivo
 
