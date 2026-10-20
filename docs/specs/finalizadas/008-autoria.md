@@ -1,6 +1,6 @@
 # SPEC-008: Autoria na resposta e "quem sabe sobre X"
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-20), com um critério manual pendente por decisão do humano
 - **Tipo:** feat
 - **Requisitos:** RF13, RNF04 (e a sugestão de autores na abstenção do RF14)
 - **CBBs:** B4
@@ -214,3 +214,7 @@ Desvios da implementação (2026-10-19):
 - A sugestão de autores na abstenção pelo limiar usa os trechos mais próximos, mesmo acima do limiar. Numa pergunta fora do domínio, como "bolo de cenoura", ela sugere quem trabalhou no que ficou mais perto, que pode não ter relação nenhuma. Fica para o `/verificar` e o `/revisar` se vale cortar a sugestão nessa via.
 - No máximo 3 handles sugeridos (`MAXIMO_SUGERIDOS`), e o rótulo genérico nunca é sugerido.
 - Os ativos A5 por diretório cobrem no máximo 40 diretórios, os com mais arquivos (`MAXIMO_DIRETORIOS_AUTORIA`), para limitar o custo de embedding.
+
+Encerramento (2026-10-20):
+
+- **Critério pendente:** o humano decidiu encerrar a spec com o critério "quem trabalhou em X?" desmarcado. Ele não rodou duas vezes: a cota de geração acabou em 2026-10-19, e o ambiente local não tinha o índice em 2026-10-20. O passo fica na pendência "Passo manual da SPEC-008", para fechar antes da SPEC-012.
