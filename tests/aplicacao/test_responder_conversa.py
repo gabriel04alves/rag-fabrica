@@ -161,3 +161,13 @@ def test_origem_da_abstencao_fica_registrada(ambiente):  # noqa: F811
     assert caso_limiar(USUARIO, "Zeppelin?", catalogo.listar_repositorios()).origem_abstencao is OrigemAbstencao.LIMIAR
     gerador.resposta = "ok [1]"
     assert caso(USUARIO, "login", catalogo.listar_repositorios()).origem_abstencao is None
+
+
+def test_citacao_em_lista_vira_citacoes_separadas_e_renumeradas(ambiente):  # noqa: F811
+    gerador = GeradorRoteiro("", "")
+    caso, catalogo = _caso(ambiente, gerador)
+    escopo = catalogo.listar_repositorios()
+    gerador.resposta = "Usa Python [3, 1] e docker [2 ,3]."
+    resposta = caso(USUARIO, "login banco docker", escopo)
+    assert resposta.texto == "Usa Python [1][2] e docker [3][1]."
+    assert len(resposta.fontes) == 3 and resposta.fontes_citadas

@@ -54,6 +54,8 @@ RESPOSTA_SEM_TRECHOS = (
 TEMPERATURA_REESCRITA = 0.0
 
 _CITACAO = re.compile(r"\[(\d+)\]")
+# O modelo às vezes junta citações, como "[5, 7, 8]"; vira "[5][7][8]" antes de renumerar.
+_CITACAO_EM_LISTA = re.compile(r"\[(\d+(?:\s*,\s*\d+)+)\]")
 
 
 class Responder:
@@ -283,6 +285,9 @@ def _com_fontes(texto: str, trechos: Sequence[Trecho], ramos_padrao: Mapping[str
             novo_numero[n] = list(fontes).index(fonte.permalink()) + 1
         return f"[{novo_numero[n]}]"
 
+    texto = _CITACAO_EM_LISTA.sub(
+        lambda lista: "".join(f"[{n.strip()}]" for n in lista.group(1).split(",")), texto
+    )
     texto = _CITACAO.sub(renumerar, texto)
     if fontes:
         return Resposta(texto, list(fontes.values()))
