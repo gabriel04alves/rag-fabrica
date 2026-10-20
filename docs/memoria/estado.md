@@ -5,7 +5,10 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-009** (entrega com Docker Compose) está em [`ativas/`](../specs/ativas/009-docker-compose.md), na branch `chore/009-docker-compose`, com o plano aprovado em 2026-10-20. Imagem única para app e worker (`uv sync --locked`, Python 3.13, `git`), volume nomeado `dados` em `/dados`, app só em `127.0.0.1:8501` até a SPEC-014 e um job `imagem` no CI que confere que o `.env` não entra na imagem. Sem ADR novo.
+- **SPEC-009** (entrega com Docker Compose) está em [`ativas/`](../specs/ativas/009-docker-compose.md), na branch `chore/009-docker-compose` ([PR #22](https://github.com/gabriel04alves/rag-fabrica/pull/22), rascunho). Tarefas concluídas.
+  - Os arquivos ficam em `docker/`, a pedido do humano: `Dockerfile` (imagem única para app e worker, `uv sync --locked --no-dev`, Python 3.13 e `git`), `Dockerfile.dockerignore` e `compose.yaml` (volume nomeado `dados` em `/dados`, app em `127.0.0.1`, porta configurável com `RAG_PORTA`). Sobe com `docker compose -f docker/compose.yaml up --build -d`.
+  - CI com o job `imagem`: `.env` sentinela fora da imagem, `uv sync --check` e `test_ambiente.py` na imagem. Ainda não rodou no GitHub.
+  - Nesta máquina: a imagem constrói, o app responde ao health na 8502 (a 8501 estava com o `streamlit run` do desenvolvimento), a configuração carrega das variáveis do processo e o catálogo nasce no volume. 513 testes e 6 contratos passam. Faltam, para o `/verificar`, o job consumido pelo worker e o `down`/`up` com os dados preservados.
 - **SPEC-013** (painel de uso) foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/013-painel-uso.md). O [PR #20](https://github.com/gabriel04alves/rag-fabrica/pull/20) está pronto para revisão. Página Admin › Painel com números do período, gráficos por dia, projeto e classe recuperada, e as consultas sem resposta sem o texto da pergunta.
   - Verificada duas vezes: a segunda, em `55aaf7d`, depois de tirar o texto da pergunta a pedido do humano. 510 testes e 6 contratos passam.
   - Revisada sem ajustes; três pendências novas: lacunas sem o texto (com o orientador), trechos da abstenção pelo limiar e RF16 na skill.
@@ -48,7 +51,7 @@
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. `/implementar` da SPEC-009 (Docker Compose), que fecha o Núcleo em 2026-10-25.
+1. `/verificar` da SPEC-009 (Docker Compose), que fecha o Núcleo em 2026-10-25.
 2. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
 3. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6).
 4. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
