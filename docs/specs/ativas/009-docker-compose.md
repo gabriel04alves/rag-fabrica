@@ -90,7 +90,7 @@ Serve o RNF07 (sobe com um comando), o RNF08 (mesmo lock e Python 3.13) e o RNF0
 1. [x] Teste de entrega (`tests/test_entrega.py`): `.env.example` contra `CHAVES` e `.dockerignore` sem `.env` nem `dados/`; ajuste do `.env.example`.
 2. [x] `Dockerfile` e `.dockerignore`: imagem única com `git`, `uv` fixado, `uv sync --locked --no-dev`, usuário sem privilégio e `/dados`.
 3. [x] `compose.yaml`: serviços `app` e `worker`, `env_file`, `RAG_DIR_DADOS=/dados`, volume `dados`, porta em `127.0.0.1`, healthcheck do app.
-4. [ ] CI: job `imagem` com o `.env` sentinela, `test_ambiente.py` dentro da imagem e `docker compose config`.
+4. [x] CI: job `imagem` com o `.env` sentinela, `test_ambiente.py` dentro da imagem e `docker compose config`.
 5. [ ] Documentação: README (como subir, dados, migração de `dados/`), `AGENTS.md` (comandos) e `visao-geral.md` (contêineres).
 
 ## Verificação
@@ -107,4 +107,5 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 
 - **2026-10-20, tarefa 1:** o teste do `.dockerignore` foi para o commit da tarefa 2, junto com o arquivo, para cada commit ficar verde.
 - **2026-10-20, tarefa 3:** dois acréscimos ao plano. O `compose.yaml` tem `name: rag-fabrica`, para o volume não levar o nome da pasta do clone (`tcc_dados`). A porta do host aceita `RAG_PORTA` (padrão 8501), porque nesta máquina a 8501 estava ocupada pelo `streamlit run` do desenvolvimento. A `RAG_PORTA` é do Compose, não da composição, e por isso não entra em `CHAVES` nem no `.env.example`; o README a explica.
+- **2026-10-20, tarefa 4:** o `test_ambiente.py` roda na imagem sem o caso `importlinter` (`--deselect`), porque o import-linter é dependência de desenvolvimento e a imagem é `--no-dev`. Os outros sete casos passam, e o job também roda `uv sync --locked --no-dev --check`, que falha se o ambiente da imagem divergir do lock. O sentinela vai num `.env` plantado pelo CI; localmente, para não tocar no `.env` real, foi plantado num `.env.ci-sentinela` (coberto por `.env.*`), com zero ocorrências no `docker export`, no `inspect` e no `history`.
 - **Sugestão:** tratar o SIGTERM no worker com parada limpa entre jobs (hoje o `recuperar_interrompidos` cobre a parada no meio de um job).
