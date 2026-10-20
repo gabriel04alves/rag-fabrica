@@ -5,7 +5,7 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-013** (painel de uso) foi planejada e aprovada em 2026-10-20, na branch `feat/013-painel-uso`, com a spec em [`ativas/`](../specs/ativas/013-painel-uso.md). Porta nova `Catalogo.listar_consultas`, sem migração; agregação no núcleo, com o dia no fuso de Araquari; e-mail e segredo ocultados na exibição da pergunta.
+- **SPEC-013** (painel de uso): tarefas concluídas em 2026-10-20, na branch `feat/013-painel-uso` ([PR #20](https://github.com/gabriel04alves/rag-fabrica/pull/20), em rascunho). Página Admin › Painel com números do período (consultas, taxa de abstenção, erros, latência e tokens medianos), gráficos por dia, projeto e classe recuperada, e a lista das perguntas sem resposta com e-mail e segredo ocultados. Porta nova `Catalogo.listar_consultas`, sem migração; dia no fuso de Araquari. 510 testes e 6 contratos passam. Falta o passo manual no app com o banco local, no `/verificar`.
 - **SPEC-029** (acompanhamento da indexação em tempo real) foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/029-progresso-indexacao.md). O [PR #19](https://github.com/gabriel04alves/rag-fabrica/pull/19) está pronto para revisão. O worker grava a etapa e os textos embeddados em `jobs` (migração 11); a página Admin › Repositórios mostra a coluna e a barra, e o `rag-worker ingerir` imprime o progresso no stderr.
   - Encerrada por decisão do humano com três critérios desmarcados. Revisada sem ajustes, com quatro pontos: pendências da suíte em `/mnt/c`, dos passos manuais e do checkpoint na skill, e a ordem de execução registrada no roadmap.
   - Verificação: 492 de 493 testes em `/mnt/c` (um `AppTest` estourou o tempo-limite) e 493 de 493 em 21 s em disco Linux, no mesmo commit; 6 contratos. Os passos manuais foram adiados para [`testes-manuais/`](../testes-manuais/README.md), pasta nova para os testes manuais pendentes.
@@ -45,11 +45,9 @@
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. `/implementar` da SPEC-013 (painel de uso).
-2. Revisar e fazer o `/merge` do PR #19 (SPEC-029).
-3. Revisar e fazer o `/merge` dos PRs #18, #16, #15, #12, #14 e #10, se ainda não foi feito.
-4. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
-5. No fim, o fluxo de avaliação: SPEC-004 (golden; antes, escolher os três projetos e levar ao orientador), 010, 011 e 012. Se ela não começar até o fim de outubro, rever o marco de 2026-11-01.
+1. `/verificar` da SPEC-013 (painel de uso), com o passo manual no app.
+2. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
+3. No fim, o fluxo de avaliação: SPEC-004 (golden; antes, escolher os três projetos e levar ao orientador), 010, 011 e 012. Se ela não começar até o fim de outubro, rever o marco de 2026-11-01.
 
 ## Prazos conhecidos
 
