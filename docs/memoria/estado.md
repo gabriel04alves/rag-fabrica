@@ -5,6 +5,9 @@
 ## Agora
 
 - Fase: implementação.
+- **SPEC-029** (acompanhamento da indexação em tempo real) foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/029-progresso-indexacao.md). O [PR #19](https://github.com/gabriel04alves/rag-fabrica/pull/19) está pronto para revisão. O worker grava a etapa e os textos embeddados em `jobs` (migração 11); a página Admin › Repositórios mostra a coluna e a barra, e o `rag-worker ingerir` imprime o progresso no stderr.
+  - Encerrada por decisão do humano com três critérios desmarcados. Revisada sem ajustes, com quatro pontos: pendências da suíte em `/mnt/c`, dos passos manuais e do checkpoint na skill, e a ordem de execução registrada no roadmap.
+  - Verificação: 492 de 493 testes em `/mnt/c` (um `AppTest` estourou o tempo-limite) e 493 de 493 em 21 s em disco Linux, no mesmo commit; 6 contratos. Os passos manuais foram adiados para [`testes-manuais/`](../testes-manuais/README.md), pasta nova para os testes manuais pendentes.
 - **SPEC-008** (autoria na resposta e "quem sabe sobre X") foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/008-autoria.md). O [PR #18](https://github.com/gabriel04alves/rag-fabrica/pull/18) está pronto para revisão.
   - Verificada: 461 testes, 6 contratos e o `fabricaTransparencia` real (30 ativos A5; 39 de 121 commits sem conta no GitHub). Encerrada por decisão do humano com o passo manual "quem trabalhou em X?" pendente.
   - Revisada sem ajustes: e-mail no texto ingerido e sugestão fora do domínio aceitos como delimitação; pendências novas para a SPEC-010 (classes em cada configuração), a skill (tabela `autoria`) e o português do ativo A5.
@@ -39,10 +42,13 @@
 
 ## Próximo passo
 
-1. Revisar e fazer o `/merge` do PR #18 (SPEC-008), e dos PRs #16, #15, #12, #14 e #10, se ainda não foi feito.
-2. `/plano 009` (Docker Compose), a próxima do roadmap.
-3. Fechar a pendência "Passo manual da SPEC-008" antes da SPEC-012.
-4. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador. Calibrar o limiar num conjunto separado do golden.
+A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
+
+1. Revisar e fazer o `/merge` do PR #19 (SPEC-029).
+2. `/plano 013` (painel de uso), a próxima entrega pela decisão do humano.
+3. Revisar e fazer o `/merge` dos PRs #18, #16, #15, #12, #14 e #10, se ainda não foi feito.
+4. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
+5. No fim, o fluxo de avaliação: SPEC-004 (golden; antes, escolher os três projetos e levar ao orientador), 010, 011 e 012. Se ela não começar até o fim de outubro, rever o marco de 2026-11-01.
 
 ## Prazos conhecidos
 
@@ -107,3 +113,6 @@
 | 2026-10-19 | Roadmap revisado: SPEC-029 para Complementos, SPEC-026 e 027 para Avaliação, critérios de calibração e de registro nas SPEC-004 e 010 |
 | 2026-10-20 | SPEC-008 verificada (passo manual pendente) e revisada, sem ajustes |
 | 2026-10-20 | SPEC-008 concluída |
+| 2026-10-20 | SPEC-029 (acompanhamento da indexação) planejada e aprovada, com o progresso também na CLI |
+| 2026-10-20 | SPEC-029: tarefas concluídas (domínio, fila e migração 11, `Ingerir`, execução, fronteira, CLI, página e docs) |
+| 2026-10-20 | SPEC-029 concluída: verificada (493 testes em disco Linux), revisada sem ajustes e encerrada com os passos manuais em `testes-manuais/` |

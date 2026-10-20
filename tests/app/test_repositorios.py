@@ -12,8 +12,10 @@ from rag_fabrica.app.tabelas import tabela_ramos, tabela_repositorios
 from rag_fabrica.dominio import (
     ClasseAtivo,
     EstadoRepositorio,
+    EtapaIngestao,
     Job,
     Papel,
+    ProgressoIngestao,
     Ramo,
     Repositorio,
     RepositorioIndexado,
@@ -164,3 +166,45 @@ def test_tabela_de_ramos():
     assert tabela_ramos(RAMOS)[0] == {
         "Ramo": "main", "Padrão": True, "SHA da ponta": "a" * 40, "Último commit": INSTANTE,
     }
+
+
+# SPEC-029: progresso do job na página.
+
+PROGRESSO = ProgressoIngestao(EtapaIngestao.EMBEDDING, ramos=2, textos_embeddados=300, textos_total=1200)
+
+
+def _ingestao_em_execucao(fila):
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    job = fila.proximo(INSTANTE)
+    fila.registrar_progresso(job.id, PROGRESSO, INSTANTE)
+    return job
+
+
+def test_job_em_execucao_mostra_barra_e_progresso(app, estado):
+    catalogo, fila = estado
+    _ingestao_em_execucao(fila)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert not at.exception
+    assert at.dataframe[0].value.iloc[0]["Progresso"] == "embedding 300/1.200 textos · 2 ramos"
+    barras = at.get("progress")
+    assert len(barras) == 1
+    assert barras[0].proto.value == 25
+    hora = INSTANTE.astimezone().strftime("%H:%M:%S")
+    assert barras[0].proto.text == f"fabrica-ifc/portal: embedding 300/1.200 textos · 2 ramos (atualizado às {hora})"
+
+
+def test_job_que_falhou_mantem_progresso_e_erro_sem_barra(app, estado):
+    """RNF02: o admin vê até onde o job foi e por que parou."""
+    catalogo, fila = estado
+    job = _ingestao_em_execucao(fila)
+    fila.falhar(job.id, "429: cota diária esgotada", INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    linha = at.dataframe[0].value.iloc[0]
+    assert linha["Progresso"] == "embedding 300/1.200 textos · 2 ramos"
+    assert linha["Erro"] == "429: cota diária esgotada"
+    assert len(at.get("progress")) == 0
+
+
+def test_tabela_sem_progresso_fica_vazia():
+    estado = EstadoRepositorio(fakes.REPO, _indexado())
+    assert tabela_repositorios([estado])[0]["Progresso"] == ""

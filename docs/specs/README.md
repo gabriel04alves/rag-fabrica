@@ -59,7 +59,7 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | 16 | [026](backlog/026-gestao-modelos.md) | Gestão dos modelos: provedores, Groq e ordem de fallback no Admin | RF09, RF11, RF19, RNF02, RNF03, RNF05 | Suporte | SPEC-002, SPEC-006, `pendência: ADR-0018` | Avaliação (2026-11-01) | Rascunho |
 | 17 | [027](backlog/027-provedor-embeddings.md) | Provedor de embeddings trocável (Gemini, Mistral, Ollama): perfil de indexação e reindexação | RF09, RF02, RF11, RF19, RNF02, RNF03, RNF05 | Suporte, B2 | SPEC-026, `pendência: ADR-0019` | Avaliação (2026-11-01) | Rascunho |
 | 18 | [014](backlog/014-acesso-bolsistas.md) | Acesso dos bolsistas: login Google, papéis e HTTPS | RF11, RNF10, RNF04 | Suporte | SPEC-002, SPEC-009, `pendência: Com o Fábio` (avaliação com bolsistas e CEP) | Avaliação (2026-11-01) | Rascunho |
-| 19 | [029](backlog/029-progresso-indexacao.md) | Acompanhamento da indexação em tempo real | RF02, RNF02 | C1, Suporte | SPEC-005 | Complementos | Rascunho |
+| 19 | [029](finalizadas/029-progresso-indexacao.md) | Acompanhamento da indexação em tempo real | RF02, RNF02 | C1, Suporte | SPEC-005 | Complementos | Concluída |
 | 20 | [025](backlog/025-linha-do-tempo.md) | Linha do tempo e perguntas de histórico | RF15, RF12, RF06, RF08 (perguntas da classe A3) | B2, C2 | SPEC-003, SPEC-007 | Complementos | Rascunho |
 | 21 | [015](backlog/015-sincronizacao-incremental.md) | Sincronização incremental e agendada | RF03 | C1 | SPEC-005, SPEC-024 | Complementos | Rascunho |
 | 22 | [016](backlog/016-documentos-upload.md) | Documentos técnicos por upload | RF04, RF12, RF15 | C1, C2 | SPEC-002, SPEC-007, `pendência: RF04` | Complementos | Rascunho |
@@ -82,6 +82,18 @@ Marcos:
 | Bônus | Sem data | Na ordem da skill `tcc-rag-fabrica`: busca híbrida, depois MCP |
 
 Se atrasar, corte nesta ordem: primeiro a busca híbrida (SPEC-020); o acompanhamento da indexação (SPEC-029) já foi para Complementos (revisão de 2026-10-19); depois reduza as SPEC-026 e 027 à configuração no `.env`, sem a página; por fim, a autoria (SPEC-008). A SPEC-024 saiu da ordem de corte: foi entregue inteira.
+
+### Ordem de execução
+
+Decidido pelo humano na revisão da SPEC-029 (2026-10-20). A tabela acima registra dependências e marcos, não a ordem em que as entregas são feitas. A próxima entrega sai por estes critérios:
+
+| Critério | Na prática |
+| --- | --- |
+| Ambiente disponível | Na máquina do trabalho, com mais limite de recursos, entram entregas generalistas que o humano julgar razoáveis |
+| Aplicabilidade | A entrega precisa ser executável e verificável no ambiente da sessão |
+| Avaliação no fim | O fluxo crítico de avaliação (SPEC-004, 010, 011 e 012) exige acompanhamento e fica para o fim |
+
+A próxima entrega é a [SPEC-013](backlog/013-painel-uso.md) (painel de uso). Risco: o marco Avaliação (2026-11-01) fica apertado, e está em [`pendencias.md`](../memoria/pendencias.md).
 
 ### Fora do roadmap
 

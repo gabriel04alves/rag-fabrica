@@ -91,6 +91,8 @@ def tabela_repositorios(estados: list[EstadoRepositorio]) -> list[dict]:
                     f"{c.value}: {n}" for c, n in sorted(indexado.chunks_por_classe.items())
                 ) if indexado else "",
                 "Último job": f"{_acao(job)} ({job.status.value})" if job else "",
+                # O último progresso fica visível também depois de um erro (SPEC-029, RNF02).
+                "Progresso": job.progresso.descricao if job and job.progresso else "",
                 "Erro": e.erro or "",
             }
         )

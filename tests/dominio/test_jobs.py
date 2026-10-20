@@ -4,7 +4,15 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.dominio import EstadoRepositorio, Job, Repositorio, StatusJob, TipoJob
+from rag_fabrica.dominio import (
+    EstadoRepositorio,
+    EtapaIngestao,
+    Job,
+    ProgressoIngestao,
+    Repositorio,
+    StatusJob,
+    TipoJob,
+)
 
 REPO = Repositorio("fabrica-ifc", "portal")
 AGORA = datetime(2026, 10, 18, tzinfo=UTC)
@@ -41,3 +49,32 @@ def test_estado_sem_job_nao_esta_ocupado_nem_tem_erro():
 def test_erro_da_ultima_execucao_vem_do_job():
     assert EstadoRepositorio(REPO, ultimo_job=_job(StatusJob.ERRO, "falhou")).erro == "falhou"
     assert EstadoRepositorio(REPO, ultimo_job=_job(StatusJob.CONCLUIDO)).erro is None
+
+
+# SPEC-029: progresso da ingestão
+
+
+def test_progresso_descreve_etapa_ramos_e_textos():
+    progresso = ProgressoIngestao(EtapaIngestao.EMBEDDING, ramos=12, textos_embeddados=300, textos_total=1200)
+    assert progresso.fracao == 0.25
+    assert progresso.descricao == "embedding 300/1.200 textos · 12 ramos"
+
+
+def test_progresso_antes_do_embedding_nao_tem_fracao():
+    progresso = ProgressoIngestao(EtapaIngestao.DISCUSSOES)
+    assert progresso.fracao is None
+    assert progresso.descricao == "issues e PRs"
+
+
+def test_progresso_com_ramos_sem_textos():
+    assert ProgressoIngestao(EtapaIngestao.HISTORICO, ramos=3).descricao == "commits e autores · 3 ramos"
+
+
+def test_progresso_com_total_zero_esta_completo():
+    assert ProgressoIngestao(EtapaIngestao.EMBEDDING, textos_total=0).fracao == 1.0
+
+
+def test_job_sem_progresso_por_padrao():
+    job = _job(StatusJob.PENDENTE)
+    assert job.progresso is None
+    assert job.progresso_em is None

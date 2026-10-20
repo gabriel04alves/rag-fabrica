@@ -18,6 +18,7 @@ from rag_fabrica.dominio import (
     ClasseAtivo,
     Consulta,
     Conversa,
+    EtapaIngestao,
     Fonte,
     Job,
     Mensagem,
@@ -26,6 +27,7 @@ from rag_fabrica.dominio import (
     LinhaInventario,
     ParametrosPerfil,
     Perfil,
+    ProgressoIngestao,
     Projeto,
     Ramo,
     Repositorio,
@@ -476,6 +478,14 @@ class FilaSqlite(_Banco):
     def falhar(self, job_id: int, erro: str, concluido_em: datetime) -> None:
         self._encerrar(job_id, StatusJob.ERRO, concluido_em, erro=erro)
 
+    def registrar_progresso(self, job_id: int, progresso: ProgressoIngestao, em: datetime) -> None:
+        """Só no job em execução, para que uma escrita atrasada não mexa num job encerrado."""
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute(
+                "UPDATE jobs SET progresso = ?, progresso_em = ? WHERE id = ? AND status = ?",
+                (json.dumps(_progresso_json(progresso)), em.isoformat(), job_id, StatusJob.EXECUTANDO.value),
+            )
+
     def interromper_executando(self, concluido_em: datetime) -> int:
         """Jobs que ficaram em execução quando o worker parou viram erro (RNF02)."""
         with closing(self._conectar()) as conexao, conexao:
@@ -537,7 +547,30 @@ class FilaSqlite(_Banco):
             concluido_em=_data(linha["concluido_em"]),
             resultado=json.loads(linha["resultado"]) if linha["resultado"] else None,
             erro=linha["erro"],
+            progresso=_progresso(linha["progresso"]),
+            progresso_em=_data(linha["progresso_em"]),
         )
+
+
+def _progresso_json(progresso: ProgressoIngestao) -> dict[str, Any]:
+    return {
+        "etapa": progresso.etapa.value,
+        "ramos": progresso.ramos,
+        "textos_embeddados": progresso.textos_embeddados,
+        "textos_total": progresso.textos_total,
+    }
+
+
+def _progresso(bruto: str | None) -> ProgressoIngestao | None:
+    if not bruto:
+        return None
+    dados = json.loads(bruto)
+    return ProgressoIngestao(
+        etapa=EtapaIngestao(dados["etapa"]),
+        ramos=dados["ramos"],
+        textos_embeddados=dados["textos_embeddados"],
+        textos_total=dados["textos_total"],
+    )
 
 
 def _resposta_json(resposta: Resposta) -> str:

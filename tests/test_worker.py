@@ -110,3 +110,17 @@ def test_estimar_conta_sem_embeddar_nem_gravar(monkeypatch, capsys):
     assert "estimativa" in saida and "textos a embeddar: 2" in saida
     assert servicos.ingerir._embedder.lotes == [] and servicos.ingerir._indice.colecoes == {}
     assert servicos.ingerir._coletor.atualizacoes == [False]
+
+
+def test_ingerir_imprime_o_progresso_no_stderr(monkeypatch, capsys):
+    """SPEC-029: cada etapa e cada lote no stderr; o resumo segue sozinho no stdout."""
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({"README.md": "# Oi", "a.py": "x = 1"}))
+    assert worker.main(["ingerir", "fabrica-ifc/portal"]) == 0
+    capturado = capsys.readouterr()
+    linhas = capturado.err.splitlines()
+    assert linhas[0] == "[progresso] issues e PRs"
+    assert "[progresso] embedding 0/2 textos · 0 ramos" in linhas
+    assert "[progresso] embedding 2/2 textos · 0 ramos" in linhas
+    assert linhas[-1] == "[progresso] gravando no índice 2/2 textos · 0 ramos"
+    assert "[progresso]" not in capturado.out

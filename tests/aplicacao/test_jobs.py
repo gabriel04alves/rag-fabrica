@@ -9,7 +9,17 @@ from rag_fabrica.aplicacao.repositorios import (
     SolicitarRemocao,
     SolicitarSincronizacao,
 )
-from rag_fabrica.dominio import AcessoNegado, ClasseAtivo, Papel, Repositorio, StatusJob, TipoJob, Usuario
+from rag_fabrica.dominio import (
+    AcessoNegado,
+    ClasseAtivo,
+    EtapaIngestao,
+    Papel,
+    ProgressoIngestao,
+    Repositorio,
+    StatusJob,
+    TipoJob,
+    Usuario,
+)
 from tests import fakes
 
 ADMIN = Usuario("local", Papel.ADMIN)
@@ -131,7 +141,7 @@ def test_inventario_sem_organizacao_e_recusado(fila):
 def test_job_de_ingestao_pode_reprocessar_da_camada_bruta(fila):
     chamadas = []
 
-    def ingerir(repositorio, reprocessar=False):
+    def ingerir(repositorio, reprocessar=False, progresso=None):
         chamadas.append(reprocessar)
         raise RuntimeError("issues e PRs não estão na camada bruta")
 
@@ -200,7 +210,7 @@ def test_job_de_repositorio_pausado_depois_de_enfileirado_vira_erro(fila):
     chamadas = []
     SolicitarSincronizacao(catalogo, fila, fakes.RelogioFalso())(ADMIN, fakes.REPO)
     catalogo.pausar(fakes.REPO, True)
-    job = _executor(fila, ingerir=lambda r, reprocessar=False: chamadas.append(r), catalogo=catalogo)()
+    job = _executor(fila, ingerir=lambda r, reprocessar=False, progresso=None: chamadas.append(r), catalogo=catalogo)()
     assert chamadas == []
     assert job.status is StatusJob.ERRO and "pausado" in job.erro
 
@@ -221,3 +231,46 @@ def test_worker_remove_o_repositorio(fila):
     assert colecao not in indice.colecoes
     assert catalogo.listar_repositorios() == []
     assert catalogo.listar_projetos()[0].repositorios == []
+
+
+# SPEC-029: o progresso fica em `jobs` durante a execução.
+
+PROGRESSO = ProgressoIngestao(EtapaIngestao.EMBEDDING, ramos=2, textos_embeddados=100, textos_total=300)
+
+
+def test_progresso_fica_gravado_durante_a_execucao(fila):
+    vistos = []
+
+    def ingerir(repositorio, reprocessar=False, progresso=None):
+        progresso(PROGRESSO)
+        vistos.append(fila.obter(1))  # o app lendo a fila no meio do job
+        raise RuntimeError("parou aqui")
+
+    SolicitarIngestao(fila, fakes.RelogioFalso(), fakes.CatalogoFalso())(ADMIN, [fakes.REPO])
+    _executor(fila, ingerir=ingerir)()
+    assert vistos[0].status is StatusJob.EXECUTANDO
+    assert vistos[0].progresso == PROGRESSO
+    assert vistos[0].progresso_em == fakes.RelogioFalso().agora()
+
+
+def test_falha_no_meio_mantem_o_ultimo_progresso_e_o_erro(fila):
+    """RNF02: o admin vê até onde o job foi e por que parou."""
+
+    def ingerir(repositorio, reprocessar=False, progresso=None):
+        progresso(ProgressoIngestao(EtapaIngestao.DISCUSSOES))
+        progresso(PROGRESSO)
+        raise RuntimeError("429: cota diária de embedding esgotada")
+
+    SolicitarIngestao(fila, fakes.RelogioFalso(), fakes.CatalogoFalso())(ADMIN, [fakes.REPO])
+    job = _executor(fila, ingerir=ingerir)()
+    assert job.status is StatusJob.ERRO
+    assert job.erro == "429: cota diária de embedding esgotada"
+    assert job.progresso == PROGRESSO
+
+
+def test_ingestao_real_termina_com_o_progresso_no_indice(fila):
+    SolicitarIngestao(fila, fakes.RelogioFalso(), fakes.CatalogoFalso())(ADMIN, [fakes.REPO])
+    job = _executor(fila)()
+    assert job.status is StatusJob.CONCLUIDO
+    assert job.progresso.etapa is EtapaIngestao.INDICE
+    assert job.progresso.textos_embeddados == job.resultado["textos_embeddados"]

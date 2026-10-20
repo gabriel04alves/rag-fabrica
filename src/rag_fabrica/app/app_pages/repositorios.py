@@ -1,7 +1,8 @@
 """Admin › Repositórios: estado de cada repositório e as ações por `jobs` (RF02, C1).
 
 As ações rodam em callbacks, antes do script, para que a página já mostre o
-estado depois do pedido. O worker executa; a tabela se atualiza a cada 5 s.
+estado depois do pedido. O worker executa; a tabela se atualiza a cada 5 s,
+com o progresso que o worker grava em `jobs` (SPEC-029). A página só lê.
 """
 
 from collections.abc import Callable
@@ -10,7 +11,13 @@ import streamlit as st
 
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import tabela_ramos, tabela_repositorios
-from rag_fabrica.dominio import AcessoNegado, Repositorio, RepositorioOcupado, RepositorioPausado
+from rag_fabrica.dominio import (
+    AcessoNegado,
+    Repositorio,
+    RepositorioOcupado,
+    RepositorioPausado,
+    StatusJob,
+)
 
 casos = servicos()
 usuario = casos.usuario
@@ -38,6 +45,14 @@ def painel_estado() -> None:
             hide_index=True,
             alt="Repositórios com a situação, os ramos, a contagem por classe e o último job",
         )
+    for e in atuais:
+        job = e.ultimo_job
+        if job and job.status is StatusJob.EXECUTANDO and job.progresso:
+            hora = job.progresso_em.astimezone().strftime("%H:%M:%S") if job.progresso_em else "?"
+            st.progress(
+                job.progresso.fracao or 0.0,
+                text=f"{e.repositorio.nome_completo}: {job.progresso.descricao} (atualizado às {hora})",
+            )
 
 
 if not estados:
