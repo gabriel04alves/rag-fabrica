@@ -6,7 +6,7 @@
 - **CBBs:** C1, Suporte
 - **ADRs relacionados:** ADR-0005, ADR-0008
 - **Depende de:** SPEC-005
-- **Marco:** Núcleo (2026-10-25)
+- **Marco:** Complementos
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
