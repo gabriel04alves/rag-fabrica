@@ -5,7 +5,7 @@
 - **Requisitos:** Bônus dos requisitos funcionais; toca RF06 e RF09 (peso entre busca léxica e vetorial)
 - **CBBs:** B2
 - **ADRs relacionados:** ADR-0008, ADR-0010
-- **Depende de:** SPEC-007, SPEC-010
+- **Depende de:** SPEC-007, SPEC-010, SPEC-031
 - **Marco:** Bônus
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
@@ -24,7 +24,7 @@ A recuperação combina BM25, pelo FTS5 do mesmo SQLite, com a busca vetorial, s
 - [ ] Os chunks indexados também vão para uma tabela FTS5 no SQLite, escrita só pelo worker (teste).
 - [ ] O `responder` junta os resultados léxicos e vetoriais com um peso definido no perfil (RF09, teste).
 - [ ] Ativar a busca híbrida não refaz os embeddings (teste com adaptador falso que conta as chamadas).
-- [ ] O relatório da SPEC-010 compara recall@k e MRR com e sem a busca híbrida.
+- [ ] O relatório da SPEC-031 compara recall@k e MRR com e sem a busca híbrida.
 - [ ] `uv run lint-imports` passa (RNF01).
 - [ ] Testes passam.
 

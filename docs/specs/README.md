@@ -51,37 +51,39 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | 8 | [007](finalizadas/007-chat-conversacional.md) | Chat conversacional com escopo e abstenção | RF06, RF14, RF10 (regras fixas), RNF06 | B2, B3 | SPEC-002, SPEC-006 | Núcleo (2026-10-25) | Concluída |
 | 9 | [008](finalizadas/008-autoria.md) | Autoria na resposta (arquivos, commits, PRs e revisões, pelo handle) e "quem sabe sobre X" | RF13, RNF04 (e a sugestão de autores na abstenção do RF14) | B4 | SPEC-007 | Núcleo (2026-10-25) | Concluída |
 | 10 | [009](backlog/009-docker-compose.md) | Entrega com Docker Compose | RNF07 | Suporte | SPEC-002 | Núcleo (2026-10-25) | Rascunho |
-| 11 | [004](backlog/004-golden.md) | Golden: formato, validador, teste do A3 e primeiras perguntas | RF08 | B2, Avaliação | SPEC-002, SPEC-003, SPEC-024, `pendência: Golden` | Núcleo (2026-10-25) | Rascunho |
-| 12 | [010](backlog/010-modo-avaliacao.md) | Modo avaliação e métricas de recuperação | RF19, RF08, RNF03, RNF09 | B2, B3, Avaliação | SPEC-004, SPEC-006, SPEC-007, SPEC-008, `pendência: Gerador`, `pendência: RF08`, `pendência: Calibração do limiar sem vazamento` | Avaliação (2026-11-01) | Rascunho |
-| 13 | [011](backlog/011-metricas-juiz.md) | Métricas com juiz (RAGAS) | RF19, RNF03 | B2, Avaliação | SPEC-010, `pendência: Juiz do RAGAS` | Avaliação (2026-11-01) | Rascunho |
-| 14 | [012](backlog/012-metricas-cbb.md) | Métricas descritivas por CBB e recall do índice | RF15 (acurácia), RF13, RF16 | C1, C2, B4, C4 | SPEC-010 | Avaliação (2026-11-01) | Rascunho |
-| 15 | [013](finalizadas/013-painel-uso.md) | Painel de uso | RF16 (painel) | C4 | SPEC-002, SPEC-006 | Avaliação (2026-11-01) | Concluída |
-| 16 | [026](backlog/026-gestao-modelos.md) | Gestão dos modelos: provedores, Groq e ordem de fallback no Admin | RF09, RF11, RF19, RNF02, RNF03, RNF05 | Suporte | SPEC-002, SPEC-006, `pendência: ADR-0018` | Avaliação (2026-11-01) | Rascunho |
-| 17 | [027](backlog/027-provedor-embeddings.md) | Provedor de embeddings trocável (Gemini, Mistral, Ollama): perfil de indexação e reindexação | RF09, RF02, RF11, RF19, RNF02, RNF03, RNF05 | Suporte, B2 | SPEC-026, `pendência: ADR-0019` | Avaliação (2026-11-01) | Rascunho |
-| 18 | [014](backlog/014-acesso-bolsistas.md) | Acesso dos bolsistas: login Google, papéis e HTTPS | RF11, RNF10, RNF04 | Suporte | SPEC-002, SPEC-009, `pendência: Com o Fábio` (avaliação com bolsistas e CEP) | Avaliação (2026-11-01) | Rascunho |
-| 19 | [029](finalizadas/029-progresso-indexacao.md) | Acompanhamento da indexação em tempo real | RF02, RNF02 | C1, Suporte | SPEC-005 | Complementos | Concluída |
-| 20 | [025](backlog/025-linha-do-tempo.md) | Linha do tempo e perguntas de histórico | RF15, RF12, RF06, RF08 (perguntas da classe A3) | B2, C2 | SPEC-003, SPEC-007 | Complementos | Rascunho |
-| 21 | [015](backlog/015-sincronizacao-incremental.md) | Sincronização incremental e agendada | RF03 | C1 | SPEC-005, SPEC-024 | Complementos | Rascunho |
-| 22 | [016](backlog/016-documentos-upload.md) | Documentos técnicos por upload | RF04, RF12, RF15 | C1, C2 | SPEC-002, SPEC-007, `pendência: RF04` | Complementos | Rascunho |
-| 23 | [017](backlog/017-perfis-politica.md) | Perfis editáveis e política de resposta | RF09, RF10 | Suporte | SPEC-002, SPEC-006, SPEC-026 | Complementos | Rascunho |
-| 24 | [018](backlog/018-feedback.md) | Feedback nas respostas | RF17 | C4 | SPEC-007 | Complementos | Rascunho |
-| 25 | [019](backlog/019-mermaid.md) | Diagramas mermaid nas respostas | RF07 | B2 | SPEC-007 | Complementos | Rascunho |
-| 26 | [022](backlog/022-permissao-projeto.md) | Permissão por projeto | RF11 (ADR-0016), RF01, RF06, RF13 | Suporte, B3 | SPEC-002, SPEC-007, SPEC-008, SPEC-014 | Complementos | Rascunho |
-| 27 | [023](backlog/023-chunking-configuravel.md) | Chunking configurável pelo admin e guia de chunking | RF09, RF02, RF11, RF19 | B3, Suporte | SPEC-005, SPEC-006, SPEC-014, SPEC-027 | Complementos | Rascunho |
-| 28 | [020](backlog/020-busca-hibrida.md) | Busca híbrida (BM25 com vetorial) | Bônus dos requisitos funcionais; toca RF06 e RF09 (peso entre busca léxica e vetorial) | B2 | SPEC-007, SPEC-010 | Bônus | Rascunho |
-| 29 | [021](backlog/021-mcp.md) | Exposição via MCP | Bônus dos requisitos funcionais | B2 | SPEC-007 | Bônus | Rascunho |
+| 11 | [004](backlog/004-golden.md) | Golden: formato, validador, teste do A3 e primeiras perguntas | RF08 | B2, Avaliação | SPEC-002, SPEC-003, SPEC-024, `pendência: Golden` | Avaliação (2026-11-01) | Rascunho |
+| 12 | [010](backlog/010-modo-avaliacao.md) | Modo avaliação: rodada congelada nas quatro configurações | RF19, RNF03 | B2, B3, Avaliação | SPEC-004, SPEC-006, SPEC-007, SPEC-008, `pendência: Gerador`, `pendência: Calibração do limiar sem vazamento` | Avaliação (2026-11-01) | Rascunho |
+| 13 | [031](backlog/031-metricas-recuperacao.md) | Métricas sem juiz: recuperação, abstenção, latência e reprodutibilidade | RF19, RF08, RNF03, RNF09 | B2, B3, Avaliação | SPEC-010, `pendência: RF08` | Avaliação (2026-11-01) | Rascunho |
+| 14 | [011](backlog/011-metricas-juiz.md) | Métricas com juiz (RAGAS) | RF19, RNF03 | B2, Avaliação | SPEC-010, `pendência: Juiz do RAGAS` | Avaliação (2026-11-01) | Rascunho |
+| 15 | [012](backlog/012-metricas-cbb.md) | Métricas descritivas por CBB e recall do índice | RF15 (acurácia), RF13, RF16 | C1, C2, B4, C4 | SPEC-010, SPEC-031 | Avaliação (2026-11-01) | Rascunho |
+| 16 | [013](finalizadas/013-painel-uso.md) | Painel de uso | RF16 (painel) | C4 | SPEC-002, SPEC-006 | Avaliação (2026-11-01) | Concluída |
+| 17 | [014](backlog/014-acesso-bolsistas.md) | Acesso dos bolsistas: login Google, papéis e HTTPS | RF11, RNF10, RNF04 | Suporte | SPEC-002, SPEC-009, `pendência: Com o Fábio` (avaliação com bolsistas e CEP) | Avaliação (2026-11-01) | Rascunho |
+| 18 | [029](finalizadas/029-progresso-indexacao.md) | Acompanhamento da indexação em tempo real | RF02, RNF02 | C1, Suporte | SPEC-005 | Complementos | Concluída |
+| 19 | [030](backlog/030-usabilidade-interface.md) | Revisão de estilo e usabilidade da interface | RF06, RF12, RF13, RF14, RF02, RF16, RNF06 | B2, Suporte | SPEC-007, SPEC-008, SPEC-013, SPEC-029 | Complementos | Rascunho |
+| 20 | [026](backlog/026-gestao-modelos.md) | Gestão dos modelos: provedores, Groq e ordem de fallback no Admin | RF09, RF11, RF19, RNF02, RNF03, RNF05 | Suporte | SPEC-002, SPEC-006, `pendência: ADR-0018` | Complementos | Rascunho |
+| 21 | [027](backlog/027-provedor-embeddings.md) | Provedor de embeddings trocável (Gemini, Mistral, Ollama): perfil de indexação e reindexação | RF09, RF02, RF11, RF19, RNF02, RNF03, RNF05 | Suporte, B2 | SPEC-026, `pendência: ADR-0019` | Complementos | Rascunho |
+| 22 | [025](backlog/025-linha-do-tempo.md) | Linha do tempo e perguntas de histórico | RF15, RF12, RF06, RF08 (perguntas da classe A3) | B2, C2 | SPEC-003, SPEC-007 | Complementos | Rascunho |
+| 23 | [015](backlog/015-sincronizacao-incremental.md) | Sincronização incremental e agendada | RF03 | C1 | SPEC-005, SPEC-024 | Complementos | Rascunho |
+| 24 | [016](backlog/016-documentos-upload.md) | Documentos técnicos por upload | RF04, RF12, RF15 | C1, C2 | SPEC-002, SPEC-007, `pendência: RF04` | Complementos | Rascunho |
+| 25 | [017](backlog/017-perfis-politica.md) | Perfis editáveis e política de resposta | RF09, RF10 | Suporte | SPEC-002, SPEC-006, SPEC-026 | Complementos | Rascunho |
+| 26 | [018](backlog/018-feedback.md) | Feedback nas respostas | RF17 | C4 | SPEC-007 | Complementos | Rascunho |
+| 27 | [019](backlog/019-mermaid.md) | Diagramas mermaid nas respostas | RF07 | B2 | SPEC-007 | Complementos | Rascunho |
+| 28 | [022](backlog/022-permissao-projeto.md) | Permissão por projeto | RF11 (ADR-0016), RF01, RF06, RF13 | Suporte, B3 | SPEC-002, SPEC-007, SPEC-008, SPEC-014 | Complementos | Rascunho |
+| 29 | [023](backlog/023-chunking-configuravel.md) | Chunking configurável pelo admin e guia de chunking | RF09, RF02, RF11, RF19 | B3, Suporte | SPEC-005, SPEC-006, SPEC-014, SPEC-027 | Complementos | Rascunho |
+| 30 | [020](backlog/020-busca-hibrida.md) | Busca híbrida (BM25 com vetorial) | Bônus dos requisitos funcionais; toca RF06 e RF09 (peso entre busca léxica e vetorial) | B2 | SPEC-007, SPEC-010, SPEC-031 | Bônus | Rascunho |
+| 31 | [021](backlog/021-mcp.md) | Exposição via MCP | Bônus dos requisitos funcionais | B2 | SPEC-007 | Bônus | Rascunho |
 
 Marcos:
 
 | Marco | Data | Fecha com |
 | --- | --- | --- |
 | Fatia vertical | 2026-10-21 (era 2026-10-18) | Uma pergunta de "por quê" respondida com citação e o catálogo com contagem por classe |
-| Núcleo | 2026-10-25 | Os requisitos Must no chat, consulta registrada em `consultas` e o golden validado |
-| Avaliação | 2026-11-01 | A tabela de resultados das quatro configurações e uma métrica por CBB |
+| Núcleo | 2026-10-25 | Os requisitos Must no chat, consulta registrada em `consultas` e a entrega com Docker Compose; o golden foi para Avaliação (revisão de 2026-10-20) |
+| Avaliação | 2026-11-01 | O golden validado, a tabela de resultados das quatro configurações e uma métrica por CBB |
 | Complementos | Sem data | Requisitos Should e Could; só entram se os Must fecharem |
 | Bônus | Sem data | Na ordem da skill `tcc-rag-fabrica`: busca híbrida, depois MCP |
 
-Se atrasar, corte nesta ordem: primeiro a busca híbrida (SPEC-020); o acompanhamento da indexação (SPEC-029) já foi para Complementos (revisão de 2026-10-19); depois reduza as SPEC-026 e 027 à configuração no `.env`, sem a página; por fim, a autoria (SPEC-008). A SPEC-024 saiu da ordem de corte: foi entregue inteira.
+Se atrasar, corte nesta ordem: primeiro a busca híbrida (SPEC-020); depois a revisão de usabilidade (SPEC-030), que só entra antes da avaliação se ela começar até 2026-10-27. O acompanhamento da indexação (SPEC-029) foi para Complementos na revisão de 2026-10-19, e as SPEC-026 e 027 na de 2026-10-20: a avaliação usa os modelos configurados no `.env`. As SPEC-024 e 008 saíram da ordem de corte: foram entregues inteiras.
 
 ### Ordem de execução
 
@@ -91,9 +93,9 @@ Decidido pelo humano na revisão da SPEC-029 (2026-10-20). A tabela acima regist
 | --- | --- |
 | Ambiente disponível | Na máquina do trabalho, com mais limite de recursos, entram entregas generalistas que o humano julgar razoáveis |
 | Aplicabilidade | A entrega precisa ser executável e verificável no ambiente da sessão |
-| Avaliação no fim | O fluxo crítico de avaliação (SPEC-004, 010, 011 e 012) exige acompanhamento e fica para o fim |
+| Avaliação no fim | O fluxo crítico de avaliação (SPEC-004, 010, 031, 011 e 012) exige acompanhamento e fica para o fim |
 
-A [SPEC-013](finalizadas/013-painel-uso.md) (painel de uso) foi concluída em 2026-10-20; a próxima entrega sai pela ordem de execução acima. Risco: o marco Avaliação (2026-11-01) fica apertado, e está em [`pendencias.md`](../memoria/pendencias.md).
+A [SPEC-013](finalizadas/013-painel-uso.md) (painel de uso) foi concluída em 2026-10-20. Revisão de 2026-10-20: a ordem recomendada é a [SPEC-009](backlog/009-docker-compose.md), que fecha o Núcleo, a [SPEC-030](backlog/030-usabilidade-interface.md) (usabilidade) e o fluxo de avaliação, que precisa começar até 2026-10-27. Risco: o marco Avaliação (2026-11-01) só se mantém se as pendências Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca fecharem até cerca de 2026-10-25; está em [`pendencias.md`](../memoria/pendencias.md).
 
 ### Fora do roadmap
 

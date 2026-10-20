@@ -47,10 +47,12 @@
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. Revisar e fazer o `/merge` do PR #20 (SPEC-013).
-2. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6).
-3. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
-4. No fim, o fluxo de avaliação: SPEC-004 (golden; antes, escolher os três projetos e levar ao orientador), 010, 011 e 012. Se ela não começar até o fim de outubro, rever o marco de 2026-11-01.
+1. `/plano 009` (Docker Compose), que fecha o Núcleo em 2026-10-25.
+2. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
+3. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6).
+4. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
+5. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
+6. O fluxo de avaliação: SPEC-004 (golden), 010 (rodada congelada), 031 (métricas sem juiz), 011 e 012, a começar até 2026-10-27. Se não começar, rever o marco de 2026-11-01.
 
 ## Prazos conhecidos
 
@@ -119,3 +121,4 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-20 | SPEC-029: tarefas concluídas (domínio, fila e migração 11, `Ingerir`, execução, fronteira, CLI, página e docs) |
 | 2026-10-20 | SPEC-029 concluída: verificada (493 testes em disco Linux), revisada sem ajustes e encerrada com os passos manuais em `testes-manuais/` |
 | 2026-10-20 | SPEC-013 concluída: verificada duas vezes (a segunda sem o texto da pergunta no painel), revisada sem ajustes e com a decisão do objetivo 6 levada ao orientador |
+| 2026-10-20 | Roadmap revisado: SPEC-030 (revisão de estilo e usabilidade) nova; SPEC-010 dividida, com a SPEC-031 (métricas sem juiz); SPEC-004 para Avaliação; SPEC-026 e 027 para Complementos |
