@@ -139,35 +139,40 @@ Sem contrato novo. `IdentidadesGitHub` fica em `adaptadores/github.py`, coberto 
 
 ## Verificação
 
-**2026-10-19, commit `8208a95`.** Oito critérios passaram. Um ficou sem verificar: a cota diária de geração acabou (429 `GenerateRequestsPerDayPerProjectPerModel-FreeTier`, 20 por dia no `gemini-3.8-flash`, com nova tentativa em cerca de 5h30).
+**2026-10-20, commit `46f6f7e`.** Oito critérios passaram. Um segue sem verificar e virou pendência: "quem trabalhou em X?". Por decisão do humano, a entrega segue para o `/revisar` assim mesmo.
 
-O `fabricadesoftware-ifc/fabricaTransparencia` foi reingerido com rede (`rag-worker ingerir`): 360 chunks, 347 textos embeddados, 30 ativos A5 e 39 commits sem conta no GitHub. As perguntas rodaram pelos casos de uso do app, com a Gemini real.
+O código é o mesmo da rodada de 2026-10-19 (`8208a95`): de lá para cá só mudaram `aprendizados.md` e esta spec. Por isso os dois passos manuais daquela rodada valem para este commit. A ingestão real não foi repetida. Os dados locais desta cópia não têm o `fabricaTransparencia` indexado, e o `.venv` quebrou durante a rodada (ver observações).
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
-| Autores no metadado e ativos A5 do repositório e por diretório, com link | `tests/aplicacao/test_autoria_ingestao.py`; no índice real, 30 ativos A5 (`autoria`, `autoria/src/components`…), e o resumo do repositório bate com o `git log` (tabela abaixo); permalink `…/commits/<sha>/assets/data` | Passou |
-| Ativos A3 com o autor pelo handle (commit, PR, issue, revisão, comentário) | `tests/adaptadores/test_rastreador.py`, `test_identidades.py`, `test_autoria_ingestao.py`; na resposta real, os PRs #16, #21 e #34 saem com `@ldmfabio` | Passou |
-| "Quem foram os principais atores do projeto?" cita handles que batem com o GitHub | A resposta cita `@ldmfabio`, `@mateus-lopes` e `@gabriel04alves`, todos contas reais e autores do repositório. Ressalva: a ordem não segue o `git log` (o `@ldmfabio` aparece primeiro por abrir os PRs), porque o resumo A5 do repositório não ficou entre as fontes recuperadas | Passou, com ressalva |
-| Handle, nunca nome nem e-mail; rótulo genérico; `commits_sem_handle` | Testes; varredura dos 7 e-mails reais do `git log` em `catalogo.db`, no Chroma, em `autores.json` e em `discussoes.json`: 0 ocorrências. `autores.json` traz só `{sha: login}`. O worker imprimiu "commits sem conta no GitHub: 39" | Passou |
-| A resposta mostra os autores dos arquivos citados | Teste `AppTest`; na resposta real, `README.md` sai com `('@mateus-lopes', '@ldmfabio', 'autor sem conta no GitHub')` | Passou |
-| "Quem trabalhou em X?" bate com o `git log` | Não rodou: cota diária de geração esgotada | **Não verificado** |
+| Autores no metadado e ativos A5 do repositório e por diretório, com link | `tests/aplicacao/test_autoria_ingestao.py` nesta rodada. Na rodada de 2026-10-19, 30 ativos A5 no índice real, e o resumo do repositório bateu com o `git log` | Passou |
+| Ativos A3 com o autor pelo handle (commit, PR, issue, revisão, comentário) | `test_rastreador.py`, `test_identidades.py`, `test_autoria_ingestao.py` | Passou |
+| "Quem foram os principais atores do projeto?" cita handles que batem com o GitHub | Passo manual de 2026-10-19 sobre o mesmo código: `@ldmfabio`, `@mateus-lopes` e `@gabriel04alves`, todos autores reais. Ressalva: a ordem não segue o `git log`, porque o resumo A5 do repositório não ficou entre as fontes | Passou, com ressalva (rodada anterior) |
+| Handle, nunca nome nem e-mail; rótulo genérico; `commits_sem_handle` | Testes nesta rodada. Na rodada de 2026-10-19, a varredura dos 7 e-mails reais no catálogo, no Chroma e na camada bruta deu 0 ocorrências | Passou |
+| A resposta mostra os autores dos arquivos citados | Teste `AppTest` | Passou |
+| "Quem trabalhou em X?" bate com o `git log` | Não rodou: na primeira rodada, a cota de geração acabou; nesta, o ambiente local não tinha o índice. Pendência "Passo manual da SPEC-008" em `pendencias.md` | **Não verificado** |
 | Sugestão de autores na abstenção | `test_abstencao_pelo_limiar_sugere_quem_trabalhou_na_area`, `test_abstencao_pelo_modelo_tambem_sugere`, `test_abstencao_mostra_a_sugestao_de_autores` | Passou |
 | `lint-imports` | `uv run lint-imports` | Passou |
-| Testes | `uv run pytest` | Passou |
+| Testes | `uv run pytest`, duas rodadas | Passou na segunda |
 
-**Referência do `git log`** (commits sem merge por handle, pelo SHA representante): `@mateus-lopes` 48, autor sem conta no GitHub 39, `@gabriel04alves` 21, `@ldmfabio` 8, `@eduardo-da-silva` 4, `@renan1811` 1. O ativo A5 do repositório traz os mesmos números.
+**Referência do `git log`** (rodada de 2026-10-19; commits sem merge por handle): `@mateus-lopes` 48, autor sem conta no GitHub 39, `@gabriel04alves` 21, `@ldmfabio` 8, `@eduardo-da-silva` 4, `@renan1811` 1.
 
 **Observações, fora dos critérios:**
 
-- Um commit tem o e-mail do autor malformado: o valor é só `=`. Na varredura, isso deu um falso positivo, porque o `=` aparece em qualquer código. Os 7 e-mails reais, com `@`, não aparecem em nenhum lugar.
-- O texto do ativo A5 do repositório sai como "Autoria de o repositório" e "Quem mais fez commits em o repositório", em vez de "do repositório" (português).
-- 39 de 121 commits (32%) ficaram sem handle: a cobertura de proveniência é parcial (métrica da SPEC-012).
+- **Teste instável:** na primeira rodada da suíte, `tests/app/test_admin.py::test_inventario_lista_metricas_e_pede_atualizacao` falhou. Sozinho, passou, e a suíte inteira passou na segunda rodada. A suíte levou 151 a 190 s aqui, contra 15 s na rodada anterior, e o `AppTest` tem tempo-limite. Parece lentidão do `/mnt/c` no WSL, não defeito.
+- **`.venv` quebrado:** dois `uv` rodando ao mesmo tempo no `/mnt/c` deixaram o `python-dateutil` sem a pasta do pacote, e o app falhou no import do `pandas`. Um `uv sync` sem outro processo resolveu.
+- Seguem as da rodada anterior: "Autoria de o repositório" em vez de "do repositório"; 39 de 121 commits (32%) sem handle; um commit com e-mail malformado (`=`).
 
 Saída:
 
 ```
 $ uv run pytest
-461 passed, 1 deselected, 3 warnings in 15.24s
+1 failed, 460 passed, 1 deselected, 3 warnings in 190.69s
+FAILED tests/app/test_admin.py::test_inventario_lista_metricas_e_pede_atualizacao
+$ uv run pytest tests/app/test_admin.py::test_inventario_lista_metricas_e_pede_atualizacao
+1 passed in 26.63s
+$ uv run pytest
+461 passed, 1 deselected, 3 warnings in 151.31s
 $ uv run lint-imports
 Contracts: 6 kept, 0 broken.
 ```

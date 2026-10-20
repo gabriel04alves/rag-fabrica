@@ -16,6 +16,7 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 - **2026-10-18:** o `AppTest` do Streamlit não simula a seleção de linhas de `st.dataframe(on_select=...)`. Para uma ação que precisa de teste, use um widget de seleção (`st.multiselect`) ao lado da tabela.
 
 - **2026-10-18:** a organização `fabricadesoftware-ifc` recusa fine-grained token com validade acima de 366 dias (403 `FORBIDDEN` na GraphQL), mesmo para dados públicos. No GitHub, mudar a validade é regenerar o token, o que invalida o valor anterior (401 até trocar no `.env`).
+- **2026-10-20:** no WSL, com o projeto em `/mnt/c`, dois `uv` ao mesmo tempo (um `uv sync` e um `uv run` do app ou do worker) quebram o `.venv`: um apaga o que o outro instala. Ficou o `python_dateutil-*.dist-info` sem a pasta `dateutil/`, e o app falhou no import do `pandas`; depois, `failed to query metadata of file .venv/bin/rag-worker`. Pare os processos e rode um `uv sync` sozinho. A suíte também fica cerca de 10 vezes mais lenta em `/mnt/c`, o que pode estourar o tempo-limite do `AppTest` (verificação da SPEC-008).
 
 ## Modelos
 
