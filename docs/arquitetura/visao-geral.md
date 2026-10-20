@@ -108,8 +108,8 @@ Cada pergunta passa por no máximo duas chamadas ao LLM e uma busca no escopo da
 1. O app recebe a pergunta, e o caso de uso `Perguntar` monta o escopo da conversa: os repositórios fixados nela que seguem no projeto e no índice (B3).
 2. Com histórico, a primeira chamada ao LLM reescreve a pergunta como autônoma, com temperatura 0. Sem histórico, como na avaliação, não há reescrita.
 3. O núcleo gera o embedding da pergunta e busca o top-k em cada collection do escopo.
-4. Os resultados abaixo do limiar são juntados: um por caminho e intervalo de linhas (a versão mais próxima entre os ramos) e, com mais de um repositório, no máximo metade do k, arredondada para cima, por repositório. Sem nenhum resultado, o sistema se abstém sem chamar a resposta (RF14). A sugestão de quem trabalhou na área chega com a SPEC-008.
-5. Segunda chamada ao LLM: gera a resposta a partir do contexto, citando as fontes (RF12).
+4. Os resultados abaixo do limiar são juntados: um por caminho e intervalo de linhas (a versão mais próxima entre os ramos) e, com mais de um repositório, no máximo metade do k, arredondada para cima, por repositório. Sem nenhum resultado, o sistema se abstém sem chamar a resposta (RF14, origem `limiar`). A sugestão de quem trabalhou na área chega com a SPEC-008.
+5. Segunda chamada ao LLM: gera a resposta a partir do contexto, citando as fontes (RF12). Se os trechos não respondem, o modelo abre com o marcador `SEM_EVIDENCIA`, e o núcleo troca a resposta pela abstenção, sem fontes (RF14, origem `modelo`).
 6. O núcleo anexa a autoria dos arquivos citados e registra a consulta com ativos, classes, versão do perfil, latência e tokens (RF13, RF16).
 7. O app renderiza o markdown, com mermaid quando houver (RF07).
 
@@ -120,7 +120,7 @@ Cada pergunta passa por no máximo duas chamadas ao LLM e uma busca no escopo da
 | Bruta | Disco (`dados/bruto/<owner>/`) | Clone de cada repositório, com todos os ramos do remoto, e `<nome>.discussoes.json` com issues e PRs, como vieram do GitHub. Reprocessar (`--reprocessar`) lê só daqui |
 | Prata | Memória do worker | `Ativo`s: versões de arquivo de todos os ramos (uma por par caminho e blob), issues, PRs e commits, cada um com classe (RF15) e texto com segredos mascarados (RF18) |
 | Índice | ChromaDB | Chunks de até 2.048 tokens com embedding de 768 dimensões, uma collection por repositório. O ramo é metadado (`ramos`, `ramo_citado`, `blob`), e a citação usa a ponta do ramo padrão ou, se o arquivo não está nele, a do ramo mais recente que o contém (ADR-0017) |
-| Operacional | SQLite | Projetos, repositórios (com os ramos e as pontas da última ingestão em `repositorios_ramos` e a marca `pausado`), usuários, conversas, perfis versionados (`perfis`, só INSERT: gatilhos recusam UPDATE e DELETE), `jobs`, `consultas` (pergunta, escopo, ativos com classe, SHA, ramo e blob, versão do perfil, modelo, embedder, latência, tokens, resposta, fontes, erro, usuário pseudônimo, abstenção, projeto, conversa e pergunta reescrita), `conversas` e `mensagens` (escopo fixo e histórico, com a resposta e as fontes), feedback |
+| Operacional | SQLite | Projetos, repositórios (com os ramos e as pontas da última ingestão em `repositorios_ramos` e a marca `pausado`), usuários, conversas, perfis versionados (`perfis`, só INSERT: gatilhos recusam UPDATE e DELETE), `jobs`, `consultas` (pergunta, escopo, ativos com classe, SHA, ramo e blob, versão do perfil, modelo, embedder, latência, tokens, resposta, fontes, erro, usuário pseudônimo, abstenção e sua origem, projeto, conversa e pergunta reescrita), `conversas` e `mensagens` (escopo fixo e histórico, com a resposta e as fontes), feedback |
 
 ## Regras de arquitetura
 

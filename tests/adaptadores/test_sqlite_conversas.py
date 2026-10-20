@@ -12,6 +12,7 @@ from rag_fabrica.dominio import (
     Consulta,
     Fonte,
     Mensagem,
+    OrigemAbstencao,
     PapelMensagem,
     Repositorio,
     Resposta,
@@ -53,7 +54,9 @@ def test_mensagens_voltam_em_ordem_com_a_resposta(caminho):
     conversa = conversas.criar("p-1", 3, "Portal", (BACK,), "a", INSTANTE)
     fonte = Fonte(BACK, "app/models.py", "abc", 1, 9, ClasseAtivo.CODIGO, TipoFonte.CODIGO, ramo="dev")
     resposta = Resposta("Fica em models [1].", [fonte])
-    abstencao = Resposta("Não encontrei.", [], fontes_citadas=False, abstencao=True)
+    abstencao = Resposta(
+        "Não encontrei.", [], fontes_citadas=False, abstencao=True, origem_abstencao=OrigemAbstencao.MODELO
+    )
     conversas.acrescentar(
         conversa.id,
         [
@@ -66,7 +69,7 @@ def test_mensagens_voltam_em_ordem_com_a_resposta(caminho):
     mensagens = conversas.mensagens(conversa.id)
     assert [m.papel for m in mensagens] == [PapelMensagem.USUARIO, PapelMensagem.ASSISTENTE] * 2
     assert mensagens[1].resposta == resposta
-    assert mensagens[3].resposta.abstencao
+    assert mensagens[3].resposta == abstencao
     assert mensagens[0].resposta is None
 
 
@@ -79,7 +82,10 @@ def test_consulta_grava_abstencao_projeto_conversa_e_reescrita(caminho):
             modelo="gerador-x",
             latencia_ms=10,
             criada_em=INSTANTE,
-            resposta=Resposta("Não encontrei.", [], fontes_citadas=False, abstencao=True),
+            resposta=Resposta(
+                "Não encontrei.", [], fontes_citadas=False, abstencao=True,
+                origem_abstencao=OrigemAbstencao.LIMIAR,
+            ),
             projeto_id=3,
             projeto="Portal",
             conversa_id=9,
@@ -89,6 +95,6 @@ def test_consulta_grava_abstencao_projeto_conversa_e_reescrita(caminho):
     with sqlite3.connect(caminho) as conexao:
         conexao.row_factory = sqlite3.Row
         linha = conexao.execute("SELECT * FROM consultas").fetchone()
-    assert linha["abstencao"] == 1
+    assert linha["abstencao"] == 1 and linha["origem_abstencao"] == "limiar"
     assert (linha["projeto_id"], linha["projeto"], linha["conversa_id"]) == (3, "Portal", 9)
     assert linha["pergunta_reescrita"] == "Onde fica o login no frontend do Portal?"

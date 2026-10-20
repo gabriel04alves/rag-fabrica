@@ -122,7 +122,7 @@ Sem contrato novo: `conversas.py` fica na aplicação, e o adaptador, em `adapta
 - [x] 8. Docs: `visao-geral.md`, `pendencias.md` (fechar três e atualizar a de segredos), `glossario.md`
 - [x] 9. Marcador de abstenção: quando os trechos não respondem, o modelo começa com um marcador fixo, e o núcleo transforma a resposta em abstenção, sem fontes e com `abstencao` (correção da verificação, opção c, decisão do humano em 2026-10-19; teste)
 - [x] 10. Limiar inicial do perfil calibrado em 0,40 com as consultas reais da verificação (teste)
-- [ ] 11. Origem da abstenção: `consultas` grava se a abstenção veio do limiar ou do modelo, e o "Como" do RF14 em `funcionais.md` descreve as duas vias. O `PENDENTE` do limiar passa a dizer "calibrar num conjunto separado do golden" (revisão, pontos A e B; teste)
+- [x] 11. Origem da abstenção: `consultas` grava se a abstenção veio do limiar ou do modelo, e o "Como" do RF14 em `funcionais.md` descreve as duas vias. O `PENDENTE` do limiar passa a dizer "calibrar num conjunto separado do golden" (revisão, pontos A e B; teste)
 - [ ] 12. O renumerador aceita citação em lista, como `[5, 7, 8]`, e a converte em `[a][b][c]` (revisão, ponto D, RF12; teste)
 
 ## Verificação

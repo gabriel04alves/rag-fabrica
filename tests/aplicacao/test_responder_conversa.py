@@ -148,3 +148,16 @@ def test_marcador_no_meio_da_resposta_nao_e_abstencao(ambiente):  # noqa: F811
     gerador = GeradorRoteiro("", f"O login chama autenticar [1]. {MARCADOR_ABSTENCAO}")
     caso, catalogo = _caso(ambiente, gerador)
     assert not caso(USUARIO, "login", catalogo.listar_repositorios()).abstencao
+
+
+def test_origem_da_abstencao_fica_registrada(ambiente):  # noqa: F811
+    from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO
+    from rag_fabrica.dominio import OrigemAbstencao
+
+    gerador = GeradorRoteiro("", f"{MARCADOR_ABSTENCAO} nada")
+    caso, catalogo = _caso(ambiente, gerador)
+    assert caso(USUARIO, "Zeppelin?", catalogo.listar_repositorios()).origem_abstencao is OrigemAbstencao.MODELO
+    caso_limiar, _ = _caso(ambiente, gerador, limiar=0.0)
+    assert caso_limiar(USUARIO, "Zeppelin?", catalogo.listar_repositorios()).origem_abstencao is OrigemAbstencao.LIMIAR
+    gerador.resposta = "ok [1]"
+    assert caso(USUARIO, "login", catalogo.listar_repositorios()).origem_abstencao is None

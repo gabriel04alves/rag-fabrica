@@ -2,7 +2,7 @@
 
 | Termo | Significado |
 | --- | --- |
-| Abstenção | Resposta que diz não ter encontrado evidência, quando nenhum resultado passa do limiar do perfil (RF14) |
+| Abstenção | Resposta que diz não ter encontrado evidência: pelo limiar, quando nenhum trecho fica abaixo do limiar do perfil, ou pelo modelo, quando os trechos não respondem e ele emite o marcador (RF14) |
 | Ativo | Unidade de conhecimento ingerida: arquivo de código, documento, issue, PR, mensagem de commit |
 | A1 | Classe da taxonomia: código ("onde está"); no código, `CODIGO` (ADR-0015) |
 | A2 | Classe da taxonomia: documentação deliberada — README, docs, ADR, documentos enviados ("como fazer"); no código, `DOCUMENTACAO` (ADR-0015) |

@@ -98,7 +98,7 @@ RF08 e RF11 ficam sem prioridade até as respostas pendentes; o RF11 vira Must s
 
 ### RF14 — Abstenção
 
-- **Como:** abaixo do limiar do perfil, a resposta diz que não encontrou e sugere quem trabalhou na área, quando houver.
+- **Como:** duas vias, e `consultas.origem_abstencao` registra qual delas agiu. Pelo limiar: nenhum trecho fica abaixo do limiar de distância do perfil, e o LLM da resposta não é chamado. Pelo modelo: há trechos, mas não respondem, e o modelo abre a resposta com um marcador fixo pedido no prompt, na mesma chamada, sem chamada extra. A distância sozinha não separa a pergunta fora do escopo das legítimas (verificação da SPEC-007). Nas duas, a resposta diz que não encontrou, sem fontes, e sugere quem trabalhou na área, quando houver (SPEC-008).
 - **Aceite:** as perguntas sobre projeto inexistente recebem abstenção.
 
 ### RF15 — Classificação na taxonomia

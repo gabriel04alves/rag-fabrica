@@ -14,7 +14,8 @@ TOP_K_INICIAL = 8
 # Calibrado na verificação da SPEC-007, no índice real: perguntas legítimas
 # tiveram a menor distância até 0,371, e uma fora do domínio, 0,420. A pergunta
 # próxima do domínio, mas sem resposta, fica para o marcador de abstenção (RF14).
-# PENDENTE: recalibrar com o golden (SPEC-010).
+# PENDENTE: calibrar num conjunto separado do golden e congelar antes da
+# rodada; calibrar no golden vazaria para a avaliação (revisão da SPEC-007).
 LIMIAR_INICIAL = 0.40
 
 

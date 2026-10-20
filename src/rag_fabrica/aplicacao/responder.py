@@ -28,6 +28,7 @@ from rag_fabrica.dominio import (
     Fonte,
     Geracao,
     Mensagem,
+    OrigemAbstencao,
     Perfil,
     Projeto,
     RepositorioIndexado,
@@ -128,7 +129,13 @@ class Responder:
                     geracao.texto, registro.trechos, ramos_padrao
                 )
             else:
-                resposta = Resposta(RESPOSTA_SEM_TRECHOS, fontes=[], fontes_citadas=False, abstencao=True)
+                resposta = Resposta(
+                    RESPOSTA_SEM_TRECHOS,
+                    fontes=[],
+                    fontes_citadas=False,
+                    abstencao=True,
+                    origem_abstencao=OrigemAbstencao.LIMIAR,
+                )
         except Exception as erro:
             # A falha também é dado de uso (C4): registra e deixa a exceção seguir.
             self._registrar(usuario, escopo, perfil, inicio, registro, erro=erro)
@@ -233,7 +240,9 @@ def _abstencao_do_modelo(texto: str) -> Resposta | None:
         return None
     falta = texto.removeprefix(MARCADOR_ABSTENCAO).strip()
     mensagem = f"{RESPOSTA_SEM_TRECHOS}\n\n{falta}" if falta else RESPOSTA_SEM_TRECHOS
-    return Resposta(mensagem, fontes=[], fontes_citadas=False, abstencao=True)
+    return Resposta(
+        mensagem, fontes=[], fontes_citadas=False, abstencao=True, origem_abstencao=OrigemAbstencao.MODELO
+    )
 
 
 class _Registro:

@@ -256,13 +256,21 @@ class Trecho:
     distancia: float
 
 
+class OrigemAbstencao(StrEnum):
+    """De onde veio a abstenção (RF14, revisão da SPEC-007)."""
+
+    LIMIAR = "limiar"  # nenhum trecho abaixo do limiar do perfil; o LLM não foi chamado
+    MODELO = "modelo"  # o modelo abriu a resposta com o marcador de falta de evidência
+
+
 @dataclass(frozen=True)
 class Resposta:
     texto: str
     fontes: list[Fonte]
     # Falso quando o modelo não citou nada e as fontes são os trechos consultados.
     fontes_citadas: bool = True
-    abstencao: bool = False  # sem evidência acima do limiar (RF14)
+    abstencao: bool = False  # sem evidência que responda (RF14)
+    origem_abstencao: OrigemAbstencao | None = None
 
 
 @dataclass(frozen=True)

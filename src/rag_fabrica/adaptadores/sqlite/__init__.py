@@ -21,6 +21,7 @@ from rag_fabrica.dominio import (
     Fonte,
     Job,
     Mensagem,
+    OrigemAbstencao,
     PapelMensagem,
     LinhaInventario,
     ParametrosPerfil,
@@ -228,8 +229,8 @@ class CatalogoSqlite(_Banco):
                     (criada_em, pergunta, escopo, ativos, modelo, latencia_ms, usuario,
                      perfil_versao, embedder, resposta, fontes, fontes_citadas,
                      tokens_entrada, tokens_saida, erro, abstencao, projeto_id, projeto,
-                     conversa_id, pergunta_reescrita)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     conversa_id, pergunta_reescrita, origem_abstencao)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     consulta.criada_em.isoformat(),
@@ -252,6 +253,7 @@ class CatalogoSqlite(_Banco):
                     consulta.projeto,
                     consulta.conversa_id,
                     consulta.pergunta_reescrita,
+                    resposta.origem_abstencao.value if resposta and resposta.origem_abstencao else None,
                 ),
             )
 
@@ -543,6 +545,7 @@ def _resposta_json(resposta: Resposta) -> str:
             "texto": resposta.texto,
             "fontes_citadas": resposta.fontes_citadas,
             "abstencao": resposta.abstencao,
+            "origem_abstencao": resposta.origem_abstencao.value if resposta.origem_abstencao else None,
             "fontes": [
                 {
                     "repositorio": [f.repositorio.owner, f.repositorio.nome],
@@ -576,7 +579,14 @@ def _resposta(texto: str) -> Resposta:
         )
         for f in dados["fontes"]
     ]
-    return Resposta(dados["texto"], fontes, dados["fontes_citadas"], dados["abstencao"])
+    origem = dados.get("origem_abstencao")
+    return Resposta(
+        dados["texto"],
+        fontes,
+        dados["fontes_citadas"],
+        dados["abstencao"],
+        OrigemAbstencao(origem) if origem else None,
+    )
 
 
 class ConversasSqlite(_Banco):
