@@ -1,6 +1,6 @@
 # SPEC-009: Entrega com Docker Compose
 
-- **Status:** Aprovada (2026-10-20)
+- **Status:** Em andamento
 - **Tipo:** chore
 - **Requisitos:** RNF07
 - **CBBs:** Suporte
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-002
 - **Marco:** Núcleo (2026-10-25)
 - **Branch:** `chore/009-docker-compose`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#22](https://github.com/gabriel04alves/rag-fabrica/pull/22)
 
 ## Objetivo
 
