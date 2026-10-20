@@ -108,7 +108,7 @@ RF08 e RF11 ficam sem prioridade até as respostas pendentes; o RF11 vira Must s
 
 ### RF16 — Log e painel de uso
 
-- **Como:** tabela `consultas` desde o primeiro dia. A página Admin › Painel usa os gráficos nativos do Streamlit e lista as perguntas sem resposta.
+- **Como:** tabela `consultas` desde o primeiro dia. A página Admin › Painel usa os gráficos nativos do Streamlit e lista as consultas sem resposta por data, projeto, escopo, classes recuperadas e via, sem o texto da pergunta (decisão do humano na SPEC-013).
 - **Aceite:** toda resposta gera uma linha em `consultas`, com ativos, classes, versão do perfil, latência e tokens.
 
 ### RF17 — Feedback

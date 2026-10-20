@@ -56,7 +56,7 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | 13 | [031](backlog/031-metricas-recuperacao.md) | Métricas sem juiz: recuperação, abstenção, latência e reprodutibilidade | RF19, RF08, RNF03, RNF09 | B2, B3, Avaliação | SPEC-010, `pendência: RF08` | Avaliação (2026-11-01) | Rascunho |
 | 14 | [011](backlog/011-metricas-juiz.md) | Métricas com juiz (RAGAS) | RF19, RNF03 | B2, Avaliação | SPEC-010, `pendência: Juiz do RAGAS` | Avaliação (2026-11-01) | Rascunho |
 | 15 | [012](backlog/012-metricas-cbb.md) | Métricas descritivas por CBB e recall do índice | RF15 (acurácia), RF13, RF16 | C1, C2, B4, C4 | SPEC-010, SPEC-031 | Avaliação (2026-11-01) | Rascunho |
-| 16 | [013](backlog/013-painel-uso.md) | Painel de uso | RF16 (painel) | C4 | SPEC-002, SPEC-006 | Avaliação (2026-11-01) | Rascunho |
+| 16 | [013](finalizadas/013-painel-uso.md) | Painel de uso | RF16 (painel) | C4 | SPEC-002, SPEC-006 | Avaliação (2026-11-01) | Concluída |
 | 17 | [014](backlog/014-acesso-bolsistas.md) | Acesso dos bolsistas: login Google, papéis e HTTPS | RF11, RNF10, RNF04 | Suporte | SPEC-002, SPEC-009, `pendência: Com o Fábio` (avaliação com bolsistas e CEP) | Avaliação (2026-11-01) | Rascunho |
 | 18 | [029](finalizadas/029-progresso-indexacao.md) | Acompanhamento da indexação em tempo real | RF02, RNF02 | C1, Suporte | SPEC-005 | Complementos | Concluída |
 | 19 | [030](backlog/030-usabilidade-interface.md) | Revisão de estilo e usabilidade da interface | RF06, RF12, RF13, RF14, RF02, RF16, RNF06 | B2, Suporte | SPEC-007, SPEC-008, SPEC-013, SPEC-029 | Complementos | Rascunho |
@@ -95,7 +95,7 @@ Decidido pelo humano na revisão da SPEC-029 (2026-10-20). A tabela acima regist
 | Aplicabilidade | A entrega precisa ser executável e verificável no ambiente da sessão |
 | Avaliação no fim | O fluxo crítico de avaliação (SPEC-004, 010, 031, 011 e 012) exige acompanhamento e fica para o fim |
 
-Revisão de 2026-10-20: depois do merge da SPEC-013 (PR #20), a ordem recomendada é a [SPEC-009](backlog/009-docker-compose.md), que fecha o Núcleo, a [SPEC-030](backlog/030-usabilidade-interface.md) (usabilidade) e o fluxo de avaliação, que precisa começar até 2026-10-27. Risco: o marco Avaliação (2026-11-01) só se mantém se as pendências Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca fecharem até cerca de 2026-10-25; está em [`pendencias.md`](../memoria/pendencias.md).
+A [SPEC-013](finalizadas/013-painel-uso.md) (painel de uso) foi concluída em 2026-10-20. Revisão de 2026-10-20: a ordem recomendada é a [SPEC-009](backlog/009-docker-compose.md), que fecha o Núcleo, a [SPEC-030](backlog/030-usabilidade-interface.md) (usabilidade) e o fluxo de avaliação, que precisa começar até 2026-10-27. Risco: o marco Avaliação (2026-11-01) só se mantém se as pendências Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca fecharem até cerca de 2026-10-25; está em [`pendencias.md`](../memoria/pendencias.md).
 
 ### Fora do roadmap
 

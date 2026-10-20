@@ -1,6 +1,16 @@
 """Converte entidades em linhas de tabela para `st.dataframe`, sem Streamlit."""
 
-from rag_fabrica.dominio import Atividade, EstadoRepositorio, Job, LinhaInventario, Ramo, TipoJob
+from rag_fabrica.dominio import (
+    Atividade,
+    ClasseAtivo,
+    ConsultaRegistrada,
+    EstadoRepositorio,
+    Job,
+    LinhaInventario,
+    Painel,
+    Ramo,
+    TipoJob,
+)
 
 
 def _periodos(atividades: dict[str, Atividade]) -> str:
@@ -104,4 +114,32 @@ def tabela_ramos(ramos: list[Ramo]) -> list[dict]:
     return [
         {"Ramo": r.nome, "Padrão": r.padrao, "SHA da ponta": r.sha or "", "Último commit": r.ultimo_commit}
         for r in ramos
+    ]
+
+
+def rotulo_classe(classe: ClasseAtivo) -> str:
+    """O código da tese (A1 a A5, na ordem do `Enum`) e o nome da classe (ADR-0015)."""
+    return f"A{list(ClasseAtivo).index(classe) + 1} {classe.value}"
+
+
+def series_do_painel(painel: Painel) -> dict[str, list[dict]]:
+    """As três séries dos gráficos de barras do painel de uso."""
+    return {
+        "dia": [{"Dia": d, "Consultas": n} for d, n in painel.por_dia],
+        "projeto": [{"Projeto": p, "Consultas": n} for p, n in painel.por_projeto],
+        "classe": [{"Classe": rotulo_classe(c), "Consultas": n} for c, n in painel.por_classe],
+    }
+
+
+def tabela_sem_resposta(consultas: list[ConsultaRegistrada]) -> list[dict]:
+    """Sem o texto da pergunta, que o caso de uso nem recebe (RNF04, RF18)."""
+    return [
+        {
+            "Data": c.criada_em.replace(tzinfo=None),
+            "Projeto": c.projeto or "",
+            "Escopo": ", ".join(c.escopo),
+            "Classes": ", ".join(rotulo_classe(k) for k in ClasseAtivo if k in c.classes),
+            "Via": c.origem_abstencao.value if c.origem_abstencao else "",
+        }
+        for c in consultas
     ]

@@ -13,6 +13,7 @@ from rag_fabrica.dominio import (
     Chunk,
     Commit,
     Consulta,
+    ConsultaRegistrada,
     Conversa,
     Discussao,
     Discussoes,
@@ -146,6 +147,10 @@ class Catalogo(Protocol):
         ...
 
     def registrar_consulta(self, consulta: Consulta) -> None: ...
+
+    def listar_consultas(self, desde: datetime | None) -> list[ConsultaRegistrada]:
+        """Consultas criadas a partir de `desde`, ou todas; só leitura (RF16)."""
+        ...
 
     def salvar_inventario(self, linhas: Sequence[LinhaInventario]) -> None:
         """Substitui o levantamento anterior."""

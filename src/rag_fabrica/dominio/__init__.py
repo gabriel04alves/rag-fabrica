@@ -45,6 +45,7 @@ from rag_fabrica.dominio.modelos import (
     TipoFonte,
     Trecho,
 )
+from rag_fabrica.dominio.painel import ConsultaRegistrada, Painel
 from rag_fabrica.dominio.perfil import DISTANCIA_MAXIMA, ParametrosPerfil, Perfil
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
@@ -60,6 +61,7 @@ __all__ = [
     "Comentario",
     "Commit",
     "Consulta",
+    "ConsultaRegistrada",
     "Conversa",
     "Discussao",
     "Discussoes",
@@ -74,6 +76,7 @@ __all__ = [
     "MensagemCommit",
     "MetadadosRepositorio",
     "OrigemAbstencao",
+    "Painel",
     "Papel",
     "PapelMensagem",
     "ParametrosPerfil",

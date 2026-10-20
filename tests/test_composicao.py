@@ -67,6 +67,8 @@ def test_monta_worker_e_app(tmp_path):
     assert servicos.usuario.papel is Papel.ADMIN
     assert servicos.listar_projetos() == []
     assert servicos.listar_conversas(servicos.usuario) == []
+    assert servicos.painel_de_uso(servicos.usuario, 7).por_dia[-1][1] == 0
+    assert composicao.FUSO.key == "America/Sao_Paulo"
     assert (tmp_path / "d" / "catalogo.db").exists()
 
 

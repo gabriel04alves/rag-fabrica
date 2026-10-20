@@ -5,6 +5,9 @@
 ## Agora
 
 - Fase: implementação.
+- **SPEC-013** (painel de uso) foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/013-painel-uso.md). O [PR #20](https://github.com/gabriel04alves/rag-fabrica/pull/20) está pronto para revisão. Página Admin › Painel com números do período, gráficos por dia, projeto e classe recuperada, e as consultas sem resposta sem o texto da pergunta.
+  - Verificada duas vezes: a segunda, em `55aaf7d`, depois de tirar o texto da pergunta a pedido do humano. 510 testes e 6 contratos passam.
+  - Revisada sem ajustes; três pendências novas: lacunas sem o texto (com o orientador), trechos da abstenção pelo limiar e RF16 na skill.
 - **SPEC-029** (acompanhamento da indexação em tempo real) foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/029-progresso-indexacao.md). O [PR #19](https://github.com/gabriel04alves/rag-fabrica/pull/19) está pronto para revisão. O worker grava a etapa e os textos embeddados em `jobs` (migração 11); a página Admin › Repositórios mostra a coluna e a barra, e o `rag-worker ingerir` imprime o progresso no stderr.
   - Encerrada por decisão do humano com três critérios desmarcados. Revisada sem ajustes, com quatro pontos: pendências da suíte em `/mnt/c`, dos passos manuais e do checkpoint na skill, e a ordem de execução registrada no roadmap.
   - Verificação: 492 de 493 testes em `/mnt/c` (um `AppTest` estourou o tempo-limite) e 493 de 493 em 21 s em disco Linux, no mesmo commit; 6 contratos. Os passos manuais foram adiados para [`testes-manuais/`](../testes-manuais/README.md), pasta nova para os testes manuais pendentes.
@@ -44,9 +47,9 @@
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. Revisar e fazer o `/merge` do PR #20 (SPEC-013) e, depois, o do roadmap revisado de 2026-10-20 (`docs/roadmap-2026-10-20`).
-2. `/plano 009` (Docker Compose), que fecha o Núcleo em 2026-10-25.
-3. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
+1. `/plano 009` (Docker Compose), que fecha o Núcleo em 2026-10-25.
+2. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
+3. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6).
 4. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
 5. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
 6. O fluxo de avaliação: SPEC-004 (golden), 010 (rodada congelada), 031 (métricas sem juiz), 011 e 012, a começar até 2026-10-27. Se não começar, rever o marco de 2026-11-01.
@@ -117,4 +120,5 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-20 | SPEC-029 (acompanhamento da indexação) planejada e aprovada, com o progresso também na CLI |
 | 2026-10-20 | SPEC-029: tarefas concluídas (domínio, fila e migração 11, `Ingerir`, execução, fronteira, CLI, página e docs) |
 | 2026-10-20 | SPEC-029 concluída: verificada (493 testes em disco Linux), revisada sem ajustes e encerrada com os passos manuais em `testes-manuais/` |
+| 2026-10-20 | SPEC-013 concluída: verificada duas vezes (a segunda sem o texto da pergunta no painel), revisada sem ajustes e com a decisão do objetivo 6 levada ao orientador |
 | 2026-10-20 | Roadmap revisado: SPEC-030 (revisão de estilo e usabilidade) nova; SPEC-010 dividida, com a SPEC-031 (métricas sem juiz); SPEC-004 para Avaliação; SPEC-026 e 027 para Complementos |

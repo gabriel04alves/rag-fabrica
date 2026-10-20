@@ -8,7 +8,7 @@ import json
 import sqlite3
 from collections.abc import Sequence
 from contextlib import closing
-from datetime import datetime
+from datetime import UTC, datetime
 from importlib import resources
 from pathlib import Path
 from typing import Any
@@ -17,6 +17,7 @@ from rag_fabrica.dominio import (
     Atividade,
     ClasseAtivo,
     Consulta,
+    ConsultaRegistrada,
     Conversa,
     EtapaIngestao,
     Fonte,
@@ -259,6 +260,23 @@ class CatalogoSqlite(_Banco):
                     resposta.origem_abstencao.value if resposta and resposta.origem_abstencao else None,
                 ),
             )
+
+    def listar_consultas(self, desde: datetime | None) -> list[ConsultaRegistrada]:
+        # O banco grava em UTC; a data inicial vai em UTC para a comparação de texto valer.
+        filtro, parametros = ("", ())
+        if desde:
+            filtro, parametros = "WHERE criada_em >= ?", (desde.astimezone(UTC).isoformat(),)
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                f"""
+                SELECT criada_em, escopo, ativos, latencia_ms, projeto_id, projeto,
+                       abstencao, origem_abstencao, erro, tokens_entrada, tokens_saida
+                FROM consultas {filtro}
+                ORDER BY criada_em, id
+                """,
+                parametros,
+            ).fetchall()
+        return [_consulta_registrada(linha) for linha in linhas]
 
     def salvar_inventario(self, linhas: Sequence[LinhaInventario]) -> None:
         """Substitui o levantamento anterior: o inventário é uma foto da organização."""
@@ -570,6 +588,23 @@ def _progresso(bruto: str | None) -> ProgressoIngestao | None:
         ramos=dados["ramos"],
         textos_embeddados=dados["textos_embeddados"],
         textos_total=dados["textos_total"],
+    )
+
+
+def _consulta_registrada(linha: sqlite3.Row) -> ConsultaRegistrada:
+    """Linhas da fatia vertical têm as colunas da SPEC-006 em diante nulas."""
+    return ConsultaRegistrada(
+        criada_em=datetime.fromisoformat(linha["criada_em"]),
+        escopo=tuple(json.loads(linha["escopo"])),
+        latencia_ms=linha["latencia_ms"],
+        classes=frozenset(ClasseAtivo(a["classe"]) for a in json.loads(linha["ativos"])),
+        projeto_id=linha["projeto_id"],
+        projeto=linha["projeto"],
+        abstencao=None if linha["abstencao"] is None else bool(linha["abstencao"]),
+        origem_abstencao=OrigemAbstencao(linha["origem_abstencao"]) if linha["origem_abstencao"] else None,
+        erro=linha["erro"] is not None,
+        tokens_entrada=linha["tokens_entrada"],
+        tokens_saida=linha["tokens_saida"],
     )
 
 
