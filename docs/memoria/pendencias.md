@@ -53,6 +53,7 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 
 ## Lacunas de documentação
 
+- [ ] **RF14 na skill (revisão da SPEC-007, 2026-10-19):** `references/requisitos.md` da skill `tcc-rag-fabrica` ainda descreve a abstenção só pelo limiar. O repositório já descreve as duas vias, limiar e marcador do modelo, com a origem em `consultas.origem_abstencao` (`docs/requisitos/funcionais.md`). Atualizar a skill antes de escrever o Cap. 4 a partir dela.
 - [ ] **ADR-0013:** aceitar o desenvolvimento só com Claude Code e marcar o ADR-0006 como substituído.
 - [ ] **ADR-0018:** aceitar a geração por cadeia de modelos configurável no admin, com a Groq como segundo provedor. Bloqueia a [SPEC-026](../specs/backlog/026-gestao-modelos.md). Motivo: o limite de geração da Gemini foi atingido no chat (roadmap de 2026-10-18).
 - [ ] **ADR-0019:** aceitar o embedder trocável por perfil de indexação, com Mistral e Ollama (`bge-m3`) como alternativas ao `gemini-embedding-001`. Ao aceitar, marcar o ADR-0010 como substituído e ajustar o ADR-0003. Bloqueia a [SPEC-027](../specs/backlog/027-provedor-embeddings.md). Motivo: o limite de embeddings da Gemini foi atingido (roadmap de 2026-10-18).

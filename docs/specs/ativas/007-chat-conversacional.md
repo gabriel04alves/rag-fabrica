@@ -163,25 +163,26 @@ Contracts: 6 kept, 0 broken.
 
 ## Revisão acadêmica
 
-**2026-10-19, commit `012cc18`.**
+**2026-10-19, commit `4b18e26` (segunda revisão, depois das tarefas 11 e 12).** A primeira revisão foi no `012cc18`.
 
 - **CBBs:** B2 (recuperação conversacional com citação e abstenção) e B3 (escopo fixo por conversa, sem misturar projetos).
-- **Objetivos:** o 4 (recuperação em linguagem natural, com citação e registro de uso) e o 6 (as perguntas sem resposta ficam marcadas com `abstencao`). Na DSR, entra em projeto e desenvolvimento e na demonstração.
-- **Sem ressalva:** rastreio, RAG e não agente (no máximo duas chamadas, sem ferramentas nem laço), taxonomia e A3, escopo e prazo.
+- **Objetivos:** o 4 (recuperação em linguagem natural, com citação e registro de uso) e o 6 (as perguntas sem resposta ficam marcadas, com a origem da abstenção). Na DSR, entra em projeto e desenvolvimento e na demonstração.
+- **Sem ressalva nesta rodada:** rastreio, métrica (a origem da abstenção já é registrada), RAG e não agente, taxonomia e A3, avaliação honesta, reprodutibilidade, escopo, objetivo, prazo.
 
 | Ponto | Decisão | Onde ficou |
 | --- | --- | --- |
-| A. Abstenção com duas vias, o limiar e o marcador do modelo, diferente do RF14 escrito | Ajustar nesta entrega | Tarefa 11 |
-| B. Limiar calibrado com as consultas do humano; o `PENDENTE` falava em recalibrar com o golden, o que é vazamento | Registrar pendência; corrigir o texto do `PENDENTE` | `pendencias.md` (Bloqueiam a avaliação) e tarefa 11 |
-| C. Prompt e constantes fixas (`ceil(k/2)`, `N_MENSAGENS`, temperatura da reescrita) não ficam em `consultas` | Registrar pendência para a SPEC-010 | `pendencias.md` (Bloqueiam a avaliação) |
-| D. Citação em lista `[5, 7, 8]` sai crua (RF12) | Ajustar nesta entrega | Tarefa 12 |
+| A. Abstenção com duas vias, diferente do RF14 escrito | Ajustada | Tarefa 11: `consultas.origem_abstencao` e RF14 em `funcionais.md` |
+| B. Calibração do limiar com risco de vazamento para o golden | Pendência | `pendencias.md` (Bloqueiam a avaliação); `PENDENTE` corrigido na tarefa 11 |
+| C. Prompt e constantes fixas sem registro por consulta | Pendência | `pendencias.md` (Bloqueiam a avaliação), para a SPEC-010 |
+| D. Citação em lista `[5, 7, 8]` crua (RF12) | Ajustada | Tarefa 12 |
+| E. A skill ainda descreve o RF14 só pelo limiar | Pendência | `pendencias.md` (Lacunas de documentação) |
 
 **Para o texto:**
 
-- **Cap. 4:** o fluxo de no máximo duas chamadas, com reescrita só quando há histórico, e o porquê: a avaliação, sem histórico, faz uma chamada só, pelo mesmo `responder` (RF19). Também o escopo fixo por conversa como a implementação da segregação B3, e a deduplicação das versões entre ramos, com o limite por repositório e o motivo de cada um.
-- **Cap. 5, resultado a reportar:** no índice real, a menor distância cosseno não separa a pergunta sobre projeto inexistente (0,365) das legítimas (0,262 a 0,371). Por isso a abstenção tem duas vias: o limiar corta o que está fora do domínio (0,420), e o marcador no prompt cobre o resto. A taxa de abstenção correta deve sair separada por via.
-- **Cap. 5, latência (RNF09):** 4 a 12 s sem histórico, 8 a 23 s com a reescrita e 0,4 s na abstenção pelo limiar.
-- **Pergunta provável da banca:** "se o modelo decide a abstenção, ela não depende do LLM?". A resposta: a decisão sai da mesma chamada de resposta, sem ferramenta nem laço, a origem fica registrada e a métrica é regra sobre essa marca. A variação entre as três rodadas mede justamente essa dependência.
+- **Cap. 4:** o fluxo com no máximo duas chamadas, com reescrita só quando há histórico. A avaliação, sem histórico, faz uma chamada só, pelo mesmo `responder` (RF19). Também o escopo fixo por conversa como a implementação da segregação B3, a deduplicação das versões entre ramos e o limite por repositório.
+- **Cap. 5, resultado a reportar:** no índice real, a menor distância cosseno não separa a pergunta sobre projeto inexistente (0,365) das legítimas (0,262 a 0,371). Daí as duas vias de abstenção: o limiar corta o que está fora do domínio (0,420), e o marcador cobre o resto. A taxa de abstenção correta sai separada por `origem_abstencao`.
+- **Cap. 5, latência (RNF09):** 4 a 12 s sem histórico, 8 a 23 s com a reescrita, cerca de 6 s na abstenção pelo modelo e 0,5 s na abstenção pelo limiar.
+- **Pergunta provável da banca:** "se o modelo decide a abstenção, ela não depende do LLM?". A resposta: a decisão sai da mesma chamada de resposta, sem ferramenta nem laço, e a origem fica registrada. A métrica é regra sobre essa marca, e a variação entre as três rodadas mede essa dependência.
 
 ## Desvios e notas
 
