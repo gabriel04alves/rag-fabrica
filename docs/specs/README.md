@@ -59,7 +59,7 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | 16 | [026](backlog/026-gestao-modelos.md) | Gestão dos modelos: provedores, Groq e ordem de fallback no Admin | RF09, RF11, RF19, RNF02, RNF03, RNF05 | Suporte | SPEC-002, SPEC-006, `pendência: ADR-0018` | Avaliação (2026-11-01) | Rascunho |
 | 17 | [027](backlog/027-provedor-embeddings.md) | Provedor de embeddings trocável (Gemini, Mistral, Ollama): perfil de indexação e reindexação | RF09, RF02, RF11, RF19, RNF02, RNF03, RNF05 | Suporte, B2 | SPEC-026, `pendência: ADR-0019` | Avaliação (2026-11-01) | Rascunho |
 | 18 | [014](backlog/014-acesso-bolsistas.md) | Acesso dos bolsistas: login Google, papéis e HTTPS | RF11, RNF10, RNF04 | Suporte | SPEC-002, SPEC-009, `pendência: Com o Fábio` (avaliação com bolsistas e CEP) | Avaliação (2026-11-01) | Rascunho |
-| 19 | [029](ativas/029-progresso-indexacao.md) | Acompanhamento da indexação em tempo real | RF02, RNF02 | C1, Suporte | SPEC-005 | Complementos | Em andamento |
+| 19 | [029](finalizadas/029-progresso-indexacao.md) | Acompanhamento da indexação em tempo real | RF02, RNF02 | C1, Suporte | SPEC-005 | Complementos | Concluída |
 | 20 | [025](backlog/025-linha-do-tempo.md) | Linha do tempo e perguntas de histórico | RF15, RF12, RF06, RF08 (perguntas da classe A3) | B2, C2 | SPEC-003, SPEC-007 | Complementos | Rascunho |
 | 21 | [015](backlog/015-sincronizacao-incremental.md) | Sincronização incremental e agendada | RF03 | C1 | SPEC-005, SPEC-024 | Complementos | Rascunho |
 | 22 | [016](backlog/016-documentos-upload.md) | Documentos técnicos por upload | RF04, RF12, RF15 | C1, C2 | SPEC-002, SPEC-007, `pendência: RF04` | Complementos | Rascunho |

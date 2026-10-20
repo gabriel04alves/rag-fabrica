@@ -1,6 +1,6 @@
 # SPEC-029: Acompanhamento da indexação em tempo real
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-20), por decisão do humano com três critérios desmarcados (passos manuais e suíte em `/mnt/c`), registrados como pendências
 - **Tipo:** feat
 - **Requisitos:** RF02, RNF02
 - **CBBs:** C1, Suporte
@@ -139,6 +139,8 @@ Contracts: 6 kept, 0 broken.
 - **Pergunta da banca:** "por que uma entrega operacional antes da avaliação?". Resposta: a ordem segue o ambiente de desenvolvimento disponível; a entrega não muda o índice nem o `responder`, e por isso não afeta a reprodutibilidade (RNF03).
 
 ## Desvios e notas
+
+- **Encerramento de 2026-10-20:** encerrada por decisão do humano com três critérios desmarcados. A página e a CLI esperam os passos manuais em [`testes-manuais/`](../../testes-manuais/029-progresso-indexacao.md). "Testes passam" falhou em `/mnt/c` por tempo-limite do `AppTest`, e os 493 testes passaram em disco Linux no mesmo commit. As pendências estão em [`pendencias.md`](../../memoria/pendencias.md), seção "Ambiente e verificação adiada".
 
 - **Roadmap de 2026-10-18:** criada a partir da pendência "Acompanhar a indexação em tempo real" (verificação e revisão da SPEC-005), que o humano pôs no marco Núcleo. Se o Núcleo apertar, é a primeira candidata a ir para Complementos.
 

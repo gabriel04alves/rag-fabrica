@@ -1,6 +1,6 @@
 # SPEC-029: passos manuais pendentes
 
-- **Spec:** [`029-progresso-indexacao.md`](../specs/ativas/029-progresso-indexacao.md)
+- **Spec:** [`029-progresso-indexacao.md`](../specs/finalizadas/029-progresso-indexacao.md)
 - **Registrado em:** 2026-10-20, no `/verificar` do commit `1f9d892`
 - **Parte automática:** passou (`AppTest` da página e teste da CLI com `capsys`)
 
