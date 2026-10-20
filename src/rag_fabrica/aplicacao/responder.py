@@ -5,7 +5,9 @@ reescrever. Modelo, temperatura, top-k e limiar vêm da versão ativa do perfil,
 lida a cada pergunta (SPEC-006). A mensagem de abstenção é da SPEC-007.
 """
 
+import math
 import re
+from collections import Counter
 from collections.abc import Sequence
 
 from rag_fabrica.aplicacao.prompt import INSTRUCOES, montar_conteudo
@@ -134,15 +136,41 @@ class Responder:
     ) -> list[Trecho]:
         k, limiar = perfil.parametros.top_k, perfil.parametros.limiar
         vetor = self._embedder.embeddar_consulta(pergunta)
-        # Top-k de cada collection, depois os k mais próximos no total; acima do
-        # limiar, o trecho não é evidência e fica fora do contexto (RF14).
+        # Top-k de cada collection; acima do limiar, o trecho não é evidência e
+        # fica fora do contexto (RF14).
         trechos = [
             trecho
             for repositorio in escopo
             for trecho in self._indice.buscar(repositorio.colecao, vetor, k)
             if trecho.distancia <= limiar
         ]
-        return sorted(trechos, key=lambda t: t.distancia)[:k]
+        return juntar_trechos(trechos, k, len(escopo))
+
+
+def juntar_trechos(trechos: Sequence[Trecho], k: int, repositorios: int) -> list[Trecho]:
+    """Os k mais próximos, sem versões repetidas e sem um repositório dominar (RF06).
+
+    Com todos os ramos, o mesmo caminho e intervalo de linhas pode vir em várias
+    versões; fica a mais próxima (revisão da SPEC-024). Com mais de um
+    repositório no escopo, nenhum passa de metade do k, arredondada para cima.
+    PENDENTE: o limite é constante no código; pode ir para o perfil (SPEC-017).
+    """
+    limite = math.ceil(k / 2) if repositorios > 1 else k
+    vistos: set[tuple[str, str, int, int]] = set()
+    por_repositorio: Counter[str] = Counter()
+    juntos: list[Trecho] = []
+    for trecho in sorted(trechos, key=lambda t: t.distancia):
+        chunk = trecho.chunk
+        repositorio = chunk.repositorio.nome_completo
+        chave = (repositorio, chunk.caminho, chunk.linha_inicial, chunk.linha_final)
+        if chave in vistos or por_repositorio[repositorio] >= limite:
+            continue
+        vistos.add(chave)
+        por_repositorio[repositorio] += 1
+        juntos.append(trecho)
+        if len(juntos) == k:
+            break
+    return juntos
 
 
 def _com_fontes(texto: str, trechos: Sequence[Trecho]) -> Resposta:
