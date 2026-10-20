@@ -28,13 +28,13 @@ O contador de ramos aparece quando a leitura dos ramos termina, não ramo a ramo
 
 ## Pronto quando
 
-- [ ] O worker grava o progresso do job (etapa, ramos e textos embeddados sobre o total) durante a execução, não só no fim, a cada lote de embedding (teste do caso de uso com fakes).
-- [ ] O progresso só leva etapa, contagens e hora, nunca texto ingerido (RF18, teste).
+- [x] O worker grava o progresso do job (etapa, ramos e textos embeddados sobre o total) durante a execução, não só no fim, a cada lote de embedding (teste do caso de uso com fakes).
+- [x] O progresso só leva etapa, contagens e hora, nunca texto ingerido (RF18, teste).
 - [ ] A página Admin › Repositórios mostra o progresso do job em execução e o atualiza sem travar a interface (`AppTest` e passo manual com o worker real).
 - [ ] `uv run rag-worker ingerir` imprime cada atualização do progresso (etapa, ramos e textos embeddados sobre o total) no stderr durante a execução, e o resumo final segue no stdout como hoje (teste da CLI com `capsys` e passo manual).
-- [ ] Um job que falha no meio mantém o último progresso e a mensagem de erro visíveis (RNF02, teste).
-- [ ] Só o worker escreve o progresso; a interface só lê (teste e `uv run lint-imports`).
-- [ ] `uv run lint-imports` passa (RNF01).
+- [x] Um job que falha no meio mantém o último progresso e a mensagem de erro visíveis (RNF02, teste).
+- [x] Só o worker escreve o progresso; a interface só lê (teste e `uv run lint-imports`).
+- [x] `uv run lint-imports` passa (RNF01).
 - [ ] Testes passam.
 
 ## Plano
@@ -86,7 +86,29 @@ Uma coluna nova em `jobs`, um método novo na porta `Fila` e um callback opciona
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**2026-10-20, commit `1f9d892`.** Um critério falhou e dois ficaram com o passo manual pendente.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Worker grava o progresso a cada lote | `test_progresso_ingestao.py`, `test_jobs.py` | Passou |
+| Progresso sem texto ingerido | teste de serialização | Passou |
+| Página mostra e atualiza o progresso | `AppTest` (`test_repositorios.py`); passo manual | `AppTest` passou; passo manual adiado pelo humano ([`testes-manuais/`](../../testes-manuais/029-progresso-indexacao.md)) |
+| `rag-worker ingerir` imprime o progresso no stderr | `test_worker.py` com `capsys`; passo manual | Teste passou; passo manual adiado pelo humano ([`testes-manuais/`](../../testes-manuais/029-progresso-indexacao.md)) |
+| Falha no meio mantém progresso e erro | `test_jobs.py`, `test_sqlite_progresso.py` | Passou |
+| Só o worker escreve o progresso | `test_fronteiras.py`; `lint-imports` | Passou |
+| `uv run lint-imports` | comando | Passou: 6 contratos |
+| Testes passam | `uv run pytest` | **Falhou**: 492 passaram, 1 falhou |
+
+A falha é o `tests/app/test_admin.py::test_inventario_lista_metricas_e_pede_atualizacao` (página de inventário, SPEC-002), que estourou o tempo-limite do `AppTest`. O teste falhou também quando rodado sozinho. Nem a página nem o teste foram alterados por esta spec. É o mesmo sintoma da lentidão do WSL em `/mnt/c` anotado em "Desvios e notas".
+
+```text
+FAILED tests/app/test_admin.py::test_inventario_lista_metricas_e_pede_atualizacao
+===== 1 failed, 492 passed, 1 deselected, 3 warnings in 239.12s (0:03:59) ======
+
+E       RuntimeError: AppTest script run timed out after 10(s)
+
+Contracts: 6 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
