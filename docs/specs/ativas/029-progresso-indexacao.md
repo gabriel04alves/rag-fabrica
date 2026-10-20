@@ -81,7 +81,7 @@ Uma coluna nova em `jobs`, um método novo na porta `Fila` e um callback opciona
 4. [x] `ExecutarProximoJob`: callback ligado à fila com a hora do relógio, com testes (progresso durante o job e falha no meio).
 5. [x] Teste de fonte: só `execucao` chama `registrar_progresso`.
 6. [x] CLI: `rag-worker ingerir` imprime o progresso no stderr, com teste.
-7. [ ] Admin › Repositórios: coluna "Progresso" e barra no fragment, com `AppTest`.
+7. [x] Admin › Repositórios: coluna "Progresso" e barra no fragment, com `AppTest`.
 8. [ ] `visao-geral.md` e `AGENTS.md`.
 
 ## Verificação
@@ -97,5 +97,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - **Roadmap de 2026-10-18:** criada a partir da pendência "Acompanhar a indexação em tempo real" (verificação e revisão da SPEC-005), que o humano pôs no marco Núcleo. Se o Núcleo apertar, é a primeira candidata a ir para Complementos.
 
 - **Plano de 2026-10-20:** a pedido do humano, o progresso também aparece no terminal do `rag-worker ingerir`; o Fora do escopo passou a excluir só a gravação em `jobs` e a interface para esse comando.
+
+- **Implementação de 2026-10-20:** o `test_mostra_pontas_contagem_e_erro` (SPEC-005) estoura o tempo-limite de 10 s do `AppTest` de forma intermitente, com e sem as mudanças desta spec (duas falhas em duas rodadas sem elas). É a lentidão do WSL em `/mnt/c`, em diagnóstico numa sessão à parte; o tempo-limite não foi mexido aqui. Os testes novos da página passaram.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
