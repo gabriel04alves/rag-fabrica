@@ -93,6 +93,7 @@ Serve o RNF07 (sobe com um comando), o RNF08 (mesmo lock e Python 3.13) e o RNF0
 4. [x] CI: job `imagem` com o `.env` sentinela, `test_ambiente.py` dentro da imagem e `docker compose config`.
 5. [x] Documentação: README (como subir, dados, migração de `dados/`), `AGENTS.md` (comandos) e `visao-geral.md` (contêineres).
 6. [x] Pasta `docker/` com o `Dockerfile`, o `Dockerfile.dockerignore` e o `compose.yaml`, a pedido do humano; caminhos do CI, do teste e da documentação ajustados.
+7. [x] `PYTHONUNBUFFERED=1` na imagem, para a saída do worker chegar ao `docker compose logs` (defeito da verificação de 2026-10-20), com teste em `tests/test_entrega.py`.
 
 ## Verificação
 
@@ -128,4 +129,5 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - **2026-10-20, tarefa 3:** dois acréscimos ao plano. O `compose.yaml` tem `name: rag-fabrica`, para o volume não levar o nome da pasta do clone (`tcc_dados`). A porta do host aceita `RAG_PORTA` (padrão 8501), porque nesta máquina a 8501 estava ocupada pelo `streamlit run` do desenvolvimento. A `RAG_PORTA` é do Compose, não da composição, e por isso não entra em `CHAVES` nem no `.env.example`; o README a explica.
 - **2026-10-20, tarefa 4:** o `test_ambiente.py` roda na imagem sem o caso `importlinter` (`--deselect`), porque o import-linter é dependência de desenvolvimento e a imagem é `--no-dev`. Os outros sete casos passam, e o job também roda `uv sync --locked --no-dev --check`, que falha se o ambiente da imagem divergir do lock. O sentinela vai num `.env` plantado pelo CI; localmente, para não tocar no `.env` real, foi plantado num `.env.ci-sentinela` (coberto por `.env.*`), com zero ocorrências no `docker export`, no `inspect` e no `history`.
 - **2026-10-20, tarefa 6 (pedido do humano):** os arquivos do Docker foram para `docker/`. O contexto do build continua na raiz, porque a imagem precisa de `src/`, `pyproject.toml` e `uv.lock`. O `.dockerignore` virou `docker/Dockerfile.dockerignore`, que o BuildKit lê por estar ao lado do Dockerfile. Os comandos passam a usar `-f docker/compose.yaml`, ou `COMPOSE_FILE=docker/compose.yaml`. O `.env` continua na raiz, onde o desenvolvimento o lê, e o `compose.yaml` aponta para `../.env`.
+- **2026-10-20, tarefa 7:** a verificação achou o `docker compose logs worker` vazio com o job concluído: o stdout do Python fica em buffer fora de um terminal. Com `PYTHONUNBUFFERED=1`, um segundo inventário apareceu no log (`job 2 (inventario) concluido`).
 - **Sugestão:** tratar o SIGTERM no worker com parada limpa entre jobs (hoje o `recuperar_interrompidos` cobre a parada no meio de um job).

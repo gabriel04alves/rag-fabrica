@@ -34,3 +34,8 @@ def _padroes_ignorados() -> set[str]:
 def test_dockerignore_deixa_segredos_e_dados_fora_da_imagem():
     padroes = _padroes_ignorados()
     assert {".env", ".env.*", "!.env.example", "dados/", ".venv/", ".git/"} <= padroes
+
+
+def test_imagem_nao_guarda_a_saida_em_buffer():
+    # Sem isso, `docker compose logs worker` fica vazio (verificação da SPEC-009).
+    assert "PYTHONUNBUFFERED=1" in (RAIZ / "docker" / "Dockerfile").read_text(encoding="utf-8")
