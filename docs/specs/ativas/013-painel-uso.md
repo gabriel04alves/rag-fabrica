@@ -89,7 +89,7 @@ Sem dependência nova e sem ADR: `zoneinfo` é da biblioteca padrão.
 - [x] 2. `CatalogoSqlite.listar_consultas`, com classes a partir de `ativos` e linhas antigas com colunas nulas (teste do adaptador).
 - [x] 3. Caso de uso `PainelDeUso`: papel de admin, período, agregações, medianas e ocultação de e-mail e segredo (testes).
 - [x] 4. Composição: `painel_de_uso` em `ServicosApp` e o fuso (teste da composição).
-- [ ] 5. Página Admin › Painel, navegação e tabela das abstenções (`AppTest`).
+- [x] 5. Página Admin › Painel, navegação e tabela das abstenções (`AppTest`).
 - [ ] 6. Documentos: `visao-geral.md` (página e porta) e `estado.md`.
 
 ## Verificação
