@@ -127,36 +127,36 @@ Sem contrato novo: `conversas.py` fica na aplicação, e o adaptador, em `adapta
 
 ## Verificação
 
-**2026-10-19, commit `25ba2f8` (segunda rodada).** Todos os critérios passaram. A primeira rodada, no `d552318`, falhou na abstenção real; a correção são as tarefas 9 e 10.
+**2026-10-19, commit `1ee0a0b` (terceira rodada, depois das tarefas 11 e 12 da revisão).** Todos os critérios passaram. A primeira rodada (`d552318`) falhou na abstenção real; a segunda (`25ba2f8`) passou depois das tarefas 9 e 10.
 
-Antes dos passos, criei no banco local a versão 2 do perfil (limiar 0,40, o resto igual à v1), pelo caso de uso `CriarVersaoPerfil`. Os passos rodaram pelos casos de uso do app (`montar_app`: `IniciarConversa` e `Perguntar`), com a Gemini real (`gemini-3.8-flash`) e o projeto Fábrica Transparência.
+Os passos rodaram pelos casos de uso do app (`montar_app`: `IniciarConversa` e `Perguntar`), com a Gemini real (`gemini-3.8-flash`), o perfil v2 (limiar 0,40) e o projeto Fábrica Transparência. O banco migrou para a versão 10.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
-| Conversas na barra lateral e reabertura com o histórico | `test_conversa_fica_na_barra_lateral_e_reabre_com_o_historico`; passo manual do humano no app (primeira rodada; a página não mudou desde então) | Passou |
-| Acompanhamento com o contexto da anterior | "Qual a stack do projeto?" e depois "e no frontend?", reescrita como "Qual é a stack de tecnologias utilizada no frontend do projeto?" (consulta 28); a resposta trata de Vue e Vuetify | Passou |
+| Conversas na barra lateral e reabertura com o histórico | `test_conversa_fica_na_barra_lateral_e_reabre_com_o_historico`; passo manual do humano no app na primeira rodada (a página não mudou desde então) | Passou |
+| Acompanhamento com o contexto da anterior | "Qual a stack do projeto?" e depois "e no frontend?", reescrita como "Qual é a stack utilizada no frontend do projeto?" (consulta 32); a resposta trata de Vue, Vuetify e Node | Passou |
 | Escopo fixo, sem misturar projetos | `test_conversa_nunca_mistura_projetos`, `test_iniciar_recusa_repositorio_de_outro_projeto`, `test_acompanhamento_reescreve_com_o_historico_e_o_escopo_fica_fixo` | Passou |
 | Top-k por collection com limite por repositório | `tests/aplicacao/test_recuperacao.py` | Passou |
-| Abstenção sem evidência e para projeto inexistente | Testes de limiar e de marcador. "Qual o cronograma do projeto Zeppelin?" se absteve pelo marcador (consulta 29: `abstencao = 1`, 8 trechos no log e nenhuma fonte na resposta). "Qual a receita de bolo de cenoura?" se absteve pelo limiar, sem chamar a resposta (consulta 30: 0 trechos, 427 ms) | Passou |
+| Abstenção sem evidência e para projeto inexistente | Testes de limiar, de marcador e de origem. Zeppelin: `abstencao = 1`, `origem_abstencao = modelo` (consulta 33). Bolo de cenoura: `abstencao = 1`, `origem_abstencao = limiar`, 522 ms (consulta 34) | Passou |
 | No máximo duas chamadas ao LLM | `test_nunca_passa_de_duas_chamadas`, `test_com_historico_reescreve_e_depois_responde`, `test_abstencao_nao_chama_o_gerador_da_resposta` | Passou |
 | Regras fixas no código, contexto delimitado | `tests/aplicacao/test_prompt.py` | Passou |
-| Resposta em português | Consultas 27 a 30, com fontes em inglês | Passou |
+| Resposta em português | Consultas 31 a 34, com fontes em inglês | Passou |
 | Um trecho por caminho e linhas | `test_mantem_so_a_versao_mais_proxima_de_cada_caminho_e_linhas` | Passou |
-| Ramo no rótulo e no prompt | Testes de rótulo, prompt e fonte; na consulta 27, a resposta cita os ramos `feature/new-version` e `FEAT-27` | Passou |
-| `consultas` com abstenção, projeto, conversa e reescrita | `test_consulta_grava_abstencao_projeto_conversa_e_reescrita`; consultas 27 a 30 no banco real | Passou |
+| Ramo no rótulo e no prompt | Testes de rótulo, prompt e fonte; as respostas reais citam os ramos `feature/new-version` e `FEAT-27` | Passou |
+| `consultas` com abstenção, projeto, conversa e reescrita | `test_consulta_grava_abstencao_projeto_conversa_e_reescrita`, agora também com `origem_abstencao`; consultas 31 a 34 no banco real | Passou |
 | Alerta de segredo sem repetir o valor | `test_pergunta_com_segredo_pede_o_alerta`, `test_pergunta_com_segredo_pede_alerta_sem_mascarar` | Passou |
 | `lint-imports` | `uv run lint-imports` | Passou |
 | Testes | `uv run pytest` | Passou |
 
-**Latência real (RNF09):** 11,9 s sem histórico, 23,2 s com a reescrita, 3,7 s na abstenção pelo marcador e 0,4 s na abstenção pelo limiar. A primeira rodada mediu 4,1 s e 7,9 s com o mesmo modelo: a variação é da API.
+**Ajustes da revisão:** a citação em lista sai separada (`test_citacao_em_lista_vira_citacoes_separadas_e_renumeradas`), e as respostas reais desta rodada vieram como `[1][2][3]`.
 
-**Observação, fora dos critérios:** na consulta 27, o modelo citou "[5, 7, 8]", com vírgulas. O renumerador só reconhece `[n]`, então esses números ficaram crus no texto, sem casar com a lista de fontes (RF12). Fica para o `/revisar`.
+**Latência real (RNF09):** 10,5 s sem histórico, 10,3 s com a reescrita, 6,2 s na abstenção pelo modelo e 0,5 s na abstenção pelo limiar.
 
 Saída:
 
 ```
 $ uv run pytest
-427 passed, 1 deselected, 3 warnings in 12.38s
+429 passed, 1 deselected, 3 warnings in 12.57s
 $ uv run lint-imports
 Contracts: 6 kept, 0 broken.
 ```
