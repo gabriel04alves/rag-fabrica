@@ -82,7 +82,7 @@ Uma coluna nova em `jobs`, um método novo na porta `Fila` e um callback opciona
 5. [x] Teste de fonte: só `execucao` chama `registrar_progresso`.
 6. [x] CLI: `rag-worker ingerir` imprime o progresso no stderr, com teste.
 7. [x] Admin › Repositórios: coluna "Progresso" e barra no fragment, com `AppTest`.
-8. [ ] `visao-geral.md` e `AGENTS.md`.
+8. [x] `visao-geral.md` e `AGENTS.md`.
 
 ## Verificação
 
