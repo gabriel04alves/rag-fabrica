@@ -112,7 +112,31 @@ Contracts: 6 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-10-20, commit `c9f50f6`.** Sem ajustes na entrega; quatro pontos foram registrados.
+
+- **CBBs:** C1 (a face visível da captura, RF02) e Suporte (RNF02, nenhuma falha silenciosa).
+- **Objetivo:** 3 (fluxo de captura), na etapa 3 da DSR (projeto e desenvolvimento).
+- **Passaram sem ressalva:**
+  - rastreio: RF02, RNF02 e C1;
+  - métrica: nenhuma, declarado no plano;
+  - RAG, não agente;
+  - taxonomia e classe A3;
+  - avaliação pelo mesmo `responder`;
+  - reprodutibilidade e segredos: o progresso guarda só a etapa e as contagens, e o índice não muda;
+  - escopo.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| P1. `AppTest` estourou o tempo-limite em `/mnt/c`. No mesmo commit, em disco Linux: 493 testes passaram em 21 s, e as páginas, em 3 de 3 rodadas | Pendência | [`pendencias.md`](../../memoria/pendencias.md), "Suíte lenta em `/mnt/c`" |
+| P2. A 029 saiu antes do caminho crítico (009, 004 e 010) | O humano define a ordem pelo ambiente e pela aplicabilidade; a avaliação fica no fim e a próxima entrega é a SPEC-013. O risco ao marco de 2026-11-01 ficou como pendência | [`specs/README.md`](../README.md), "Ordem de execução"; [`pendencias.md`](../../memoria/pendencias.md), seção Cronograma |
+| P3. Passos manuais da página e da CLI adiados | Pendência | [`pendencias.md`](../../memoria/pendencias.md); [`testes-manuais/`](../../testes-manuais/029-progresso-indexacao.md) |
+| P4. A skill promete checkpoint no embedding, e o repositório não tem | Pendência da skill; o texto não afirma retomada | [`pendencias.md`](../../memoria/pendencias.md), "Lacunas de documentação" |
+
+**Para o texto:**
+
+- **Cap. 4 (artefato):** o RNF02 ganha observabilidade durante a execução, e não só no fim. O worker grava em `jobs` a etapa e os textos embeddados sobre o total; a interface só lê. Isso reforça a separação entre app e worker (RF02, ADR-0005).
+- **Cap. 4 (limitação):** o passo longo da ingestão é o embedding, limitado pela cota de 100 textos por minuto. A duração de um repositório vem de `iniciado_em` e `concluido_em`, com o total de textos em `jobs.resultado`. Não há checkpoint: reindexar recomeça do zero.
+- **Pergunta da banca:** "por que uma entrega operacional antes da avaliação?". Resposta: a ordem segue o ambiente de desenvolvimento disponível; a entrega não muda o índice nem o `responder`, e por isso não afeta a reprodutibilidade (RNF03).
 
 ## Desvios e notas
 
