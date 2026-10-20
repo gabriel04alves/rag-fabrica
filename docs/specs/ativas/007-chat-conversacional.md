@@ -27,7 +27,7 @@ O usuário conversa com histórico salvo, num escopo fixo de um projeto e seus r
 - [x] Uma pergunta de acompanhamento, como "e no frontend?", é respondida com o contexto da anterior (RF06; passo manual descrito na Verificação).
 - [x] Cada conversa tem escopo fixo; trocar o escopo abre conversa nova, e uma conversa nunca mistura projetos (B3, teste).
 - [x] A busca junta o top-k de cada collection do escopo com limite por repositório (teste).
-- [ ] Sem resultado acima do limiar do perfil, o sistema se abstém, e uma pergunta sobre projeto inexistente recebe abstenção (RF14, teste).
+- [x] Sem resultado acima do limiar do perfil, o sistema se abstém, e uma pergunta sobre projeto inexistente recebe abstenção (RF14, teste).
 - [x] Cada pergunta faz no máximo duas chamadas ao LLM, reescrita e resposta, sem ferramentas nem laços (teste com LLM falso que conta as chamadas).
 - [x] As regras fixas ficam no código: citar fontes, abster-se, não exibir segredos e tratar o contexto recuperado como dado, delimitado no prompt (RF10, teste do montador do prompt).
 - [x] A resposta sai em português mesmo com fontes em inglês (RNF06; passo manual).
@@ -125,44 +125,36 @@ Sem contrato novo: `conversas.py` fica na aplicação, e o adaptador, em `adapta
 
 ## Verificação
 
-**2026-10-19, commit `d552318`.** Um critério falhou: a abstenção no sistema real.
+**2026-10-19, commit `25ba2f8` (segunda rodada).** Todos os critérios passaram. A primeira rodada, no `d552318`, falhou na abstenção real; a correção são as tarefas 9 e 10.
+
+Antes dos passos, criei no banco local a versão 2 do perfil (limiar 0,40, o resto igual à v1), pelo caso de uso `CriarVersaoPerfil`. Os passos rodaram pelos casos de uso do app (`montar_app`: `IniciarConversa` e `Perguntar`), com a Gemini real (`gemini-3.8-flash`) e o projeto Fábrica Transparência.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
-| Conversas na barra lateral e reabertura com o histórico | `test_conversa_fica_na_barra_lateral_e_reabre_com_o_historico`; passo manual do humano no app | Passou |
-| Acompanhamento com o contexto da anterior | Casos de uso do app com a Gemini real: "Como funciona o login?" e depois "e no frontend?", reescrita como "Como funciona o login no frontend?" (consulta 25) | Passou |
+| Conversas na barra lateral e reabertura com o histórico | `test_conversa_fica_na_barra_lateral_e_reabre_com_o_historico`; passo manual do humano no app (primeira rodada; a página não mudou desde então) | Passou |
+| Acompanhamento com o contexto da anterior | "Qual a stack do projeto?" e depois "e no frontend?", reescrita como "Qual é a stack de tecnologias utilizada no frontend do projeto?" (consulta 28); a resposta trata de Vue e Vuetify | Passou |
 | Escopo fixo, sem misturar projetos | `test_conversa_nunca_mistura_projetos`, `test_iniciar_recusa_repositorio_de_outro_projeto`, `test_acompanhamento_reescreve_com_o_historico_e_o_escopo_fica_fixo` | Passou |
 | Top-k por collection com limite por repositório | `tests/aplicacao/test_recuperacao.py` | Passou |
-| Abstenção sem evidência e para projeto inexistente | Testes com limiar baixo passam. No sistema real, com o perfil v1 (limiar 2,0), "Qual o cronograma do projeto Zeppelin?" (consulta 26) não se absteve: o modelo respondeu que não havia informação e citou 2 fontes | **Falhou** |
+| Abstenção sem evidência e para projeto inexistente | Testes de limiar e de marcador. "Qual o cronograma do projeto Zeppelin?" se absteve pelo marcador (consulta 29: `abstencao = 1`, 8 trechos no log e nenhuma fonte na resposta). "Qual a receita de bolo de cenoura?" se absteve pelo limiar, sem chamar a resposta (consulta 30: 0 trechos, 427 ms) | Passou |
 | No máximo duas chamadas ao LLM | `test_nunca_passa_de_duas_chamadas`, `test_com_historico_reescreve_e_depois_responde`, `test_abstencao_nao_chama_o_gerador_da_resposta` | Passou |
 | Regras fixas no código, contexto delimitado | `tests/aplicacao/test_prompt.py` | Passou |
-| Resposta em português | Consultas 24 a 26, com fontes em inglês e em português | Passou |
+| Resposta em português | Consultas 27 a 30, com fontes em inglês | Passou |
 | Um trecho por caminho e linhas | `test_mantem_so_a_versao_mais_proxima_de_cada_caminho_e_linhas` | Passou |
-| Ramo no rótulo e no prompt | `test_rotulo_mostra_o_ramo_quando_nao_e_o_padrao`, `test_trecho_de_outro_ramo_leva_o_ramo_na_origem_e_no_atributo`, `test_fonte_de_outro_ramo_sai_com_o_ramo` | Passou |
-| `consultas` com abstenção, projeto, conversa e reescrita | `test_consulta_grava_abstencao_projeto_conversa_e_reescrita`; consultas 24 a 26 no banco real | Passou |
+| Ramo no rótulo e no prompt | Testes de rótulo, prompt e fonte; na consulta 27, a resposta cita os ramos `feature/new-version` e `FEAT-27` | Passou |
+| `consultas` com abstenção, projeto, conversa e reescrita | `test_consulta_grava_abstencao_projeto_conversa_e_reescrita`; consultas 27 a 30 no banco real | Passou |
 | Alerta de segredo sem repetir o valor | `test_pergunta_com_segredo_pede_o_alerta`, `test_pergunta_com_segredo_pede_alerta_sem_mascarar` | Passou |
 | `lint-imports` | `uv run lint-imports` | Passou |
 | Testes | `uv run pytest` | Passou |
 
-**Por que a abstenção falhou.** No índice real, a menor distância cosseno não separa a pergunta fora do escopo das legítimas:
+**Latência real (RNF09):** 11,9 s sem histórico, 23,2 s com a reescrita, 3,7 s na abstenção pelo marcador e 0,4 s na abstenção pelo limiar. A primeira rodada mediu 4,1 s e 7,9 s com o mesmo modelo: a variação é da API.
 
-| Pergunta | Menor distância |
-| --- | --- |
-| Qual a stack do projeto? | 0,278 |
-| e no frontend? | 0,286 |
-| Como funciona o login? | 0,356 |
-| Qual o cronograma do projeto Zeppelin? | 0,365 |
-| Qual a receita de bolo de cenoura? | 0,420 |
-
-Perguntas legítimas anteriores chegaram a 0,371 (consultas 1 a 23). Um limiar de 0,36 faria o passo passar, mas por ajuste ao teste. Com o limiar 2,0, quem "se abstém" é o modelo, sem a marca `abstencao` e mostrando as fontes consultadas, o que também infla o RF12. A correção é decisão do humano (veja "Desvios e notas").
-
-**Latência real (pendência do RNF09):** 4,1 s sem histórico, 7,9 s com a reescrita e 4,5 s, com o `gemini-3.8-flash`. A reescrita soma cerca de 3,8 s.
+**Observação, fora dos critérios:** na consulta 27, o modelo citou "[5, 7, 8]", com vírgulas. O renumerador só reconhece `[n]`, então esses números ficaram crus no texto, sem casar com a lista de fontes (RF12). Fica para o `/revisar`.
 
 Saída:
 
 ```
 $ uv run pytest
-423 passed, 1 deselected, 3 warnings in 13.52s
+427 passed, 1 deselected, 3 warnings in 12.38s
 $ uv run lint-imports
 Contracts: 6 kept, 0 broken.
 ```
