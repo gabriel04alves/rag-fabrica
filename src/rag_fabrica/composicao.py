@@ -17,8 +17,9 @@ from rag_fabrica.adaptadores.gemini import EmbedderGemini, GeradorGemini, client
 from rag_fabrica.adaptadores.git import ColetorGit
 from rag_fabrica.adaptadores.pseudonimo import PseudonimizadorHmac
 from rag_fabrica.adaptadores.relogio import RelogioSistema
-from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, FilaSqlite, PerfisSqlite
+from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, ConversasSqlite, FilaSqlite, PerfisSqlite
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
+from rag_fabrica.aplicacao.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.inventario import (
@@ -100,6 +101,10 @@ class ServicosApp:
     solicitar_remocao: SolicitarRemocao
     pausar_repositorio: PausarRepositorio
     criar_versao_perfil: CriarVersaoPerfil
+    iniciar_conversa: IniciarConversa
+    listar_conversas: ListarConversas
+    abrir_conversa: AbrirConversa
+    perguntar: Perguntar
 
 
 @dataclass(frozen=True)
@@ -186,16 +191,19 @@ def montar_app(config: Configuracao) -> ServicosApp:
     fila = _fila(config)
     relogio = RelogioSistema()
     perfis = _perfis(config, relogio)
+    pseudonimizador = PseudonimizadorHmac(config.sal_pseudonimo)
+    conversas = ConversasSqlite(config.dir_dados / "catalogo.db")
+    responder = Responder(
+        embedder=EmbedderGemini(cliente),
+        indice=IndiceChroma(config.dir_dados / "chroma"),
+        gerador=GeradorGemini(cliente),
+        catalogo=catalogo,
+        relogio=relogio,
+        perfis=perfis,
+        pseudonimizador=pseudonimizador,
+    )
     return ServicosApp(
-        responder=Responder(
-            embedder=EmbedderGemini(cliente),
-            indice=IndiceChroma(config.dir_dados / "chroma"),
-            gerador=GeradorGemini(cliente),
-            catalogo=catalogo,
-            relogio=relogio,
-            perfis=perfis,
-            pseudonimizador=PseudonimizadorHmac(config.sal_pseudonimo),
-        ),
+        responder=responder,
         listar_repositorios=ListarRepositorios(catalogo),
         usuario=usuario_local(),
         org=config.github_org,
@@ -217,4 +225,8 @@ def montar_app(config: Configuracao) -> ServicosApp:
         solicitar_remocao=SolicitarRemocao(catalogo, fila, relogio),
         pausar_repositorio=PausarRepositorio(catalogo),
         criar_versao_perfil=CriarVersaoPerfil(perfis, relogio),
+        iniciar_conversa=IniciarConversa(conversas, catalogo, pseudonimizador, relogio),
+        listar_conversas=ListarConversas(conversas, pseudonimizador),
+        abrir_conversa=AbrirConversa(conversas, pseudonimizador),
+        perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio),
     )

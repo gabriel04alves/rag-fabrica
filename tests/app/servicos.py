@@ -2,6 +2,7 @@
 
 from rag_fabrica import composicao
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
+from rag_fabrica.aplicacao.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
 from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil
@@ -34,6 +35,7 @@ def servicos_falsos(
     fila=None,
     gerador=None,
     perfis=None,
+    conversas=None,
     usuario: Usuario | None = None,
     org: str | None = "fabrica-ifc",
 ) -> composicao.ServicosApp:
@@ -43,11 +45,14 @@ def servicos_falsos(
     fila = fila or fakes.FilaFalsa()
     relogio = fakes.RelogioFalso()
     perfis = perfis or fakes.PerfisFalso()
+    conversas = conversas or fakes.ConversasFalsas()
+    pseudonimizador = fakes.PseudonimizadorFalso()
+    responder = Responder(
+        embedder, indice, gerador or fakes.GeradorFalso(resposta), catalogo, relogio,
+        perfis, pseudonimizador,
+    )
     return composicao.ServicosApp(
-        responder=Responder(
-            embedder, indice, gerador or fakes.GeradorFalso(resposta), catalogo, relogio,
-            perfis, fakes.PseudonimizadorFalso(),
-        ),
+        responder=responder,
         listar_repositorios=ListarRepositorios(catalogo),
         usuario=usuario or composicao.usuario_local(),
         org=org,
@@ -69,4 +74,8 @@ def servicos_falsos(
         solicitar_remocao=SolicitarRemocao(catalogo, fila, relogio),
         pausar_repositorio=PausarRepositorio(catalogo),
         criar_versao_perfil=CriarVersaoPerfil(perfis, relogio),
+        iniciar_conversa=IniciarConversa(conversas, catalogo, pseudonimizador, relogio),
+        listar_conversas=ListarConversas(conversas, pseudonimizador),
+        abrir_conversa=AbrirConversa(conversas, pseudonimizador),
+        perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio),
     )
