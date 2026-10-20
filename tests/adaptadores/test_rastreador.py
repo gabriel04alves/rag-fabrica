@@ -22,8 +22,9 @@ ISSUE = {
     "body": "O login trava com dois workers.",
     "state": "CLOSED",
     "createdAt": "2026-03-01T10:00:00Z",
+    "author": {"login": "ana"},
     "comments": _lista([
-        {"body": "Era o SQLite.", "createdAt": "2026-03-02T10:00:00Z"},
+        {"body": "Era o SQLite.", "createdAt": "2026-03-02T10:00:00Z", "author": {"login": "beto"}},
     ]),
 }
 
@@ -68,7 +69,8 @@ def test_coleta_issues_e_prs_com_comentarios_de_revisao(servidor, tmp_path):
         Discussao(
             TipoFonte.ISSUE, 12, "Login trava", "O login trava com dois workers.", "closed",
             _data("2026-03-01T10:00:00Z"),
-            [Comentario("Era o SQLite.", _data("2026-03-02T10:00:00Z"))],
+            [Comentario("Era o SQLite.", _data("2026-03-02T10:00:00Z"), autor="beto")],
+            autor="ana",
         ),
         Discussao(
             TipoFonte.PR, 7, "Troca o SQLite pelo Postgres", "Fecha #12.", "merged",
@@ -127,3 +129,23 @@ def test_sem_token_ainda_rele_a_camada_bruta(servidor, tmp_path):
     s = servidor(_respostas())
     RastreadorGitHub(TOKEN, tmp_path, url=s.url).discussoes(REPO)
     assert len(RastreadorGitHub("", tmp_path).discussoes(REPO, atualizar=False)) == 2
+
+
+
+def test_autor_vem_pelo_login_e_conta_apagada_fica_nula(servidor, tmp_path):
+    sem_autor = PR | {"author": None}
+    s = servidor(_respostas(prs=[sem_autor]))
+    issue, pr = RastreadorGitHub(TOKEN, tmp_path, url=s.url).discussoes(REPO)
+    assert issue.autor == "ana" and issue.comentarios[0].autor == "beto"
+    assert pr.autor is None
+    assert "author { login }" in s.pedidos[0][1]["query"]
+
+
+def test_bruto_antigo_sem_autor_continua_legivel(tmp_path):
+    antigo = {k: v for k, v in ISSUE.items() if k != "author"}
+    antigo["comments"] = _lista([{"body": "x", "createdAt": "2026-03-02T10:00:00Z"}])
+    arquivo = tmp_path / "fabrica-ifc" / "portal.discussoes.json"
+    arquivo.parent.mkdir(parents=True)
+    arquivo.write_text(json.dumps({"issues": [antigo], "pullRequests": []}))
+    [issue] = RastreadorGitHub("", tmp_path).discussoes(REPO, atualizar=False)
+    assert issue.autor is None and issue.comentarios[0].autor is None

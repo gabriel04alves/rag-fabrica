@@ -80,6 +80,17 @@ class Rastreador(Protocol):
 
 
 @runtime_checkable
+class Identidades(Protocol):
+    """Login do GitHub do autor de cada commit, sem e-mail (RF13, RNF04)."""
+
+    def logins(
+        self, repositorio: Repositorio, shas: Sequence[str], atualizar: bool = True
+    ) -> dict[str, str | None]:
+        """Nulo para quem não tem conta ligada. Sem `atualizar`, lê só a camada bruta (ADR-0009)."""
+        ...
+
+
+@runtime_checkable
 class Embedder(Protocol):
     @property
     def nome(self) -> str:
@@ -259,6 +270,7 @@ __all__ = [
     "Fila",
     "Gerador",
     "Historico",
+    "Identidades",
     "IndiceVetorial",
     "Organizacao",
     "Perfis",
