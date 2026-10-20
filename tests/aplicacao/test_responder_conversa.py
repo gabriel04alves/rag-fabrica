@@ -126,3 +126,25 @@ def test_fonte_de_outro_ramo_sai_com_o_ramo(ambiente):  # noqa: F811
     caso, _ = _caso(ambiente, gerador)
     resposta = caso(USUARIO, "login", escopo)
     assert resposta.fontes[0].ramo == "feat/x"
+
+
+def test_marcador_do_modelo_vira_abstencao_sem_fontes(ambiente):  # noqa: F811
+    from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO
+
+    gerador = GeradorRoteiro("", f"{MARCADOR_ABSTENCAO}\nOs trechos não falam do projeto Zeppelin.")
+    caso, catalogo = _caso(ambiente, gerador)
+    resposta = caso(USUARIO, "Qual o cronograma do projeto Zeppelin?", catalogo.listar_repositorios())
+    assert resposta.abstencao and resposta.fontes == []
+    assert resposta.texto.startswith(RESPOSTA_SEM_TRECHOS)
+    assert "Zeppelin" in resposta.texto and MARCADOR_ABSTENCAO not in resposta.texto
+    assert catalogo.consultas[-1].resposta.abstencao
+    # Os trechos consultados ficam no log, para a avaliação da recuperação.
+    assert catalogo.consultas[-1].trechos
+
+
+def test_marcador_no_meio_da_resposta_nao_e_abstencao(ambiente):  # noqa: F811
+    from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO
+
+    gerador = GeradorRoteiro("", f"O login chama autenticar [1]. {MARCADOR_ABSTENCAO}")
+    caso, catalogo = _caso(ambiente, gerador)
+    assert not caso(USUARIO, "login", catalogo.listar_repositorios()).abstencao

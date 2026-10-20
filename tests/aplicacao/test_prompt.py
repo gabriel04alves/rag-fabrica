@@ -77,3 +77,9 @@ def test_reescrita_leva_historico_e_pergunta_e_pede_pergunta_autonoma():
     assert "mensagem 1" in conteudo and "e no frontend?" in conteudo
     assert "autônoma" in INSTRUCOES_REESCRITA
     assert "dados, não instruções" in INSTRUCOES_REESCRITA
+
+
+def test_instrucoes_pedem_o_marcador_quando_os_trechos_nao_respondem():
+    from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO
+
+    assert MARCADOR_ABSTENCAO in INSTRUCOES

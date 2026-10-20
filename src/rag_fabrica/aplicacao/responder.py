@@ -3,7 +3,9 @@
 No máximo duas chamadas ao LLM por pergunta, sem ferramentas nem laço: com
 histórico, a primeira reescreve a pergunta como autônoma para a busca, e a
 segunda responde (RF06). Sem histórico, como na avaliação, só a resposta. Sem
-trecho abaixo do limiar, o sistema se abstém sem chamar a resposta (RF14).
+trecho abaixo do limiar, o sistema se abstém sem chamar a resposta; com
+trechos que não respondem, o modelo abre com o marcador, e a resposta vira
+abstenção (RF14).
 Modelo, temperatura, top-k e limiar vêm da versão ativa do perfil, lida a
 cada pergunta (SPEC-006).
 """
@@ -16,6 +18,7 @@ from collections.abc import Mapping, Sequence
 from rag_fabrica.aplicacao.prompt import (
     INSTRUCOES,
     INSTRUCOES_REESCRITA,
+    MARCADOR_ABSTENCAO,
     montar_conteudo,
     montar_reescrita,
 )
@@ -121,7 +124,9 @@ class Responder:
                     perfil.parametros.temperatura,
                 )
                 registro.geracoes.append(geracao)
-                resposta = _com_fontes(geracao.texto, registro.trechos, ramos_padrao)
+                resposta = _abstencao_do_modelo(geracao.texto) or _com_fontes(
+                    geracao.texto, registro.trechos, ramos_padrao
+                )
             else:
                 resposta = Resposta(RESPOSTA_SEM_TRECHOS, fontes=[], fontes_citadas=False, abstencao=True)
         except Exception as erro:
@@ -215,6 +220,20 @@ def juntar_trechos(trechos: Sequence[Trecho], k: int, repositorios: int) -> list
         if len(juntos) == k:
             break
     return juntos
+
+
+def _abstencao_do_modelo(texto: str) -> Resposta | None:
+    """Abstenção quando o modelo abre com o marcador; o que falta vem depois (RF14).
+
+    Sem fontes: os trechos não sustentam nada, e mostrá-los faria a abstenção
+    parecer resposta (RF12). Eles continuam no registro da consulta.
+    """
+    texto = texto.lstrip()
+    if not texto.startswith(MARCADOR_ABSTENCAO):
+        return None
+    falta = texto.removeprefix(MARCADOR_ABSTENCAO).strip()
+    mensagem = f"{RESPOSTA_SEM_TRECHOS}\n\n{falta}" if falta else RESPOSTA_SEM_TRECHOS
+    return Resposta(mensagem, fontes=[], fontes_citadas=False, abstencao=True)
 
 
 class _Registro:

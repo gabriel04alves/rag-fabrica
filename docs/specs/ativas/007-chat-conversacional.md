@@ -120,6 +120,8 @@ Sem contrato novo: `conversas.py` fica na aplicação, e o adaptador, em `adapta
 - [x] 6. Casos de uso de conversas, com escopo fixo e dono conferido, e a composição (testes)
 - [x] 7. Página de chat com conversas na barra lateral, seletor de escopo e aviso de abstenção
 - [x] 8. Docs: `visao-geral.md`, `pendencias.md` (fechar três e atualizar a de segredos), `glossario.md`
+- [x] 9. Marcador de abstenção: quando os trechos não respondem, o modelo começa com um marcador fixo, e o núcleo transforma a resposta em abstenção, sem fontes e com `abstencao` (correção da verificação, opção c, decisão do humano em 2026-10-19; teste)
+- [ ] 10. Limiar inicial do perfil calibrado em 0,40 com as consultas reais da verificação (teste)
 
 ## Verificação
 
