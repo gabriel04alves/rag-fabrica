@@ -61,10 +61,10 @@ uv run lint-imports                              # fronteiras da arquitetura
 uv run rag-worker executar [--uma-vez]           # worker: consome a fila jobs
 uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]  # worker: ingere um repositório, sem a fila, com o progresso no stderr; --reprocessar lê só o disco; --estimar só conta o custo
 uv run streamlit run src/rag_fabrica/app/main.py # app
-docker compose up --build -d                     # app (localhost:8501) e worker em contêiner, com o volume dados
-docker compose run --rm worker rag-worker ingerir <owner/repo>  # CLI do worker dentro do contêiner
-docker compose logs -f worker                    # acompanha o worker
-docker compose down                              # para; os dados ficam no volume (down -v apaga)
+docker compose -f docker/compose.yaml up --build -d  # app (localhost:8501) e worker em contêiner, com o volume dados
+docker compose -f docker/compose.yaml run --rm worker rag-worker ingerir <owner/repo>  # CLI do worker no contêiner
+docker compose -f docker/compose.yaml logs -f worker  # acompanha o worker
+docker compose -f docker/compose.yaml down       # para; os dados ficam no volume (down -v apaga)
 ```
 
 ## Fluxo de trabalho (SDD)

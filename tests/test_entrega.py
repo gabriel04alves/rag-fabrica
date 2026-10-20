@@ -27,7 +27,7 @@ def test_env_example_nao_tem_valores():
 
 
 def _padroes_ignorados() -> set[str]:
-    linhas = (RAIZ / ".dockerignore").read_text(encoding="utf-8").splitlines()
+    linhas = (RAIZ / "docker" / "Dockerfile.dockerignore").read_text(encoding="utf-8").splitlines()
     return {linha.strip() for linha in linhas if linha.strip() and not linha.startswith("#")}
 
 

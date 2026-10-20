@@ -1,14 +1,18 @@
 # App e worker com a mesma imagem e o mesmo volume (SPEC-009, ADR-0012).
-# Subir: docker compose up --build -d. O app fica em http://localhost:8501;
-# com a porta ocupada, RAG_PORTA=8502 docker compose up -d.
+# Subir, da raiz do repositório: docker compose -f docker/compose.yaml up --build -d.
+# O app fica em http://localhost:8501; com a porta ocupada, RAG_PORTA=8502.
+# Os caminhos abaixo são relativos a esta pasta.
 
 name: rag-fabrica
 
 x-rag: &rag
-  build: .
+  # O contexto é a raiz: a imagem precisa de src/, pyproject.toml e uv.lock.
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
   image: rag-fabrica
   # As chaves chegam em tempo de execução; o .env não entra na imagem (RNF05).
-  env_file: .env
+  env_file: ../.env
   environment:
     # Sobrepõe o `dados` relativo do .env do desenvolvimento.
     RAG_DIR_DADOS: /dados

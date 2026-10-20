@@ -55,8 +55,10 @@ O motivo de cada escolha está nos [ADRs](docs/adr/README.md).
 
 ```sh
 cp .env.example .env              # preencha GEMINI_API_KEY, GEMINI_MODELO_GERADOR, GITHUB_TOKEN, GITHUB_ORG e RAG_SAL_PSEUDONIMO
-docker compose up --build -d      # constrói a imagem e sobe o app e o worker
+docker compose -f docker/compose.yaml up --build -d   # constrói a imagem e sobe o app e o worker
 ```
+
+Os arquivos do Docker ficam em [`docker/`](docker/). Para não repetir o `-f`, rode `export COMPOSE_FILE=docker/compose.yaml` uma vez no terminal; os exemplos abaixo supõem isso.
 
 O app fica em <http://localhost:8501>, só na própria máquina. Se a porta estiver ocupada, use outra: `RAG_PORTA=8502 docker compose up -d`.
 
@@ -97,8 +99,7 @@ Fluxo do admin: em Admin › Inventário, "Atualizar inventário" pede o levanta
 │   └── skills/          # skills do agente, incluindo tcc-rag-fabrica (contexto acadêmico)
 ├── pyproject.toml       # dependências e contratos do import-linter
 ├── uv.lock
-├── Dockerfile           # imagem única do app e do worker
-├── compose.yaml         # serviços app e worker e o volume dados
+├── docker/              # Dockerfile, .dockerignore e compose.yaml: imagem única, serviços app e worker e o volume dados
 ├── .env.example         # variáveis, sem valores
 ├── src/rag_fabrica/     # código: domínio, portas, aplicação, adaptadores, composição, app e cli
 ├── tests/               # testes, com fakes das portas em tests/fakes.py

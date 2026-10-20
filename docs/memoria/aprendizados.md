@@ -35,3 +35,4 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 ## Processo
 
 - **2026-10-18:** a spec tem `## Verificação` e, dentro do Plano, `### Verificação de cada critério`. Um script que procura `"## Verificação"` casa primeiro com o subtítulo e apaga o fim do Plano e as Tarefas, como aconteceu na SPEC-001 e na SPEC-002. Procure o título com a quebra de linha: `"\n## Verificação\n"`.
+- **2026-10-20:** com o Dockerfile fora da raiz (`docker/Dockerfile`, contexto `..`), o BuildKit não lê um `.dockerignore` em `docker/`; lê o `Dockerfile.dockerignore` ao lado do Dockerfile, com os caminhos relativos ao contexto, ou o `.dockerignore` da raiz do contexto. Confira pelo "transferring context" do `docker build --progress=plain`. Como o Dockerfile só copia arquivos escolhidos, um `.env` plantado não aparece na imagem mesmo sem o ignore; o ignore é a segunda barreira e mantém o contexto pequeno (SPEC-009).

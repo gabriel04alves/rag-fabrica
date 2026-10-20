@@ -1,5 +1,6 @@
 # Imagem única do app e do worker (SPEC-009): mesmo uv.lock e Python 3.13 (RNF08).
 # Sem .env: as chaves chegam em tempo de execução pelo compose.yaml (RNF05).
+# Construída da raiz do repositório: docker build -f docker/Dockerfile .
 FROM python:3.13-slim-bookworm
 
 # O coletor chama o binário `git` (ADR-0011).

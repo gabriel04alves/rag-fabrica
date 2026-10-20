@@ -1,3 +1,6 @@
+# Lido pelo BuildKit por estar ao lado do Dockerfile; os caminhos são relativos
+# ao contexto, a raiz do repositório.
+
 # Segredos ficam fora da imagem; chegam só em tempo de execução (RNF05).
 .env
 .env.*
