@@ -5,15 +5,17 @@ versão nova só sai por `CriarVersaoPerfil`.
 """
 
 from rag_fabrica.aplicacao.acesso import exigir_admin
-from rag_fabrica.dominio import DISTANCIA_MAXIMA, ParametrosPerfil, Perfil, Usuario
+from rag_fabrica.dominio import ParametrosPerfil, Perfil, Usuario
 from rag_fabrica.portas import Perfis, Relogio
 
 # Valores da semente; o modelo vem da configuração (ADR-0021).
 TEMPERATURA_INICIAL = 0.2
 TOP_K_INICIAL = 8
-# PENDENTE: calibrar o limiar de abstenção na SPEC-007 (RF14). A distância
-# máxima não descarta nenhum trecho, como antes do perfil.
-LIMIAR_INICIAL = DISTANCIA_MAXIMA
+# Calibrado na verificação da SPEC-007, no índice real: perguntas legítimas
+# tiveram a menor distância até 0,371, e uma fora do domínio, 0,420. A pergunta
+# próxima do domínio, mas sem resposta, fica para o marcador de abstenção (RF14).
+# PENDENTE: recalibrar com o golden (SPEC-010).
+LIMIAR_INICIAL = 0.40
 
 
 def parametros_iniciais(modelo: str) -> ParametrosPerfil:

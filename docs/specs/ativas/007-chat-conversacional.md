@@ -121,7 +121,7 @@ Sem contrato novo: `conversas.py` fica na aplicação, e o adaptador, em `adapta
 - [x] 7. Página de chat com conversas na barra lateral, seletor de escopo e aviso de abstenção
 - [x] 8. Docs: `visao-geral.md`, `pendencias.md` (fechar três e atualizar a de segredos), `glossario.md`
 - [x] 9. Marcador de abstenção: quando os trechos não respondem, o modelo começa com um marcador fixo, e o núcleo transforma a resposta em abstenção, sem fontes e com `abstencao` (correção da verificação, opção c, decisão do humano em 2026-10-19; teste)
-- [ ] 10. Limiar inicial do perfil calibrado em 0,40 com as consultas reais da verificação (teste)
+- [x] 10. Limiar inicial do perfil calibrado em 0,40 com as consultas reais da verificação (teste)
 
 ## Verificação
 
@@ -185,3 +185,5 @@ Desvios da implementação (2026-10-19):
 - O `Perguntar` tira do escopo o repositório que saiu do projeto ou do índice depois de a conversa começar, e recusa a pergunta se o projeto foi removido.
 
 Achado da verificação (2026-10-19): o limiar de distância sozinho não basta para a abstenção no índice real (tabela em "Verificação"). Opções para o `/implementar`, a decidir com o humano: (a) calibrar o limiar do perfil semeado com as consultas reais e aceitar que perguntas próximas do domínio, como a do Zeppelin, passem para o modelo; (b) tratar como abstenção a resposta em que o modelo declara não ter encontrado, com um marcador fixo pedido no prompt, sem chamada extra ao LLM; (c) as duas.
+
+Correção (2026-10-19, opção c): o prompt pede o marcador `SEM_EVIDENCIA` quando os trechos não respondem, e o núcleo troca essa resposta pela abstenção, sem fontes e com o que falta. Os trechos ficam no registro. O limiar do perfil semeado passou a 0,40. A semente só vale para banco novo: no banco local, que já tem a v1 com 2,0, a v2 com 0,40 precisa ser criada pelo caso de uso `CriarVersaoPerfil`, porque a página Admin › Configuração (RF09) ainda não existe.

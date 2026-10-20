@@ -41,3 +41,11 @@ def test_so_admin_cria_versao():
     with pytest.raises(AcessoNegado):
         CriarVersaoPerfil(perfis, fakes.RelogioFalso())(USUARIO, replace(fakes.PARAMETROS, top_k=4))
     assert len(perfis.listar()) == 1
+
+
+def test_limiar_inicial_corta_o_fora_do_dominio_e_mantem_as_legitimas():
+    """Calibrado na verificação da SPEC-007: legítimas até 0,371, bolo de cenoura a 0,420."""
+    from rag_fabrica.aplicacao.perfil import parametros_iniciais
+
+    limiar = parametros_iniciais("gerador-x").limiar
+    assert 0.371 < limiar < 0.420
