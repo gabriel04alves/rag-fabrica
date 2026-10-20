@@ -97,25 +97,24 @@ Serve o RNF07 (sobe com um comando), o RNF08 (mesmo lock e Python 3.13) e o RNF0
 
 ## Verificação
 
-2026-10-20, commit `43e5d10`, nesta máquina (Fedora, Docker 29.5.3, Compose v5.1.4), com `COMPOSE_FILE=docker/compose.yaml` e `RAG_PORTA=8502` (a 8501 estava com o `streamlit run` do desenvolvimento).
+2026-10-20, commit `64af8f5` (segunda rodada, depois da tarefa 7), nesta máquina (Fedora, Docker 29.5.3, Compose v5.1.4), com `COMPOSE_FILE=docker/compose.yaml` e `RAG_PORTA=8502` (a 8501 estava com o `streamlit run` do desenvolvimento). A primeira rodada, em `43e5d10`, passou nos critérios, mas achou o `docker compose logs worker` vazio; a tarefa 7 corrigiu.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
-| Sobe com um comando | `docker compose up -d`; `curl localhost:8502/_stcore/health`; inventário enfileirado pelo `solicitar_inventario` dentro do contêiner do app, consumido pelo worker | Passou: health `ok`, job 1 `concluido`, 46 repositórios no inventário. Tudo em contêiner, sem o `.venv` do host |
-| Volume sobrevive | Projeto `verificacao-009` criado; `down` e `up -d` | Passou: projeto, 46 repositórios e o job continuam; `/dados` com `bruto/`, `chroma/` e `catalogo.db` |
-| `.env` fora da imagem | Job `imagem` do CI, com `.env` sentinela | Passou (1m14s, run 39516691696) |
+| Sobe com um comando | `docker compose up -d --build`; `curl localhost:8502/_stcore/health`; inventário enfileirado pelo `solicitar_inventario` dentro do contêiner do app | Passou: health `ok`; o worker consumiu o job, e o log mostra `job 3 (inventario) concluido`. Tudo em contêiner, sem o `.venv` do host |
+| Volume sobrevive | Projeto `verificacao-009b` criado; `down` e `up -d` | Passou: os dois projetos de teste, os 46 repositórios e os 3 jobs continuam |
+| `.env` fora da imagem | Job `imagem` do CI, com `.env` sentinela | Passou (1m15s, run 39518014255) |
 | Mesmo lock e Python 3.13 | Job `imagem`: `uv sync --locked --no-dev --check` e `test_ambiente.py` na imagem | Passou |
 | `.env.example` e README | `tests/test_entrega.py`; leitura do README | Passou |
-| CI verde | `gh pr checks 22` | Passou: `testes` (42s) e `imagem` (1m14s) |
+| CI verde | `gh pr checks 22` | Passou: `testes` (41s) e `imagem` (1m15s) |
 
 ```text
-513 passed, 1 deselected, 3 warnings in 16.93s
+514 passed, 1 deselected, 3 warnings in 16.61s
 Contracts: 6 kept, 0 broken.
-testes  pass  42s
-imagem  pass  1m14s
+worker-1  | job 3 (inventario) concluido: ...
+imagem  pass  1m15s
+testes  pass  41s
 ```
-
-**Defeito fora dos critérios:** `docker compose logs worker` ficou com 0 linhas mesmo depois do job concluído. O stdout do Python fica em buffer quando não é um terminal, e a imagem não define `PYTHONUNBUFFERED=1`. O README promete que `logs -f worker` acompanha a fila. Correção proposta para o `/implementar`: `PYTHONUNBUFFERED=1` no `Dockerfile`.
 
 ## Revisão acadêmica
 
