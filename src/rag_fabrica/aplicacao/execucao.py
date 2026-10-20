@@ -1,7 +1,8 @@
 """Caso de uso do worker: executa o próximo job da fila (RF02, RNF02).
 
 Só o worker chama este módulo, porque a ingestão escreve no índice. Toda
-execução termina com status, resultado ou erro gravados em `jobs`.
+execução termina com status, resultado ou erro gravados em `jobs`. Durante a
+ingestão, o último progresso também fica lá (SPEC-029).
 """
 
 from collections.abc import Callable
@@ -9,6 +10,7 @@ from typing import Any
 
 from rag_fabrica.dominio import (
     Job,
+    ProgressoIngestao,
     Repositorio,
     RepositorioPausado,
     ResultadoIngestao,
@@ -24,7 +26,7 @@ class ExecutarProximoJob:
         fila: Fila,
         relogio: Relogio,
         levantar: Callable[[str], dict[str, Any]],
-        ingerir: Callable[[Repositorio, bool], ResultadoIngestao],
+        ingerir: Callable[[Repositorio, bool, Callable[[ProgressoIngestao], None]], ResultadoIngestao],
         catalogo: Catalogo,
         remover: Callable[[Repositorio], dict[str, Any]],
     ):
@@ -62,10 +64,18 @@ class ExecutarProximoJob:
                 if repositorio in self._catalogo.pausados():
                     raise RepositorioPausado(f"{repositorio.nome_completo} está pausado; o job não foi executado")
                 reprocessar = bool(job.parametros.get("reprocessar", False))
-                resultado = self._ingerir(repositorio, reprocessar)
+                resultado = self._ingerir(repositorio, reprocessar, self._gravar_progresso(job))
                 return resultado_da_ingestao(resultado) | {"reprocessado": reprocessar}
             case TipoJob.REMOCAO:
                 return self._remover(Repositorio.de_nome_completo(job.parametros["repositorio"]))
+
+    def _gravar_progresso(self, job: Job) -> Callable[[ProgressoIngestao], None]:
+        """O único caminho que escreve o progresso em `jobs`: só o worker (SPEC-029)."""
+
+        def gravar(progresso: ProgressoIngestao) -> None:
+            self._fila.registrar_progresso(job.id, progresso, self._relogio.agora())
+
+        return gravar
 
 
 def resultado_da_ingestao(resultado: ResultadoIngestao) -> dict[str, Any]:
