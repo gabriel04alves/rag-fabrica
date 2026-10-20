@@ -90,7 +90,7 @@ Sem dependência nova e sem ADR: `zoneinfo` é da biblioteca padrão.
 - [x] 3. Caso de uso `PainelDeUso`: papel de admin, período, agregações, medianas e ocultação de e-mail e segredo (testes).
 - [x] 4. Composição: `painel_de_uso` em `ServicosApp` e o fuso (teste da composição).
 - [x] 5. Página Admin › Painel, navegação e tabela das abstenções (`AppTest`).
-- [ ] 6. Documentos: `visao-geral.md` (página e porta) e `estado.md`.
+- [x] 6. Documentos: `visao-geral.md` (página e porta) e `estado.md`.
 
 ## Verificação
 
