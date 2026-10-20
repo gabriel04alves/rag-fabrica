@@ -1,6 +1,6 @@
 # SPEC-029: Acompanhamento da indexação em tempo real
 
-- **Status:** Aprovada (2026-10-20)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF02, RNF02
 - **CBBs:** C1, Suporte
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-005
 - **Marco:** Complementos
 - **Branch:** `feat/029-progresso-indexacao`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#19](https://github.com/gabriel04alves/rag-fabrica/pull/19)
 
 ## Objetivo
 
