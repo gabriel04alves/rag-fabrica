@@ -12,8 +12,10 @@ if "conversa_id" not in st.session_state:
 
 
 def fontes_em_markdown(resposta: Resposta) -> str:
+    # A autoria vem pelo handle do GitHub, nunca pelo nome do git (RF13, RNF04).
     linhas = [
         f"{n}. [{f.repositorio.nome_completo} · {f.rotulo()}]({f.permalink()})"
+        + (f" — por {', '.join(f.autores)}" if f.autores else "")
         for n, f in enumerate(resposta.fontes, start=1)
     ]
     return "\n".join(linhas)

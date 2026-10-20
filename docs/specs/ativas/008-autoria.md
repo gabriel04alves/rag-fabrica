@@ -133,7 +133,7 @@ Sem contrato novo. `IdentidadesGitHub` fica em `adaptadores/github.py`, coberto 
 - [x] 4. Chroma: metadado `autores` (teste)
 - [x] 5. Ativos e ingestão: autores nos ativos de arquivo e A3, ativos A5 por diretório e do repositório, `commits_sem_handle`, reprocessar sem rede; composição do worker (testes)
 - [x] 6. Prompt e `responder`: autores no trecho e na fonte, sugestão de autores nas duas vias de abstenção (testes)
-- [ ] 7. Chat: autores nas fontes e sugestão na abstenção (teste `AppTest`)
+- [x] 7. Chat: autores nas fontes e sugestão na abstenção (teste `AppTest`)
 - [ ] 8. Docs: `visao-geral.md`, glossário (handle, A5), `aprendizados.md` se surgir armadilha
 
 
