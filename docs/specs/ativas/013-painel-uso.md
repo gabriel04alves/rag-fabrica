@@ -114,7 +114,26 @@ Contracts: 6 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-10-20**, commit `991fc4b`.
+
+- **CBB:** C4 (analytics de uso), pelo RF16 (painel), com RNF04 e RF18 na exibição.
+- **Objetivo:** específico 6 (lacunas de KAM como recomendações), em parte: o painel aponta onde faltou evidência, por projeto, escopo e classe, sem o texto da pergunta.
+- **DSR:** demonstração; o painel produz o dado de uso para a avaliação e para o Cap. 5.
+- **Passaram sem ressalva:** RAG e não agente (o painel não chama o LLM), classe do `Enum` único, sem caminho de avaliação paralelo, nenhum dado sensível exibido e `PENDENTE:` da coluna `origem` (SPEC-010). Fora do caminho crítico.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| Sem o texto da pergunta, o objetivo 6 perde o *sobre o quê* das lacunas | Levar ao orientador | `pendencias.md`, "Com o Fábio, lacunas sem o texto da pergunta" |
+| A abstenção pelo limiar não grava trechos e aparece sem classes | Registrar como pendência | `pendencias.md`, "Trechos da abstenção pelo limiar" |
+| A skill descreve o painel com o texto da pergunta (RF16) | Registrar como pendência; `docs/requisitos/funcionais.md` alinhado | `pendencias.md`, "RF16 na skill" |
+| Taxa de abstenção exclui do denominador as consultas com erro e as da fatia vertical | Aceito | Definição explícita no Cap. 5 |
+
+### Para o texto
+
+- **Cap. 4:** a página Admin › Painel como instância do CBB C4: números do período (consultas, taxa de abstenção, erros, latência e tokens medianos, RNF09), consultas por dia, projeto e classe recuperada, e as abstenções. A agregação fica no núcleo, testável sem banco; o dia é o de Araquari, porque o banco grava em UTC.
+- **Cap. 4, privacidade:** por minimização (LGPD, RNF04), o texto da pergunta não sai do banco para o painel, e o usuário nunca aparece. É a justificativa da delimitação do objetivo 6.
+- **Cap. 5:** a taxa de abstenção é calculada sobre as consultas sem erro com abstenção registrada. Dado local de 2026-10-20: 40 consultas, 32% de abstenção, 1 erro, latência mediana de 6,9 s e 1.439 / 168 tokens medianos. A contagem por classe recuperada mostra se as perguntas buscam a classe A3.
+- **Pergunta da banca que abre:** "como as lacunas viraram recomendações se o painel não mostra a pergunta?" A resposta depende da pendência com o orientador.
 
 ## Desvios e notas
 
