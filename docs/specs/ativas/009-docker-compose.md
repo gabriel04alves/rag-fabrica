@@ -25,12 +25,12 @@ App e worker sobem numa máquina limpa com um comando, com volumes para ChromaDB
 
 ## Pronto quando
 
-- [ ] `docker compose up` sobe o app e o worker numa máquina sem Python instalado, a partir do repositório e de um `.env` (RNF07). O app responde em `http://localhost:8501` e o worker consome um job da fila (passo manual descrito na Verificação; nesta máquina, em contêiner, sem o `.venv` do host).
-- [ ] ChromaDB, SQLite e a camada bruta ficam em volume e sobrevivem a `docker compose down` seguido de `up` (passo manual: o inventário e o projeto criados antes continuam lá).
-- [ ] O `.env` não entra na imagem; as chaves chegam só em tempo de execução (RNF05). Conferido no CI: a imagem é construída com um `.env` falso plantado no contexto, e nem o arquivo nem o valor aparecem na imagem nem no `docker image inspect`.
-- [ ] App e worker usam a mesma imagem, construída com `uv sync --locked` e Python 3.13 (RNF08). O teste de ambiente roda dentro da imagem e passa.
-- [ ] O `.env.example`, sem valores, lista as variáveis que a composição lê, conferido por teste contra a lista `CHAVES`; o README explica como subir com o Compose.
-- [ ] O CI continua verde e passa a construir a imagem e validar o `compose.yaml`.
+- [x] `docker compose up` sobe o app e o worker numa máquina sem Python instalado, a partir do repositório e de um `.env` (RNF07). O app responde em `http://localhost:8501` e o worker consome um job da fila (passo manual descrito na Verificação; nesta máquina, em contêiner, sem o `.venv` do host).
+- [x] ChromaDB, SQLite e a camada bruta ficam em volume e sobrevivem a `docker compose down` seguido de `up` (passo manual: o inventário e o projeto criados antes continuam lá).
+- [x] O `.env` não entra na imagem; as chaves chegam só em tempo de execução (RNF05). Conferido no CI: a imagem é construída com um `.env` falso plantado no contexto, e nem o arquivo nem o valor aparecem na imagem nem no `docker image inspect`.
+- [x] App e worker usam a mesma imagem, construída com `uv sync --locked` e Python 3.13 (RNF08). O teste de ambiente roda dentro da imagem e passa.
+- [x] O `.env.example`, sem valores, lista as variáveis que a composição lê, conferido por teste contra a lista `CHAVES`; o README explica como subir com o Compose.
+- [x] O CI continua verde e passa a construir a imagem e validar o `compose.yaml`.
 
 ## Plano
 
@@ -96,7 +96,25 @@ Serve o RNF07 (sobe com um comando), o RNF08 (mesmo lock e Python 3.13) e o RNF0
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+2026-10-20, commit `43e5d10`, nesta máquina (Fedora, Docker 29.5.3, Compose v5.1.4), com `COMPOSE_FILE=docker/compose.yaml` e `RAG_PORTA=8502` (a 8501 estava com o `streamlit run` do desenvolvimento).
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Sobe com um comando | `docker compose up -d`; `curl localhost:8502/_stcore/health`; inventário enfileirado pelo `solicitar_inventario` dentro do contêiner do app, consumido pelo worker | Passou: health `ok`, job 1 `concluido`, 46 repositórios no inventário. Tudo em contêiner, sem o `.venv` do host |
+| Volume sobrevive | Projeto `verificacao-009` criado; `down` e `up -d` | Passou: projeto, 46 repositórios e o job continuam; `/dados` com `bruto/`, `chroma/` e `catalogo.db` |
+| `.env` fora da imagem | Job `imagem` do CI, com `.env` sentinela | Passou (1m14s, run 39516691696) |
+| Mesmo lock e Python 3.13 | Job `imagem`: `uv sync --locked --no-dev --check` e `test_ambiente.py` na imagem | Passou |
+| `.env.example` e README | `tests/test_entrega.py`; leitura do README | Passou |
+| CI verde | `gh pr checks 22` | Passou: `testes` (42s) e `imagem` (1m14s) |
+
+```text
+513 passed, 1 deselected, 3 warnings in 16.93s
+Contracts: 6 kept, 0 broken.
+testes  pass  42s
+imagem  pass  1m14s
+```
+
+**Defeito fora dos critérios:** `docker compose logs worker` ficou com 0 linhas mesmo depois do job concluído. O stdout do Python fica em buffer quando não é um terminal, e a imagem não define `PYTHONUNBUFFERED=1`. O README promete que `logs -f worker` acompanha a fila. Correção proposta para o `/implementar`: `PYTHONUNBUFFERED=1` no `Dockerfile`.
 
 ## Revisão acadêmica
 
