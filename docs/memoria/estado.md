@@ -5,6 +5,7 @@
 ## Agora
 
 - Fase: implementação.
+- **SPEC-007** (chat conversacional com escopo e abstenção) foi aprovada em 2026-10-19, na branch `feat/007-chat-conversacional`. As pendências de dedup no top-k, de ramo na citação e de campos em `consultas` foram decididas no plano. Para o segredo na pergunta, a decisão foi um alerta do modelo, sem máscara.
 - **SPEC-006** (perfil versionado e registro de consultas) foi concluída em 2026-10-19 e está em [`finalizadas/`](../specs/finalizadas/006-perfil-consultas.md). O [PR #15](https://github.com/gabriel04alves/rag-fabrica/pull/15) está pronto para revisão.
   - Verificada: 374 testes, 6 contratos e o passo manual de Sincronizar e Reindexar herdado da SPEC-005, com o `fabricaNeeds_backEnd`. Uma consulta real gravou perfil, modelo, embedder, tokens (2.084 e 316), 15,1 s e o usuário pseudônimo.
   - Revisada sem ajustes; quatro pendências novas: perfil fixo na avaliação (SPEC-010), campos que faltam em `consultas` (SPEC-007, 010 e 013), segredo na pergunta e no erro (SPEC-007 ou 014) e id cru em `jobs` (SPEC-014).
@@ -31,8 +32,8 @@
 
 ## Próximo passo
 
-1. Revisar e fazer o `/merge` do PR #15 (SPEC-006). Revisar e fazer o `/merge` dos PRs #12, #14 e #10, se ainda não foi feito.
-2. `/plano 029` (acompanhamento da indexação) ou `/plano 007` (chat conversacional, que herda a abstenção explícita, o projeto em `consultas` e a máscara de segredos na pergunta). As 026 e 027 pedem antes os ADRs 0018 e 0019 aceitos.
+1. `/implementar` da SPEC-007.
+2. Revisar e fazer o `/merge` dos PRs #15, #12, #14 e #10, se ainda não foi feito.
 3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
 
 ## Prazos conhecidos
