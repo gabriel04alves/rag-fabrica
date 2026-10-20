@@ -5,7 +5,7 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-008** (autoria na resposta e "quem sabe sobre X") foi aprovada em 2026-10-19, na branch `feat/008-autoria`. Decisões: autoria no metadado dos chunks e em ativos A5 de resumo (repositório e diretórios), e o rótulo "autor sem conta no GitHub" para quem não tem handle.
+- **SPEC-008** (autoria na resposta e "quem sabe sobre X"): tarefas concluídas em 2026-10-19, na branch `feat/008-autoria` ([PR #18](https://github.com/gabriel04alves/rag-fabrica/pull/18), em rascunho). 461 testes e 6 contratos passam. A verificação pede reingerir com rede, porque as discussões e os autores dos commits precisam ser coletados de novo.
 - **SPEC-007** (chat conversacional com escopo e abstenção) foi concluída em 2026-10-19 e está em [`finalizadas/`](../specs/finalizadas/007-chat-conversacional.md). O [PR #16](https://github.com/gabriel04alves/rag-fabrica/pull/16) está pronto para revisão.
   - Verificada em três rodadas. A primeira falhou na abstenção real: a distância cosseno não separa a pergunta sobre projeto inexistente (0,365) das legítimas (até 0,371). A correção pôs duas vias, o limiar 0,40 e o marcador `SEM_EVIDENCIA` do modelo, com a origem em `consultas.origem_abstencao`. 429 testes e 6 contratos passam.
   - Revisada duas vezes: citação em lista corrigida, e três pendências novas (calibração do limiar sem vazamento para o golden, registro do comportamento fixo do prompt e o RF14 desatualizado na skill).
@@ -36,7 +36,7 @@
 
 ## Próximo passo
 
-1. `/implementar` da SPEC-008. Depois, a SPEC-009 (Docker Compose).
+1. `/verificar` da SPEC-008: reingerir o `fabricaTransparencia` com rede (`--estimar` antes, pela cota) e fazer as perguntas de autoria. Depois, a SPEC-009 (Docker Compose).
 2. Revisar e fazer o `/merge` dos PRs #15, #12, #14 e #10, se ainda não foi feito.
 3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador. Calibrar o limiar num conjunto separado do golden.
 
