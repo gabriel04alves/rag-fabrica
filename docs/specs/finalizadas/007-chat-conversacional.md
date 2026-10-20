@@ -1,6 +1,6 @@
 # SPEC-007: Chat conversacional com escopo e abstenção
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-19)
 - **Tipo:** feat
 - **Requisitos:** RF06, RF14, RF10 (regras fixas), RNF06
 - **CBBs:** B2, B3

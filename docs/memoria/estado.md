@@ -5,7 +5,10 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-007** (chat conversacional com escopo e abstenção): tarefas concluídas em 2026-10-19, na branch `feat/007-chat-conversacional` ([PR #16](https://github.com/gabriel04alves/rag-fabrica/pull/16), em rascunho). A primeira verificação falhou na abstenção real, e a correção (tarefas 9 e 10) passou na segunda. A revisão acadêmica pediu dois ajustes, já feitos: origem da abstenção em `consultas` e citação em lista (tarefas 11 e 12). 429 testes e 6 contratos passam. As pendências de dedup no top-k, de ramo na citação e de campos em `consultas` foram decididas no plano. Para o segredo na pergunta, a decisão foi um alerta do modelo, sem máscara.
+- **SPEC-007** (chat conversacional com escopo e abstenção) foi concluída em 2026-10-19 e está em [`finalizadas/`](../specs/finalizadas/007-chat-conversacional.md). O [PR #16](https://github.com/gabriel04alves/rag-fabrica/pull/16) está pronto para revisão.
+  - Verificada em três rodadas. A primeira falhou na abstenção real: a distância cosseno não separa a pergunta sobre projeto inexistente (0,365) das legítimas (até 0,371). A correção pôs duas vias, o limiar 0,40 e o marcador `SEM_EVIDENCIA` do modelo, com a origem em `consultas.origem_abstencao`. 429 testes e 6 contratos passam.
+  - Revisada duas vezes: citação em lista corrigida, e três pendências novas (calibração do limiar sem vazamento para o golden, registro do comportamento fixo do prompt e o RF14 desatualizado na skill).
+  - O banco local está na migração 10 e no perfil v2 (limiar 0,40).
 - **SPEC-006** (perfil versionado e registro de consultas) foi concluída em 2026-10-19 e está em [`finalizadas/`](../specs/finalizadas/006-perfil-consultas.md). O [PR #15](https://github.com/gabriel04alves/rag-fabrica/pull/15) está pronto para revisão.
   - Verificada: 374 testes, 6 contratos e o passo manual de Sincronizar e Reindexar herdado da SPEC-005, com o `fabricaNeeds_backEnd`. Uma consulta real gravou perfil, modelo, embedder, tokens (2.084 e 316), 15,1 s e o usuário pseudônimo.
   - Revisada sem ajustes; quatro pendências novas: perfil fixo na avaliação (SPEC-010), campos que faltam em `consultas` (SPEC-007, 010 e 013), segredo na pergunta e no erro (SPEC-007 ou 014) e id cru em `jobs` (SPEC-014).
@@ -32,9 +35,9 @@
 
 ## Próximo passo
 
-1. `/verificar` e `/revisar` da SPEC-007 de novo, depois das tarefas 11 e 12.
-2. Revisar e fazer o `/merge` dos PRs #15, #12, #14 e #10, se ainda não foi feito.
-3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador.
+1. Revisar e fazer o `/merge` do PR #16 (SPEC-007), e dos PRs #15, #12, #14 e #10, se ainda não foi feito.
+2. `/plano 008` (autoria na resposta e sugestão de autores na abstenção), que depende da SPEC-007.
+3. Antes da SPEC-004 (golden): escolher os três projetos com o inventário, ler as melhores threads (teste decisivo da classe A3) e levar o resultado ao orientador. Calibrar o limiar num conjunto separado do golden.
 
 ## Prazos conhecidos
 
@@ -95,3 +98,4 @@
 | 2026-10-19 | SPEC-006: tarefas 1 a 9 concluídas (perfil, portas, SQLite, casos de uso, `responder`, pseudônimo, composição, chat e docs) |
 | 2026-10-19 | SPEC-006 verificada (374 testes, passo manual da SPEC-005 com o `fabricaNeeds_backEnd`) e revisada, sem ajustes; quatro pendências novas |
 | 2026-10-19 | SPEC-006 concluída |
+| 2026-10-19 | SPEC-007 concluída |
