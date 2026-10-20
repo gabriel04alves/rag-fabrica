@@ -179,7 +179,27 @@ Contracts: 6 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-10-20, commit `914e4ee`.** A pedido do humano, a revisão deixa de fora o passo manual "quem trabalhou em X?", que ficou como pendência ("Passo manual da SPEC-008"). A entrega fecha sem ajustes.
+
+- **CBB:** B4 (registro de especialistas de domínio), pela autoria derivada do git (RF13), com a sugestão na abstenção (RF14) e o handle no lugar do e-mail (RNF04).
+- **Objetivo específico:** 4 ("citação de fontes, indicação de proveniência"). Etapa da DSR: projeto e desenvolvimento, com a demonstração no `fabricaTransparencia`.
+- **Sem ressalva:** rastreio, RAG e não agente (nenhuma chamada nova ao LLM; a sugestão é determinística), taxonomia (`ClasseAtivo.AUTORIA` do `Enum` único), escopo e prazo (caminho crítico do Núcleo).
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| E-mail dentro do texto ingerido (trailers `Co-authored-by`, código) não é mascarado; só o autor do commit vira id opaco | Aceito como está. Nos três repositórios locais não há trailer, e a varredura de 2026-10-19 não achou os e-mails dos autores no índice | Aceito; delimitação no texto: o RNF04 vale para a autoria, não para e-mails escritos no conteúdo dos repositórios |
+| Sugestão de autores numa pergunta fora do domínio: a via do limiar usa os trechos mais próximos, mesmo acima dele | Aceito como está | Aceito; delimitação no texto: o sistema aponta quem trabalhou perto de onde a pergunta caiu, não quem sabe a resposta |
+| Os ativos A5 disputam o top-k com A1, A2 e A3 e continuam na ablação "RAG sem A3" | Registrar para a SPEC-010 | Pendência "Classes presentes em cada configuração" |
+| A skill (`references/arquitetura.md`) prevê a tabela `autoria` no SQLite; o repositório usa o metadado `autores` no Chroma e os ativos A5 | Registrar | Pendência em "Lacunas de documentação" |
+| O texto do ativo A5 do repositório sai "Autoria de o repositório" | Registrar | Pendência "Português do ativo A5" |
+| Passo manual "quem trabalhou em X?" | Fora desta revisão, por decisão do humano | Pendência "Passo manual da SPEC-008" |
+
+**Para o texto:**
+
+- **Cap. 4:** a autoria entra pela mesma recuperação, sem chamada extra. São três formas: o metadado `autores` nos chunks de arquivo, "por @handle" nos ativos A3 e os resumos A5 por diretório, com link para o histórico no GitHub. O e-mail vira hash no adaptador git, e o login sai da API do GitHub pelo SHA de um commit de cada autor. É a forma concreta de "A5 roteia para o tácito".
+- **Cap. 5:** no `fabricaTransparencia`, 39 de 121 commits (32%) têm e-mail sem conta no GitHub. É um limite da proveniência derivada do git e um dado da cobertura B4 (SPEC-012).
+- **Delimitações:** e-mails escritos no conteúdo dos repositórios não são mascarados; a sugestão na abstenção aponta proximidade, não competência; não há coautores, `--follow` nem `blame`.
+- **Pergunta provável da banca:** "como sabem que a pessoa sugerida ainda sabe do assunto?" Resposta: o sistema mostra o período dos commits (primeira e última data no ativo A5) e não afirma competência; o perfil de especialista declarado ficou fora do escopo.
 
 ## Desvios e notas
 
