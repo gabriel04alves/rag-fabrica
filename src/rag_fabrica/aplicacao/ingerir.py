@@ -4,11 +4,15 @@ Só o worker chama este caso de uso, porque só o worker escreve no índice. As
 camadas seguem o ADR-0009: a coleta grava a camada bruta em disco; os ativos
 da prata saem classificados e mascarados (`ativos.py`); o índice recebe os
 chunks. Reprocessar refaz prata e índice só a partir do disco.
+
+O progresso sai por um callback, para que o núcleo não conheça a fila
+(SPEC-029): o worker grava em `jobs`, e a CLI imprime no terminal.
 """
 
 import hashlib
 import re
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from rag_fabrica.aplicacao.ativos import montar_ativos
@@ -20,7 +24,9 @@ from rag_fabrica.dominio import (
     ClasseAtivo,
     Discussao,
     Estimativa,
+    EtapaIngestao,
     MensagemCommit,
+    ProgressoIngestao,
     Repositorio,
     RepositorioIndexado,
     ResultadoIngestao,
@@ -35,6 +41,15 @@ from rag_fabrica.portas import (
     Rastreador,
     Relogio,
 )
+
+Progresso = Callable[[ProgressoIngestao], None]
+
+# Um lote de 100 textos é o lote do adaptador e a cota gratuita por minuto.
+LOTE_PROGRESSO = 100
+
+
+def _sem_progresso(_: ProgressoIngestao) -> None:
+    pass
 
 
 def nome_colecao(repositorio: Repositorio, embedder: str, chunking: str) -> str:
@@ -60,6 +75,7 @@ class Ingerir:
         rastreador: Rastreador,
         identidades: Identidades | None = None,
         janela: Janela = JANELA_PADRAO,
+        lote_progresso: int = LOTE_PROGRESSO,
     ):
         self._coletor = coletor
         self._embedder = embedder
@@ -70,15 +86,29 @@ class Ingerir:
         self._rastreador = rastreador
         self._identidades = identidades
         self._janela = janela
+        self._lote_progresso = lote_progresso
 
-    def __call__(self, repositorio: Repositorio, reprocessar: bool = False) -> ResultadoIngestao:
-        """Com `reprocessar`, não chama a rede: lê clone e JSON da camada bruta."""
-        preparo = self._preparar(repositorio, atualizar=not reprocessar)
+    def __call__(
+        self, repositorio: Repositorio, reprocessar: bool = False, progresso: Progresso | None = None
+    ) -> ResultadoIngestao:
+        """Com `reprocessar`, não chama a rede: lê clone e JSON da camada bruta.
+
+        `progresso` recebe o começo de cada etapa e cada lote embeddado.
+        """
+        avisar = progresso or _sem_progresso
+        preparo = self._preparar(repositorio, atualizar=not reprocessar, avisar=avisar)
         chunks = preparo.chunks
+        ramos = len(preparo.captura.ramos)
         # Um texto repetido (o mesmo conteúdo em outro caminho) é embeddado uma vez.
         textos = list(dict.fromkeys(c.texto for c in chunks))
-        vetor_do_texto = dict(zip(textos, self._embedder.embeddar_documentos(textos), strict=True))
+        vetores = []
+        avisar(ProgressoIngestao(EtapaIngestao.EMBEDDING, ramos, 0, len(textos)))
+        for inicio in range(0, len(textos), self._lote_progresso):
+            vetores += self._embedder.embeddar_documentos(textos[inicio : inicio + self._lote_progresso])
+            avisar(ProgressoIngestao(EtapaIngestao.EMBEDDING, ramos, len(vetores), len(textos)))
+        vetor_do_texto = dict(zip(textos, vetores, strict=True))
 
+        avisar(ProgressoIngestao(EtapaIngestao.INDICE, ramos, len(textos), len(textos)))
         colecao = nome_colecao(repositorio, self._embedder.nome, self._janela.nome)
         self._indice.substituir(colecao, chunks, [vetor_do_texto[c.texto] for c in chunks])
 
@@ -116,13 +146,20 @@ class Ingerir:
             caracteres=sum(map(len, textos)),
         )
 
-    def _preparar(self, repositorio: Repositorio, atualizar: bool) -> "_Preparo":
+    def _preparar(
+        self, repositorio: Repositorio, atualizar: bool, avisar: Progresso = _sem_progresso
+    ) -> "_Preparo":
         # As discussões vêm antes do clone: sem token, a falha chega antes do trabalho longo.
+        avisar(ProgressoIngestao(EtapaIngestao.DISCUSSOES))
         discussoes = self._rastreador.discussoes(repositorio, atualizar=atualizar)
+        avisar(ProgressoIngestao(EtapaIngestao.RAMOS))
         captura = self._coletor.capturar(repositorio, atualizar=atualizar)
+        ramos = len(captura.ramos)
+        avisar(ProgressoIngestao(EtapaIngestao.HISTORICO, ramos))
         mensagens = self._historico.mensagens(repositorio)
         logins = self._logins(repositorio, mensagens, atualizar)
 
+        avisar(ProgressoIngestao(EtapaIngestao.ATIVOS, ramos))
         ativos, segredos = montar_ativos(captura, discussoes, mensagens, logins)
         chunks = [chunk for ativo in ativos for chunk in self._chunks(repositorio, ativo)]
         if not chunks:
