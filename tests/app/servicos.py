@@ -5,6 +5,7 @@ from rag_fabrica.aplicacao.catalogo import ListarRepositorios
 from rag_fabrica.aplicacao.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
 from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
+from rag_fabrica.aplicacao.painel import PainelDeUso
 from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
@@ -78,4 +79,5 @@ def servicos_falsos(
         listar_conversas=ListarConversas(conversas, pseudonimizador),
         abrir_conversa=AbrirConversa(conversas, pseudonimizador),
         perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio),
+        painel_de_uso=PainelDeUso(catalogo, relogio, composicao.FUSO),
     )

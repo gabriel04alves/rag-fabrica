@@ -55,7 +55,7 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | 12 | [010](backlog/010-modo-avaliacao.md) | Modo avaliação e métricas de recuperação | RF19, RF08, RNF03, RNF09 | B2, B3, Avaliação | SPEC-004, SPEC-006, SPEC-007, SPEC-008, `pendência: Gerador`, `pendência: RF08`, `pendência: Calibração do limiar sem vazamento` | Avaliação (2026-11-01) | Rascunho |
 | 13 | [011](backlog/011-metricas-juiz.md) | Métricas com juiz (RAGAS) | RF19, RNF03 | B2, Avaliação | SPEC-010, `pendência: Juiz do RAGAS` | Avaliação (2026-11-01) | Rascunho |
 | 14 | [012](backlog/012-metricas-cbb.md) | Métricas descritivas por CBB e recall do índice | RF15 (acurácia), RF13, RF16 | C1, C2, B4, C4 | SPEC-010 | Avaliação (2026-11-01) | Rascunho |
-| 15 | [013](backlog/013-painel-uso.md) | Painel de uso | RF16 (painel) | C4 | SPEC-002, SPEC-006 | Avaliação (2026-11-01) | Rascunho |
+| 15 | [013](finalizadas/013-painel-uso.md) | Painel de uso | RF16 (painel) | C4 | SPEC-002, SPEC-006 | Avaliação (2026-11-01) | Concluída |
 | 16 | [026](backlog/026-gestao-modelos.md) | Gestão dos modelos: provedores, Groq e ordem de fallback no Admin | RF09, RF11, RF19, RNF02, RNF03, RNF05 | Suporte | SPEC-002, SPEC-006, `pendência: ADR-0018` | Avaliação (2026-11-01) | Rascunho |
 | 17 | [027](backlog/027-provedor-embeddings.md) | Provedor de embeddings trocável (Gemini, Mistral, Ollama): perfil de indexação e reindexação | RF09, RF02, RF11, RF19, RNF02, RNF03, RNF05 | Suporte, B2 | SPEC-026, `pendência: ADR-0019` | Avaliação (2026-11-01) | Rascunho |
 | 18 | [014](backlog/014-acesso-bolsistas.md) | Acesso dos bolsistas: login Google, papéis e HTTPS | RF11, RNF10, RNF04 | Suporte | SPEC-002, SPEC-009, `pendência: Com o Fábio` (avaliação com bolsistas e CEP) | Avaliação (2026-11-01) | Rascunho |
@@ -93,7 +93,7 @@ Decidido pelo humano na revisão da SPEC-029 (2026-10-20). A tabela acima regist
 | Aplicabilidade | A entrega precisa ser executável e verificável no ambiente da sessão |
 | Avaliação no fim | O fluxo crítico de avaliação (SPEC-004, 010, 011 e 012) exige acompanhamento e fica para o fim |
 
-A próxima entrega é a [SPEC-013](backlog/013-painel-uso.md) (painel de uso). Risco: o marco Avaliação (2026-11-01) fica apertado, e está em [`pendencias.md`](../memoria/pendencias.md).
+A [SPEC-013](finalizadas/013-painel-uso.md) (painel de uso) foi concluída em 2026-10-20; a próxima entrega sai pela ordem de execução acima. Risco: o marco Avaliação (2026-11-01) fica apertado, e está em [`pendencias.md`](../memoria/pendencias.md).
 
 ### Fora do roadmap
 

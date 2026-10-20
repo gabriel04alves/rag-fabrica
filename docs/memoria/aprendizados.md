@@ -13,6 +13,7 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 - **2026-10-18:** o ChromaDB exige nome de collection com 3 a 512 caracteres de `[a-zA-Z0-9._-]`, começando e terminando em letra ou número.
 - **2026-10-18:** o import-linter com `include_external_packages = true` também confere módulos da biblioteca padrão. Um contrato `forbidden` com `sqlite3` pega o import no núcleo.
 - **2026-10-18:** o import-linter só confere módulos de pacotes com `__init__.py`. As páginas do `st.navigation` em `app/app_pages/` precisam dele, ou os imports delas escapam dos contratos.
+- **2026-10-20:** o `AppTest` do Streamlit 1.59 não tem acessor para gráficos: `st.bar_chart` aparece como `UnknownElement` de tipo `vega_lite_chart`, não `arrow_vega_lite_chart`. Conte-os com `at.get("vega_lite_chart")` (SPEC-013).
 - **2026-10-18:** o `AppTest` do Streamlit não simula a seleção de linhas de `st.dataframe(on_select=...)`. Para uma ação que precisa de teste, use um widget de seleção (`st.multiselect`) ao lado da tabela.
 
 - **2026-10-18:** a organização `fabricadesoftware-ifc` recusa fine-grained token com validade acima de 366 dias (403 `FORBIDDEN` na GraphQL), mesmo para dados públicos. No GitHub, mudar a validade é regenerar o token, o que invalida o valor anterior (401 até trocar no `.env`).

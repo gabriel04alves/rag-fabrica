@@ -8,6 +8,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from dotenv import dotenv_values
 
@@ -29,6 +30,7 @@ from rag_fabrica.aplicacao.inventario import (
 )
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
+from rag_fabrica.aplicacao.painel import PainelDeUso
 from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil, SemearPerfil, parametros_iniciais
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
@@ -57,6 +59,10 @@ CHAVES = (
     "RAG_DIR_DADOS",
     "RAG_SAL_PSEUDONIMO",
 )
+
+
+# O dia do painel de uso é o de Araquari; o banco grava em UTC (SPEC-013).
+FUSO = ZoneInfo("America/Sao_Paulo")
 
 
 class ConfiguracaoInvalida(Exception):
@@ -105,6 +111,7 @@ class ServicosApp:
     listar_conversas: ListarConversas
     abrir_conversa: AbrirConversa
     perguntar: Perguntar
+    painel_de_uso: PainelDeUso
 
 
 @dataclass(frozen=True)
@@ -230,4 +237,5 @@ def montar_app(config: Configuracao) -> ServicosApp:
         listar_conversas=ListarConversas(conversas, pseudonimizador),
         abrir_conversa=AbrirConversa(conversas, pseudonimizador),
         perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio),
+        painel_de_uso=PainelDeUso(catalogo, relogio, FUSO),
     )
