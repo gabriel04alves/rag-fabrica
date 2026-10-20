@@ -28,9 +28,9 @@ O admin acompanha o uso numa página com os gráficos nativos do Streamlit e vê
 - [x] A página Admin › Painel mostra as consultas por dia, por projeto e por classe recuperada, com gráficos nativos do Streamlit.
 - [x] A página mostra o total de consultas, a taxa de abstenção, os erros e a mediana de latência e de tokens do período (C4, RNF09).
 - [x] O admin escolhe o período: últimos 7, 30 ou 90 dias, ou tudo.
-- [ ] A página lista as consultas que terminaram em abstenção, com data, projeto, escopo, classes recuperadas e a via da abstenção (limiar ou modelo), sem o texto da pergunta.
+- [x] A página lista as consultas que terminaram em abstenção, com data, projeto, escopo, classes recuperadas e a via da abstenção (limiar ou modelo), sem o texto da pergunta.
 - [x] A página lê `consultas` só por casos de uso, que conferem o papel de admin no núcleo (teste).
-- [ ] O texto da pergunta não sai do banco para o painel, e com ele nenhum e-mail (RNF04) nem segredo digitado (RF18) (teste).
+- [x] O texto da pergunta não sai do banco para o painel, e com ele nenhum e-mail (RNF04) nem segredo digitado (RF18) (teste).
 - [x] `uv run lint-imports` passa (RNF01).
 - [x] Testes passam.
 
@@ -95,20 +95,20 @@ Sem dependência nova e sem ADR: `zoneinfo` é da biblioteca padrão.
 
 ## Verificação
 
-**2026-10-20**, commit `a24d556`.
+**2026-10-20**, commit `55aaf7d`. Segunda rodada, depois da tarefa 7 (texto da pergunta fora do painel). A primeira, em `a24d556`, passou com a pergunta mascarada.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
 | Gráficos por dia, projeto e classe | Testes da agregação (fuso, dias vazios, classe contada uma vez por consulta); `AppTest` com 3 gráficos; `AppTest` e passo manual no app com o banco local | Passou |
-| Números do período e filtro | Testes da agregação e do período em dias locais; `AppTest` troca para Tudo. No banco local: 40 consultas, 32% de abstenção, 1 erro, 6,9 s e 1439 / 168 tokens nos três períodos, porque todas as consultas são dos últimos 3 dias | Passou |
-| Lista de abstenções com data, projeto, escopo e via | Teste da agregação e `AppTest` da tabela. No banco local: 6 perguntas, 2 sem via (gravadas antes da migração 10) | Passou |
+| Números do período e filtro | Testes da agregação e do período em dias locais; `AppTest` troca para Tudo. No banco local: 40 consultas, 32% de abstenção, 1 erro, 6,9 s e 1439 / 168 tokens, iguais nos três períodos porque todas as consultas são dos últimos 3 dias | Passou |
+| Lista de abstenções com data, projeto, escopo, classes e via, sem o texto | Teste da agregação e `AppTest` da tabela (colunas Data, Projeto, Escopo, Classes e Via). No banco local: 6 linhas, 2 sem via (gravadas antes da migração 10); passo manual confirmado pelo humano | Passou |
 | Papel de admin no núcleo | `test_usuario_comum_nao_ve_o_painel` (`AcessoNegado`) | Passou |
-| Sem e-mail e sem segredo | `test_sem_resposta_oculta_email_e_segredo_da_pergunta` e `test_painel_nao_mostra_email_nem_segredo`, com e-mail e token `ghp_` plantados; nenhum `@` na tabela do banco local | Passou |
+| Texto da pergunta, e-mail e segredo fora do painel | `test_o_painel_nao_carrega_o_texto_da_pergunta` (`ConsultaRegistrada` sem `pergunta`; e-mail e token `ghp_` plantados fora do `repr`) e `test_painel_nao_mostra_o_texto_da_pergunta`; no banco local, nenhuma das 6 perguntas e nenhum `@` na página | Passou |
 | `lint-imports` | `uv run lint-imports` | Passou |
 | Testes | `uv run pytest` | Passou |
 
 ```
-================ 510 passed, 1 deselected, 3 warnings in 17.77s ================
+================ 510 passed, 1 deselected, 3 warnings in 16.32s ================
 Contracts: 6 kept, 0 broken.
 ```
 
