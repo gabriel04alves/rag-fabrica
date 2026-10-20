@@ -48,3 +48,8 @@ def mascarar(texto: str) -> tuple[str, int]:
     total += n
     texto, n = _ATRIBUICAO.subn(rf"\g<1>\g<2>{MASCARA}\g<2>", texto)
     return texto, total + n
+
+
+def contem_segredo(texto: str) -> bool:
+    """Se o texto tem algo com cara de segredo, sem mascarar (decisão da SPEC-007)."""
+    return mascarar(texto)[1] > 0
