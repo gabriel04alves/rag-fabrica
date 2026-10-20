@@ -1,0 +1,26 @@
+"""Confere os arquivos da entrega com Docker Compose (SPEC-009, RNF05, RNF07)."""
+
+from pathlib import Path
+
+from rag_fabrica.composicao import CHAVES
+
+RAIZ = Path(__file__).resolve().parents[1]
+
+# O único valor do .env.example: o padrão de desenvolvimento, sobreposto no contêiner.
+VALORES_PADRAO = {"RAG_DIR_DADOS": "dados"}
+
+
+def _variaveis_do_exemplo() -> dict[str, str]:
+    linhas = (RAIZ / ".env.example").read_text(encoding="utf-8").splitlines()
+    pares = (linha.split("=", 1) for linha in linhas if linha.strip() and not linha.lstrip().startswith("#"))
+    return {chave.strip(): valor.strip() for chave, valor in pares}
+
+
+def test_env_example_lista_as_chaves_da_composicao():
+    assert set(_variaveis_do_exemplo()) == set(CHAVES)
+
+
+def test_env_example_nao_tem_valores():
+    preenchidas = {k: v for k, v in _variaveis_do_exemplo().items() if v and VALORES_PADRAO.get(k) != v}
+    assert preenchidas == {}
+
