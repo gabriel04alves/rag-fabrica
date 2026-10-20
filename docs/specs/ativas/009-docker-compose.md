@@ -89,7 +89,7 @@ Serve o RNF07 (sobe com um comando), o RNF08 (mesmo lock e Python 3.13) e o RNF0
 
 1. [x] Teste de entrega (`tests/test_entrega.py`): `.env.example` contra `CHAVES` e `.dockerignore` sem `.env` nem `dados/`; ajuste do `.env.example`.
 2. [x] `Dockerfile` e `.dockerignore`: imagem única com `git`, `uv` fixado, `uv sync --locked --no-dev`, usuário sem privilégio e `/dados`.
-3. [ ] `compose.yaml`: serviços `app` e `worker`, `env_file`, `RAG_DIR_DADOS=/dados`, volume `dados`, porta em `127.0.0.1`, healthcheck do app.
+3. [x] `compose.yaml`: serviços `app` e `worker`, `env_file`, `RAG_DIR_DADOS=/dados`, volume `dados`, porta em `127.0.0.1`, healthcheck do app.
 4. [ ] CI: job `imagem` com o `.env` sentinela, `test_ambiente.py` dentro da imagem e `docker compose config`.
 5. [ ] Documentação: README (como subir, dados, migração de `dados/`), `AGENTS.md` (comandos) e `visao-geral.md` (contêineres).
 
@@ -104,3 +104,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 ## Desvios e notas
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+
+- **2026-10-20, tarefa 1:** o teste do `.dockerignore` foi para o commit da tarefa 2, junto com o arquivo, para cada commit ficar verde.
+- **2026-10-20, tarefa 3:** dois acréscimos ao plano. O `compose.yaml` tem `name: rag-fabrica`, para o volume não levar o nome da pasta do clone (`tcc_dados`). A porta do host aceita `RAG_PORTA` (padrão 8501), porque nesta máquina a 8501 estava ocupada pelo `streamlit run` do desenvolvimento. A `RAG_PORTA` é do Compose, não da composição, e por isso não entra em `CHAVES` nem no `.env.example`; o README a explica.
+- **Sugestão:** tratar o SIGTERM no worker com parada limpa entre jobs (hoje o `recuperar_interrompidos` cobre a parada no meio de um job).

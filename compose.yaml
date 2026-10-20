@@ -1,0 +1,47 @@
+# App e worker com a mesma imagem e o mesmo volume (SPEC-009, ADR-0012).
+# Subir: docker compose up --build -d. O app fica em http://localhost:8501;
+# com a porta ocupada, RAG_PORTA=8502 docker compose up -d.
+
+name: rag-fabrica
+
+x-rag: &rag
+  build: .
+  image: rag-fabrica
+  # As chaves chegam em tempo de execução; o .env não entra na imagem (RNF05).
+  env_file: .env
+  environment:
+    # Sobrepõe o `dados` relativo do .env do desenvolvimento.
+    RAG_DIR_DADOS: /dados
+  volumes:
+    - dados:/dados
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *rag
+    command:
+      - streamlit
+      - run
+      - src/rag_fabrica/app/main.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+      - --server.fileWatcherType=none
+      - --browser.gatherUsageStats=false
+    # Só na máquina local: até o login da SPEC-014, todo acesso é o admin local.
+    ports:
+      - "127.0.0.1:${RAG_PORTA:-8501}:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  worker:
+    <<: *rag
+    command: ["rag-worker", "executar"]
+
+# Camada bruta (bruto/), Chroma (chroma/) e catálogo SQLite (catalogo.db).
+volumes:
+  dados:
