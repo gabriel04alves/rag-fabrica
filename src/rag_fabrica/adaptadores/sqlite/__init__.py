@@ -206,6 +206,7 @@ class CatalogoSqlite(_Banco):
                 "tipo_fonte": t.chunk.tipo_fonte.value,
                 "ramo": t.chunk.ramo,
                 "blob": t.chunk.blob,
+                "autores": list(t.chunk.autores),
                 "distancia": t.distancia,
             }
             for t in consulta.trechos
@@ -546,6 +547,7 @@ def _resposta_json(resposta: Resposta) -> str:
             "fontes_citadas": resposta.fontes_citadas,
             "abstencao": resposta.abstencao,
             "origem_abstencao": resposta.origem_abstencao.value if resposta.origem_abstencao else None,
+            "autores_sugeridos": list(resposta.autores_sugeridos),
             "fontes": [
                 {
                     "repositorio": [f.repositorio.owner, f.repositorio.nome],
@@ -556,6 +558,7 @@ def _resposta_json(resposta: Resposta) -> str:
                     "classe": f.classe.value,
                     "tipo_fonte": f.tipo_fonte.value,
                     "ramo": f.ramo,
+                    "autores": list(f.autores),
                 }
                 for f in resposta.fontes
             ],
@@ -576,6 +579,7 @@ def _resposta(texto: str) -> Resposta:
             classe=ClasseAtivo(f["classe"]),
             tipo_fonte=TipoFonte(f["tipo_fonte"]),
             ramo=f["ramo"],
+            autores=tuple(f.get("autores", ())),
         )
         for f in dados["fontes"]
     ]
@@ -586,6 +590,7 @@ def _resposta(texto: str) -> Resposta:
         dados["fontes_citadas"],
         dados["abstencao"],
         OrigemAbstencao(origem) if origem else None,
+        tuple(dados.get("autores_sugeridos", ())),
     )
 
 

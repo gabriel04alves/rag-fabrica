@@ -83,3 +83,11 @@ def test_instrucoes_pedem_o_marcador_quando_os_trechos_nao_respondem():
     from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO
 
     assert MARCADOR_ABSTENCAO in INSTRUCOES
+
+
+def test_trecho_com_autores_leva_o_atributo_e_a_regra_de_autoria():
+    chunk = replace(fakes.chunk("src/app.py", "x = 1"), autores=("@ana", "@beto"))
+    conteudo = montar_conteudo("Quem?", [Trecho(chunk, 0.1)])
+    assert 'autores="@ana, @beto"' in conteudo
+    assert "handle" in INSTRUCOES and "e-mail" in INSTRUCOES
+    assert "autores=" not in montar_conteudo("Quem?", [Trecho(fakes.chunk("a.py", "x"), 0.1)])

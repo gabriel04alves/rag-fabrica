@@ -287,6 +287,7 @@ class Resposta:
     fontes_citadas: bool = True
     abstencao: bool = False  # sem evidência que responda (RF14)
     origem_abstencao: OrigemAbstencao | None = None
+    autores_sugeridos: tuple[str, ...] = ()  # na abstenção, quem trabalhou na área (RF14)
 
 
 @dataclass(frozen=True)
