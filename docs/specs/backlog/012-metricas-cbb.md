@@ -5,7 +5,7 @@
 - **Requisitos:** RF15 (acurácia), RF13, RF16
 - **CBBs:** C1, C2, B4, C4
 - **ADRs relacionados:** ADR-0003, ADR-0004
-- **Depende de:** SPEC-010
+- **Depende de:** SPEC-010, SPEC-031
 - **Marco:** Avaliação (2026-11-01)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`

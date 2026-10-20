@@ -6,7 +6,7 @@
 - **CBBs:** Suporte, B2
 - **ADRs relacionados:** ADR-0003, ADR-0009, ADR-0010, ADR-0019
 - **Depende de:** SPEC-026, `pendência: ADR-0019`
-- **Marco:** Avaliação (2026-11-01)
+- **Marco:** Complementos
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 

@@ -6,7 +6,7 @@
 - **CBBs:** B2, Avaliação
 - **ADRs relacionados:** ADR-0004
 - **Depende de:** SPEC-002, SPEC-003, SPEC-024, `pendência: Golden`
-- **Marco:** Núcleo (2026-10-25)
+- **Marco:** Avaliação (2026-11-01)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
@@ -16,7 +16,7 @@ O golden ganha formato fixo e um validador que confere cada pergunta contra o ca
 
 ## Fora do escopo
 
-- Rodar a avaliação e calcular métricas (SPEC-010 e SPEC-011).
+- Rodar a avaliação e calcular métricas (SPEC-010, SPEC-031 e SPEC-011).
 - Completar as 50 perguntas: o golden cresce até a SPEC-010.
 - Gerar perguntas automaticamente: toda pergunta é escrita ou revisada pelo humano.
 
