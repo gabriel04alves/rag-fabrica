@@ -130,7 +130,7 @@ Sem servidor conhecido, a entrega documenta em `docs/testes-manuais/014-acesso-b
 - [x] 1. Domínio: `UsuarioCadastrado`, `Consentimento`, `normalizar_email`, as recusas e o termo versionado; porta `Usuarios` e o fake (testes).
 - [x] 2. Migração `012_usuarios.sql` e `UsuariosSqlite` (testes do adaptador).
 - [x] 3. Casos de uso `Entrar`, `RegistrarConsentimento`, `ListarUsuarios`, `SalvarUsuario` e `SemearAdmins`, com as regras de admin (testes).
-- [ ] 4. Segredos mascarados antes de gravar pergunta, reescrita, erro e mensagens (testes).
+- [x] 4. Segredos mascarados antes de gravar pergunta, reescrita, erro e mensagens (testes).
 - [ ] 5. Composição: modos de login, validações, `segredos_do_login`, semeadura dos admins e `ServicosApp` sem usuário fixo (testes, sem segredo no `repr`).
 - [ ] 6. Dependência `streamlit[auth]` e o lançador `app/servidor.py` com os segredos em memória (teste).
 - [ ] 7. Sessão e navegação: `sessao.py`, telas de entrada, sem acesso e consentimento, aviso do modo local, navegação por papel e páginas com o usuário da sessão (`AppTest`).
