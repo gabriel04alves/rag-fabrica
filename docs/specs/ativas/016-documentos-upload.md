@@ -116,7 +116,7 @@ Cada tarefa vira um commit, e cada tarefa de código tem teste.
 7. [x] Worker: `IndexarDocumento` e o job `documento` no `ExecutarProximoJob`, mais o contrato do import-linter e o `pypdf` nos proibidos, com testes (máscara antes do embedding, sem texto, só o worker grava).
 8. [x] `responder` e `Perguntar`: documentos do projeto no escopo, junção por origem, prompt e citação, com testes.
 9. [x] Composição: extrator, armazém e documentos no app e no worker, com teste.
-10. [ ] Interface: Documentos em Admin › Projetos, a página do documento e a fonte no chat, com `AppTest`.
+10. [x] Interface: Documentos em Admin › Projetos, a página do documento e a fonte no chat, com `AppTest`.
 11. [ ] Documentação: `visao-geral.md`, requisitos, glossário e o passo manual em `testes-manuais/`.
 
 ## Verificação

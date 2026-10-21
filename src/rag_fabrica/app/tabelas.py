@@ -1,5 +1,7 @@
 """Converte entidades em linhas de tabela para `st.dataframe`, sem Streamlit."""
 
+from rag_fabrica.aplicacao.documentos import EstadoDocumento
+
 from rag_fabrica.dominio import (
     Atividade,
     ClasseAtivo,
@@ -9,6 +11,7 @@ from rag_fabrica.dominio import (
     LinhaInventario,
     Painel,
     Papel,
+    StatusJob,
     Ramo,
     TipoJob,
     UsuarioCadastrado,
@@ -111,6 +114,43 @@ def tabela_repositorios(estados: list[EstadoRepositorio]) -> list[dict]:
             }
         )
     return linhas
+
+
+# No upload, a classe aparece pelo nome e pelo código da tese (ADR-0022).
+ROTULO_CLASSE_DOCUMENTO = {
+    ClasseAtivo.DOCUMENTACAO: "Documentação (A2)",
+    ClasseAtivo.REUNIOES: "Atas e planos (A4)",
+}
+
+_SITUACAO_DOCUMENTO = {
+    StatusJob.PENDENTE: "na fila",
+    StatusJob.EXECUTANDO: "indexando",
+    StatusJob.ERRO: "erro",
+}
+
+
+def situacao_documento(estado: EstadoDocumento) -> str:
+    job = estado.ultimo_job
+    if job and job.status in _SITUACAO_DOCUMENTO:
+        return _SITUACAO_DOCUMENTO[job.status]
+    return "indexado" if estado.documento.indexado else "sem índice"
+
+
+def tabela_documentos(estados: list[EstadoDocumento]) -> list[dict]:
+    """Os documentos de um projeto, sem o texto (RF18)."""
+    return [
+        {
+            "Documento": e.documento.nome,
+            "Classe": ROTULO_CLASSE_DOCUMENTO.get(e.documento.classe, e.documento.classe.value),
+            "Formato": e.documento.formato.value,
+            "Situação": situacao_documento(e),
+            "Partes": e.documento.partes or None,
+            "Chunks": e.documento.chunks or None,
+            "Indexado em": e.documento.indexado_em,
+            "Erro": e.erro or "",
+        }
+        for e in estados
+    ]
 
 
 def tabela_ramos(ramos: list[Ramo]) -> list[dict]:
