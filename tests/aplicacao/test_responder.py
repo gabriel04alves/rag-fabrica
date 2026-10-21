@@ -253,3 +253,13 @@ def test_resposta_traz_o_id_da_consulta_registrada(ambiente):
         USUARIO, "login", catalogo.listar_repositorios()
     )
     assert abstencao.abstencao and abstencao.consulta_id == 3
+
+
+def test_colchete_dentro_do_diagrama_nao_vira_citacao(ambiente):
+    # Um nó mermaid `A[1]` não é citação (RF12): só o [2] do texto cita.
+    diagrama = "```mermaid\nflowchart LR\n  A[1] --> B[2]\n  C[1, 3]\n```"
+    caso, _, catalogo = _responder(ambiente, f"O fluxo [2].\n\n{diagrama}\n\nFim [2, 2].")
+    resposta = caso(USUARIO, "login banco docker", catalogo.listar_repositorios())
+    assert resposta.texto == f"O fluxo [1].\n\n{diagrama}\n\nFim [1][1]."
+    assert len(resposta.fontes) == 1
+    assert resposta.fontes_citadas
