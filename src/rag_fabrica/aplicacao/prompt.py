@@ -84,8 +84,8 @@ def montar_conteudo(
     blocos = []
     for n, trecho in enumerate(trechos, start=1):
         chunk = trecho.chunk
-        fonte = chunk.fonte(ramos_padrao.get(chunk.repositorio.nome_completo, ""))
-        origem = f"{chunk.repositorio.nome_completo} · {fonte.rotulo()}"
+        fonte = chunk.fonte(ramos_padrao.get(chunk.origem, ""))
+        origem = f"{chunk.origem} · {fonte.rotulo()}"
         ramo = f' ramo="{fonte.ramo}"' if fonte.ramo else ""
         autores = f' autores="{", ".join(chunk.autores)}"' if chunk.autores else ""
         blocos.append(

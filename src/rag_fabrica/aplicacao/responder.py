@@ -7,7 +7,8 @@ trecho abaixo do limiar, o sistema se abstém sem chamar a resposta; com
 trechos que não respondem, o modelo abre com o marcador, e a resposta vira
 abstenção (RF14).
 Modelo, temperatura, top-k e limiar vêm da versão ativa do perfil, lida a
-cada pergunta (SPEC-006).
+cada pergunta (SPEC-006). Os documentos do projeto entram no escopo ao lado dos
+repositórios, buscados na collection de documentos com o filtro (SPEC-016).
 """
 
 import math
@@ -26,6 +27,7 @@ from rag_fabrica.aplicacao.prompt import (
 from rag_fabrica.aplicacao.segredos import contem_segredo, sem_segredos
 from rag_fabrica.dominio import (
     Consulta,
+    Documento,
     Fonte,
     Geracao,
     Mensagem,
@@ -90,10 +92,13 @@ class Responder:
         historico: Sequence[Mensagem] = (),
         projeto: Projeto | None = None,
         conversa_id: int | None = None,
+        documentos: Sequence[Documento] = (),
     ) -> Resposta:
+        """`documentos` são os do projeto; os ainda não indexados ficam de fora."""
         if not escopo:
             raise ValueError("O escopo precisa de ao menos um repositório")
-        self._exigir_mesmo_embedder(escopo)
+        documentos = [d for d in documentos if d.indexado]
+        self._exigir_mesmo_embedder(escopo, documentos)
         perfil = self._perfis.ativo()
         if perfil is None:
             raise RuntimeError("Nenhuma versão do perfil: a composição semeia a primeira")
@@ -117,7 +122,7 @@ class Responder:
                 registro.geracoes.append(geracao)
                 busca = " ".join(geracao.texto.split()) or pergunta
                 registro.reescrita = busca
-            registro.trechos, proximos = self._recuperar(busca, escopo, perfil)
+            registro.trechos, proximos = self._recuperar(busca, escopo, documentos, perfil)
             if registro.trechos:
                 geracao = self._gerador.gerar(
                     INSTRUCOES,
@@ -188,20 +193,28 @@ class Responder:
             )
         )
 
-    def _exigir_mesmo_embedder(self, escopo: Sequence[RepositorioIndexado]) -> None:
+    def _exigir_mesmo_embedder(
+        self, escopo: Sequence[RepositorioIndexado], documentos: Sequence[Documento]
+    ) -> None:
         """Vetores de modelos diferentes não se comparam, e a busca erraria sem aviso.
 
         O nome da collection traz o embedder entre `__` (`nome_colecao`, ADR-0003).
         """
         marca = f"__{self._embedder.nome}__"
-        if outros := [r.repositorio.nome_completo for r in escopo if marca not in r.colecao]:
+        outros = [r.repositorio.nome_completo for r in escopo if marca not in r.colecao]
+        outros += [d.nome for d in documentos if marca not in (d.colecao or "")]
+        if outros:
             raise ValueError(
                 f"Índice gerado por outro modelo de embedding em {', '.join(outros)}: "
                 f"reingira com `rag-worker ingerir <repo> --reprocessar`."
             )
 
     def _recuperar(
-        self, pergunta: str, escopo: Sequence[RepositorioIndexado], perfil: Perfil
+        self,
+        pergunta: str,
+        escopo: Sequence[RepositorioIndexado],
+        documentos: Sequence[Documento],
+        perfil: Perfil,
     ) -> tuple[list[Trecho], list[Trecho]]:
         """Os trechos abaixo do limiar e, para a sugestão de autores, os mais próximos de todos."""
         k, limiar = perfil.parametros.top_k, perfil.parametros.limiar
@@ -209,26 +222,37 @@ class Responder:
         # Top-k de cada collection; acima do limiar, o trecho não é evidência e
         # fica fora do contexto (RF14).
         todos = [t for repositorio in escopo for t in self._indice.buscar(repositorio.colecao, vetor, k)]
-        evidencia = juntar_trechos([t for t in todos if t.distancia <= limiar], k, len(escopo))
-        return evidencia, juntar_trechos(todos, k, len(escopo))
+        # A collection de documentos é uma só; o filtro deixa só os do projeto.
+        por_colecao: dict[str, list[int]] = {}
+        for documento in documentos:
+            por_colecao.setdefault(documento.colecao or "", []).append(documento.id)
+        for colecao, ids in por_colecao.items():
+            todos += self._indice.buscar(colecao, vetor, k, documentos=ids)
+        origens = len(escopo) + (1 if documentos else 0)
+        evidencia = juntar_trechos([t for t in todos if t.distancia <= limiar], k, origens)
+        return evidencia, juntar_trechos(todos, k, origens)
 
 
 def juntar_trechos(trechos: Sequence[Trecho], k: int, repositorios: int) -> list[Trecho]:
-    """Os k mais próximos, sem versões repetidas e sem um repositório dominar (RF06).
+    """Os k mais próximos, sem versões repetidas e sem uma origem dominar (RF06).
 
     Com todos os ramos, o mesmo caminho e intervalo de linhas pode vir em várias
-    versões; fica a mais próxima (revisão da SPEC-024). Com mais de um
-    repositório no escopo, nenhum passa de metade do k, arredondada para cima.
+    versões; fica a mais próxima (revisão da SPEC-024). Com mais de uma origem
+    no escopo, nenhuma passa de metade do k, arredondada para cima. A origem é
+    o repositório; os documentos do projeto contam como uma só (SPEC-016), e
+    `repositorios` conta as origens.
     PENDENTE: o limite é constante no código; pode ir para o perfil (SPEC-017).
     """
     limite = math.ceil(k / 2) if repositorios > 1 else k
-    vistos: set[tuple[str, str, int, int]] = set()
+    vistos: set[tuple] = set()
     por_repositorio: Counter[str] = Counter()
     juntos: list[Trecho] = []
     for trecho in sorted(trechos, key=lambda t: t.distancia):
         chunk = trecho.chunk
-        repositorio = chunk.repositorio.nome_completo
-        chave = (repositorio, chunk.caminho, chunk.linha_inicial, chunk.linha_final)
+        repositorio = chunk.origem
+        chave = (
+            repositorio, chunk.documento_id, chunk.parte, chunk.caminho, chunk.linha_inicial, chunk.linha_final
+        )
         if chave in vistos or por_repositorio[repositorio] >= limite:
             continue
         vistos.add(chave)
@@ -306,7 +330,7 @@ def _com_fontes(texto: str, trechos: Sequence[Trecho], ramos_padrao: Mapping[str
             return citacao.group(0)
         if n not in novo_numero:
             chunk = trechos[n - 1].chunk
-            fonte = chunk.fonte(ramos_padrao.get(chunk.repositorio.nome_completo, ""))
+            fonte = chunk.fonte(ramos_padrao.get(chunk.origem, ""))
             fontes.setdefault(fonte.permalink(), fonte)
             novo_numero[n] = list(fontes).index(fonte.permalink()) + 1
         return f"[{novo_numero[n]}]"
@@ -321,6 +345,6 @@ def _com_fontes(texto: str, trechos: Sequence[Trecho], ramos_padrao: Mapping[str
     consultadas: dict[str, Fonte] = {}
     for trecho in trechos:
         chunk = trecho.chunk
-        fonte = chunk.fonte(ramos_padrao.get(chunk.repositorio.nome_completo, ""))
+        fonte = chunk.fonte(ramos_padrao.get(chunk.origem, ""))
         consultadas.setdefault(fonte.permalink(), fonte)
     return Resposta(texto, list(consultadas.values()), fontes_citadas=False)

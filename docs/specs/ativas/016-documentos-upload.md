@@ -114,7 +114,7 @@ Cada tarefa vira um commit, e cada tarefa de código tem teste.
 5. [x] Chroma: `gravar_documento` e a busca filtrada pelos documentos, com testes.
 6. [x] Casos de uso do app: enviar, vincular, desvincular, listar, reenfileirar, abrir e baixar o original, com o papel conferido, com testes.
 7. [x] Worker: `IndexarDocumento` e o job `documento` no `ExecutarProximoJob`, mais o contrato do import-linter e o `pypdf` nos proibidos, com testes (máscara antes do embedding, sem texto, só o worker grava).
-8. [ ] `responder` e `Perguntar`: documentos do projeto no escopo, junção por origem, prompt e citação, com testes.
+8. [x] `responder` e `Perguntar`: documentos do projeto no escopo, junção por origem, prompt e citação, com testes.
 9. [ ] Composição: extrator, armazém e documentos no app e no worker, com teste.
 10. [ ] Interface: Documentos em Admin › Projetos, a página do documento e a fonte no chat, com `AppTest`.
 11. [ ] Documentação: `visao-geral.md`, requisitos, glossário e o passo manual em `testes-manuais/`.
@@ -132,4 +132,6 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
 
 - **Tarefa 5 junto com a 2:** o teste que confere que os adaptadores cumprem as portas falhava assim que a porta `IndiceVetorial` ganhou `gravar_documento` e o filtro. Os dois métodos do Chroma e o `FilaSqlite.ultimos_por_documento` entraram no commit da tarefa 2, para a suíte não ficar vermelha entre commits.
+- **Limite por origem com um repositório (tarefa 8):** com um repositório e documentos no projeto, o escopo passa a ter duas origens, e o limite `ceil(k/2)` vale para cada uma. Sem documentos, nada muda.
+- **Escopo registrado (tarefa 8):** `consultas.escopo` continua só com os repositórios, porque o painel o lê assim. Os documentos recuperados ficam em `consultas.ativos`, com o `documento_id`. Registrar os documentos do escopo, mesmo os não recuperados, fica para a SPEC-010, junto com o congelamento do índice.
 - **Sugestão:** apagar um documento do índice e trocar a classe depois do envio (fora do escopo).
