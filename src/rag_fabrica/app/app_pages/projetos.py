@@ -5,11 +5,12 @@ Remover um projeto só desfaz as associações; o índice dos repositórios fica
 
 import streamlit as st
 
+from rag_fabrica.app import sessao
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.dominio import AcessoNegado, Repositorio
 
 casos = servicos()
-usuario = casos.usuario
+usuario = sessao.usuario_atual()
 
 st.title("Projetos")
 

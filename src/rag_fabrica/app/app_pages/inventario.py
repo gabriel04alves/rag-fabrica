@@ -2,12 +2,13 @@
 
 import streamlit as st
 
+from rag_fabrica.app import sessao
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import tabela_inventario, tabela_jobs
 from rag_fabrica.dominio import AcessoNegado, Repositorio
 
 casos = servicos()
-usuario = casos.usuario
+usuario = sessao.usuario_atual()
 
 st.title("Inventário")
 

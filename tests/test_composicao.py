@@ -67,10 +67,10 @@ def test_monta_worker_e_app(tmp_path):
     servicos = composicao.montar_app(config)
     assert isinstance(servicos.responder, Responder)
     assert servicos.listar_repositorios() == []
-    assert servicos.usuario.papel is Papel.ADMIN
+    assert composicao.usuario_local().papel is Papel.ADMIN
     assert servicos.listar_projetos() == []
-    assert servicos.listar_conversas(servicos.usuario) == []
-    assert servicos.painel_de_uso(servicos.usuario, 7).por_dia[-1][1] == 0
+    assert servicos.listar_conversas(composicao.usuario_local()) == []
+    assert servicos.painel_de_uso(composicao.usuario_local(), 7).por_dia[-1][1] == 0
     assert composicao.FUSO.key == "America/Sao_Paulo"
     assert (tmp_path / "d" / "catalogo.db").exists()
 
@@ -108,7 +108,7 @@ def test_token_nao_vaza_para_jobs_quando_a_api_falha(tmp_path, monkeypatch):
                            f"GITHUB_ORG=fabrica-ifc\nRAG_DIR_DADOS={tmp_path}/d\n")
         )
         app = composicao.montar_app(config)
-        app.solicitar_inventario(app.usuario)
+        app.solicitar_inventario(composicao.usuario_local())
         job = composicao.montar_worker(config).executar()
     finally:
         servidor.fechar()
@@ -131,20 +131,20 @@ def test_app_e_worker_gerenciam_repositorios(tmp_path):
     )
     app = composicao.montar_app(config)
     repo = Repositorio("fabrica-ifc", "portal")
-    app.pausar_repositorio(app.usuario, repo, True)
+    app.pausar_repositorio(composicao.usuario_local(), repo, True)
     with pytest.raises(RepositorioPausado):
-        app.solicitar_sincronizacao(app.usuario, repo)
+        app.solicitar_sincronizacao(composicao.usuario_local(), repo)
     with pytest.raises(RepositorioPausado):
-        app.solicitar_reindexacao(app.usuario, repo)
-    app.solicitar_remocao(app.usuario, repo)
-    (estado,) = app.estado_dos_repositorios(app.usuario)
+        app.solicitar_reindexacao(composicao.usuario_local(), repo)
+    app.solicitar_remocao(composicao.usuario_local(), repo)
+    (estado,) = app.estado_dos_repositorios(composicao.usuario_local())
     assert estado.pausado and estado.ocupado
 
     job = composicao.montar_worker(config).executar()
 
     assert job.status is StatusJob.CONCLUIDO
     assert job.resultado == {"colecao": None, "removida": False}
-    assert app.estado_dos_repositorios(app.usuario) == []
+    assert app.estado_dos_repositorios(composicao.usuario_local()) == []
 
 
 def _config_app(tmp_path, extra: str = ""):
@@ -175,7 +175,7 @@ def test_semente_do_perfil_usa_o_modelo_do_env_uma_vez(tmp_path):
     [perfil] = PerfisSqlite(tmp_path / "d" / "catalogo.db").listar()
     assert (perfil.versao, perfil.parametros.modelo) == (1, "modelo-a")
 
-    nova = app.criar_versao_perfil(app.usuario, replace(perfil.parametros, temperatura=0.5))
+    nova = app.criar_versao_perfil(composicao.usuario_local(), replace(perfil.parametros, temperatura=0.5))
     assert nova.versao == 2
 
 

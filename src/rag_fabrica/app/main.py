@@ -1,13 +1,15 @@
-"""Ponto de entrada do app: navegação por papel (RF11, parcial).
+"""Ponto de entrada do app: entrada e navegação por papel (RF11, ADR-0002).
 
-Rodar com `uv run streamlit run src/rag_fabrica/app/main.py`. A interface só
-chama casos de uso, montados pela composição (RNF01). Esconder as páginas de
-admin não é a barreira: o núcleo confere o papel em cada caso de uso.
+Rodar com `uv run streamlit run src/rag_fabrica/app/servidor.py`, que entrega a
+configuração do login ao Streamlit. A interface só chama casos de uso, montados
+pela composição (RNF01). Esconder as páginas de admin não é a barreira: o núcleo
+confere o papel em cada caso de uso, e a entrada é conferida a cada execução.
 """
 
 import streamlit as st
 
 from rag_fabrica import composicao
+from rag_fabrica.app import sessao
 from rag_fabrica.app.servicos import servicos
 
 st.set_page_config(page_title="RAG da Fábrica", page_icon=":material/forum:")
@@ -18,8 +20,16 @@ except composicao.ConfiguracaoInvalida as erro:
     st.error(str(erro), title="Configuração incompleta")
     st.stop()
 
+usuario = sessao.entrar(casos)
+
+if casos.modo_login is composicao.ModoLogin.LOCAL:
+    st.warning(
+        "Modo local, sem login: todo acesso entra como o admin local. Use só nesta máquina.",
+        icon=":material/lock_open:",
+    )
+
 paginas = {"": [st.Page("app_pages/chat.py", title="Chat", icon=":material/forum:", default=True)]}
-if casos.usuario.e_admin:
+if usuario.e_admin:
     paginas["Admin"] = [
         st.Page("app_pages/inventario.py", title="Inventário", icon=":material/inventory_2:"),
         st.Page("app_pages/projetos.py", title="Projetos", icon=":material/folder:"),

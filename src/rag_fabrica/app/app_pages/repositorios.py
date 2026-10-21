@@ -9,6 +9,7 @@ from collections.abc import Callable
 
 import streamlit as st
 
+from rag_fabrica.app import sessao
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import tabela_ramos, tabela_repositorios
 from rag_fabrica.dominio import (
@@ -20,7 +21,7 @@ from rag_fabrica.dominio import (
 )
 
 casos = servicos()
-usuario = casos.usuario
+usuario = sessao.usuario_atual()
 
 st.title("Repositórios")
 

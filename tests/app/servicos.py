@@ -31,7 +31,7 @@ from rag_fabrica.aplicacao.usuarios import (
     RegistrarConsentimento,
     SalvarUsuario,
 )
-from rag_fabrica.dominio import Consentimento, Papel, Usuario, UsuarioCadastrado
+from rag_fabrica.dominio import Consentimento, Papel, UsuarioCadastrado
 from rag_fabrica.dominio.consentimento import VERSAO_TERMO
 from tests import fakes
 
@@ -46,7 +46,7 @@ def servicos_falsos(
     gerador=None,
     perfis=None,
     conversas=None,
-    usuario: Usuario | None = None,
+    papel: Papel = Papel.ADMIN,
     org: str | None = "fabrica-ifc",
     usuarios=None,
     modo_login: composicao.ModoLogin = composicao.ModoLogin.LOCAL,
@@ -61,7 +61,7 @@ def servicos_falsos(
     pseudonimizador = fakes.PseudonimizadorFalso()
     usuarios = usuarios if usuarios is not None else fakes.UsuariosFalsos(
         UsuarioCadastrado(
-            composicao.ID_LOCAL, Papel.ADMIN, True, datetime(2026, 10, 1, tzinfo=UTC),
+            composicao.ID_LOCAL, papel, True, datetime(2026, 10, 1, tzinfo=UTC),
             Consentimento(VERSAO_TERMO, datetime(2026, 10, 1, tzinfo=UTC)),
         )
     )
@@ -72,7 +72,6 @@ def servicos_falsos(
     return composicao.ServicosApp(
         responder=responder,
         listar_repositorios=ListarRepositorios(catalogo),
-        usuario=usuario or composicao.usuario_local(),
         org=org,
         listar_projetos=ListarProjetos(catalogo),
         escopo_do_projeto=EscopoDoProjeto(catalogo),

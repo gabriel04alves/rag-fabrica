@@ -130,7 +130,6 @@ class ServicosApp:
 
     responder: Responder
     listar_repositorios: ListarRepositorios
-    usuario: Usuario
     org: str | None
     listar_projetos: ListarProjetos
     escopo_do_projeto: EscopoDoProjeto
@@ -336,7 +335,6 @@ def montar_app(config: Configuracao) -> ServicosApp:
     return ServicosApp(
         responder=responder,
         listar_repositorios=ListarRepositorios(catalogo),
-        usuario=usuario_local(),
         org=config.github_org,
         listar_projetos=ListarProjetos(catalogo),
         escopo_do_projeto=EscopoDoProjeto(catalogo),
