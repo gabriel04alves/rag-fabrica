@@ -53,3 +53,16 @@ def test_compose_monta_o_env_em_vez_de_virar_variavel_do_conteiner():
     assert "env_file" not in compose
     assert "source: ../.env" in compose and "target: /app/.env" in compose
     assert "read_only: true" in compose and "create_host_path: false" in compose
+
+
+def test_compose_sobe_o_app_pelo_lancador_do_login():
+    # O `servidor.py` entrega a seção `[auth]` ao Streamlit em memória (SPEC-014).
+    compose = (RAIZ / "docker" / "compose.yaml").read_text(encoding="utf-8")
+    assert "src/rag_fabrica/app/servidor.py" in compose
+    assert "src/rag_fabrica/app/main.py" not in compose
+
+
+def test_nenhum_secrets_toml_versionado():
+    # O segredo do OAuth fica só no `.env` (RNF05, SPEC-014).
+    assert not list(RAIZ.glob(".streamlit/secrets.toml"))
+    assert not list((RAIZ / "src").rglob("secrets.toml"))

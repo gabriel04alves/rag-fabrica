@@ -33,13 +33,15 @@ services:
     command:
       - streamlit
       - run
-      - src/rag_fabrica/app/main.py
+      # O lançador entrega o login ao Streamlit em memória, a partir do .env (SPEC-014).
+      - src/rag_fabrica/app/servidor.py
       - --server.address=0.0.0.0
       - --server.port=8501
       - --server.headless=true
       - --server.fileWatcherType=none
       - --browser.gatherUsageStats=false
-    # Só na máquina local: até o login da SPEC-014, todo acesso é o admin local.
+    # Só na máquina local. Para o endereço público, um proxy com HTTPS na frente
+    # (RNF10): veja docs/testes-manuais/014-acesso-bolsistas.md.
     ports:
       - "127.0.0.1:${RAG_PORTA:-8501}:8501"
     healthcheck:
