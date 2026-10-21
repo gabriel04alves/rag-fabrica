@@ -212,3 +212,98 @@ def test_abstencao_mostra_a_sugestao_de_autores(app):
     at.chat_input[0].set_value("Qual o cronograma do projeto Zeppelin?").run()
     assert not at.exception
     assert any("Quem trabalhou na área: @ana." in i.value for i in at.info)
+
+
+def _feedbacks(servicos):
+    return servicos.avaliar_resposta._feedbacks
+
+
+def _comentar(at, texto: str):
+    # O formulário manda o texto junto com o envio, num run só, como o navegador.
+    at.text_area[0].set_value(texto)
+    [enviar] = [b for b in at.button if b.label == "Enviar"]
+    enviar.click().run()
+
+
+def test_resposta_tem_feedback_e_o_voto_fica_ligado_a_consulta(app):
+    servicos = _servicos("O login está em `login` [1].")
+    at = app(servicos)
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    assert not at.exception
+    [feedback] = at.feedback
+    assert feedback.value is None
+    assert not at.get("popover")  # o comentário só aparece depois do voto
+    feedback.set_value(1).run()
+    assert not at.exception
+    votos = _feedbacks(servicos).por_consulta
+    assert list(votos) == [len(servicos.responder._catalogo.consultas)]
+    assert votos[1].voto == 1 and votos[1].comentario == ""
+
+
+def test_votar_de_novo_troca_e_desmarcar_retira(app):
+    servicos = _servicos("O login está em `login` [1].")
+    at = app(servicos)
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    at.feedback[0].set_value(1).run()
+    at.feedback[0].set_value(0).run()
+    assert not at.exception
+    assert [f.voto for f in _feedbacks(servicos).por_consulta.values()] == [0]
+    at.feedback[0].set_value(None).run()
+    assert not at.exception
+    assert _feedbacks(servicos).por_consulta == {}
+
+
+def test_comentario_fica_gravado_com_o_voto(app):
+    servicos = _servicos("O login está em `login` [1].")
+    at = app(servicos)
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    at.feedback[0].set_value(0).run()
+    _comentar(at, "faltou o frontend")
+    assert not at.exception
+    [feedback] = _feedbacks(servicos).por_consulta.values()
+    assert (feedback.voto, feedback.comentario) == (0, "faltou o frontend")
+    at.feedback[0].set_value(1).run()  # votar de novo não apaga o comentário
+    [feedback] = _feedbacks(servicos).por_consulta.values()
+    assert (feedback.voto, feedback.comentario) == (1, "faltou o frontend")
+
+
+def test_abstencao_tambem_recebe_feedback(app):
+    servicos = _servicos("nunca")
+    perfis = servicos.responder._perfis
+    perfis.criar_versao(replace(perfis.ativo().parametros, limiar=0.0), fakes.RelogioFalso().agora())
+    at = app(servicos)
+    at.chat_input[0].set_value("Qual o cronograma do projeto Zeppelin?").run()
+    assert not at.exception
+    assert len(at.feedback) == 1
+
+
+def test_conversa_reaberta_mostra_o_voto_e_o_comentario(app):
+    servicos = _servicos("O login está em `login` [1].")
+    at = app(servicos)
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    at.chat_input[0].set_value("E o banco?").run()
+    at.feedback[1].set_value(0).run()
+    _comentar(at, "errou o arquivo")
+    [botao] = [b for b in at.sidebar.button if b.key and b.key.startswith("conversa-")]
+    at.sidebar.button[0].click().run()  # Nova conversa
+    at.button(key=botao.key).click().run()
+    assert not at.exception
+    assert [f.value for f in at.feedback] == [None, 0]
+    assert [t.value for t in at.text_area] == ["errou o arquivo"]
+
+
+def test_mensagem_antiga_sem_consulta_fica_sem_feedback(app):
+    from rag_fabrica.dominio import Mensagem, PapelMensagem, Resposta
+
+    servicos = _servicos("ok [1].")
+    at = app(servicos)
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    conversas = servicos.abrir_conversa._conversas
+    [conversa_id] = conversas.conversas
+    conversas.por_conversa[conversa_id] = [
+        Mensagem(PapelMensagem.USUARIO, "antiga", datetime(2026, 10, 1, tzinfo=UTC)),
+        Mensagem(PapelMensagem.ASSISTENTE, "resposta antiga", datetime(2026, 10, 1, tzinfo=UTC), Resposta("resposta antiga", [])),
+    ]
+    at.run()
+    assert not at.exception
+    assert len(at.feedback) == 0

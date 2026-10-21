@@ -1,10 +1,10 @@
-"""Chat com conversas salvas e escopo fixo por conversa (RF06, RF12, RF14, B3)."""
+"""Chat com conversas salvas e escopo fixo por conversa (RF06, RF12, RF14, RF17, B3)."""
 
 import streamlit as st
 
 from rag_fabrica.app import sessao
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.dominio import AcessoNegado, PapelMensagem, Resposta
+from rag_fabrica.dominio import TAMANHO_COMENTARIO, AcessoNegado, Feedback, PapelMensagem, Resposta, Voto
 
 casos = servicos()
 usuario = sessao.usuario_atual()
@@ -23,17 +23,61 @@ def fontes_em_markdown(resposta: Resposta) -> str:
     return "\n".join(linhas)
 
 
-def mostrar(papel: str, texto: str, resposta: Resposta | None = None) -> None:
+def avaliar(consulta_id: int, voto: Voto | None, comentario: str) -> None:
+    try:
+        casos.avaliar_resposta(usuario, consulta_id, voto, comentario)
+    except (ValueError, AcessoNegado) as erro:
+        st.toast(str(erro), icon=":material/error:")
+        return
+    st.toast("Avaliação registrada." if voto is not None else "Avaliação retirada.", icon=":material/check:")
+
+
+def votar(consulta_id: int, comentario: str) -> None:
+    # Votar de novo troca o voto e mantém o comentário; desmarcar retira os dois (RF17).
+    avaliar(consulta_id, st.session_state[f"feedback-{consulta_id}"], comentario)
+
+
+def avaliacao(consulta_id: int, feedback: Feedback | None) -> None:
+    """Voto e comentário opcional da resposta, ligados à consulta (RF17)."""
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.feedback(
+            "thumbs",
+            key=f"feedback-{consulta_id}",
+            default=feedback.voto if feedback else None,
+            on_change=votar,
+            args=(consulta_id, feedback.comentario if feedback else ""),
+        )
+        if feedback is None:
+            return
+        with st.popover("Comentar", icon=":material/chat:", type="tertiary"):
+            with st.form(f"comentario-{consulta_id}", border=False):
+                comentario = st.text_area(
+                    "Comentário (opcional)",
+                    value=feedback.comentario,
+                    max_chars=TAMANHO_COMENTARIO,
+                    placeholder="O que faltou ou ajudou nesta resposta?",
+                )
+                if st.form_submit_button("Enviar", icon=":material/send:"):
+                    avaliar(consulta_id, feedback.voto, comentario)
+                    st.rerun()
+
+
+def mostrar(
+    papel: str, texto: str, resposta: Resposta | None = None, feedback: Feedback | None = None
+) -> None:
     with st.chat_message(papel):
         if resposta and resposta.abstencao:
             # A abstenção não é resposta: aviso próprio, sem fontes (RF14).
             st.info(texto, icon=":material/search_off:")
-            return
-        st.markdown(texto)
-        if resposta and resposta.fontes:
-            if not resposta.fontes_citadas:
-                st.caption("O modelo não citou trechos; estas são as fontes consultadas.")
-            st.markdown(fontes_em_markdown(resposta))
+        else:
+            st.markdown(texto)
+            if resposta and resposta.fontes:
+                if not resposta.fontes_citadas:
+                    st.caption("O modelo não citou trechos; estas são as fontes consultadas.")
+                st.markdown(fontes_em_markdown(resposta))
+        # A abstenção também se avalia; as respostas de antes da SPEC-018 não têm consulta.
+        if resposta and resposta.consulta_id is not None:
+            avaliacao(resposta.consulta_id, feedback)
 
 
 def abrir(conversa_id: int | None) -> None:
@@ -96,8 +140,10 @@ if st.session_state.conversa_id is not None:
         f":material/folder: {conversa.projeto} · "
         + ", ".join(r.nome_completo for r in conversa.repositorios)
     )
+    votos = casos.feedback_da_conversa(usuario, conversa.id)
     for mensagem in mensagens:
-        mostrar(mensagem.papel.value, mensagem.texto, mensagem.resposta)
+        consulta_id = mensagem.resposta.consulta_id if mensagem.resposta else None
+        mostrar(mensagem.papel.value, mensagem.texto, mensagem.resposta, votos.get(consulta_id))
     if pergunta := st.chat_input("Pergunte sobre o projeto"):
         mostrar(PapelMensagem.USUARIO.value, pergunta)
         perguntar(conversa.id, pergunta)

@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from rag_fabrica import composicao
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
 from rag_fabrica.aplicacao.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
+from rag_fabrica.aplicacao.feedback import AvaliarResposta, FeedbackDaConversa
 from rag_fabrica.aplicacao.documentos import (
     AbrirDocumento,
     BaixarOriginal,
@@ -64,6 +65,7 @@ def servicos_falsos(
     modo_login: composicao.ModoLogin = composicao.ModoLogin.LOCAL,
     documentos=None,
     armazem=None,
+    feedbacks=None,
 ) -> composicao.ServicosApp:
     embedder = embedder or fakes.EmbedderFalso()
     indice = indice or fakes.IndiceFalso()
@@ -75,6 +77,7 @@ def servicos_falsos(
     pseudonimizador = fakes.PseudonimizadorFalso()
     documentos = documentos or fakes.DocumentosFalsos()
     armazem = armazem or fakes.ArmazemFalso()
+    feedbacks = feedbacks or fakes.FeedbacksFalsos(catalogo)
     usuarios = usuarios if usuarios is not None else fakes.UsuariosFalsos(
         UsuarioCadastrado(
             composicao.ID_LOCAL, papel, True, datetime(2026, 10, 1, tzinfo=UTC),
@@ -111,6 +114,8 @@ def servicos_falsos(
         listar_conversas=ListarConversas(conversas, pseudonimizador),
         abrir_conversa=AbrirConversa(conversas, pseudonimizador),
         perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio, documentos),
+        avaliar_resposta=AvaliarResposta(feedbacks, pseudonimizador, relogio),
+        feedback_da_conversa=FeedbackDaConversa(feedbacks, conversas, pseudonimizador),
         painel_de_uso=PainelDeUso(catalogo, relogio, composicao.FUSO),
         modo_login=modo_login,
         entrar=Entrar(usuarios),
