@@ -31,7 +31,7 @@ O usuário avalia cada resposta com `st.feedback` e um comentário opcional, e o
 - [x] Segredos no comentário são mascarados antes de gravar (RF18, teste).
 - [x] O termo de consentimento menciona as avaliações e os comentários, numa versão nova (RNF04, teste).
 - [x] Ao reabrir a conversa, cada resposta mostra o voto e o comentário já dados (`AppTest`).
-- [ ] Admin › Painel mostra, no período, o total de respostas avaliadas, a taxa de votos 👍 e quantas têm comentário, sem o texto do comentário (teste; tarefa 7).
+- [x] Admin › Painel mostra, no período, o total de respostas avaliadas, a taxa de votos 👍 e quantas têm comentário, sem o texto do comentário (teste; tarefa 7).
 - [x] `uv run lint-imports` passa (RNF01).
 - [x] Testes passam.
 
@@ -108,7 +108,7 @@ Cada tarefa vira um commit, e cada tarefa de código tem teste.
 
 ## Verificação
 
-Verificada em 2026-10-21 no commit `e3858ad`, com a árvore limpa.
+Verificada em 2026-10-21 no commit `dd4e2d9`, com a árvore limpa. A rodada anterior (`e3858ad`) cobriu os critérios 1 a 9; a tarefa 7 (revisão acadêmica) acrescentou o critério do painel, e todos foram conferidos de novo pela suíte inteira.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
@@ -120,13 +120,14 @@ Verificada em 2026-10-21 no commit `e3858ad`, com a árvore limpa.
 | Segredos mascarados no comentário (RF18) | `test_comentario_sai_com_os_segredos_mascarados` | Passou |
 | Termo cita avaliações e comentários, versão nova (RNF04) | `test_termo_cita_as_avaliacoes_e_os_comentarios`, `test_consentimento_de_versao_antiga_e_recusado` | Passou |
 | Conversa reaberta mostra voto e comentário | `test_conversa_reaberta_mostra_o_voto_e_o_comentario` e passo manual | Passou |
+| Admin › Painel mostra respostas avaliadas, taxa de 👍 e com comentário, sem o texto (tarefa 7) | `test_avaliacoes_do_periodo`, `test_o_painel_nao_carrega_o_comentario_nem_quem_votou`, `test_le_o_voto_e_se_ha_comentario_sem_o_texto`, `test_painel_mostra_as_avaliacoes_sem_o_comentario` | Passou |
 | `uv run lint-imports` passa (RNF01) | Comando | Passou |
 | Testes passam | `uv run pytest` | Passou |
 
 Saída real:
 
 ```text
-742 passed, 1 deselected, 5 warnings in 31.11s
+747 passed, 1 deselected, 5 warnings in 29.81s
 Contracts: 6 kept, 0 broken.
 ```
 
