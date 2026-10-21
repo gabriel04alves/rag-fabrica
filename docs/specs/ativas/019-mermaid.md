@@ -82,7 +82,7 @@ Um módulo novo no domínio, que separa e confere os diagramas, uma nota a mais 
 
 ## Tarefas
 
-- [ ] 1. Domínio: separar e conferir diagramas, com testes (`feat: split and validate mermaid diagrams in answers`).
+- [x] 1. Domínio: separar e conferir diagramas, com testes (`feat: split and validate mermaid diagrams in answers`).
 - [ ] 2. Prompt: gatilho de estrutura ou fluxo e nota do diagrama, com testes (`feat: ask for a mermaid diagram on structure and flow questions`).
 - [ ] 3. `responder`: citações só fora dos diagramas, com teste (`fix: ignore brackets inside mermaid diagrams when citing`).
 - [ ] 4. Chat: diagrama com `st.mermaid_chart` e o inválido como código, com `AppTest` (`feat: render mermaid diagrams in chat with code fallback`).
@@ -102,3 +102,4 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 
 - **Sugestão (SPEC-011):** decidir se o bloco mermaid sai da resposta antes do juiz do RAGAS ou se conta como afirmação. A escolha muda a fidelidade das perguntas de estrutura ou fluxo e precisa ir para o texto.
 - **Sugestão (SPEC-012 ou painel):** registrar em `consultas` se o diagrama foi pedido e se veio válido, para medir o gatilho.
+- **Tarefa 1:** a conferência também recusa, só no `flowchart`/`graph`, um parêntese ou colchete aberto no meio de um rótulo sem aspas (`A[Login (OAuth)]`), o erro mais comum do modelo, que o balanceamento sozinho deixaria passar. Formas como `A[(Banco)]` e `A([Fila])` seguem aceitas. No `erDiagram`, as chaves da cardinalidade (`||--o{`) ficam fora da contagem.
