@@ -1,6 +1,6 @@
 # SPEC-018: Feedback nas respostas
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-21)
 - **Tipo:** feat
 - **Requisitos:** RF17, RNF04, RF18
 - **CBBs:** C4
