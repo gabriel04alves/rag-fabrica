@@ -86,7 +86,7 @@ Um módulo novo no domínio, que separa e confere os diagramas, uma nota a mais 
 - [x] 2. Prompt: gatilho de estrutura ou fluxo e nota do diagrama, com testes (`feat: ask for a mermaid diagram on structure and flow questions`).
 - [x] 3. `responder`: citações só fora dos diagramas, com teste (`fix: ignore brackets inside mermaid diagrams when citing`).
 - [x] 4. Chat: diagrama com `st.mermaid_chart` e o inválido como código, com `AppTest` (`feat: render mermaid diagrams in chat with code fallback`).
-- [ ] 5. Documentação: visão geral, RF07, aprendizado e passo manual (`docs: document mermaid diagrams in answers`).
+- [x] 5. Documentação: visão geral, RF07, aprendizado e passo manual (`docs: document mermaid diagrams in answers`).
 
 ## Verificação
 
@@ -103,3 +103,4 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - **Sugestão (SPEC-011):** decidir se o bloco mermaid sai da resposta antes do juiz do RAGAS ou se conta como afirmação. A escolha muda a fidelidade das perguntas de estrutura ou fluxo e precisa ir para o texto.
 - **Sugestão (SPEC-012 ou painel):** registrar em `consultas` se o diagrama foi pedido e se veio válido, para medir o gatilho.
 - **Tarefa 1:** a conferência também recusa, só no `flowchart`/`graph`, um parêntese ou colchete aberto no meio de um rótulo sem aspas (`A[Login (OAuth)]`), o erro mais comum do modelo, que o balanceamento sozinho deixaria passar. Formas como `A[(Banco)]` e `A([Fila])` seguem aceitas. No `erDiagram`, as chaves da cardinalidade (`||--o{`) ficam fora da contagem.
+- **Tarefa 5:** o passo manual (diagrama desenhado numa pergunta de fluxo, com o Gemini) fica para o `/verificar`, que o executa ou o registra em `docs/testes-manuais/019-mermaid.md` se o ambiente não permitir.
