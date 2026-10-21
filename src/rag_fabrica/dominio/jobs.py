@@ -21,6 +21,7 @@ class TipoJob(StrEnum):
     INVENTARIO = "inventario"
     INGESTAO = "ingestao"  # sincronizar, ou reindexar com `reprocessar`
     REMOCAO = "remocao"
+    DOCUMENTO = "documento"  # extrai e indexa um documento enviado (RF04)
 
 
 class StatusJob(StrEnum):

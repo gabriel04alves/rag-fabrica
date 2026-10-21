@@ -107,7 +107,7 @@ Uma tabela nova de documentos e seus vínculos, uma collection a mais no Chroma,
 
 Cada tarefa vira um commit, e cada tarefa de código tem teste.
 
-1. [ ] Domínio: `FormatoDocumento`, `Documento`, `Parte`, classes permitidas, recusas, `TipoFonte.DOCUMENTO`, `TipoJob.DOCUMENTO` e a origem de documento em `Chunk` e `Fonte` (rótulo e link), com testes.
+1. [x] Domínio: `FormatoDocumento`, `Documento`, `Parte`, classes permitidas, recusas, `TipoFonte.DOCUMENTO`, `TipoJob.DOCUMENTO` e a origem de documento em `Chunk` e `Fonte` (rótulo e link), com testes.
 2. [ ] Portas `Documentos`, `ArmazemDocumentos` e `Extrator`, `IndiceVetorial.gravar_documento` e o filtro de `buscar`, `Fila.ultimos_por_documento` e os fakes.
 3. [ ] SQLite: migração 013, `DocumentosSqlite`, `ultimos_por_documento` e as fontes de documento em `consultas` e `mensagens`, com testes.
 4. [ ] Extrator (dependência `pypdf`; PDF por página, DOCX e Markdown por seção, recusas) e armazém em disco, com testes.

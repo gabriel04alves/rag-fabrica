@@ -5,6 +5,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
+from rag_fabrica.dominio.documentos import ORIGEM_DOCUMENTOS, ROTA_DOCUMENTO
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
 if TYPE_CHECKING:
@@ -20,6 +21,7 @@ class TipoFonte(StrEnum):
     PR = "pr"
     COMMIT = "commit"
     AUTORIA = "autoria"  # resumo de quem trabalhou no repositório ou num diretório (A5)
+    DOCUMENTO = "documento"  # enviado pelo admin, fora do GitHub (RF04)
 
     @property
     def e_arquivo(self) -> bool:
@@ -156,9 +158,13 @@ class RepositorioIndexado:
 
 @dataclass(frozen=True)
 class Fonte:
-    """Ativo citado numa resposta, com link permanente (RF12)."""
+    """Ativo citado numa resposta, com link permanente (RF12).
 
-    repositorio: Repositorio
+    O documento enviado não tem repositório: o link leva à página do app que
+    mostra a parte citada.
+    """
+
+    repositorio: Repositorio | None
     caminho: str
     sha: str
     linha_inicial: int
@@ -167,8 +173,20 @@ class Fonte:
     tipo_fonte: TipoFonte
     ramo: str = ""  # só quando não é o padrão: código de outro ramo não parece o atual
     autores: tuple[str, ...] = ()  # handles do GitHub (RF13)
+    # Só de documento: o id, o nome, o número da parte e o rótulo dela.
+    documento_id: int | None = None
+    documento: str = ""
+    parte: int = 0
+    rotulo_parte: str = ""
+
+    @property
+    def origem(self) -> str:
+        return self.repositorio.nome_completo if self.repositorio else ORIGEM_DOCUMENTOS
 
     def permalink(self) -> str:
+        if self.tipo_fonte is TipoFonte.DOCUMENTO:
+            return f"{ROTA_DOCUMENTO}?id={self.documento_id}&parte={self.parte}"
+        assert self.repositorio is not None
         if self.tipo_fonte is TipoFonte.AUTORIA:
             # O histórico do diretório no SHA ingerido; sem diretório, o do repositório.
             diretorio = self.caminho.removeprefix("autoria").strip("/")
@@ -194,13 +212,17 @@ class Fonte:
             case TipoFonte.AUTORIA:
                 diretorio = self.caminho.removeprefix("autoria").strip("/")
                 return f"autoria de {diretorio}/" if diretorio else "autoria do repositório"
+            case TipoFonte.DOCUMENTO:
+                return f"{self.documento}, {self.rotulo_parte}" if self.rotulo_parte else self.documento
         rotulo = f"{self.caminho}, L{self.linha_inicial}–L{self.linha_final}"
         return f"{rotulo} (ramo {self.ramo})" if self.ramo else rotulo
 
 
 @dataclass(frozen=True)
 class Chunk:
-    repositorio: Repositorio
+    """Trecho indexado. O de documento não tem repositório nem SHA (RF04)."""
+
+    repositorio: Repositorio | None
     caminho: str
     classe: ClasseAtivo
     sha: str
@@ -213,10 +235,22 @@ class Chunk:
     ramos: tuple[str, ...] = ()
     ramo: str = ""
     autores: tuple[str, ...] = ()  # handles de quem mais mexeu no caminho (A5)
+    # Só de documento; as linhas contam dentro da parte.
+    documento_id: int | None = None
+    documento: str = ""
+    parte: int = 0
+    rotulo_parte: str = ""
+
+    @property
+    def origem(self) -> str:
+        """O repositório ou, para todos os documentos, uma origem só (junção do RF06)."""
+        return self.repositorio.nome_completo if self.repositorio else ORIGEM_DOCUMENTOS
 
     @property
     def id(self) -> str:
         """O blob entra no id: o mesmo caminho pode ter outra versão noutro ramo."""
+        if self.documento_id is not None:
+            return f"doc-{self.documento_id}:{self.parte}:{self.linha_inicial}-{self.linha_final}"
         versao = f"@{self.blob[:12]}" if self.blob else ""
         return f"{self.caminho}{versao}:{self.linha_inicial}-{self.linha_final}"
 
@@ -233,6 +267,10 @@ class Chunk:
             tipo_fonte=self.tipo_fonte,
             ramo=self.ramo if fora_do_padrao else "",
             autores=self.autores,
+            documento_id=self.documento_id,
+            documento=self.documento,
+            parte=self.parte,
+            rotulo_parte=self.rotulo_parte,
         )
 
 
