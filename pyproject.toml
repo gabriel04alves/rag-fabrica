@@ -96,5 +96,6 @@ forbidden_modules = [
     "rag_fabrica.aplicacao.levantamento",
     "rag_fabrica.aplicacao.execucao",
     "rag_fabrica.aplicacao.remocao",
+    "rag_fabrica.aplicacao.indexacao_documentos",
 ]
 allow_indirect_imports = true

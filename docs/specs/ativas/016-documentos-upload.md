@@ -113,7 +113,7 @@ Cada tarefa vira um commit, e cada tarefa de código tem teste.
 4. [x] Extrator (dependência `pypdf`; PDF por página, DOCX e Markdown por seção, recusas) e armazém em disco, com testes.
 5. [x] Chroma: `gravar_documento` e a busca filtrada pelos documentos, com testes.
 6. [x] Casos de uso do app: enviar, vincular, desvincular, listar, reenfileirar, abrir e baixar o original, com o papel conferido, com testes.
-7. [ ] Worker: `IndexarDocumento` e o job `documento` no `ExecutarProximoJob`, mais o contrato do import-linter e o `pypdf` nos proibidos, com testes (máscara antes do embedding, sem texto, só o worker grava).
+7. [x] Worker: `IndexarDocumento` e o job `documento` no `ExecutarProximoJob`, mais o contrato do import-linter e o `pypdf` nos proibidos, com testes (máscara antes do embedding, sem texto, só o worker grava).
 8. [ ] `responder` e `Perguntar`: documentos do projeto no escopo, junção por origem, prompt e citação, com testes.
 9. [ ] Composição: extrator, armazém e documentos no app e no worker, com teste.
 10. [ ] Interface: Documentos em Admin › Projetos, a página do documento e a fonte no chat, com `AppTest`.

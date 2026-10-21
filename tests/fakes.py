@@ -545,5 +545,6 @@ class ExtratorFalso:
     def extrair(self, formato, conteudo) -> list[Parte]:
         texto = conteudo.decode("utf-8")
         if formato is FormatoDocumento.PDF:
+            texto = texto.removeprefix("%PDF-")
             return [Parte(n, p, pagina=n) for n, p in enumerate(texto.split("\f"), start=1)]
         return [Parte(1, texto)]

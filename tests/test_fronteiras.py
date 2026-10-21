@@ -63,3 +63,15 @@ def test_so_o_worker_escreve_o_progresso_do_job():
         if caminho not in definem and "registrar_progresso" in caminho.read_text(encoding="utf-8")
     }
     assert chamam == {"aplicacao/execucao.py"}
+
+
+def test_so_o_worker_grava_documento_no_indice():
+    """SPEC-016: fora da porta, dos adaptadores e do fake, só a indexação do worker grava documento."""
+    pacote = RAIZ / "src" / "rag_fabrica"
+    definem = {pacote / "portas" / "__init__.py", pacote / "adaptadores" / "chroma.py"}
+    chamam = {
+        caminho.relative_to(pacote).as_posix()
+        for caminho in pacote.rglob("*.py")
+        if caminho not in definem and "gravar_documento" in caminho.read_text(encoding="utf-8")
+    }
+    assert chamam == {"aplicacao/indexacao_documentos.py"}
