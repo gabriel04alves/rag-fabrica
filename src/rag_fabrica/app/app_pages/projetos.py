@@ -87,7 +87,7 @@ def documentos_do_projeto(projeto: Projeto) -> None:
             if st.button(
                 "Vincular", icon=":material/link:", key=f"vincular-{projeto.id}", disabled=escolhido is None
             ):
-                casos.vincular_documento(usuario, outros[escolhido], projeto.id)
+                casos.vincular_documento(usuario, projeto.id, [outros[escolhido]])
                 st.rerun()
     if estados:
         por_nome = {e.documento.nome: e for e in estados}
@@ -99,7 +99,7 @@ def documentos_do_projeto(projeto: Projeto) -> None:
             if st.button(
                 "Desvincular", icon=":material/link_off:", key=f"desvincular-{projeto.id}", disabled=estado is None
             ):
-                casos.desvincular_documento(usuario, estado.documento.id, projeto.id)
+                casos.desvincular_documento(usuario, projeto.id, [estado.documento.id])
                 st.rerun()
             if st.button(
                 "Tentar de novo",

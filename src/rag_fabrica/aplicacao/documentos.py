@@ -8,18 +8,22 @@ guardado uma vez, pelo hash do conteúdo, e vinculado a vários projetos.
 import hashlib
 import io
 import zipfile
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import PureWindowsPath
 
 from rag_fabrica.aplicacao.acesso import exigir_admin
+from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.dominio import (
     CLASSES_DE_DOCUMENTO,
+    DESCRICAO_MAXIMA,
     ClasseAtivo,
     Documento,
     FormatoDocumento,
     FormatoRecusado,
     Job,
     Parte,
+    StatusJob,
     TipoJob,
     Usuario,
 )
@@ -87,8 +91,26 @@ def _exigir_projeto(catalogo: Catalogo, projeto_id: int) -> None:
         raise ValueError(f"Projeto {projeto_id} não existe")
 
 
-def _enfileirar(fila: Fila, relogio: Relogio, usuario: Usuario, documento: Documento) -> Job:
-    return fila.enfileirar(TipoJob.DOCUMENTO, {"documento_id": documento.id}, usuario.id, relogio.agora())
+def _enfileirar(
+    fila: Fila, relogio: Relogio, usuario: Usuario, documento: Documento, tipo: TipoJob = TipoJob.DOCUMENTO
+) -> Job:
+    return fila.enfileirar(tipo, {"documento_id": documento.id}, usuario.id, relogio.agora())
+
+
+def _descricao(descricao: str) -> str:
+    """Opcional, curta e sem segredos: ela aparece na tela e vai para o índice (RF18)."""
+    descricao = " ".join(descricao.split())
+    if len(descricao) > DESCRICAO_MAXIMA:
+        raise ValueError(f"A descrição passa de {DESCRICAO_MAXIMA} caracteres")
+    return sem_segredos(descricao)
+
+
+def _exigir_sem_remocao(fila: Fila, documento: Documento) -> Job | None:
+    """O último job do documento; recusa se a remoção está na fila."""
+    ultimo = fila.ultimos_por_documento().get(documento.id)
+    if ultimo is not None and ultimo.ativo and ultimo.tipo is TipoJob.REMOCAO_DOCUMENTO:
+        raise ValueError(f"{documento.nome} está sendo removido")
+    return ultimo
 
 
 @dataclass(frozen=True)
@@ -113,6 +135,10 @@ class EstadoDocumento:
     def erro(self) -> str | None:
         return self.ultimo_job.erro if self.ultimo_job else None
 
+    @property
+    def removendo(self) -> bool:
+        return self.ocupado and self.ultimo_job.tipo is TipoJob.REMOCAO_DOCUMENTO
+
 
 class EnviarDocumento:
     def __init__(
@@ -125,12 +151,20 @@ class EnviarDocumento:
         self._relogio = relogio
 
     def __call__(
-        self, usuario: Usuario, projeto_id: int, nome: str, conteudo: bytes, classe: ClasseAtivo
+        self,
+        usuario: Usuario,
+        projeto_id: int,
+        nome: str,
+        conteudo: bytes,
+        classe: ClasseAtivo,
+        descricao: str = "",
     ) -> Envio:
+        """O documento repetido só ganha o vínculo; a descrição dele não muda."""
         exigir_admin(usuario)
         _exigir_projeto(self._catalogo, projeto_id)
         if classe not in CLASSES_DE_DOCUMENTO:
             raise ValueError("A classe do documento é documentação (A2) ou atas e planos (A4)")
+        descricao = _descricao(descricao)
         formato = formato_do_arquivo(nome, conteudo)
         hash = hashlib.sha256(conteudo).hexdigest()
         if existente := self._documentos.por_hash(hash):
@@ -139,7 +173,7 @@ class EnviarDocumento:
             return Envio(_exigir_documento(self._documentos, existente.id), novo=False, job=None)
         self._armazem.guardar_original(hash, formato, conteudo)
         documento = self._documentos.registrar(
-            _nome(nome), formato, classe, hash, len(conteudo), self._relogio.agora()
+            _nome(nome), formato, classe, hash, len(conteudo), self._relogio.agora(), descricao
         )
         self._documentos.vincular(documento.id, projeto_id)
         job = _enfileirar(self._fila, self._relogio, usuario, documento)
@@ -147,26 +181,96 @@ class EnviarDocumento:
 
 
 class VincularDocumento:
+    """Vincula vários documentos já enviados a um projeto; todos existem, ou nenhum entra."""
+
     def __init__(self, documentos: Documentos, catalogo: Catalogo):
         self._documentos = documentos
         self._catalogo = catalogo
 
-    def __call__(self, usuario: Usuario, documento_id: int, projeto_id: int) -> None:
+    def __call__(self, usuario: Usuario, projeto_id: int, documento_ids: Sequence[int]) -> None:
         exigir_admin(usuario)
-        _exigir_documento(self._documentos, documento_id)
         _exigir_projeto(self._catalogo, projeto_id)
-        self._documentos.vincular(documento_id, projeto_id)
+        for documento_id in documento_ids:
+            _exigir_documento(self._documentos, documento_id)
+        for documento_id in documento_ids:
+            self._documentos.vincular(documento_id, projeto_id)
 
 
 class DesvincularDocumento:
-    """Tira o documento do projeto. Sem projeto, ele sai da busca; o índice fica."""
+    """Tira documentos do projeto. Sem projeto, um documento sai da busca; o índice fica."""
 
     def __init__(self, documentos: Documentos):
         self._documentos = documentos
 
-    def __call__(self, usuario: Usuario, documento_id: int, projeto_id: int) -> None:
+    def __call__(self, usuario: Usuario, projeto_id: int, documento_ids: Sequence[int]) -> None:
         exigir_admin(usuario)
-        self._documentos.desvincular(documento_id, projeto_id)
+        for documento_id in documento_ids:
+            self._documentos.desvincular(documento_id, projeto_id)
+
+
+class EditarDescricao:
+    """Troca a descrição e reindexa, porque ela vai no cabeçalho dos chunks."""
+
+    def __init__(self, documentos: Documentos, fila: Fila, relogio: Relogio):
+        self._documentos = documentos
+        self._fila = fila
+        self._relogio = relogio
+
+    def __call__(self, usuario: Usuario, documento_id: int, descricao: str) -> Job | None:
+        """O job novo, ou `None` se um job pendente já vai ler a descrição nova."""
+        exigir_admin(usuario)
+        documento = _exigir_documento(self._documentos, documento_id)
+        ultimo = _exigir_sem_remocao(self._fila, documento)
+        self._documentos.atualizar_descricao(documento_id, _descricao(descricao))
+        if ultimo is not None and ultimo.status is StatusJob.PENDENTE:
+            return None
+        return _enfileirar(self._fila, self._relogio, usuario, documento)
+
+
+class EnviarVersao:
+    """Versão nova do mesmo documento: id, nome, classe e vínculos ficam (SPEC-016).
+
+    O original anterior fica no disco, para reproduzir consultas antigas (RNF03).
+    """
+
+    def __init__(self, documentos: Documentos, armazem: ArmazemDocumentos, fila: Fila, relogio: Relogio):
+        self._documentos = documentos
+        self._armazem = armazem
+        self._fila = fila
+        self._relogio = relogio
+
+    def __call__(self, usuario: Usuario, documento_id: int, nome: str, conteudo: bytes) -> Envio:
+        exigir_admin(usuario)
+        documento = _exigir_documento(self._documentos, documento_id)
+        _exigir_sem_remocao(self._fila, documento)
+        formato = formato_do_arquivo(nome, conteudo)
+        hash = hashlib.sha256(conteudo).hexdigest()
+        if hash == documento.hash:
+            raise ValueError(f"O arquivo é igual à versão atual de {documento.nome}")
+        if (outro := self._documentos.por_hash(hash)) is not None:
+            raise ValueError(f"Esse conteúdo já está guardado como {outro.nome}")
+        self._armazem.guardar_original(hash, formato, conteudo)
+        nova = self._documentos.registrar_versao(
+            documento_id, formato, hash, len(conteudo), self._relogio.agora()
+        )
+        return Envio(nova, novo=False, job=_enfileirar(self._fila, self._relogio, usuario, nova))
+
+
+class SolicitarRemocaoDocumento:
+    """Pede ao worker para tirar o documento do índice, do catálogo e do disco (RF02)."""
+
+    def __init__(self, documentos: Documentos, fila: Fila, relogio: Relogio):
+        self._documentos = documentos
+        self._fila = fila
+        self._relogio = relogio
+
+    def __call__(self, usuario: Usuario, documento_id: int) -> Job:
+        exigir_admin(usuario)
+        documento = _exigir_documento(self._documentos, documento_id)
+        ultimo = self._fila.ultimos_por_documento().get(documento_id)
+        if ultimo is not None and ultimo.ativo:
+            raise ValueError(f"{documento.nome} já está na fila do worker")
+        return _enfileirar(self._fila, self._relogio, usuario, documento, TipoJob.REMOCAO_DOCUMENTO)
 
 
 class ListarDocumentos:

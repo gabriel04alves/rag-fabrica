@@ -131,7 +131,7 @@ Cada tarefa vira um commit, e cada tarefa de código tem teste.
 Mudanças pedidas pelo humano no `/implementar` de 2026-10-21:
 
 12. [x] Domínio, portas e SQLite: descrição e versão do documento, migração 014 com `documentos_versoes`, `Documentos.atualizar_descricao`, `registrar_versao`, `versoes` e `remover`, `ArmazemDocumentos.apagar`, `IndiceVetorial.remover_documento`, `TipoJob.REMOCAO_DOCUMENTO` e a versão no `Chunk`, com testes.
-13. [ ] Casos de uso: envio com descrição, vincular e desvincular vários, editar a descrição, enviar versão nova e pedir a remoção, com o papel conferido, com testes.
+13. [x] Casos de uso: envio com descrição, vincular e desvincular vários, editar a descrição, enviar versão nova e pedir a remoção, com o papel conferido, com testes.
 14. [ ] Worker: descrição no cabeçalho e versão no metadado dos chunks, e o `RemoverDocumento` no job `remocao_documento`, com testes.
 15. [ ] Interface: envio de vários arquivos com descrição e vínculo múltiplo em Admin › Projetos; página Admin › Documentos (descrição, versão nova, projetos, remover com confirmação); versão e descrição na página do documento, com `AppTest`.
 16. [ ] Documentação: `visao-geral.md`, RF04, glossário e o passo manual.

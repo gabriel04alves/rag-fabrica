@@ -9,9 +9,12 @@ from rag_fabrica.aplicacao.documentos import (
     AbrirDocumento,
     BaixarOriginal,
     DesvincularDocumento,
+    EditarDescricao,
     EnviarDocumento,
+    EnviarVersao,
     ListarDocumentos,
     ReindexarDocumento,
+    SolicitarRemocaoDocumento,
     VincularDocumento,
     formato_do_arquivo,
 )
@@ -133,21 +136,23 @@ def test_envio_recusa_projeto_inexistente(amb):
         amb.enviar(ADMIN, 99, "a.md", b"x", ClasseAtivo.DOCUMENTACAO)
 
 
-def test_vincular_e_desvincular(amb):
-    envio = amb.enviar(ADMIN, amb.portal.id, "a.md", b"x", ClasseAtivo.DOCUMENTACAO)
-    VincularDocumento(amb.documentos, amb.catalogo)(ADMIN, envio.documento.id, amb.news.id)
-    assert amb.documentos.obter(envio.documento.id).projetos == (amb.portal.id, amb.news.id)
-    DesvincularDocumento(amb.documentos)(ADMIN, envio.documento.id, amb.portal.id)
-    assert amb.documentos.obter(envio.documento.id).projetos == (amb.news.id,)
+def test_vincular_e_desvincular_varios_de_uma_vez(amb):
+    a = amb.enviar(ADMIN, amb.portal.id, "a.md", b"x", ClasseAtivo.DOCUMENTACAO).documento
+    b = amb.enviar(ADMIN, amb.portal.id, "b.md", b"y", ClasseAtivo.DOCUMENTACAO).documento
+    VincularDocumento(amb.documentos, amb.catalogo)(ADMIN, amb.news.id, [a.id, b.id])
+    assert [d.nome for d in amb.documentos.listar(amb.news.id)] == ["a.md", "b.md"]
+    DesvincularDocumento(amb.documentos)(ADMIN, amb.portal.id, [a.id, b.id])
+    assert amb.documentos.listar(amb.portal.id) == []
 
 
 def test_vincular_recusa_documento_ou_projeto_inexistente(amb):
     vincular = VincularDocumento(amb.documentos, amb.catalogo)
-    with pytest.raises(ValueError, match="Documento"):
-        vincular(ADMIN, 99, amb.portal.id)
     envio = amb.enviar(ADMIN, amb.portal.id, "a.md", b"x", ClasseAtivo.DOCUMENTACAO)
+    with pytest.raises(ValueError, match="Documento"):
+        vincular(ADMIN, amb.news.id, [envio.documento.id, 99])
+    assert amb.documentos.listar(amb.news.id) == []  # nada vinculado com um id inválido
     with pytest.raises(ValueError, match="Projeto"):
-        vincular(ADMIN, envio.documento.id, 99)
+        vincular(ADMIN, 99, [envio.documento.id])
 
 
 def test_listar_traz_o_ultimo_job_de_cada_documento(amb):
@@ -186,7 +191,7 @@ def test_abrir_documento_traz_as_partes_mascaradas(amb):
 
 def test_abrir_documento_fora_de_projeto_so_para_admin(amb):
     envio = amb.enviar(ADMIN, amb.portal.id, "a.md", b"x", ClasseAtivo.DOCUMENTACAO)
-    DesvincularDocumento(amb.documentos)(ADMIN, envio.documento.id, amb.portal.id)
+    DesvincularDocumento(amb.documentos)(ADMIN, amb.portal.id, [envio.documento.id])
     abrir = AbrirDocumento(amb.documentos, amb.armazem)
     with pytest.raises(ValueError, match="não existe"):
         abrir(USUARIO, envio.documento.id)
@@ -207,8 +212,13 @@ def test_casos_de_admin_conferem_o_papel_no_nucleo(amb):
     envio = amb.enviar(ADMIN, amb.portal.id, "a.md", b"x", ClasseAtivo.DOCUMENTACAO)
     chamadas = [
         lambda: amb.enviar(USUARIO, amb.portal.id, "b.md", b"y", ClasseAtivo.DOCUMENTACAO),
-        lambda: VincularDocumento(amb.documentos, amb.catalogo)(USUARIO, envio.documento.id, amb.news.id),
-        lambda: DesvincularDocumento(amb.documentos)(USUARIO, envio.documento.id, amb.portal.id),
+        lambda: VincularDocumento(amb.documentos, amb.catalogo)(USUARIO, amb.news.id, [envio.documento.id]),
+        lambda: DesvincularDocumento(amb.documentos)(USUARIO, amb.portal.id, [envio.documento.id]),
+        lambda: EditarDescricao(amb.documentos, amb.fila, amb.relogio)(USUARIO, envio.documento.id, "x"),
+        lambda: EnviarVersao(amb.documentos, amb.armazem, amb.fila, amb.relogio)(
+            USUARIO, envio.documento.id, "a.md", b"novo"
+        ),
+        lambda: SolicitarRemocaoDocumento(amb.documentos, amb.fila, amb.relogio)(USUARIO, envio.documento.id),
         lambda: ListarDocumentos(amb.documentos, amb.fila)(USUARIO, amb.portal.id),
         lambda: ReindexarDocumento(amb.documentos, amb.fila, amb.relogio)(USUARIO, envio.documento.id),
     ]
@@ -217,3 +227,80 @@ def test_casos_de_admin_conferem_o_papel_no_nucleo(amb):
             chamada()
     assert len(amb.documentos.documentos) == 1
     assert amb.documentos.obter(envio.documento.id).projetos == (amb.portal.id,)
+
+
+TOKEN = "ghp_" + "a1B2" * 9
+
+
+def test_envio_com_descricao_mascarada(amb):
+    envio = amb.enviar(
+        ADMIN, amb.portal.id, "a.md", b"x", ClasseAtivo.DOCUMENTACAO, descricao=f"  Plano do deploy {TOKEN} "
+    )
+    assert envio.documento.descricao == "Plano do deploy [segredo removido]"
+
+
+def test_descricao_longa_demais_e_recusada(amb):
+    with pytest.raises(ValueError, match="500"):
+        amb.enviar(ADMIN, amb.portal.id, "a.md", b"x", ClasseAtivo.DOCUMENTACAO, descricao="x" * 501)
+    assert not amb.documentos.documentos
+
+
+def test_editar_descricao_reindexa(amb):
+    envio = amb.enviar(ADMIN, amb.portal.id, "a.md", b"x", ClasseAtivo.DOCUMENTACAO)
+    editar = EditarDescricao(amb.documentos, amb.fila, amb.relogio)
+    # O job do envio ainda está pendente: ele já lê a descrição nova.
+    assert editar(ADMIN, envio.documento.id, "Guia do servidor") is None
+    assert amb.documentos.obter(envio.documento.id).descricao == "Guia do servidor"
+    amb.fila.concluir(envio.job.id, {}, amb.relogio.agora())
+    job = editar(ADMIN, envio.documento.id, "")
+    assert job.tipo is TipoJob.DOCUMENTO and job.parametros == {"documento_id": envio.documento.id}
+    assert amb.documentos.obter(envio.documento.id).descricao == ""
+
+
+def test_versao_nova_guarda_o_original_e_reindexa(amb):
+    envio = amb.enviar(ADMIN, amb.portal.id, "Manual.md", b"velho", ClasseAtivo.DOCUMENTACAO)
+    amb.fila.concluir(envio.job.id, {}, amb.relogio.agora())
+
+    nova = EnviarVersao(amb.documentos, amb.armazem, amb.fila, amb.relogio)(
+        ADMIN, envio.documento.id, "Manual-v2.pdf", pdf("novo")
+    )
+
+    documento = nova.documento
+    assert (documento.id, documento.nome, documento.versao, documento.formato) == (
+        envio.documento.id,
+        "Manual.md",
+        2,
+        FormatoDocumento.PDF,
+    )
+    assert documento.projetos == (amb.portal.id,)
+    assert amb.armazem.originais[(documento.hash, FormatoDocumento.PDF)] == pdf("novo")
+    assert (envio.documento.hash, FormatoDocumento.MARKDOWN) in amb.armazem.originais  # a anterior fica
+    assert nova.job.tipo is TipoJob.DOCUMENTO
+    assert [v.versao for v in amb.documentos.versoes(documento.id)] == [1, 2]
+
+
+def test_versao_igual_a_atual_ou_de_outro_documento_e_recusada(amb):
+    a = amb.enviar(ADMIN, amb.portal.id, "a.md", b"x", ClasseAtivo.DOCUMENTACAO).documento
+    amb.enviar(ADMIN, amb.portal.id, "b.md", b"y", ClasseAtivo.DOCUMENTACAO)
+    enviar = EnviarVersao(amb.documentos, amb.armazem, amb.fila, amb.relogio)
+    with pytest.raises(ValueError, match="igual à versão atual"):
+        enviar(ADMIN, a.id, "a.md", b"x")
+    with pytest.raises(ValueError, match="b.md"):
+        enviar(ADMIN, a.id, "a.md", b"y")
+    with pytest.raises(FormatoRecusado):
+        enviar(ADMIN, a.id, "a.txt", b"z")
+    assert amb.documentos.obter(a.id).versao == 1
+
+
+def test_remocao_vai_para_a_fila_e_recusa_com_job_ativo(amb):
+    envio = amb.enviar(ADMIN, amb.portal.id, "a.md", b"x", ClasseAtivo.DOCUMENTACAO)
+    remover = SolicitarRemocaoDocumento(amb.documentos, amb.fila, amb.relogio)
+    with pytest.raises(ValueError, match="fila"):
+        remover(ADMIN, envio.documento.id)
+    amb.fila.concluir(envio.job.id, {}, amb.relogio.agora())
+    job = remover(ADMIN, envio.documento.id)
+    assert (job.tipo, job.parametros) == (TipoJob.REMOCAO_DOCUMENTO, {"documento_id": envio.documento.id})
+    [estado] = ListarDocumentos(amb.documentos, amb.fila)(ADMIN, amb.portal.id)
+    assert estado.removendo
+    with pytest.raises(ValueError, match="removido"):
+        EnviarVersao(amb.documentos, amb.armazem, amb.fila, amb.relogio)(ADMIN, envio.documento.id, "a.md", b"z")
