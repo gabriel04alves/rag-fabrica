@@ -19,4 +19,4 @@ Passo manual do critério "Uma pergunta no escopo do projeto cita o documento en
 
 ## Resultado
 
-A executar no `/verificar`. Se o humano adiar o passo, ele entra na lista de pendentes do [`README.md`](README.md).
+2026-10-21, commit `dd05829`: passou, executado pelo humano no `/verificar`.

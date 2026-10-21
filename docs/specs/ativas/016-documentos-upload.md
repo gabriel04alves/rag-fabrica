@@ -27,15 +27,15 @@ O admin envia documentos técnicos (PDF com texto, DOCX e Markdown) na página d
 
 ## Pronto quando
 
-- [ ] O upload aceita PDF com camada de texto, DOCX e Markdown, até 20 MB, e recusa os demais formatos, o arquivo vazio e o PDF sem texto com mensagem clara em português (teste).
-- [ ] O original vai para o disco (`bruto/documentos/`), e o texto, mascarado pelo filtro de segredos, vai para a collection de documentos pelo worker, num job (RF02, RF18, teste).
-- [ ] O admin escolhe a classe no upload, entre A2 e A4; outra classe é recusada no núcleo (RF15, ADR-0022, teste).
-- [ ] Um documento é guardado uma vez, pelo hash do conteúdo, e pode ser vinculado a vários projetos e desvinculado deles; a busca filtra pelos documentos do projeto da conversa (teste).
-- [ ] Enviar, vincular, desvincular e reenfileirar conferem o papel de admin no núcleo (RF11, teste).
-- [ ] A citação de documento mostra o nome e a página (PDF) ou a seção (DOCX e Markdown) e leva à página do documento no app, com o texto mascarado do trecho; só o admin baixa o original (RF12, RF18, teste).
-- [ ] Uma pergunta no escopo do projeto cita o documento enviado, com nome e página (RF04, RF12; passo manual).
-- [ ] `uv run lint-imports` passa, com a indexação de documentos fora do alcance da interface e o `pypdf` só nos adaptadores (RNF01, RF02).
-- [ ] Testes passam.
+- [x] O upload aceita PDF com camada de texto, DOCX e Markdown, até 20 MB, e recusa os demais formatos, o arquivo vazio e o PDF sem texto com mensagem clara em português (teste).
+- [x] O original vai para o disco (`bruto/documentos/`), e o texto, mascarado pelo filtro de segredos, vai para a collection de documentos pelo worker, num job (RF02, RF18, teste).
+- [x] O admin escolhe a classe no upload, entre A2 e A4; outra classe é recusada no núcleo (RF15, ADR-0022, teste).
+- [x] Um documento é guardado uma vez, pelo hash do conteúdo, e pode ser vinculado a vários projetos e desvinculado deles; a busca filtra pelos documentos do projeto da conversa (teste).
+- [x] Enviar, vincular, desvincular e reenfileirar conferem o papel de admin no núcleo (RF11, teste).
+- [x] A citação de documento mostra o nome e a página (PDF) ou a seção (DOCX e Markdown) e leva à página do documento no app, com o texto mascarado do trecho; só o admin baixa o original (RF12, RF18, teste).
+- [x] Uma pergunta no escopo do projeto cita o documento enviado, com nome e página (RF04, RF12; passo manual).
+- [x] `uv run lint-imports` passa, com a indexação de documentos fora do alcance da interface e o `pypdf` só nos adaptadores (RNF01, RF02).
+- [x] Testes passam.
 
 Mudanças em relação ao rascunho:
 
@@ -121,7 +121,29 @@ Cada tarefa vira um commit, e cada tarefa de código tem teste.
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**2026-10-21, commit `dd05829`.**
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Formatos aceitos e recusados, com mensagem em português | `tests/aplicacao/test_documentos.py` (formatos, `.txt`, assinatura errada, vazio, acima de 20 MB) e `tests/aplicacao/test_indexacao_documentos.py` (PDF sem texto) | Passou |
+| Original no disco; texto mascarado indexado pelo worker | `test_envio_guarda_o_original_registra_vincula_e_enfileira`, `test_mascara_antes_do_embedding_e_das_partes_gravadas`, `test_so_o_worker_grava_documento_no_indice`, `test_app_envia_documento_e_o_worker_indexa` (SQLite e Chroma reais) | Passou |
+| Classe A2 ou A4 | `test_envio_recusa_classe_fora_de_a2_e_a4`, `test_classe_fora_de_a2_e_a4_e_recusada_pelo_banco`, `AppTest` com as duas opções | Passou |
+| Guardado uma vez, vínculos e filtro por projeto | `test_envio_repetido_guarda_uma_vez_e_so_vincula`, testes SQLite de vínculo e cascata, `test_busca_filtra_pelos_documentos_do_projeto` (Chroma), `test_documento_de_outro_projeto_nao_entra` | Passou |
+| Papel de admin no núcleo | `test_casos_de_admin_conferem_o_papel_no_nucleo`, `test_baixar_original_so_admin` | Passou |
+| Citação com nome e página ou seção, link e original só para o admin | `tests/dominio/test_documentos.py`, `test_cita_o_documento_do_projeto_com_nome_pagina_e_link`, `AppTest` da página do documento e do chat | Passou |
+| Pergunta no escopo cita o documento enviado | Passo manual do humano ([`testes-manuais/016-documentos-upload.md`](../../testes-manuais/016-documentos-upload.md)): envio pelo app, `rag-worker executar --uma-vez` e pergunta no chat | Passou |
+| `uv run lint-imports` | Comando | Passou: 6 contratos |
+| Testes | `uv run pytest` | Passou: 684 testes |
+
+```
+$ uv run pytest
+================ 684 passed, 1 deselected, 5 warnings in 26.78s ================
+$ uv run pytest -q <arquivos da SPEC-016>
+101 passed, 4 warnings in 4.73s
+$ uv run lint-imports
+A interface não executa trabalho do worker (RF02) KEPT
+Contracts: 6 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 

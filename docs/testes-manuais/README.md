@@ -17,3 +17,4 @@ Um arquivo por spec, com os passos, o que conferir e o resultado. Ao executar, p
 
 | Spec | Passo | Executado em | Resultado |
 | --- | --- | --- | --- |
+| SPEC-016 | Envio real, indexação pelo worker e citação com nome e página no chat | 2026-10-21 | Passou ([016-documentos-upload.md](016-documentos-upload.md)) |
