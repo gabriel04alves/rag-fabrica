@@ -5,7 +5,8 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-018** (feedback nas respostas) está em andamento na branch `feat/018-feedback`, com o plano aprovado em 2026-10-21 ([`ativas/`](../specs/ativas/018-feedback.md)).
+- **SPEC-018** (feedback nas respostas): tarefas concluídas em 2026-10-21 na branch `feat/018-feedback` ([`ativas/`](../specs/ativas/018-feedback.md), [PR #26](https://github.com/gabriel04alves/rag-fabrica/pull/26) em rascunho). Faltam o `/verificar` e o passo manual (votar e comentar uma resposta real). 742 testes e 6 contratos passam.
+  - Migração 15 (`feedback`): o app local pede de novo o aceite do termo, que agora está na versão 2.
   - Plano: `st.feedback` com polegar e comentário opcional em cada resposta, inclusive na abstenção. A tabela `feedback` tem o `consulta_id` como chave (migração 15), e votar de novo atualiza a linha. A porta `Feedbacks` e os casos de uso `AvaliarResposta` e `FeedbackDaConversa` conferem o dono no núcleo e mascaram o comentário. O `registrar_consulta` passa a devolver o id, e a `Resposta` guarda o `consulta_id`.
   - Decisão do humano: o termo de consentimento passa a citar as avaliações e os comentários, na versão 2. Todos aceitam de novo no próximo acesso.
 - **Roadmap revisado em 2026-10-21** (branch `docs/roadmap-2026-10-21`), a pedido do humano: SPEC-032 (embedder local, EmbeddingGemma 2 em CPU, Harrier-0.6b como alternativa; [ADR-0023](../adr/0023-embedder-local-embeddinggemma-2.md) Proposto), SPEC-033 (não regressão contra o Gemini, antes da SPEC-010), SPEC-034 (revisão da arquitetura, Complementos) e SPEC-035 (núcleo por FastAPI, por último no Bônus). A SPEC-027 foi reescrita para os embedders locais, e a SPEC-010 passa a depender das 032 e 033.
@@ -72,7 +73,7 @@ O roadmap de 2026-10-21 foi integrado à `dev` (PR #27) e trazido para a `feat/0
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. `/implementar` da SPEC-018.
+1. `/verificar` da SPEC-018.
 2. Revisão do PR #25 (e do #24, se ainda aberto) e `/merge`.
 3. Aceitar o ADR-0023 e `/plano 032` (embedder local), que vem antes do congelamento do índice avaliado (SPEC-010).
 4. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
@@ -161,3 +162,4 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-21 | SPEC-016 concluída |
 | 2026-10-21 | SPEC-018 (feedback nas respostas) planejada e aprovada; termo de consentimento na versão 2 por decisão do humano |
 | 2026-10-21 | Roadmap revisado: SPEC-032 (embedder local), 033 (não regressão), 034 (revisão da arquitetura) e 035 (FastAPI) novas; SPEC-027 reescrita; ADR-0023 proposto |
+| 2026-10-21 | SPEC-018: tarefas concluídas (domínio, SQLite, casos de uso, chat, termo na versão 2 e docs) |
