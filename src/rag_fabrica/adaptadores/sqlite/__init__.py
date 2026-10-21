@@ -276,14 +276,16 @@ class CatalogoSqlite(_Banco):
         # O banco grava em UTC; a data inicial vai em UTC para a comparação de texto valer.
         filtro, parametros = ("", ())
         if desde:
-            filtro, parametros = "WHERE criada_em >= ?", (desde.astimezone(UTC).isoformat(),)
+            filtro, parametros = "WHERE c.criada_em >= ?", (desde.astimezone(UTC).isoformat(),)
+        # Do feedback (RF17), só o voto e se há comentário: o texto não sai do banco.
         with closing(self._conectar()) as conexao:
             linhas = conexao.execute(
                 f"""
-                SELECT criada_em, escopo, ativos, latencia_ms, projeto_id, projeto,
-                       abstencao, origem_abstencao, erro, tokens_entrada, tokens_saida
-                FROM consultas {filtro}
-                ORDER BY criada_em, id
+                SELECT c.criada_em, c.escopo, c.ativos, c.latencia_ms, c.projeto_id, c.projeto,
+                       c.abstencao, c.origem_abstencao, c.erro, c.tokens_entrada, c.tokens_saida,
+                       f.voto, coalesce(f.comentario <> '', 0) AS comentada
+                FROM consultas c LEFT JOIN feedback f ON f.consulta_id = c.id {filtro}
+                ORDER BY c.criada_em, c.id
                 """,
                 parametros,
             ).fetchall()
@@ -680,6 +682,8 @@ def _consulta_registrada(linha: sqlite3.Row) -> ConsultaRegistrada:
         erro=linha["erro"] is not None,
         tokens_entrada=linha["tokens_entrada"],
         tokens_saida=linha["tokens_saida"],
+        voto=None if linha["voto"] is None else Voto(linha["voto"]),
+        comentada=bool(linha["comentada"]),
     )
 
 

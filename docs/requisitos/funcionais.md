@@ -114,6 +114,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 ### RF17 — Feedback
 
 - **Como:** `st.feedback` de polegar (voto 0 ou 1) em cada resposta, inclusive na abstenção, com comentário opcional depois do voto. Votar de novo troca o voto; desmarcar o retira, com o comentário. Só quem fez a pergunta avalia, conferido no núcleo, e o comentário tem os segredos mascarados (RF18). As respostas de antes da SPEC-018 ficam sem voto.
+- **Leitura:** Admin › Painel mostra, no período, as respostas avaliadas, a taxa de votos positivos e quantas têm comentário, sem o texto do comentário nem quem votou (revisão acadêmica da SPEC-018).
 - **Aceite:** o voto fica gravado na tabela `feedback`, ligado à linha de `consultas`, com o id pseudônimo (RNF04).
 
 ### RF18 — Filtro de segredos

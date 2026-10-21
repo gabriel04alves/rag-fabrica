@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
+from rag_fabrica.dominio.feedback import Voto
 from rag_fabrica.dominio.modelos import OrigemAbstencao
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
@@ -23,6 +24,9 @@ class ConsultaRegistrada:
     erro: bool = False
     tokens_entrada: int | None = None
     tokens_saida: int | None = None
+    # O feedback da resposta (RF17), sem o texto do comentário nem quem votou.
+    voto: Voto | None = None
+    comentada: bool = False
 
 
 @dataclass(frozen=True)
@@ -36,6 +40,9 @@ class Painel:
     mediana_latencia_ms: float | None
     mediana_tokens_entrada: float | None
     mediana_tokens_saida: float | None
+    avaliadas: int = 0  # respostas com voto (RF17)
+    comentadas: int = 0
+    taxa_positiva: float | None = None  # sobre as avaliadas
     por_dia: list[tuple[date, int]] = field(default_factory=list)
     por_projeto: list[tuple[str, int]] = field(default_factory=list)
     por_classe: list[tuple[ClasseAtivo, int]] = field(default_factory=list)

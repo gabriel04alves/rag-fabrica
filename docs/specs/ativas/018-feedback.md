@@ -104,7 +104,7 @@ Cada tarefa vira um commit, e cada tarefa de código tem teste.
 4. [x] Composição e interface: o widget e o comentário no chat, com `AppTest`.
 5. [x] Termo de consentimento: avaliações e comentários, versão 2, com teste.
 6. [x] Documentação: `visao-geral.md`, RF17, glossário e a nota da versão 2 do termo na pendência "Com o Fábio".
-7. [ ] Painel: caso de uso e números do feedback no Admin › Painel (respostas avaliadas, taxa de 👍, respostas com comentário), sem o texto do comentário nem o pseudônimo, com teste e `AppTest`. Veio da revisão acadêmica: sem leitura, o feedback do C4 não chega ao Cap. 5.
+7. [x] Painel: caso de uso e números do feedback no Admin › Painel (respostas avaliadas, taxa de 👍, respostas com comentário), sem o texto do comentário nem o pseudônimo, com teste e `AppTest`. Veio da revisão acadêmica: sem leitura, o feedback do C4 não chega ao Cap. 5.
 
 ## Verificação
 
@@ -161,3 +161,4 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
   - `FeedbackDaConversa` reaproveita `_da_pessoa` de `aplicacao/conversas.py` para conferir o dono, em vez de repetir a regra.
   - A versão do esquema subiu para 15, e os dois testes que conferem o `user_version` acompanharam.
   - O id da consulta vai para a `Resposta` também na CLI de avaliação, que usa o mesmo `responder` (RF19). Não muda o texto nem as fontes.
+- **`/implementar`, tarefa 7 (2026-10-21):** o painel lê o feedback pelo `Catalogo.listar_consultas`, com um `LEFT JOIN` em `feedback` que traz só o voto e se há comentário. A `ConsultaRegistrada` ganhou `voto` e `comentada`, e o `Painel`, `avaliadas`, `comentadas` e `taxa_positiva`. Assim o `PainelDeUso` não ganhou dependência nova, e o texto do comentário nem sai do banco. O período é o da consulta, como nos outros números do painel. No fake, `FeedbacksFalsos` grava no dicionário `feedback` do `CatalogoFalso`, o mesmo que o painel lê.

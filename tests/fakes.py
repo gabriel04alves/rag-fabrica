@@ -224,6 +224,7 @@ class CatalogoFalso:
     def __init__(self):
         self.repositorios: dict[str, RepositorioIndexado] = {}
         self.consultas: list[Consulta] = []
+        self.feedback: dict[int, Feedback] = {}  # a tabela `feedback`, pelo id da consulta
         self.inventario: list[LinhaInventario] = []
         self.projetos: dict[int, Projeto] = {}
         self._pausados: set[Repositorio] = set()
@@ -253,7 +254,9 @@ class CatalogoFalso:
 
     def listar_consultas(self, desde: datetime | None) -> list[ConsultaRegistrada]:
         return [
-            registrada(c) for c in self.consultas if desde is None or c.criada_em >= desde
+            registrada(c, self.feedback.get(i))
+            for i, c in enumerate(self.consultas, start=1)
+            if desde is None or c.criada_em >= desde
         ]
 
     def salvar_inventario(self, linhas) -> None:
@@ -284,7 +287,7 @@ class CatalogoFalso:
         return sorted(self.projetos.values(), key=lambda p: p.nome)
 
 
-def registrada(consulta: Consulta) -> ConsultaRegistrada:
+def registrada(consulta: Consulta, feedback: Feedback | None = None) -> ConsultaRegistrada:
     """O que o `CatalogoSqlite` devolveria da linha gravada por `registrar_consulta`."""
     resposta = consulta.resposta
     return ConsultaRegistrada(
@@ -299,6 +302,8 @@ def registrada(consulta: Consulta) -> ConsultaRegistrada:
         erro=consulta.erro is not None,
         tokens_entrada=consulta.tokens_entrada,
         tokens_saida=consulta.tokens_saida,
+        voto=feedback.voto if feedback else None,
+        comentada=bool(feedback and feedback.comentario),
     )
 
 
@@ -459,7 +464,7 @@ class FeedbacksFalsos:
 
     def __init__(self, catalogo: CatalogoFalso):
         self.catalogo = catalogo
-        self.por_consulta: dict[int, Feedback] = {}
+        self.por_consulta = catalogo.feedback  # a mesma tabela que o catálogo lê no painel
 
     def _consulta(self, consulta_id: int) -> Consulta | None:
         if 1 <= consulta_id <= len(self.catalogo.consultas):
