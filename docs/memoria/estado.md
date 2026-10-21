@@ -5,7 +5,7 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-016** (documentos técnicos por upload) está em andamento, com as 11 tarefas concluídas em 2026-10-21, em [`ativas/`](../specs/ativas/016-documentos-upload.md), na branch `feat/016-documentos-upload`, com o [PR #25](https://github.com/gabriel04alves/rag-fabrica/pull/25) em rascunho. 684 testes e 6 contratos passam. Falta o passo manual (envio real, worker e citação no chat), em [`testes-manuais/016-documentos-upload.md`](../testes-manuais/016-documentos-upload.md).
+- **SPEC-016** (documentos técnicos por upload) está em andamento em [`ativas/`](../specs/ativas/016-documentos-upload.md), na branch `feat/016-documentos-upload`, com o [PR #25](https://github.com/gabriel04alves/rag-fabrica/pull/25) em rascunho. A primeira verificação (`dd05829`) passou. Depois dela, o humano pediu vínculo de vários documentos, descrição opcional, gestão com remoção e versão nova: tarefas 12 a 16 concluídas em 2026-10-21 (migração 14, página Admin › Documentos, job `remocao_documento`), com 711 testes e 6 contratos. Os critérios novos esperam o `/verificar`, com um passo manual em [`testes-manuais/016-documentos-upload.md`](../testes-manuais/016-documentos-upload.md).
   - A pendência do RF04 foi fechada pelo humano: o upload aceita as classes A2 e A4, e a classe A4 só entra por ele ([ADR-0022](../adr/0022-classe-a4-pelo-upload.md), Proposto). A skill e a delimitação do Cap. 3 precisam acompanhar.
   - Plano: tabelas `documentos` e `documentos_projetos` (migração 13), uma collection de documentos filtrada pelo `documento_id`, portas `Documentos`, `ArmazemDocumentos` e `Extrator`, job `documento` no worker e a citação com nome e página (PDF) ou seção (DOCX e Markdown), com link para uma página oculta do app.
   - O app passa a gravar o original em `bruto/documentos/`; o Chroma continua só com o worker. Dependência nova: `pypdf`, só no adaptador.
@@ -63,7 +63,7 @@
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. `/verificar` da SPEC-016, com o passo manual do envio e da citação.
+1. `/verificar` da SPEC-016, com os critérios novos (tarefas 12 a 16) e o passo manual da versão nova e da remoção.
 2. Revisão do PR #24 e `/merge`.
 3. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
 4. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6).
@@ -146,3 +146,4 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-21 | SPEC-014 concluída |
 | 2026-10-21 | SPEC-016 (documentos por upload) planejada e aprovada; pendência do RF04 fechada com as classes A2 e A4 (ADR-0022 proposto) |
 | 2026-10-21 | SPEC-016: tarefas concluídas (domínio, portas, SQLite, extrator, Chroma, casos de uso, worker, `responder`, composição, interface e docs) |
+| 2026-10-21 | SPEC-016: mudanças do humano concluídas (vários documentos, descrição, versão nova, Admin › Documentos e remoção) |
