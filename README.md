@@ -63,7 +63,7 @@ Os arquivos do Docker ficam em [`docker/`](docker/). Para não repetir o `-f`, r
 O app fica em <http://localhost:8501>, só na própria máquina. Se a porta estiver ocupada, use outra: `RAG_PORTA=8502 docker compose up -d`.
 
 - **Dados:** a camada bruta, o Chroma e o `catalogo.db` ficam no volume `rag-fabrica_dados`, em `/dados` nos contêineres, e sobrevivem a `docker compose down`. `docker compose down -v` apaga o volume.
-- **Segredos:** o `.env` não entra na imagem; o Compose passa as variáveis aos contêineres em tempo de execução (RNF05). O `RAG_DIR_DADOS` do `.env` é ignorado no contêiner.
+- **Segredos:** o `.env` não entra na imagem; o Compose o monta só para leitura em `/app/.env`, em tempo de execução, e as chaves não viram variáveis do contêiner nem aparecem no `docker inspect` (RNF05). Por isso, o `.env` precisa existir antes do `up`. O `RAG_DIR_DADOS` do `.env` é ignorado no contêiner.
 - **Worker:** `docker compose logs -f worker` acompanha a fila. A CLI do worker roda no contêiner: `docker compose run --rm worker rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]`.
 - **Dados que já existem em `dados/`:** com a pilha parada, copie-os para o volume com `docker compose run --rm -v "$PWD/dados:/origem:ro" worker cp -a /origem/. /dados/`.
 - **Atualizar:** depois de um `git pull`, `docker compose up --build -d` reconstrói a imagem com o `uv.lock` novo.

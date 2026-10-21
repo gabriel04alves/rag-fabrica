@@ -11,13 +11,14 @@ x-rag: &rag
     context: ..
     dockerfile: docker/Dockerfile
   image: rag-fabrica
-  # As chaves chegam em tempo de execução; o .env não entra na imagem (RNF05).
-  env_file: ../.env
   environment:
     # Sobrepõe o `dados` relativo do .env do desenvolvimento.
     RAG_DIR_DADOS: /dados
   volumes:
     - dados:/dados
+    # As chaves chegam em tempo de execução, como arquivo só de leitura que a
+    # composição lê; nem a imagem nem o `docker inspect` as mostram (RNF05).
+    - ../.env:/app/.env:ro
   restart: unless-stopped
 
 services:

@@ -45,3 +45,10 @@ def test_imagem_base_fixada_por_digest():
     # Tag como 3.13-slim muda com o tempo; o digest não (revisão acadêmica da SPEC-009).
     linha = next(l for l in (RAIZ / "docker" / "Dockerfile").read_text(encoding="utf-8").splitlines() if l.startswith("FROM "))
     assert linha.startswith("FROM python:3.13-slim-bookworm@sha256:")
+
+
+def test_compose_monta_o_env_em_vez_de_virar_variavel_do_conteiner():
+    # Com `env_file`, as chaves aparecem no `docker inspect` (revisão acadêmica da SPEC-009).
+    compose = (RAIZ / "docker" / "compose.yaml").read_text(encoding="utf-8")
+    assert "env_file" not in compose
+    assert "../.env:/app/.env:ro" in compose
