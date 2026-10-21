@@ -7,6 +7,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "chromadb>=1.5.9",
     "google-genai>=2.31.0",
+    "pypdf>=6.21.1",
     "python-dotenv>=1.2.4",
     "streamlit[auth]>=1.59",
 ]
@@ -49,13 +50,13 @@ layers = [
 name = "O núcleo não importa SDK externo (RNF01)"
 type = "forbidden"
 source_modules = ["rag_fabrica.dominio", "rag_fabrica.portas", "rag_fabrica.aplicacao"]
-forbidden_modules = ["streamlit", "chromadb", "google", "sqlite3", "dotenv"]
+forbidden_modules = ["streamlit", "chromadb", "google", "sqlite3", "dotenv", "pypdf"]
 
 [[tool.importlinter.contracts]]
 name = "Interface e CLIs só chamam casos de uso, sem adaptadores (RNF01)"
 type = "forbidden"
 source_modules = ["rag_fabrica.app", "rag_fabrica.cli"]
-forbidden_modules = ["rag_fabrica.adaptadores", "chromadb", "google", "sqlite3"]
+forbidden_modules = ["rag_fabrica.adaptadores", "chromadb", "google", "sqlite3", "pypdf"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
@@ -95,5 +96,6 @@ forbidden_modules = [
     "rag_fabrica.aplicacao.levantamento",
     "rag_fabrica.aplicacao.execucao",
     "rag_fabrica.aplicacao.remocao",
+    "rag_fabrica.aplicacao.indexacao_documentos",
 ]
 allow_indirect_imports = true

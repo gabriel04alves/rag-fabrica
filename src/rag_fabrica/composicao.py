@@ -16,6 +16,7 @@ from dotenv import dotenv_values
 
 from rag_fabrica.adaptadores import github
 from rag_fabrica.adaptadores.chroma import IndiceChroma
+from rag_fabrica.adaptadores.documentos import ArmazemEmDisco, ExtratorDocumentos
 from rag_fabrica.adaptadores.gemini import EmbedderGemini, GeradorGemini, cliente_gemini
 from rag_fabrica.adaptadores.git import ColetorGit
 from rag_fabrica.adaptadores.pseudonimo import PseudonimizadorHmac
@@ -23,13 +24,27 @@ from rag_fabrica.adaptadores.relogio import RelogioSistema
 from rag_fabrica.adaptadores.sqlite import (
     CatalogoSqlite,
     ConversasSqlite,
+    DocumentosSqlite,
     FilaSqlite,
     PerfisSqlite,
     UsuariosSqlite,
 )
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
 from rag_fabrica.aplicacao.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
+from rag_fabrica.aplicacao.documentos import (
+    AbrirDocumento,
+    BaixarOriginal,
+    DesvincularDocumento,
+    EditarDescricao,
+    EnviarDocumento,
+    EnviarVersao,
+    ListarDocumentos,
+    ReindexarDocumento,
+    SolicitarRemocaoDocumento,
+    VincularDocumento,
+)
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
+from rag_fabrica.aplicacao.indexacao_documentos import IndexarDocumento, RemoverDocumento
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.inventario import (
     ExportarInventarioCsv,
@@ -159,6 +174,16 @@ class ServicosApp:
     registrar_consentimento: RegistrarConsentimento
     listar_usuarios: ListarUsuarios
     salvar_usuario: SalvarUsuario
+    enviar_documento: EnviarDocumento
+    vincular_documento: VincularDocumento
+    desvincular_documento: DesvincularDocumento
+    listar_documentos: ListarDocumentos
+    reindexar_documento: ReindexarDocumento
+    abrir_documento: AbrirDocumento
+    baixar_original: BaixarOriginal
+    editar_descricao: EditarDescricao
+    enviar_versao: EnviarVersao
+    solicitar_remocao_documento: SolicitarRemocaoDocumento
 
 
 @dataclass(frozen=True)
@@ -257,14 +282,24 @@ def _fila(config: Configuracao) -> FilaSqlite:
     return FilaSqlite(config.dir_dados / "catalogo.db")
 
 
+def _documentos(config: Configuracao) -> DocumentosSqlite:
+    return DocumentosSqlite(config.dir_dados / "catalogo.db")
+
+
+def _armazem(config: Configuracao) -> ArmazemEmDisco:
+    # O original fica na camada bruta, ao lado dos clones (ADR-0009).
+    return ArmazemEmDisco(config.dir_dados / "bruto")
+
+
 def montar_worker(config: Configuracao) -> ServicosWorker:
     coletor = ColetorGit(config.dir_dados / "bruto", token=config.github_token)
     catalogo = _catalogo(config)
     relogio = RelogioSistema()
     indice = IndiceChroma(config.dir_dados / "chroma")
+    embedder = EmbedderGemini(cliente_gemini(config.gemini_api_key))
     ingerir = Ingerir(
         coletor=coletor,
-        embedder=EmbedderGemini(cliente_gemini(config.gemini_api_key)),
+        embedder=embedder,
         indice=indice,
         catalogo=catalogo,
         relogio=relogio,
@@ -284,7 +319,16 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
     return ServicosWorker(
         ingerir=ingerir,
         executar=ExecutarProximoJob(
-            _fila(config), relogio, levantar, ingerir, catalogo, RemoverRepositorio(indice, catalogo)
+            _fila(config),
+            relogio,
+            levantar,
+            ingerir,
+            catalogo,
+            RemoverRepositorio(indice, catalogo),
+            indexar_documento=IndexarDocumento(
+                _documentos(config), _armazem(config), ExtratorDocumentos(), embedder, indice, relogio
+            ),
+            remover_documento=RemoverDocumento(_documentos(config), _armazem(config), indice),
         ),
     )
 
@@ -323,6 +367,8 @@ def montar_app(config: Configuracao) -> ServicosApp:
     usuarios = _usuarios(config, relogio)
     pseudonimizador = PseudonimizadorHmac(config.sal_pseudonimo)
     conversas = ConversasSqlite(config.dir_dados / "catalogo.db")
+    documentos = _documentos(config)
+    armazem = _armazem(config)
     responder = Responder(
         embedder=EmbedderGemini(cliente),
         indice=IndiceChroma(config.dir_dados / "chroma"),
@@ -357,11 +403,21 @@ def montar_app(config: Configuracao) -> ServicosApp:
         iniciar_conversa=IniciarConversa(conversas, catalogo, pseudonimizador, relogio),
         listar_conversas=ListarConversas(conversas, pseudonimizador),
         abrir_conversa=AbrirConversa(conversas, pseudonimizador),
-        perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio),
+        perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio, documentos),
         painel_de_uso=PainelDeUso(catalogo, relogio, FUSO),
         modo_login=config.modo_login,
         entrar=Entrar(usuarios),
         registrar_consentimento=RegistrarConsentimento(usuarios, relogio),
         listar_usuarios=ListarUsuarios(usuarios),
         salvar_usuario=SalvarUsuario(usuarios, relogio),
+        enviar_documento=EnviarDocumento(documentos, armazem, fila, catalogo, relogio),
+        vincular_documento=VincularDocumento(documentos, catalogo),
+        desvincular_documento=DesvincularDocumento(documentos),
+        listar_documentos=ListarDocumentos(documentos, fila),
+        reindexar_documento=ReindexarDocumento(documentos, fila, relogio),
+        abrir_documento=AbrirDocumento(documentos, armazem),
+        baixar_original=BaixarOriginal(documentos, armazem),
+        editar_descricao=EditarDescricao(documentos, fila, relogio),
+        enviar_versao=EnviarVersao(documentos, armazem, fila, relogio),
+        solicitar_remocao_documento=SolicitarRemocaoDocumento(documentos, fila, relogio),
     )

@@ -11,6 +11,7 @@ import streamlit as st
 from rag_fabrica import composicao
 from rag_fabrica.app import sessao
 from rag_fabrica.app.servicos import servicos
+from rag_fabrica.dominio import ROTA_DOCUMENTO
 
 st.set_page_config(page_title="RAG da Fábrica", page_icon=":material/forum:")
 
@@ -32,6 +33,14 @@ paginas = {
     "": [
         st.Page("app_pages/chat.py", title="Chat", icon=":material/forum:", default=True),
         st.Page("app_pages/conta.py", title="Minha conta", icon=":material/account_circle:"),
+        # Fora do menu: a citação de documento leva a ela (RF12, SPEC-016).
+        st.Page(
+            "app_pages/documento.py",
+            title="Documento",
+            icon=":material/description:",
+            url_path=ROTA_DOCUMENTO,
+            visibility="hidden",
+        ),
     ]
 }
 if usuario.e_admin:
@@ -39,6 +48,7 @@ if usuario.e_admin:
         st.Page("app_pages/inventario.py", title="Inventário", icon=":material/inventory_2:"),
         st.Page("app_pages/projetos.py", title="Projetos", icon=":material/folder:"),
         st.Page("app_pages/repositorios.py", title="Repositórios", icon=":material/database:"),
+        st.Page("app_pages/documentos.py", title="Documentos", icon=":material/description:"),
         st.Page("app_pages/painel.py", title="Painel", icon=":material/monitoring:"),
         st.Page("app_pages/usuarios.py", title="Usuários", icon=":material/group:"),
     ]

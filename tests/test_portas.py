@@ -27,6 +27,9 @@ from tests import fakes
         (fakes.PerfisFalso(), portas.Perfis),
         (fakes.PseudonimizadorFalso(), portas.Pseudonimizador),
         (fakes.UsuariosFalsos(), portas.Usuarios),
+        (fakes.DocumentosFalsos(), portas.Documentos),
+        (fakes.ArmazemFalso(), portas.ArmazemDocumentos),
+        (fakes.ExtratorFalso(), portas.Extrator),
     ],
 )
 def test_fake_cumpre_a_porta(fake, porta):

@@ -19,12 +19,16 @@ from rag_fabrica.dominio import (
     Conversa,
     Discussao,
     Discussoes,
+    Documento,
+    FormatoDocumento,
+    VersaoDocumento,
     Geracao,
     Job,
     LinhaInventario,
     MensagemCommit,
     MetadadosRepositorio,
     ParametrosPerfil,
+    Parte,
     Perfil,
     Projeto,
     Ramo,
@@ -57,6 +61,30 @@ def chunk(
         texto=texto,
         hash_ativo="h-" + caminho,
         tipo_fonte=tipo_fonte,
+    )
+
+
+def chunk_documento(
+    documento_id: int,
+    texto: str,
+    parte: int = 1,
+    nome: str = "Manual.pdf",
+    classe: ClasseAtivo = ClasseAtivo.DOCUMENTACAO,
+) -> Chunk:
+    return Chunk(
+        repositorio=None,
+        caminho=nome,
+        classe=classe,
+        sha="",
+        linha_inicial=1,
+        linha_final=texto.count("\n") + 1,
+        texto=texto,
+        hash_ativo=f"h-doc-{documento_id}",
+        tipo_fonte=TipoFonte.DOCUMENTO,
+        documento_id=documento_id,
+        documento=nome,
+        parte=parte,
+        rotulo_parte=f"p. {parte}",
     )
 
 
@@ -161,10 +189,19 @@ class IndiceFalso:
     def remover(self, colecao) -> None:
         self.colecoes.pop(colecao, None)
 
-    def buscar(self, colecao, vetor, k) -> list[Trecho]:
+    def remover_documento(self, colecao, documento_id) -> None:
+        if colecao in self.colecoes:
+            self.colecoes[colecao] = [(c, v) for c, v in self.colecoes[colecao] if c.documento_id != documento_id]
+
+    def gravar_documento(self, colecao, documento_id, chunks, vetores) -> None:
+        outros = [(c, v) for c, v in self.colecoes.get(colecao, []) if c.documento_id != documento_id]
+        self.colecoes[colecao] = outros + list(zip(chunks, vetores, strict=True))
+
+    def buscar(self, colecao, vetor, k, documentos=None) -> list[Trecho]:
         trechos = [
             Trecho(c, 1.0 - sum(a * b for a, b in zip(v, vetor, strict=True)))
             for c, v in self.colecoes.get(colecao, [])
+            if documentos is None or c.documento_id in documentos
         ]
         return sorted(trechos, key=lambda t: t.distancia)[:k]
 
@@ -344,6 +381,13 @@ class FilaFalsa:
                 ultimos[job.parametros["repositorio"]] = job
         return ultimos
 
+    def ultimos_por_documento(self) -> dict[int, Job]:
+        ultimos: dict[int, Job] = {}
+        for job in sorted(self.jobs.values(), key=lambda j: j.id):
+            if "documento_id" in job.parametros:
+                ultimos[job.parametros["documento_id"]] = job
+        return ultimos
+
 
 class RelogioFalso:
     def __init__(self, passo: float = 0.25):
@@ -441,3 +485,102 @@ class UsuariosFalsos:
 
     def registrar_consentimento(self, email, versao, em) -> None:
         self.por_email[email] = replace(self.por_email[email], consentimento=Consentimento(versao, em))
+
+
+class DocumentosFalsos:
+    def __init__(self):
+        self.documentos: dict[int, Documento] = {}
+        self._versoes: dict[int, list[VersaoDocumento]] = {}
+        self._proximo = 1
+
+    def registrar(self, nome, formato, classe, hash, tamanho, enviado_em, descricao="") -> Documento:
+        if self.por_hash(hash):
+            raise ValueError(f"Já existe documento com o hash {hash}")
+        documento = Documento(
+            self._proximo, nome, formato, classe, hash, tamanho, enviado_em, descricao=descricao
+        )
+        self._proximo += 1
+        self.documentos[documento.id] = documento
+        self._versoes[documento.id] = [VersaoDocumento(1, hash, formato, tamanho, enviado_em)]
+        return documento
+
+    def registrar_versao(self, documento_id, formato, hash, tamanho, enviada_em) -> Documento:
+        if (outro := self.por_hash(hash)) and outro.id != documento_id:
+            raise ValueError(f"Já existe documento com o hash {hash}")
+        documento = self.documentos[documento_id]
+        novo = replace(
+            documento, hash=hash, formato=formato, tamanho=tamanho, enviado_em=enviada_em, versao=documento.versao + 1
+        )
+        self.documentos[documento_id] = novo
+        self._versoes[documento_id].append(VersaoDocumento(novo.versao, hash, formato, tamanho, enviada_em))
+        return novo
+
+    def versoes(self, documento_id) -> list[VersaoDocumento]:
+        return list(self._versoes.get(documento_id, []))
+
+    def atualizar_descricao(self, documento_id, descricao) -> None:
+        self.documentos[documento_id] = replace(self.documentos[documento_id], descricao=descricao)
+
+    def remover(self, documento_id) -> None:
+        self.documentos.pop(documento_id, None)
+        self._versoes.pop(documento_id, None)
+
+    def obter(self, documento_id) -> Documento | None:
+        return self.documentos.get(documento_id)
+
+    def por_hash(self, hash) -> Documento | None:
+        return next((d for d in self.documentos.values() if d.hash == hash), None)
+
+    def listar(self, projeto_id=None) -> list[Documento]:
+        return sorted(
+            (d for d in self.documentos.values() if projeto_id is None or projeto_id in d.projetos),
+            key=lambda d: d.nome,
+        )
+
+    def vincular(self, documento_id, projeto_id) -> None:
+        documento = self.documentos[documento_id]
+        if projeto_id not in documento.projetos:
+            self.documentos[documento_id] = replace(documento, projetos=(*documento.projetos, projeto_id))
+
+    def desvincular(self, documento_id, projeto_id) -> None:
+        documento = self.documentos[documento_id]
+        projetos = tuple(p for p in documento.projetos if p != projeto_id)
+        self.documentos[documento_id] = replace(documento, projetos=projetos)
+
+    def registrar_indexacao(self, documento_id, colecao, partes, chunks, em) -> None:
+        self.documentos[documento_id] = replace(
+            self.documentos[documento_id], colecao=colecao, partes=partes, chunks=chunks, indexado_em=em
+        )
+
+
+class ArmazemFalso:
+    def __init__(self):
+        self.originais: dict[tuple[str, FormatoDocumento], bytes] = {}
+        self.partes: dict[str, list[Parte]] = {}
+
+    def guardar_original(self, hash, formato, conteudo) -> None:
+        self.originais[(hash, formato)] = bytes(conteudo)
+
+    def ler_original(self, hash, formato) -> bytes:
+        return self.originais[(hash, formato)]
+
+    def guardar_partes(self, hash, partes) -> None:
+        self.partes[hash] = list(partes)
+
+    def ler_partes(self, hash) -> list[Parte]:
+        return list(self.partes.get(hash, []))
+
+    def apagar(self, hash, formato) -> None:
+        self.originais.pop((hash, formato), None)
+        self.partes.pop(hash, None)
+
+
+class ExtratorFalso:
+    """Texto UTF-8; no PDF, cada página separada por `\f`, como o `pdftotext`."""
+
+    def extrair(self, formato, conteudo) -> list[Parte]:
+        texto = conteudo.decode("utf-8")
+        if formato is FormatoDocumento.PDF:
+            texto = texto.removeprefix("%PDF-")
+            return [Parte(n, p, pagina=n) for n, p in enumerate(texto.split("\f"), start=1)]
+        return [Parte(1, texto)]

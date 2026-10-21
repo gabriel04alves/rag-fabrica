@@ -1,5 +1,7 @@
 """Converte entidades em linhas de tabela para `st.dataframe`, sem Streamlit."""
 
+from rag_fabrica.aplicacao.documentos import EstadoDocumento
+
 from rag_fabrica.dominio import (
     Atividade,
     ClasseAtivo,
@@ -9,6 +11,7 @@ from rag_fabrica.dominio import (
     LinhaInventario,
     Painel,
     Papel,
+    StatusJob,
     Ramo,
     TipoJob,
     UsuarioCadastrado,
@@ -110,6 +113,55 @@ def tabela_repositorios(estados: list[EstadoRepositorio]) -> list[dict]:
                 "Erro": e.erro or "",
             }
         )
+    return linhas
+
+
+# No upload, a classe aparece pelo nome e pelo código da tese (ADR-0022).
+ROTULO_CLASSE_DOCUMENTO = {
+    ClasseAtivo.DOCUMENTACAO: "Documentação (A2)",
+    ClasseAtivo.REUNIOES: "Atas e planos (A4)",
+}
+
+_SITUACAO_DOCUMENTO = {
+    StatusJob.PENDENTE: "na fila",
+    StatusJob.EXECUTANDO: "indexando",
+    StatusJob.ERRO: "erro",
+}
+
+
+def situacao_documento(estado: EstadoDocumento) -> str:
+    if estado.removendo:
+        return "removendo"
+    job = estado.ultimo_job
+    if job and job.status in _SITUACAO_DOCUMENTO:
+        return _SITUACAO_DOCUMENTO[job.status]
+    return "indexado" if estado.documento.indexado else "sem índice"
+
+
+def tabela_documentos(
+    estados: list[EstadoDocumento], projetos: dict[int, str] | None = None
+) -> list[dict]:
+    """Os documentos, sem o texto (RF18). Com `projetos` (id: nome), mostra os vínculos."""
+    linhas = []
+    for e in estados:
+        d = e.documento
+        linha = {
+            "Documento": d.nome,
+            "Classe": ROTULO_CLASSE_DOCUMENTO.get(d.classe, d.classe.value),
+            "Formato": d.formato.value,
+            "Versão": d.versao,
+            "Descrição": d.descricao,
+        }
+        if projetos is not None:
+            linha["Projetos"] = ", ".join(sorted(projetos.get(p, str(p)) for p in d.projetos))
+        linha |= {
+            "Situação": situacao_documento(e),
+            "Partes": d.partes or None,
+            "Chunks": d.chunks or None,
+            "Indexado em": d.indexado_em,
+            "Erro": e.erro or "",
+        }
+        linhas.append(linha)
     return linhas
 
 

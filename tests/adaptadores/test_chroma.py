@@ -97,3 +97,43 @@ def test_autores_vao_e_voltam_nos_metadados_e_lista_vazia_e_omitida(indice):
     indice.substituir("repo-y__e__j", [com, sem], [[1.0, 0.0], [0.0, 1.0]])
     trechos = indice.buscar("repo-y__e__j", [1.0, 0.0], k=2)
     assert [t.chunk.autores for t in trechos] == [("@ana", "@beto"), ()]
+
+
+def test_documento_volta_sem_repositorio_e_com_a_parte(indice):
+    documento = fakes.chunk_documento(7, "Ata da reunião", parte=3, classe=ClasseAtivo.REUNIOES)
+    indice.gravar_documento("documentos__e__j", 7, [documento], [[1.0, 0.0]])
+    [trecho] = indice.buscar("documentos__e__j", [1.0, 0.0], k=1)
+    assert trecho.chunk == documento
+    assert trecho.chunk.fonte().permalink() == "documento?id=7&parte=3"
+
+
+def test_gravar_documento_troca_so_os_chunks_dele(indice):
+    indice.gravar_documento("docs", 1, [fakes.chunk_documento(1, "velho")], [[1.0, 0.0]])
+    indice.gravar_documento("docs", 2, [fakes.chunk_documento(2, "outro")], [[0.0, 1.0]])
+    indice.gravar_documento("docs", 1, [fakes.chunk_documento(1, "novo")], [[1.0, 0.0]])
+    textos = sorted(t.chunk.texto for t in indice.buscar("docs", [1.0, 0.0], k=10))
+    assert textos == ["novo", "outro"]
+    assert indice.configuracao("docs")["hnsw"]["space"] == "cosine"
+
+
+def test_busca_filtra_pelos_documentos_do_projeto(indice):
+    indice.gravar_documento("docs", 1, [fakes.chunk_documento(1, "um")], [[1.0, 0.0]])
+    indice.gravar_documento("docs", 2, [fakes.chunk_documento(2, "dois")], [[1.0, 0.0]])
+    assert [t.chunk.documento_id for t in indice.buscar("docs", [1.0, 0.0], k=5, documentos=[2])] == [2]
+    assert indice.buscar("docs", [1.0, 0.0], k=5, documentos=[]) == []
+
+
+def test_remover_documento_tira_so_os_chunks_dele(indice):
+    indice.gravar_documento("docs", 1, [fakes.chunk_documento(1, "um")], [[1.0, 0.0]])
+    indice.gravar_documento("docs", 2, [fakes.chunk_documento(2, "dois")], [[1.0, 0.0]])
+    indice.remover_documento("docs", 1)
+    assert [t.chunk.documento_id for t in indice.buscar("docs", [1.0, 0.0], k=5)] == [2]
+    indice.remover_documento("nao-existe", 1)  # sem collection, nada a remover
+
+
+def test_versao_do_documento_volta_no_chunk(indice):
+    from dataclasses import replace
+
+    documento = replace(fakes.chunk_documento(1, "um"), documento_versao=2)
+    indice.gravar_documento("docs", 1, [documento], [[1.0, 0.0]])
+    assert indice.buscar("docs", [1.0, 0.0], k=1)[0].chunk == documento

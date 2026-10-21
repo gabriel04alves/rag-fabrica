@@ -3,7 +3,8 @@
 A conversa nasce com o escopo fixo, um projeto e repositórios dele, e só o
 dono a abre. A cada pergunta, o escopo é o da conversa, menos o que saiu do
 projeto ou do índice desde então: uma conversa nunca ganha repositório de
-outro projeto.
+outro projeto. Os documentos indexados do projeto entram a cada pergunta
+(SPEC-016).
 """
 
 from collections.abc import Sequence
@@ -22,7 +23,7 @@ from rag_fabrica.dominio import (
     Resposta,
     Usuario,
 )
-from rag_fabrica.portas import Catalogo, Conversas, Pseudonimizador, Relogio
+from rag_fabrica.portas import Catalogo, Conversas, Documentos, Pseudonimizador, Relogio
 
 
 def _projeto(catalogo: Catalogo, projeto_id: int) -> Projeto | None:
@@ -101,9 +102,11 @@ class Perguntar:
         responder: Responder,
         pseudonimizador: Pseudonimizador,
         relogio: Relogio,
+        documentos: Documentos | None = None,
     ):
         self._conversas = conversas
         self._catalogo = catalogo
+        self._documentos = documentos
         self._responder = responder
         self._pseudonimizador = pseudonimizador
         self._relogio = relogio
@@ -120,7 +123,8 @@ class Perguntar:
             )
         historico = self._conversas.mensagens(conversa.id)
         perguntada_em = self._relogio.agora()
-        resposta = self._responder(usuario, pergunta, escopo, historico, projeto, conversa.id)
+        documentos = self._documentos.listar(projeto.id) if self._documentos else []
+        resposta = self._responder(usuario, pergunta, escopo, historico, projeto, conversa.id, documentos)
         gravada = replace(resposta, texto=sem_segredos(resposta.texto))
         self._conversas.acrescentar(
             conversa.id,

@@ -1,4 +1,8 @@
-"""Índice vetorial no ChromaDB local, uma collection por repositório (ADR-0003)."""
+"""Índice vetorial no ChromaDB local, uma collection por repositório (ADR-0003).
+
+Os documentos enviados ficam numa collection só, com o `documento_id` no
+metadado; a busca filtra pelos documentos do projeto (RF04).
+"""
 
 from collections.abc import Sequence
 from pathlib import Path
@@ -25,6 +29,9 @@ class IndiceChroma:
         collection = self._cliente.create_collection(
             colecao, configuration={"hnsw": HNSW}, embedding_function=None
         )
+        self._acrescentar(collection, chunks, vetores)
+
+    def _acrescentar(self, collection, chunks: Sequence[Chunk], vetores: Sequence[list[float]]) -> None:
         lote = self._cliente.get_max_batch_size()
         for i in range(0, len(chunks), lote):
             parte = chunks[i : i + lote]
@@ -35,6 +42,22 @@ class IndiceChroma:
                 metadatas=[_metadados(c) for c in parte],
             )
 
+    def gravar_documento(
+        self, colecao: str, documento_id: int, chunks: Sequence[Chunk], vetores: Sequence[list[float]]
+    ) -> None:
+        collection = self._cliente.get_or_create_collection(
+            colecao, configuration={"hnsw": HNSW}, embedding_function=None
+        )
+        collection.delete(where={"documento_id": documento_id})
+        self._acrescentar(collection, chunks, vetores)
+
+    def remover_documento(self, colecao: str, documento_id: int) -> None:
+        try:
+            collection = self._cliente.get_collection(colecao, embedding_function=None)
+        except NotFoundError:
+            return
+        collection.delete(where={"documento_id": documento_id})
+
     def remover(self, colecao: str) -> None:
         """Apaga a collection; a que não existe já está removida."""
         try:
@@ -42,10 +65,18 @@ class IndiceChroma:
         except NotFoundError:
             pass
 
-    def buscar(self, colecao: str, vetor: list[float], k: int) -> list[Trecho]:
+    def buscar(
+        self, colecao: str, vetor: list[float], k: int, documentos: Sequence[int] | None = None
+    ) -> list[Trecho]:
+        filtro = None
+        if documentos is not None:
+            if not documentos:
+                return []
+            filtro = {"documento_id": {"$in": list(documentos)}}
         resultado = self._collection(colecao).query(
             query_embeddings=[vetor],
             n_results=k,
+            where=filtro,
             include=["documents", "metadatas", "distances"],
         )
         return [
@@ -70,9 +101,18 @@ class IndiceChroma:
 
 
 def _metadados(chunk: Chunk) -> dict:
-    metadados = {
-        "owner": chunk.repositorio.owner,
-        "repositorio": chunk.repositorio.nome,
+    metadados: dict = {}
+    if chunk.repositorio:
+        metadados |= {"owner": chunk.repositorio.owner, "repositorio": chunk.repositorio.nome}
+    if chunk.documento_id is not None:
+        metadados |= {
+            "documento_id": chunk.documento_id,
+            "documento": chunk.documento,
+            "parte": chunk.parte,
+            "rotulo_parte": chunk.rotulo_parte,
+            "documento_versao": chunk.documento_versao,
+        }
+    metadados |= {
         "caminho": chunk.caminho,
         "classe": chunk.classe.value,
         "tipo_fonte": chunk.tipo_fonte.value,
@@ -93,7 +133,7 @@ def _metadados(chunk: Chunk) -> dict:
 
 def _chunk(texto: str, meta: dict) -> Chunk:
     return Chunk(
-        repositorio=Repositorio(meta["owner"], meta["repositorio"]),
+        repositorio=Repositorio(meta["owner"], meta["repositorio"]) if "owner" in meta else None,
         caminho=meta["caminho"],
         classe=ClasseAtivo(meta["classe"]),
         sha=meta["sha"],
@@ -107,4 +147,9 @@ def _chunk(texto: str, meta: dict) -> Chunk:
         ramos=tuple(meta.get("ramos", ())),
         ramo=meta.get("ramo_citado", ""),
         autores=tuple(meta.get("autores", ())),  # anteriores à SPEC-008 vêm sem
+        documento_id=meta.get("documento_id"),
+        documento=meta.get("documento", ""),
+        parte=meta.get("parte", 0),
+        rotulo_parte=meta.get("rotulo_parte", ""),
+        documento_versao=meta.get("documento_versao", 0),
     )

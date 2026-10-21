@@ -11,12 +11,15 @@ from typing import Any, Protocol, runtime_checkable
 from rag_fabrica.dominio import (
     Captura,
     Chunk,
+    ClasseAtivo,
     Commit,
     Consulta,
     ConsultaRegistrada,
     Conversa,
     Discussao,
     Discussoes,
+    Documento,
+    FormatoDocumento,
     Geracao,
     Job,
     LinhaInventario,
@@ -25,6 +28,7 @@ from rag_fabrica.dominio import (
     MetadadosRepositorio,
     Papel,
     ParametrosPerfil,
+    Parte,
     Perfil,
     ProgressoIngestao,
     Projeto,
@@ -33,6 +37,7 @@ from rag_fabrica.dominio import (
     RepositorioIndexado,
     TipoJob,
     Trecho,
+    VersaoDocumento,
     UsuarioCadastrado,
 )
 
@@ -118,8 +123,24 @@ class IndiceVetorial(Protocol):
         """Apaga a collection, se existe. Só o worker chama."""
         ...
 
-    def buscar(self, colecao: str, vetor: Vetor, k: int) -> list[Trecho]:
-        """Os k trechos mais próximos, em ordem crescente de distância cosseno."""
+    def remover_documento(self, colecao: str, documento_id: int) -> None:
+        """Tira os chunks do documento da collection de documentos. Só o worker chama."""
+        ...
+
+    def gravar_documento(
+        self, colecao: str, documento_id: int, chunks: Sequence[Chunk], vetores: Sequence[Vetor]
+    ) -> None:
+        """Troca só os chunks deste documento na collection de documentos. Só o worker chama."""
+        ...
+
+    def buscar(
+        self, colecao: str, vetor: Vetor, k: int, documentos: Sequence[int] | None = None
+    ) -> list[Trecho]:
+        """Os k trechos mais próximos, em ordem crescente de distância cosseno.
+
+        Com `documentos`, só os chunks desses documentos (RF04): a collection de
+        documentos é uma só, e o projeto da conversa escolhe quais valem.
+        """
         ...
 
     def configuracao(self, colecao: str) -> dict[str, Any]:
@@ -216,6 +237,10 @@ class Fila(Protocol):
         """O job mais recente de cada repositório, pelo nome completo."""
         ...
 
+    def ultimos_por_documento(self) -> dict[int, Job]:
+        """O job mais recente de cada documento, pelo id."""
+        ...
+
 
 @runtime_checkable
 class Conversas(Protocol):
@@ -286,6 +311,91 @@ class Usuarios(Protocol):
 
 
 @runtime_checkable
+class Documentos(Protocol):
+    """As tabelas `documentos` e `documentos_projetos` (RF04)."""
+
+    def registrar(
+        self,
+        nome: str,
+        formato: FormatoDocumento,
+        classe: ClasseAtivo,
+        hash: str,
+        tamanho: int,
+        enviado_em: datetime,
+        descricao: str = "",
+    ) -> Documento:
+        """Grava a versão 1. Levanta `ValueError` se já há documento com o hash."""
+        ...
+
+    def registrar_versao(
+        self, documento_id: int, formato: FormatoDocumento, hash: str, tamanho: int, enviada_em: datetime
+    ) -> Documento:
+        """Versão seguinte do mesmo documento; id, nome, classe e vínculos ficam.
+
+        Levanta `ValueError` se outro documento já tem o hash.
+        """
+        ...
+
+    def versoes(self, documento_id: int) -> list[VersaoDocumento]:
+        """Da primeira à atual."""
+        ...
+
+    def atualizar_descricao(self, documento_id: int, descricao: str) -> None: ...
+
+    def remover(self, documento_id: int) -> None:
+        """Apaga o documento, as versões e os vínculos."""
+        ...
+
+    def obter(self, documento_id: int) -> Documento | None: ...
+
+    def por_hash(self, hash: str) -> Documento | None: ...
+
+    def listar(self, projeto_id: int | None = None) -> list[Documento]:
+        """Os do projeto, ou todos; em ordem de nome."""
+        ...
+
+    def vincular(self, documento_id: int, projeto_id: int) -> None:
+        """Sem efeito se o vínculo já existe."""
+        ...
+
+    def desvincular(self, documento_id: int, projeto_id: int) -> None: ...
+
+    def registrar_indexacao(
+        self, documento_id: int, colecao: str, partes: int, chunks: int, em: datetime
+    ) -> None: ...
+
+
+@runtime_checkable
+class ArmazemDocumentos(Protocol):
+    """O original e as partes mascaradas, em disco, pelo hash (ADR-0009)."""
+
+    def guardar_original(self, hash: str, formato: FormatoDocumento, conteudo: bytes) -> None: ...
+
+    def ler_original(self, hash: str, formato: FormatoDocumento) -> bytes: ...
+
+    def guardar_partes(self, hash: str, partes: Sequence[Parte]) -> None:
+        """Só o texto já mascarado (RF18): é o que a página do documento mostra."""
+        ...
+
+    def ler_partes(self, hash: str) -> list[Parte]:
+        """Vazio antes da indexação."""
+        ...
+
+    def apagar(self, hash: str, formato: FormatoDocumento) -> None:
+        """Apaga o original e as partes desta versão; o que não existe já está apagado."""
+        ...
+
+
+@runtime_checkable
+class Extrator(Protocol):
+    """Texto de um documento, em partes: página do PDF, seção do DOCX e do Markdown."""
+
+    def extrair(self, formato: FormatoDocumento, conteudo: bytes) -> list[Parte]:
+        """Levanta `FormatoRecusado` se o arquivo não se lê no formato."""
+        ...
+
+
+@runtime_checkable
 class Relogio(Protocol):
     def agora(self) -> datetime: ...
 
@@ -295,10 +405,13 @@ class Relogio(Protocol):
 
 
 __all__ = [
+    "ArmazemDocumentos",
     "Catalogo",
     "Coletor",
     "Conversas",
+    "Documentos",
     "Embedder",
+    "Extrator",
     "Fila",
     "Gerador",
     "Historico",

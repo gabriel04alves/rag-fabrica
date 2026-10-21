@@ -15,6 +15,18 @@ from rag_fabrica.dominio.acesso import (
     normalizar_email,
 )
 from rag_fabrica.dominio.conversa import Conversa, Mensagem, PapelMensagem
+from rag_fabrica.dominio.documentos import (
+    CLASSES_DE_DOCUMENTO,
+    DESCRICAO_MAXIMA,
+    ORIGEM_DOCUMENTOS,
+    ROTA_DOCUMENTO,
+    Documento,
+    DocumentoSemTexto,
+    FormatoDocumento,
+    FormatoRecusado,
+    Parte,
+    VersaoDocumento,
+)
 from rag_fabrica.dominio.inventario import (
     Atividade,
     Commit,
@@ -63,7 +75,11 @@ from rag_fabrica.dominio.perfil import DISTANCIA_MAXIMA, ParametrosPerfil, Perfi
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
 __all__ = [
+    "CLASSES_DE_DOCUMENTO",
+    "DESCRICAO_MAXIMA",
     "DISTANCIA_MAXIMA",
+    "ORIGEM_DOCUMENTOS",
+    "ROTA_DOCUMENTO",
     "AcessoNegado",
     "Arquivo",
     "Atividade",
@@ -81,11 +97,15 @@ __all__ = [
     "Conversa",
     "Discussao",
     "Discussoes",
+    "Documento",
+    "DocumentoSemTexto",
     "EmailNaoVerificado",
     "EstadoRepositorio",
     "EtapaIngestao",
     "Estimativa",
     "Fonte",
+    "FormatoDocumento",
+    "FormatoRecusado",
     "Geracao",
     "Job",
     "LinhaInventario",
@@ -95,6 +115,7 @@ __all__ = [
     "NaoCadastrado",
     "OrigemAbstencao",
     "Painel",
+    "Parte",
     "Papel",
     "PapelMensagem",
     "ParametrosPerfil",
@@ -115,6 +136,7 @@ __all__ = [
     "Usuario",
     "UsuarioCadastrado",
     "UsuarioInativo",
+    "VersaoDocumento",
     "ano",
     "atividade_por_periodo",
     "email_valido",

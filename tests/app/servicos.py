@@ -5,6 +5,18 @@ from datetime import UTC, datetime
 from rag_fabrica import composicao
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
 from rag_fabrica.aplicacao.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
+from rag_fabrica.aplicacao.documentos import (
+    AbrirDocumento,
+    BaixarOriginal,
+    DesvincularDocumento,
+    EditarDescricao,
+    EnviarDocumento,
+    EnviarVersao,
+    ListarDocumentos,
+    ReindexarDocumento,
+    SolicitarRemocaoDocumento,
+    VincularDocumento,
+)
 from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.painel import PainelDeUso
@@ -50,6 +62,8 @@ def servicos_falsos(
     org: str | None = "fabrica-ifc",
     usuarios=None,
     modo_login: composicao.ModoLogin = composicao.ModoLogin.LOCAL,
+    documentos=None,
+    armazem=None,
 ) -> composicao.ServicosApp:
     embedder = embedder or fakes.EmbedderFalso()
     indice = indice or fakes.IndiceFalso()
@@ -59,6 +73,8 @@ def servicos_falsos(
     perfis = perfis or fakes.PerfisFalso()
     conversas = conversas or fakes.ConversasFalsas()
     pseudonimizador = fakes.PseudonimizadorFalso()
+    documentos = documentos or fakes.DocumentosFalsos()
+    armazem = armazem or fakes.ArmazemFalso()
     usuarios = usuarios if usuarios is not None else fakes.UsuariosFalsos(
         UsuarioCadastrado(
             composicao.ID_LOCAL, papel, True, datetime(2026, 10, 1, tzinfo=UTC),
@@ -94,11 +110,21 @@ def servicos_falsos(
         iniciar_conversa=IniciarConversa(conversas, catalogo, pseudonimizador, relogio),
         listar_conversas=ListarConversas(conversas, pseudonimizador),
         abrir_conversa=AbrirConversa(conversas, pseudonimizador),
-        perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio),
+        perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio, documentos),
         painel_de_uso=PainelDeUso(catalogo, relogio, composicao.FUSO),
         modo_login=modo_login,
         entrar=Entrar(usuarios),
         registrar_consentimento=RegistrarConsentimento(usuarios, relogio),
         listar_usuarios=ListarUsuarios(usuarios),
         salvar_usuario=SalvarUsuario(usuarios, relogio),
+        enviar_documento=EnviarDocumento(documentos, armazem, fila, catalogo, relogio),
+        vincular_documento=VincularDocumento(documentos, catalogo),
+        desvincular_documento=DesvincularDocumento(documentos),
+        listar_documentos=ListarDocumentos(documentos, fila),
+        reindexar_documento=ReindexarDocumento(documentos, fila, relogio),
+        abrir_documento=AbrirDocumento(documentos, armazem),
+        baixar_original=BaixarOriginal(documentos, armazem),
+        editar_descricao=EditarDescricao(documentos, fila, relogio),
+        enviar_versao=EnviarVersao(documentos, armazem, fila, relogio),
+        solicitar_remocao_documento=SolicitarRemocaoDocumento(documentos, fila, relogio),
     )
