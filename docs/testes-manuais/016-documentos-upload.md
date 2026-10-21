@@ -27,4 +27,4 @@ Passo manual do critério "Uma pergunta no escopo do projeto cita o documento en
 
 ## Resultado
 
-2026-10-21, commit `dd05829`: passou, executado pelo humano no `/verificar`.
+2026-10-21: passou, executado pelo humano no `/verificar`. Envio e citação em `dd05829`; vários arquivos, versão nova e remoção em `53ce5c7`.

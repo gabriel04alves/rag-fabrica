@@ -40,11 +40,11 @@ O admin envia documentos técnicos (PDF com texto, DOCX e Markdown) na página d
 
 Critérios das mudanças pedidas pelo humano no `/implementar` de 2026-10-21 (tarefas 12 a 16):
 
-- [ ] O admin vincula e desvincula vários documentos de uma vez a um projeto, e envia vários arquivos num envio só (teste).
-- [ ] O documento pode ter uma descrição opcional, de até 500 caracteres, mascarada e embutida no cabeçalho de cada chunk para apoiar a recuperação; editar a descrição reindexa o documento (RF18, teste).
-- [ ] A página Admin › Documentos lista todos os documentos, com projetos, classe, versão, situação e erro, e remove um documento por um job do worker: os chunks saem da collection, a linha sai do catálogo, os vínculos se desfazem e os arquivos do disco são apagados (RF02, RF11, teste).
-- [ ] O admin envia uma versão nova de um documento: o id, o nome, a classe e os vínculos ficam, a versão sobe, o original novo vai para o disco e o worker troca os chunks; a versão vai no metadado dos chunks e no registro da consulta (RNF03, teste).
-- [ ] Passo manual: enviar dois arquivos de uma vez, enviar a versão nova de um deles e ver a resposta citar o texto novo, e remover o outro.
+- [x] O admin vincula e desvincula vários documentos de uma vez a um projeto, e envia vários arquivos num envio só (teste).
+- [x] O documento pode ter uma descrição opcional, de até 500 caracteres, mascarada e embutida no cabeçalho de cada chunk para apoiar a recuperação; editar a descrição reindexa o documento (RF18, teste).
+- [x] A página Admin › Documentos lista todos os documentos, com projetos, classe, versão, situação e erro, e remove um documento por um job do worker: os chunks saem da collection, a linha sai do catálogo, os vínculos se desfazem e os arquivos do disco são apagados (RF02, RF11, teste).
+- [x] O admin envia uma versão nova de um documento: o id, o nome, a classe e os vínculos ficam, a versão sobe, o original novo vai para o disco e o worker troca os chunks; a versão vai no metadado dos chunks e no registro da consulta (RNF03, teste).
+- [x] Passo manual: enviar dois arquivos de uma vez, enviar a versão nova de um deles e ver a resposta citar o texto novo, e remover o outro.
 
 Mudanças em relação ao rascunho:
 
@@ -138,27 +138,25 @@ Mudanças pedidas pelo humano no `/implementar` de 2026-10-21:
 
 ## Verificação
 
-**2026-10-21, commit `dd05829`.**
+**2026-10-21, commit `53ce5c7`** (segunda rodada, depois das tarefas 12 a 16). A primeira, em `dd05829`, passou nos nove critérios originais, que seguem cobertos pela suíte.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
-| Formatos aceitos e recusados, com mensagem em português | `tests/aplicacao/test_documentos.py` (formatos, `.txt`, assinatura errada, vazio, acima de 20 MB) e `tests/aplicacao/test_indexacao_documentos.py` (PDF sem texto) | Passou |
-| Original no disco; texto mascarado indexado pelo worker | `test_envio_guarda_o_original_registra_vincula_e_enfileira`, `test_mascara_antes_do_embedding_e_das_partes_gravadas`, `test_so_o_worker_grava_documento_no_indice`, `test_app_envia_documento_e_o_worker_indexa` (SQLite e Chroma reais) | Passou |
-| Classe A2 ou A4 | `test_envio_recusa_classe_fora_de_a2_e_a4`, `test_classe_fora_de_a2_e_a4_e_recusada_pelo_banco`, `AppTest` com as duas opções | Passou |
-| Guardado uma vez, vínculos e filtro por projeto | `test_envio_repetido_guarda_uma_vez_e_so_vincula`, testes SQLite de vínculo e cascata, `test_busca_filtra_pelos_documentos_do_projeto` (Chroma), `test_documento_de_outro_projeto_nao_entra` | Passou |
-| Papel de admin no núcleo | `test_casos_de_admin_conferem_o_papel_no_nucleo`, `test_baixar_original_so_admin` | Passou |
-| Citação com nome e página ou seção, link e original só para o admin | `tests/dominio/test_documentos.py`, `test_cita_o_documento_do_projeto_com_nome_pagina_e_link`, `AppTest` da página do documento e do chat | Passou |
-| Pergunta no escopo cita o documento enviado | Passo manual do humano ([`testes-manuais/016-documentos-upload.md`](../../testes-manuais/016-documentos-upload.md)): envio pelo app, `rag-worker executar --uma-vez` e pergunta no chat | Passou |
+| Critérios originais (formatos, original e máscara, classe A2/A4, guardado uma vez, papel no núcleo, citação, `lint-imports`, testes) | Suíte completa; os 11 critérios da primeira rodada continuam nos testes | Passou |
+| Vincular e desvincular vários documentos e enviar vários arquivos | `test_vincular_e_desvincular_varios_de_uma_vez`, `test_vincular_recusa_documento_ou_projeto_inexistente` (nada entra com um id inválido), `AppTest` do multiselect e do `file_uploader` múltiplo | Passou |
+| Descrição opcional, de até 500 caracteres, mascarada e no cabeçalho dos chunks; editar reindexa | `test_envio_com_descricao_mascarada`, `test_descricao_longa_demais_e_recusada`, `test_editar_descricao_reindexa`, `test_descricao_vai_no_cabecalho_e_a_versao_no_metadado` | Passou |
+| Admin › Documentos lista e remove por job do worker (índice, catálogo, vínculos e disco) | `test_remover_tira_do_indice_do_catalogo_e_do_disco`, `test_worker_executa_a_remocao`, `test_remocao_vai_para_a_fila_e_recusa_com_job_ativo`, `AppTest` da gestão com confirmação | Passou |
+| Versão nova mantém id, nome, classe e vínculos; versão no metadado e na consulta | `test_versao_nova_guarda_o_original_e_reindexa`, `test_versao_nova_mantem_id_nome_classe_e_vinculos`, `test_versao_nova_troca_os_chunks`, `test_versao_do_documento_vai_para_a_consulta` | Passou |
+| Passo manual: dois arquivos de uma vez, versão nova citada no chat, remoção | Executado pelo humano ([`testes-manuais/016-documentos-upload.md`](../../testes-manuais/016-documentos-upload.md)) | Passou |
 | `uv run lint-imports` | Comando | Passou: 6 contratos |
-| Testes | `uv run pytest` | Passou: 684 testes |
+| Testes | `uv run pytest` | Passou: 711 testes |
 
 ```
 $ uv run pytest
-================ 684 passed, 1 deselected, 5 warnings in 26.78s ================
-$ uv run pytest -q <arquivos da SPEC-016>
-101 passed, 4 warnings in 4.73s
+================ 711 passed, 1 deselected, 5 warnings in 27.56s ================
+$ uv run pytest -q <arquivos da SPEC-016> -k "varios or vincular or descricao or gestao or remov or versao or apagar"
+33 passed, 86 deselected in 3.03s
 $ uv run lint-imports
-A interface não executa trabalho do worker (RF02) KEPT
 Contracts: 6 kept, 0 broken.
 ```
 
