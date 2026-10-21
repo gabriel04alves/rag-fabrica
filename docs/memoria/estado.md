@@ -5,6 +5,10 @@
 ## Agora
 
 - Fase: implementação.
+- **SPEC-014** (acesso: login Google, papéis e consentimento) está aprovada desde 2026-10-20, na branch `feat/014-acesso-bolsistas`, com PR em rascunho. O login entra independentemente da avaliação com bolsistas (decisão do humano); a pendência do CEP segue só para a avaliação.
+  - Plano: `st.login` com Google pelo lançador `app/servidor.py` (`st.App` com a seção `[auth]` em memória, segredo só no `.env`), tabela `usuarios` (migração 12), `Entrar` conferido no núcleo a cada rerun, termo de consentimento versionado, Admin › Usuários, Minha conta, modo local explícito (`RAG_LOGIN=local`) e segredos mascarados antes de gravar pergunta, erro e mensagens.
+  - O HTTPS no endereço público fica como passo manual documentado até o servidor ser conhecido. O e-mail fica em `jobs.solicitado_por` como auditoria das ações de admin.
+  - As skills `agent-browser`, `impeccable` e `skill-creator` foram versionadas nesta branch, a pedido do humano.
 - **SPEC-009** (entrega com Docker Compose) foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/009-docker-compose.md). O [PR #22](https://github.com/gabriel04alves/rag-fabrica/pull/22) está pronto para revisão. Fecha o marco Núcleo.
   - Arquivos em `docker/`: imagem única para app e worker (base fixada por digest, `uv sync --locked --no-dev`, `git`, `PYTHONUNBUFFERED=1`), `.env` montado só para leitura em `/app/.env` e volume nomeado `dados`. Sobe com `docker compose -f docker/compose.yaml up --build -d`; o app fica em `127.0.0.1`, porta configurável com `RAG_PORTA`.
   - Verificada em `64af8f5`, com todos os critérios. As tarefas 8 e 9 da revisão vieram depois; por decisão do humano, o encerramento foi feito sem novo `/verificar` completo (no `b6f48da`: 516 testes, 6 contratos, CI verde, health e `docker inspect` sem chaves).
@@ -52,7 +56,7 @@
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. Revisar e fazer o merge do PR #22 (SPEC-009) com `/merge`.
+1. `/implementar` da SPEC-014, a partir da tarefa 1.
 2. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
 3. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6).
 4. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
@@ -128,3 +132,5 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-20 | SPEC-013 concluída: verificada duas vezes (a segunda sem o texto da pergunta no painel), revisada sem ajustes e com a decisão do objetivo 6 levada ao orientador |
 | 2026-10-20 | Roadmap revisado: SPEC-030 (revisão de estilo e usabilidade) nova; SPEC-010 dividida, com a SPEC-031 (métricas sem juiz); SPEC-004 para Avaliação; SPEC-026 e 027 para Complementos |
 | 2026-10-20 | SPEC-009 concluída: entrega com Docker Compose; marco Núcleo fechado |
+| 2026-10-20 | Tag `v0.2.0` na `main` (PR #23): marco Núcleo |
+| 2026-10-20 | SPEC-014 (login Google, papéis e consentimento) planejada e aprovada, sem depender da pendência do CEP |
