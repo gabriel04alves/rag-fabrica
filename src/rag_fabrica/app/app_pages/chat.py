@@ -4,7 +4,15 @@ import streamlit as st
 
 from rag_fabrica.app import sessao
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.dominio import TAMANHO_COMENTARIO, AcessoNegado, Feedback, PapelMensagem, Resposta, Voto
+from rag_fabrica.dominio import (
+    TAMANHO_COMENTARIO,
+    AcessoNegado,
+    Feedback,
+    PapelMensagem,
+    Resposta,
+    Voto,
+    separar_diagramas,
+)
 
 casos = servicos()
 usuario = sessao.usuario_atual()
@@ -62,6 +70,19 @@ def avaliacao(consulta_id: int, feedback: Feedback | None) -> None:
                     st.rerun()
 
 
+def texto_com_diagramas(texto: str) -> None:
+    """Texto em markdown e diagramas mermaid; o inválido aparece como código (RF07)."""
+    for segmento in separar_diagramas(texto):
+        if not segmento.diagrama:
+            if segmento.texto.strip():
+                st.markdown(segmento.texto)
+        elif segmento.valido:
+            st.mermaid_chart(segmento.texto, alt="Diagrama da resposta")
+        else:
+            st.caption("O diagrama veio com erro de sintaxe; este é o código dele.")
+            st.code(segmento.texto, language="text")
+
+
 def mostrar(
     papel: str, texto: str, resposta: Resposta | None = None, feedback: Feedback | None = None
 ) -> None:
@@ -70,7 +91,7 @@ def mostrar(
             # A abstenção não é resposta: aviso próprio, sem fontes (RF14).
             st.info(texto, icon=":material/search_off:")
         else:
-            st.markdown(texto)
+            texto_com_diagramas(texto)
             if resposta and resposta.fontes:
                 if not resposta.fontes_citadas:
                     st.caption("O modelo não citou trechos; estas são as fontes consultadas.")
