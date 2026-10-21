@@ -1,0 +1,55 @@
+"""Confere os arquivos da entrega com Docker Compose (SPEC-009, RNF05, RNF07)."""
+
+from pathlib import Path
+
+from rag_fabrica.composicao import CHAVES
+
+RAIZ = Path(__file__).resolve().parents[1]
+
+# O único valor do .env.example: o padrão de desenvolvimento, sobreposto no contêiner.
+VALORES_PADRAO = {"RAG_DIR_DADOS": "dados"}
+
+
+def _variaveis_do_exemplo() -> dict[str, str]:
+    linhas = (RAIZ / ".env.example").read_text(encoding="utf-8").splitlines()
+    pares = (linha.split("=", 1) for linha in linhas if linha.strip() and not linha.lstrip().startswith("#"))
+    return {chave.strip(): valor.strip() for chave, valor in pares}
+
+
+def test_env_example_lista_as_chaves_da_composicao():
+    assert set(_variaveis_do_exemplo()) == set(CHAVES)
+
+
+def test_env_example_nao_tem_valores():
+    preenchidas = {k: v for k, v in _variaveis_do_exemplo().items() if v and VALORES_PADRAO.get(k) != v}
+    assert preenchidas == {}
+
+
+
+def _padroes_ignorados() -> set[str]:
+    linhas = (RAIZ / "docker" / "Dockerfile.dockerignore").read_text(encoding="utf-8").splitlines()
+    return {linha.strip() for linha in linhas if linha.strip() and not linha.startswith("#")}
+
+
+def test_dockerignore_deixa_segredos_e_dados_fora_da_imagem():
+    padroes = _padroes_ignorados()
+    assert {".env", ".env.*", "!.env.example", "dados/", ".venv/", ".git/"} <= padroes
+
+
+def test_imagem_nao_guarda_a_saida_em_buffer():
+    # Sem isso, `docker compose logs worker` fica vazio (verificação da SPEC-009).
+    assert "PYTHONUNBUFFERED=1" in (RAIZ / "docker" / "Dockerfile").read_text(encoding="utf-8")
+
+
+def test_imagem_base_fixada_por_digest():
+    # Tag como 3.13-slim muda com o tempo; o digest não (revisão acadêmica da SPEC-009).
+    linha = next(l for l in (RAIZ / "docker" / "Dockerfile").read_text(encoding="utf-8").splitlines() if l.startswith("FROM "))
+    assert linha.startswith("FROM python:3.13-slim-bookworm@sha256:")
+
+
+def test_compose_monta_o_env_em_vez_de_virar_variavel_do_conteiner():
+    # Com `env_file`, as chaves aparecem no `docker inspect` (revisão acadêmica da SPEC-009).
+    compose = (RAIZ / "docker" / "compose.yaml").read_text(encoding="utf-8")
+    assert "env_file" not in compose
+    assert "source: ../.env" in compose and "target: /app/.env" in compose
+    assert "read_only: true" in compose and "create_host_path: false" in compose

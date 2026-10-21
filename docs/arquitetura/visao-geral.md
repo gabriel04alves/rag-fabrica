@@ -39,6 +39,8 @@ flowchart LR
     cli -- geração e juiz --> gemini
 ```
 
+No `docker/compose.yaml` (SPEC-009), o app e o worker são serviços da mesma imagem, construída com `uv sync --locked --no-dev` sobre Python 3.13 e com o binário `git` para o coletor. O Chroma (`chroma/`), o SQLite (`catalogo.db`) e a camada bruta (`bruto/`) ficam no volume nomeado `dados`, montado em `/dados` nos dois serviços; o SQLite em WAL funciona entre os dois contêineres porque o volume está no mesmo host. O `.env` não entra na imagem: o Compose o monta só para leitura em `/app/.env`, onde a composição o lê, e as chaves não viram variáveis do contêiner. Só o `RAG_DIR_DADOS=/dados` vai como variável, com precedência sobre o `.env`. O app só escuta em `127.0.0.1` até o login da SPEC-014. A CLI de avaliação entra com a SPEC-010.
+
 ## Módulos
 
 O núcleo não importa Streamlit, Chroma nem o SDK do Gemini; trocar qualquer um deles é trocar um adaptador.

@@ -1,0 +1,58 @@
+# App e worker com a mesma imagem e o mesmo volume (SPEC-009, ADR-0012).
+# Subir, da raiz do repositório: docker compose -f docker/compose.yaml up --build -d.
+# O app fica em http://localhost:8501; com a porta ocupada, RAG_PORTA=8502.
+# Os caminhos abaixo são relativos a esta pasta.
+
+name: rag-fabrica
+
+x-rag: &rag
+  # O contexto é a raiz: a imagem precisa de src/, pyproject.toml e uv.lock.
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
+  image: rag-fabrica
+  environment:
+    # Sobrepõe o `dados` relativo do .env do desenvolvimento.
+    RAG_DIR_DADOS: /dados
+  volumes:
+    - dados:/dados
+    # As chaves chegam em tempo de execução, como arquivo só de leitura que a
+    # composição lê; nem a imagem nem o `docker inspect` as mostram (RNF05).
+    # Sem o .env, o up falha em vez de criar uma pasta `.env` no lugar do arquivo.
+    - type: bind
+      source: ../.env
+      target: /app/.env
+      read_only: true
+      bind:
+        create_host_path: false
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *rag
+    command:
+      - streamlit
+      - run
+      - src/rag_fabrica/app/main.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+      - --server.fileWatcherType=none
+      - --browser.gatherUsageStats=false
+    # Só na máquina local: até o login da SPEC-014, todo acesso é o admin local.
+    ports:
+      - "127.0.0.1:${RAG_PORTA:-8501}:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  worker:
+    <<: *rag
+    command: ["rag-worker", "executar"]
+
+# Camada bruta (bruto/), Chroma (chroma/) e catálogo SQLite (catalogo.db).
+volumes:
+  dados:

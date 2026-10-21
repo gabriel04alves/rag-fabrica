@@ -20,3 +20,29 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest
       - run: uv run lint-imports
+
+  # Entrega com Docker Compose (SPEC-009): a imagem constrói com o lock, sem o .env.
+  imagem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Planta um .env com valor sentinela no contexto do build
+        run: |
+          echo "SENTINELA=sentinela-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+          echo "GEMINI_API_KEY=sentinela-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" > .env
+      - run: docker compose -f docker/compose.yaml config --quiet
+      - run: docker build -f docker/Dockerfile -t rag-fabrica .
+      - name: O .env e o sentinela não entram na imagem (RNF05)
+        run: |
+          test "$(docker run --rm rag-fabrica sh -c 'ls -A /app' | grep -c '^\.env')" = 0
+          c=$(docker create rag-fabrica)
+          test "$(docker export "$c" | grep -a -c "$SENTINELA" || true)" = 0
+          test "$(docker image inspect rag-fabrica | grep -c "$SENTINELA" || true)" = 0
+          test "$(docker history --no-trunc rag-fabrica | grep -c "$SENTINELA" || true)" = 0
+      - name: O ambiente da imagem segue o lock e o Python 3.13 (RNF08)
+        run: |
+          docker run --rm rag-fabrica uv sync --locked --no-dev --check
+          # O importlinter é ferramenta de desenvolvimento e fica fora da imagem (--no-dev).
+          docker run --rm -v "$PWD/tests:/app/tests:ro" rag-fabrica \
+            uv run --no-sync --with pytest pytest -p no:cacheprovider -q tests/test_ambiente.py \
+            --deselect "tests/test_ambiente.py::test_bibliotecas_criticas_importam[importlinter]"
