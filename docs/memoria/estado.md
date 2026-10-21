@@ -5,7 +5,7 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-014** (acesso: login Google, papéis e consentimento): tarefas concluídas em 2026-10-20, na branch `feat/014-acesso-bolsistas`, com o [PR #24](https://github.com/gabriel04alves/rag-fabrica/pull/24) em rascunho. 594 testes e 6 contratos passam; falta o `/verificar`, com o passo manual do Google em [`testes-manuais/014-acesso-bolsistas.md`](../testes-manuais/014-acesso-bolsistas.md). O login entra independentemente da avaliação com bolsistas (decisão do humano); a pendência do CEP segue só para a avaliação.
+- **SPEC-014** (acesso: login Google, papéis e consentimento): tarefas concluídas em 2026-10-21 (a 11, da revisão acadêmica, atualizou o RF11 na skill), na branch `feat/014-acesso-bolsistas`, com o [PR #24](https://github.com/gabriel04alves/rag-fabrica/pull/24) em rascunho. 594 testes e 6 contratos passam; falta o `/verificar`, com o passo manual do Google em [`testes-manuais/014-acesso-bolsistas.md`](../testes-manuais/014-acesso-bolsistas.md). O login entra independentemente da avaliação com bolsistas (decisão do humano); a pendência do CEP segue só para a avaliação.
   - Plano: `st.login` com Google pelo lançador `app/servidor.py` (`st.App` com a seção `[auth]` em memória, segredo só no `.env`), tabela `usuarios` (migração 12), `Entrar` conferido no núcleo a cada rerun, termo de consentimento versionado, Admin › Usuários, Minha conta, modo local explícito (`RAG_LOGIN=local`) e segredos mascarados antes de gravar pergunta, erro e mensagens.
   - O HTTPS no endereço público fica como passo manual documentado até o servidor ser conhecido. O e-mail fica em `jobs.solicitado_por` como auditoria das ações de admin.
   - As skills `agent-browser`, `impeccable` e `skill-creator` foram versionadas nesta branch, a pedido do humano.
@@ -57,7 +57,7 @@
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. `/verificar` da SPEC-014, com o cliente OAuth do Google criado para o passo manual em `localhost`.
+1. `/verificar` da SPEC-014 (já verificada em `54223e4`; falta conferir a tarefa 11) e `/revisar` de novo.
 2. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
 3. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6).
 4. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
