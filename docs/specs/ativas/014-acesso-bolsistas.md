@@ -137,7 +137,7 @@ Sem servidor conhecido, a entrega documenta em `docs/testes-manuais/014-acesso-b
 - [x] 8. Páginas Admin › Usuários e Minha conta (`AppTest`).
 - [x] 9. Compose e `.env.example` com o lançador e as variáveis novas (teste de entrega).
 - [x] 10. Documentos: passo manual com o Google Cloud e o HTTPS, `visao-geral.md`, RF11 e RNF04 nos requisitos, comandos do `AGENTS.md`, `aprendizados.md` e `pendencias.md`.
-- [ ] 11. Skill `tcc-rag-fabrica`: o RF11 deixa de ser condicional aos bolsistas em `references/requisitos.md` e `references/decisoes.md`, e a data de consolidação muda (revisão acadêmica).
+- [x] 11. Skill `tcc-rag-fabrica`: o RF11 deixa de ser condicional aos bolsistas em `references/requisitos.md` e `references/decisoes.md`, e a data de consolidação muda (revisão acadêmica).
 
 ## Verificação
 

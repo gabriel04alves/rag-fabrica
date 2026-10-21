@@ -1,6 +1,6 @@
 # Decisões
 
-Consolidado em 14/10/2026. Quando uma pendência for resolvida, mova-a para a seção certa, registre a data e espelhe no `DECISOES.md` do repositório.
+Consolidado em 21/10/2026. Quando uma pendência for resolvida, mova-a para a seção certa, registre a data e espelhe no `DECISOES.md` do repositório.
 
 ## Sumário
 
@@ -58,7 +58,7 @@ Enquanto uma pendência estiver aberta, siga a recomendação registrada, marque
 
 ## 4. Pendentes com o orientador
 
-- [ ] **Avaliação com bolsistas:** entra? É dispensada de CEP? Define a prioridade do RF11, o RNF10 e o objetivo específico 5.
+- [ ] **Avaliação com bolsistas:** entra? É dispensada de CEP? Define o RNF10, o objetivo específico 5 e o texto do termo de consentimento. O RF11 já não depende dela: o login entra de qualquer forma (decisão de 2026-10-20, SPEC-014).
 - [ ] **Precedente:** o laboratório de Moura et al. (2021) é a própria Fábrica? Se for, o trabalho tem baseline institucional publicada.
 - [ ] **IT-CMF:** qual revisão adotar.
 - [ ] **Estrutura:** Cap. 4 separado ou fundido ao Cap. 3.
