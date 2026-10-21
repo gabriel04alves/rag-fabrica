@@ -49,7 +49,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 ### RF04 — Documentação técnica
 
-- **Como:** `st.file_uploader` na página do projeto, aceitando PDF com texto, DOCX e Markdown. O original vai para o disco, e o texto vira ativo A2, guardado uma vez e vinculado a vários projetos.
+- **Como:** `st.file_uploader` em Admin › Projetos, aceitando PDF com camada de texto, DOCX e Markdown, até 20 MB; o núcleo recusa os demais com mensagem em português. O app grava o original na camada bruta (`bruto/documentos/<hash>`) e enfileira um job `documento`; o worker extrai o texto (página do PDF, seção do DOCX e do Markdown), mascara os segredos e indexa na collection de documentos. O admin escolhe a classe: A2 (documentação) ou A4 (atas e planos, [ADR-0022](../adr/0022-classe-a4-pelo-upload.md)). O documento é guardado uma vez, pelo hash, e vinculado a vários projetos; a busca filtra pelos documentos do projeto da conversa (SPEC-016).
 - **Aceite:** uma pergunta no escopo do projeto cita o documento enviado.
 
 ### RF05 — Base técnica externa
@@ -88,7 +88,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 ### RF12 — Citação com link
 
-- **Como:** link permanente do GitHub no SHA ingerido, com intervalo de linhas; link da issue ou do PR; nome e página do documento.
+- **Como:** link permanente do GitHub no SHA ingerido, com intervalo de linhas; link da issue ou do PR; nome e página (PDF) ou seção (DOCX e Markdown) do documento enviado, com link para a página do app que mostra o texto mascarado da parte (SPEC-016).
 - **Aceite:** toda resposta que não é abstenção traz ao menos uma fonte clicável.
 
 ### RF13 — Autoria
@@ -103,7 +103,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 ### RF15 — Classificação na taxonomia
 
-- **Como:** regra por origem e caminho: código é A1; README, docs e ADR são A2; issue, PR e mensagem de commit são A3; autoria é A5. No upload, o admin escolhe a classe.
+- **Como:** regra por origem e caminho: código é A1; README, docs e ADR são A2; issue, PR e mensagem de commit são A3; autoria é A5. No upload, o admin escolhe a classe, entre A2 e A4 (ADR-0022).
 - **Aceite:** uma amostra conferida à mão tem a acurácia reportada.
 
 ### RF16 — Log e painel de uso
