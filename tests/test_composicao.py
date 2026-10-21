@@ -9,7 +9,7 @@ from rag_fabrica.adaptadores.sqlite import FilaSqlite, PerfisSqlite
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.responder import Responder
-from rag_fabrica.dominio import Papel, Repositorio, RepositorioPausado, StatusJob
+from rag_fabrica.dominio import ClasseAtivo, Papel, Repositorio, RepositorioPausado, StatusJob
 from tests.adaptadores.test_github import Servidor
 
 
@@ -265,3 +265,29 @@ def test_modo_local_entra_como_o_admin_local_sem_credenciais(tmp_path):
 def test_modo_de_login_desconhecido_e_recusado(tmp_path):
     with pytest.raises(composicao.ConfiguracaoInvalida, match="RAG_LOGIN"):
         _config_login(tmp_path, "RAG_LOGIN=senha\n")
+
+
+def test_app_envia_documento_e_o_worker_indexa(tmp_path, monkeypatch):
+    """SPEC-016: upload pelo app, original no disco e indexação pelo worker, com SQLite e Chroma reais."""
+    from tests import fakes
+
+    monkeypatch.setattr(composicao, "EmbedderGemini", lambda cliente: fakes.EmbedderFalso())
+    config = composicao.carregar_configuracao(
+        _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nRAG_DIR_DADOS={tmp_path}/d\n")
+    )
+    app = composicao.montar_app(config)
+    admin = composicao.usuario_local()
+    projeto = app.criar_projeto(admin, "Portal")
+    envio = app.enviar_documento(
+        admin, projeto.id, "Guia.md", "# Deploy\nUse docker compose.".encode(), ClasseAtivo.DOCUMENTACAO
+    )
+    assert (tmp_path / "d" / "bruto" / "documentos" / f"{envio.documento.hash}.md").exists()
+
+    job = composicao.montar_worker(config).executar()
+
+    assert job.status is StatusJob.CONCLUIDO, job.erro
+    [estado] = app.listar_documentos(admin, projeto.id)
+    assert estado.documento.indexado and estado.documento.chunks == 1
+    documento, partes = app.abrir_documento(admin, envio.documento.id)
+    assert [p.titulo for p in partes] == ["Deploy"]
+    assert app.baixar_original(admin, documento.id).startswith(b"# Deploy")
