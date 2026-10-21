@@ -8,9 +8,13 @@ from rag_fabrica.dominio import (
     Job,
     LinhaInventario,
     Painel,
+    Papel,
     Ramo,
     TipoJob,
+    UsuarioCadastrado,
 )
+
+ROTULO_PAPEL = {Papel.ADMIN: "Admin", Papel.USUARIO: "Usuário"}
 
 
 def _periodos(atividades: dict[str, Atividade]) -> str:
@@ -142,4 +146,22 @@ def tabela_sem_resposta(consultas: list[ConsultaRegistrada]) -> list[dict]:
             "Via": c.origem_abstencao.value if c.origem_abstencao else "",
         }
         for c in consultas
+    ]
+
+
+def consentimento_em_texto(usuario: UsuarioCadastrado) -> str:
+    c = usuario.consentimento
+    return f"versão {c.versao}, em {c.em:%d/%m/%Y}" if c else "pendente"
+
+
+def tabela_usuarios(usuarios: list[UsuarioCadastrado]) -> list[dict]:
+    return [
+        {
+            "E-mail": u.email,
+            "Papel": ROTULO_PAPEL[u.papel],
+            "Ativo": u.ativo,
+            "Consentimento": consentimento_em_texto(u),
+            "Cadastrado em": u.criado_em,
+        }
+        for u in usuarios
     ]

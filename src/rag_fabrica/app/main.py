@@ -28,13 +28,19 @@ if casos.modo_login is composicao.ModoLogin.LOCAL:
         icon=":material/lock_open:",
     )
 
-paginas = {"": [st.Page("app_pages/chat.py", title="Chat", icon=":material/forum:", default=True)]}
+paginas = {
+    "": [
+        st.Page("app_pages/chat.py", title="Chat", icon=":material/forum:", default=True),
+        st.Page("app_pages/conta.py", title="Minha conta", icon=":material/account_circle:"),
+    ]
+}
 if usuario.e_admin:
     paginas["Admin"] = [
         st.Page("app_pages/inventario.py", title="Inventário", icon=":material/inventory_2:"),
         st.Page("app_pages/projetos.py", title="Projetos", icon=":material/folder:"),
         st.Page("app_pages/repositorios.py", title="Repositórios", icon=":material/database:"),
         st.Page("app_pages/painel.py", title="Painel", icon=":material/monitoring:"),
+        st.Page("app_pages/usuarios.py", title="Usuários", icon=":material/group:"),
     ]
 
 st.navigation(paginas, position="top").run()
