@@ -132,7 +132,7 @@ Sem servidor conhecido, a entrega documenta em `docs/testes-manuais/014-acesso-b
 - [x] 3. Casos de uso `Entrar`, `RegistrarConsentimento`, `ListarUsuarios`, `SalvarUsuario` e `SemearAdmins`, com as regras de admin (testes).
 - [x] 4. Segredos mascarados antes de gravar pergunta, reescrita, erro e mensagens (testes).
 - [x] 5. Composição: modos de login, validações, `segredos_do_login`, semeadura dos admins e `ServicosApp` sem usuário fixo (testes, sem segredo no `repr`).
-- [ ] 6. Dependência `streamlit[auth]` e o lançador `app/servidor.py` com os segredos em memória (teste).
+- [x] 6. Dependência `streamlit[auth]` e o lançador `app/servidor.py` com os segredos em memória (teste).
 - [ ] 7. Sessão e navegação: `sessao.py`, telas de entrada, sem acesso e consentimento, aviso do modo local, navegação por papel e páginas com o usuário da sessão (`AppTest`).
 - [ ] 8. Páginas Admin › Usuários e Minha conta (`AppTest`).
 - [ ] 9. Compose e `.env.example` com o lançador e as variáveis novas (teste de entrega).
