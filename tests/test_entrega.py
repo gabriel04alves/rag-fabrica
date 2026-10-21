@@ -39,3 +39,9 @@ def test_dockerignore_deixa_segredos_e_dados_fora_da_imagem():
 def test_imagem_nao_guarda_a_saida_em_buffer():
     # Sem isso, `docker compose logs worker` fica vazio (verificação da SPEC-009).
     assert "PYTHONUNBUFFERED=1" in (RAIZ / "docker" / "Dockerfile").read_text(encoding="utf-8")
+
+
+def test_imagem_base_fixada_por_digest():
+    # Tag como 3.13-slim muda com o tempo; o digest não (revisão acadêmica da SPEC-009).
+    linha = next(l for l in (RAIZ / "docker" / "Dockerfile").read_text(encoding="utf-8").splitlines() if l.startswith("FROM "))
+    assert linha.startswith("FROM python:3.13-slim-bookworm@sha256:")

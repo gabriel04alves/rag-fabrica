@@ -1,7 +1,9 @@
 # Imagem única do app e do worker (SPEC-009): mesmo uv.lock e Python 3.13 (RNF08).
 # Sem .env: as chaves chegam em tempo de execução pelo compose.yaml (RNF05).
 # Construída da raiz do repositório: docker build -f docker/Dockerfile .
-FROM python:3.13-slim-bookworm
+# Fixada por digest (lista de manifestos multiplataforma): a tag muda com o tempo.
+# Para atualizar: docker pull python:3.13-slim-bookworm e o RepoDigests do inspect.
+FROM python:3.13-slim-bookworm@sha256:a1165e272e578941b84abc79e4ab38a0305cd12803a5c4247979ac7655f4d641
 
 # O coletor chama o binário `git` (ADR-0011).
 RUN apt-get update \

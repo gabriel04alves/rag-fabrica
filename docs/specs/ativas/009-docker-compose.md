@@ -94,7 +94,7 @@ Serve o RNF07 (sobe com um comando), o RNF08 (mesmo lock e Python 3.13) e o RNF0
 5. [x] Documentação: README (como subir, dados, migração de `dados/`), `AGENTS.md` (comandos) e `visao-geral.md` (contêineres).
 6. [x] Pasta `docker/` com o `Dockerfile`, o `Dockerfile.dockerignore` e o `compose.yaml`, a pedido do humano; caminhos do CI, do teste e da documentação ajustados.
 7. [x] `PYTHONUNBUFFERED=1` na imagem, para a saída do worker chegar ao `docker compose logs` (defeito da verificação de 2026-10-20), com teste em `tests/test_entrega.py`.
-8. [ ] Imagem base fixada por digest (`python:3.13-slim-bookworm@sha256:...`), para o ambiente do sistema operacional ser reproduzível (revisão acadêmica, ponto 6a); teste em `tests/test_entrega.py`.
+8. [x] Imagem base fixada por digest (`python:3.13-slim-bookworm@sha256:...`), para o ambiente do sistema operacional ser reproduzível (revisão acadêmica, ponto 6a); teste em `tests/test_entrega.py`.
 9. [ ] Chaves fora das variáveis do contêiner: trocar o `env_file` pelo `.env` montado só para leitura em `/app/.env`, que a composição já lê, para que o `docker inspect` do contêiner não mostre segredo (revisão acadêmica, ponto 6b). Teste do `compose.yaml` sem `env_file` e, na verificação, `docker inspect` sem as chaves.
 
 ## Verificação
