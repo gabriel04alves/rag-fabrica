@@ -92,3 +92,15 @@ def test_ultimo_job_de_cada_repositorio(caminho):
     assert ultimos[fakes.REPO.nome_completo].id == ultimo.id
     assert ultimos[OUTRO.nome_completo].status is StatusJob.ERRO
     assert ultimos[OUTRO.nome_completo].erro == "collection travada"
+
+
+def test_ultimo_job_de_cada_documento(caminho):
+    fila = FilaSqlite(caminho)
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin", INSTANTE)
+    fila.enfileirar(TipoJob.DOCUMENTO, {"documento_id": 1}, "admin", INSTANTE)
+    ultimo = fila.enfileirar(TipoJob.DOCUMENTO, {"documento_id": 1}, "admin", INSTANTE)
+    outro = fila.enfileirar(TipoJob.DOCUMENTO, {"documento_id": 2}, "admin", INSTANTE)
+
+    ultimos = fila.ultimos_por_documento()
+
+    assert {d: j.id for d, j in ultimos.items()} == {1: ultimo.id, 2: outro.id}

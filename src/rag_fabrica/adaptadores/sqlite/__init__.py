@@ -595,6 +595,20 @@ class FilaSqlite(_Banco):
             ).fetchall()
         return {job.parametros["repositorio"]: job for job in map(self._job, linhas)}
 
+    def ultimos_por_documento(self) -> dict[int, Job]:
+        """O job mais recente de cada documento enviado (RF04)."""
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                """
+                SELECT * FROM jobs WHERE id IN (
+                    SELECT max(id) FROM jobs
+                    WHERE json_extract(parametros, '$.documento_id') IS NOT NULL
+                    GROUP BY json_extract(parametros, '$.documento_id')
+                )
+                """
+            ).fetchall()
+        return {job.parametros["documento_id"]: job for job in map(self._job, linhas)}
+
     def _encerrar(
         self, job_id: int, status: StatusJob, concluido_em: datetime,
         resultado: str | None = None, erro: str | None = None,

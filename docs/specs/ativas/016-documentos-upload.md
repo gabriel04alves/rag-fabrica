@@ -108,10 +108,10 @@ Uma tabela nova de documentos e seus vínculos, uma collection a mais no Chroma,
 Cada tarefa vira um commit, e cada tarefa de código tem teste.
 
 1. [x] Domínio: `FormatoDocumento`, `Documento`, `Parte`, classes permitidas, recusas, `TipoFonte.DOCUMENTO`, `TipoJob.DOCUMENTO` e a origem de documento em `Chunk` e `Fonte` (rótulo e link), com testes.
-2. [ ] Portas `Documentos`, `ArmazemDocumentos` e `Extrator`, `IndiceVetorial.gravar_documento` e o filtro de `buscar`, `Fila.ultimos_por_documento` e os fakes.
+2. [x] Portas `Documentos`, `ArmazemDocumentos` e `Extrator`, `IndiceVetorial.gravar_documento` e o filtro de `buscar`, `Fila.ultimos_por_documento` e os fakes.
 3. [ ] SQLite: migração 013, `DocumentosSqlite`, `ultimos_por_documento` e as fontes de documento em `consultas` e `mensagens`, com testes.
 4. [ ] Extrator (dependência `pypdf`; PDF por página, DOCX e Markdown por seção, recusas) e armazém em disco, com testes.
-5. [ ] Chroma: `gravar_documento` e a busca filtrada pelos documentos, com testes.
+5. [x] Chroma: `gravar_documento` e a busca filtrada pelos documentos, com testes.
 6. [ ] Casos de uso do app: enviar, vincular, desvincular, listar, reenfileirar, abrir e baixar o original, com o papel conferido, com testes.
 7. [ ] Worker: `IndexarDocumento` e o job `documento` no `ExecutarProximoJob`, mais o contrato do import-linter e o `pypdf` nos proibidos, com testes (máscara antes do embedding, sem texto, só o worker grava).
 8. [ ] `responder` e `Perguntar`: documentos do projeto no escopo, junção por origem, prompt e citação, com testes.
@@ -131,4 +131,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
 
+- **Tarefa 5 junto com a 2:** o teste que confere que os adaptadores cumprem as portas falhava assim que a porta `IndiceVetorial` ganhou `gravar_documento` e o filtro. Os dois métodos do Chroma e o `FilaSqlite.ultimos_por_documento` entraram no commit da tarefa 2, para a suíte não ficar vermelha entre commits.
 - **Sugestão:** apagar um documento do índice e trocar a classe depois do envio (fora do escopo).
