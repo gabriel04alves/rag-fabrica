@@ -131,7 +131,7 @@ Sem servidor conhecido, a entrega documenta em `docs/testes-manuais/014-acesso-b
 - [x] 2. Migração `012_usuarios.sql` e `UsuariosSqlite` (testes do adaptador).
 - [x] 3. Casos de uso `Entrar`, `RegistrarConsentimento`, `ListarUsuarios`, `SalvarUsuario` e `SemearAdmins`, com as regras de admin (testes).
 - [x] 4. Segredos mascarados antes de gravar pergunta, reescrita, erro e mensagens (testes).
-- [ ] 5. Composição: modos de login, validações, `segredos_do_login`, semeadura dos admins e `ServicosApp` sem usuário fixo (testes, sem segredo no `repr`).
+- [x] 5. Composição: modos de login, validações, `segredos_do_login`, semeadura dos admins e `ServicosApp` sem usuário fixo (testes, sem segredo no `repr`).
 - [ ] 6. Dependência `streamlit[auth]` e o lançador `app/servidor.py` com os segredos em memória (teste).
 - [ ] 7. Sessão e navegação: `sessao.py`, telas de entrada, sem acesso e consentimento, aviso do modo local, navegação por papel e páginas com o usuário da sessão (`AppTest`).
 - [ ] 8. Páginas Admin › Usuários e Minha conta (`AppTest`).
@@ -150,4 +150,6 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
 
+- **Tarefa 3:** `Entrar` devolve o `UsuarioCadastrado`, não o `Usuario`: a página Minha conta precisa do consentimento, e a interface tira o `Usuario` com `.usuario()`.
+- **Tarefa 5:** o `.env.example` ganhou as variáveis do login já nesta tarefa, porque o teste de entrega confere que ele lista todas as chaves da composição. O `ServicosApp.usuario` fixo só sai na tarefa 7, junto com as páginas que o usam, para a suíte não ficar vermelha entre as duas. Sem `RAG_LOGIN`, o padrão é `google`: um `.env` antigo passa a pedir as credenciais ou `RAG_LOGIN=local`.
 - **Sugestões:** revogar o consentimento pela página Minha conta; restringir o login a um domínio de e-mail; registrar o último acesso de cada conta.
