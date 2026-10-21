@@ -134,7 +134,7 @@ Mudanças pedidas pelo humano no `/implementar` de 2026-10-21:
 13. [x] Casos de uso: envio com descrição, vincular e desvincular vários, editar a descrição, enviar versão nova e pedir a remoção, com o papel conferido, com testes.
 14. [x] Worker: descrição no cabeçalho e versão no metadado dos chunks, e o `RemoverDocumento` no job `remocao_documento`, com testes.
 15. [x] Interface: envio de vários arquivos com descrição e vínculo múltiplo em Admin › Projetos; página Admin › Documentos (descrição, versão nova, projetos, remover com confirmação); versão e descrição na página do documento, com `AppTest`.
-16. [ ] Documentação: `visao-geral.md`, RF04, glossário e o passo manual.
+16. [x] Documentação: `visao-geral.md`, RF04, glossário e o passo manual.
 
 ## Verificação
 

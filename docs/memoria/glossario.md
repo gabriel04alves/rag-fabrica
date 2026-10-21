@@ -19,6 +19,7 @@
 | Escopo | Projeto, repositórios e documentos de uma conversa; fixo durante a conversa |
 | Fatia vertical | Primeira entrega que atravessa todas as camadas, de ingestão a resposta |
 | Modo local | `RAG_LOGIN=local`: o app sobe sem login, e todo acesso entra como o admin local (`admin-local`); só para a própria máquina, com aviso na tela (SPEC-014) |
+| Versão do documento | Cada arquivo enviado para o mesmo documento; a atual é a indexada, e as anteriores ficam em `documentos_versoes` para reproduzir consultas antigas (SPEC-016) |
 | Parte | Pedaço do documento enviado que a citação mostra: a página do PDF ou a seção (título mais próximo) do DOCX e do Markdown (SPEC-016) |
 | Pergunta reescrita | A pergunta de acompanhamento reescrita como autônoma pelo LLM, com o histórico, para a busca (RF06) |
 | Golden | Conjunto de perguntas com resposta esperada usado na avaliação |

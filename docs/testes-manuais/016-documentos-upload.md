@@ -17,6 +17,14 @@ Passo manual do critério "Uma pergunta no escopo do projeto cita o documento en
 - O link abre a página do documento na parte citada, com o texto mascarado; o botão "Baixar o original" só aparece para o admin.
 - Numa conversa de outro projeto, a mesma pergunta não cita o documento.
 
+## Passo das mudanças pedidas (tarefas 12 a 16)
+
+1. Em Admin › Projetos, envie dois arquivos de uma vez (por exemplo, um PDF e um Markdown), com uma descrição.
+2. Rode `uv run rag-worker executar --uma-vez` duas vezes; os dois ficam "indexado".
+3. Em Admin › Documentos, escolha o PDF e envie uma versão nova com um texto diferente. Rode o worker de novo; a versão vai a 2.
+4. No chat, pergunte algo que só o texto novo responde: a resposta cita o PDF com o texto novo.
+5. Remova o Markdown (marque a confirmação), rode o worker e confira que ele sumiu da tabela e de `dados/bruto/documentos/`.
+
 ## Resultado
 
 2026-10-21, commit `dd05829`: passou, executado pelo humano no `/verificar`.
