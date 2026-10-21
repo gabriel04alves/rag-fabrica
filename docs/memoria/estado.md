@@ -17,11 +17,11 @@
 
 ## Próximo passo
 
-O roadmap de 2026-10-21 foi integrado à `dev` (PR #27). A segunda revisão do dia (roteamento de consultas, SPEC-036 e 037) está na branch `docs/roadmap-2026-10-21-2`: `/pr` e `/merge`.
+O roadmap de 2026-10-21 foi integrado à `dev` (PR #27), e a SPEC-018 também (PR #26).
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. Revisão do PR #26 (e do #25 e do #24, se ainda abertos) e `/merge`.
+1. Revisão do PR da segunda revisão do roadmap (roteamento de consultas, SPEC-036 e 037) e `/merge`.
 2. Aceitar o ADR-0023 e `/plano 032` (embedder local), que vem antes do congelamento do índice avaliado (SPEC-010).
 3. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
 4. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6) e a do roteamento de consultas (objetivo específico ou trabalho futuro).
