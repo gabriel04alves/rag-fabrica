@@ -166,7 +166,7 @@ Contracts: 6 kept, 0 broken.
 
 ## Revisão acadêmica
 
-2026-10-21, commit `54223e4`.
+2026-10-21, commits `54223e4` (primeira rodada) e `c62fcb5` (segunda). A segunda rodada conferiu a tarefa 11: a skill não trata mais o RF11 como condicional, e não surgiu ponto novo.
 
 - **CBBs:** Suporte. A entrega não acrescenta CBB do KAM: dá ao sistema mais de um usuário, com o log pseudônimo que alimenta o C4 (painel de uso).
 - **Objetivo e DSR:** prepara o objetivo específico 5 (uso pelos bolsistas). Etapa de demonstração da DSR: o artefato passa a funcionar em contexto real com várias pessoas.
@@ -174,7 +174,7 @@ Contracts: 6 kept, 0 broken.
 
 | Ponto | Decisão | Onde ficou |
 | --- | --- | --- |
-| A skill trata o RF11 como condicional aos bolsistas | Ajustar nesta entrega | Tarefa 11 |
+| A skill trata o RF11 como condicional aos bolsistas | Ajustar nesta entrega | Tarefa 11, feita em `53e63d0` |
 | O termo de consentimento é provisório | Levar ao orientador: nenhum bolsista usa o app antes de o termo ser validado e de a versão subir | `pendencias.md`, "Com o Fábio" |
 | O login no endereço público com HTTPS (RNF10) não foi verificado | Aceito: fica o `PENDENTE` do critério até haver servidor | Spec, "Pronto quando" |
 | A entrega fica fora do caminho crítico da avaliação | Informativo: o fluxo de avaliação precisa começar até 2026-10-27 | `pendencias.md`, Cronograma |
