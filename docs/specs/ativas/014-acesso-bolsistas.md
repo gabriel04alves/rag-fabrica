@@ -141,7 +141,7 @@ Sem servidor conhecido, a entrega documenta em `docs/testes-manuais/014-acesso-b
 
 ## Verificação
 
-2026-10-21, commit `07b0259`.
+2026-10-21, commit `36a96e7`. Desde a primeira rodada (`07b0259`) só mudaram documentos e a skill (tarefa 11; `git diff --stat 54223e4 HEAD` sem nada em `src/`, `tests/`, `docker/` ou `pyproject.toml`). Testes, contratos e Compose rodaram de novo; os passos manuais, feitos pelo humano em `07b0259`, valem para o mesmo código.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
@@ -157,9 +157,10 @@ Sem servidor conhecido, a entrega documenta em `docs/testes-manuais/014-acesso-b
 | Compose com login e passo manual do HTTPS | `docker compose up --build -d`: app `healthy`, PID 1 `streamlit run src/rag_fabrica/app/servidor.py`, `/_stcore/health` 200, `RAG_LOGIN=google`; passo em `docs/testes-manuais/014-acesso-bolsistas.md` | Passou; login no endereço público com HTTPS segue PENDENTE até haver servidor |
 | Fronteiras | `uv run lint-imports` | Passou |
 | Testes | `uv run pytest` | Passou |
+| Tarefa 11: RF11 incondicional na skill | Leitura de `references/requisitos.md` e `references/decisoes.md` | Passou |
 
 ```text
-================ 594 passed, 1 deselected, 3 warnings in 24.25s ================
+================ 594 passed, 1 deselected, 3 warnings in 25.12s ================
 Contracts: 6 kept, 0 broken.
 ```
 
