@@ -1,6 +1,6 @@
 # SPEC-016: Documentos técnicos por upload
 
-- **Status:** Aprovada (2026-10-21)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF04, RF12, RF15, RF18, RF02, RF11
 - **CBBs:** C1, C2
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-002, SPEC-007, `pendência: RF04` (fechada em 2026-10-21: A2 e A4, ADR-0022)
 - **Marco:** Complementos
 - **Branch:** `feat/016-documentos-upload`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#25](https://github.com/gabriel04alves/rag-fabrica/pull/25)
 
 ## Objetivo
 
