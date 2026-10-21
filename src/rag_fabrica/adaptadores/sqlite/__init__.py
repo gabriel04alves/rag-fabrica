@@ -23,6 +23,7 @@ from rag_fabrica.dominio import (
     Conversa,
     Documento,
     EtapaIngestao,
+    Feedback,
     Fonte,
     FormatoDocumento,
     Job,
@@ -44,6 +45,7 @@ from rag_fabrica.dominio import (
     TipoJob,
     UsuarioCadastrado,
     VersaoDocumento,
+    Voto,
 )
 
 
@@ -203,7 +205,7 @@ class CatalogoSqlite(_Banco):
             conexao.execute("DELETE FROM projeto_repositorios WHERE repositorio_id = ?", (linha["id"],))
         return linha["colecao"]
 
-    def registrar_consulta(self, consulta: Consulta) -> None:
+    def registrar_consulta(self, consulta: Consulta) -> int:
         ativos = [
             {
                 "repositorio": t.chunk.repositorio.nome_completo if t.chunk.repositorio else None,
@@ -235,7 +237,7 @@ class CatalogoSqlite(_Banco):
             else None
         )
         with closing(self._conectar()) as conexao, conexao:
-            conexao.execute(
+            cursor = conexao.execute(
                 """
                 INSERT INTO consultas
                     (criada_em, pergunta, escopo, ativos, modelo, latencia_ms, usuario,
@@ -268,6 +270,7 @@ class CatalogoSqlite(_Banco):
                     resposta.origem_abstencao.value if resposta and resposta.origem_abstencao else None,
                 ),
             )
+        return cursor.lastrowid
 
     def listar_consultas(self, desde: datetime | None) -> list[ConsultaRegistrada]:
         # O banco grava em UTC; a data inicial vai em UTC para a comparação de texto valer.
@@ -700,6 +703,7 @@ def _resposta_json(resposta: Resposta) -> str:
             "abstencao": resposta.abstencao,
             "origem_abstencao": resposta.origem_abstencao.value if resposta.origem_abstencao else None,
             "autores_sugeridos": list(resposta.autores_sugeridos),
+            "consulta_id": resposta.consulta_id,
             "fontes": [
                 {
                     "repositorio": [f.repositorio.owner, f.repositorio.nome] if f.repositorio else None,
@@ -748,6 +752,7 @@ def _resposta(texto: str) -> Resposta:
         dados["abstencao"],
         OrigemAbstencao(origem) if origem else None,
         tuple(dados.get("autores_sugeridos", ())),
+        dados.get("consulta_id"),  # as mensagens de antes da SPEC-018 não têm
     )
 
 
@@ -835,6 +840,60 @@ class ConversasSqlite(_Banco):
             titulo=linha["titulo"],
             criada_em=datetime.fromisoformat(linha["criada_em"]),
         )
+
+
+class FeedbacksSqlite(_Banco):
+    """O voto de cada consulta (RF17). Quem confere o dono é o núcleo."""
+
+    def dono(self, consulta_id: int) -> str | None:
+        with closing(self._conectar()) as conexao:
+            linha = conexao.execute("SELECT usuario FROM consultas WHERE id = ?", (consulta_id,)).fetchone()
+        return linha["usuario"] if linha else None
+
+    def gravar(self, feedback: Feedback) -> None:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute(
+                """
+                INSERT INTO feedback (consulta_id, usuario, voto, comentario, criado_em, atualizado_em)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (consulta_id) DO UPDATE SET
+                    voto = excluded.voto,
+                    comentario = excluded.comentario,
+                    atualizado_em = excluded.atualizado_em
+                """,
+                (
+                    feedback.consulta_id,
+                    feedback.usuario,
+                    int(feedback.voto),
+                    feedback.comentario,
+                    feedback.registrado_em.isoformat(),
+                    feedback.registrado_em.isoformat(),
+                ),
+            )
+
+    def retirar(self, consulta_id: int) -> None:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute("DELETE FROM feedback WHERE consulta_id = ?", (consulta_id,))
+
+    def da_conversa(self, conversa_id: int) -> dict[int, Feedback]:
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                """
+                SELECT f.* FROM feedback f JOIN consultas c ON c.id = f.consulta_id
+                WHERE c.conversa_id = ? ORDER BY f.consulta_id
+                """,
+                (conversa_id,),
+            ).fetchall()
+        return {
+            linha["consulta_id"]: Feedback(
+                linha["consulta_id"],
+                linha["usuario"],
+                Voto(linha["voto"]),
+                datetime.fromisoformat(linha["atualizado_em"]),
+                linha["comentario"],
+            )
+            for linha in linhas
+        }
 
 
 class DocumentosSqlite(_Banco):
