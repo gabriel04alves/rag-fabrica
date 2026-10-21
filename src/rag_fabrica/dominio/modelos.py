@@ -327,6 +327,7 @@ class Resposta:
     abstencao: bool = False  # sem evidência que responda (RF14)
     origem_abstencao: OrigemAbstencao | None = None
     autores_sugeridos: tuple[str, ...] = ()  # na abstenção, quem trabalhou na área (RF14)
+    consulta_id: int | None = None  # a linha de `consultas`, para o feedback (RF17)
 
 
 @dataclass(frozen=True)

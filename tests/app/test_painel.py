@@ -9,7 +9,7 @@ from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
 from rag_fabrica.app.tabelas import rotulo_classe
-from rag_fabrica.dominio import ClasseAtivo, Consulta, OrigemAbstencao, Resposta, Trecho
+from rag_fabrica.dominio import ClasseAtivo, Consulta, Feedback, OrigemAbstencao, Resposta, Trecho, Voto
 from tests import fakes
 from tests.app.servicos import servicos_falsos
 
@@ -46,6 +46,8 @@ def catalogo():
         )
     )
     catalogo.registrar_consulta(_consulta("Antiga sem resposta", dias_atras=40, abstencao=True))
+    catalogo.feedback[1] = Feedback(1, "p-1", Voto.POSITIVO, AGORA, "O fulano.silva acertou")
+    catalogo.feedback[2] = Feedback(2, "p-1", Voto.NEGATIVO, AGORA)
     return catalogo
 
 
@@ -98,3 +100,16 @@ def test_painel_nao_mostra_o_texto_da_pergunta(app, catalogo):
 
 def test_rotulo_da_classe_traz_o_codigo_da_tese():
     assert [rotulo_classe(c) for c in ClasseAtivo][:3] == ["A1 codigo", "A2 documentacao", "A3 raciocinio"]
+
+
+def test_painel_mostra_as_avaliacoes_sem_o_comentario(app, catalogo):
+    at = app(servicos_falsos(catalogo=catalogo))
+    at.switch_page(PAINEL).run()
+    assert not at.exception
+
+    metricas = {m.label: m.value for m in at.metric}
+    assert metricas["Respostas avaliadas"] == "2"
+    assert metricas["Votos positivos"] == "50%"
+    assert metricas["Com comentário"] == "1"
+    tela = " ".join(str(e.value) for e in [*at.markdown, *at.caption]) + repr(at.dataframe[0].value.to_dict())
+    assert "fulano" not in tela and "p-1" not in tela

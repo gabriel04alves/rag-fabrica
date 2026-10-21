@@ -240,3 +240,16 @@ def test_sem_perfil_falha_antes_de_buscar(ambiente):
     with pytest.raises(RuntimeError, match="perfil"):
         caso(USUARIO, "login", catalogo.listar_repositorios())
     assert gerador.chamadas == [] and catalogo.consultas == []
+
+
+def test_resposta_traz_o_id_da_consulta_registrada(ambiente):
+    caso, _, catalogo = _responder(ambiente, "ok [1]")
+    primeira = caso(USUARIO, "Como funciona o login?", catalogo.listar_repositorios())
+    segunda = caso(USUARIO, "E o banco?", catalogo.listar_repositorios())
+    assert (primeira.consulta_id, segunda.consulta_id) == (1, 2)
+    # A abstenção também é resposta e recebe voto (RF17).
+    embedder, _, _ = ambiente
+    abstencao = _novo(embedder, fakes.IndiceFalso(), fakes.GeradorFalso("x"), catalogo)(
+        USUARIO, "login", catalogo.listar_repositorios()
+    )
+    assert abstencao.abstencao and abstencao.consulta_id == 3

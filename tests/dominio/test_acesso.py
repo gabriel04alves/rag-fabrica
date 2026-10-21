@@ -49,3 +49,10 @@ def test_recusas_sao_acesso_negado(recusa):
 def test_termo_versionado():
     assert VERSAO_TERMO >= 1
     assert "pseudônimo" in TERMO
+
+
+def test_termo_cita_as_avaliacoes_e_os_comentarios():
+    # A SPEC-018 passou a gravar o voto e o comentário de cada resposta (RF17, RNF04).
+    assert VERSAO_TERMO == 2
+    assert "avaliações das respostas" in TERMO
+    assert "comentários" in TERMO

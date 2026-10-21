@@ -1,4 +1,4 @@
-"""Painel de uso: consultas por dia, projeto e classe, e as abstenções (RF16, C4).
+"""Painel de uso: consultas por dia, projeto e classe, as abstenções e o feedback (RF16, RF17, C4).
 
 As abstenções apontam lacunas de documentação da Fábrica (objetivo específico 6),
 por projeto, escopo e classe; o texto da pergunta não chega ao admin.
@@ -10,7 +10,7 @@ from datetime import date, datetime, time, timedelta, tzinfo
 from statistics import median
 
 from rag_fabrica.aplicacao.acesso import exigir_admin
-from rag_fabrica.dominio import ClasseAtivo, ConsultaRegistrada, Painel, Usuario
+from rag_fabrica.dominio import ClasseAtivo, ConsultaRegistrada, Painel, Usuario, Voto
 from rag_fabrica.portas import Catalogo, Relogio
 
 SEM_PROJETO = "Sem projeto"
@@ -39,6 +39,7 @@ class PainelDeUso:
         ]
         validas = [c for c in consultas if not c.erro]
         conhecidas = [c for c in consultas if c.abstencao is not None]
+        avaliadas = [c for c in consultas if c.voto is not None]
         sem_resposta = sorted(
             (c for c in consultas if c.abstencao), key=lambda c: c.criada_em, reverse=True
         )
@@ -50,6 +51,11 @@ class PainelDeUso:
             mediana_latencia_ms=_mediana(c.latencia_ms for c in validas),
             mediana_tokens_entrada=_mediana(c.tokens_entrada for c in validas),
             mediana_tokens_saida=_mediana(c.tokens_saida for c in validas),
+            avaliadas=len(avaliadas),
+            comentadas=sum(c.comentada for c in avaliadas),
+            taxa_positiva=(
+                sum(c.voto is Voto.POSITIVO for c in avaliadas) / len(avaliadas) if avaliadas else None
+            ),
             por_dia=_por_dia(consultas, inicio, hoje),
             por_projeto=_por_projeto(consultas),
             por_classe=_por_classe(consultas),

@@ -169,3 +169,11 @@ def test_segredo_no_erro_sai_mascarado(mundo):
     with pytest.raises(RuntimeError):
         mundo["perguntar"](ANA, conversa.id, "login")
     assert TOKEN not in mundo["catalogo"].consultas[-1].erro
+
+
+def test_mensagem_do_assistente_guarda_o_id_da_consulta(mundo):
+    conversa = mundo["iniciar"](ANA, mundo["portal"].id, [BACK], "login")
+    resposta = mundo["perguntar"](ANA, conversa.id, "Como funciona o login?")
+    _, mensagens = mundo["abrir"](ANA, conversa.id)
+    assert resposta.consulta_id == len(mundo["catalogo"].consultas)
+    assert mensagens[1].resposta.consulta_id == resposta.consulta_id

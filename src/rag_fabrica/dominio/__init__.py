@@ -27,6 +27,7 @@ from rag_fabrica.dominio.documentos import (
     Parte,
     VersaoDocumento,
 )
+from rag_fabrica.dominio.feedback import TAMANHO_COMENTARIO, Feedback, Voto
 from rag_fabrica.dominio.inventario import (
     Atividade,
     Commit,
@@ -80,6 +81,7 @@ __all__ = [
     "DISTANCIA_MAXIMA",
     "ORIGEM_DOCUMENTOS",
     "ROTA_DOCUMENTO",
+    "TAMANHO_COMENTARIO",
     "AcessoNegado",
     "Arquivo",
     "Atividade",
@@ -103,6 +105,7 @@ __all__ = [
     "EstadoRepositorio",
     "EtapaIngestao",
     "Estimativa",
+    "Feedback",
     "Fonte",
     "FormatoDocumento",
     "FormatoRecusado",
@@ -137,6 +140,7 @@ __all__ = [
     "UsuarioCadastrado",
     "UsuarioInativo",
     "VersaoDocumento",
+    "Voto",
     "ano",
     "atividade_por_periodo",
     "email_valido",

@@ -5,14 +5,16 @@ from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
-from rag_fabrica.adaptadores.sqlite import CatalogoSqlite
+from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, FeedbacksSqlite
 from rag_fabrica.dominio import (
     ClasseAtivo,
     Consulta,
     ConsultaRegistrada,
+    Feedback,
     OrigemAbstencao,
     Resposta,
     Trecho,
+    Voto,
 )
 from tests import fakes
 
@@ -93,3 +95,15 @@ def test_linha_da_fatia_vertical_vira_sem_projeto_e_abstencao_desconhecida(catal
             classes=frozenset({ClasseAtivo.DOCUMENTACAO}),
         )
     ]
+
+
+def test_le_o_voto_e_se_ha_comentario_sem_o_texto(catalogo, tmp_path):
+    feedbacks = FeedbacksSqlite(tmp_path / "catalogo.db")
+    ids = [catalogo.registrar_consulta(_consulta(p, resposta=Resposta("r", []))) for p in ("a", "b", "c")]
+    feedbacks.gravar(Feedback(ids[0], "p-1", Voto.POSITIVO, INSTANTE, "Ajudou"))
+    feedbacks.gravar(Feedback(ids[1], "p-1", Voto.NEGATIVO, INSTANTE))
+
+    lidas = catalogo.listar_consultas(None)
+
+    assert [(c.voto, c.comentada) for c in lidas] == [(Voto.POSITIVO, True), (Voto.NEGATIVO, False), (None, False)]
+    assert "Ajudou" not in repr(lidas)

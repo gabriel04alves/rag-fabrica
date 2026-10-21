@@ -24,6 +24,7 @@ from rag_fabrica.adaptadores.relogio import RelogioSistema
 from rag_fabrica.adaptadores.sqlite import (
     CatalogoSqlite,
     ConversasSqlite,
+    FeedbacksSqlite,
     DocumentosSqlite,
     FilaSqlite,
     PerfisSqlite,
@@ -31,6 +32,7 @@ from rag_fabrica.adaptadores.sqlite import (
 )
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
 from rag_fabrica.aplicacao.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
+from rag_fabrica.aplicacao.feedback import AvaliarResposta, FeedbackDaConversa
 from rag_fabrica.aplicacao.documentos import (
     AbrirDocumento,
     BaixarOriginal,
@@ -168,6 +170,8 @@ class ServicosApp:
     listar_conversas: ListarConversas
     abrir_conversa: AbrirConversa
     perguntar: Perguntar
+    avaliar_resposta: AvaliarResposta
+    feedback_da_conversa: FeedbackDaConversa
     painel_de_uso: PainelDeUso
     modo_login: ModoLogin
     entrar: Entrar
@@ -367,6 +371,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
     usuarios = _usuarios(config, relogio)
     pseudonimizador = PseudonimizadorHmac(config.sal_pseudonimo)
     conversas = ConversasSqlite(config.dir_dados / "catalogo.db")
+    feedbacks = FeedbacksSqlite(config.dir_dados / "catalogo.db")
     documentos = _documentos(config)
     armazem = _armazem(config)
     responder = Responder(
@@ -404,6 +409,8 @@ def montar_app(config: Configuracao) -> ServicosApp:
         listar_conversas=ListarConversas(conversas, pseudonimizador),
         abrir_conversa=AbrirConversa(conversas, pseudonimizador),
         perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio, documentos),
+        avaliar_resposta=AvaliarResposta(feedbacks, pseudonimizador, relogio),
+        feedback_da_conversa=FeedbackDaConversa(feedbacks, conversas, pseudonimizador),
         painel_de_uso=PainelDeUso(catalogo, relogio, FUSO),
         modo_login=config.modo_login,
         entrar=Entrar(usuarios),

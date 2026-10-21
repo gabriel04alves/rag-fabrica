@@ -19,6 +19,7 @@ from rag_fabrica.dominio import (
     Discussao,
     Discussoes,
     Documento,
+    Feedback,
     FormatoDocumento,
     Geracao,
     Job,
@@ -169,7 +170,9 @@ class Catalogo(Protocol):
         """Tira o repositório do índice, dos projetos e da pausa; devolve a collection que havia."""
         ...
 
-    def registrar_consulta(self, consulta: Consulta) -> None: ...
+    def registrar_consulta(self, consulta: Consulta) -> int:
+        """Grava a consulta e devolve o id da linha, ao qual o feedback se liga (RF17)."""
+        ...
 
     def listar_consultas(self, desde: datetime | None) -> list[ConsultaRegistrada]:
         """Consultas criadas a partir de `desde`, ou todas; só leitura (RF16)."""
@@ -266,6 +269,25 @@ class Conversas(Protocol):
 
     def mensagens(self, conversa_id: int) -> list[Mensagem]:
         """Na ordem em que foram gravadas."""
+        ...
+
+
+@runtime_checkable
+class Feedbacks(Protocol):
+    """A tabela `feedback`, um voto por consulta (RF17). O dono é conferido no núcleo."""
+
+    def dono(self, consulta_id: int) -> str | None:
+        """O id pseudônimo de quem fez a consulta, ou `None` se ela não existe."""
+        ...
+
+    def gravar(self, feedback: Feedback) -> None:
+        """Cria o voto da consulta ou troca o que havia."""
+        ...
+
+    def retirar(self, consulta_id: int) -> None: ...
+
+    def da_conversa(self, conversa_id: int) -> dict[int, Feedback]:
+        """Os votos das consultas da conversa, pelo id da consulta."""
         ...
 
 

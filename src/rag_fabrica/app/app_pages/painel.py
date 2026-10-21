@@ -1,4 +1,4 @@
-"""Admin › Painel: uso do assistente e consultas sem resposta (RF16, C4).
+"""Admin › Painel: uso do assistente, avaliações das respostas e consultas sem resposta (RF16, RF17, C4).
 
 As abstenções apontam lacunas de documentação da Fábrica. O texto da pergunta não aparece.
 """
@@ -56,6 +56,21 @@ with st.container(horizontal=True):
 if not painel.total:
     st.info("Nenhuma consulta no período.", title="Sem dados")
     st.stop()
+
+with st.container(horizontal=True):
+    st.metric("Respostas avaliadas", painel.avaliadas, border=True)
+    st.metric(
+        "Votos positivos",
+        "–" if painel.taxa_positiva is None else f"{_decimal(painel.taxa_positiva * 100)}%",
+        help="Sobre as respostas avaliadas: utilidade percebida, não corretude.",
+        border=True,
+    )
+    st.metric(
+        "Com comentário",
+        painel.comentadas,
+        help="O texto dos comentários e quem votou não aparecem no painel.",
+        border=True,
+    )
 
 series = series_do_painel(painel)
 with st.container(border=True):
