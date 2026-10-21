@@ -155,8 +155,9 @@ class Responder:
             # A falha também é dado de uso (C4): registra e deixa a exceção seguir.
             self._registrar(usuario, escopo, perfil, inicio, registro, erro=erro)
             raise
-        self._registrar(usuario, escopo, perfil, inicio, registro, resposta)
-        return resposta
+        consulta_id = self._registrar(usuario, escopo, perfil, inicio, registro, resposta)
+        # O id liga o feedback do chat a esta linha de `consultas` (RF17).
+        return replace(resposta, consulta_id=consulta_id)
 
     def _registrar(
         self,
@@ -167,11 +168,11 @@ class Responder:
         registro: "_Registro",
         resposta: Resposta | None = None,
         erro: Exception | None = None,
-    ) -> None:
+    ) -> int:
         # O que vai para o banco sai com os segredos mascarados (RF18).
         if resposta is not None:
             resposta = replace(resposta, texto=sem_segredos(resposta.texto))
-        self._catalogo.registrar_consulta(
+        return self._catalogo.registrar_consulta(
             Consulta(
                 pergunta=sem_segredos(registro.pergunta),
                 repositorios=[r.repositorio.nome_completo for r in escopo],
