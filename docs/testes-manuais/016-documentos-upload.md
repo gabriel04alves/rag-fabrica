@@ -19,4 +19,4 @@ Passo manual do critério "Uma pergunta no escopo do projeto cita o documento en
 
 ## Resultado
 
-Pendente.
+A executar no `/verificar`. Se o humano adiar o passo, ele entra na lista de pendentes do [`README.md`](README.md).
