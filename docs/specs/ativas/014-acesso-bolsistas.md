@@ -1,6 +1,6 @@
 # SPEC-014: Acesso dos bolsistas: login Google, papéis e HTTPS
 
-- **Status:** Aprovada (2026-10-20)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF11, RNF04, RNF05, RNF10, RF18
 - **CBBs:** Suporte
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-002, SPEC-009
 - **Marco:** Avaliação (2026-11-01)
 - **Branch:** `feat/014-acesso-bolsistas`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#24](https://github.com/gabriel04alves/rag-fabrica/pull/24)
 
 ## Objetivo
 
