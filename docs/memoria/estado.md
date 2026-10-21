@@ -1,10 +1,14 @@
 # Estado do projeto
 
-**Atualizado em:** 2026-10-20
+**Atualizado em:** 2026-10-21
 
 ## Agora
 
 - Fase: implementação.
+- **SPEC-016** (documentos técnicos por upload) foi aprovada em 2026-10-21 e está em [`ativas/`](../specs/ativas/016-documentos-upload.md), na branch `feat/016-documentos-upload`, com PR em rascunho.
+  - A pendência do RF04 foi fechada pelo humano: o upload aceita as classes A2 e A4, e a classe A4 só entra por ele ([ADR-0022](../adr/0022-classe-a4-pelo-upload.md), Proposto). A skill e a delimitação do Cap. 3 precisam acompanhar.
+  - Plano: tabelas `documentos` e `documentos_projetos` (migração 13), uma collection de documentos filtrada pelo `documento_id`, portas `Documentos`, `ArmazemDocumentos` e `Extrator`, job `documento` no worker e a citação com nome e página (PDF) ou seção (DOCX e Markdown), com link para uma página oculta do app.
+  - O app passa a gravar o original em `bruto/documentos/`; o Chroma continua só com o worker. Dependência nova: `pypdf`, só no adaptador.
 - **SPEC-014** (acesso: login Google, papéis e consentimento) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/014-acesso-bolsistas.md). O [PR #24](https://github.com/gabriel04alves/rag-fabrica/pull/24) está pronto para revisão.
   - Verificada em `07b0259` e `36a96e7`: 594 testes, 6 contratos, Compose com `RAG_LOGIN=google` e os passos manuais de login e papéis em `localhost`. O login no endereço público com HTTPS (RNF10) segue pendente até haver servidor.
   - Revisada duas vezes: a skill passou a tratar o RF11 como incondicional (tarefa 11), e o termo de consentimento provisório foi levado ao orientador (nenhum bolsista usa o app antes de validá-lo).
@@ -59,12 +63,13 @@
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. Revisão do PR #24 e `/merge`.
-2. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
-3. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6).
-4. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
-5. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
-6. O fluxo de avaliação: SPEC-004 (golden), 010 (rodada congelada), 031 (métricas sem juiz), 011 e 012, a começar até 2026-10-27. Se não começar, rever o marco de 2026-11-01.
+1. `/implementar` da SPEC-016.
+2. Revisão do PR #24 e `/merge`.
+3. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
+4. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6).
+5. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
+6. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
+7. O fluxo de avaliação: SPEC-004 (golden), 010 (rodada congelada), 031 (métricas sem juiz), 011 e 012, a começar até 2026-10-27. Se não começar, rever o marco de 2026-11-01.
 
 ## Prazos conhecidos
 
@@ -139,3 +144,4 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-20 | SPEC-014 (login Google, papéis e consentimento) planejada e aprovada, sem depender da pendência do CEP |
 | 2026-10-20 | SPEC-014: tarefas concluídas (domínio, `usuarios`, `Entrar`, segredos mascarados, composição, lançador `st.App`, sessão, Usuários, Minha conta, Compose e docs) |
 | 2026-10-21 | SPEC-014 concluída |
+| 2026-10-21 | SPEC-016 (documentos por upload) planejada e aprovada; pendência do RF04 fechada com as classes A2 e A4 (ADR-0022 proposto) |

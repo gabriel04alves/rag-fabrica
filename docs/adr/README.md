@@ -43,5 +43,6 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | [0019](0019-embedder-trocavel-por-perfil-de-indexacao.md) | Embedder trocável por perfil de indexação (Gemini, Mistral, Ollama), sem fallback automático; substitui o 0010 ao ser aceito | Proposto |
 | [0020](0020-embeddings-gemini-2.md) | `gemini-embedding-2` a 768 dimensões, com a tarefa em prefixo no texto; substitui o 0010 | Aceito |
 | [0021](0021-sem-acoplamento-a-modelo-ou-provedor.md) | A aplicação não se acopla a um modelo nem a um provedor de embedding ou geração; a troca é por interface | Aceito |
+| [0022](0022-classe-a4-pelo-upload.md) | Classe A4 (atas e planos) aceita no upload de documentos, só pelo envio do admin | Proposto |
 
 Os ADRs 0007 a 0012 correspondem às escolhas "Assumido, confirmar" da especificação.
