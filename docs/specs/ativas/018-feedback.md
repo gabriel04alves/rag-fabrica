@@ -23,16 +23,16 @@ O usuário avalia cada resposta com `st.feedback` e um comentário opcional, e o
 
 ## Pronto quando
 
-- [ ] Cada resposta do chat, inclusive a abstenção, tem `st.feedback` (polegar para cima ou para baixo) e um campo opcional de comentário.
-- [ ] O voto e o comentário ficam gravados e ligados à linha de `consultas` (RF17, teste).
-- [ ] Votar de novo na mesma resposta atualiza o voto em vez de duplicá-lo, e desmarcar o voto o retira (teste).
-- [ ] Só quem fez a pergunta avalia a resposta, conferido no núcleo (teste).
-- [ ] O feedback guarda o id pseudônimo, nunca o e-mail (RNF04, teste).
-- [ ] Segredos no comentário são mascarados antes de gravar (RF18, teste).
-- [ ] O termo de consentimento menciona as avaliações e os comentários, numa versão nova (RNF04, teste).
-- [ ] Ao reabrir a conversa, cada resposta mostra o voto e o comentário já dados (`AppTest`).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] Cada resposta do chat, inclusive a abstenção, tem `st.feedback` (polegar para cima ou para baixo) e um campo opcional de comentário.
+- [x] O voto e o comentário ficam gravados e ligados à linha de `consultas` (RF17, teste).
+- [x] Votar de novo na mesma resposta atualiza o voto em vez de duplicá-lo, e desmarcar o voto o retira (teste).
+- [x] Só quem fez a pergunta avalia a resposta, conferido no núcleo (teste).
+- [x] O feedback guarda o id pseudônimo, nunca o e-mail (RNF04, teste).
+- [x] Segredos no comentário são mascarados antes de gravar (RF18, teste).
+- [x] O termo de consentimento menciona as avaliações e os comentários, numa versão nova (RNF04, teste).
+- [x] Ao reabrir a conversa, cada resposta mostra o voto e o comentário já dados (`AppTest`).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 Mudanças em relação ao rascunho: a abstenção também recebe voto, desmarcar retira o voto, a conferência do dono no núcleo, a máscara do comentário e o voto mostrado ao reabrir viraram critérios; o termo de consentimento entrou por decisão do humano. As respostas antigas e o feedback por fonte entraram em "Fora do escopo".
 
@@ -106,7 +106,29 @@ Cada tarefa vira um commit, e cada tarefa de código tem teste.
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+Verificada em 2026-10-21 no commit `e3858ad`, com a árvore limpa.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| `st.feedback` e comentário em cada resposta, inclusive a abstenção | `tests/app/test_chat.py` (`test_resposta_tem_feedback_e_o_voto_fica_ligado_a_consulta`, `test_abstencao_tambem_recebe_feedback`) e passo manual no app real | Passou |
+| Voto e comentário ligados à linha de `consultas` (RF17) | `test_voto_fica_ligado_a_consulta_com_o_pseudonimo`, `test_comentario_fica_gravado_com_o_voto` | Passou |
+| Votar de novo atualiza; desmarcar retira | `test_votar_de_novo_troca_o_voto_sem_duplicar`, `test_retirar_apaga_o_voto` e passo manual | Passou |
+| Só quem perguntou avalia (núcleo) | `test_so_quem_perguntou_avalia`, `test_feedback_da_conversa_so_para_o_dono` | Passou |
+| Id pseudônimo, nunca o e-mail (RNF04) | `test_feedback_guarda_o_pseudonimo_e_nunca_o_email` | Passou |
+| Segredos mascarados no comentário (RF18) | `test_comentario_sai_com_os_segredos_mascarados` | Passou |
+| Termo cita avaliações e comentários, versão nova (RNF04) | `test_termo_cita_as_avaliacoes_e_os_comentarios`, `test_consentimento_de_versao_antiga_e_recusado` | Passou |
+| Conversa reaberta mostra voto e comentário | `test_conversa_reaberta_mostra_o_voto_e_o_comentario` e passo manual | Passou |
+| `uv run lint-imports` passa (RNF01) | Comando | Passou |
+| Testes passam | `uv run pytest` | Passou |
+
+Saída real:
+
+```text
+742 passed, 1 deselected, 5 warnings in 31.11s
+Contracts: 6 kept, 0 broken.
+```
+
+Passo manual (aceite do termo v2, 👍 com comentário, troca para 👎, desmarcar, reabrir a conversa): passou, segundo o humano.
 
 ## Revisão acadêmica
 
