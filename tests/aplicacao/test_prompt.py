@@ -91,3 +91,69 @@ def test_trecho_com_autores_leva_o_atributo_e_a_regra_de_autoria():
     assert 'autores="@ana, @beto"' in conteudo
     assert "handle" in INSTRUCOES and "e-mail" in INSTRUCOES
     assert "autores=" not in montar_conteudo("Quem?", [Trecho(fakes.chunk("a.py", "x"), 0.1)])
+
+
+import hashlib  # noqa: E402
+
+import pytest  # noqa: E402
+
+from rag_fabrica.aplicacao.prompt import pede_diagrama  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "pergunta",
+    [
+        "Qual o fluxo de login?",
+        "How is the project structured?",
+        "Como funciona a ingestão?",
+        "Qual a ARQUITETURA do backend?",
+        "Quais as etapas do deploy?",
+        "Qual a relação entre o worker e o app?",
+        "Como se organiza o frontend?",
+        "Qual a sequência de chamadas da API?",
+        "What is the lifecycle of a job?",
+        "Desenhe um diagrama dos módulos",
+        "How does the pipeline work?",
+    ],
+)
+def test_pergunta_de_estrutura_ou_fluxo_pede_diagrama(pergunta):
+    assert pede_diagrama(pergunta)
+    assert "```mermaid" in montar_conteudo(pergunta, [])
+
+
+@pytest.mark.parametrize(
+    "pergunta",
+    ["Quem escreveu o login?", "Por que trocaram o banco?", "Onde fica a configuração?", "Influxo?"],
+)
+def test_outra_pergunta_nao_pede_diagrama(pergunta):
+    assert not pede_diagrama(pergunta)
+    assert "mermaid" not in montar_conteudo(pergunta, [])
+
+
+def test_sem_diagrama_o_conteudo_fica_igual_ao_de_antes():
+    # Reprodutibilidade: fora de estrutura ou fluxo, o prompt não muda byte a byte.
+    conteudo = montar_conteudo("Quem escreveu o login?", [Trecho(fakes.chunk("src/app.py", "x = 1"), 0.1)])
+    assert conteudo == (
+        '<trechos>\n<trecho n="1" origem="fabrica-ifc/portal · src/app.py, L1–L1" classe="codigo">\n'
+        "x = 1\n</trecho>\n</trechos>\n\nPergunta: Quem escreveu o login?\n"
+    )
+
+
+def test_as_instrucoes_nao_mudam_com_o_diagrama():
+    assert "mermaid" not in INSTRUCOES
+    assert hashlib.sha256(INSTRUCOES.encode()).hexdigest() == (
+        "f0fcb4dd458c25a0765b309cd6a2a878c8aa3bc668ed1fe6166095dde88d2785"
+    )
+
+
+def test_nota_do_diagrama_mantem_a_evidencia_e_as_citacoes_no_texto():
+    conteudo = montar_conteudo("Qual o fluxo de login?", [])
+    nota = conteudo[conteudo.index("Nota do sistema") :]
+    for regra in ("um só bloco", "flowchart", "sequenceDiagram", "15 nós", "aspas", "trechos", "citação"):
+        assert regra in nota
+    assert nota.endswith("Pergunta: Qual o fluxo de login?\n")
+
+
+def test_segredo_e_diagrama_vem_os_dois_avisos():
+    conteudo = montar_conteudo("Qual o fluxo do token abc?", [], segredo_na_pergunta=True)
+    assert "alerte" in conteudo and "```mermaid" in conteudo

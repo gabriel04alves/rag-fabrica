@@ -83,7 +83,7 @@ Um módulo novo no domínio, que separa e confere os diagramas, uma nota a mais 
 ## Tarefas
 
 - [x] 1. Domínio: separar e conferir diagramas, com testes (`feat: split and validate mermaid diagrams in answers`).
-- [ ] 2. Prompt: gatilho de estrutura ou fluxo e nota do diagrama, com testes (`feat: ask for a mermaid diagram on structure and flow questions`).
+- [x] 2. Prompt: gatilho de estrutura ou fluxo e nota do diagrama, com testes (`feat: ask for a mermaid diagram on structure and flow questions`).
 - [ ] 3. `responder`: citações só fora dos diagramas, com teste (`fix: ignore brackets inside mermaid diagrams when citing`).
 - [ ] 4. Chat: diagrama com `st.mermaid_chart` e o inválido como código, com `AppTest` (`feat: render mermaid diagrams in chat with code fallback`).
 - [ ] 5. Documentação: visão geral, RF07, aprendizado e passo manual (`docs: document mermaid diagrams in answers`).
