@@ -135,20 +135,21 @@ Passo manual (aceite do termo v2, 👍 com comentário, troca para 👎, desmarc
 
 ## Revisão acadêmica
 
-Revisada em 2026-10-21 no commit `62ddb46`.
+Revisada em 2026-10-21 nos commits `62ddb46` (tarefas 1 a 6) e `09a9761` (tarefa 7, pedida pela primeira revisão).
 
-- **CBB e objetivo:** C4 (analytics de uso), pelo RF17, com RNF04 e RF18. Avança o objetivo específico 5 (uso e qualidade percebida), na etapa de demonstração da DSR. Fora do caminho crítico; não muda o cronograma nem a ordem de corte.
-- **Sem ressalva:** rastreio, RAG e não agente (o `responder` só devolveu o id da consulta), avaliação com o mesmo `responder`, taxonomia e A3 intocadas, segredos e pseudônimo, escopo.
+- **CBB e objetivo:** C4 (analytics de uso), pelo RF17, com RF16 (painel), RNF04 e RF18. Avança o objetivo específico 5 (uso e qualidade percebida), na etapa de demonstração da DSR. Fora do caminho crítico; não muda o cronograma nem a ordem de corte.
+- **Sem ressalva:** rastreio, métrica (a taxa de votos positivos sai do painel), RAG e não agente (o `responder` só devolveu o id da consulta), avaliação com o mesmo `responder` (RF19), taxonomia e A3 intocadas, segredos e pseudônimo (o painel lê só o voto e se há comentário, nunca o texto nem o pseudônimo), escopo.
 
 | Ponto | Decisão | Onde ficou |
 | --- | --- | --- |
-| O feedback é gravado, mas nada o lê, e o dado não chega ao Cap. 5 | Ajustar nesta entrega | Tarefa 7 e critério novo em "Pronto quando" |
+| O feedback era gravado, mas nada o lia | Ajustar nesta entrega | Tarefa 7, feita e verificada (`aefc1f9`) |
 | O comentário é texto livre, só com segredos mascarados | Aceitar como está: o termo v2 cobre o comentário, o id é pseudônimo e a análise é agregada | Delimitação para o texto |
-| A skill descreve o RF17 de forma mais curta (polegar 0/1, abstenção, desmarcar, dono no núcleo) | Divergência apontada; a skill acompanha na próxima mudança dela | Nota aqui |
+| A skill descreve o RF17 de forma mais curta que o repositório (polegar 0/1, abstenção, desmarcar, dono no núcleo, números no painel) | Divergência apontada; a skill acompanha na próxima mudança dela | Nota aqui |
+| Sem a coluna `origem` em `consultas`, o painel misturaria consultas da avaliação (RF19) com as do uso real | Sem ação aqui: já é a pendência `PENDENTE:` do `PainelDeUso`, resolvida na SPEC-010. O feedback só nasce no app, então a taxa de votos não é afetada | Aceito |
 
 **Para o texto:**
-- Cap. 4: o voto binário (polegar) em vez de escala Likert, porque a escala pertence ao questionário da avaliação com bolsistas; a chave única por consulta, em que votar de novo troca o voto e desmarcar o retira; o dono conferido no núcleo.
-- Cap. 5: a taxa de respostas úteis como métrica de uso do C4, vinda do painel.
+- Cap. 4: o voto binário (polegar) em vez de escala Likert, porque a escala pertence ao questionário da avaliação com bolsistas; a chave única por consulta, em que votar de novo troca o voto e desmarcar o retira; o dono conferido no núcleo; o painel que mostra só números, sem o texto do comentário.
+- Cap. 5: a taxa de votos positivos e a taxa de respostas com comentário como métricas de uso do C4, lidas do painel e agregadas por período.
 - Delimitação: o comentário é livre e só tem os segredos mascarados.
 - Pergunta provável da banca: o voto de quem sabe pouco do assunto vale como medida de qualidade? Resposta: é utilidade percebida, não corretude; a corretude vem do RAGAS e do golden.
 
