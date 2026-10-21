@@ -20,6 +20,7 @@ from rag_fabrica.dominio import (
     Discussao,
     Discussoes,
     Documento,
+    Feedback,
     FormatoDocumento,
     VersaoDocumento,
     Geracao,
@@ -246,8 +247,9 @@ class CatalogoFalso:
         indexado = self.repositorios.pop(repositorio.nome_completo, None)
         return indexado.colecao if indexado else None
 
-    def registrar_consulta(self, consulta: Consulta) -> None:
+    def registrar_consulta(self, consulta: Consulta) -> int:
         self.consultas.append(consulta)
+        return len(self.consultas)
 
     def listar_consultas(self, desde: datetime | None) -> list[ConsultaRegistrada]:
         return [
@@ -450,6 +452,36 @@ class ConversasFalsas:
 
     def mensagens(self, conversa_id) -> list:
         return list(self.por_conversa[conversa_id])
+
+
+class FeedbacksFalsos:
+    """Lê o dono e a conversa das consultas do `CatalogoFalso`, como o SQLite lê de `consultas`."""
+
+    def __init__(self, catalogo: CatalogoFalso):
+        self.catalogo = catalogo
+        self.por_consulta: dict[int, Feedback] = {}
+
+    def _consulta(self, consulta_id: int) -> Consulta | None:
+        if 1 <= consulta_id <= len(self.catalogo.consultas):
+            return self.catalogo.consultas[consulta_id - 1]
+        return None
+
+    def dono(self, consulta_id: int) -> str | None:
+        consulta = self._consulta(consulta_id)
+        return consulta.usuario if consulta else None
+
+    def gravar(self, feedback: Feedback) -> None:
+        self.por_consulta[feedback.consulta_id] = feedback
+
+    def retirar(self, consulta_id: int) -> None:
+        self.por_consulta.pop(consulta_id, None)
+
+    def da_conversa(self, conversa_id: int) -> dict[int, Feedback]:
+        return {
+            i: f
+            for i, f in self.por_consulta.items()
+            if (c := self._consulta(i)) and c.conversa_id == conversa_id
+        }
 
 
 class IdentidadesFalsas:

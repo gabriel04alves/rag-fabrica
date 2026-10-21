@@ -97,7 +97,7 @@ Uma tabela nova (`feedback`, migração 15), uma porta nova (`Feedbacks`), dois 
 
 Cada tarefa vira um commit, e cada tarefa de código tem teste.
 
-1. [ ] Domínio e portas: `Voto`, `Feedback`, `Resposta.consulta_id`, a porta `Feedbacks`, o retorno de `registrar_consulta` e os fakes, com testes do domínio.
+1. [x] Domínio e portas: `Voto`, `Feedback`, `Resposta.consulta_id`, a porta `Feedbacks`, o retorno de `registrar_consulta` e os fakes, com testes do domínio.
 2. [ ] SQLite: migração 015, `FeedbacksSqlite`, o id devolvido por `registrar_consulta` e o `consulta_id` no JSON da mensagem, com testes (chave única, cascata, pseudônimo).
 3. [ ] `responder` com o `consulta_id` e os casos de uso `AvaliarResposta` e `FeedbackDaConversa`, com testes (dono, atualizar, retirar, máscara, limite).
 4. [ ] Composição e interface: o widget e o comentário no chat, com `AppTest`.

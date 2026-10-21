@@ -30,6 +30,7 @@ from tests import fakes
         (fakes.DocumentosFalsos(), portas.Documentos),
         (fakes.ArmazemFalso(), portas.ArmazemDocumentos),
         (fakes.ExtratorFalso(), portas.Extrator),
+        (fakes.FeedbacksFalsos(fakes.CatalogoFalso()), portas.Feedbacks),
     ],
 )
 def test_fake_cumpre_a_porta(fake, porta):
