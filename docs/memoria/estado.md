@@ -5,6 +5,7 @@
 ## Agora
 
 - Fase: implementação.
+- **Roadmap revisado em 2026-10-21** (branch `docs/roadmap-2026-10-21`), a pedido do humano: SPEC-032 (embedder local, EmbeddingGemma 2 em CPU, Harrier-0.6b como alternativa; [ADR-0023](../adr/0023-embedder-local-embeddinggemma-2.md) Proposto), SPEC-033 (não regressão contra o Gemini, antes da SPEC-010), SPEC-034 (revisão da arquitetura, Complementos) e SPEC-035 (núcleo por FastAPI, por último no Bônus). A SPEC-027 foi reescrita para os embedders locais, e a SPEC-010 passa a depender das 032 e 033.
 - **SPEC-016** (documentos técnicos por upload) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/016-documentos-upload.md). O [PR #25](https://github.com/gabriel04alves/rag-fabrica/pull/25) está pronto para revisão.
   - Verificada duas vezes (`dd05829` e `53ce5c7`): 711 testes, 6 contratos e os passos manuais de envio, citação, vários arquivos, versão nova e remoção.
   - O admin envia PDF com texto, DOCX e Markdown, com classe A2 ou A4 ([ADR-0022](../adr/0022-classe-a4-pelo-upload.md), Proposto) e descrição opcional. O worker indexa e remove por job; Admin › Documentos edita, envia versão nova e remove. Dependência nova: `pypdf`, só no adaptador.
@@ -63,6 +64,8 @@
 - O código fica em `src/rag_fabrica/`: domínio, portas, aplicação (`ingerir`, `responder`), adaptadores (git, GitHub, Chroma, Gemini, SQLite), composição, app Streamlit e o worker `rag-worker`.
 
 ## Próximo passo
+
+Roadmap de 2026-10-21: `/pr` do roadmap e `/merge`. Depois, aceitar o ADR-0023 e `/plano 032`, que vem antes do congelamento do índice avaliado (SPEC-010). A SPEC-018 (feedback) já está planejada na `feat/018-feedback`.
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
@@ -151,3 +154,4 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-21 | SPEC-016: mudanças do humano concluídas (vários documentos, descrição, versão nova, Admin › Documentos e remoção) |
 | 2026-10-21 | SPEC-016 verificada duas vezes e revisada; pendências novas (congelamento, permissão e cota) e a classe A4 levada ao orientador |
 | 2026-10-21 | SPEC-016 concluída |
+| 2026-10-21 | Roadmap revisado: SPEC-032 (embedder local), 033 (não regressão), 034 (revisão da arquitetura) e 035 (FastAPI) novas; SPEC-027 reescrita; ADR-0023 proposto |

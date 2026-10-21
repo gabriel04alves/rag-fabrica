@@ -54,3 +54,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 ## Desvios e notas
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+
+- Roadmap de 2026-10-21: a SPEC-033 cria o cálculo de Recall@k e MRR no módulo de avaliação. Esta spec reaproveita a função em vez de escrever outra.
