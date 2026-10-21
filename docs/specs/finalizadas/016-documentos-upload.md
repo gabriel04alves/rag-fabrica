@@ -1,6 +1,6 @@
 # SPEC-016: Documentos técnicos por upload
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-21)
 - **Tipo:** feat
 - **Requisitos:** RF04, RF12, RF15, RF18, RF02, RF11
 - **CBBs:** C1, C2
