@@ -1,6 +1,6 @@
 # SPEC-019: Diagramas mermaid nas respostas
 
-- **Status:** Aprovada (2026-10-21)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF07
 - **CBBs:** B2
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-007
 - **Marco:** Complementos
 - **Branch:** `feat/019-mermaid`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** #29
 
 ## Objetivo
 
