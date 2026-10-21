@@ -9,7 +9,7 @@ Os dois passos gastam cota de embedding. Use o menor repositório indexado. Se a
 ## A. Página Admin › Repositórios com o worker real
 
 1. Terminal 1: `uv run rag-worker executar`
-2. Terminal 2: `uv run streamlit run src/rag_fabrica/app/main.py`
+2. Terminal 2: `uv run streamlit run src/rag_fabrica/app/servidor.py`
 3. Em Admin › Repositórios, clique em **Reindexar** no `fabricadesoftware-ifc/fabricaNeeds_backEnd`.
 4. Confira:
    - a coluna "Progresso" e a barra mudam de etapa (discussões, ramos, histórico, ativos, embedding, índice);

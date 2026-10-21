@@ -23,7 +23,7 @@ from rag_fabrica.aplicacao.prompt import (
     montar_conteudo,
     montar_reescrita,
 )
-from rag_fabrica.aplicacao.segredos import contem_segredo
+from rag_fabrica.aplicacao.segredos import contem_segredo, sem_segredos
 from rag_fabrica.dominio import (
     Consulta,
     Fonte,
@@ -163,9 +163,12 @@ class Responder:
         resposta: Resposta | None = None,
         erro: Exception | None = None,
     ) -> None:
+        # O que vai para o banco sai com os segredos mascarados (RF18).
+        if resposta is not None:
+            resposta = replace(resposta, texto=sem_segredos(resposta.texto))
         self._catalogo.registrar_consulta(
             Consulta(
-                pergunta=registro.pergunta,
+                pergunta=sem_segredos(registro.pergunta),
                 repositorios=[r.repositorio.nome_completo for r in escopo],
                 trechos=registro.trechos,
                 modelo=perfil.parametros.modelo,
@@ -177,11 +180,11 @@ class Responder:
                 resposta=resposta,
                 tokens_entrada=_soma(g.tokens_entrada for g in registro.geracoes),
                 tokens_saida=_soma(g.tokens_saida for g in registro.geracoes),
-                erro=f"{type(erro).__name__}: {erro}" if erro else None,
+                erro=sem_segredos(f"{type(erro).__name__}: {erro}") if erro else None,
                 projeto_id=registro.projeto.id if registro.projeto else None,
                 projeto=registro.projeto.nome if registro.projeto else None,
                 conversa_id=registro.conversa_id,
-                pergunta_reescrita=registro.reescrita,
+                pergunta_reescrita=sem_segredos(registro.reescrita) if registro.reescrita else None,
             )
         )
 

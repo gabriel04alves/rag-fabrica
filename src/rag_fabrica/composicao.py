@@ -6,8 +6,10 @@ dos adaptadores, nunca para a interface, o log ou o banco.
 
 import os
 from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 from dotenv import dotenv_values
@@ -18,7 +20,13 @@ from rag_fabrica.adaptadores.gemini import EmbedderGemini, GeradorGemini, client
 from rag_fabrica.adaptadores.git import ColetorGit
 from rag_fabrica.adaptadores.pseudonimo import PseudonimizadorHmac
 from rag_fabrica.adaptadores.relogio import RelogioSistema
-from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, ConversasSqlite, FilaSqlite, PerfisSqlite
+from rag_fabrica.adaptadores.sqlite import (
+    CatalogoSqlite,
+    ConversasSqlite,
+    FilaSqlite,
+    PerfisSqlite,
+    UsuariosSqlite,
+)
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
 from rag_fabrica.aplicacao.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
@@ -49,6 +57,13 @@ from rag_fabrica.aplicacao.repositorios import (
     SolicitarSincronizacao,
 )
 from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.aplicacao.usuarios import (
+    Entrar,
+    ListarUsuarios,
+    RegistrarConsentimento,
+    SalvarUsuario,
+    SemearAdmins,
+)
 from rag_fabrica.dominio import Papel, Usuario
 
 CHAVES = (
@@ -58,6 +73,12 @@ CHAVES = (
     "GITHUB_ORG",
     "RAG_DIR_DADOS",
     "RAG_SAL_PSEUDONIMO",
+    "RAG_LOGIN",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "RAG_COOKIE_SECRET",
+    "RAG_URL_PUBLICA",
+    "RAG_ADMINS",
 )
 
 
@@ -65,8 +86,24 @@ CHAVES = (
 FUSO = ZoneInfo("America/Sao_Paulo")
 
 
+# Descoberta OIDC do Google, para o `st.login` (ADR-0002).
+GOOGLE_OIDC = "https://accounts.google.com/.well-known/openid-configuration"
+
+# O id do admin local, no modo sem login; é o mesmo de antes da SPEC-014, o que
+# mantém as conversas já gravadas.
+ID_LOCAL = "admin-local"
+
+# O cookie do login é assinado com este segredo; curto demais, é adivinhável.
+TAMANHO_MINIMO_COOKIE = 32
+
+
 class ConfiguracaoInvalida(Exception):
     pass
+
+
+class ModoLogin(StrEnum):
+    GOOGLE = "google"
+    LOCAL = "local"  # sem login: todo acesso é o admin local, só nesta máquina
 
 
 @dataclass(frozen=True)
@@ -79,6 +116,12 @@ class Configuracao:
     dir_dados: Path
     github_org: str | None = None
     sal_pseudonimo: str | None = field(default=None, repr=False)
+    modo_login: ModoLogin = ModoLogin.GOOGLE
+    google_client_id: str | None = None
+    google_client_secret: str | None = field(default=None, repr=False)
+    cookie_secret: str | None = field(default=None, repr=False)
+    url_publica: str | None = None
+    admins: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -87,7 +130,6 @@ class ServicosApp:
 
     responder: Responder
     listar_repositorios: ListarRepositorios
-    usuario: Usuario
     org: str | None
     listar_projetos: ListarProjetos
     escopo_do_projeto: EscopoDoProjeto
@@ -112,6 +154,11 @@ class ServicosApp:
     abrir_conversa: AbrirConversa
     perguntar: Perguntar
     painel_de_uso: PainelDeUso
+    modo_login: ModoLogin
+    entrar: Entrar
+    registrar_consentimento: RegistrarConsentimento
+    listar_usuarios: ListarUsuarios
+    salvar_usuario: SalvarUsuario
 
 
 @dataclass(frozen=True)
@@ -121,8 +168,8 @@ class ServicosWorker:
 
 
 def usuario_local() -> Usuario:
-    """O único usuário até o login com Google (SPEC-014): o admin local."""
-    return Usuario("admin-local", Papel.ADMIN)
+    """O admin local do modo sem login (`RAG_LOGIN=local`)."""
+    return Usuario(ID_LOCAL, Papel.ADMIN)
 
 
 def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
@@ -131,6 +178,10 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
     valores |= {k: os.environ[k] for k in CHAVES if os.environ.get(k)}
     if "GEMINI_API_KEY" not in valores:
         raise ConfiguracaoInvalida("Defina GEMINI_API_KEY no .env (veja o .env.example)")
+    try:
+        modo_login = ModoLogin(valores.get("RAG_LOGIN", ModoLogin.GOOGLE).strip().lower())
+    except ValueError:
+        raise ConfiguracaoInvalida("RAG_LOGIN aceita google ou local (veja o .env.example)") from None
     return Configuracao(
         gemini_api_key=valores["GEMINI_API_KEY"],
         modelo_gerador=valores.get("GEMINI_MODELO_GERADOR"),
@@ -138,7 +189,64 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
         dir_dados=Path(valores.get("RAG_DIR_DADOS", "dados")),
         github_org=valores.get("GITHUB_ORG"),
         sal_pseudonimo=valores.get("RAG_SAL_PSEUDONIMO"),
+        modo_login=modo_login,
+        google_client_id=valores.get("GOOGLE_CLIENT_ID"),
+        google_client_secret=valores.get("GOOGLE_CLIENT_SECRET"),
+        cookie_secret=valores.get("RAG_COOKIE_SECRET"),
+        url_publica=valores.get("RAG_URL_PUBLICA"),
+        admins=tuple(e.strip() for e in valores.get("RAG_ADMINS", "").split(",") if e.strip()),
     )
+
+
+def _validar_login(config: Configuracao) -> None:
+    """Confere o login com Google sem mostrar nenhum valor (RNF05)."""
+    faltam = [
+        nome
+        for nome, valor in (
+            ("GOOGLE_CLIENT_ID", config.google_client_id),
+            ("GOOGLE_CLIENT_SECRET", config.google_client_secret),
+            ("RAG_COOKIE_SECRET", config.cookie_secret),
+            ("RAG_URL_PUBLICA", config.url_publica),
+        )
+        if not valor
+    ]
+    if faltam:
+        raise ConfiguracaoInvalida(
+            f"Defina {', '.join(faltam)} no .env para o login com Google, ou RAG_LOGIN=local "
+            "para usar sem login, só nesta máquina (veja o .env.example)"
+        )
+    if len(config.cookie_secret or "") < TAMANHO_MINIMO_COOKIE:
+        raise ConfiguracaoInvalida(
+            f"RAG_COOKIE_SECRET precisa de ao menos {TAMANHO_MINIMO_COOKIE} caracteres (veja o .env.example)"
+        )
+    url = urlparse(config.url_publica or "")
+    local = url.hostname in ("localhost", "127.0.0.1")
+    if not url.hostname or (url.scheme != "https" and not (local and url.scheme == "http")):
+        raise ConfiguracaoInvalida(
+            "RAG_URL_PUBLICA precisa de HTTPS; só localhost aceita http (o Google exige, RNF10)"
+        )
+
+
+def segredos_do_login(config: Configuracao) -> dict[str, Any]:
+    """A seção `[auth]` do `st.login`, entregue ao Streamlit em memória.
+
+    Assim o segredo do OAuth não vai para um `secrets.toml` em disco e fica só
+    no `.env` (RNF05). No modo local não há login nem segredo.
+    """
+    if config.modo_login is ModoLogin.LOCAL:
+        return {}
+    _validar_login(config)
+    return {
+        "auth": {
+            "redirect_uri": f"{(config.url_publica or '').rstrip('/')}/oauth2callback",
+            "cookie_secret": config.cookie_secret,
+            "google": {
+                "client_id": config.google_client_id,
+                "client_secret": config.google_client_secret,
+                "server_metadata_url": GOOGLE_OIDC,
+            },
+        }
+    }
 
 
 def _catalogo(config: Configuracao) -> CatalogoSqlite:
@@ -191,6 +299,19 @@ def _perfis(config: Configuracao, relogio: RelogioSistema) -> PerfisSqlite:
     return perfis
 
 
+def _usuarios(config: Configuracao, relogio: RelogioSistema) -> UsuariosSqlite:
+    """Libera os admins do `.env` e confere que o sistema tem algum admin ativo."""
+    usuarios = UsuariosSqlite(config.dir_dados / "catalogo.db")
+    if config.modo_login is ModoLogin.LOCAL:
+        SemearAdmins(usuarios, relogio)([ID_LOCAL])
+        return usuarios
+    _validar_login(config)
+    SemearAdmins(usuarios, relogio)(config.admins)
+    if not any(u.papel is Papel.ADMIN and u.ativo for u in usuarios.listar()):
+        raise ConfiguracaoInvalida("Defina RAG_ADMINS no .env com o e-mail de ao menos um admin")
+    return usuarios
+
+
 def montar_app(config: Configuracao) -> ServicosApp:
     if not config.sal_pseudonimo:
         raise ConfiguracaoInvalida("Defina RAG_SAL_PSEUDONIMO no .env (veja o .env.example)")
@@ -199,6 +320,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
     fila = _fila(config)
     relogio = RelogioSistema()
     perfis = _perfis(config, relogio)
+    usuarios = _usuarios(config, relogio)
     pseudonimizador = PseudonimizadorHmac(config.sal_pseudonimo)
     conversas = ConversasSqlite(config.dir_dados / "catalogo.db")
     responder = Responder(
@@ -213,7 +335,6 @@ def montar_app(config: Configuracao) -> ServicosApp:
     return ServicosApp(
         responder=responder,
         listar_repositorios=ListarRepositorios(catalogo),
-        usuario=usuario_local(),
         org=config.github_org,
         listar_projetos=ListarProjetos(catalogo),
         escopo_do_projeto=EscopoDoProjeto(catalogo),
@@ -238,4 +359,9 @@ def montar_app(config: Configuracao) -> ServicosApp:
         abrir_conversa=AbrirConversa(conversas, pseudonimizador),
         perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio),
         painel_de_uso=PainelDeUso(catalogo, relogio, FUSO),
+        modo_login=config.modo_login,
+        entrar=Entrar(usuarios),
+        registrar_consentimento=RegistrarConsentimento(usuarios, relogio),
+        listar_usuarios=ListarUsuarios(usuarios),
+        salvar_usuario=SalvarUsuario(usuarios, relogio),
     )

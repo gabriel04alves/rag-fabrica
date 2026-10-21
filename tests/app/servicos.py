@@ -1,5 +1,7 @@
 """Monta os serviços do app com fakes, para os testes de interface."""
 
+from datetime import UTC, datetime
+
 from rag_fabrica import composicao
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
 from rag_fabrica.aplicacao.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
@@ -23,7 +25,14 @@ from rag_fabrica.aplicacao.repositorios import (
     SolicitarSincronizacao,
 )
 from rag_fabrica.aplicacao.responder import Responder
-from rag_fabrica.dominio import Usuario
+from rag_fabrica.aplicacao.usuarios import (
+    Entrar,
+    ListarUsuarios,
+    RegistrarConsentimento,
+    SalvarUsuario,
+)
+from rag_fabrica.dominio import Consentimento, Papel, UsuarioCadastrado
+from rag_fabrica.dominio.consentimento import VERSAO_TERMO
 from tests import fakes
 
 
@@ -37,8 +46,10 @@ def servicos_falsos(
     gerador=None,
     perfis=None,
     conversas=None,
-    usuario: Usuario | None = None,
+    papel: Papel = Papel.ADMIN,
     org: str | None = "fabrica-ifc",
+    usuarios=None,
+    modo_login: composicao.ModoLogin = composicao.ModoLogin.LOCAL,
 ) -> composicao.ServicosApp:
     embedder = embedder or fakes.EmbedderFalso()
     indice = indice or fakes.IndiceFalso()
@@ -48,6 +59,12 @@ def servicos_falsos(
     perfis = perfis or fakes.PerfisFalso()
     conversas = conversas or fakes.ConversasFalsas()
     pseudonimizador = fakes.PseudonimizadorFalso()
+    usuarios = usuarios if usuarios is not None else fakes.UsuariosFalsos(
+        UsuarioCadastrado(
+            composicao.ID_LOCAL, papel, True, datetime(2026, 10, 1, tzinfo=UTC),
+            Consentimento(VERSAO_TERMO, datetime(2026, 10, 1, tzinfo=UTC)),
+        )
+    )
     responder = Responder(
         embedder, indice, gerador or fakes.GeradorFalso(resposta), catalogo, relogio,
         perfis, pseudonimizador,
@@ -55,7 +72,6 @@ def servicos_falsos(
     return composicao.ServicosApp(
         responder=responder,
         listar_repositorios=ListarRepositorios(catalogo),
-        usuario=usuario or composicao.usuario_local(),
         org=org,
         listar_projetos=ListarProjetos(catalogo),
         escopo_do_projeto=EscopoDoProjeto(catalogo),
@@ -80,4 +96,9 @@ def servicos_falsos(
         abrir_conversa=AbrirConversa(conversas, pseudonimizador),
         perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio),
         painel_de_uso=PainelDeUso(catalogo, relogio, composicao.FUSO),
+        modo_login=modo_login,
+        entrar=Entrar(usuarios),
+        registrar_consentimento=RegistrarConsentimento(usuarios, relogio),
+        listar_usuarios=ListarUsuarios(usuarios),
+        salvar_usuario=SalvarUsuario(usuarios, relogio),
     )

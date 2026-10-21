@@ -140,3 +140,32 @@ def test_falha_na_resposta_nao_grava_mensagens(mundo):
     with pytest.raises(RuntimeError):
         mundo["perguntar"](ANA, conversa.id, "login")
     assert mundo["abrir"](ANA, conversa.id)[1] == []
+
+
+# Segredos colados no chat não ficam gravados em texto puro (RF18, SPEC-014).
+TOKEN = "ghp_" + "a1B2" * 9
+
+
+def test_segredo_da_pergunta_sai_mascarado_de_titulo_mensagens_e_consulta(mundo):
+    conversa = mundo["iniciar"](ANA, mundo["portal"].id, [BACK], f"Meu token {TOKEN} vazou?")
+    assert TOKEN not in conversa.titulo
+    mundo["gerador"].resposta = f"Não repita {TOKEN} [1]"
+    mundo["perguntar"](ANA, conversa.id, f"login com {TOKEN}")
+    mundo["perguntar"](ANA, conversa.id, "e depois?")  # com histórico: há reescrita
+    _, mensagens = mundo["abrir"](ANA, conversa.id)
+    assert all(TOKEN not in m.texto for m in mensagens)
+    assert all(TOKEN not in m.resposta.texto for m in mensagens if m.resposta)
+    for consulta in mundo["catalogo"].consultas:
+        assert TOKEN not in consulta.pergunta
+        assert TOKEN not in (consulta.pergunta_reescrita or "")
+        assert TOKEN not in consulta.resposta.texto
+    # O modelo segue recebendo a pergunta como veio (decisão da SPEC-007).
+    assert any(TOKEN in c[1] for c in mundo["gerador"].chamadas)
+
+
+def test_segredo_no_erro_sai_mascarado(mundo):
+    conversa = mundo["iniciar"](ANA, mundo["portal"].id, [BACK], "login")
+    mundo["gerador"].erro = RuntimeError(f"chave {TOKEN} recusada")
+    with pytest.raises(RuntimeError):
+        mundo["perguntar"](ANA, conversa.id, "login")
+    assert TOKEN not in mundo["catalogo"].consultas[-1].erro

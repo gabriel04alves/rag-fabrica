@@ -22,6 +22,9 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 - **2026-10-20:** com o Dockerfile fora da raiz (`docker/Dockerfile`, contexto `..`), o BuildKit não lê um `.dockerignore` em `docker/`; lê o `Dockerfile.dockerignore` ao lado do Dockerfile, com os caminhos relativos ao contexto, ou o `.dockerignore` da raiz do contexto. Confira pelo "transferring context" do `docker build --progress=plain`. Como o Dockerfile só copia arquivos escolhidos, um `.env` plantado não aparece na imagem mesmo sem o ignore; o ignore é a segunda barreira e mantém o contexto pequeno (SPEC-009).
 - **2026-10-20:** em contêiner, o stdout do Python não é terminal e fica em buffer: o `print` do worker só sai no `docker compose logs` com `PYTHONUNBUFFERED=1` na imagem (SPEC-009).
 - **2026-10-20:** no Compose, o bind mount na sintaxe curta (`../.env:/app/.env:ro`) cria uma pasta no host quando o arquivo não existe. A sintaxe longa com `bind: create_host_path: false` faz o `up` falhar com `bind source path does not exist`. O `env_file` também expõe as chaves no `docker inspect` do contêiner; montar o arquivo evita isso (SPEC-009).
+- **2026-10-20:** o `st.login` do Streamlit 1.66 precisa do extra `streamlit[auth]` (Authlib) e lê a seção `[auth]` de `st.secrets`. Para não gravar o segredo do OAuth num `secrets.toml`, um lançador `app = st.App("main.py", secrets={...})` entrega a seção em memória; `streamlit run <lançador>.py` detecta o `st.App` e respeita `--server.address`, `--server.port` e as demais opções. O cookie do login vale 30 dias, sem configuração; por isso o núcleo confere `usuarios` a cada rerun (SPEC-014).
+- **2026-10-20:** com `st.App`, `"auth" in st.secrets` diz se o app subiu pelo lançador; rodando o `main.py` direto, a seção não existe e o `st.login` falha. O `st.App` fixa o script principal no processo todo: o teste do lançador roda num subprocesso para não afetar os `AppTest` (SPEC-014).
+- **2026-10-20:** o `AppTest` não faz o fluxo OAuth. Ponha a leitura do `st.user` numa função de módulo (`sessao.identidade`) e troque-a com `monkeypatch` no teste; o `AppTest` roda o script no mesmo processo e enxerga a troca (SPEC-014).
 
 ## Modelos
 
@@ -36,5 +39,7 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 - **2026-10-19:** a cota gratuita de geração do `gemini-3.8-flash` é de 20 chamadas por dia, por projeto e modelo (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`). Acima dela, o 429 traz um `retryDelay` de horas. Com a reescrita, uma pergunta de acompanhamento gasta 2 chamadas: uma verificação com uns 10 passos manuais já esgota o dia (verificação da SPEC-008).
 
 ## Processo
+
+- **2026-10-20:** `uv run pytest -q | tail -1 && git commit` faz o commit mesmo com teste falhando: o código de saída da linha é o do `tail`. Use `set -o pipefail` antes, ou rode o pytest sem pipe (SPEC-014, tarefa 2).
 
 - **2026-10-18:** a spec tem `## Verificação` e, dentro do Plano, `### Verificação de cada critério`. Um script que procura `"## Verificação"` casa primeiro com o subtítulo e apaga o fim do Plano e as Tarefas, como aconteceu na SPEC-001 e na SPEC-002. Procure o título com a quebra de linha: `"\n## Verificação\n"`.

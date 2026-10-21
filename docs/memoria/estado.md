@@ -5,6 +5,13 @@
 ## Agora
 
 - Fase: implementação.
+- **SPEC-014** (acesso: login Google, papéis e consentimento) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/014-acesso-bolsistas.md). O [PR #24](https://github.com/gabriel04alves/rag-fabrica/pull/24) está pronto para revisão.
+  - Verificada em `07b0259` e `36a96e7`: 594 testes, 6 contratos, Compose com `RAG_LOGIN=google` e os passos manuais de login e papéis em `localhost`. O login no endereço público com HTTPS (RNF10) segue pendente até haver servidor.
+  - Revisada duas vezes: a skill passou a tratar o RF11 como incondicional (tarefa 11), e o termo de consentimento provisório foi levado ao orientador (nenhum bolsista usa o app antes de validá-lo).
+  - Plano: `st.login` com Google pelo lançador `app/servidor.py` (`st.App` com a seção `[auth]` em memória, segredo só no `.env`), tabela `usuarios` (migração 12), `Entrar` conferido no núcleo a cada rerun, termo de consentimento versionado, Admin › Usuários, Minha conta, modo local explícito (`RAG_LOGIN=local`) e segredos mascarados antes de gravar pergunta, erro e mensagens.
+  - O HTTPS no endereço público fica como passo manual documentado até o servidor ser conhecido. O e-mail fica em `jobs.solicitado_por` como auditoria das ações de admin.
+  - As skills `agent-browser`, `impeccable` e `skill-creator` foram versionadas nesta branch, a pedido do humano.
+  - **Atenção:** sem `RAG_LOGIN` no `.env`, o app agora exige o login com Google. O `.env` desta máquina precisa de `RAG_LOGIN=local` ou das credenciais do Google, e o app sobe por `uv run streamlit run src/rag_fabrica/app/servidor.py`.
 - **SPEC-009** (entrega com Docker Compose) foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/009-docker-compose.md). O [PR #22](https://github.com/gabriel04alves/rag-fabrica/pull/22) está pronto para revisão. Fecha o marco Núcleo.
   - Arquivos em `docker/`: imagem única para app e worker (base fixada por digest, `uv sync --locked --no-dev`, `git`, `PYTHONUNBUFFERED=1`), `.env` montado só para leitura em `/app/.env` e volume nomeado `dados`. Sobe com `docker compose -f docker/compose.yaml up --build -d`; o app fica em `127.0.0.1`, porta configurável com `RAG_PORTA`.
   - Verificada em `64af8f5`, com todos os critérios. As tarefas 8 e 9 da revisão vieram depois; por decisão do humano, o encerramento foi feito sem novo `/verificar` completo (no `b6f48da`: 516 testes, 6 contratos, CI verde, health e `docker inspect` sem chaves).
@@ -52,7 +59,7 @@
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. Revisar e fazer o merge do PR #22 (SPEC-009) com `/merge`.
+1. Revisão do PR #24 e `/merge`.
 2. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
 3. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6).
 4. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
@@ -128,3 +135,7 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-20 | SPEC-013 concluída: verificada duas vezes (a segunda sem o texto da pergunta no painel), revisada sem ajustes e com a decisão do objetivo 6 levada ao orientador |
 | 2026-10-20 | Roadmap revisado: SPEC-030 (revisão de estilo e usabilidade) nova; SPEC-010 dividida, com a SPEC-031 (métricas sem juiz); SPEC-004 para Avaliação; SPEC-026 e 027 para Complementos |
 | 2026-10-20 | SPEC-009 concluída: entrega com Docker Compose; marco Núcleo fechado |
+| 2026-10-20 | Tag `v0.2.0` na `main` (PR #23): marco Núcleo |
+| 2026-10-20 | SPEC-014 (login Google, papéis e consentimento) planejada e aprovada, sem depender da pendência do CEP |
+| 2026-10-20 | SPEC-014: tarefas concluídas (domínio, `usuarios`, `Entrar`, segredos mascarados, composição, lançador `st.App`, sessão, Usuários, Minha conta, Compose e docs) |
+| 2026-10-21 | SPEC-014 concluída |

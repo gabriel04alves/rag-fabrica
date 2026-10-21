@@ -105,7 +105,7 @@ def test_segundo_pedido_mostra_aviso(app, estado):
     at.button(key="remover").click().run()
     assert not at.exception
     assert len(fila.listar(10)) == 1
-    assert "já tem o job" in at.warning[0].value
+    assert any("já tem o job" in w.value for w in at.warning)
 
 
 def test_pausar_e_retomar(app, estado):
@@ -142,7 +142,7 @@ def test_sem_repositorios_orienta_o_inventario(app):
 
 def test_usuario_sem_papel_nao_ve_a_pagina(monkeypatch):
     st.cache_resource.clear()
-    servicos = servicos_falsos(usuario=Usuario("u1", Papel.USUARIO))
+    servicos = servicos_falsos(papel=Papel.USUARIO)
     monkeypatch.setattr(composicao, "carregar_configuracao", lambda: None)
     monkeypatch.setattr(composicao, "montar_app", lambda _: servicos)
     at = AppTest.from_file(APP, default_timeout=10).run()

@@ -7,8 +7,10 @@ outro projeto.
 """
 
 from collections.abc import Sequence
+from dataclasses import replace
 
 from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.dominio import (
     AcessoNegado,
     Conversa,
@@ -62,7 +64,7 @@ class IniciarConversa:
             projeto.id,
             projeto.nome,
             tuple(repositorios),
-            Conversa.titulo_para(pergunta),
+            Conversa.titulo_para(sem_segredos(pergunta)),
             self._relogio.agora(),
         )
 
@@ -119,11 +121,13 @@ class Perguntar:
         historico = self._conversas.mensagens(conversa.id)
         perguntada_em = self._relogio.agora()
         resposta = self._responder(usuario, pergunta, escopo, historico, projeto, conversa.id)
+        gravada = replace(resposta, texto=sem_segredos(resposta.texto))
         self._conversas.acrescentar(
             conversa.id,
             [
-                Mensagem(PapelMensagem.USUARIO, pergunta, perguntada_em),
-                Mensagem(PapelMensagem.ASSISTENTE, resposta.texto, self._relogio.agora(), resposta),
+                # Segredos mascarados também no histórico, que volta à reescrita (RF18).
+                Mensagem(PapelMensagem.USUARIO, sem_segredos(pergunta), perguntada_em),
+                Mensagem(PapelMensagem.ASSISTENTE, gravada.texto, self._relogio.agora(), gravada),
             ],
         )
         return resposta

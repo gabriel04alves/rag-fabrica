@@ -18,7 +18,7 @@ Fonte: [especificação de 2026-10-04](../contexto/2026-10-04-especificacao-arte
 | RF08 | O sistema responde aos tipos de pergunta da taxonomia | Autor, a confirmar | Pendente | B2 |
 | RF09 | O admin ajusta o modelo em perfis versionados; a chave fica no `.env` | Autor, reformulado | Should | Suporte |
 | RF10 | O admin escreve a política de resposta; as regras fixas ficam no código | Autor, reformulado | Should | Suporte |
-| RF11 | Login pelo Google e dois papéis, admin e usuário | Autor, reformulado | Pendente | Suporte |
+| RF11 | Login pelo Google e dois papéis, admin e usuário | Autor, reformulado | Must | Suporte |
 | RF12 | Toda resposta cita as fontes com link | Análise | Must | B2 |
 | RF13 | A resposta mostra a autoria e o sistema responde "quem sabe sobre X" | Análise | Must | B4 |
 | RF14 | Sem evidência, o sistema se abstém | Análise | Must | B2 |
@@ -28,7 +28,7 @@ Fonte: [especificação de 2026-10-04](../contexto/2026-10-04-especificacao-arte
 | RF18 | Segredos são filtrados na ingestão | Análise | Must | Suporte |
 | RF19 | A avaliação roda com índice e perfil congelados | Análise | Must | Avaliação |
 
-RF08 e RF11 ficam sem prioridade até as respostas pendentes; o RF11 vira Must se os bolsistas usarem o sistema.
+RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-20: o login entra mesmo sem a avaliação com bolsistas, porque o sistema terá mais de um usuário (decisão do humano, SPEC-014).
 
 ## Detalhe
 
@@ -83,7 +83,7 @@ RF08 e RF11 ficam sem prioridade até as respostas pendentes; o RF11 vira Must s
 
 ### RF11 — Usuários e papéis
 
-- **Como:** `st.login` com Google e a tabela `usuarios` (e-mail, papel, ativo), editada pelo admin. O `st.navigation` mostra as páginas por papel, e o núcleo confere o papel em cada caso de uso de admin. Cada projeto é aberto ou restrito, e o admin liga usuários aos projetos restritos; o núcleo confere a permissão ao montar o escopo ([ADR-0016](../adr/0016-permissao-por-projeto.md)).
+- **Como:** `st.login` com Google e a tabela `usuarios` (e-mail, papel, ativo, consentimento), editada pelo admin em Admin › Usuários. O `st.navigation` mostra as páginas por papel, e o núcleo confere o papel em cada caso de uso de admin. A entrada também é conferida no núcleo a cada interação (`Entrar`): e-mail verificado pelo Google, conta liberada e ativa e o termo de consentimento aceito; desativar uma conta vale na próxima ação dela. O sistema nunca fica sem admin ativo. O segredo do OAuth fica só no `.env` e chega ao Streamlit em memória, pelo lançador `app/servidor.py` (SPEC-014). Cada projeto é aberto ou restrito, e o admin liga usuários aos projetos restritos; o núcleo confere a permissão ao montar o escopo ([ADR-0016](../adr/0016-permissao-por-projeto.md)).
 - **Aceite:** quem não é admin não vê nem executa as páginas de admin.
 
 ### RF12 — Citação com link

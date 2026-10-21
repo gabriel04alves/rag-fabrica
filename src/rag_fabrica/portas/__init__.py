@@ -23,6 +23,7 @@ from rag_fabrica.dominio import (
     Mensagem,
     MensagemCommit,
     MetadadosRepositorio,
+    Papel,
     ParametrosPerfil,
     Perfil,
     ProgressoIngestao,
@@ -32,6 +33,7 @@ from rag_fabrica.dominio import (
     RepositorioIndexado,
     TipoJob,
     Trecho,
+    UsuarioCadastrado,
 )
 
 Vetor = list[float]
@@ -267,6 +269,23 @@ class Pseudonimizador(Protocol):
 
 
 @runtime_checkable
+class Usuarios(Protocol):
+    """A tabela `usuarios`: e-mail, papel, ativo e consentimento (RF11, RNF04)."""
+
+    def obter(self, email: str) -> UsuarioCadastrado | None: ...
+
+    def listar(self) -> list[UsuarioCadastrado]:
+        """Em ordem de e-mail."""
+        ...
+
+    def salvar(self, email: str, papel: Papel, ativo: bool, em: datetime) -> UsuarioCadastrado:
+        """Cria ou altera; numa conta existente, mantém a criação e o consentimento."""
+        ...
+
+    def registrar_consentimento(self, email: str, versao: int, em: datetime) -> None: ...
+
+
+@runtime_checkable
 class Relogio(Protocol):
     def agora(self) -> datetime: ...
 
@@ -290,5 +309,6 @@ __all__ = [
     "Pseudonimizador",
     "Rastreador",
     "Relogio",
+    "Usuarios",
     "Vetor",
 ]

@@ -14,6 +14,9 @@ from tests.adaptadores.test_github import Servidor
 
 
 def _env(tmp_path: Path, texto: str) -> Path:
+    # Sem login configurado, os testes que não são do login usam o modo local.
+    if "RAG_LOGIN" not in texto:
+        texto += "RAG_LOGIN=local\n"
     arquivo = tmp_path / ".env"
     arquivo.write_text(texto)
     return arquivo
@@ -64,10 +67,10 @@ def test_monta_worker_e_app(tmp_path):
     servicos = composicao.montar_app(config)
     assert isinstance(servicos.responder, Responder)
     assert servicos.listar_repositorios() == []
-    assert servicos.usuario.papel is Papel.ADMIN
+    assert composicao.usuario_local().papel is Papel.ADMIN
     assert servicos.listar_projetos() == []
-    assert servicos.listar_conversas(servicos.usuario) == []
-    assert servicos.painel_de_uso(servicos.usuario, 7).por_dia[-1][1] == 0
+    assert servicos.listar_conversas(composicao.usuario_local()) == []
+    assert servicos.painel_de_uso(composicao.usuario_local(), 7).por_dia[-1][1] == 0
     assert composicao.FUSO.key == "America/Sao_Paulo"
     assert (tmp_path / "d" / "catalogo.db").exists()
 
@@ -105,7 +108,7 @@ def test_token_nao_vaza_para_jobs_quando_a_api_falha(tmp_path, monkeypatch):
                            f"GITHUB_ORG=fabrica-ifc\nRAG_DIR_DADOS={tmp_path}/d\n")
         )
         app = composicao.montar_app(config)
-        app.solicitar_inventario(app.usuario)
+        app.solicitar_inventario(composicao.usuario_local())
         job = composicao.montar_worker(config).executar()
     finally:
         servidor.fechar()
@@ -128,20 +131,20 @@ def test_app_e_worker_gerenciam_repositorios(tmp_path):
     )
     app = composicao.montar_app(config)
     repo = Repositorio("fabrica-ifc", "portal")
-    app.pausar_repositorio(app.usuario, repo, True)
+    app.pausar_repositorio(composicao.usuario_local(), repo, True)
     with pytest.raises(RepositorioPausado):
-        app.solicitar_sincronizacao(app.usuario, repo)
+        app.solicitar_sincronizacao(composicao.usuario_local(), repo)
     with pytest.raises(RepositorioPausado):
-        app.solicitar_reindexacao(app.usuario, repo)
-    app.solicitar_remocao(app.usuario, repo)
-    (estado,) = app.estado_dos_repositorios(app.usuario)
+        app.solicitar_reindexacao(composicao.usuario_local(), repo)
+    app.solicitar_remocao(composicao.usuario_local(), repo)
+    (estado,) = app.estado_dos_repositorios(composicao.usuario_local())
     assert estado.pausado and estado.ocupado
 
     job = composicao.montar_worker(config).executar()
 
     assert job.status is StatusJob.CONCLUIDO
     assert job.resultado == {"colecao": None, "removida": False}
-    assert app.estado_dos_repositorios(app.usuario) == []
+    assert app.estado_dos_repositorios(composicao.usuario_local()) == []
 
 
 def _config_app(tmp_path, extra: str = ""):
@@ -172,5 +175,93 @@ def test_semente_do_perfil_usa_o_modelo_do_env_uma_vez(tmp_path):
     [perfil] = PerfisSqlite(tmp_path / "d" / "catalogo.db").listar()
     assert (perfil.versao, perfil.parametros.modelo) == (1, "modelo-a")
 
-    nova = app.criar_versao_perfil(app.usuario, replace(perfil.parametros, temperatura=0.5))
+    nova = app.criar_versao_perfil(composicao.usuario_local(), replace(perfil.parametros, temperatura=0.5))
     assert nova.versao == 2
+
+
+# Login (SPEC-014): Google por padrão, modo local só quando pedido.
+
+LOGIN = (
+    "RAG_LOGIN=google\nGOOGLE_CLIENT_ID=id-do-cliente\nGOOGLE_CLIENT_SECRET=segredo-do-cliente\n"
+    f"RAG_COOKIE_SECRET={'c' * 32}\nRAG_URL_PUBLICA=https://rag.fabrica.example/\n"
+    "RAG_ADMINS=Ana@Gmail.com, bia@gmail.com\n"
+)
+
+
+def _config_login(tmp_path, extra: str):
+    return _config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\n" + extra)
+
+
+def test_le_o_login_do_env(tmp_path):
+    config = _config_login(tmp_path, LOGIN)
+    assert config.modo_login is composicao.ModoLogin.GOOGLE
+    assert config.admins == ("Ana@Gmail.com", "bia@gmail.com")
+    assert "segredo-do-cliente" not in repr(config)
+    assert "c" * 32 not in repr(config)
+
+
+def test_segredos_do_login_vao_para_o_streamlit_em_memoria(tmp_path):
+    auth = composicao.segredos_do_login(_config_login(tmp_path, LOGIN))["auth"]
+    assert auth["redirect_uri"] == "https://rag.fabrica.example/oauth2callback"
+    assert auth["cookie_secret"] == "c" * 32
+    assert auth["google"]["client_id"] == "id-do-cliente"
+    assert auth["google"]["client_secret"] == "segredo-do-cliente"
+    assert auth["google"]["server_metadata_url"].startswith("https://accounts.google.com/")
+
+
+def test_app_com_google_semeia_os_admins_do_env(tmp_path):
+    app = composicao.montar_app(_config_login(tmp_path, LOGIN))
+    assert app.modo_login is composicao.ModoLogin.GOOGLE
+    from rag_fabrica.dominio import ConsentimentoPendente
+
+    with pytest.raises(ConsentimentoPendente):
+        app.entrar("ana@gmail.com", email_verificado=True)
+
+
+@pytest.mark.parametrize(
+    ("trocar", "por", "mensagem"),
+    [
+        ("GOOGLE_CLIENT_ID=id-do-cliente\n", "", "GOOGLE_CLIENT_ID"),
+        ("GOOGLE_CLIENT_SECRET=segredo-do-cliente\n", "", "GOOGLE_CLIENT_SECRET"),
+        (f"RAG_COOKIE_SECRET={'c' * 32}\n", "RAG_COOKIE_SECRET=curto\n", "32"),
+        ("https://rag.fabrica.example/", "http://rag.fabrica.example/", "HTTPS"),
+        ("RAG_ADMINS=Ana@Gmail.com, bia@gmail.com\n", "", "RAG_ADMINS"),
+    ],
+)
+def test_login_incompleto_diz_o_que_falta_sem_mostrar_segredos(tmp_path, trocar, por, mensagem):
+    with pytest.raises(composicao.ConfiguracaoInvalida, match=mensagem) as erro:
+        composicao.montar_app(_config_login(tmp_path, LOGIN.replace(trocar, por)))
+    assert "segredo-do-cliente" not in str(erro.value)
+
+
+def test_sem_nenhuma_config_de_login_o_app_exige_o_google(tmp_path):
+    with pytest.raises(composicao.ConfiguracaoInvalida, match="RAG_LOGIN=local"):
+        composicao.montar_app(_config_login(tmp_path, "RAG_LOGIN=google\n"))
+
+
+def test_localhost_aceita_http(tmp_path):
+    extra = LOGIN.replace("https://rag.fabrica.example/", "http://localhost:8501")
+    auth = composicao.segredos_do_login(_config_login(tmp_path, extra))["auth"]
+    assert auth["redirect_uri"] == "http://localhost:8501/oauth2callback"
+
+
+def test_admins_ja_cadastrados_dispensam_o_env(tmp_path):
+    composicao.montar_app(_config_login(tmp_path, LOGIN))
+    sem_admins = LOGIN.replace("RAG_ADMINS=Ana@Gmail.com, bia@gmail.com\n", "")
+    composicao.montar_app(_config_login(tmp_path, sem_admins))
+
+
+def test_modo_local_entra_como_o_admin_local_sem_credenciais(tmp_path):
+    config = _config_login(tmp_path, "RAG_LOGIN=local\n")
+    assert composicao.segredos_do_login(config) == {}
+    app = composicao.montar_app(config)
+    assert app.modo_login is composicao.ModoLogin.LOCAL
+    from rag_fabrica.dominio import ConsentimentoPendente
+
+    with pytest.raises(ConsentimentoPendente):
+        app.entrar(composicao.ID_LOCAL, email_verificado=True)
+
+
+def test_modo_de_login_desconhecido_e_recusado(tmp_path):
+    with pytest.raises(composicao.ConfiguracaoInvalida, match="RAG_LOGIN"):
+        _config_login(tmp_path, "RAG_LOGIN=senha\n")

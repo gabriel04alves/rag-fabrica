@@ -16,6 +16,7 @@ from typing import Any
 from rag_fabrica.dominio import (
     Atividade,
     ClasseAtivo,
+    Consentimento,
     Consulta,
     ConsultaRegistrada,
     Conversa,
@@ -24,6 +25,7 @@ from rag_fabrica.dominio import (
     Job,
     Mensagem,
     OrigemAbstencao,
+    Papel,
     PapelMensagem,
     LinhaInventario,
     ParametrosPerfil,
@@ -37,6 +39,7 @@ from rag_fabrica.dominio import (
     StatusJob,
     TipoFonte,
     TipoJob,
+    UsuarioCadastrado,
 )
 
 
@@ -457,6 +460,56 @@ class PerfisSqlite(_Banco):
                 limiar=linha["limiar"],
             ),
             criado_em=datetime.fromisoformat(linha["criado_em"]),
+        )
+
+
+class UsuariosSqlite(_Banco):
+    """A tabela `usuarios`, editada pelo admin (RF11)."""
+
+    def obter(self, email: str) -> UsuarioCadastrado | None:
+        with closing(self._conectar()) as conexao:
+            linha = conexao.execute("SELECT * FROM usuarios WHERE email = ?", (email,)).fetchone()
+        return self._usuario(linha) if linha else None
+
+    def listar(self) -> list[UsuarioCadastrado]:
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute("SELECT * FROM usuarios ORDER BY email").fetchall()
+        return [self._usuario(linha) for linha in linhas]
+
+    def salvar(self, email: str, papel: Papel, ativo: bool, em: datetime) -> UsuarioCadastrado:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute(
+                """
+                INSERT INTO usuarios (email, papel, ativo, criado_em, atualizado_em)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT (email) DO UPDATE SET
+                    papel = excluded.papel,
+                    ativo = excluded.ativo,
+                    atualizado_em = excluded.atualizado_em
+                """,
+                (email, papel.value, int(ativo), em.isoformat(), em.isoformat()),
+            )
+            linha = conexao.execute("SELECT * FROM usuarios WHERE email = ?", (email,)).fetchone()
+        return self._usuario(linha)
+
+    def registrar_consentimento(self, email: str, versao: int, em: datetime) -> None:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute(
+                "UPDATE usuarios SET consentimento_versao = ?, consentido_em = ? WHERE email = ?",
+                (versao, em.isoformat(), email),
+            )
+
+    @staticmethod
+    def _usuario(linha: sqlite3.Row) -> UsuarioCadastrado:
+        consentimento = None
+        if linha["consentimento_versao"] is not None:
+            consentimento = Consentimento(linha["consentimento_versao"], datetime.fromisoformat(linha["consentido_em"]))
+        return UsuarioCadastrado(
+            email=linha["email"],
+            papel=Papel(linha["papel"]),
+            ativo=bool(linha["ativo"]),
+            criado_em=datetime.fromisoformat(linha["criado_em"]),
+            consentimento=consentimento,
         )
 
 

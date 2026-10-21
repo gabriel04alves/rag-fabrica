@@ -183,7 +183,7 @@ def test_remover_projeto_pede_confirmacao(app, estado):
 
 
 def test_usuario_sem_papel_nao_ve_as_paginas_de_admin(app):
-    at = app(servicos_falsos(usuario=Usuario("u1", Papel.USUARIO)))
+    at = app(servicos_falsos(papel=Papel.USUARIO))
     assert not at.exception
     with pytest.raises(ValueError):
         at.switch_page(INVENTARIO)

@@ -17,6 +17,7 @@
 | Entrega | Unidade de trabalho do roadmap: uma spec, uma branch e um PR |
 | Escopo | Projeto, repositórios e documentos de uma conversa; fixo durante a conversa |
 | Fatia vertical | Primeira entrega que atravessa todas as camadas, de ingestão a resposta |
+| Modo local | `RAG_LOGIN=local`: o app sobe sem login, e todo acesso entra como o admin local (`admin-local`); só para a própria máquina, com aviso na tela (SPEC-014) |
 | Pergunta reescrita | A pergunta de acompanhamento reescrita como autônoma pelo LLM, com o histórico, para a busca (RF06) |
 | Golden | Conjunto de perguntas com resposta esperada usado na avaliação |
 | Handle | Login do GitHub com arroba, como `@ana`: a única forma em que a autoria aparece. Quem fez commit com e-mail sem conta aparece como "autor sem conta no GitHub" (RF13, RNF04) |

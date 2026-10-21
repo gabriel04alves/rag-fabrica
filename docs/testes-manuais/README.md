@@ -8,6 +8,7 @@ Um arquivo por spec, com os passos, o que conferir e o resultado. Ao executar, p
 
 | Spec | Passo | Registrado em | Arquivo |
 | --- | --- | --- | --- |
+| SPEC-014 | Login com Google e HTTPS no endereço público (RNF10), quando houver servidor | 2026-10-20 | [014-acesso-bolsistas.md](014-acesso-bolsistas.md) |
 | SPEC-029 | Barra de progresso na página com o worker real | 2026-10-20 | [029-progresso-indexacao.md](029-progresso-indexacao.md) |
 | SPEC-029 | Progresso do `rag-worker ingerir` no terminal | 2026-10-20 | [029-progresso-indexacao.md](029-progresso-indexacao.md) |
 | SPEC-008 | "Quem trabalhou em X?" confere com o `git log` | 2026-10-20 | [008-autoria.md](008-autoria.md) |

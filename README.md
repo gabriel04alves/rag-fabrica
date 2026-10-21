@@ -74,16 +74,18 @@ O volume nomeado é de propósito: o SQLite em modo WAL precisa de lock comparti
 
 ```sh
 uv sync                                          # Python 3.13 e dependências do uv.lock
-cp .env.example .env                             # GEMINI_API_KEY, GEMINI_MODELO_GERADOR, GITHUB_TOKEN, GITHUB_ORG, RAG_SAL_PSEUDONIMO
+cp .env.example .env                             # GEMINI_API_KEY, GEMINI_MODELO_GERADOR, GITHUB_TOKEN, GITHUB_ORG, RAG_SAL_PSEUDONIMO e o login
 uv run rag-worker executar                       # worker: consome a fila de jobs (inventário e ingestão)
 uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]  # ingere um repositório direto, sem a fila; --estimar só conta o custo
-uv run streamlit run src/rag_fabrica/app/main.py # chat e páginas de admin
+uv run streamlit run src/rag_fabrica/app/servidor.py  # chat e páginas de admin, pelo lançador do login
 uv run pytest                                    # testes, sem rede
 uv run pytest -m integracao                      # testes que chamam a Gemini API
 uv run lint-imports                              # fronteiras da arquitetura
 ```
 
 Os dados locais (clones, Chroma e `catalogo.db`) ficam em `dados/`, fora do Git.
+
+Login (SPEC-014): por padrão, cada pessoa entra com a conta Google, e só entra quem o admin liberou em Admin › Usuários; os e-mails de `RAG_ADMINS` entram como admins. O cliente OAuth e o HTTPS do endereço público estão em [`docs/testes-manuais/014-acesso-bolsistas.md`](docs/testes-manuais/014-acesso-bolsistas.md). Para usar sem login, só na própria máquina, ponha `RAG_LOGIN=local` no `.env`: todo acesso entra como o admin local, e o app avisa na tela.
 
 Fluxo do admin: em Admin › Inventário, "Atualizar inventário" pede o levantamento da organização; com o worker rodando, a tabela aparece e pode ser baixada em CSV. Dali se pede a ingestão dos repositórios escolhidos, e em Admin › Projetos eles são agrupados em projetos, que aparecem no seletor do chat.
 

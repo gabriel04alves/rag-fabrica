@@ -2,10 +2,12 @@
 
 import streamlit as st
 
+from rag_fabrica.app import sessao
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.dominio import AcessoNegado, PapelMensagem, Resposta
 
 casos = servicos()
+usuario = sessao.usuario_atual()
 
 if "conversa_id" not in st.session_state:
     st.session_state.conversa_id = None  # None: o escopo ainda vai ser escolhido
@@ -42,7 +44,7 @@ def perguntar(conversa_id: int, pergunta: str) -> None:
     """Responde e recarrega a página, que redesenha o histórico a partir do banco."""
     try:
         with st.spinner("Buscando nos repositórios..."):
-            casos.perguntar(casos.usuario, conversa_id, pergunta)
+            casos.perguntar(usuario, conversa_id, pergunta)
     except (ValueError, AcessoNegado) as erro:
         # Recusa do núcleo, como índice de outro embedder: a mensagem orienta.
         st.error(str(erro), icon=":material/error:")
@@ -66,7 +68,7 @@ with st.sidebar:
         width="stretch",
         type="primary" if st.session_state.conversa_id is None else "secondary",
     )
-    conversas = casos.listar_conversas(casos.usuario)
+    conversas = casos.listar_conversas(usuario)
     if conversas:
         st.caption("Conversas")
     for conversa in conversas:
@@ -84,7 +86,7 @@ st.title("RAG da Fábrica")
 
 if st.session_state.conversa_id is not None:
     try:
-        conversa, mensagens = casos.abrir_conversa(casos.usuario, st.session_state.conversa_id)
+        conversa, mensagens = casos.abrir_conversa(usuario, st.session_state.conversa_id)
     except (ValueError, AcessoNegado) as erro:
         st.session_state.conversa_id = None
         st.error(str(erro), icon=":material/error:")
@@ -124,7 +126,7 @@ if pergunta := st.chat_input("Pergunte sobre o projeto", disabled=not escolhidos
     mostrar(PapelMensagem.USUARIO.value, pergunta)
     try:
         nova = casos.iniciar_conversa(
-            casos.usuario, projeto.id, [por_nome[n].repositorio for n in escolhidos], pergunta
+            usuario, projeto.id, [por_nome[n].repositorio for n in escolhidos], pergunta
         )
     except ValueError as erro:
         st.error(str(erro), icon=":material/error:")
