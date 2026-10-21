@@ -162,7 +162,25 @@ Contracts: 6 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-10-21, commit `688beeb`.**
+
+- **CBBs:** C1 (captura de uma fonte fora do GitHub) e C2 (classe A2 ou A4 escolhida no upload, metadado em cada chunk). B2 (citação de documento, RF12) como apoio.
+- **Objetivo e DSR:** avança o objetivo específico de captura e classificação de ativos (C1 e C2); etapa de demonstração do artefato, ainda antes da avaliação.
+- **Sem ressalva:** rastreio (todo código serve a RF04, RF12, RF15, RF18 ou RF02), RAG e não agente (no máximo duas chamadas), taxonomia pelo `Enum` único com a ablação "RAG sem A3" intacta, e nenhum caminho de resposta paralelo.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| Documentos mutáveis fora do congelamento da avaliação (RF19, RNF03) | Registrar como pendência | `pendencias.md` ("Documentos fora do congelamento"), para a SPEC-010 |
+| Classe A4 reabre a delimitação; referência de documento no golden por página ou seção | Levar ao orientador | `pendencias.md` ("Com o Fábio, classe A4 pelo upload"); ADR-0022 segue Proposto |
+| Documentos ignoram a permissão por projeto até a SPEC-022 | Registrar como pendência | `pendencias.md` ("Permissão por projeto e documentos"), para a SPEC-022 |
+| Escopo cresceu cinco tarefas (12 a 16), fora do caminho crítico; cota de embedding | Aceitar e seguir para o `/pr`, sem novas ampliações | `pendencias.md` ("Cota de embedding dos documentos") como risco operacional |
+
+**Para o texto:**
+
+- **Cap. 3 (delimitação):** a classe A4 entra só pelo upload deliberado do admin, sem coleta de outras ferramentas (depende da resposta do orientador e do ADR-0022).
+- **Cap. 4:** a collection de documentos única, filtrada pelo projeto da conversa; a máscara de segredos antes do embedding e da página de citação; documento guardado uma vez, pelo hash, com versões registradas; o original só para o admin; e a remoção que apaga também a camada bruta (diferente do repositório).
+- **Cap. 5:** os documentos entram na contagem de ativos por classe de C1 e C2, e o relatório da rodada declara os documentos e as versões do índice.
+- **Pergunta da banca que abre:** "por que a classe A4 entra se foi excluída como delimitação?"; a resposta é a decisão do ADR-0022, que o orientador precisa validar.
 
 ## Desvios e notas
 
