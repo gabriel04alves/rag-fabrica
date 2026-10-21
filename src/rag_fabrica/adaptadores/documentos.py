@@ -150,6 +150,10 @@ class ArmazemEmDisco:
         ]
         (self._dir / f"{hash}.partes.json").write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
 
+    def apagar(self, hash: str, formato: FormatoDocumento) -> None:
+        (self._dir / f"{hash}{formato.extensao}").unlink(missing_ok=True)
+        (self._dir / f"{hash}.partes.json").unlink(missing_ok=True)
+
     def ler_partes(self, hash: str) -> list[Parte]:
         arquivo = self._dir / f"{hash}.partes.json"
         if not arquivo.exists():

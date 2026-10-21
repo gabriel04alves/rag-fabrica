@@ -21,6 +21,7 @@ from rag_fabrica.dominio import (
     Discussoes,
     Documento,
     FormatoDocumento,
+    VersaoDocumento,
     Geracao,
     Job,
     LinhaInventario,
@@ -187,6 +188,10 @@ class IndiceFalso:
 
     def remover(self, colecao) -> None:
         self.colecoes.pop(colecao, None)
+
+    def remover_documento(self, colecao, documento_id) -> None:
+        if colecao in self.colecoes:
+            self.colecoes[colecao] = [(c, v) for c, v in self.colecoes[colecao] if c.documento_id != documento_id]
 
     def gravar_documento(self, colecao, documento_id, chunks, vetores) -> None:
         outros = [(c, v) for c, v in self.colecoes.get(colecao, []) if c.documento_id != documento_id]
@@ -485,13 +490,40 @@ class UsuariosFalsos:
 class DocumentosFalsos:
     def __init__(self):
         self.documentos: dict[int, Documento] = {}
+        self._versoes: dict[int, list[VersaoDocumento]] = {}
+        self._proximo = 1
 
-    def registrar(self, nome, formato, classe, hash, tamanho, enviado_em) -> Documento:
+    def registrar(self, nome, formato, classe, hash, tamanho, enviado_em, descricao="") -> Documento:
         if self.por_hash(hash):
             raise ValueError(f"Já existe documento com o hash {hash}")
-        documento = Documento(len(self.documentos) + 1, nome, formato, classe, hash, tamanho, enviado_em)
+        documento = Documento(
+            self._proximo, nome, formato, classe, hash, tamanho, enviado_em, descricao=descricao
+        )
+        self._proximo += 1
         self.documentos[documento.id] = documento
+        self._versoes[documento.id] = [VersaoDocumento(1, hash, formato, tamanho, enviado_em)]
         return documento
+
+    def registrar_versao(self, documento_id, formato, hash, tamanho, enviada_em) -> Documento:
+        if (outro := self.por_hash(hash)) and outro.id != documento_id:
+            raise ValueError(f"Já existe documento com o hash {hash}")
+        documento = self.documentos[documento_id]
+        novo = replace(
+            documento, hash=hash, formato=formato, tamanho=tamanho, enviado_em=enviada_em, versao=documento.versao + 1
+        )
+        self.documentos[documento_id] = novo
+        self._versoes[documento_id].append(VersaoDocumento(novo.versao, hash, formato, tamanho, enviada_em))
+        return novo
+
+    def versoes(self, documento_id) -> list[VersaoDocumento]:
+        return list(self._versoes.get(documento_id, []))
+
+    def atualizar_descricao(self, documento_id, descricao) -> None:
+        self.documentos[documento_id] = replace(self.documentos[documento_id], descricao=descricao)
+
+    def remover(self, documento_id) -> None:
+        self.documentos.pop(documento_id, None)
+        self._versoes.pop(documento_id, None)
 
     def obter(self, documento_id) -> Documento | None:
         return self.documentos.get(documento_id)
@@ -537,6 +569,10 @@ class ArmazemFalso:
 
     def ler_partes(self, hash) -> list[Parte]:
         return list(self.partes.get(hash, []))
+
+    def apagar(self, hash, formato) -> None:
+        self.originais.pop((hash, formato), None)
+        self.partes.pop(hash, None)
 
 
 class ExtratorFalso:

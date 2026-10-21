@@ -240,6 +240,7 @@ class Chunk:
     documento: str = ""
     parte: int = 0
     rotulo_parte: str = ""
+    documento_versao: int = 0  # a versão indexada, para o registro da consulta (RNF03)
 
     @property
     def origem(self) -> str:

@@ -17,6 +17,7 @@ from rag_fabrica.dominio.acesso import (
 from rag_fabrica.dominio.conversa import Conversa, Mensagem, PapelMensagem
 from rag_fabrica.dominio.documentos import (
     CLASSES_DE_DOCUMENTO,
+    DESCRICAO_MAXIMA,
     ORIGEM_DOCUMENTOS,
     ROTA_DOCUMENTO,
     Documento,
@@ -24,6 +25,7 @@ from rag_fabrica.dominio.documentos import (
     FormatoDocumento,
     FormatoRecusado,
     Parte,
+    VersaoDocumento,
 )
 from rag_fabrica.dominio.inventario import (
     Atividade,
@@ -74,6 +76,7 @@ from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
 __all__ = [
     "CLASSES_DE_DOCUMENTO",
+    "DESCRICAO_MAXIMA",
     "DISTANCIA_MAXIMA",
     "ORIGEM_DOCUMENTOS",
     "ROTA_DOCUMENTO",
@@ -133,6 +136,7 @@ __all__ = [
     "Usuario",
     "UsuarioCadastrado",
     "UsuarioInativo",
+    "VersaoDocumento",
     "ano",
     "atividade_por_periodo",
     "email_valido",

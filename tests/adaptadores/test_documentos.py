@@ -153,3 +153,12 @@ def test_armazem_guarda_original_e_partes(tmp_path):
     partes = [Parte(1, "Ata [segredo removido]", pagina=1), Parte(2, "x", titulo="Plano")]
     armazem.guardar_partes("abc", partes)
     assert armazem.ler_partes("abc") == partes
+
+
+def test_armazem_apaga_original_e_partes(tmp_path):
+    armazem = ArmazemEmDisco(tmp_path)
+    armazem.guardar_original("abc", FormatoDocumento.PDF, b"%PDF-1.4")
+    armazem.guardar_partes("abc", [Parte(1, "x")])
+    armazem.apagar("abc", FormatoDocumento.PDF)
+    assert list((tmp_path / "documentos").iterdir()) == []
+    armazem.apagar("abc", FormatoDocumento.PDF)  # o que não existe já está apagado

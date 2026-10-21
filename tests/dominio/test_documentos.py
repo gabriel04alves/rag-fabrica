@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 
 from rag_fabrica.dominio import (
     CLASSES_DE_DOCUMENTO,
+    DESCRICAO_MAXIMA,
     ORIGEM_DOCUMENTOS,
     Chunk,
     ClasseAtivo,
@@ -13,6 +14,8 @@ from rag_fabrica.dominio import (
     TipoFonte,
     TipoJob,
 )
+
+QUANDO = datetime(2026, 10, 21, tzinfo=UTC)
 
 
 def _chunk_de_documento(parte: int = 3, rotulo: str = "p. 3") -> Chunk:
@@ -93,3 +96,16 @@ def test_chunk_de_repositorio_continua_com_a_origem_do_repositorio():
     assert chunk.origem == "fabrica/portal"
     assert chunk.fonte().origem == "fabrica/portal"
     assert chunk.id == "a.py:1-2"
+
+
+def test_documento_comeca_na_versao_1_sem_descricao():
+    documento = Documento(1, "a.md", FormatoDocumento.MARKDOWN, ClasseAtivo.DOCUMENTACAO, "h", 10, QUANDO)
+    assert (documento.versao, documento.descricao) == (1, "")
+    assert DESCRICAO_MAXIMA == 500
+    assert TipoJob("remocao_documento") is TipoJob.REMOCAO_DOCUMENTO
+
+
+def test_versao_do_documento_vai_no_chunk_e_no_id():
+    chunk = replace(_chunk_de_documento(), documento_versao=2)
+    assert chunk.documento_versao == 2
+    assert chunk.id == "doc-7:3:1-12"  # a versão troca os chunks; o id não precisa dela

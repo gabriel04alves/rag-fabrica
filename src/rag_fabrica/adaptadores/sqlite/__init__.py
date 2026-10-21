@@ -43,6 +43,7 @@ from rag_fabrica.dominio import (
     TipoFonte,
     TipoJob,
     UsuarioCadastrado,
+    VersaoDocumento,
 )
 
 
@@ -688,7 +689,7 @@ def _do_documento(ativo: Chunk | Fonte) -> dict[str, Any]:
         "documento": ativo.documento,
         "parte": ativo.parte,
         "rotulo_parte": ativo.rotulo_parte,
-    }
+    } | ({"documento_versao": ativo.documento_versao} if isinstance(ativo, Chunk) else {})
 
 
 def _resposta_json(resposta: Resposta) -> str:
@@ -847,21 +848,78 @@ class DocumentosSqlite(_Banco):
         hash: str,
         tamanho: int,
         enviado_em: datetime,
+        descricao: str = "",
     ) -> Documento:
         try:
             with closing(self._conectar()) as conexao, conexao:
                 cursor = conexao.execute(
                     """
-                    INSERT INTO documentos (hash, nome, formato, classe, tamanho, enviado_em)
-                    VALUES (?, ?, ?, ?, ?, ?)
+                    INSERT INTO documentos (hash, nome, formato, classe, tamanho, enviado_em, descricao)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
                     """,
-                    (hash, nome, formato.value, classe.value, tamanho, enviado_em.isoformat()),
+                    (hash, nome, formato.value, classe.value, tamanho, enviado_em.isoformat(), descricao),
+                )
+                conexao.execute(
+                    "INSERT INTO documentos_versoes VALUES (?, 1, ?, ?, ?, ?)",
+                    (cursor.lastrowid, hash, formato.value, tamanho, enviado_em.isoformat()),
                 )
         except sqlite3.IntegrityError as erro:
             if "documentos.hash" not in str(erro):
                 raise
             raise ValueError(f"Já existe documento com o hash {hash}") from erro
-        return Documento(cursor.lastrowid, nome, formato, classe, hash, tamanho, enviado_em)
+        return Documento(
+            cursor.lastrowid, nome, formato, classe, hash, tamanho, enviado_em, descricao=descricao
+        )
+
+    def registrar_versao(
+        self, documento_id: int, formato: FormatoDocumento, hash: str, tamanho: int, enviada_em: datetime
+    ) -> Documento:
+        try:
+            with closing(self._conectar()) as conexao, conexao:
+                conexao.execute(
+                    """
+                    UPDATE documentos SET hash = ?, formato = ?, tamanho = ?, enviado_em = ?,
+                        versao = versao + 1
+                    WHERE id = ?
+                    """,
+                    (hash, formato.value, tamanho, enviada_em.isoformat(), documento_id),
+                )
+                conexao.execute(
+                    """
+                    INSERT INTO documentos_versoes
+                    SELECT id, versao, hash, formato, tamanho, enviado_em FROM documentos WHERE id = ?
+                    """,
+                    (documento_id,),
+                )
+        except sqlite3.IntegrityError as erro:
+            if "documentos.hash" not in str(erro):
+                raise
+            raise ValueError(f"Já existe documento com o hash {hash}") from erro
+        documento = self.obter(documento_id)
+        if documento is None:
+            raise ValueError(f"Documento {documento_id} não existe")
+        return documento
+
+    def versoes(self, documento_id: int) -> list[VersaoDocumento]:
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                "SELECT * FROM documentos_versoes WHERE documento_id = ? ORDER BY versao", (documento_id,)
+            ).fetchall()
+        return [
+            VersaoDocumento(
+                l["versao"], l["hash"], FormatoDocumento(l["formato"]), l["tamanho"], _data(l["enviada_em"])
+            )
+            for l in linhas
+        ]
+
+    def atualizar_descricao(self, documento_id: int, descricao: str) -> None:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute("UPDATE documentos SET descricao = ? WHERE id = ?", (descricao, documento_id))
+
+    def remover(self, documento_id: int) -> None:
+        """A cascata apaga as versões e os vínculos."""
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute("DELETE FROM documentos WHERE id = ?", (documento_id,))
 
     def obter(self, documento_id: int) -> Documento | None:
         return next(iter(self._selecionar("WHERE d.id = ?", (documento_id,))), None)
@@ -927,6 +985,8 @@ class DocumentosSqlite(_Banco):
                 partes=linha["partes"],
                 chunks=linha["chunks"],
                 indexado_em=_data(linha["indexado_em"]),
+                descricao=linha["descricao"],
+                versao=linha["versao"],
             )
             for linha in linhas
         ]

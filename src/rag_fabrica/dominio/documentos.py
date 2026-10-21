@@ -18,6 +18,9 @@ CLASSES_DE_DOCUMENTO = (ClasseAtivo.DOCUMENTACAO, ClasseAtivo.REUNIOES)
 # projeto contam como uma origem só, ao lado de cada repositório.
 ORIGEM_DOCUMENTOS = "documentos"
 
+# A descrição opcional vai no cabeçalho de cada chunk; curta para não pesar no chunk.
+DESCRICAO_MAXIMA = 500
+
 # Caminho da página do app que mostra a parte citada de um documento.
 ROTA_DOCUMENTO = "documento"
 
@@ -66,6 +69,8 @@ class Documento:
     tamanho: int
     enviado_em: datetime
     projetos: tuple[int, ...] = ()
+    descricao: str = ""  # opcional; apoia a recuperação (SPEC-016)
+    versao: int = 1  # sobe a cada versão nova; hash, formato e tamanho são os dela
     # Da última indexação; nulos antes de o worker indexar.
     colecao: str | None = None
     partes: int = 0
@@ -75,3 +80,14 @@ class Documento:
     @property
     def indexado(self) -> bool:
         return self.colecao is not None
+
+
+@dataclass(frozen=True)
+class VersaoDocumento:
+    """Uma versão enviada; as anteriores ficam para reproduzir consultas antigas (RNF03)."""
+
+    versao: int
+    hash: str
+    formato: FormatoDocumento
+    tamanho: int
+    enviada_em: datetime

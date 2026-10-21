@@ -136,3 +136,71 @@ def test_mensagem_guarda_e_le_a_fonte_de_documento(caminho):
     conversas.acrescentar(conversa.id, [Mensagem(PapelMensagem.ASSISTENTE, resposta.texto, INSTANTE, resposta)])
     [mensagem] = conversas.mensagens(conversa.id)
     assert mensagem.resposta.fontes == [fonte]
+
+
+def test_descricao_e_versao_comecam_no_registro(caminho):
+    documentos = DocumentosSqlite(caminho)
+    registrado = documentos.registrar(
+        "Plano.md", FormatoDocumento.MARKDOWN, ClasseAtivo.REUNIOES, "h1", 10, INSTANTE, descricao="Plano de 2026"
+    )
+    assert (registrado.descricao, registrado.versao) == ("Plano de 2026", 1)
+    assert documentos.obter(registrado.id) == registrado
+    [versao] = documentos.versoes(registrado.id)
+    assert (versao.versao, versao.hash, versao.formato, versao.tamanho) == (1, "h1", FormatoDocumento.MARKDOWN, 10)
+
+
+def test_atualizar_descricao(caminho):
+    documentos = DocumentosSqlite(caminho)
+    manual = _registrar(documentos)
+    documentos.atualizar_descricao(manual.id, "Manual do servidor")
+    assert documentos.obter(manual.id).descricao == "Manual do servidor"
+
+
+def test_versao_nova_mantem_id_nome_classe_e_vinculos(caminho):
+    catalogo = CatalogoSqlite(caminho)
+    portal = catalogo.criar_projeto("Portal", INSTANTE)
+    documentos = DocumentosSqlite(caminho)
+    manual = _registrar(documentos)
+    documentos.vincular(manual.id, portal.id)
+    documentos.registrar_indexacao(manual.id, "documentos__e__j", 4, 9, INSTANTE)
+
+    nova = documentos.registrar_versao(manual.id, FormatoDocumento.DOCX, "h2", 99, INSTANTE)
+
+    assert (nova.id, nova.nome, nova.classe, nova.projetos) == (manual.id, "Manual.pdf", manual.classe, (portal.id,))
+    assert (nova.versao, nova.hash, nova.formato, nova.tamanho) == (2, "h2", FormatoDocumento.DOCX, 99)
+    assert nova.colecao == "documentos__e__j"  # o índice antigo vale até o worker trocar
+    assert [v.hash for v in documentos.versoes(manual.id)] == ["h1", "h2"]
+    assert documentos.por_hash("h2").id == manual.id and documentos.por_hash("h1") is None
+
+
+def test_versao_nova_com_o_conteudo_de_outro_documento_e_recusada(caminho):
+    documentos = DocumentosSqlite(caminho)
+    manual = _registrar(documentos)
+    _registrar(documentos, "h2", "Outro.pdf")
+    with pytest.raises(ValueError, match="hash"):
+        documentos.registrar_versao(manual.id, FormatoDocumento.PDF, "h2", 1, INSTANTE)
+    assert documentos.obter(manual.id).versao == 1
+
+
+def test_remover_apaga_documento_versoes_e_vinculos(caminho):
+    catalogo = CatalogoSqlite(caminho)
+    portal = catalogo.criar_projeto("Portal", INSTANTE)
+    documentos = DocumentosSqlite(caminho)
+    manual = _registrar(documentos)
+    documentos.vincular(manual.id, portal.id)
+    documentos.registrar_versao(manual.id, FormatoDocumento.PDF, "h2", 1, INSTANTE)
+    documentos.remover(manual.id)
+    assert documentos.obter(manual.id) is None
+    assert documentos.versoes(manual.id) == []
+    assert documentos.listar(portal.id) == []
+
+
+def test_versao_do_documento_vai_para_a_consulta(caminho):
+    from dataclasses import replace
+
+    catalogo = CatalogoSqlite(caminho)
+    documento = replace(fakes.chunk_documento(7, "Ata"), documento_versao=3)
+    catalogo.registrar_consulta(Consulta("p", [], [Trecho(documento, 0.1)], "m", 1, INSTANTE))
+    with sqlite3.connect(caminho) as conexao:
+        [ativo] = json.loads(conexao.execute("SELECT ativos FROM consultas").fetchone()[0])
+    assert ativo["documento_versao"] == 3

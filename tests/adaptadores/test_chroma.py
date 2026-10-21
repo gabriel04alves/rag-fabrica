@@ -121,3 +121,19 @@ def test_busca_filtra_pelos_documentos_do_projeto(indice):
     indice.gravar_documento("docs", 2, [fakes.chunk_documento(2, "dois")], [[1.0, 0.0]])
     assert [t.chunk.documento_id for t in indice.buscar("docs", [1.0, 0.0], k=5, documentos=[2])] == [2]
     assert indice.buscar("docs", [1.0, 0.0], k=5, documentos=[]) == []
+
+
+def test_remover_documento_tira_so_os_chunks_dele(indice):
+    indice.gravar_documento("docs", 1, [fakes.chunk_documento(1, "um")], [[1.0, 0.0]])
+    indice.gravar_documento("docs", 2, [fakes.chunk_documento(2, "dois")], [[1.0, 0.0]])
+    indice.remover_documento("docs", 1)
+    assert [t.chunk.documento_id for t in indice.buscar("docs", [1.0, 0.0], k=5)] == [2]
+    indice.remover_documento("nao-existe", 1)  # sem collection, nada a remover
+
+
+def test_versao_do_documento_volta_no_chunk(indice):
+    from dataclasses import replace
+
+    documento = replace(fakes.chunk_documento(1, "um"), documento_versao=2)
+    indice.gravar_documento("docs", 1, [documento], [[1.0, 0.0]])
+    assert indice.buscar("docs", [1.0, 0.0], k=1)[0].chunk == documento

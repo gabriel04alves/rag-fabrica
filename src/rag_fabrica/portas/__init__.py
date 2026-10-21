@@ -37,6 +37,7 @@ from rag_fabrica.dominio import (
     RepositorioIndexado,
     TipoJob,
     Trecho,
+    VersaoDocumento,
     UsuarioCadastrado,
 )
 
@@ -120,6 +121,10 @@ class IndiceVetorial(Protocol):
 
     def remover(self, colecao: str) -> None:
         """Apaga a collection, se existe. Só o worker chama."""
+        ...
+
+    def remover_documento(self, colecao: str, documento_id: int) -> None:
+        """Tira os chunks do documento da collection de documentos. Só o worker chama."""
         ...
 
     def gravar_documento(
@@ -317,8 +322,28 @@ class Documentos(Protocol):
         hash: str,
         tamanho: int,
         enviado_em: datetime,
+        descricao: str = "",
     ) -> Documento:
-        """Levanta `ValueError` se já há documento com o hash."""
+        """Grava a versão 1. Levanta `ValueError` se já há documento com o hash."""
+        ...
+
+    def registrar_versao(
+        self, documento_id: int, formato: FormatoDocumento, hash: str, tamanho: int, enviada_em: datetime
+    ) -> Documento:
+        """Versão seguinte do mesmo documento; id, nome, classe e vínculos ficam.
+
+        Levanta `ValueError` se outro documento já tem o hash.
+        """
+        ...
+
+    def versoes(self, documento_id: int) -> list[VersaoDocumento]:
+        """Da primeira à atual."""
+        ...
+
+    def atualizar_descricao(self, documento_id: int, descricao: str) -> None: ...
+
+    def remover(self, documento_id: int) -> None:
+        """Apaga o documento, as versões e os vínculos."""
         ...
 
     def obter(self, documento_id: int) -> Documento | None: ...
@@ -354,6 +379,10 @@ class ArmazemDocumentos(Protocol):
 
     def ler_partes(self, hash: str) -> list[Parte]:
         """Vazio antes da indexação."""
+        ...
+
+    def apagar(self, hash: str, formato: FormatoDocumento) -> None:
+        """Apaga o original e as partes desta versão; o que não existe já está apagado."""
         ...
 
 

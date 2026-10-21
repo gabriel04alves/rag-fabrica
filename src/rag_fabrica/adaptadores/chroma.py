@@ -51,6 +51,13 @@ class IndiceChroma:
         collection.delete(where={"documento_id": documento_id})
         self._acrescentar(collection, chunks, vetores)
 
+    def remover_documento(self, colecao: str, documento_id: int) -> None:
+        try:
+            collection = self._cliente.get_collection(colecao, embedding_function=None)
+        except NotFoundError:
+            return
+        collection.delete(where={"documento_id": documento_id})
+
     def remover(self, colecao: str) -> None:
         """Apaga a collection; a que não existe já está removida."""
         try:
@@ -103,6 +110,7 @@ def _metadados(chunk: Chunk) -> dict:
             "documento": chunk.documento,
             "parte": chunk.parte,
             "rotulo_parte": chunk.rotulo_parte,
+            "documento_versao": chunk.documento_versao,
         }
     metadados |= {
         "caminho": chunk.caminho,
@@ -143,4 +151,5 @@ def _chunk(texto: str, meta: dict) -> Chunk:
         documento=meta.get("documento", ""),
         parte=meta.get("parte", 0),
         rotulo_parte=meta.get("rotulo_parte", ""),
+        documento_versao=meta.get("documento_versao", 0),
     )
