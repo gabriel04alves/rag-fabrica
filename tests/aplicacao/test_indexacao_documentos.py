@@ -4,7 +4,11 @@ import pytest
 
 from rag_fabrica.aplicacao.documentos import EnviarDocumento
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
-from rag_fabrica.aplicacao.indexacao_documentos import IndexarDocumento, nome_colecao_documentos
+from rag_fabrica.aplicacao.indexacao_documentos import (
+    IndexarDocumento,
+    RemoverDocumento,
+    nome_colecao_documentos,
+)
 from rag_fabrica.aplicacao.segredos import MASCARA
 from rag_fabrica.dominio import (
     ClasseAtivo,
@@ -136,3 +140,59 @@ def test_falha_da_indexacao_fica_no_job(amb):
 def test_extrator_falso_le_formato():
     [parte] = fakes.ExtratorFalso().extrair(FormatoDocumento.MARKDOWN, b"x")
     assert parte.texto == "x"
+
+
+def test_descricao_vai_no_cabecalho_e_a_versao_no_metadado(amb):
+    envio = amb.enviar("Plano.md", "linha um")
+    amb.documentos.atualizar_descricao(envio.documento.id, "Plano de deploy de 2026")
+    resultado = amb.indexar(envio.documento.id)
+    [chunk] = amb.chunks()
+    assert chunk.texto == "Plano.md\nDescrição: Plano de deploy de 2026\nlinha um"
+    assert chunk.documento_versao == 1 and resultado["versao"] == 1
+
+
+def test_versao_nova_troca_os_chunks(amb):
+    from rag_fabrica.aplicacao.documentos import EnviarVersao
+
+    envio = amb.enviar("Plano.md", "texto velho")
+    amb.indexar(envio.documento.id)
+    EnviarVersao(amb.documentos, amb.armazem, amb.fila, amb.relogio)(
+        ADMIN, envio.documento.id, "Plano.md", b"texto novo"
+    )
+    amb.indexar(envio.documento.id)
+    [chunk] = amb.chunks()
+    assert "texto novo" in chunk.texto and chunk.documento_versao == 2
+
+
+def test_remover_tira_do_indice_do_catalogo_e_do_disco(amb):
+    from rag_fabrica.aplicacao.documentos import EnviarVersao
+
+    envio = amb.enviar("Plano.md", "um")
+    fica = amb.enviar("Outro.md", "dois")
+    amb.indexar(envio.documento.id)
+    amb.indexar(fica.documento.id)
+    EnviarVersao(amb.documentos, amb.armazem, amb.fila, amb.relogio)(ADMIN, envio.documento.id, "Plano.md", b"tres")
+
+    resultado = RemoverDocumento(amb.documentos, amb.armazem, amb.indice)(envio.documento.id)
+
+    assert resultado == {"documento_id": envio.documento.id, "removido": True, "versoes_apagadas": 2}
+    assert [c.documento_id for c in amb.chunks()] == [fica.documento.id]
+    assert amb.documentos.obter(envio.documento.id) is None
+    assert [h for h, _ in amb.armazem.originais] == [fica.documento.hash]
+    assert RemoverDocumento(amb.documentos, amb.armazem, amb.indice)(envio.documento.id)["removido"] is False
+
+
+def test_worker_executa_a_remocao(amb):
+    from rag_fabrica.aplicacao.documentos import SolicitarRemocaoDocumento
+
+    envio = amb.enviar("Plano.md", "um")
+    executar = ExecutarProximoJob(
+        amb.fila, amb.relogio, lambda org: {}, lambda *a: None, amb.catalogo, lambda r: {},
+        indexar_documento=amb.indexar,
+        remover_documento=RemoverDocumento(amb.documentos, amb.armazem, amb.indice),
+    )
+    executar()
+    SolicitarRemocaoDocumento(amb.documentos, amb.fila, amb.relogio)(ADMIN, envio.documento.id)
+    job = executar()
+    assert job.status is StatusJob.CONCLUIDO and job.resultado["removido"]
+    assert amb.documentos.obter(envio.documento.id) is None

@@ -32,6 +32,7 @@ class ExecutarProximoJob:
         remover: Callable[[Repositorio], dict[str, Any]],
         *,
         indexar_documento: Callable[[int], dict[str, Any]] | None = None,
+        remover_documento: Callable[[int], dict[str, Any]] | None = None,
     ):
         self._fila = fila
         self._relogio = relogio
@@ -40,6 +41,7 @@ class ExecutarProximoJob:
         self._catalogo = catalogo
         self._remover = remover
         self._indexar_documento = indexar_documento
+        self._remover_documento = remover_documento
 
     def recuperar_interrompidos(self) -> int:
         """Chamado ao iniciar o worker: nenhum job fica em execução para sempre."""
@@ -76,6 +78,10 @@ class ExecutarProximoJob:
                 if self._indexar_documento is None:
                     raise RuntimeError("Este worker não foi montado com a indexação de documentos")
                 return self._indexar_documento(int(job.parametros["documento_id"]))
+            case TipoJob.REMOCAO_DOCUMENTO:
+                if self._remover_documento is None:
+                    raise RuntimeError("Este worker não foi montado com a remoção de documentos")
+                return self._remover_documento(int(job.parametros["documento_id"]))
 
     def _gravar_progresso(self, job: Job) -> Callable[[ProgressoIngestao], None]:
         """O único caminho que escreve o progresso em `jobs`: só o worker (SPEC-029)."""

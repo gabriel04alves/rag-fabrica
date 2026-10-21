@@ -41,7 +41,7 @@ from rag_fabrica.aplicacao.documentos import (
     VincularDocumento,
 )
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
-from rag_fabrica.aplicacao.indexacao_documentos import IndexarDocumento
+from rag_fabrica.aplicacao.indexacao_documentos import IndexarDocumento, RemoverDocumento
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.inventario import (
     ExportarInventarioCsv,
@@ -322,6 +322,7 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
             indexar_documento=IndexarDocumento(
                 _documentos(config), _armazem(config), ExtratorDocumentos(), embedder, indice, relogio
             ),
+            remover_documento=RemoverDocumento(_documentos(config), _armazem(config), indice),
         ),
     )
 

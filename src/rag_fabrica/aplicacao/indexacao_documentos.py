@@ -1,9 +1,10 @@
-"""Caso de uso do worker: indexa um documento enviado (RF04, RF18).
+"""Casos de uso do worker: indexa e remove um documento enviado (RF04, RF18).
 
 Só o worker chama, porque escreve no índice. Lê o original da camada bruta,
 extrai as partes, mascara os segredos antes de gravar e de embeddar e troca os
 chunks do documento na collection de documentos. O resultado vai para `jobs`,
-só com contagens (RNF02).
+só com contagens (RNF02). A descrição opcional vai no cabeçalho de cada chunk,
+e a versão, no metadado (SPEC-016).
 """
 
 import hashlib
@@ -87,6 +88,7 @@ class IndexarDocumento:
         )
         return {
             "documento_id": documento.id,
+            "versao": documento.versao,
             "colecao": colecao,
             "classe": documento.classe.value,
             "partes": len(partes),
@@ -101,9 +103,12 @@ class IndexarDocumento:
         """Janelas da parte, todas abertas pelo nome e pelo rótulo da parte.
 
         O primeiro chunk também leva o cabeçalho: diferente de uma issue, a
-        página não diz sozinha de que documento é.
+        página não diz sozinha de que documento é. A descrição, já mascarada no
+        envio, completa o que o texto da parte não diz.
         """
         cabecalho = f"{documento.nome} · {parte.rotulo}" if parte.rotulo else documento.nome
+        if documento.descricao:
+            cabecalho += f"\nDescrição: {documento.descricao}"
         menor = replace(self._janela, max_caracteres=self._janela.max_caracteres - len(cabecalho) - 1)
         hash_ativo = hashlib.sha256(parte.texto.encode("utf-8")).hexdigest()
         return [
@@ -121,6 +126,32 @@ class IndexarDocumento:
                 documento=documento.nome,
                 parte=parte.numero,
                 rotulo_parte=parte.rotulo,
+                documento_versao=documento.versao,
             )
             for inicio, fim, texto in janelas(parte.texto, menor)
         ]
+
+
+class RemoverDocumento:
+    """Tira o documento do índice, do catálogo e do disco, com todas as versões.
+
+    Diferente do repositório, a camada bruta do documento também sai: o pedido
+    de remover costuma vir de conteúdo que não devia estar lá.
+    """
+
+    def __init__(self, documentos: Documentos, armazem: ArmazemDocumentos, indice: IndiceVetorial):
+        self._documentos = documentos
+        self._armazem = armazem
+        self._indice = indice
+
+    def __call__(self, documento_id: int) -> dict[str, Any]:
+        documento = self._documentos.obter(documento_id)
+        if documento is None:
+            return {"documento_id": documento_id, "removido": False, "versoes_apagadas": 0}
+        if documento.colecao:
+            self._indice.remover_documento(documento.colecao, documento.id)
+        versoes = self._documentos.versoes(documento.id)
+        for versao in versoes:
+            self._armazem.apagar(versao.hash, versao.formato)
+        self._documentos.remover(documento.id)
+        return {"documento_id": documento.id, "removido": True, "versoes_apagadas": len(versoes)}

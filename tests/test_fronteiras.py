@@ -1,6 +1,7 @@
 """Fronteiras da arquitetura checadas pelo import-linter (RNF01)."""
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -72,6 +73,7 @@ def test_so_o_worker_grava_documento_no_indice():
     chamam = {
         caminho.relative_to(pacote).as_posix()
         for caminho in pacote.rglob("*.py")
-        if caminho not in definem and "gravar_documento" in caminho.read_text(encoding="utf-8")
+        if caminho not in definem
+        and re.search(r"\.(gravar|remover)_documento\(", caminho.read_text(encoding="utf-8"))
     }
     assert chamam == {"aplicacao/indexacao_documentos.py"}
