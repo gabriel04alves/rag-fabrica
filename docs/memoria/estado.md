@@ -5,7 +5,9 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-018** (feedback nas respostas): tarefas concluídas em 2026-10-21 na branch `feat/018-feedback` ([`ativas/`](../specs/ativas/018-feedback.md), [PR #26](https://github.com/gabriel04alves/rag-fabrica/pull/26) em rascunho). Faltam o `/verificar` e o passo manual (votar e comentar uma resposta real). 742 testes e 6 contratos passam.
+- **SPEC-018** (feedback nas respostas): tarefas concluídas em 2026-10-21 na branch `feat/018-feedback` ([`ativas/`](../specs/ativas/018-feedback.md), [PR #26](https://github.com/gabriel04alves/rag-fabrica/pull/26) em rascunho). 747 testes e 6 contratos passam.
+  - Verificada em `e3858ad`, com o passo manual feito pelo humano. A revisão acadêmica (`49cacc0`) pediu a tarefa 7: o Admin › Painel mostra as respostas avaliadas, a taxa de votos positivos e quantas têm comentário, sem o texto do comentário nem quem votou. Feita em `aefc1f9`; falta verificar de novo.
+  - O comentário livre, só com segredos mascarados, foi aceito como delimitação.
   - Migração 15 (`feedback`): o app local pede de novo o aceite do termo, que agora está na versão 2.
   - Plano: `st.feedback` com polegar e comentário opcional em cada resposta, inclusive na abstenção. A tabela `feedback` tem o `consulta_id` como chave (migração 15), e votar de novo atualiza a linha. A porta `Feedbacks` e os casos de uso `AvaliarResposta` e `FeedbackDaConversa` conferem o dono no núcleo e mascaram o comentário. O `registrar_consulta` passa a devolver o id, e a `Resposta` guarda o `consulta_id`.
   - Decisão do humano: o termo de consentimento passa a citar as avaliações e os comentários, na versão 2. Todos aceitam de novo no próximo acesso.
@@ -73,7 +75,7 @@ O roadmap de 2026-10-21 foi integrado à `dev` (PR #27) e trazido para a `feat/0
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. `/verificar` da SPEC-018.
+1. `/verificar` da SPEC-018 (de novo, pela tarefa 7), depois `/revisar` e `/pr`.
 2. Revisão do PR #25 (e do #24, se ainda aberto) e `/merge`.
 3. Aceitar o ADR-0023 e `/plano 032` (embedder local), que vem antes do congelamento do índice avaliado (SPEC-010).
 4. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
