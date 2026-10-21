@@ -1,6 +1,19 @@
 """Domínio: entidades e taxonomia, sem dependência de tecnologia."""
 
-from rag_fabrica.dominio.acesso import AcessoNegado, Papel, Usuario
+from rag_fabrica.dominio.acesso import (
+    AcessoNegado,
+    CadastroInvalido,
+    Consentimento,
+    ConsentimentoPendente,
+    EmailNaoVerificado,
+    NaoCadastrado,
+    Papel,
+    Usuario,
+    UsuarioCadastrado,
+    UsuarioInativo,
+    email_valido,
+    normalizar_email,
+)
 from rag_fabrica.dominio.conversa import Conversa, Mensagem, PapelMensagem
 from rag_fabrica.dominio.inventario import (
     Atividade,
@@ -55,16 +68,20 @@ __all__ = [
     "Arquivo",
     "Atividade",
     "Ativo",
+    "CadastroInvalido",
     "Captura",
     "Chunk",
     "ClasseAtivo",
     "Comentario",
     "Commit",
+    "Consentimento",
+    "ConsentimentoPendente",
     "Consulta",
     "ConsultaRegistrada",
     "Conversa",
     "Discussao",
     "Discussoes",
+    "EmailNaoVerificado",
     "EstadoRepositorio",
     "EtapaIngestao",
     "Estimativa",
@@ -75,6 +92,7 @@ __all__ = [
     "Mensagem",
     "MensagemCommit",
     "MetadadosRepositorio",
+    "NaoCadastrado",
     "OrigemAbstencao",
     "Painel",
     "Papel",
@@ -95,8 +113,12 @@ __all__ = [
     "TipoJob",
     "Trecho",
     "Usuario",
+    "UsuarioCadastrado",
+    "UsuarioInativo",
     "ano",
     "atividade_por_periodo",
+    "email_valido",
+    "normalizar_email",
     "ramo_citavel",
     "semestre",
 ]

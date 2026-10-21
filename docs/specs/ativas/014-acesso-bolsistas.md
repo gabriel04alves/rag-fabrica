@@ -127,7 +127,7 @@ Sem servidor conhecido, a entrega documenta em `docs/testes-manuais/014-acesso-b
 
 ## Tarefas
 
-- [ ] 1. Domínio: `UsuarioCadastrado`, `Consentimento`, `normalizar_email`, as recusas e o termo versionado; porta `Usuarios` e o fake (testes).
+- [x] 1. Domínio: `UsuarioCadastrado`, `Consentimento`, `normalizar_email`, as recusas e o termo versionado; porta `Usuarios` e o fake (testes).
 - [ ] 2. Migração `012_usuarios.sql` e `UsuariosSqlite` (testes do adaptador).
 - [ ] 3. Casos de uso `Entrar`, `RegistrarConsentimento`, `ListarUsuarios`, `SalvarUsuario` e `SemearAdmins`, com as regras de admin (testes).
 - [ ] 4. Segredos mascarados antes de gravar pergunta, reescrita, erro e mensagens (testes).

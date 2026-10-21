@@ -13,6 +13,7 @@ from rag_fabrica.dominio import (
     ClasseAtivo,
     Chunk,
     Commit,
+    Consentimento,
     Consulta,
     ConsultaRegistrada,
     Conversa,
@@ -32,6 +33,7 @@ from rag_fabrica.dominio import (
     StatusJob,
     TipoFonte,
     Trecho,
+    UsuarioCadastrado,
 )
 
 REPO = Repositorio("fabrica-ifc", "portal")
@@ -416,3 +418,26 @@ class IdentidadesFalsas:
     def logins(self, repositorio, shas, atualizar=True) -> dict[str, str | None]:
         self.pedidos.append((list(shas), atualizar))
         return {sha: self.por_sha.get(sha) for sha in shas}
+
+
+class UsuariosFalsos:
+    def __init__(self, *usuarios: UsuarioCadastrado):
+        self.por_email = {u.email: u for u in usuarios}
+
+    def obter(self, email) -> UsuarioCadastrado | None:
+        return self.por_email.get(email)
+
+    def listar(self) -> list[UsuarioCadastrado]:
+        return [self.por_email[e] for e in sorted(self.por_email)]
+
+    def salvar(self, email, papel, ativo, em) -> UsuarioCadastrado:
+        atual = self.por_email.get(email)
+        if atual:
+            novo = replace(atual, papel=papel, ativo=ativo)
+        else:
+            novo = UsuarioCadastrado(email, papel, ativo, em)
+        self.por_email[email] = novo
+        return novo
+
+    def registrar_consentimento(self, email, versao, em) -> None:
+        self.por_email[email] = replace(self.por_email[email], consentimento=Consentimento(versao, em))
