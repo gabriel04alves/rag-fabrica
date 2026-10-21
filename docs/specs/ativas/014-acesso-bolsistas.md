@@ -137,6 +137,7 @@ Sem servidor conhecido, a entrega documenta em `docs/testes-manuais/014-acesso-b
 - [x] 8. Páginas Admin › Usuários e Minha conta (`AppTest`).
 - [x] 9. Compose e `.env.example` com o lançador e as variáveis novas (teste de entrega).
 - [x] 10. Documentos: passo manual com o Google Cloud e o HTTPS, `visao-geral.md`, RF11 e RNF04 nos requisitos, comandos do `AGENTS.md`, `aprendizados.md` e `pendencias.md`.
+- [ ] 11. Skill `tcc-rag-fabrica`: o RF11 deixa de ser condicional aos bolsistas em `references/requisitos.md` e `references/decisoes.md`, e a data de consolidação muda (revisão acadêmica).
 
 ## Verificação
 
@@ -164,7 +165,25 @@ Contracts: 6 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+2026-10-21, commit `54223e4`.
+
+- **CBBs:** Suporte. A entrega não acrescenta CBB do KAM: dá ao sistema mais de um usuário, com o log pseudônimo que alimenta o C4 (painel de uso).
+- **Objetivo e DSR:** prepara o objetivo específico 5 (uso pelos bolsistas). Etapa de demonstração da DSR: o artefato passa a funcionar em contexto real com várias pessoas.
+- **Passaram sem ressalva:** rastreio, RAG não agente (nenhuma chamada ao LLM a mais), taxonomia e classe A3 intocadas, `responder` único, pseudônimo por HMAC com sal, segredos mascarados ao gravar e só no `.env`, escopo.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| A skill trata o RF11 como condicional aos bolsistas | Ajustar nesta entrega | Tarefa 11 |
+| O termo de consentimento é provisório | Levar ao orientador: nenhum bolsista usa o app antes de o termo ser validado e de a versão subir | `pendencias.md`, "Com o Fábio" |
+| O login no endereço público com HTTPS (RNF10) não foi verificado | Aceito: fica o `PENDENTE` do critério até haver servidor | Spec, "Pronto quando" |
+| A entrega fica fora do caminho crítico da avaliação | Informativo: o fluxo de avaliação precisa começar até 2026-10-27 | `pendencias.md`, Cronograma |
+
+### Para o texto
+
+- **Cap. 4:** o controle de acesso como requisito de suporte. Login federado com Google (`st.login`) em vez de senha própria (ADR-0002); dois papéis conferidos no núcleo a cada interação, e não na interface, para que a desativação valha na ação seguinte; o segredo do OAuth em memória, sem arquivo em disco (RNF05).
+- **Cap. 4, privacidade (LGPD):** pseudônimo por HMAC com sal no log e nas conversas; o e-mail só em `usuarios` e, como auditoria das ações de admin, em `jobs`; o consentimento versionado, aceito antes do chat; segredos mascarados antes de gravar.
+- **Delimitações:** o cookie de sessão de 30 dias é fixo no Streamlit; não há revogação do consentimento nem exclusão de dados pela interface; as linhas gravadas antes da entrega ficam sem máscara; o HTTPS público depende do servidor.
+- **Pergunta da banca:** "por que o e-mail aparece em `jobs`, se o log é pseudônimo?" Resposta: é o registro de auditoria das ações de admin, que só admins geram, e está delimitado.
 
 ## Desvios e notas
 
