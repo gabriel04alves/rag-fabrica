@@ -1,6 +1,6 @@
 # SPEC-018: Feedback nas respostas
 
-- **Status:** Aprovada (2026-10-21)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF17, RNF04, RF18
 - **CBBs:** C4
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-007
 - **Marco:** Complementos
 - **Branch:** `feat/018-feedback`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#26](https://github.com/gabriel04alves/rag-fabrica/pull/26)
 
 ## Objetivo
 
