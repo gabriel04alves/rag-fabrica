@@ -1,0 +1,104 @@
+# SPEC-019: Diagramas mermaid nas respostas
+
+- **Status:** Aprovada (2026-10-21)
+- **Tipo:** feat
+- **Requisitos:** RF07
+- **CBBs:** B2
+- **ADRs relacionados:** ADR-0001
+- **Depende de:** SPEC-007
+- **Marco:** Complementos
+- **Branch:** `feat/019-mermaid`
+- **PR:** preenchido pelo `/implementar`
+
+## Objetivo
+
+Perguntas sobre estrutura ou fluxo recebem, além do texto, um diagrama mermaid renderizado no chat.
+
+## Fora do escopo
+
+- Diagrama em perguntas que não são de estrutura ou fluxo.
+- Rodar a avaliação. Como esta spec fecha antes da SPEC-010, o diagrama entra nas respostas avaliadas; como tratá-lo nas métricas com juiz fica para a SPEC-011 (sugestão em "Desvios e notas").
+- Termos do gatilho editáveis no perfil (RF09 e RF10, SPEC-017): o gatilho é regra fixa, no código.
+- Diagrama na abstenção.
+
+## Pronto quando
+
+- [ ] O prompt só pede diagrama quando a pergunta é sobre estrutura ou fluxo (teste do montador do prompt).
+- [ ] Uma pergunta sobre um fluxo exibe o diagrama renderizado (RF07; passo manual).
+- [ ] Um diagrama com erro de sintaxe aparece como código, sem quebrar a resposta (teste).
+- [ ] Um número entre colchetes dentro do diagrama não vira citação nem fonte (teste do `responder`).
+- [ ] `uv run lint-imports` passa (RNF01).
+- [ ] Testes passam.
+
+Mudança na leitura: entrou o critério das citações. O `responder` lê `[n]` como citação (RF12), e um nó mermaid como `A[1]` viraria fonte.
+
+## Plano
+
+Um módulo novo no domínio, que separa e confere os diagramas, uma nota a mais no prompt e a renderização no chat. Nenhuma porta, tabela, migração ou dependência nova; nenhum contrato novo do import-linter.
+
+### Decisões do plano
+
+| Decisão | Motivo |
+| --- | --- |
+| O gatilho é uma lista fixa de termos (fluxo, estrutura, arquitetura, diagrama, etapas, sequência, ciclo de vida, pipeline, "como funciona", "como se organiza", "relação entre", em português e inglês), sem acento e sem caixa, aplicada à pergunta de busca (a reescrita, quando há histórico) | O RF07 pede o diagrama só "quando cabe", para não poluir a avaliação. Um termo fixo é determinístico e testável; pedir ao LLM que decida mudaria o prompt de toda pergunta. A reescrita entende "e o fluxo do frontend?" com o contexto. |
+| O pedido vai como "Nota do sistema" no conteúdo, como o alerta de segredo, e as `INSTRUCOES` não mudam | Em pergunta que não é de estrutura nem de fluxo, o prompt fica idêntico ao de hoje, byte a byte. A comparação com as rodadas anteriores e a regra 6 da skill (reprodutibilidade) ficam preservadas. |
+| A nota pede: um só bloco ` ```mermaid `, `flowchart` ou `sequenceDiagram`, até 15 nós, rótulos entre aspas, em português, só com elementos dos trechos, sem citação dentro do diagrama (as citações ficam no texto) e nenhum diagrama se os trechos não sustentarem a estrutura | Mantém o diagrama apoiado na evidência (RF12, RF14) e dentro do que o validador aceita. |
+| O domínio separa a resposta em texto e diagramas (`dominio/diagramas.py`) e confere cada diagrama: cabeçalho de tipo conhecido (`flowchart`/`graph` com direção, `sequenceDiagram`, `classDiagram`, `stateDiagram-v2`, `erDiagram`), colchetes, parênteses, chaves e aspas balanceados, sem `click` nem diretiva `%%{init}%%`, e até 60 linhas | O Streamlit 1.66 mostra só "Mermaid diagram error" quando a sintaxe falha, sem o código; o RF07 pede o código. Não há parser de mermaid em Python, e uma dependência para isso não se justifica. A conferência é conservadora: pega o erro comum do LLM e recusa o que pode virar link (o contexto é dado, não instrução). O erro que passar dela ainda aparece no aviso do Streamlit, sem quebrar o resto da resposta. |
+| O chat desenha o diagrama válido com `st.mermaid_chart(alt=...)` e o inválido com `st.code(language="text")` e uma legenda | O `st.mermaid_chart` dá nome acessível ao diagrama e o botão de copiar o código; o `st.markdown` também renderizaria, mas sem `alt`. O texto da resposta é guardado como veio; a conversão é só na tela. |
+| O `responder` renumera citações só fora dos blocos mermaid | Um nó `A[1]` não é citação (RF12). Dentro do diagrama, o texto fica como o modelo escreveu. |
+
+### Partes
+
+| Parte | Módulo | Serve a |
+| --- | --- | --- |
+| Domínio: `Segmento` (texto ou diagrama, com o código e se é válido), `separar_diagramas(texto) -> list[Segmento]` e `diagrama_valido(codigo) -> bool`. | `dominio/diagramas.py` | RF07 |
+| Prompt: `pede_diagrama(pergunta) -> bool` e a nota no `montar_conteudo` quando ele dá verdadeiro. | `aplicacao/prompt.py` | RF07, RF12 |
+| `responder`: `_com_fontes` aplica as duas expressões de citação só nos segmentos de texto. | `aplicacao/responder.py` | RF12 |
+| Interface: `mostrar` percorre os segmentos: texto com `st.markdown`, diagrama válido com `st.mermaid_chart`, inválido com legenda e `st.code`. Vale para o histórico, que vem do banco. | `app/app_pages/chat.py` | RF07 |
+| Documentação: fluxo da pergunta em `visao-geral.md`, RF07 em `docs/requisitos/funcionais.md` (gatilho e conferência), o aviso do Streamlit 1.66 em `aprendizados.md` e o passo manual em `docs/testes-manuais/`, se ficar para depois. | docs | — |
+
+**Contratos do import-linter:** nenhum novo. `dominio/diagramas.py` só usa a biblioteca padrão; o chat chama o domínio para desenhar, como já faz com `Resposta` e `Fonte`.
+
+**CBB e métrica:** o RF07 é Could e serve ao B2 (busca e acesso ao conhecimento): a resposta sobre estrutura ou fluxo fica mais legível. Não tem métrica própria. Na avaliação, o gatilho limita o efeito às perguntas de estrutura ou fluxo do golden; o resto das respostas não muda.
+
+### Como cada critério será verificado
+
+| Critério | Verificação |
+| --- | --- |
+| O prompt só pede diagrama em estrutura ou fluxo | `tests/aplicacao/test_prompt.py`: "Qual o fluxo de login?" e "How is the project structured?" levam a nota; "Quem escreveu o login?" e "Por que trocaram o banco?" não, e o conteúdo é igual ao de hoje. As `INSTRUCOES` não mudam. |
+| Diagrama renderizado numa pergunta de fluxo | Passo manual com o app e o Gemini, num repositório ingerido. Se o ambiente não permitir, vai para `docs/testes-manuais/019-mermaid.md`. |
+| Diagrama com erro aparece como código | `tests/dominio/test_diagramas.py` (cabeçalho desconhecido, colchete aberto, aspas, `click`, `%%{init}%%`, bloco sem fechamento) e `AppTest` do chat: resposta com diagrama inválido mostra o texto, um `code` com o diagrama e as fontes, sem exceção; com diagrama válido, sem `code`. |
+| Número no diagrama não vira citação | Teste do `responder`: resposta com `A[1] --> B[2]` dentro do bloco e `[2]` no texto cita só o trecho 2, e o bloco fica intacto. |
+| `lint-imports` e testes | `uv run lint-imports` e `uv run pytest`. |
+
+### Riscos
+
+| Risco | Mitigação |
+| --- | --- |
+| A conferência deixa passar um erro que o mermaid recusa | O Streamlit mostra o aviso no lugar do diagrama e o resto da resposta segue. Registrar no passo manual se acontecer. |
+| O gatilho por termo erra: pede diagrama onde não cabe, ou não pede onde caberia | A nota manda não fazer diagrama sem estrutura nos trechos. Os termos ficam numa constante, fácil de ajustar; o efeito no golden aparece na SPEC-010. |
+| O código do diagrama pesa no RAGAS (fidelidade e relevância) | Sugestão para a SPEC-011 em "Desvios e notas". |
+| O diagrama aumenta a resposta e os tokens | Limite de 15 nós na nota; os tokens já ficam em `consultas` (RF16). |
+
+## Tarefas
+
+- [ ] 1. Domínio: separar e conferir diagramas, com testes (`feat: split and validate mermaid diagrams in answers`).
+- [ ] 2. Prompt: gatilho de estrutura ou fluxo e nota do diagrama, com testes (`feat: ask for a mermaid diagram on structure and flow questions`).
+- [ ] 3. `responder`: citações só fora dos diagramas, com teste (`fix: ignore brackets inside mermaid diagrams when citing`).
+- [ ] 4. Chat: diagrama com `st.mermaid_chart` e o inválido como código, com `AppTest` (`feat: render mermaid diagrams in chat with code fallback`).
+- [ ] 5. Documentação: visão geral, RF07, aprendizado e passo manual (`docs: document mermaid diagrams in answers`).
+
+## Verificação
+
+Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+
+## Revisão acadêmica
+
+Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+
+## Desvios e notas
+
+Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+
+- **Sugestão (SPEC-011):** decidir se o bloco mermaid sai da resposta antes do juiz do RAGAS ou se conta como afirmação. A escolha muda a fidelidade das perguntas de estrutura ou fluxo e precisa ir para o texto.
+- **Sugestão (SPEC-012 ou painel):** registrar em `consultas` se o diagrama foi pedido e se veio válido, para medir o gatilho.

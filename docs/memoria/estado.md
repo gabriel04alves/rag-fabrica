@@ -5,6 +5,7 @@
 ## Agora
 
 - Fase: implementação.
+- **SPEC-019** (diagramas mermaid nas respostas) foi planejada e aprovada em 2026-10-21, na branch `feat/019-mermaid`, com PR em rascunho. Gatilho fixo por termos de estrutura ou fluxo, nota no conteúdo do prompt (as `INSTRUCOES` não mudam), conferência do diagrama no domínio e `st.mermaid_chart` no chat, com o inválido como código.
 - **SPEC-018** (feedback nas respostas) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/018-feedback.md). O [PR #26](https://github.com/gabriel04alves/rag-fabrica/pull/26) está pronto para revisão.
   - Verificada em `dd4e2d9` (747 testes, 6 contratos e o passo manual de votar, comentar, trocar, desmarcar e reabrir) e revisada duas vezes.
   - Cada resposta do chat, inclusive a abstenção, tem o polegar e um comentário opcional. O voto fica na tabela `feedback` (migração 15), ligado à consulta, com o id pseudônimo; o núcleo confere o dono e mascara o comentário. O termo de consentimento está na versão 2, e todos aceitam de novo.
@@ -21,6 +22,7 @@ O roadmap de 2026-10-21 foi integrado à `dev` (PR #27), e a SPEC-018 também (P
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
+0. `/implementar` da SPEC-019.
 1. Revisão do PR da segunda revisão do roadmap (roteamento de consultas, SPEC-036 e 037) e `/merge`.
 2. Aceitar o ADR-0023 e `/plano 032` (embedder local), que vem antes do congelamento do índice avaliado (SPEC-010).
 3. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
@@ -113,3 +115,4 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-21 | SPEC-018 verificada e revisada duas vezes; o painel passou a mostrar as avaliações (tarefa 7) |
 | 2026-10-21 | SPEC-018 concluída |
 | 2026-10-21 | Roadmap revisado: SPEC-036 (roteamento de consultas) e 037 (ablação) novas no Bônus, de prioridade baixa e primeiras no corte; coluna `fonte_esperada` na SPEC-004 |
+| 2026-10-21 | SPEC-019 (diagramas mermaid nas respostas) planejada e aprovada |
