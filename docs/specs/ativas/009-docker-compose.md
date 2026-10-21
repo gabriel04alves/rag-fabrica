@@ -94,6 +94,8 @@ Serve o RNF07 (sobe com um comando), o RNF08 (mesmo lock e Python 3.13) e o RNF0
 5. [x] Documentação: README (como subir, dados, migração de `dados/`), `AGENTS.md` (comandos) e `visao-geral.md` (contêineres).
 6. [x] Pasta `docker/` com o `Dockerfile`, o `Dockerfile.dockerignore` e o `compose.yaml`, a pedido do humano; caminhos do CI, do teste e da documentação ajustados.
 7. [x] `PYTHONUNBUFFERED=1` na imagem, para a saída do worker chegar ao `docker compose logs` (defeito da verificação de 2026-10-20), com teste em `tests/test_entrega.py`.
+8. [ ] Imagem base fixada por digest (`python:3.13-slim-bookworm@sha256:...`), para o ambiente do sistema operacional ser reproduzível (revisão acadêmica, ponto 6a); teste em `tests/test_entrega.py`.
+9. [ ] Chaves fora das variáveis do contêiner: trocar o `env_file` pelo `.env` montado só para leitura em `/app/.env`, que a composição já lê, para que o `docker inspect` do contêiner não mostre segredo (revisão acadêmica, ponto 6b). Teste do `compose.yaml` sem `env_file` e, na verificação, `docker inspect` sem as chaves.
 
 ## Verificação
 
@@ -118,7 +120,23 @@ testes  pass  41s
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+2026-10-20, commit `9c90b9d`.
+
+- **CBBs e objetivo:** CBB Suporte, com RNF07, RNF08 e RNF05. Avança o objetivo 3 na etapa de projeto da DSR e prepara a demonstração (etapa 4): o orientador e a banca sobem o artefato com um comando. Não toca o núcleo, o `responder`, a taxonomia nem a avaliação; os itens 2 a 5, 7 e 10 passaram sem ressalva. Fecha o Núcleo no prazo (2026-10-25).
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| 6a. Imagem base e `git` do apt sem versão fixa; o lock e o `uv` estão fixados | Ajustar nesta entrega: fixar a imagem base por digest | Tarefa 8 |
+| 6b. As chaves aparecem no `docker inspect` do contêiner em execução, porque o `env_file` as transforma em variáveis | Ajustar nesta entrega: montar o `.env` só para leitura em vez do `env_file` | Tarefa 9 |
+| 1/8. "Máquina sem Python" verificada em contêiner nesta máquina, não numa máquina limpa (por exemplo, Windows com Docker Desktop) | Aceito: a verificação em contêiner, sem o `.venv` do host, basta | Aceito; delimitação no texto |
+| 11. A skill falava em vários volumes e em OIDC no `.env` | Manutenção da skill feita na revisão | `.claude/skills/tcc-rag-fabrica/references/arquitetura.md`, seção 9 |
+
+### Para o texto
+
+- **Cap. 4 (artefato):** a entrega por Docker Compose, com uma imagem para app e worker, construída com `uv sync --locked` sobre Python 3.13 (RNF07, RNF08), e o volume nomeado que guarda as três camadas de dados. O motivo do volume nomeado: o SQLite em WAL com dois processos precisa de lock compartilhado.
+- **Cap. 4 (segredos, RNF05):** o `.env` fica fora da imagem, conferido no CI com um valor sentinela, e chega ao contêiner só em tempo de execução, como arquivo só de leitura (depois da tarefa 9).
+- **Delimitação:** a reprodução foi verificada em Linux com Docker 29; outros sistemas não foram testados.
+- **Pergunta da banca que abre:** "o artefato roda fora da máquina do autor?". Resposta: `docker compose -f docker/compose.yaml up`, com a imagem de lock e base fixos.
 
 ## Desvios e notas
 

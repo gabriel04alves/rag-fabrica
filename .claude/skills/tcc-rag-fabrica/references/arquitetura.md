@@ -1,6 +1,6 @@
 # Arquitetura do artefato
 
-Consolidado em 14/10/2026 a partir da especificação do artefato. Nomes de pacote, tabela e collection são sugestões até existirem `ARQUITETURA.md` e as specs no repositório.
+Consolidado em 14/10/2026, com a seção 9 revista em 20/10/2026 (SPEC-009), a partir da especificação do artefato. Nomes de pacote, tabela e collection são sugestões até existirem `ARQUITETURA.md` e as specs no repositório.
 
 ## Sumário
 
@@ -151,7 +151,7 @@ A tabela `consultas` existe desde o primeiro dia: sem ela não há C4 nem métri
 
 ## 9. Entrega e testes
 
-- **Docker Compose:** app e worker como serviços de longa duração; a avaliação como comando avulso. Volumes para o bronze, o Chroma e o arquivo do catálogo.
-- **Configuração:** `.env` com a chave do Gemini, o token somente leitura do GitHub e as credenciais OIDC do Google; `.env.example` versionado, sem valores.
+- **Docker Compose:** app e worker como serviços de longa duração da mesma imagem (`docker/`); a avaliação como comando avulso (SPEC-010). Um volume nomeado, `dados`, guarda o bronze, o Chroma e o arquivo do catálogo: o SQLite em WAL precisa de lock compartilhado entre os contêineres, o que falha em pasta do host no WSL.
+- **Configuração:** `.env` com a chave do Gemini, o token somente leitura do GitHub e o sal do id pseudônimo; as credenciais OIDC do Google entram com o login (SPEC-014). `.env.example` versionado, sem valores, conferido por teste contra as chaves da composição. O `.env` não entra na imagem.
 - **HTTPS:** obrigatório se bolsistas usarem o sistema, porque o login com Google não aceita endereço público sem HTTPS (RNF10).
 - **Testes (sugestão):** núcleo testado com adaptadores falsos em memória, sem rede; adaptadores reais em testes de integração marcados à parte. É um benefício direto de portas e adaptadores e vale como argumento no Cap. 4.
