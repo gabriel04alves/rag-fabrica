@@ -130,27 +130,39 @@ _SITUACAO_DOCUMENTO = {
 
 
 def situacao_documento(estado: EstadoDocumento) -> str:
+    if estado.removendo:
+        return "removendo"
     job = estado.ultimo_job
     if job and job.status in _SITUACAO_DOCUMENTO:
         return _SITUACAO_DOCUMENTO[job.status]
     return "indexado" if estado.documento.indexado else "sem índice"
 
 
-def tabela_documentos(estados: list[EstadoDocumento]) -> list[dict]:
-    """Os documentos de um projeto, sem o texto (RF18)."""
-    return [
-        {
-            "Documento": e.documento.nome,
-            "Classe": ROTULO_CLASSE_DOCUMENTO.get(e.documento.classe, e.documento.classe.value),
-            "Formato": e.documento.formato.value,
+def tabela_documentos(
+    estados: list[EstadoDocumento], projetos: dict[int, str] | None = None
+) -> list[dict]:
+    """Os documentos, sem o texto (RF18). Com `projetos` (id: nome), mostra os vínculos."""
+    linhas = []
+    for e in estados:
+        d = e.documento
+        linha = {
+            "Documento": d.nome,
+            "Classe": ROTULO_CLASSE_DOCUMENTO.get(d.classe, d.classe.value),
+            "Formato": d.formato.value,
+            "Versão": d.versao,
+            "Descrição": d.descricao,
+        }
+        if projetos is not None:
+            linha["Projetos"] = ", ".join(sorted(projetos.get(p, str(p)) for p in d.projetos))
+        linha |= {
             "Situação": situacao_documento(e),
-            "Partes": e.documento.partes or None,
-            "Chunks": e.documento.chunks or None,
-            "Indexado em": e.documento.indexado_em,
+            "Partes": d.partes or None,
+            "Chunks": d.chunks or None,
+            "Indexado em": d.indexado_em,
             "Erro": e.erro or "",
         }
-        for e in estados
-    ]
+        linhas.append(linha)
+    return linhas
 
 
 def tabela_ramos(ramos: list[Ramo]) -> list[dict]:

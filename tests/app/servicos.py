@@ -9,9 +9,12 @@ from rag_fabrica.aplicacao.documentos import (
     AbrirDocumento,
     BaixarOriginal,
     DesvincularDocumento,
+    EditarDescricao,
     EnviarDocumento,
+    EnviarVersao,
     ListarDocumentos,
     ReindexarDocumento,
+    SolicitarRemocaoDocumento,
     VincularDocumento,
 )
 from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
@@ -121,4 +124,7 @@ def servicos_falsos(
         reindexar_documento=ReindexarDocumento(documentos, fila, relogio),
         abrir_documento=AbrirDocumento(documentos, armazem),
         baixar_original=BaixarOriginal(documentos, armazem),
+        editar_descricao=EditarDescricao(documentos, fila, relogio),
+        enviar_versao=EnviarVersao(documentos, armazem, fila, relogio),
+        solicitar_remocao_documento=SolicitarRemocaoDocumento(documentos, fila, relogio),
     )

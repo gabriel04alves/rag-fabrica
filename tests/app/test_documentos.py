@@ -16,6 +16,7 @@ from rag_fabrica.dominio import (
     Papel,
     Parte,
     StatusJob,
+    TipoJob,
     Usuario,
 )
 from tests import fakes
@@ -24,6 +25,7 @@ from tests.app.servicos import servicos_falsos
 APP = str(Path(__file__).resolve().parents[2] / "src" / "rag_fabrica" / "app" / "main.py")
 PROJETOS = "app_pages/projetos.py"
 DOCUMENTO = "app_pages/documento.py"
+GESTAO = "app_pages/documentos.py"
 ADMIN = Usuario(composicao.ID_LOCAL, Papel.ADMIN)
 QUANDO = datetime(2026, 10, 21, tzinfo=UTC)
 
@@ -87,31 +89,86 @@ def test_projeto_lista_os_documentos_e_oferece_a2_e_a4(app, estado):
 def test_enviar_sem_arquivo_mostra_erro(app, estado):
     at = app(estado.servicos(), PROJETOS)
     at.form_submit_button[1].click().run()
-    assert "Escolha o arquivo" in at.error[0].value
+    assert "Escolha ao menos um arquivo" in at.error[0].value
+    assert at.text_area(key=f"descricao-{estado.portal.id}").max_chars == 500
+    assert at.get("file_uploader")[0].proto.multiple_files
 
 
-def test_vincular_documento_ja_enviado(app, estado):
+def test_vincular_varios_documentos_ja_enviados(app, estado):
+    terceiro = EnviarDocumento(
+        estado.documentos, estado.armazem, estado.fila, estado.catalogo, fakes.RelogioFalso()
+    )(ADMIN, estado.news.id, "Plano.md", b"# Plano", ClasseAtivo.REUNIOES)
     at = app(estado.servicos(), PROJETOS)
-    at.selectbox(key=f"vincular-doc-{estado.portal.id}").set_value("Ata.md").run()
+    ids = [estado.ata.documento.id, terceiro.documento.id]
+    at.multiselect(key=f"vincular-doc-{estado.portal.id}").set_value(ids).run()
     at.button(key=f"vincular-{estado.portal.id}").click().run()
     assert not at.exception
-    assert estado.documentos.obter(estado.ata.documento.id).projetos == (estado.news.id, estado.portal.id)
+    assert [d.nome for d in estado.documentos.listar(estado.portal.id)] == ["Ata.md", "Manual.md", "Plano.md"]
 
 
-def test_desvincular_documento(app, estado):
+def test_desvincular_documentos(app, estado):
     at = app(estado.servicos(), PROJETOS)
-    at.selectbox(key=f"documento-{estado.portal.id}").set_value("Manual.md").run()
+    at.multiselect(key=f"documento-{estado.portal.id}").set_value([estado.manual.documento.id]).run()
     at.button(key=f"desvincular-{estado.portal.id}").click().run()
     assert estado.documentos.obter(estado.manual.documento.id).projetos == ()
 
 
-def test_tentar_de_novo_depois_do_erro(app, estado):
+def _gestao(app, estado, papel=Papel.ADMIN):
+    at = app(estado.servicos(papel))
+    at.switch_page(GESTAO).run()
+    at.selectbox(key="documento").set_value(estado.manual.documento.id).run()
+    return at
+
+
+def test_gestao_lista_todos_os_documentos_com_os_projetos(app, estado):
+    at = app(estado.servicos(), GESTAO)
+    assert not at.exception
+    tabela = _tabela(at)
+    assert list(tabela["Documento"]) == ["Ata.md", "Manual.md"]
+    assert list(tabela["Projetos"]) == ["News", "Portal"]
+    assert list(tabela["Versão"]) == [1, 1]
+
+
+def test_gestao_tentar_de_novo_depois_do_erro(app, estado):
     estado.fila.falhar(estado.manual.job.id, "PDF sem camada de texto", QUANDO)
-    at = app(estado.servicos(), PROJETOS)
-    assert list(_tabela(at, 1)["Erro"]) == ["PDF sem camada de texto"]
-    at.selectbox(key=f"documento-{estado.portal.id}").set_value("Manual.md").run()
-    at.button(key=f"reindexar-{estado.portal.id}").click().run()
+    at = _gestao(app, estado)
+    assert "PDF sem camada de texto" in list(_tabela(at)["Erro"])
+    at.button(key=f"reindexar-{estado.manual.documento.id}").click().run()
     assert estado.fila.ultimos_por_documento()[estado.manual.documento.id].status is StatusJob.PENDENTE
+
+
+def test_gestao_salva_a_descricao(app, estado):
+    at = _gestao(app, estado)
+    at.text_area[0].set_value("Manual do servidor de deploy")
+    at.form_submit_button[0].click().run()
+    assert not at.exception
+    assert estado.documentos.obter(estado.manual.documento.id).descricao == "Manual do servidor de deploy"
+
+
+def test_gestao_troca_os_projetos(app, estado):
+    at = _gestao(app, estado)
+    at.multiselect(key=f"projetos-{estado.manual.documento.id}").set_value([estado.news.id]).run()
+    at.button(key=f"salvar-projetos-{estado.manual.documento.id}").click().run()
+    assert estado.documentos.obter(estado.manual.documento.id).projetos == (estado.news.id,)
+
+
+def test_gestao_remove_com_confirmacao(app, estado):
+    estado.fila.concluir(estado.manual.job.id, {}, QUANDO)
+    at = _gestao(app, estado)
+    botao = f"remover-{estado.manual.documento.id}"
+    assert at.button(key=botao).disabled
+    at.checkbox(key=f"confirmar-{estado.manual.documento.id}").check().run()
+    at.button(key=botao).click().run()
+    assert not at.exception
+    ultimo = estado.fila.ultimos_por_documento()[estado.manual.documento.id]
+    assert ultimo.tipo is TipoJob.REMOCAO_DOCUMENTO
+    assert "removendo" in list(_tabela(at)["Situação"])
+
+
+def test_gestao_nao_aparece_para_o_usuario_comum(app, estado):
+    at = app(estado.servicos(Papel.USUARIO))
+    with pytest.raises(ValueError):
+        at.switch_page(GESTAO)
 
 
 def _com_partes(estado):
@@ -137,6 +194,14 @@ def test_pagina_do_documento_oferece_o_original_ao_admin(app, estado):
     assert not at.exception
     assert len(at.get("download_button")) == 1
     assert at.text[0].value == "Abertura"
+    assert "versão 1" in at.caption[0].value
+
+
+def test_pagina_do_documento_mostra_a_descricao(app, estado):
+    _com_partes(estado)
+    estado.documentos.atualizar_descricao(estado.manual.documento.id, "Manual do servidor")
+    at = app(estado.servicos(), DOCUMENTO, id=str(estado.manual.documento.id), parte="1")
+    assert [t.value for t in at.text] == ["Manual do servidor", "Abertura"]
 
 
 def test_pagina_do_documento_com_link_invalido(app, estado):

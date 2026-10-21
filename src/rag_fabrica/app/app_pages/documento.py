@@ -29,8 +29,11 @@ except (ValueError, AcessoNegado) as erro:
 
 st.title(documento.nome)
 st.caption(
-    f"{ROTULO_CLASSE_DOCUMENTO.get(documento.classe, documento.classe.value)} · {documento.formato.value}"
+    f"{ROTULO_CLASSE_DOCUMENTO.get(documento.classe, documento.classe.value)} · "
+    f"{documento.formato.value} · versão {documento.versao}"
 )
+if documento.descricao:
+    st.text(documento.descricao)
 if usuario.e_admin:
     st.download_button(
         "Baixar o original",
