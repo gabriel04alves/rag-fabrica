@@ -5,7 +5,7 @@
 - **Requisitos:** RF19, RNF03
 - **CBBs:** B2, B3, Avaliação
 - **ADRs relacionados:** ADR-0003, ADR-0004, ADR-0005
-- **Depende de:** SPEC-004, SPEC-006, SPEC-007, SPEC-008, `pendência: Gerador`, `pendência: Calibração do limiar sem vazamento`
+- **Depende de:** SPEC-004, SPEC-006, SPEC-007, SPEC-008, SPEC-032, SPEC-033, `pendência: Gerador`, `pendência: Calibração do limiar sem vazamento`
 - **Marco:** Avaliação (2026-11-01)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
@@ -57,3 +57,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 ## Desvios e notas
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+
+- Roadmap de 2026-10-21: o índice avaliado usa o embedder congelado pela SPEC-033 (EmbeddingGemma 2, Harrier ou Gemini, ADR-0023). Reindexar com outro embedder depois da rodada invalida a comparação.

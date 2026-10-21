@@ -8,6 +8,7 @@
 - **SPEC-018** (feedback nas respostas) está em andamento na branch `feat/018-feedback`, com o plano aprovado em 2026-10-21 ([`ativas/`](../specs/ativas/018-feedback.md)).
   - Plano: `st.feedback` com polegar e comentário opcional em cada resposta, inclusive na abstenção. A tabela `feedback` tem o `consulta_id` como chave (migração 15), e votar de novo atualiza a linha. A porta `Feedbacks` e os casos de uso `AvaliarResposta` e `FeedbackDaConversa` conferem o dono no núcleo e mascaram o comentário. O `registrar_consulta` passa a devolver o id, e a `Resposta` guarda o `consulta_id`.
   - Decisão do humano: o termo de consentimento passa a citar as avaliações e os comentários, na versão 2. Todos aceitam de novo no próximo acesso.
+- **Roadmap revisado em 2026-10-21** (branch `docs/roadmap-2026-10-21`), a pedido do humano: SPEC-032 (embedder local, EmbeddingGemma 2 em CPU, Harrier-0.6b como alternativa; [ADR-0023](../adr/0023-embedder-local-embeddinggemma-2.md) Proposto), SPEC-033 (não regressão contra o Gemini, antes da SPEC-010), SPEC-034 (revisão da arquitetura, Complementos) e SPEC-035 (núcleo por FastAPI, por último no Bônus). A SPEC-027 foi reescrita para os embedders locais, e a SPEC-010 passa a depender das 032 e 033.
 - **SPEC-016** (documentos técnicos por upload) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/016-documentos-upload.md). O [PR #25](https://github.com/gabriel04alves/rag-fabrica/pull/25) está pronto para revisão.
   - Verificada duas vezes (`dd05829` e `53ce5c7`): 711 testes, 6 contratos e os passos manuais de envio, citação, vários arquivos, versão nova e remoção.
   - O admin envia PDF com texto, DOCX e Markdown, com classe A2 ou A4 ([ADR-0022](../adr/0022-classe-a4-pelo-upload.md), Proposto) e descrição opcional. O worker indexa e remove por job; Admin › Documentos edita, envia versão nova e remove. Dependência nova: `pypdf`, só no adaptador.
@@ -67,15 +68,18 @@
 
 ## Próximo passo
 
+O roadmap de 2026-10-21 foi integrado à `dev` (PR #27) e trazido para a `feat/018-feedback`.
+
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
 1. `/implementar` da SPEC-018.
 2. Revisão do PR #25 (e do #24, se ainda aberto) e `/merge`.
-3. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
-4. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6).
-5. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
-6. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
-7. O fluxo de avaliação: SPEC-004 (golden), 010 (rodada congelada), 031 (métricas sem juiz), 011 e 012, a começar até 2026-10-27. Se não começar, rever o marco de 2026-11-01.
+3. Aceitar o ADR-0023 e `/plano 032` (embedder local), que vem antes do congelamento do índice avaliado (SPEC-010).
+4. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
+5. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6).
+6. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
+7. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
+8. O fluxo de avaliação: SPEC-004 (golden), 010 (rodada congelada), 031 (métricas sem juiz), 011 e 012, a começar até 2026-10-27. Se não começar, rever o marco de 2026-11-01.
 
 ## Prazos conhecidos
 
@@ -156,3 +160,4 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-21 | SPEC-016 verificada duas vezes e revisada; pendências novas (congelamento, permissão e cota) e a classe A4 levada ao orientador |
 | 2026-10-21 | SPEC-016 concluída |
 | 2026-10-21 | SPEC-018 (feedback nas respostas) planejada e aprovada; termo de consentimento na versão 2 por decisão do humano |
+| 2026-10-21 | Roadmap revisado: SPEC-032 (embedder local), 033 (não regressão), 034 (revisão da arquitetura) e 035 (FastAPI) novas; SPEC-027 reescrita; ADR-0023 proposto |
