@@ -50,7 +50,7 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | 7 | [006](finalizadas/006-perfil-consultas.md) | Perfil versionado e registro de consultas | RF16, RF09 (só a versão do perfil), RNF03, RNF04, RNF09 | C4, Suporte | SPEC-001 | Núcleo (2026-10-25) | Concluída |
 | 8 | [007](finalizadas/007-chat-conversacional.md) | Chat conversacional com escopo e abstenção | RF06, RF14, RF10 (regras fixas), RNF06 | B2, B3 | SPEC-002, SPEC-006 | Núcleo (2026-10-25) | Concluída |
 | 9 | [008](finalizadas/008-autoria.md) | Autoria na resposta (arquivos, commits, PRs e revisões, pelo handle) e "quem sabe sobre X" | RF13, RNF04 (e a sugestão de autores na abstenção do RF14) | B4 | SPEC-007 | Núcleo (2026-10-25) | Concluída |
-| 10 | [009](ativas/009-docker-compose.md) | Entrega com Docker Compose | RNF07 | Suporte | SPEC-002 | Núcleo (2026-10-25) | Em andamento |
+| 10 | [009](finalizadas/009-docker-compose.md) | Entrega com Docker Compose | RNF07 | Suporte | SPEC-002 | Núcleo (2026-10-25) | Concluída |
 | 11 | [004](backlog/004-golden.md) | Golden: formato, validador, teste do A3 e primeiras perguntas | RF08 | B2, Avaliação | SPEC-002, SPEC-003, SPEC-024, `pendência: Golden` | Avaliação (2026-11-01) | Rascunho |
 | 12 | [010](backlog/010-modo-avaliacao.md) | Modo avaliação: rodada congelada nas quatro configurações | RF19, RNF03 | B2, B3, Avaliação | SPEC-004, SPEC-006, SPEC-007, SPEC-008, `pendência: Gerador`, `pendência: Calibração do limiar sem vazamento` | Avaliação (2026-11-01) | Rascunho |
 | 13 | [031](backlog/031-metricas-recuperacao.md) | Métricas sem juiz: recuperação, abstenção, latência e reprodutibilidade | RF19, RF08, RNF03, RNF09 | B2, B3, Avaliação | SPEC-010, `pendência: RF08` | Avaliação (2026-11-01) | Rascunho |
@@ -95,7 +95,7 @@ Decidido pelo humano na revisão da SPEC-029 (2026-10-20). A tabela acima regist
 | Aplicabilidade | A entrega precisa ser executável e verificável no ambiente da sessão |
 | Avaliação no fim | O fluxo crítico de avaliação (SPEC-004, 010, 031, 011 e 012) exige acompanhamento e fica para o fim |
 
-A [SPEC-013](finalizadas/013-painel-uso.md) (painel de uso) foi concluída em 2026-10-20. Revisão de 2026-10-20: a ordem recomendada é a [SPEC-009](ativas/009-docker-compose.md), que fecha o Núcleo, a [SPEC-030](backlog/030-usabilidade-interface.md) (usabilidade) e o fluxo de avaliação, que precisa começar até 2026-10-27. Risco: o marco Avaliação (2026-11-01) só se mantém se as pendências Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca fecharem até cerca de 2026-10-25; está em [`pendencias.md`](../memoria/pendencias.md).
+A [SPEC-013](finalizadas/013-painel-uso.md) (painel de uso) foi concluída em 2026-10-20. Revisão de 2026-10-20: a ordem recomendada é a [SPEC-009](finalizadas/009-docker-compose.md), que fecha o Núcleo, a [SPEC-030](backlog/030-usabilidade-interface.md) (usabilidade) e o fluxo de avaliação, que precisa começar até 2026-10-27. Risco: o marco Avaliação (2026-11-01) só se mantém se as pendências Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca fecharem até cerca de 2026-10-25; está em [`pendencias.md`](../memoria/pendencias.md).
 
 ### Fora do roadmap
 

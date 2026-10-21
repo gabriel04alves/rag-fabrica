@@ -5,10 +5,11 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-009** (entrega com Docker Compose) está em [`ativas/`](../specs/ativas/009-docker-compose.md), na branch `chore/009-docker-compose` ([PR #22](https://github.com/gabriel04alves/rag-fabrica/pull/22), rascunho). Tarefas concluídas.
-  - Os arquivos ficam em `docker/`, a pedido do humano: `Dockerfile` (imagem única para app e worker, `uv sync --locked --no-dev`, Python 3.13 e `git`), `Dockerfile.dockerignore` e `compose.yaml` (volume nomeado `dados` em `/dados`, app em `127.0.0.1`, porta configurável com `RAG_PORTA`). Sobe com `docker compose -f docker/compose.yaml up --build -d`.
-  - CI com o job `imagem`: `.env` sentinela fora da imagem, `uv sync --check` e `test_ambiente.py` na imagem. Ainda não rodou no GitHub.
-  - Nesta máquina: a imagem constrói, o app responde ao health na 8502 (a 8501 estava com o `streamlit run` do desenvolvimento), a configuração carrega das variáveis do processo e o catálogo nasce no volume. 513 testes e 6 contratos passam. Verificada em `43e5d10` com todos os critérios; o defeito dos logs vazios do worker foi corrigido na tarefa 7 (`PYTHONUNBUFFERED=1`), verificada de novo em `64af8f5`. A revisão acadêmica pediu as tarefas 8 (imagem base por digest) e 9 (`.env` montado só para leitura em vez do `env_file`), feitas; pedem novo `/verificar` e `/revisar`.
+- **SPEC-009** (entrega com Docker Compose) foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/009-docker-compose.md). O [PR #22](https://github.com/gabriel04alves/rag-fabrica/pull/22) está pronto para revisão. Fecha o marco Núcleo.
+  - Arquivos em `docker/`: imagem única para app e worker (base fixada por digest, `uv sync --locked --no-dev`, `git`, `PYTHONUNBUFFERED=1`), `.env` montado só para leitura em `/app/.env` e volume nomeado `dados`. Sobe com `docker compose -f docker/compose.yaml up --build -d`; o app fica em `127.0.0.1`, porta configurável com `RAG_PORTA`.
+  - Verificada em `64af8f5`, com todos os critérios. As tarefas 8 e 9 da revisão vieram depois; por decisão do humano, o encerramento foi feito sem novo `/verificar` completo (no `b6f48da`: 516 testes, 6 contratos, CI verde, health e `docker inspect` sem chaves).
+  - Revisada em duas rodadas; a skill `tcc-rag-fabrica` foi atualizada (seção 9 da arquitetura).
+  - O volume `rag-fabrica_dados` desta máquina tem o inventário real e três projetos de teste (`verificacao-009`, `-009b` e `-009c`).
 - **SPEC-013** (painel de uso) foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/013-painel-uso.md). O [PR #20](https://github.com/gabriel04alves/rag-fabrica/pull/20) está pronto para revisão. Página Admin › Painel com números do período, gráficos por dia, projeto e classe recuperada, e as consultas sem resposta sem o texto da pergunta.
   - Verificada duas vezes: a segunda, em `55aaf7d`, depois de tirar o texto da pergunta a pedido do humano. 510 testes e 6 contratos passam.
   - Revisada sem ajustes; três pendências novas: lacunas sem o texto (com o orientador), trechos da abstenção pelo limiar e RF16 na skill.
@@ -51,7 +52,7 @@
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. `/verificar` da SPEC-009 (Docker Compose), que fecha o Núcleo em 2026-10-25.
+1. Revisar e fazer o merge do PR #22 (SPEC-009) com `/merge`.
 2. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
 3. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6).
 4. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
@@ -126,3 +127,4 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-20 | SPEC-029 concluída: verificada (493 testes em disco Linux), revisada sem ajustes e encerrada com os passos manuais em `testes-manuais/` |
 | 2026-10-20 | SPEC-013 concluída: verificada duas vezes (a segunda sem o texto da pergunta no painel), revisada sem ajustes e com a decisão do objetivo 6 levada ao orientador |
 | 2026-10-20 | Roadmap revisado: SPEC-030 (revisão de estilo e usabilidade) nova; SPEC-010 dividida, com a SPEC-031 (métricas sem juiz); SPEC-004 para Avaliação; SPEC-026 e 027 para Complementos |
+| 2026-10-20 | SPEC-009 concluída: entrega com Docker Compose; marco Núcleo fechado |

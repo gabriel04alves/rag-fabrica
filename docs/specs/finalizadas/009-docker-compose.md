@@ -1,6 +1,6 @@
 # SPEC-009: Entrega com Docker Compose
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-20)
 - **Tipo:** chore
 - **Requisitos:** RNF07
 - **CBBs:** Suporte
@@ -149,4 +149,5 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - **2026-10-20, tarefa 6 (pedido do humano):** os arquivos do Docker foram para `docker/`. O contexto do build continua na raiz, porque a imagem precisa de `src/`, `pyproject.toml` e `uv.lock`. O `.dockerignore` virou `docker/Dockerfile.dockerignore`, que o BuildKit lê por estar ao lado do Dockerfile. Os comandos passam a usar `-f docker/compose.yaml`, ou `COMPOSE_FILE=docker/compose.yaml`. O `.env` continua na raiz, onde o desenvolvimento o lê, e o `compose.yaml` aponta para `../.env`.
 - **2026-10-20, tarefa 7:** a verificação achou o `docker compose logs worker` vazio com o job concluído: o stdout do Python fica em buffer fora de um terminal. Com `PYTHONUNBUFFERED=1`, um segundo inventário apareceu no log (`job 2 (inventario) concluido`).
 - **2026-10-20, tarefas 8 e 9 (revisão acadêmica):** a imagem base ficou fixada por digest, e o `env_file` foi trocado pelo `.env` montado só para leitura em `/app/.env`. O `docker inspect` dos dois contêineres passou a listar só `RAG_DIR_DADOS`, `PATH`, `PYTHONUNBUFFERED`, as variáveis do `uv` e as da imagem base (`GPG_KEY` é a chave pública de assinatura do Python). O `.env` precisa existir antes do `up`. Na sintaxe curta, o Docker criaria uma pasta `.env` no lugar do arquivo; com `create_host_path: false`, o `up` falha com `bind source path does not exist`, conferido com o `.env` fora do lugar.
+- **2026-10-20, encerramento:** as tarefas 8 e 9 mudaram o `Dockerfile`, o `compose.yaml`, o teste e a documentação depois do commit verificado (`64af8f5`). O humano decidiu encerrar sem um novo `/verificar` completo. No `b6f48da` rodaram a suíte, o CI, o health do app e o `docker inspect`; não rodaram o job consumido pelo worker nem o `down`/`up` com os dados preservados.
 - **Sugestão:** tratar o SIGTERM no worker com parada limpa entre jobs (hoje o `recuperar_interrompidos` cobre a parada no meio de um job).
