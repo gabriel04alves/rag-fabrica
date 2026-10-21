@@ -19,7 +19,8 @@ O admin envia documentos técnicos (PDF com texto, DOCX e Markdown) na página d
 - OCR de PDF escaneado: o PDF sem camada de texto é recusado.
 - Coleta de atas, backlog e planos de outras ferramentas (Drive, Trello). A classe A4 só entra pelo upload (ADR-0022).
 - Livros e base técnica externa (RF05).
-- Apagar um documento do índice ou trocar a classe depois do envio. Desvincular o documento de todos os projetos o tira da busca. Sugestão para outra spec.
+- Trocar a classe depois do envio: para mudar a classe, remove-se o documento e envia-se de novo.
+- Histórico de versões consultável na interface: a página mostra a versão atual; as anteriores ficam só no registro (`documentos_versoes`).
 - Reindexar os documentos quando o embedder ou o chunking mudam (SPEC-023 e SPEC-027).
 - Conversa só com documentos, sem repositório: a conversa continua exigindo ao menos um repositório.
 - Visualizador de PDF embutido: a página do documento mostra o texto extraído e mascarado.
@@ -36,6 +37,14 @@ O admin envia documentos técnicos (PDF com texto, DOCX e Markdown) na página d
 - [x] Uma pergunta no escopo do projeto cita o documento enviado, com nome e página (RF04, RF12; passo manual).
 - [x] `uv run lint-imports` passa, com a indexação de documentos fora do alcance da interface e o `pypdf` só nos adaptadores (RNF01, RF02).
 - [x] Testes passam.
+
+Critérios das mudanças pedidas pelo humano no `/implementar` de 2026-10-21 (tarefas 12 a 16):
+
+- [ ] O admin vincula e desvincula vários documentos de uma vez a um projeto, e envia vários arquivos num envio só (teste).
+- [ ] O documento pode ter uma descrição opcional, de até 500 caracteres, mascarada e embutida no cabeçalho de cada chunk para apoiar a recuperação; editar a descrição reindexa o documento (RF18, teste).
+- [ ] A página Admin › Documentos lista todos os documentos, com projetos, classe, versão, situação e erro, e remove um documento por um job do worker: os chunks saem da collection, a linha sai do catálogo, os vínculos se desfazem e os arquivos do disco são apagados (RF02, RF11, teste).
+- [ ] O admin envia uma versão nova de um documento: o id, o nome, a classe e os vínculos ficam, a versão sobe, o original novo vai para o disco e o worker troca os chunks; a versão vai no metadado dos chunks e no registro da consulta (RNF03, teste).
+- [ ] Passo manual: enviar dois arquivos de uma vez, enviar a versão nova de um deles e ver a resposta citar o texto novo, e remover o outro.
 
 Mudanças em relação ao rascunho:
 
@@ -119,6 +128,14 @@ Cada tarefa vira um commit, e cada tarefa de código tem teste.
 10. [x] Interface: Documentos em Admin › Projetos, a página do documento e a fonte no chat, com `AppTest`.
 11. [x] Documentação: `visao-geral.md`, requisitos, glossário e o passo manual em `testes-manuais/`.
 
+Mudanças pedidas pelo humano no `/implementar` de 2026-10-21:
+
+12. [ ] Domínio, portas e SQLite: descrição e versão do documento, migração 014 com `documentos_versoes`, `Documentos.atualizar_descricao`, `registrar_versao`, `versoes` e `remover`, `ArmazemDocumentos.apagar`, `IndiceVetorial.remover_documento`, `TipoJob.REMOCAO_DOCUMENTO` e a versão no `Chunk`, com testes.
+13. [ ] Casos de uso: envio com descrição, vincular e desvincular vários, editar a descrição, enviar versão nova e pedir a remoção, com o papel conferido, com testes.
+14. [ ] Worker: descrição no cabeçalho e versão no metadado dos chunks, e o `RemoverDocumento` no job `remocao_documento`, com testes.
+15. [ ] Interface: envio de vários arquivos com descrição e vínculo múltiplo em Admin › Projetos; página Admin › Documentos (descrição, versão nova, projetos, remover com confirmação); versão e descrição na página do documento, com `AppTest`.
+16. [ ] Documentação: `visao-geral.md`, RF04, glossário e o passo manual.
+
 ## Verificação
 
 **2026-10-21, commit `dd05829`.**
@@ -156,4 +173,5 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - **Tarefa 5 junto com a 2:** o teste que confere que os adaptadores cumprem as portas falhava assim que a porta `IndiceVetorial` ganhou `gravar_documento` e o filtro. Os dois métodos do Chroma e o `FilaSqlite.ultimos_por_documento` entraram no commit da tarefa 2, para a suíte não ficar vermelha entre commits.
 - **Limite por origem com um repositório (tarefa 8):** com um repositório e documentos no projeto, o escopo passa a ter duas origens, e o limite `ceil(k/2)` vale para cada uma. Sem documentos, nada muda.
 - **Escopo registrado (tarefa 8):** `consultas.escopo` continua só com os repositórios, porque o painel o lê assim. Os documentos recuperados ficam em `consultas.ativos`, com o `documento_id`. Registrar os documentos do escopo, mesmo os não recuperados, fica para a SPEC-010, junto com o congelamento do índice.
-- **Sugestão:** apagar um documento do índice e trocar a classe depois do envio (fora do escopo).
+- **Mudanças pedidas pelo humano depois da verificação (2026-10-21):** vincular mais de um documento, descrição opcional para apoiar a recuperação, gerenciar os documentos indexados com remoção e enviar versão nova. Viraram as tarefas 12 a 16 e critérios novos. Apagar um documento saiu de "Fora do escopo" a pedido do humano; trocar a classe continua fora.
+- **Decisões nas mudanças (agente, para o `/revisar`):** a versão nova mantém id, nome, classe e vínculos, e o original anterior fica no disco enquanto o documento existir, para reproduzir consultas antigas (RNF03). A remoção apaga do disco o original de todas as versões e as partes, porque o pedido de remover costuma vir de conteúdo indevido; diferente do repositório, que mantém a camada bruta. A descrição vai em cada chunk, como o cabeçalho, porque o chunk sem ela não a recupera.
