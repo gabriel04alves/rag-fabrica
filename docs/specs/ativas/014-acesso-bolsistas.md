@@ -36,18 +36,18 @@ O login é o nativo do Streamlit (`st.login`, `st.user`, `st.logout`), sem senha
 
 ## Pronto quando
 
-- [ ] O login é feito por `st.login` com Google; quem não entrou vê só a tela de entrada (passo manual em `localhost`).
-- [ ] O admin adiciona, muda o papel e ativa ou desativa contas na página Admin › Usuários; o núcleo recusa o pedido de quem não é admin e não deixa o sistema sem admin ativo nem o admin desativar a si mesmo (testes e `AppTest`).
-- [ ] Quem não é admin não vê nem executa as páginas de admin: o `st.navigation` as esconde, e o núcleo recusa (RF11, teste e passo manual).
-- [ ] Usuário inativo, fora de `usuarios` ou com e-mail não verificado não usa o chat, e a desativação vale na próxima interação da sessão já aberta (testes e `AppTest`).
-- [ ] O primeiro acesso registra o consentimento, com a versão do termo, antes do chat (RNF04, teste e `AppTest`).
-- [ ] O log de uso e as conversas guardam id pseudônimo, nunca o e-mail; o e-mail fica só em `usuarios` e, como auditoria das ações de admin, em `jobs.solicitado_por` (RNF04, teste).
-- [ ] Pergunta, pergunta reescrita, erro e mensagens são gravados com os segredos mascarados (RF18, teste).
-- [ ] O segredo do OAuth e o do cookie ficam só no `.env` e chegam ao Streamlit em memória, sem `secrets.toml` (RNF05, teste e conferência do repositório).
-- [ ] Sem `RAG_LOGIN=local` e sem as credenciais do Google, o app não sobe e diz o que falta; no modo local, um aviso fixo diz que não há login (teste).
-- [ ] O Compose sobe o app com o login, e o passo manual descreve o HTTPS no endereço público (RNF10). PENDENTE: o login no endereço público com HTTPS só é verificado quando houver servidor.
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] O login é feito por `st.login` com Google; quem não entrou vê só a tela de entrada (passo manual em `localhost`).
+- [x] O admin adiciona, muda o papel e ativa ou desativa contas na página Admin › Usuários; o núcleo recusa o pedido de quem não é admin e não deixa o sistema sem admin ativo nem o admin desativar a si mesmo (testes e `AppTest`).
+- [x] Quem não é admin não vê nem executa as páginas de admin: o `st.navigation` as esconde, e o núcleo recusa (RF11, teste e passo manual).
+- [x] Usuário inativo, fora de `usuarios` ou com e-mail não verificado não usa o chat, e a desativação vale na próxima interação da sessão já aberta (testes e `AppTest`).
+- [x] O primeiro acesso registra o consentimento, com a versão do termo, antes do chat (RNF04, teste e `AppTest`).
+- [x] O log de uso e as conversas guardam id pseudônimo, nunca o e-mail; o e-mail fica só em `usuarios` e, como auditoria das ações de admin, em `jobs.solicitado_por` (RNF04, teste).
+- [x] Pergunta, pergunta reescrita, erro e mensagens são gravados com os segredos mascarados (RF18, teste).
+- [x] O segredo do OAuth e o do cookie ficam só no `.env` e chegam ao Streamlit em memória, sem `secrets.toml` (RNF05, teste e conferência do repositório).
+- [x] Sem `RAG_LOGIN=local` e sem as credenciais do Google, o app não sobe e diz o que falta; no modo local, um aviso fixo diz que não há login (teste).
+- [x] O Compose sobe o app com o login, e o passo manual descreve o HTTPS no endereço público (RNF10). PENDENTE: o login no endereço público com HTTPS só é verificado quando houver servidor.
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -140,7 +140,27 @@ Sem servidor conhecido, a entrega documenta em `docs/testes-manuais/014-acesso-b
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+2026-10-21, commit `07b0259`.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Login Google, tela de entrada | `tests/app/test_sessao.py` e passo manual em `localhost:8501` com o cliente OAuth real | Passou |
+| Admin › Usuários e regras do núcleo | `tests/aplicacao/test_usuarios.py`, `tests/app/test_usuarios.py` | Passou |
+| Páginas de admin escondidas e recusadas | `AppTest`, testes de `AcessoNegado` e passo manual com uma segunda conta comum | Passou |
+| Inativo, fora da tabela, não verificado | `test_usuarios.py`, `test_sessao.py` e passo manual (desativação vale na próxima ação) | Passou |
+| Consentimento antes do chat | `test_usuarios.py`, `test_sessao.py` e passo manual | Passou |
+| Pseudônimo no log e nas conversas | `tests/aplicacao/test_conversas.py`, `test_responder_conversa.py` | Passou |
+| Segredos mascarados ao gravar | `tests/aplicacao/test_segredos.py`, `tests/test_segredo_plantado.py` | Passou |
+| Segredo só no `.env` | `tests/test_composicao.py`; `git ls-files` sem `secrets.toml` | Passou |
+| Modo de login | `tests/test_composicao.py`, `test_sessao.py` | Passou |
+| Compose com login e passo manual do HTTPS | `docker compose up --build -d`: app `healthy`, PID 1 `streamlit run src/rag_fabrica/app/servidor.py`, `/_stcore/health` 200, `RAG_LOGIN=google`; passo em `docs/testes-manuais/014-acesso-bolsistas.md` | Passou; login no endereço público com HTTPS segue PENDENTE até haver servidor |
+| Fronteiras | `uv run lint-imports` | Passou |
+| Testes | `uv run pytest` | Passou |
+
+```text
+================ 594 passed, 1 deselected, 3 warnings in 24.25s ================
+Contracts: 6 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
