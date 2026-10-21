@@ -76,6 +76,8 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | 33 | [020](backlog/020-busca-hibrida.md) | Busca híbrida (BM25 com vetorial) | Bônus dos requisitos funcionais; toca RF06 e RF09 (peso entre busca léxica e vetorial) | B2 | SPEC-007, SPEC-010, SPEC-031 | Bônus | Rascunho |
 | 34 | [021](backlog/021-mcp.md) | Exposição via MCP | Bônus dos requisitos funcionais | B2 | SPEC-007 | Bônus | Rascunho |
 | 35 | [035](backlog/035-api-fastapi.md) | Núcleo exposto por FastAPI, com o Streamlit como consumidor | Bônus (mais uma entrada do núcleo); toca RNF01, RNF05, RNF07, RF11 | B2, Suporte | SPEC-032, SPEC-034, `pendência: ADR-0024` | Bônus | Rascunho |
+| 36 | [036](backlog/036-roteamento-consultas.md) | Roteamento de consultas por tipo de fonte: seletor, três rotas, RRF e flag `ROTEAMENTO_ATIVO` | Bônus; toca RF06, RF09, RF19, RNF03 | B2 | SPEC-010, SPEC-011, SPEC-031, `pendência: ADR-0025`, `pendência: mapa das rotas`, `pendência: Roteamento com o orientador` | Bônus | Rascunho |
+| 37 | [037](backlog/037-ablacao-roteamento.md) | Ablação do roteamento: acurácia do roteador, RAGAS, latência e relatório | RF19, RF08, RNF03 | B2, Avaliação | SPEC-036, SPEC-004 | Bônus | Rascunho |
 
 Marcos:
 
@@ -85,9 +87,9 @@ Marcos:
 | Núcleo | 2026-10-25 | Os requisitos Must no chat, consulta registrada em `consultas` e a entrega com Docker Compose; o golden foi para Avaliação (revisão de 2026-10-20) |
 | Avaliação | 2026-11-01 | O golden validado, a tabela de resultados das quatro configurações e uma métrica por CBB |
 | Complementos | Sem data | Requisitos Should e Could; só entram se os Must fecharem |
-| Bônus | Sem data | Na ordem da skill `tcc-rag-fabrica`: busca híbrida, depois MCP; a API FastAPI (SPEC-035) por último, a pedido do humano |
+| Bônus | Sem data | Na ordem da skill `tcc-rag-fabrica`: busca híbrida, depois MCP; a API FastAPI (SPEC-035) e o roteamento de consultas (SPEC-036 e 037), de prioridade baixa, por último, a pedido do humano |
 
-Se atrasar, corte nesta ordem: primeiro a API (SPEC-035) e a busca híbrida (SPEC-020); depois a revisão de usabilidade (SPEC-030), que só entra antes da avaliação se ela começar até 2026-10-27. O acompanhamento da indexação (SPEC-029) foi para Complementos na revisão de 2026-10-19, e as SPEC-026 e 027 na de 2026-10-20: a avaliação usa os modelos configurados no `.env`. As SPEC-024 e 008 saíram da ordem de corte: foram entregues inteiras. No roadmap de 2026-10-21, a SPEC-033 (não regressão do embedder) pode se reduzir a um só projeto, e a revisão da arquitetura (SPEC-034) espera o marco Avaliação.
+Se atrasar, corte nesta ordem: primeiro o roteamento de consultas (SPEC-036 e 037), registrado como trabalho futuro; depois a API (SPEC-035) e a busca híbrida (SPEC-020); depois a revisão de usabilidade (SPEC-030), que só entra antes da avaliação se ela começar até 2026-10-27. O acompanhamento da indexação (SPEC-029) foi para Complementos na revisão de 2026-10-19, e as SPEC-026 e 027 na de 2026-10-20: a avaliação usa os modelos configurados no `.env`. As SPEC-024 e 008 saíram da ordem de corte: foram entregues inteiras. No roadmap de 2026-10-21, a SPEC-033 (não regressão do embedder) pode se reduzir a um só projeto, e a revisão da arquitetura (SPEC-034) espera o marco Avaliação.
 
 ### Ordem de execução
 
@@ -102,6 +104,8 @@ Decidido pelo humano na revisão da SPEC-029 (2026-10-20). A tabela acima regist
 A [SPEC-013](finalizadas/013-painel-uso.md) (painel de uso) foi concluída em 2026-10-20. Revisão de 2026-10-20: a ordem recomendada é a [SPEC-009](finalizadas/009-docker-compose.md), que fecha o Núcleo, a [SPEC-030](backlog/030-usabilidade-interface.md) (usabilidade) e o fluxo de avaliação, que precisa começar até 2026-10-27. Risco: o marco Avaliação (2026-11-01) só se mantém se as pendências Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca fecharem até cerca de 2026-10-25; está em [`pendencias.md`](../memoria/pendencias.md).
 
 Revisão de 2026-10-21, a pedido do humano: o embedder passa a ser local (SPEC-032, EmbeddingGemma 2 em CPU, Harrier-0.6b como alternativa, [ADR-0023](../adr/0023-embedder-local-embeddinggemma-2.md) Proposto), com uma checagem de não regressão contra o Gemini (SPEC-033) antes de congelar o índice da SPEC-010. A checagem não é resultado da tese: a comparação de embeddings segue fora do escopo dos requisitos. A SPEC-027 foi reescrita para os embedders locais, a revisão da arquitetura (SPEC-034) entra em Complementos, recomendada depois do marco Avaliação, e a API FastAPI do núcleo (SPEC-035) fica por último, no Bônus. Risco: com a 032 e a 033 no caminho crítico, o marco Avaliação (2026-11-01) fica muito difícil; rever a data com o orientador.
+
+Revisão de 2026-10-21 (segunda), a pedido do humano: o roteamento de consultas por tipo de fonte entra no Bônus como SPEC-036 (implementação atrás da flag `ROTEAMENTO_ATIVO`) e SPEC-037 (ablação no golden). A prioridade é baixa: só começa com o baseline avaliado, os capítulos no prazo e o orientador de acordo. A SPEC-004 ganha a coluna opcional `fonte_esperada`. O metadado `tipo_fonte` já está em todos os chunks.
 
 ### Fora do roadmap
 

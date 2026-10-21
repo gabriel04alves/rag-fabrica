@@ -66,6 +66,10 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 
 - [ ] **Português do ativo A5 (revisão da SPEC-008):** o resumo de autoria do repositório sai "Autoria de o repositório" e "Quem mais fez commits em o repositório" (`aplicacao/ativos.py`, `_de_autoria`). Corrigir para "do repositório" numa próxima entrega que toque a ingestão; muda o texto embeddado, e a correção só vale depois de reingerir.
 
+- [ ] **Roteamento de consultas com o orientador (roadmap de 2026-10-21):** o roteamento por tipo de fonte (SPEC-036 e 037) entra como objetivo específico ou fica como trabalho futuro? Só começa com E0 a E6 estáveis, o baseline avaliado e os capítulos no prazo. Sem tempo, fica registrado como trabalho futuro e não começa.
+- [ ] **ADR-0025, roteamento de consultas (roadmap de 2026-10-21):** o humano pediu o LlamaIndex `RouterRetriever` com seletor multirrótulo (Pydantic). É uma dependência nova que muda a recuperação e exige ADR. A alternativa é um seletor próprio atrás de uma porta `Roteador`, que chama o `Gerador`, sem dependência nova. O ADR também registra a terceira chamada ao LLM por pergunta (o `responder` hoje tem no máximo duas), com o impacto em latência e em cota.
+- [ ] **Mapa das rotas (roadmap de 2026-10-21):** o pedido citava `tipo_fonte ∈ {doc, pdf, ata}`, mas os valores reais são `codigo`, `doc`, `issue`, `pr`, `commit`, `autoria` e `documento` (PDFs e atas entram como `documento`). Proposta: código = `codigo`, `commit`; docs/apoio = `doc`, `documento`, `issue`, `pr`; misto = todos; `autoria` (A5) mantém o comportamento atual. Decidir no `/plano` da SPEC-036.
+
 ## Ambiente e verificação adiada
 
 - [ ] **HTTPS no endereço público (RNF10, `/plano` da SPEC-014, 2026-10-20):** o servidor e o endereço público da Fábrica ainda não são conhecidos. A SPEC-014 documenta o passo manual com duas opções, o proxy que a Fábrica já tiver ou um Caddy no Compose (esta vira ADR, se escolhida). O login com Google no endereço público só é verificado quando houver servidor.
