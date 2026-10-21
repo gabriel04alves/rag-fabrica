@@ -1,6 +1,6 @@
 # SPEC-014: Acesso dos bolsistas: login Google, papéis e HTTPS
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-21)
 - **Tipo:** feat
 - **Requisitos:** RF11, RNF04, RNF05, RNF10, RF18
 - **CBBs:** Suporte
