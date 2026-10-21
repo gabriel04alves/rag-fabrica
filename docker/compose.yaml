@@ -18,7 +18,13 @@ x-rag: &rag
     - dados:/dados
     # As chaves chegam em tempo de execução, como arquivo só de leitura que a
     # composição lê; nem a imagem nem o `docker inspect` as mostram (RNF05).
-    - ../.env:/app/.env:ro
+    # Sem o .env, o up falha em vez de criar uma pasta `.env` no lugar do arquivo.
+    - type: bind
+      source: ../.env
+      target: /app/.env
+      read_only: true
+      bind:
+        create_host_path: false
   restart: unless-stopped
 
 services:

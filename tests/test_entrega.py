@@ -51,4 +51,5 @@ def test_compose_monta_o_env_em_vez_de_virar_variavel_do_conteiner():
     # Com `env_file`, as chaves aparecem no `docker inspect` (revisão acadêmica da SPEC-009).
     compose = (RAIZ / "docker" / "compose.yaml").read_text(encoding="utf-8")
     assert "env_file" not in compose
-    assert "../.env:/app/.env:ro" in compose
+    assert "source: ../.env" in compose and "target: /app/.env" in compose
+    assert "read_only: true" in compose and "create_host_path: false" in compose
