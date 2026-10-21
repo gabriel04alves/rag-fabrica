@@ -22,6 +22,7 @@
 | Versão do documento | Cada arquivo enviado para o mesmo documento; a atual é a indexada, e as anteriores ficam em `documentos_versoes` para reproduzir consultas antigas (SPEC-016) |
 | Parte | Pedaço do documento enviado que a citação mostra: a página do PDF ou a seção (título mais próximo) do DOCX e do Markdown (SPEC-016) |
 | Pergunta reescrita | A pergunta de acompanhamento reescrita como autônoma pelo LLM, com o histórico, para a busca (RF06) |
+| Feedback | Voto de polegar (0 ou 1) e comentário opcional do usuário numa resposta do chat, um por consulta, na tabela `feedback` (RF17, SPEC-018) |
 | Golden | Conjunto de perguntas com resposta esperada usado na avaliação |
 | Handle | Login do GitHub com arroba, como `@ana`: a única forma em que a autoria aparece. Quem fez commit com e-mail sem conta aparece como "autor sem conta no GitHub" (RF13, RNF04) |
 | Job | Pedido gravado na tabela `jobs` pela interface e executado pelo worker |

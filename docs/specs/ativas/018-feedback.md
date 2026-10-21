@@ -102,7 +102,7 @@ Cada tarefa vira um commit, e cada tarefa de código tem teste.
 3. [x] `responder` com o `consulta_id` e os casos de uso `AvaliarResposta` e `FeedbackDaConversa`, com testes (dono, atualizar, retirar, máscara, limite).
 4. [x] Composição e interface: o widget e o comentário no chat, com `AppTest`.
 5. [x] Termo de consentimento: avaliações e comentários, versão 2, com teste.
-6. [ ] Documentação: `visao-geral.md`, RF17, glossário e a nota da versão 2 do termo na pendência "Com o Fábio".
+6. [x] Documentação: `visao-geral.md`, RF17, glossário e a nota da versão 2 do termo na pendência "Com o Fábio".
 
 ## Verificação
 
@@ -115,3 +115,10 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 ## Desvios e notas
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+
+- **`/implementar` (2026-10-21):**
+  - O risco do `st.popover` não se confirmou: o `AppTest` do Streamlit 1.66 simula o conteúdo dele e o envio do formulário. O comentário ficou testado também na interface, e não só no caso de uso. A armadilha (o campo do formulário perde o valor se o teste roda o app antes do clique) está em `aprendizados.md`.
+  - Votar de novo mantém o comentário já gravado: o `on_change` do `st.feedback` repassa o comentário salvo. Só desmarcar o voto apaga os dois.
+  - `FeedbackDaConversa` reaproveita `_da_pessoa` de `aplicacao/conversas.py` para conferir o dono, em vez de repetir a regra.
+  - A versão do esquema subiu para 15, e os dois testes que conferem o `user_version` acompanharam.
+  - O id da consulta vai para a `Resposta` também na CLI de avaliação, que usa o mesmo `responder` (RF19). Não muda o texto nem as fontes.
