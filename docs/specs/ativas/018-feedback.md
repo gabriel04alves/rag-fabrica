@@ -17,7 +17,7 @@ O usuário avalia cada resposta com `st.feedback` e um comentário opcional, e o
 ## Fora do escopo
 
 - Questionário da avaliação com bolsistas.
-- Mostrar o feedback no painel ou exportá-lo.
+- Exportar o feedback. (Mostrar os números no painel entrou na tarefa 7, na revisão acadêmica.)
 - Feedback por fonte citada ou por trecho; o voto é da resposta inteira.
 - Feedback nas respostas gravadas antes desta entrega: as mensagens antigas não sabem de que consulta vieram.
 
@@ -31,6 +31,7 @@ O usuário avalia cada resposta com `st.feedback` e um comentário opcional, e o
 - [x] Segredos no comentário são mascarados antes de gravar (RF18, teste).
 - [x] O termo de consentimento menciona as avaliações e os comentários, numa versão nova (RNF04, teste).
 - [x] Ao reabrir a conversa, cada resposta mostra o voto e o comentário já dados (`AppTest`).
+- [ ] Admin › Painel mostra, no período, o total de respostas avaliadas, a taxa de votos 👍 e quantas têm comentário, sem o texto do comentário (teste; tarefa 7).
 - [x] `uv run lint-imports` passa (RNF01).
 - [x] Testes passam.
 
@@ -103,6 +104,7 @@ Cada tarefa vira um commit, e cada tarefa de código tem teste.
 4. [x] Composição e interface: o widget e o comentário no chat, com `AppTest`.
 5. [x] Termo de consentimento: avaliações e comentários, versão 2, com teste.
 6. [x] Documentação: `visao-geral.md`, RF17, glossário e a nota da versão 2 do termo na pendência "Com o Fábio".
+7. [ ] Painel: caso de uso e números do feedback no Admin › Painel (respostas avaliadas, taxa de 👍, respostas com comentário), sem o texto do comentário nem o pseudônimo, com teste e `AppTest`. Veio da revisão acadêmica: sem leitura, o feedback do C4 não chega ao Cap. 5.
 
 ## Verificação
 
@@ -132,7 +134,22 @@ Passo manual (aceite do termo v2, 👍 com comentário, troca para 👎, desmarc
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+Revisada em 2026-10-21 no commit `62ddb46`.
+
+- **CBB e objetivo:** C4 (analytics de uso), pelo RF17, com RNF04 e RF18. Avança o objetivo específico 5 (uso e qualidade percebida), na etapa de demonstração da DSR. Fora do caminho crítico; não muda o cronograma nem a ordem de corte.
+- **Sem ressalva:** rastreio, RAG e não agente (o `responder` só devolveu o id da consulta), avaliação com o mesmo `responder`, taxonomia e A3 intocadas, segredos e pseudônimo, escopo.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| O feedback é gravado, mas nada o lê, e o dado não chega ao Cap. 5 | Ajustar nesta entrega | Tarefa 7 e critério novo em "Pronto quando" |
+| O comentário é texto livre, só com segredos mascarados | Aceitar como está: o termo v2 cobre o comentário, o id é pseudônimo e a análise é agregada | Delimitação para o texto |
+| A skill descreve o RF17 de forma mais curta (polegar 0/1, abstenção, desmarcar, dono no núcleo) | Divergência apontada; a skill acompanha na próxima mudança dela | Nota aqui |
+
+**Para o texto:**
+- Cap. 4: o voto binário (polegar) em vez de escala Likert, porque a escala pertence ao questionário da avaliação com bolsistas; a chave única por consulta, em que votar de novo troca o voto e desmarcar o retira; o dono conferido no núcleo.
+- Cap. 5: a taxa de respostas úteis como métrica de uso do C4, vinda do painel.
+- Delimitação: o comentário é livre e só tem os segredos mascarados.
+- Pergunta provável da banca: o voto de quem sabe pouco do assunto vale como medida de qualidade? Resposta: é utilidade percebida, não corretude; a corretude vem do RAGAS e do golden.
 
 ## Desvios e notas
 
