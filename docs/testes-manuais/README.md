@@ -1,0 +1,18 @@
+# Testes manuais pendentes
+
+Passos manuais de critérios de "Pronto quando" que ficaram para depois, por decisão do humano, em funcionalidades não críticas. A verificação automática da entrega passou; o que falta é conferir à mão com o sistema real.
+
+Um arquivo por spec, com os passos, o que conferir e o resultado. Ao executar, preencha o resultado no arquivo, marque o critério na spec (em `finalizadas/`, se já tiver fechado) e mova a linha abaixo para "Feitos".
+
+## Pendentes
+
+| Spec | Passo | Registrado em | Arquivo |
+| --- | --- | --- | --- |
+| SPEC-029 | Barra de progresso na página com o worker real | 2026-10-20 | [029-progresso-indexacao.md](029-progresso-indexacao.md) |
+| SPEC-029 | Progresso do `rag-worker ingerir` no terminal | 2026-10-20 | [029-progresso-indexacao.md](029-progresso-indexacao.md) |
+| SPEC-008 | "Quem trabalhou em X?" confere com o `git log` | 2026-10-20 | [008-autoria.md](008-autoria.md) |
+
+## Feitos
+
+| Spec | Passo | Executado em | Resultado |
+| --- | --- | --- | --- |

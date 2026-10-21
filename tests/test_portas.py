@@ -4,6 +4,7 @@ exercitam os mesmos contratos dos adaptadores reais."""
 import pytest
 
 from rag_fabrica import portas
+from rag_fabrica.adaptadores.chroma import IndiceChroma
 from rag_fabrica.adaptadores.git import ColetorGit
 from rag_fabrica.adaptadores.github import OrganizacaoGitHub, RastreadorGitHub
 from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, FilaSqlite
@@ -23,6 +24,8 @@ from tests import fakes
         (fakes.HistoricoFalso({}), portas.Historico),
         (fakes.FilaFalsa(), portas.Fila),
         (fakes.RastreadorFalso(), portas.Rastreador),
+        (fakes.PerfisFalso(), portas.Perfis),
+        (fakes.PseudonimizadorFalso(), portas.Pseudonimizador),
     ],
 )
 def test_fake_cumpre_a_porta(fake, porta):
@@ -32,6 +35,10 @@ def test_fake_cumpre_a_porta(fake, porta):
 def test_adaptadores_sqlite_cumprem_as_portas(tmp_path):
     assert isinstance(CatalogoSqlite(tmp_path / "c.db"), portas.Catalogo)
     assert isinstance(FilaSqlite(tmp_path / "c.db"), portas.Fila)
+
+
+def test_indice_chroma_cumpre_a_porta(tmp_path):
+    assert isinstance(IndiceChroma(tmp_path / "chroma"), portas.IndiceVetorial)
 
 
 def test_indice_falso_ordena_por_distancia():
@@ -49,3 +56,34 @@ def test_adaptadores_do_inventario_cumprem_as_portas(tmp_path):
     coletor = ColetorGit(tmp_path, token=None)
     assert isinstance(coletor, portas.Historico) and isinstance(coletor, portas.Coletor)
     assert isinstance(RastreadorGitHub("t", tmp_path), portas.Rastreador)
+
+
+def test_catalogo_falso_lista_consultas_desde_uma_data():
+    from datetime import UTC, datetime
+
+    from rag_fabrica.dominio import ClasseAtivo, Consulta, OrigemAbstencao, Resposta, Trecho
+
+    catalogo = fakes.CatalogoFalso()
+    antiga = datetime(2026, 9, 1, tzinfo=UTC)
+    nova = datetime(2026, 10, 18, tzinfo=UTC)
+    catalogo.registrar_consulta(Consulta("antiga", ["fabrica-ifc/portal"], [], "m", 10, antiga))
+    catalogo.registrar_consulta(
+        Consulta(
+            "nova",
+            ["fabrica-ifc/portal"],
+            [Trecho(fakes.chunk("README.md", "texto", ClasseAtivo.DOCUMENTACAO), 0.1)],
+            "m",
+            20,
+            nova,
+            resposta=Resposta("Não sei", [], abstencao=True, origem_abstencao=OrigemAbstencao.LIMIAR),
+            projeto_id=1,
+            projeto="Portal",
+        )
+    )
+
+    assert [c.latencia_ms for c in catalogo.listar_consultas(None)] == [10, 20]
+    [registrada] = catalogo.listar_consultas(datetime(2026, 10, 1, tzinfo=UTC))
+    assert registrada.classes == frozenset({ClasseAtivo.DOCUMENTACAO})
+    assert registrada.abstencao is True
+    assert registrada.origem_abstencao is OrigemAbstencao.LIMIAR
+    assert (registrada.projeto_id, registrada.projeto) == (1, "Portal")

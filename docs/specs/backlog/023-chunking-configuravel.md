@@ -4,8 +4,8 @@
 - **Tipo:** feat
 - **Requisitos:** RF09 (parâmetro de indexação no perfil), RF02 (reindexação por `jobs`), RF11 (só admin), RF19 (índice congelado na avaliação)
 - **CBBs:** B3, Suporte
-- **ADRs relacionados:** ADR-0003, ADR-0005, ADR-0010
-- **Depende de:** SPEC-005, SPEC-006, SPEC-014
+- **ADRs relacionados:** ADR-0003, ADR-0005, ADR-0010, ADR-0019
+- **Depende de:** SPEC-005, SPEC-006, SPEC-014, SPEC-027
 - **Marco:** Complementos
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
@@ -18,7 +18,7 @@ O admin ajusta o chunking pela interface, num perfil de indexação versionado, 
 
 - Experimento comparativo entre chunkings. Ele continua fora do escopo dos requisitos: responde outra pergunta de pesquisa e dobraria a indexação. O guia se baseia na literatura e nas restrições da arquitetura.
 - Estratégias novas de chunking além da janela deslizante parametrizável, como a cAST. O guia pode recomendá-las como evolução.
-- Trocar o modelo de embedding (ADR-0010).
+- Trocar o provedor de embeddings (SPEC-027). Esta spec acrescenta a janela ao perfil de indexação e reaproveita a reindexação por job e a troca de collection de lá.
 
 ## Pronto quando
 

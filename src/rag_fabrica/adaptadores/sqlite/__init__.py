@@ -8,7 +8,7 @@ import json
 import sqlite3
 from collections.abc import Sequence
 from contextlib import closing
-from datetime import datetime
+from datetime import UTC, datetime
 from importlib import resources
 from pathlib import Path
 from typing import Any
@@ -17,13 +17,25 @@ from rag_fabrica.dominio import (
     Atividade,
     ClasseAtivo,
     Consulta,
+    ConsultaRegistrada,
+    Conversa,
+    EtapaIngestao,
+    Fonte,
     Job,
+    Mensagem,
+    OrigemAbstencao,
+    PapelMensagem,
     LinhaInventario,
+    ParametrosPerfil,
+    Perfil,
+    ProgressoIngestao,
     Projeto,
     Ramo,
     Repositorio,
     RepositorioIndexado,
+    Resposta,
     StatusJob,
+    TipoFonte,
     TipoJob,
 )
 
@@ -78,6 +90,10 @@ def _id_repositorio(conexao: sqlite3.Connection, repositorio: Repositorio) -> in
     ).fetchone()[0]
 
 
+def _ramo(linha: sqlite3.Row) -> Ramo:
+    return Ramo(linha["nome"], datetime.fromisoformat(linha["ultimo_commit"]), bool(linha["padrao"]), linha["sha"])
+
+
 def _atividades_json(atividades: dict[str, Atividade]) -> str:
     return json.dumps(
         {p: {"commits": a.commits, "contribuidores": a.contribuidores} for p, a in atividades.items()}
@@ -111,6 +127,15 @@ class CatalogoSqlite(_Banco):
                     indexado.ingerido_em.isoformat(),
                 ),
             )
+            repositorio_id = _id_repositorio(conexao, indexado.repositorio)
+            conexao.execute("DELETE FROM repositorios_ramos WHERE repositorio_id = ?", (repositorio_id,))
+            conexao.executemany(
+                "INSERT INTO repositorios_ramos VALUES (?, ?, ?, ?, ?)",
+                [
+                    (repositorio_id, r.nome, r.sha, r.ultimo_commit.isoformat(), int(r.padrao))
+                    for r in indexado.ramos
+                ],
+            )
 
     def listar_repositorios(self) -> list[RepositorioIndexado]:
         """Só os repositórios já ingeridos: são os que podem entrar num escopo."""
@@ -118,6 +143,9 @@ class CatalogoSqlite(_Banco):
             linhas = conexao.execute(
                 "SELECT * FROM repositorios WHERE sha IS NOT NULL ORDER BY owner, nome"
             ).fetchall()
+            ramos: dict[int, list[Ramo]] = {}
+            for ramo in conexao.execute("SELECT * FROM repositorios_ramos ORDER BY rowid"):
+                ramos.setdefault(ramo["repositorio_id"], []).append(_ramo(ramo))
         return [
             RepositorioIndexado(
                 repositorio=Repositorio(linha["owner"], linha["nome"]),
@@ -127,9 +155,46 @@ class CatalogoSqlite(_Banco):
                     ClasseAtivo(c): n for c, n in json.loads(linha["chunks_por_classe"]).items()
                 },
                 ingerido_em=datetime.fromisoformat(linha["ingerido_em"]),
+                ramos=ramos.get(linha["id"], []),
             )
             for linha in linhas
         ]
+
+    def pausar(self, repositorio: Repositorio, pausado: bool) -> None:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute(
+                "UPDATE repositorios SET pausado = ? WHERE id = ?",
+                (int(pausado), _id_repositorio(conexao, repositorio)),
+            )
+
+    def pausados(self) -> set[Repositorio]:
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute("SELECT owner, nome FROM repositorios WHERE pausado").fetchall()
+        return {Repositorio(l["owner"], l["nome"]) for l in linhas}
+
+    def remover_repositorio(self, repositorio: Repositorio) -> str | None:
+        """Tira o repositório do índice, dos projetos e da pausa; devolve a collection que havia.
+
+        A linha fica, porque o inventário aponta para ela.
+        """
+        with closing(self._conectar()) as conexao, conexao:
+            linha = conexao.execute(
+                "SELECT id, colecao FROM repositorios WHERE owner = ? AND nome = ?",
+                (repositorio.owner, repositorio.nome),
+            ).fetchone()
+            if linha is None:
+                return None
+            conexao.execute(
+                """
+                UPDATE repositorios SET sha = NULL, colecao = NULL, chunks_por_classe = NULL,
+                    ingerido_em = NULL, pausado = 0
+                WHERE id = ?
+                """,
+                (linha["id"],),
+            )
+            conexao.execute("DELETE FROM repositorios_ramos WHERE repositorio_id = ?", (linha["id"],))
+            conexao.execute("DELETE FROM projeto_repositorios WHERE repositorio_id = ?", (linha["id"],))
+        return linha["colecao"]
 
     def registrar_consulta(self, consulta: Consulta) -> None:
         ativos = [
@@ -141,16 +206,35 @@ class CatalogoSqlite(_Banco):
                 "classe": t.chunk.classe.value,
                 "sha": t.chunk.sha,
                 "hash_ativo": t.chunk.hash_ativo,
+                "tipo_fonte": t.chunk.tipo_fonte.value,
+                "ramo": t.chunk.ramo,
+                "blob": t.chunk.blob,
+                "autores": list(t.chunk.autores),
                 "distancia": t.distancia,
             }
             for t in consulta.trechos
         ]
+        resposta = consulta.resposta
+        fontes = (
+            json.dumps(
+                [
+                    {"permalink": f.permalink(), "classe": f.classe.value, "tipo_fonte": f.tipo_fonte.value}
+                    for f in resposta.fontes
+                ],
+                ensure_ascii=False,
+            )
+            if resposta
+            else None
+        )
         with closing(self._conectar()) as conexao, conexao:
             conexao.execute(
                 """
                 INSERT INTO consultas
-                    (criada_em, pergunta, escopo, ativos, modelo, latencia_ms)
-                VALUES (?, ?, ?, ?, ?, ?)
+                    (criada_em, pergunta, escopo, ativos, modelo, latencia_ms, usuario,
+                     perfil_versao, embedder, resposta, fontes, fontes_citadas,
+                     tokens_entrada, tokens_saida, erro, abstencao, projeto_id, projeto,
+                     conversa_id, pergunta_reescrita, origem_abstencao)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     consulta.criada_em.isoformat(),
@@ -159,8 +243,40 @@ class CatalogoSqlite(_Banco):
                     json.dumps(ativos, ensure_ascii=False),
                     consulta.modelo,
                     consulta.latencia_ms,
+                    consulta.usuario or None,
+                    consulta.perfil_versao,
+                    consulta.embedder or None,
+                    resposta.texto if resposta else None,
+                    fontes,
+                    int(resposta.fontes_citadas) if resposta else None,
+                    consulta.tokens_entrada,
+                    consulta.tokens_saida,
+                    consulta.erro,
+                    int(resposta.abstencao) if resposta else None,
+                    consulta.projeto_id,
+                    consulta.projeto,
+                    consulta.conversa_id,
+                    consulta.pergunta_reescrita,
+                    resposta.origem_abstencao.value if resposta and resposta.origem_abstencao else None,
                 ),
             )
+
+    def listar_consultas(self, desde: datetime | None) -> list[ConsultaRegistrada]:
+        # O banco grava em UTC; a data inicial vai em UTC para a comparação de texto valer.
+        filtro, parametros = ("", ())
+        if desde:
+            filtro, parametros = "WHERE criada_em >= ?", (desde.astimezone(UTC).isoformat(),)
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                f"""
+                SELECT criada_em, escopo, ativos, latencia_ms, projeto_id, projeto,
+                       abstencao, origem_abstencao, erro, tokens_entrada, tokens_saida
+                FROM consultas {filtro}
+                ORDER BY criada_em, id
+                """,
+                parametros,
+            ).fetchall()
+        return [_consulta_registrada(linha) for linha in linhas]
 
     def salvar_inventario(self, linhas: Sequence[LinhaInventario]) -> None:
         """Substitui o levantamento anterior: o inventário é uma foto da organização."""
@@ -219,10 +335,7 @@ class CatalogoSqlite(_Banco):
             ).fetchall()
             pontas: dict[int, list[Ramo]] = {}
             for ramo in conexao.execute("SELECT * FROM inventario_ramos ORDER BY rowid"):
-                pontas.setdefault(ramo["repositorio_id"], []).append(
-                    Ramo(ramo["nome"], datetime.fromisoformat(ramo["ultimo_commit"]),
-                         bool(ramo["padrao"]), ramo["sha"])
-                )
+                pontas.setdefault(ramo["repositorio_id"], []).append(_ramo(ramo))
         return [
             LinhaInventario(
                 repositorio=Repositorio(linha["owner"], linha["nome"]),
@@ -271,6 +384,18 @@ class CatalogoSqlite(_Banco):
                     (projeto_id, _id_repositorio(conexao, repositorio)),
                 )
 
+    def renomear_projeto(self, projeto_id: int, nome: str) -> None:
+        try:
+            with closing(self._conectar()) as conexao, conexao:
+                conexao.execute("UPDATE projetos SET nome = ? WHERE id = ?", (nome, projeto_id))
+        except sqlite3.IntegrityError as erro:
+            raise ValueError(f"Já existe um projeto chamado {nome!r}") from erro
+
+    def remover_projeto(self, projeto_id: int) -> None:
+        """A cascata apaga as linhas de `projeto_repositorios`; o resto fica."""
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute("DELETE FROM projetos WHERE id = ?", (projeto_id,))
+
     def listar_projetos(self) -> list[Projeto]:
         with closing(self._conectar()) as conexao:
             projetos = conexao.execute("SELECT id, nome FROM projetos ORDER BY nome").fetchall()
@@ -289,6 +414,50 @@ class CatalogoSqlite(_Banco):
             )
             for p in projetos
         ]
+
+
+class PerfisSqlite(_Banco):
+    """A tabela `perfis`: só recebe INSERT; gatilhos recusam UPDATE e DELETE (RNF03)."""
+
+    def ativo(self) -> Perfil | None:
+        with closing(self._conectar()) as conexao:
+            linha = conexao.execute("SELECT * FROM perfis ORDER BY versao DESC LIMIT 1").fetchone()
+        return self._perfil(linha) if linha else None
+
+    def criar_versao(self, parametros: ParametrosPerfil, criado_em: datetime) -> Perfil:
+        with closing(self._conectar()) as conexao, conexao:
+            cursor = conexao.execute(
+                """
+                INSERT INTO perfis (versao, modelo, temperatura, top_k, limiar, criado_em)
+                VALUES ((SELECT COALESCE(MAX(versao), 0) + 1 FROM perfis), ?, ?, ?, ?, ?)
+                """,
+                (
+                    parametros.modelo,
+                    parametros.temperatura,
+                    parametros.top_k,
+                    parametros.limiar,
+                    criado_em.isoformat(),
+                ),
+            )
+            return Perfil(cursor.lastrowid, parametros, criado_em)
+
+    def listar(self) -> list[Perfil]:
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute("SELECT * FROM perfis ORDER BY versao").fetchall()
+        return [self._perfil(linha) for linha in linhas]
+
+    @staticmethod
+    def _perfil(linha: sqlite3.Row) -> Perfil:
+        return Perfil(
+            versao=linha["versao"],
+            parametros=ParametrosPerfil(
+                modelo=linha["modelo"],
+                temperatura=linha["temperatura"],
+                top_k=linha["top_k"],
+                limiar=linha["limiar"],
+            ),
+            criado_em=datetime.fromisoformat(linha["criado_em"]),
+        )
 
 
 class FilaSqlite(_Banco):
@@ -327,6 +496,14 @@ class FilaSqlite(_Banco):
     def falhar(self, job_id: int, erro: str, concluido_em: datetime) -> None:
         self._encerrar(job_id, StatusJob.ERRO, concluido_em, erro=erro)
 
+    def registrar_progresso(self, job_id: int, progresso: ProgressoIngestao, em: datetime) -> None:
+        """Só no job em execução, para que uma escrita atrasada não mexa num job encerrado."""
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute(
+                "UPDATE jobs SET progresso = ?, progresso_em = ? WHERE id = ? AND status = ?",
+                (json.dumps(_progresso_json(progresso)), em.isoformat(), job_id, StatusJob.EXECUTANDO.value),
+            )
+
     def interromper_executando(self, concluido_em: datetime) -> int:
         """Jobs que ficaram em execução quando o worker parou viram erro (RNF02)."""
         with closing(self._conectar()) as conexao, conexao:
@@ -351,6 +528,20 @@ class FilaSqlite(_Banco):
             ).fetchall()
         return [self._job(linha) for linha in linhas]
 
+    def ultimos_por_repositorio(self) -> dict[str, Job]:
+        """O job mais recente de cada repositório; o do inventário não tem repositório."""
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                """
+                SELECT * FROM jobs WHERE id IN (
+                    SELECT max(id) FROM jobs
+                    WHERE json_extract(parametros, '$.repositorio') IS NOT NULL
+                    GROUP BY json_extract(parametros, '$.repositorio')
+                )
+                """
+            ).fetchall()
+        return {job.parametros["repositorio"]: job for job in map(self._job, linhas)}
+
     def _encerrar(
         self, job_id: int, status: StatusJob, concluido_em: datetime,
         resultado: str | None = None, erro: str | None = None,
@@ -374,4 +565,184 @@ class FilaSqlite(_Banco):
             concluido_em=_data(linha["concluido_em"]),
             resultado=json.loads(linha["resultado"]) if linha["resultado"] else None,
             erro=linha["erro"],
+            progresso=_progresso(linha["progresso"]),
+            progresso_em=_data(linha["progresso_em"]),
+        )
+
+
+def _progresso_json(progresso: ProgressoIngestao) -> dict[str, Any]:
+    return {
+        "etapa": progresso.etapa.value,
+        "ramos": progresso.ramos,
+        "textos_embeddados": progresso.textos_embeddados,
+        "textos_total": progresso.textos_total,
+    }
+
+
+def _progresso(bruto: str | None) -> ProgressoIngestao | None:
+    if not bruto:
+        return None
+    dados = json.loads(bruto)
+    return ProgressoIngestao(
+        etapa=EtapaIngestao(dados["etapa"]),
+        ramos=dados["ramos"],
+        textos_embeddados=dados["textos_embeddados"],
+        textos_total=dados["textos_total"],
+    )
+
+
+def _consulta_registrada(linha: sqlite3.Row) -> ConsultaRegistrada:
+    """Linhas da fatia vertical têm as colunas da SPEC-006 em diante nulas."""
+    return ConsultaRegistrada(
+        criada_em=datetime.fromisoformat(linha["criada_em"]),
+        escopo=tuple(json.loads(linha["escopo"])),
+        latencia_ms=linha["latencia_ms"],
+        classes=frozenset(ClasseAtivo(a["classe"]) for a in json.loads(linha["ativos"])),
+        projeto_id=linha["projeto_id"],
+        projeto=linha["projeto"],
+        abstencao=None if linha["abstencao"] is None else bool(linha["abstencao"]),
+        origem_abstencao=OrigemAbstencao(linha["origem_abstencao"]) if linha["origem_abstencao"] else None,
+        erro=linha["erro"] is not None,
+        tokens_entrada=linha["tokens_entrada"],
+        tokens_saida=linha["tokens_saida"],
+    )
+
+
+def _resposta_json(resposta: Resposta) -> str:
+    return json.dumps(
+        {
+            "texto": resposta.texto,
+            "fontes_citadas": resposta.fontes_citadas,
+            "abstencao": resposta.abstencao,
+            "origem_abstencao": resposta.origem_abstencao.value if resposta.origem_abstencao else None,
+            "autores_sugeridos": list(resposta.autores_sugeridos),
+            "fontes": [
+                {
+                    "repositorio": [f.repositorio.owner, f.repositorio.nome],
+                    "caminho": f.caminho,
+                    "sha": f.sha,
+                    "linha_inicial": f.linha_inicial,
+                    "linha_final": f.linha_final,
+                    "classe": f.classe.value,
+                    "tipo_fonte": f.tipo_fonte.value,
+                    "ramo": f.ramo,
+                    "autores": list(f.autores),
+                }
+                for f in resposta.fontes
+            ],
+        },
+        ensure_ascii=False,
+    )
+
+
+def _resposta(texto: str) -> Resposta:
+    dados = json.loads(texto)
+    fontes = [
+        Fonte(
+            repositorio=Repositorio(*f["repositorio"]),
+            caminho=f["caminho"],
+            sha=f["sha"],
+            linha_inicial=f["linha_inicial"],
+            linha_final=f["linha_final"],
+            classe=ClasseAtivo(f["classe"]),
+            tipo_fonte=TipoFonte(f["tipo_fonte"]),
+            ramo=f["ramo"],
+            autores=tuple(f.get("autores", ())),
+        )
+        for f in dados["fontes"]
+    ]
+    origem = dados.get("origem_abstencao")
+    return Resposta(
+        dados["texto"],
+        fontes,
+        dados["fontes_citadas"],
+        dados["abstencao"],
+        OrigemAbstencao(origem) if origem else None,
+        tuple(dados.get("autores_sugeridos", ())),
+    )
+
+
+class ConversasSqlite(_Banco):
+    """Conversas e mensagens (RF06). Quem confere o dono é o núcleo."""
+
+    def criar(
+        self,
+        usuario: str,
+        projeto_id: int,
+        projeto: str,
+        repositorios: Sequence[Repositorio],
+        titulo: str,
+        criada_em: datetime,
+    ) -> Conversa:
+        with closing(self._conectar()) as conexao, conexao:
+            cursor = conexao.execute(
+                """
+                INSERT INTO conversas (usuario, projeto_id, projeto, repositorios, titulo, criada_em)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    usuario,
+                    projeto_id,
+                    projeto,
+                    json.dumps([[r.owner, r.nome] for r in repositorios]),
+                    titulo,
+                    criada_em.isoformat(),
+                ),
+            )
+        return Conversa(cursor.lastrowid, usuario, projeto_id, projeto, tuple(repositorios), titulo, criada_em)
+
+    def obter(self, conversa_id: int) -> Conversa | None:
+        with closing(self._conectar()) as conexao:
+            linha = conexao.execute("SELECT * FROM conversas WHERE id = ?", (conversa_id,)).fetchone()
+        return self._conversa(linha) if linha else None
+
+    def listar(self, usuario: str) -> list[Conversa]:
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                "SELECT * FROM conversas WHERE usuario = ? ORDER BY criada_em DESC, id DESC",
+                (usuario,),
+            ).fetchall()
+        return [self._conversa(linha) for linha in linhas]
+
+    def acrescentar(self, conversa_id: int, mensagens: Sequence[Mensagem]) -> None:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.executemany(
+                "INSERT INTO mensagens (conversa_id, papel, texto, resposta, criada_em) VALUES (?, ?, ?, ?, ?)",
+                [
+                    (
+                        conversa_id,
+                        m.papel.value,
+                        m.texto,
+                        _resposta_json(m.resposta) if m.resposta else None,
+                        m.criada_em.isoformat(),
+                    )
+                    for m in mensagens
+                ],
+            )
+
+    def mensagens(self, conversa_id: int) -> list[Mensagem]:
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                "SELECT * FROM mensagens WHERE conversa_id = ? ORDER BY id", (conversa_id,)
+            ).fetchall()
+        return [
+            Mensagem(
+                PapelMensagem(linha["papel"]),
+                linha["texto"],
+                datetime.fromisoformat(linha["criada_em"]),
+                _resposta(linha["resposta"]) if linha["resposta"] else None,
+            )
+            for linha in linhas
+        ]
+
+    @staticmethod
+    def _conversa(linha: sqlite3.Row) -> Conversa:
+        return Conversa(
+            id=linha["id"],
+            usuario=linha["usuario"],
+            projeto_id=linha["projeto_id"],
+            projeto=linha["projeto"],
+            repositorios=tuple(Repositorio(*r) for r in json.loads(linha["repositorios"])),
+            titulo=linha["titulo"],
+            criada_em=datetime.fromisoformat(linha["criada_em"]),
         )

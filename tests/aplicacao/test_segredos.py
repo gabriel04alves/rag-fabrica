@@ -70,3 +70,10 @@ def test_conta_cada_ocorrencia():
     texto, n = mascarar(f"{GITHUB}\n{AWS}\nSECRET_KEY = 'abcdefgh12345'")
     assert n == 3
     assert texto.count(MASCARA) == 3
+
+
+def test_contem_segredo_sem_mascarar():
+    from rag_fabrica.aplicacao.segredos import contem_segredo
+
+    assert contem_segredo("meu token é ghp_" + "a" * 36)
+    assert not contem_segredo("Onde fica o login?")

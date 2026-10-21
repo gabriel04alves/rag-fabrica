@@ -1,4 +1,4 @@
-"""Embeddings e geração pela Gemini API (ADR-0010)."""
+"""Embeddings e geração pela Gemini API (ADR-0020, que substitui o ADR-0010)."""
 
 import math
 import time
@@ -7,8 +7,15 @@ from collections.abc import Callable, Sequence
 from google import genai
 from google.genai import errors, types
 
-MODELO_EMBEDDING = "gemini-embedding-001"
+from rag_fabrica.dominio import Geracao
+
+MODELO_EMBEDDING = "gemini-embedding-2"
 DIMENSAO = 768
+
+# O `gemini-embedding-2` ignora o `task_type` sem avisar; a tarefa vai num
+# prefixo do texto, no formato da documentação, e a busca é assimétrica.
+PREFIXO_DOCUMENTO = "title: none | text: "
+PREFIXO_CONSULTA = "task: search result | query: "
 TENTATIVAS = 5
 
 
@@ -60,7 +67,8 @@ def _com_repeticao(chamada: Callable, espera: Callable[[float], None]):
 
 
 def _normalizar(vetor: Sequence[float]) -> list[float]:
-    # Abaixo de 3.072 dimensões, o gemini-embedding-001 não devolve vetor unitário.
+    # O gemini-embedding-001 não devolvia vetor unitário abaixo de 3.072
+    # dimensões; o 2 já devolve, e renormalizar não muda nada.
     norma = math.sqrt(sum(v * v for v in vetor)) or 1.0
     return [v / norma for v in vetor]
 
@@ -78,50 +86,53 @@ class EmbedderGemini:
     def embeddar_documentos(self, textos: Sequence[str]) -> list[list[float]]:
         vetores = []
         for i in range(0, len(textos), self._lote):
-            vetores += self._embeddar(textos[i : i + self._lote], "RETRIEVAL_DOCUMENT")
+            vetores += self._embeddar(textos[i : i + self._lote], PREFIXO_DOCUMENTO)
         return vetores
 
     def embeddar_consulta(self, texto: str) -> list[float]:
-        return self._embeddar([texto], "RETRIEVAL_QUERY")[0]
+        return self._embeddar([texto], PREFIXO_CONSULTA)[0]
 
-    def _embeddar(self, textos: Sequence[str], tarefa: str) -> list[list[float]]:
-        config = types.EmbedContentConfig(task_type=tarefa, output_dimensionality=DIMENSAO)
+    def _embeddar(self, textos: Sequence[str], prefixo: str) -> list[list[float]]:
+        config = types.EmbedContentConfig(output_dimensionality=DIMENSAO)
+        # Um `Content` por texto: o `gemini-embedding-2` junta uma lista de
+        # strings num só conteúdo e devolve um vetor só, sem erro.
+        conteudos = [types.Content(parts=[types.Part(text=prefixo + t)]) for t in textos]
         resposta = _com_repeticao(
             lambda: self._cliente.models.embed_content(
-                model=MODELO_EMBEDDING, contents=list(textos), config=config
+                model=MODELO_EMBEDDING, contents=conteudos, config=config
             ),
             self._espera,
         )
+        if len(resposta.embeddings) != len(textos):
+            raise RuntimeError(
+                f"{MODELO_EMBEDDING} devolveu {len(resposta.embeddings)} vetores para {len(textos)} textos"
+            )
         return [_normalizar(e.values) for e in resposta.embeddings]
 
 
 class GeradorGemini:
-    def __init__(
-        self,
-        cliente,
-        modelo: str,
-        temperatura: float = 0.2,
-        espera: Callable[[float], None] = time.sleep,
-    ):
+    """Modelo e temperatura chegam a cada chamada, do perfil ativo (SPEC-006, ADR-0021)."""
+
+    def __init__(self, cliente, espera: Callable[[float], None] = time.sleep):
         self._cliente = cliente
-        self._modelo = modelo
-        self._temperatura = temperatura
         self._espera = espera
 
-    @property
-    def modelo(self) -> str:
-        return self._modelo
-
-    def gerar(self, instrucoes: str, conteudo: str) -> str:
+    def gerar(self, instrucoes: str, conteudo: str, modelo: str, temperatura: float) -> Geracao:
         config = types.GenerateContentConfig(
-            system_instruction=instrucoes, temperature=self._temperatura
+            system_instruction=instrucoes, temperature=temperatura
         )
         resposta = _com_repeticao(
             lambda: self._cliente.models.generate_content(
-                model=self._modelo, contents=conteudo, config=config
+                model=modelo, contents=conteudo, config=config
             ),
             self._espera,
         )
         if not resposta.text:
-            raise RuntimeError(f"O modelo {self._modelo} devolveu resposta vazia")
-        return resposta.text
+            raise RuntimeError(f"O modelo {modelo} devolveu resposta vazia")
+        # Os tokens de raciocínio, quando o modelo pensa, não entram na saída.
+        uso = resposta.usage_metadata
+        return Geracao(
+            resposta.text,
+            tokens_entrada=uso.prompt_token_count if uso else None,
+            tokens_saida=uso.candidates_token_count if uso else None,
+        )

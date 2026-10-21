@@ -1,5 +1,6 @@
 """Fakes em memória das portas, para testar o núcleo sem rede."""
 
+import hashlib
 import math
 import re
 from collections.abc import Sequence
@@ -13,12 +14,17 @@ from rag_fabrica.dominio import (
     Chunk,
     Commit,
     Consulta,
+    ConsultaRegistrada,
+    Conversa,
     Discussao,
     Discussoes,
+    Geracao,
     Job,
     LinhaInventario,
     MensagemCommit,
     MetadadosRepositorio,
+    ParametrosPerfil,
+    Perfil,
     Projeto,
     Ramo,
     Repositorio,
@@ -52,19 +58,50 @@ def chunk(
     )
 
 
+RAMOS = [
+    Ramo("main", datetime(2026, 3, 1, tzinfo=UTC), padrao=True, sha="ponta-main"),
+    Ramo("dev", datetime(2026, 3, 20, tzinfo=UTC), sha="ponta-dev"),
+]
+
+
+def versoes(por_ramo: dict[str, dict[str, str]]) -> list[Arquivo]:
+    """Os pares caminho e conteúdo de cada ramo, juntos como o `ColetorGit` junta."""
+    ramos_da_versao: dict[tuple[str, str], list[str]] = {}
+    for ramo, arquivos in sorted(por_ramo.items()):
+        for caminho, conteudo in arquivos.items():
+            ramos_da_versao.setdefault((caminho, conteudo), []).append(ramo)
+    return [
+        Arquivo(c, t, "blob-" + hashlib.sha1(f"{c}\0{t}".encode()).hexdigest(), tuple(r))
+        for (c, t), r in sorted(ramos_da_versao.items())
+    ]
+
+
 class ColetorFalso:
-    def __init__(self, arquivos: dict[str, str], sha: str = "sha1"):
-        self.arquivos = arquivos
+    """Sem `por_ramo`, um só ramo implícito, como antes da SPEC-024."""
+
+    def __init__(
+        self,
+        arquivos: dict[str, str] | None = None,
+        sha: str = "sha1",
+        *,
+        por_ramo: dict[str, dict[str, str]] | None = None,
+        ramos: list[Ramo] | None = None,
+    ):
+        self.arquivos = arquivos or {}
         self.sha = sha
+        self.por_ramo = por_ramo
+        self.ramos = ramos if ramos is not None else (RAMOS if por_ramo else [])
         self.atualizacoes: list[bool] = []
 
     def capturar(self, repositorio: Repositorio, atualizar: bool = True) -> Captura:
         self.atualizacoes.append(atualizar)
-        return Captura(
-            repositorio=repositorio,
-            sha=self.sha,
-            arquivos=[Arquivo(c, t) for c, t in self.arquivos.items()],
-        )
+        if self.por_ramo is None:
+            arquivos = [Arquivo(c, t) for c, t in self.arquivos.items()]
+            sha = self.sha
+        else:
+            arquivos = versoes(self.por_ramo)
+            sha = next(r.sha for r in self.ramos if r.padrao)
+        return Captura(repositorio=repositorio, sha=sha, arquivos=arquivos, ramos=self.ramos)
 
 
 class RastreadorFalso:
@@ -119,6 +156,9 @@ class IndiceFalso:
     def configuracao(self, colecao) -> dict:
         return {"hnsw": {"space": "cosine"}}
 
+    def remover(self, colecao) -> None:
+        self.colecoes.pop(colecao, None)
+
     def buscar(self, colecao, vetor, k) -> list[Trecho]:
         trechos = [
             Trecho(c, 1.0 - sum(a * b for a, b in zip(v, vetor, strict=True)))
@@ -130,15 +170,14 @@ class IndiceFalso:
 class GeradorFalso:
     def __init__(self, resposta: str):
         self.resposta = resposta
-        self.chamadas: list[tuple[str, str]] = []
+        self.erro: Exception | None = None
+        self.chamadas: list[tuple[str, str, str, float]] = []
 
-    @property
-    def modelo(self) -> str:
-        return "gerador-falso"
-
-    def gerar(self, instrucoes: str, conteudo: str) -> str:
-        self.chamadas.append((instrucoes, conteudo))
-        return self.resposta
+    def gerar(self, instrucoes: str, conteudo: str, modelo: str, temperatura: float) -> Geracao:
+        self.chamadas.append((instrucoes, conteudo, modelo, temperatura))
+        if self.erro:
+            raise self.erro
+        return Geracao(self.resposta, tokens_entrada=100, tokens_saida=20)
 
 
 class CatalogoFalso:
@@ -147,6 +186,7 @@ class CatalogoFalso:
         self.consultas: list[Consulta] = []
         self.inventario: list[LinhaInventario] = []
         self.projetos: dict[int, Projeto] = {}
+        self._pausados: set[Repositorio] = set()
 
     def registrar_repositorio(self, indexado: RepositorioIndexado) -> None:
         self.repositorios[indexado.repositorio.nome_completo] = indexado
@@ -154,8 +194,26 @@ class CatalogoFalso:
     def listar_repositorios(self) -> list[RepositorioIndexado]:
         return list(self.repositorios.values())
 
+    def pausar(self, repositorio: Repositorio, pausado: bool) -> None:
+        (self._pausados.add if pausado else self._pausados.discard)(repositorio)
+
+    def pausados(self) -> set[Repositorio]:
+        return set(self._pausados)
+
+    def remover_repositorio(self, repositorio: Repositorio) -> str | None:
+        self._pausados.discard(repositorio)
+        for projeto in self.projetos.values():
+            self.associar(projeto.id, [r for r in projeto.repositorios if r != repositorio])
+        indexado = self.repositorios.pop(repositorio.nome_completo, None)
+        return indexado.colecao if indexado else None
+
     def registrar_consulta(self, consulta: Consulta) -> None:
         self.consultas.append(consulta)
+
+    def listar_consultas(self, desde: datetime | None) -> list[ConsultaRegistrada]:
+        return [
+            registrada(c) for c in self.consultas if desde is None or c.criada_em >= desde
+        ]
 
     def salvar_inventario(self, linhas) -> None:
         self.inventario = list(linhas)
@@ -166,15 +224,41 @@ class CatalogoFalso:
     def criar_projeto(self, nome: str, criado_em: datetime) -> Projeto:
         if any(p.nome == nome for p in self.projetos.values()):
             raise ValueError(f"Já existe um projeto chamado {nome!r}")
-        projeto = Projeto(len(self.projetos) + 1, nome, [])
+        projeto = Projeto(max(self.projetos, default=0) + 1, nome, [])
         self.projetos[projeto.id] = projeto
         return projeto
 
     def associar(self, projeto_id: int, repositorios) -> None:
         self.projetos[projeto_id] = replace(self.projetos[projeto_id], repositorios=list(repositorios))
 
+    def renomear_projeto(self, projeto_id: int, nome: str) -> None:
+        if any(p.nome == nome and p.id != projeto_id for p in self.projetos.values()):
+            raise ValueError(f"Já existe um projeto chamado {nome!r}")
+        self.projetos[projeto_id] = replace(self.projetos[projeto_id], nome=nome)
+
+    def remover_projeto(self, projeto_id: int) -> None:
+        self.projetos.pop(projeto_id, None)
+
     def listar_projetos(self) -> list[Projeto]:
         return sorted(self.projetos.values(), key=lambda p: p.nome)
+
+
+def registrada(consulta: Consulta) -> ConsultaRegistrada:
+    """O que o `CatalogoSqlite` devolveria da linha gravada por `registrar_consulta`."""
+    resposta = consulta.resposta
+    return ConsultaRegistrada(
+        criada_em=consulta.criada_em,
+        escopo=tuple(consulta.repositorios),
+        latencia_ms=consulta.latencia_ms,
+        classes=frozenset(t.chunk.classe for t in consulta.trechos),
+        projeto_id=consulta.projeto_id,
+        projeto=consulta.projeto,
+        abstencao=resposta.abstencao if resposta else None,
+        origem_abstencao=resposta.origem_abstencao if resposta else None,
+        erro=consulta.erro is not None,
+        tokens_entrada=consulta.tokens_entrada,
+        tokens_saida=consulta.tokens_saida,
+    )
 
 
 class OrganizacaoFalsa:
@@ -234,6 +318,11 @@ class FilaFalsa:
     def falhar(self, job_id, erro, concluido_em) -> None:
         self.jobs[job_id] = replace(self.jobs[job_id], status=StatusJob.ERRO, erro=erro, concluido_em=concluido_em)
 
+    def registrar_progresso(self, job_id, progresso, em) -> None:
+        job = self.jobs[job_id]
+        if job.status is StatusJob.EXECUTANDO:
+            self.jobs[job_id] = replace(job, progresso=progresso, progresso_em=em)
+
     def interromper_executando(self, concluido_em) -> int:
         executando = [j for j in self.jobs.values() if j.status is StatusJob.EXECUTANDO]
         for job in executando:
@@ -245,6 +334,13 @@ class FilaFalsa:
 
     def listar(self, limite) -> list[Job]:
         return sorted(self.jobs.values(), key=lambda j: -j.id)[:limite]
+
+    def ultimos_por_repositorio(self) -> dict[str, Job]:
+        ultimos: dict[str, Job] = {}
+        for job in sorted(self.jobs.values(), key=lambda j: j.id):
+            if "repositorio" in job.parametros:
+                ultimos[job.parametros["repositorio"]] = job
+        return ultimos
 
 
 class RelogioFalso:
@@ -258,3 +354,65 @@ class RelogioFalso:
     def segundos(self) -> float:
         self._segundos += self.passo
         return self._segundos
+
+
+PARAMETROS = ParametrosPerfil(modelo="gerador-falso", temperatura=0.2, top_k=8, limiar=2.0)
+
+
+class PerfisFalso:
+    def __init__(self, parametros: ParametrosPerfil | None = PARAMETROS):
+        self.versoes: list[Perfil] = []
+        if parametros is not None:
+            self.criar_versao(parametros, datetime(2026, 10, 18, tzinfo=UTC))
+
+    def ativo(self) -> Perfil | None:
+        return self.versoes[-1] if self.versoes else None
+
+    def criar_versao(self, parametros: ParametrosPerfil, criado_em: datetime) -> Perfil:
+        perfil = Perfil(len(self.versoes) + 1, parametros, criado_em)
+        self.versoes.append(perfil)
+        return perfil
+
+    def listar(self) -> list[Perfil]:
+        return list(self.versoes)
+
+
+class PseudonimizadorFalso:
+    def pseudonimo(self, id_usuario: str) -> str:
+        return "p-" + hashlib.sha256(id_usuario.encode()).hexdigest()[:8]
+
+
+class ConversasFalsas:
+    def __init__(self):
+        self.conversas: dict[int, Conversa] = {}
+        self.por_conversa: dict[int, list] = {}
+
+    def criar(self, usuario, projeto_id, projeto, repositorios, titulo, criada_em) -> Conversa:
+        conversa = Conversa(len(self.conversas) + 1, usuario, projeto_id, projeto, tuple(repositorios), titulo, criada_em)
+        self.conversas[conversa.id] = conversa
+        self.por_conversa[conversa.id] = []
+        return conversa
+
+    def obter(self, conversa_id) -> Conversa | None:
+        return self.conversas.get(conversa_id)
+
+    def listar(self, usuario) -> list[Conversa]:
+        return sorted((c for c in self.conversas.values() if c.usuario == usuario), key=lambda c: -c.id)
+
+    def acrescentar(self, conversa_id, mensagens) -> None:
+        self.por_conversa[conversa_id].extend(mensagens)
+
+    def mensagens(self, conversa_id) -> list:
+        return list(self.por_conversa[conversa_id])
+
+
+class IdentidadesFalsas:
+    """Login por SHA; registra os pedidos para conferir um representante por autor."""
+
+    def __init__(self, logins: dict[str, str | None] | None = None):
+        self.por_sha = logins or {}
+        self.pedidos: list[tuple[list[str], bool]] = []
+
+    def logins(self, repositorio, shas, atualizar=True) -> dict[str, str | None]:
+        self.pedidos.append((list(shas), atualizar))
+        return {sha: self.por_sha.get(sha) for sha in shas}

@@ -39,6 +39,8 @@ flowchart LR
     cli -- geração e juiz --> gemini
 ```
 
+No `docker/compose.yaml` (SPEC-009), o app e o worker são serviços da mesma imagem, construída com `uv sync --locked --no-dev` sobre Python 3.13 e com o binário `git` para o coletor. O Chroma (`chroma/`), o SQLite (`catalogo.db`) e a camada bruta (`bruto/`) ficam no volume nomeado `dados`, montado em `/dados` nos dois serviços; o SQLite em WAL funciona entre os dois contêineres porque o volume está no mesmo host. O `.env` não entra na imagem: o Compose o monta só para leitura em `/app/.env`, onde a composição o lê, e as chaves não viram variáveis do contêiner. Só o `RAG_DIR_DADOS=/dados` vai como variável, com precedência sobre o `.env`. O app só escuta em `127.0.0.1` até o login da SPEC-014. A CLI de avaliação entra com a SPEC-010.
+
 ## Módulos
 
 O núcleo não importa Streamlit, Chroma nem o SDK do Gemini; trocar qualquer um deles é trocar um adaptador.
@@ -78,42 +80,69 @@ No código, tudo fica em `src/rag_fabrica/`:
 
 | Pacote | Papel |
 | --- | --- |
-| `dominio/` | Entidades, a taxonomia `ClasseAtivo` (ADR-0015), o `TipoFonte` (código, doc, issue, PR, commit) que define o link da citação, o `Ativo` da camada prata, `Discussao` e `MensagemCommit`, papéis (`Papel`, `Usuario`), inventário, projetos e `Job` |
-| `portas/` | `Protocol`s: `Coletor`, `Historico` (commits e mensagens de todos os ramos), `Rastreador` (issues e PRs), `Organizacao`, `Embedder`, `IndiceVetorial`, `Gerador`, `Catalogo`, `Fila` e `Relogio` |
-| `aplicacao/` | Casos de uso: `ingerir`, `responder`, `catalogo`, `levantamento` (inventário), `inventario`, `projetos`, `jobs` e `execucao` (worker), com `acesso.exigir_admin`; mais a seleção e a classificação (`selecao`), o filtro de segredos (`segredos`), a camada prata (`ativos`), o chunking e o prompt |
-| `adaptadores/` | `git.py` (clone e `git log`), `github.py` (GraphQL com `urllib`: inventário e o `RastreadorGitHub`, que grava issues e PRs na camada bruta), `chroma.py`, `gemini.py`, `sqlite/` (catálogo, fila `jobs` e migrações em SQL) e `relogio.py` |
-| `composicao.py` | Lê o `.env`, monta os casos de uso e define o admin local até o login (SPEC-014) |
-| `app/` | Streamlit: `main.py` com `st.navigation` por papel e as páginas em `app_pages/` (chat, Admin › Inventário, Admin › Projetos) |
-| `cli/` | `worker.py` (`rag-worker executar` consome `jobs`; `rag-worker ingerir` roda direto); a CLI de avaliação vem na SPEC-010 |
+| `dominio/` | Entidades, a taxonomia `ClasseAtivo` (ADR-0015), o `TipoFonte` (código, doc, issue, PR, commit e autoria) que define o link da citação, a autoria pelo handle do GitHub (`autoria.py`: `handle`, o rótulo de quem não tem conta, `autores_por_caminho` e `contribuicoes`), o `Ativo` da camada prata, `Discussao` e `MensagemCommit`, papéis (`Papel`, `Usuario`), o `Perfil` versionado (`ParametrosPerfil`: modelo, temperatura, top-k e limiar), a `Consulta` registrada, a `ConsultaRegistrada` e o `Painel` de uso, inventário, projetos, `Job` (inventário, ingestão e remoção, com o último `ProgressoIngestao`: `EtapaIngestao`, ramos e textos embeddados sobre o total) e o `EstadoRepositorio` da gestão |
+| `portas/` | `Protocol`s: `Coletor`, `Historico` (commits e mensagens de todos os ramos), `Rastreador` (issues e PRs, com o login de quem escreveu), `Identidades` (login do GitHub pelo SHA de um commit de cada autor, sem e-mail), `Organizacao`, `Embedder`, `IndiceVetorial`, `Gerador` (recebe modelo e temperatura do perfil a cada chamada e devolve texto e tokens), `Catalogo`, `Perfis`, `Pseudonimizador`, `Fila` e `Relogio`. A gestão dos repositórios usa `IndiceVetorial.remover`, `Catalogo.pausar`, `pausados` e `remover_repositorio` e `Fila.ultimos_por_repositorio`; o painel de uso lê por `Catalogo.listar_consultas`; só o worker chama `Fila.registrar_progresso` |
+| `aplicacao/` | Casos de uso: `ingerir`, `responder` (lê o perfil ativo a cada pergunta, reescreve a pergunta de acompanhamento com o histórico, se abstém sem evidência e registra toda consulta, inclusive a que falha), `conversas` (iniciar, listar, abrir e perguntar, com escopo fixo e dono conferido), `perfil` (semente e versão nova, só admin), `catalogo`, `levantamento` (inventário), `inventario`, `projetos`, `jobs`, `repositorios` (estado, sincronizar, reindexar, pausar e remover), `painel` (painel de uso: agrega as consultas no fuso de Araquari; não lê o texto da pergunta), `execucao` (só o worker; liga o progresso da ingestão a `jobs`) e `remocao` (só o worker), com `acesso.exigir_admin`; mais a seleção e a classificação (`selecao`), o filtro de segredos (`segredos`), a camada prata (`ativos`), o chunking e o prompt |
+| `adaptadores/` | `git.py` (clone, árvore de cada ramo com `ls-tree` e `cat-file --batch`, sem checkout, e `git log`), `github.py` (GraphQL com `urllib`: inventário e o `RastreadorGitHub`, que grava issues e PRs na camada bruta), `chroma.py`, `gemini.py`, `sqlite/` (catálogo, perfis imutáveis, fila `jobs` e migrações em SQL), `pseudonimo.py` (HMAC-SHA256 com o sal do `.env`) e `relogio.py` |
+| `composicao.py` | Lê o `.env`, semeia a versão 1 do perfil com o modelo do `.env` se ainda não há perfil, monta os casos de uso e define o admin local até o login (SPEC-014) e o fuso do painel (`America/Sao_Paulo`) |
+| `app/` | Streamlit: `main.py` com `st.navigation` por papel e as páginas em `app_pages/` (chat, com as conversas do usuário na barra lateral e o escopo escolhido ao abrir a conversa; Admin › Inventário, Admin › Projetos, onde o admin cria, renomeia, edita os repositórios e remove projetos; remover só desfaz as associações, e o índice fica; Admin › Repositórios; Admin › Painel, com as consultas por dia, projeto e classe recuperada e as consultas sem resposta, sem o texto da pergunta) |
+| `cli/` | `worker.py` (`rag-worker executar` consome `jobs`; `rag-worker ingerir` roda direto e imprime o progresso no stderr, e `--estimar` só conta o custo); a CLI de avaliação vem na SPEC-010 |
 
-Os contratos do import-linter ficam em `pyproject.toml`, e o CI os confere em todo PR. Um deles impede o app de importar `ingerir`, `levantamento` e `execucao`: o trabalho longo só roda no worker.
+Os contratos do import-linter ficam em `pyproject.toml`, e o CI os confere em todo PR. Um deles impede o app de importar `ingerir`, `levantamento`, `execucao` e `remocao`: o trabalho longo e a escrita no índice só rodam no worker.
+
+## Gestão dos repositórios
+
+A página Admin › Repositórios mostra o estado de cada repositório e enfileira as ações (RF02, SPEC-005).
+
+| Ação | Como roda |
+| --- | --- |
+| Sincronizar | Job `ingestao` com `reprocessar` falso: busca o remoto e refaz a ingestão |
+| Reindexar | Job `ingestao` com `reprocessar` verdadeiro: refaz o índice só a partir da camada bruta |
+| Pausar e retomar | Só a marca `pausado` no SQLite. O pedido de sincronizar ou reindexar é recusado, e o worker falha o job que já estava na fila |
+| Remover | Job `remocao`: o worker tira o repositório do catálogo e dos projetos e apaga a collection; a camada bruta fica |
+
+Cada repositório tem no máximo um job pendente ou em execução, para que remover não corra com uma ingestão.
+
+### Progresso da ingestão
+
+O `Ingerir` avisa o progresso por um callback, sem conhecer a fila (SPEC-029). O worker grava o aviso em `jobs.progresso`, e o `rag-worker ingerir` o imprime no stderr.
+
+| Etapa | Contadores |
+| --- | --- |
+| Issues e PRs, ramos | — |
+| Commits e autores, ativos e chunks | ramos lidos |
+| Embedding | ramos e textos embeddados sobre o total, a cada lote de 100 (o lote do adaptador e a cota por minuto) |
+| Gravando no índice | todos os textos embeddados |
+
+O progresso leva só etapa, contagens e hora, nunca texto (RF18). A fila só o grava enquanto o job está em execução, e o erro não o apaga: o admin vê até onde o job foi e por que parou (RNF02). A página mostra a coluna "Progresso" e, para o job em execução, uma barra com a hora da última atualização, no fragment que se atualiza a cada 5 s. Um teste confere que só a execução do worker chama `registrar_progresso`.
 
 ## Fluxo de uma pergunta
 
-Cada pergunta passa por duas chamadas ao LLM e uma busca no escopo da conversa, e termina registrada no log.
+Cada pergunta passa por no máximo duas chamadas ao LLM e uma busca no escopo da conversa, e termina registrada no log.
 
-1. O app recebe a pergunta e o escopo da conversa: um projeto, os repositórios escolhidos e os documentos do projeto.
-2. Primeira chamada ao LLM: reescreve a pergunta como autônoma, usando o histórico da conversa.
+1. O app recebe a pergunta, e o caso de uso `Perguntar` monta o escopo da conversa: os repositórios fixados nela que seguem no projeto e no índice (B3).
+2. Com histórico, a primeira chamada ao LLM reescreve a pergunta como autônoma, com temperatura 0. Sem histórico, como na avaliação, não há reescrita.
 3. O núcleo gera o embedding da pergunta e busca o top-k em cada collection do escopo.
-4. Os resultados são juntados com um limite por repositório. Se nenhum passa do limiar do perfil, o sistema se abstém e sugere quem trabalhou na área (RF14, RF13).
-5. Segunda chamada ao LLM: gera a resposta a partir do contexto, citando as fontes (RF12).
-6. O núcleo anexa a autoria dos arquivos citados e registra a consulta com ativos, classes, versão do perfil, latência e tokens (RF13, RF16).
+4. Os resultados abaixo do limiar são juntados: um por caminho e intervalo de linhas (a versão mais próxima entre os ramos) e, com mais de um repositório, no máximo metade do k, arredondada para cima, por repositório. Sem nenhum resultado, o sistema se abstém sem chamar a resposta (RF14, origem `limiar`). A sugestão de quem trabalhou na área chega com a SPEC-008.
+5. Segunda chamada ao LLM: gera a resposta a partir do contexto, citando as fontes (RF12). Se os trechos não respondem, o modelo abre com o marcador `SEM_EVIDENCIA`, e o núcleo troca a resposta pela abstenção, sem fontes (RF14, origem `modelo`).
+6. Cada fonte leva os autores do chunk, pelo handle do GitHub. Na abstenção, a resposta acrescenta "Quem trabalhou na área", com até 3 handles dos trechos mais próximos, sem chamar o LLM (RF13, RF14). A consulta fica registrada com ativos, autores, classes, versão do perfil, latência e tokens (RF16).
 7. O app renderiza o markdown, com mermaid quando houver (RF07).
 
 ## Camadas de dados
 
 | Camada | Onde | Conteúdo |
 | --- | --- | --- |
-| Bruta | Disco (`dados/bruto/<owner>/`) | Clone de cada repositório e `<nome>.discussoes.json` com issues e PRs, como vieram do GitHub. Reprocessar (`--reprocessar`) lê só daqui |
-| Prata | Memória do worker | `Ativo`s: arquivos, issues, PRs e commits, cada um com classe (RF15) e texto com segredos mascarados (RF18) |
-| Índice | ChromaDB | Chunks de até 2.048 tokens com embedding de 768 dimensões, uma collection por repositório |
-| Operacional | SQLite | Projetos, repositórios, usuários, conversas, perfis versionados, `jobs`, `consultas`, feedback |
+| Bruta | Disco (`dados/bruto/<owner>/`) | Clone de cada repositório, com todos os ramos do remoto, `<nome>.discussoes.json` com issues e PRs, como vieram do GitHub, e `<nome>.autores.json` com o login de cada SHA consultado, sem e-mail. Reprocessar (`--reprocessar`) lê só daqui |
+| Prata | Memória do worker | `Ativo`s: versões de arquivo de todos os ramos (uma por par caminho e blob), issues, PRs e commits, cada um com classe (RF15), texto com segredos mascarados (RF18) e os autores pelo handle; mais os ativos A5 de autoria, um do repositório e um por diretório de até 2 níveis (RF13) |
+| Índice | ChromaDB | Chunks de até 2.048 tokens com embedding de 768 dimensões, uma collection por repositório. O ramo é metadado (`ramos`, `ramo_citado`, `blob`), e a citação usa a ponta do ramo padrão ou, se o arquivo não está nele, a do ramo mais recente que o contém (ADR-0017) |
+| Operacional | SQLite | Projetos, repositórios (com os ramos e as pontas da última ingestão em `repositorios_ramos` e a marca `pausado`), usuários, conversas, perfis versionados (`perfis`, só INSERT: gatilhos recusam UPDATE e DELETE), `jobs` (com o último progresso da ingestão), `consultas` (pergunta, escopo, ativos com classe, SHA, ramo e blob, versão do perfil, modelo, embedder, latência, tokens, resposta, fontes, erro, usuário pseudônimo, abstenção e sua origem, projeto, conversa e pergunta reescrita), `conversas` e `mensagens` (escopo fixo e histórico, com a resposta e as fontes), feedback |
 
 ## Regras de arquitetura
 
 Estas regras valem para todo código novo. Quebrar uma delas exige um ADR.
 
 - A interface e as CLIs só chamam casos de uso; SDK externo só aparece nos adaptadores (RNF01).
+- Nenhum modelo nem provedor de embedding ou de geração fica acoplado à aplicação: o núcleo só usa as portas `Embedder` e `Gerador`, um provedor novo é um adaptador, e o modelo vem da configuração. Ainda faltam duas partes: o modelo de embedding sai da constante do adaptador e a composição deixa de ser só da Gemini, nas SPEC-026 e SPEC-027 (ADR-0021, aceito).
 - Só o worker escreve no Chroma; o app e a CLI de avaliação só leem.
 - A interface enfileira pedidos na tabela `jobs`, e o worker executa (RF02).
 - A CLI de avaliação chama o mesmo `responder`, com histórico vazio e índice congelado (RF19).

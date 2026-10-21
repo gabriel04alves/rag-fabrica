@@ -56,3 +56,44 @@ def test_configuracao_registra_so_o_hnsw(indice):
     configuracao = indice.configuracao("col-1")
     assert list(configuracao) == ["hnsw"]
     assert {k: configuracao["hnsw"][k] for k in HNSW} == HNSW
+
+
+def test_ramos_blob_e_ramo_citado_vao_e_voltam_nos_metadados(indice, tmp_path):
+    from dataclasses import replace
+
+    arquivo = replace(
+        fakes.chunk("src/app.py", "x = 1"), blob="abc123def4567890", ramos=("dev", "main"), ramo="main"
+    )
+    issue = fakes.chunk("issues/3", "Issue #3", ClasseAtivo.RACIOCINIO, TipoFonte.ISSUE)
+    indice.substituir("repo-x__e__j", [arquivo, issue], [[1.0, 0.0], [0.0, 1.0]])
+
+    trechos = indice.buscar("repo-x__e__j", [1.0, 0.0], k=2)
+    assert [t.chunk for t in trechos] == [arquivo, issue]
+    import chromadb
+
+    colecao = chromadb.PersistentClient(path=str(tmp_path / "chroma")).get_collection(
+        "repo-x__e__j", embedding_function=None
+    )
+    # a lista permite filtrar por ramo mais tarde, sem uma collection por ramo
+    assert colecao.get(where={"ramos": {"$contains": "dev"}})["ids"] == [arquivo.id]
+
+
+def test_remover_apaga_a_collection(indice):
+    indice.substituir("col-1", [fakes.chunk("a.py", "a")], [[1.0, 0.0]])
+    indice.remover("col-1")
+    with pytest.raises(LookupError):
+        indice.buscar("col-1", [1.0, 0.0], k=1)
+
+
+def test_remover_collection_inexistente_nao_falha(indice):
+    indice.remover("nunca-existiu")
+
+
+def test_autores_vao_e_voltam_nos_metadados_e_lista_vazia_e_omitida(indice):
+    from dataclasses import replace
+
+    com = replace(fakes.chunk("src/app.py", "x = 1"), autores=("@ana", "@beto"))
+    sem = fakes.chunk("b.py", "y = 2")
+    indice.substituir("repo-y__e__j", [com, sem], [[1.0, 0.0], [0.0, 1.0]])
+    trechos = indice.buscar("repo-y__e__j", [1.0, 0.0], k=2)
+    assert [t.chunk.autores for t in trechos] == [("@ana", "@beto"), ()]

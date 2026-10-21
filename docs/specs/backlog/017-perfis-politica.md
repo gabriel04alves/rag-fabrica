@@ -5,25 +5,26 @@
 - **Requisitos:** RF09, RF10
 - **CBBs:** Suporte
 - **ADRs relacionados:** ADR-0001
-- **Depende de:** SPEC-002, SPEC-006
+- **Depende de:** SPEC-002, SPEC-006, SPEC-026
 - **Marco:** Complementos
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
 ## Objetivo
 
-O admin ajusta numa página o modelo gerador, a temperatura, o top-k e o limiar, e escreve a política de resposta, num perfil versionado. As regras fixas continuam no código.
+O admin ajusta numa página a temperatura, o top-k e o limiar, e escreve a política de resposta, num perfil versionado. As regras fixas continuam no código.
 
 ## Fora do escopo
 
 - Juiz do RAGAS na tela: ele é congelado na avaliação.
 - Ajuste fino de modelos.
+- Escolher provedores, modelos e a ordem de fallback (SPEC-026).
 - Editar a chave de API pela tela.
 - Rodar de novo a avaliação: se esta spec fechar depois dela, a diferença vai para as limitações.
 
 ## Pronto quando
 
-- [ ] A página Admin › Configuração edita o modelo gerador, a temperatura, o top-k por collection e o limiar de abstenção.
+- [ ] A página Admin › Configuração edita a temperatura, o top-k por collection e o limiar de abstenção.
 - [ ] Mudar a temperatura cria a versão seguinte do perfil, e as consultas depois disso registram essa versão (RF09, teste).
 - [ ] A tela mostra só se a chave existe no `.env`, nunca o valor (RNF05, teste).
 - [ ] A política de resposta é um campo de texto versionado com o perfil e anexado às instruções do sistema depois das regras fixas (RF10, teste).

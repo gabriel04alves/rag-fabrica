@@ -6,7 +6,7 @@
 - **CBBs:** B2, Avaliação
 - **ADRs relacionados:** ADR-0004
 - **Depende de:** SPEC-002, SPEC-003, SPEC-024, `pendência: Golden`
-- **Marco:** Núcleo (2026-10-25)
+- **Marco:** Avaliação (2026-11-01)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
@@ -16,7 +16,7 @@ O golden ganha formato fixo e um validador que confere cada pergunta contra o ca
 
 ## Fora do escopo
 
-- Rodar a avaliação e calcular métricas (SPEC-010 e SPEC-011).
+- Rodar a avaliação e calcular métricas (SPEC-010, SPEC-031 e SPEC-011).
 - Completar as 50 perguntas: o golden cresce até a SPEC-010.
 - Gerar perguntas automaticamente: toda pergunta é escrita ou revisada pelo humano.
 
@@ -24,10 +24,11 @@ O golden ganha formato fixo e um validador que confere cada pergunta contra o ca
 
 - [ ] Os três projetos escolhidos na interface e o resultado do teste do A3 (30 ou mais, 10 a 30, ou menos de 10 issues e PRs que explicam decisões) ficam registrados, com a consequência para a distribuição das perguntas (passo manual).
 - [ ] O golden é um JSONL versionado no repositório, uma pergunta por linha, com id, projeto, categoria, pergunta, resposta de referência e ativos de referência.
-- [ ] Os ativos de referência ficam no nível do ativo (caminho e intervalo de linhas, número da issue ou do PR, documento e página), nunca no id do chunk.
+- [ ] Os ativos de referência ficam no nível do ativo (caminho e intervalo de linhas, número da issue ou do PR, documento e página), nunca no id do chunk. Um arquivo é identificado pelo caminho: qualquer versão dele, de qualquer ramo, conta como acerto (revisão da SPEC-024).
 - [ ] Um comando de validação rejeita linha fora do esquema, categoria desconhecida e ativo de referência que não existe no catálogo, apontando a linha (teste).
 - [ ] O validador mostra a distribuição por projeto e por categoria (A1, A2, A3, A5 e abstenção).
 - [ ] O golden tem ao menos 15 perguntas validadas pelo humano.
+- [ ] Um conjunto de calibração do limiar, separado do golden e sem perguntas em comum, tem perguntas legítimas e fora do domínio em mais de um projeto; o validador recusa sobreposição com o golden (pendência "Calibração do limiar sem vazamento", revisão da SPEC-007; teste).
 - [ ] `uv run lint-imports` passa (RNF01).
 - [ ] Testes passam.
 

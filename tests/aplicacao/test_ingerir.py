@@ -138,3 +138,72 @@ def test_reprocessar_le_so_a_camada_bruta():
     caso(fakes.REPO, reprocessar=True)
     assert caso._coletor.atualizacoes == [True, False]
     assert caso._rastreador.atualizacoes == [True, False]
+
+
+def _caso_de_ramos(por_ramo):
+    caso = _caso()
+    caso._coletor = fakes.ColetorFalso(por_ramo=por_ramo)
+    return caso
+
+
+MAIN = {"README.md": "# Portal\nComo rodar.", "src/app.py": "x = 1\ny = 2"}
+
+
+def test_codigo_so_em_dev_entra_como_a1_com_os_ramos():
+    caso = _caso_de_ramos({"main": {"README.md": "# Portal"}, "dev": {"src/app.py": "x = 1"}})
+    resultado = caso(fakes.REPO)
+    chunks = [c for c, _ in caso._indice.colecoes[resultado.indexado.colecao]]
+    [app] = [c for c in chunks if c.caminho == "src/app.py"]
+    assert app.classe is ClasseAtivo.CODIGO
+    assert (app.ramos, app.ramo, app.sha) == (("dev",), "dev", "ponta-dev")
+    assert app.blob.startswith("blob-")
+    # uma collection por repositório, com o ramo só como metadado (ADR-0003)
+    assert list(caso._indice.colecoes) == [resultado.indexado.colecao]
+    assert [r.nome for r in resultado.indexado.ramos] == ["main", "dev"]
+
+
+def test_blob_igual_em_varios_ramos_vira_um_so_conjunto_de_chunks():
+    caso = _caso_de_ramos({"main": MAIN, "dev": MAIN | {"src/app.py": "x = 1\ny = 3"}})
+    resultado = caso(fakes.REPO)
+    chunks = [c for c, _ in caso._indice.colecoes[resultado.indexado.colecao]]
+    readmes = [c for c in chunks if c.caminho == "README.md"]
+    assert len(readmes) == 1 and readmes[0].ramos == ("dev", "main")
+    # o app.py mudou no dev: duas versões, com ids diferentes
+    assert len([c for c in chunks if c.caminho == "src/app.py"]) == 2
+    assert len({c.id for c in chunks}) == len(chunks)
+    assert resultado.blobs_distintos == 3
+
+
+def test_ramo_sem_blob_novo_nao_acrescenta_texto_ao_embedding():
+    so_main = _caso_de_ramos({"main": MAIN})
+    so_main(fakes.REPO)
+    com_copia = _caso_de_ramos({"main": MAIN, "feat/copia": MAIN})
+    resultado = com_copia(fakes.REPO)
+    assert sum(com_copia._embedder.lotes) == sum(so_main._embedder.lotes)
+    assert resultado.textos_embeddados == sum(so_main._embedder.lotes)
+
+
+def test_texto_repetido_em_caminhos_diferentes_e_embeddado_uma_vez():
+    caso = _caso({"a/util.py": "def soma(a, b):\n    return a + b", "b/util.py": "def soma(a, b):\n    return a + b"})
+    resultado = caso(fakes.REPO)
+    vetores = caso._indice.colecoes[resultado.indexado.colecao]
+    assert len(vetores) == 2 and vetores[0][1] == vetores[1][1]
+    assert sum(caso._embedder.lotes) == resultado.textos_embeddados == 1
+
+
+def test_estimar_conta_sem_embedding_nem_indice():
+    caso = _caso_de_ramos({"main": MAIN, "dev": MAIN | {"src/novo.py": "z = 3"}})
+    estimativa = caso.estimar(fakes.REPO, atualizar=False)
+    assert (estimativa.ramos, estimativa.blobs_distintos, estimativa.chunks) == (2, 3, 3)
+    assert estimativa.textos_a_embeddar == 3 and estimativa.caracteres > 0
+    assert caso._embedder.lotes == [] and caso._indice.colecoes == {}
+    assert caso._catalogo.listar_repositorios() == []
+    assert caso._coletor.atualizacoes == [False]
+
+
+def test_conta_caminhos_distintos_por_classe_alem_das_versoes():
+    """Métrica C1: arquivos (caminhos) e versões são contagens diferentes (revisão da SPEC-024)."""
+    caso = _caso_de_ramos({"main": MAIN, "dev": MAIN | {"src/app.py": "x = 1\ny = 3"}})
+    resultado = caso(fakes.REPO)
+    assert resultado.ativos_por_classe[ClasseAtivo.CODIGO] == 2  # duas versões do app.py
+    assert resultado.arquivos_por_classe == {ClasseAtivo.CODIGO: 1, ClasseAtivo.DOCUMENTACAO: 1}

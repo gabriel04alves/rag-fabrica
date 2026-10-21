@@ -1,5 +1,6 @@
 from rag_fabrica import composicao
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
+from rag_fabrica.aplicacao.remocao import RemoverRepositorio
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.jobs import SolicitarIngestao, SolicitarInventario
 from rag_fabrica.cli import worker
@@ -25,7 +26,11 @@ def _servicos(arquivos, fila=None, levantar=None):
     def falha(org):
         raise RuntimeError("GitHub respondeu 401 ao consultar repositories")
 
-    executar = ExecutarProximoJob(fila, fakes.RelogioFalso(), levantar or falha, ingerir)
+    catalogo = fakes.CatalogoFalso()
+    executar = ExecutarProximoJob(
+        fila, fakes.RelogioFalso(), levantar or falha, ingerir, catalogo,
+        RemoverRepositorio(fakes.IndiceFalso(), catalogo),
+    )
     return composicao.ServicosWorker(ingerir=ingerir, executar=executar)
 
 
@@ -65,7 +70,7 @@ def test_nome_invalido_sai_com_codigo_1(monkeypatch, capsys):
 def test_executar_consome_a_fila_e_para_quando_vazia(monkeypatch, capsys):
     fila = fakes.FilaFalsa()
     admin = composicao.usuario_local()
-    SolicitarIngestao(fila, fakes.RelogioFalso())(admin, [fakes.REPO])
+    SolicitarIngestao(fila, fakes.RelogioFalso(), fakes.CatalogoFalso())(admin, [fakes.REPO])
     SolicitarInventario(fila, fakes.RelogioFalso(), "fabrica-ifc")(admin)
     monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
     monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({"a.py": "x = 1"}, fila))
@@ -78,10 +83,44 @@ def test_executar_consome_a_fila_e_para_quando_vazia(monkeypatch, capsys):
 
 def test_executar_recupera_jobs_interrompidos(monkeypatch, capsys):
     fila = fakes.FilaFalsa()
-    SolicitarIngestao(fila, fakes.RelogioFalso())(composicao.usuario_local(), [fakes.REPO])
+    SolicitarIngestao(fila, fakes.RelogioFalso(), fakes.CatalogoFalso())(composicao.usuario_local(), [fakes.REPO])
     fila.proximo(fakes.RelogioFalso().agora())
     monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
     monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({}, fila))
     assert worker.main(["executar", "--uma-vez"]) == 0
     assert fila.jobs[1].status is StatusJob.ERRO
     assert "1 job interrompido" in capsys.readouterr().out
+
+
+def test_ingerir_imprime_ramos_blobs_e_textos(monkeypatch, capsys):
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({"README.md": "# Oi", "a.py": "x = 1"}))
+    assert worker.main(["ingerir", "fabrica-ifc/portal"]) == 0
+    saida = capsys.readouterr().out
+    assert "blobs distintos: 2" in saida and "chunks: 2" in saida and "textos embeddados: 2" in saida
+    assert "codigo: 1 chunks, 1 ativos, 1 arquivos" in saida
+
+
+def test_estimar_conta_sem_embeddar_nem_gravar(monkeypatch, capsys):
+    servicos = _servicos({"README.md": "# Oi", "a.py": "x = 1"})
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: servicos)
+    assert worker.main(["ingerir", "fabrica-ifc/portal", "--estimar", "--reprocessar"]) == 0
+    saida = capsys.readouterr().out
+    assert "estimativa" in saida and "textos a embeddar: 2" in saida
+    assert servicos.ingerir._embedder.lotes == [] and servicos.ingerir._indice.colecoes == {}
+    assert servicos.ingerir._coletor.atualizacoes == [False]
+
+
+def test_ingerir_imprime_o_progresso_no_stderr(monkeypatch, capsys):
+    """SPEC-029: cada etapa e cada lote no stderr; o resumo segue sozinho no stdout."""
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({"README.md": "# Oi", "a.py": "x = 1"}))
+    assert worker.main(["ingerir", "fabrica-ifc/portal"]) == 0
+    capturado = capsys.readouterr()
+    linhas = capturado.err.splitlines()
+    assert linhas[0] == "[progresso] issues e PRs"
+    assert "[progresso] embedding 0/2 textos · 0 ramos" in linhas
+    assert "[progresso] embedding 2/2 textos · 0 ramos" in linhas
+    assert linhas[-1] == "[progresso] gravando no índice 2/2 textos · 0 ramos"
+    assert "[progresso]" not in capturado.out

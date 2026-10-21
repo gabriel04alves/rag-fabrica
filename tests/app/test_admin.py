@@ -82,6 +82,17 @@ def test_marcar_para_ingestao_grava_jobs(app, estado):
     ]
 
 
+def test_ingestao_avisa_os_repositorios_pulados(app, estado):
+    catalogo, fila = estado
+    catalogo.pausar(fakes.REPO, True)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    at.switch_page(INVENTARIO).run()
+    at.multiselect(key="ingerir").set_value(["fabrica-ifc/portal"]).run()
+    at.button(key="pedir_ingestao").click().run()
+    assert fila.listar(10) == []
+    assert "pausados ou já na fila" in at.toast[0].value
+
+
 def test_csv_para_download(app, estado):
     catalogo, fila = estado
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
@@ -129,6 +140,46 @@ def test_nome_repetido_mostra_erro(app, estado):
     at.text_input[0].set_value("Portal")
     at.form_submit_button[0].click().run()
     assert "Portal" in at.error[0].value
+
+
+def _com_projetos(app, estado):
+    catalogo, fila = estado
+    instante = datetime(2026, 10, 18, tzinfo=UTC)
+    portal = catalogo.criar_projeto("Portal", instante)
+    catalogo.criar_projeto("Hackathon", instante)
+    catalogo.associar(portal.id, [fakes.REPO])
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    at.switch_page(PROJETOS).run()
+    return at, catalogo, portal
+
+
+def test_renomear_projeto(app, estado):
+    at, catalogo, portal = _com_projetos(app, estado)
+    at.text_input(key=f"nome-{portal.id}").set_value("Portal novo")
+    at.button(key=f"renomear-{portal.id}").click().run()
+    assert not at.exception
+    assert [p.nome for p in catalogo.listar_projetos()] == ["Hackathon", "Portal novo"]
+    assert "Portal novo" in [s.value for s in at.subheader]
+
+
+@pytest.mark.parametrize(("nome", "mensagem"), [("Hackathon", "Hackathon"), ("  ", "nome")])
+def test_renomear_com_nome_invalido_mostra_erro(app, estado, nome, mensagem):
+    at, catalogo, portal = _com_projetos(app, estado)
+    at.text_input(key=f"nome-{portal.id}").set_value(nome)
+    at.button(key=f"renomear-{portal.id}").click().run()
+    assert mensagem in at.error[0].value
+    assert [p.nome for p in catalogo.listar_projetos()] == ["Hackathon", "Portal"]
+
+
+def test_remover_projeto_pede_confirmacao(app, estado):
+    at, catalogo, portal = _com_projetos(app, estado)
+    assert at.button(key=f"remover-{portal.id}").disabled
+    at.checkbox(key=f"confirmar-{portal.id}").check().run()
+    assert not at.button(key=f"remover-{portal.id}").disabled
+    at.button(key=f"remover-{portal.id}").click().run()
+    assert not at.exception
+    assert [p.nome for p in catalogo.listar_projetos()] == ["Hackathon"]
+    assert "Portal" not in [s.value for s in at.subheader]
 
 
 def test_usuario_sem_papel_nao_ve_as_paginas_de_admin(app):

@@ -1,4 +1,7 @@
-"""Admin › Projetos: agrupa repositórios do inventário em projetos (RF01, B3)."""
+"""Admin › Projetos: cria, renomeia, edita os repositórios e remove projetos (RF01, B3).
+
+Remover um projeto só desfaz as associações; o índice dos repositórios fica.
+"""
 
 import streamlit as st
 
@@ -29,6 +32,16 @@ for projeto in casos.listar_projetos():
     atuais = [r.nome_completo for r in projeto.repositorios]
     with st.container(border=True):
         st.subheader(projeto.nome)
+        with st.container(horizontal=True, vertical_alignment="bottom"):
+            novo_nome = st.text_input("Nome", value=projeto.nome, key=f"nome-{projeto.id}")
+            renomear = st.button("Renomear", icon=":material/edit:", key=f"renomear-{projeto.id}")
+        if renomear:
+            try:
+                casos.renomear_projeto(usuario, projeto.id, novo_nome)
+                st.toast(f"Projeto renomeado para {novo_nome.strip()}.", icon=":material/check:")
+                st.rerun()
+            except ValueError as erro:
+                st.error(str(erro))
         escolhidos = st.multiselect(
             "Repositórios",
             sorted(set(inventario) | set(atuais)),
@@ -40,3 +53,14 @@ for projeto in casos.listar_projetos():
                 usuario, projeto.id, [Repositorio.de_nome_completo(n) for n in escolhidos]
             )
             st.toast(f"Repositórios de {projeto.nome} salvos.", icon=":material/check:")
+        with st.expander("Remover projeto", icon=":material/delete:"):
+            st.caption("Desfaz o projeto. Os repositórios continuam ingeridos e no índice.")
+            confirmado = st.checkbox(
+                f"Confirmo a remoção de {projeto.nome}", key=f"confirmar-{projeto.id}"
+            )
+            if st.button(
+                "Remover", type="primary", disabled=not confirmado, key=f"remover-{projeto.id}"
+            ):
+                casos.remover_projeto(usuario, projeto.id)
+                st.toast(f"Projeto {projeto.nome} removido.", icon=":material/check:")
+                st.rerun()

@@ -1,6 +1,16 @@
 """Converte entidades em linhas de tabela para `st.dataframe`, sem Streamlit."""
 
-from rag_fabrica.dominio import Atividade, Job, LinhaInventario
+from rag_fabrica.dominio import (
+    Atividade,
+    ClasseAtivo,
+    ConsultaRegistrada,
+    EstadoRepositorio,
+    Job,
+    LinhaInventario,
+    Painel,
+    Ramo,
+    TipoJob,
+)
 
 
 def _periodos(atividades: dict[str, Atividade]) -> str:
@@ -53,3 +63,83 @@ def _resumo(resultado: dict | None) -> str:
     if not resultado:
         return ""
     return ", ".join(f"{k}: {v}" for k, v in resultado.items() if k != "erros")
+
+
+def _acao(job: Job) -> str:
+    """O nome da ação na página, a partir do tipo e dos parâmetros do job."""
+    if job.tipo is TipoJob.REMOCAO:
+        return "remover"
+    if job.tipo is TipoJob.INGESTAO and "reprocessar" in job.parametros:
+        return "reindexar" if job.parametros["reprocessar"] else "sincronizar"
+    return "ingerir" if job.tipo is TipoJob.INGESTAO else job.tipo.value
+
+
+def _situacao(estado: EstadoRepositorio) -> str:
+    partes = []
+    if estado.pausado:
+        partes.append("pausado")
+    if estado.ocupado:
+        partes.append(estado.ultimo_job.status.value)
+    if not partes:
+        partes.append("ativo" if estado.indexado else "fora do índice")
+    return ", ".join(partes)
+
+
+def tabela_repositorios(estados: list[EstadoRepositorio]) -> list[dict]:
+    linhas = []
+    for e in estados:
+        indexado, job = e.indexado, e.ultimo_job
+        padrao = next((r for r in indexado.ramos if r.padrao), None) if indexado else None
+        linhas.append(
+            {
+                "Repositório": e.repositorio.nome_completo,
+                "Situação": _situacao(e),
+                "Ramos": len(indexado.ramos) if indexado else None,
+                "Ponta do ramo padrão": f"{padrao.nome}@{(padrao.sha or '')[:7]}" if padrao else "",
+                "Ingerido em": indexado.ingerido_em if indexado else None,
+                "Chunks por classe": " · ".join(
+                    f"{c.value}: {n}" for c, n in sorted(indexado.chunks_por_classe.items())
+                ) if indexado else "",
+                "Último job": f"{_acao(job)} ({job.status.value})" if job else "",
+                # O último progresso fica visível também depois de um erro (SPEC-029, RNF02).
+                "Progresso": job.progresso.descricao if job and job.progresso else "",
+                "Erro": e.erro or "",
+            }
+        )
+    return linhas
+
+
+def tabela_ramos(ramos: list[Ramo]) -> list[dict]:
+    """A ponta de cada ramo na última ingestão, para reproduzir o índice (RNF03)."""
+    return [
+        {"Ramo": r.nome, "Padrão": r.padrao, "SHA da ponta": r.sha or "", "Último commit": r.ultimo_commit}
+        for r in ramos
+    ]
+
+
+def rotulo_classe(classe: ClasseAtivo) -> str:
+    """O código da tese (A1 a A5, na ordem do `Enum`) e o nome da classe (ADR-0015)."""
+    return f"A{list(ClasseAtivo).index(classe) + 1} {classe.value}"
+
+
+def series_do_painel(painel: Painel) -> dict[str, list[dict]]:
+    """As três séries dos gráficos de barras do painel de uso."""
+    return {
+        "dia": [{"Dia": d, "Consultas": n} for d, n in painel.por_dia],
+        "projeto": [{"Projeto": p, "Consultas": n} for p, n in painel.por_projeto],
+        "classe": [{"Classe": rotulo_classe(c), "Consultas": n} for c, n in painel.por_classe],
+    }
+
+
+def tabela_sem_resposta(consultas: list[ConsultaRegistrada]) -> list[dict]:
+    """Sem o texto da pergunta, que o caso de uso nem recebe (RNF04, RF18)."""
+    return [
+        {
+            "Data": c.criada_em.replace(tzinfo=None),
+            "Projeto": c.projeto or "",
+            "Escopo": ", ".join(c.escopo),
+            "Classes": ", ".join(rotulo_classe(k) for k in ClasseAtivo if k in c.classes),
+            "Via": c.origem_abstencao.value if c.origem_abstencao else "",
+        }
+        for c in consultas
+    ]

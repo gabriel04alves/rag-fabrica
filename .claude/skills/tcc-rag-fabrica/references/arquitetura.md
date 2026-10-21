@@ -1,6 +1,6 @@
 # Arquitetura do artefato
 
-Consolidado em 14/10/2026 a partir da especificação do artefato. Nomes de pacote, tabela e collection são sugestões até existirem `ARQUITETURA.md` e as specs no repositório.
+Consolidado em 14/10/2026, com a seção 9 revista em 20/10/2026 (SPEC-009), a partir da especificação do artefato. Nomes de pacote, tabela e collection são sugestões até existirem `ARQUITETURA.md` e as specs no repositório.
 
 ## Sumário
 
@@ -24,7 +24,7 @@ Consolidado em 14/10/2026 a partir da especificação do artefato. Nomes de paco
 | Índice vetorial | ChromaDB local, uma collection por repositório | Decidido |
 | Catálogo, conversas e log | SQLite em modo WAL | Assumido |
 | Camada bruta | Disco: clones e JSON de issues e PRs | Assumido |
-| Embeddings | `gemini-embedding-001`, 768 dimensões | Assumido |
+| Embeddings | `gemini-embedding-2`, 768 dimensões | Fechado (ADR-0020) |
 | Geração | Gemini Flash, versão a escolher e congelar | Pendente |
 | Juiz do RAGAS | Modelo diferente do gerador | Pendente |
 | Avaliação | RAGAS, versão fixada no lock | Decidido |
@@ -36,7 +36,7 @@ Consolidado em 14/10/2026 a partir da especificação do artefato. Nomes de paco
 Os porquês que mais geram dúvida:
 
 - **Python 3.13:** a 3.14 quebra o import do ChromaDB (issue 5996 do chroma-core, por causa da camada de compatibilidade com Pydantic v1), e a 3.15 ainda estava em release candidate no início de outubro de 2026. A 3.13 tem correções de segurança até 2029, o que cobre a defesa.
-- **`gemini-embedding-001` e não o 2:** o `gemini-embedding-2` só existe como preview na Gemini API, e um modelo que muda no meio da avaliação invalida a comparação. Reavaliar só se o id estável sair antes da primeira indexação.
+- **`gemini-embedding-2`:** em 2026-10-18 o modelo saiu do preview e virou estável; substituiu o `gemini-embedding-001` quando a cota diária gratuita acabou (ADR-0020). Ele ignora o `task_type`: a tarefa vai num prefixo do texto.
 - **Streamlit 1.59 ou superior:** é a versão que renderiza mermaid no próprio `st.markdown` e traz `st.mermaid_chart`.
 - **Streamlit puro:** escolhido em outubro de 2026 depois de comparar Gradio, Streamlit + Django, Django com templates, DRF + Vue e DRF + Astro. É o que cabe na semana de interface e cobre os requisitos. Não reabrir.
 
@@ -151,7 +151,7 @@ A tabela `consultas` existe desde o primeiro dia: sem ela não há C4 nem métri
 
 ## 9. Entrega e testes
 
-- **Docker Compose:** app e worker como serviços de longa duração; a avaliação como comando avulso. Volumes para o bronze, o Chroma e o arquivo do catálogo.
-- **Configuração:** `.env` com a chave do Gemini, o token somente leitura do GitHub e as credenciais OIDC do Google; `.env.example` versionado, sem valores.
+- **Docker Compose:** app e worker como serviços de longa duração da mesma imagem (`docker/`); a avaliação como comando avulso (SPEC-010). Um volume nomeado, `dados`, guarda o bronze, o Chroma e o arquivo do catálogo: o SQLite em WAL precisa de lock compartilhado entre os contêineres, o que falha em pasta do host no WSL.
+- **Configuração:** `.env` com a chave do Gemini, o token somente leitura do GitHub e o sal do id pseudônimo; as credenciais OIDC do Google entram com o login (SPEC-014). `.env.example` versionado, sem valores, conferido por teste contra as chaves da composição. O `.env` não entra na imagem.
 - **HTTPS:** obrigatório se bolsistas usarem o sistema, porque o login com Google não aceita endereço público sem HTTPS (RNF10).
 - **Testes (sugestão):** núcleo testado com adaptadores falsos em memória, sem rede; adaptadores reais em testes de integração marcados à parte. É um benefício direto de portas e adaptadores e vale como argumento no Cap. 4.

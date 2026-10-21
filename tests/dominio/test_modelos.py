@@ -111,3 +111,14 @@ def test_localizador_de_discussao_e_commit_e_o_caminho_no_github():
 def test_discussao_so_e_issue_ou_pr():
     with pytest.raises(ValueError):
         Discussao(TipoFonte.COMMIT, 1, "x", "", "open", datetime(2026, 1, 1, tzinfo=UTC), [])
+
+
+def test_fonte_do_chunk_marca_so_o_ramo_que_nao_e_o_padrao():
+    from dataclasses import replace
+
+    from tests.fakes import chunk
+
+    base = replace(chunk("a.py", "x"), ramo="dev")
+    assert base.fonte(ramo_padrao="main").ramo == "dev"
+    assert base.fonte(ramo_padrao="dev").ramo == ""
+    assert base.fonte().ramo == ""

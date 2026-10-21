@@ -1,14 +1,23 @@
 """Caso de uso do worker: executa o próximo job da fila (RF02, RNF02).
 
 Só o worker chama este módulo, porque a ingestão escreve no índice. Toda
-execução termina com status, resultado ou erro gravados em `jobs`.
+execução termina com status, resultado ou erro gravados em `jobs`. Durante a
+ingestão, o último progresso também fica lá (SPEC-029).
 """
 
 from collections.abc import Callable
 from typing import Any
 
-from rag_fabrica.dominio import Job, Repositorio, ResultadoIngestao, StatusJob, TipoJob
-from rag_fabrica.portas import Fila, Relogio
+from rag_fabrica.dominio import (
+    Job,
+    ProgressoIngestao,
+    Repositorio,
+    RepositorioPausado,
+    ResultadoIngestao,
+    StatusJob,
+    TipoJob,
+)
+from rag_fabrica.portas import Catalogo, Fila, Relogio
 
 
 class ExecutarProximoJob:
@@ -17,12 +26,16 @@ class ExecutarProximoJob:
         fila: Fila,
         relogio: Relogio,
         levantar: Callable[[str], dict[str, Any]],
-        ingerir: Callable[[Repositorio, bool], ResultadoIngestao],
+        ingerir: Callable[[Repositorio, bool, Callable[[ProgressoIngestao], None]], ResultadoIngestao],
+        catalogo: Catalogo,
+        remover: Callable[[Repositorio], dict[str, Any]],
     ):
         self._fila = fila
         self._relogio = relogio
         self._levantar = levantar
         self._ingerir = ingerir
+        self._catalogo = catalogo
+        self._remover = remover
 
     def recuperar_interrompidos(self) -> int:
         """Chamado ao iniciar o worker: nenhum job fica em execução para sempre."""
@@ -46,11 +59,23 @@ class ExecutarProximoJob:
             case TipoJob.INVENTARIO:
                 return self._levantar(job.parametros["org"])
             case TipoJob.INGESTAO:
+                repositorio = Repositorio.de_nome_completo(job.parametros["repositorio"])
+                # Pausado depois de enfileirado: o job termina em erro, não some (RNF02).
+                if repositorio in self._catalogo.pausados():
+                    raise RepositorioPausado(f"{repositorio.nome_completo} está pausado; o job não foi executado")
                 reprocessar = bool(job.parametros.get("reprocessar", False))
-                resultado = self._ingerir(
-                    Repositorio.de_nome_completo(job.parametros["repositorio"]), reprocessar
-                )
+                resultado = self._ingerir(repositorio, reprocessar, self._gravar_progresso(job))
                 return resultado_da_ingestao(resultado) | {"reprocessado": reprocessar}
+            case TipoJob.REMOCAO:
+                return self._remover(Repositorio.de_nome_completo(job.parametros["repositorio"]))
+
+    def _gravar_progresso(self, job: Job) -> Callable[[ProgressoIngestao], None]:
+        """O único caminho que escreve o progresso em `jobs`: só o worker (SPEC-029)."""
+
+        def gravar(progresso: ProgressoIngestao) -> None:
+            self._fila.registrar_progresso(job.id, progresso, self._relogio.agora())
+
+        return gravar
 
 
 def resultado_da_ingestao(resultado: ResultadoIngestao) -> dict[str, Any]:
@@ -64,5 +89,13 @@ def resultado_da_ingestao(resultado: ResultadoIngestao) -> dict[str, Any]:
         "ativos_por_tipo": {t.value: n for t, n in resultado.ativos_por_tipo.items()},
         "segredos_mascarados": resultado.segredos_mascarados,
         "discussoes_truncadas": resultado.discussoes_truncadas,
+        "commits_sem_handle": resultado.commits_sem_handle,
         "indice": resultado.parametros_indice,
+        # Todos os ramos (SPEC-024): as pontas reproduzem o índice (RNF03).
+        "ramos": {r.nome: r.sha for r in indexado.ramos},
+        "ramo_padrao": next((r.nome for r in indexado.ramos if r.padrao), None),
+        "blobs_distintos": resultado.blobs_distintos,
+        "arquivos_por_classe": {c.value: n for c, n in resultado.arquivos_por_classe.items()},
+        "chunks": sum(indexado.chunks_por_classe.values()),
+        "textos_embeddados": resultado.textos_embeddados,
     }

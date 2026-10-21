@@ -3,9 +3,12 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
+
+if TYPE_CHECKING:
+    from rag_fabrica.dominio.inventario import Ramo
 
 
 class TipoFonte(StrEnum):
@@ -16,6 +19,7 @@ class TipoFonte(StrEnum):
     ISSUE = "issue"
     PR = "pr"
     COMMIT = "commit"
+    AUTORIA = "autoria"  # resumo de quem trabalhou no repositório ou num diretório (A5)
 
     @property
     def e_arquivo(self) -> bool:
@@ -45,19 +49,29 @@ class Repositorio:
 
 @dataclass(frozen=True)
 class Arquivo:
-    """Arquivo lido da camada bruta, antes da seleção."""
+    """Uma versão de arquivo lida da camada bruta, antes da seleção.
+
+    A identidade é o par caminho e blob: o mesmo arquivo igual em vários ramos
+    vem uma vez só, com os ramos em que aparece (ADR-0017).
+    """
 
     caminho: str
     conteudo: str
+    blob: str = ""
+    ramos: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class Captura:
-    """Estado de um repositório na camada bruta: o SHA e os arquivos dele."""
+    """Estado de um repositório na camada bruta: os ramos e as versões de arquivo.
+
+    O `sha` é a ponta do ramo padrão, que issues e PRs citam.
+    """
 
     repositorio: Repositorio
     sha: str
     arquivos: list[Arquivo]
+    ramos: list["Ramo"] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -67,11 +81,12 @@ class Comentario:
     corpo: str
     criado_em: datetime
     caminho: str | None = None
+    autor: str | None = None  # login do GitHub; nulo se a conta foi apagada
 
 
 @dataclass(frozen=True)
 class Discussao:
-    """Issue ou PR, sem autor: a autoria é da SPEC-008 (RNF04)."""
+    """Issue ou PR, com o login do GitHub de quem abriu (RF13, RNF04)."""
 
     tipo: TipoFonte
     numero: int
@@ -82,6 +97,7 @@ class Discussao:
     comentarios: list[Comentario]
     # Falso quando a API tinha mais comentários do que a consulta trouxe.
     completa: bool = True
+    autor: str | None = None  # login do GitHub
 
     def __post_init__(self) -> None:
         if self.tipo not in (TipoFonte.ISSUE, TipoFonte.PR):
@@ -95,12 +111,13 @@ class Discussao:
 
 @dataclass(frozen=True)
 class MensagemCommit:
-    """Mensagem de um commit, sem autor (RNF04)."""
+    """Mensagem de um commit. O autor é um id opaco, nunca o e-mail (RNF04)."""
 
     sha: str
     data: datetime
     mensagem: str
     arquivos: list[str]
+    autor: str = ""  # hash do e-mail, feito no adaptador git
 
     @property
     def localizador(self) -> str:
@@ -118,6 +135,11 @@ class Ativo:
     texto: str
     # Repetido no início de cada chunk depois do primeiro, como "Issue #12: título".
     cabecalho: str = ""
+    # Só de arquivo: o blob, os ramos que o contêm e o ramo cujo SHA é citado.
+    blob: str = ""
+    ramos: tuple[str, ...] = ()
+    ramo: str = ""
+    autores: tuple[str, ...] = ()  # de arquivo e de commit, pelo handle (RF13)
 
 
 @dataclass(frozen=True)
@@ -129,6 +151,7 @@ class RepositorioIndexado:
     colecao: str
     chunks_por_classe: dict[ClasseAtivo, int]
     ingerido_em: datetime
+    ramos: list["Ramo"] = field(default_factory=list)  # com as pontas (RNF03)
 
 
 @dataclass(frozen=True)
@@ -142,8 +165,14 @@ class Fonte:
     linha_final: int
     classe: ClasseAtivo
     tipo_fonte: TipoFonte
+    ramo: str = ""  # só quando não é o padrão: código de outro ramo não parece o atual
+    autores: tuple[str, ...] = ()  # handles do GitHub (RF13)
 
     def permalink(self) -> str:
+        if self.tipo_fonte is TipoFonte.AUTORIA:
+            # O histórico do diretório no SHA ingerido; sem diretório, o do repositório.
+            diretorio = self.caminho.removeprefix("autoria").strip("/")
+            return f"{self.repositorio.url}/commits/{self.sha}" + (f"/{diretorio}" if diretorio else "")
         if not self.tipo_fonte.e_arquivo:
             # O caminho de issue, PR e commit já é o caminho no GitHub.
             return f"{self.repositorio.url}/{self.caminho}"
@@ -162,7 +191,11 @@ class Fonte:
                 return f"PR #{numero}"
             case TipoFonte.COMMIT:
                 return f"commit {numero[:7]}"
-        return f"{self.caminho}, L{self.linha_inicial}–L{self.linha_final}"
+            case TipoFonte.AUTORIA:
+                diretorio = self.caminho.removeprefix("autoria").strip("/")
+                return f"autoria de {diretorio}/" if diretorio else "autoria do repositório"
+        rotulo = f"{self.caminho}, L{self.linha_inicial}–L{self.linha_final}"
+        return f"{rotulo} (ramo {self.ramo})" if self.ramo else rotulo
 
 
 @dataclass(frozen=True)
@@ -176,12 +209,20 @@ class Chunk:
     texto: str
     hash_ativo: str
     tipo_fonte: TipoFonte
+    blob: str = ""
+    ramos: tuple[str, ...] = ()
+    ramo: str = ""
+    autores: tuple[str, ...] = ()  # handles de quem mais mexeu no caminho (A5)
 
     @property
     def id(self) -> str:
-        return f"{self.caminho}:{self.linha_inicial}-{self.linha_final}"
+        """O blob entra no id: o mesmo caminho pode ter outra versão noutro ramo."""
+        versao = f"@{self.blob[:12]}" if self.blob else ""
+        return f"{self.caminho}{versao}:{self.linha_inicial}-{self.linha_final}"
 
-    def fonte(self) -> Fonte:
+    def fonte(self, ramo_padrao: str = "") -> Fonte:
+        """Sem o ramo padrão conhecido, a fonte fica sem ramo."""
+        fora_do_padrao = bool(ramo_padrao) and self.ramo not in ("", ramo_padrao)
         return Fonte(
             repositorio=self.repositorio,
             caminho=self.caminho,
@@ -190,6 +231,8 @@ class Chunk:
             linha_final=self.linha_final,
             classe=self.classe,
             tipo_fonte=self.tipo_fonte,
+            ramo=self.ramo if fora_do_padrao else "",
+            autores=self.autores,
         )
 
 
@@ -203,6 +246,22 @@ class ResultadoIngestao:
     segredos_mascarados: int
     discussoes_truncadas: int
     parametros_indice: dict[str, Any]  # como o HNSW da collection (RNF03)
+    blobs_distintos: int = 0  # versões de arquivo, pelo par caminho e blob
+    # Caminhos distintos por classe: o arquivo, não a versão (métrica C1).
+    arquivos_por_classe: dict[ClasseAtivo, int] = field(default_factory=dict)
+    textos_embeddados: int = 0  # o custo de embedding da ingestão
+    commits_sem_handle: int = 0  # autor sem conta no GitHub ligada ao e-mail (RF13)
+
+
+@dataclass(frozen=True)
+class Estimativa:
+    """O custo de uma ingestão antes de embeddar (SPEC-024, pendência da cota)."""
+
+    ramos: int
+    blobs_distintos: int
+    chunks: int
+    textos_a_embeddar: int  # textos distintos, que é o que a cota conta
+    caracteres: int  # dos textos distintos, para estimar tokens
 
 
 @dataclass(frozen=True)
@@ -213,17 +272,36 @@ class Trecho:
     distancia: float
 
 
+class OrigemAbstencao(StrEnum):
+    """De onde veio a abstenção (RF14, revisão da SPEC-007)."""
+
+    LIMIAR = "limiar"  # nenhum trecho abaixo do limiar do perfil; o LLM não foi chamado
+    MODELO = "modelo"  # o modelo abriu a resposta com o marcador de falta de evidência
+
+
 @dataclass(frozen=True)
 class Resposta:
     texto: str
     fontes: list[Fonte]
     # Falso quando o modelo não citou nada e as fontes são os trechos consultados.
     fontes_citadas: bool = True
+    abstencao: bool = False  # sem evidência que responda (RF14)
+    origem_abstencao: OrigemAbstencao | None = None
+    autores_sugeridos: tuple[str, ...] = ()  # na abstenção, quem trabalhou na área (RF14)
+
+
+@dataclass(frozen=True)
+class Geracao:
+    """Texto gerado e tokens gastos, quando o provedor informa (RF16)."""
+
+    texto: str
+    tokens_entrada: int | None = None
+    tokens_saida: int | None = None
 
 
 @dataclass(frozen=True)
 class Consulta:
-    """Registro de uma pergunta respondida (RF16, parcial)."""
+    """Registro de uma pergunta, respondida ou não (RF16, RNF03, RNF04, RNF09)."""
 
     pergunta: str
     repositorios: list[str]
@@ -231,3 +309,14 @@ class Consulta:
     modelo: str
     latencia_ms: int
     criada_em: datetime = field(compare=False)
+    usuario: str = ""  # id pseudônimo, nunca o e-mail (RNF04)
+    perfil_versao: int | None = None
+    embedder: str = ""  # o modelo que gerou o índice consultado
+    resposta: Resposta | None = None
+    tokens_entrada: int | None = None
+    tokens_saida: int | None = None
+    erro: str | None = None  # a falha também fica registrada (C4)
+    projeto_id: int | None = None
+    projeto: str | None = None  # o nome na hora da consulta: projetos podem ser renomeados
+    conversa_id: int | None = None
+    pergunta_reescrita: str | None = None  # a pergunta autônoma que foi à busca (RF06)

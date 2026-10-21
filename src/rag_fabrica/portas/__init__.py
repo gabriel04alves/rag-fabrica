@@ -13,12 +13,19 @@ from rag_fabrica.dominio import (
     Chunk,
     Commit,
     Consulta,
+    ConsultaRegistrada,
+    Conversa,
     Discussao,
     Discussoes,
+    Geracao,
     Job,
     LinhaInventario,
+    Mensagem,
     MensagemCommit,
     MetadadosRepositorio,
+    ParametrosPerfil,
+    Perfil,
+    ProgressoIngestao,
     Projeto,
     Ramo,
     Repositorio,
@@ -75,6 +82,17 @@ class Rastreador(Protocol):
 
 
 @runtime_checkable
+class Identidades(Protocol):
+    """Login do GitHub do autor de cada commit, sem e-mail (RF13, RNF04)."""
+
+    def logins(
+        self, repositorio: Repositorio, shas: Sequence[str], atualizar: bool = True
+    ) -> dict[str, str | None]:
+        """Nulo para quem não tem conta ligada. Sem `atualizar`, lê só a camada bruta (ADR-0009)."""
+        ...
+
+
+@runtime_checkable
 class Embedder(Protocol):
     @property
     def nome(self) -> str:
@@ -94,6 +112,10 @@ class IndiceVetorial(Protocol):
         """Recria a collection com estes chunks. Só o worker chama."""
         ...
 
+    def remover(self, colecao: str) -> None:
+        """Apaga a collection, se existe. Só o worker chama."""
+        ...
+
     def buscar(self, colecao: str, vetor: Vetor, k: int) -> list[Trecho]:
         """Os k trechos mais próximos, em ordem crescente de distância cosseno."""
         ...
@@ -105,10 +127,9 @@ class IndiceVetorial(Protocol):
 
 @runtime_checkable
 class Gerador(Protocol):
-    @property
-    def modelo(self) -> str: ...
-
-    def gerar(self, instrucoes: str, conteudo: str) -> str: ...
+    def gerar(self, instrucoes: str, conteudo: str, modelo: str, temperatura: float) -> Geracao:
+        """Modelo e temperatura vêm do perfil ativo, a cada chamada (RF09, ADR-0021)."""
+        ...
 
 
 @runtime_checkable
@@ -117,7 +138,19 @@ class Catalogo(Protocol):
 
     def listar_repositorios(self) -> list[RepositorioIndexado]: ...
 
+    def pausar(self, repositorio: Repositorio, pausado: bool) -> None: ...
+
+    def pausados(self) -> set[Repositorio]: ...
+
+    def remover_repositorio(self, repositorio: Repositorio) -> str | None:
+        """Tira o repositório do índice, dos projetos e da pausa; devolve a collection que havia."""
+        ...
+
     def registrar_consulta(self, consulta: Consulta) -> None: ...
+
+    def listar_consultas(self, desde: datetime | None) -> list[ConsultaRegistrada]:
+        """Consultas criadas a partir de `desde`, ou todas; só leitura (RF16)."""
+        ...
 
     def salvar_inventario(self, linhas: Sequence[LinhaInventario]) -> None:
         """Substitui o levantamento anterior."""
@@ -131,6 +164,14 @@ class Catalogo(Protocol):
 
     def associar(self, projeto_id: int, repositorios: Sequence[Repositorio]) -> None:
         """Substitui os repositórios do projeto."""
+        ...
+
+    def renomear_projeto(self, projeto_id: int, nome: str) -> None:
+        """Levanta `ValueError` se o nome já existe."""
+        ...
+
+    def remover_projeto(self, projeto_id: int) -> None:
+        """Desfaz as associações do projeto; repositórios e índice ficam intactos."""
         ...
 
     def listar_projetos(self) -> list[Projeto]: ...
@@ -152,6 +193,13 @@ class Fila(Protocol):
 
     def falhar(self, job_id: int, erro: str, concluido_em: datetime) -> None: ...
 
+    def registrar_progresso(self, job_id: int, progresso: ProgressoIngestao, em: datetime) -> None:
+        """Grava o último progresso de um job em execução; num job encerrado, não faz nada.
+
+        Só o worker chama (SPEC-029). Encerrar o job não apaga o progresso.
+        """
+        ...
+
     def interromper_executando(self, concluido_em: datetime) -> int:
         """Marca como erro os jobs que ficaram em execução; devolve quantos."""
         ...
@@ -161,6 +209,61 @@ class Fila(Protocol):
     def listar(self, limite: int) -> list[Job]:
         """Os mais recentes primeiro."""
         ...
+
+    def ultimos_por_repositorio(self) -> dict[str, Job]:
+        """O job mais recente de cada repositório, pelo nome completo."""
+        ...
+
+
+@runtime_checkable
+class Conversas(Protocol):
+    """Conversas do chat e suas mensagens (RF06). O dono é conferido no núcleo."""
+
+    def criar(
+        self,
+        usuario: str,
+        projeto_id: int,
+        projeto: str,
+        repositorios: Sequence[Repositorio],
+        titulo: str,
+        criada_em: datetime,
+    ) -> Conversa: ...
+
+    def obter(self, conversa_id: int) -> Conversa | None: ...
+
+    def listar(self, usuario: str) -> list[Conversa]:
+        """As do usuário, as mais recentes primeiro."""
+        ...
+
+    def acrescentar(self, conversa_id: int, mensagens: Sequence[Mensagem]) -> None: ...
+
+    def mensagens(self, conversa_id: int) -> list[Mensagem]:
+        """Na ordem em que foram gravadas."""
+        ...
+
+
+@runtime_checkable
+class Perfis(Protocol):
+    """Versões do perfil, imutáveis (RF09, RNF03)."""
+
+    def ativo(self) -> Perfil | None:
+        """A versão mais recente, ou `None` antes da semente."""
+        ...
+
+    def criar_versao(self, parametros: ParametrosPerfil, criado_em: datetime) -> Perfil:
+        """Grava a versão seguinte; as anteriores nunca mudam."""
+        ...
+
+    def listar(self) -> list[Perfil]:
+        """Da mais antiga à mais recente."""
+        ...
+
+
+@runtime_checkable
+class Pseudonimizador(Protocol):
+    """Id estável e opaco do usuário para o log (RNF04)."""
+
+    def pseudonimo(self, id_usuario: str) -> str: ...
 
 
 @runtime_checkable
@@ -175,12 +278,16 @@ class Relogio(Protocol):
 __all__ = [
     "Catalogo",
     "Coletor",
+    "Conversas",
     "Embedder",
     "Fila",
     "Gerador",
     "Historico",
+    "Identidades",
     "IndiceVetorial",
     "Organizacao",
+    "Perfis",
+    "Pseudonimizador",
     "Rastreador",
     "Relogio",
     "Vetor",

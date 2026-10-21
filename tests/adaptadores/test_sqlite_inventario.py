@@ -73,7 +73,7 @@ def test_migracao_002_preserva_o_catalogo_da_spec_001(caminho):
         RepositorioIndexado(fakes.REPO, "abc", "col", {ClasseAtivo.CODIGO: 3}, INSTANTE)
     ]
     with sqlite3.connect(caminho) as conexao:
-        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 5
+        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 11
 
 
 def test_inventario_salvo_e_lido(caminho):
@@ -163,3 +163,37 @@ def test_novo_levantamento_substitui_as_pontas(caminho):
     assert catalogo.listar_inventario()[0].pontas == []
     with sqlite3.connect(caminho) as conexao:
         assert conexao.execute("SELECT count(*) FROM inventario_ramos").fetchone()[0] == 0
+
+
+def test_renomear_projeto(caminho):
+    catalogo = CatalogoSqlite(caminho)
+    portal = catalogo.criar_projeto("Portal", INSTANTE)
+    catalogo.criar_projeto("Hackathon", INSTANTE)
+    catalogo.renomear_projeto(portal.id, "Portal novo")
+    catalogo.renomear_projeto(portal.id, "Portal novo")  # o próprio nome não conflita
+    assert [p.nome for p in catalogo.listar_projetos()] == ["Hackathon", "Portal novo"]
+    with pytest.raises(ValueError, match="Hackathon"):
+        catalogo.renomear_projeto(portal.id, "Hackathon")
+
+
+def test_remover_projeto_desfaz_associacoes_e_mantem_repositorios(caminho):
+    catalogo = CatalogoSqlite(caminho)
+    catalogo.salvar_inventario([_linha(), _linha(OUTRO)])
+    catalogo.registrar_repositorio(
+        RepositorioIndexado(fakes.REPO, "abc", "col", {ClasseAtivo.CODIGO: 3}, INSTANTE)
+    )
+    portal = catalogo.criar_projeto("Portal", INSTANTE)
+    outro = catalogo.criar_projeto("Outro", INSTANTE)
+    catalogo.associar(portal.id, [fakes.REPO, OUTRO])
+    catalogo.associar(outro.id, [fakes.REPO])
+    indexados = catalogo.listar_repositorios()
+
+    catalogo.remover_projeto(portal.id)
+
+    assert [(p.nome, p.repositorios) for p in catalogo.listar_projetos()] == [("Outro", [fakes.REPO])]
+    assert catalogo.listar_repositorios() == indexados
+    assert len(catalogo.listar_inventario()) == 2
+    with sqlite3.connect(caminho) as conexao:
+        assert conexao.execute(
+            "SELECT COUNT(*) FROM projeto_repositorios WHERE projeto_id = ?", (portal.id,)
+        ).fetchone()[0] == 0

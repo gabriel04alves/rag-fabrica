@@ -19,10 +19,7 @@ class IndiceChroma:
     def substituir(
         self, colecao: str, chunks: Sequence[Chunk], vetores: Sequence[list[float]]
     ) -> None:
-        try:
-            self._cliente.delete_collection(colecao)
-        except NotFoundError:
-            pass
+        self.remover(colecao)
         # Sem embedding_function: os vetores vêm prontos do Embedder, e o padrão
         # do Chroma baixaria um modelo ONNX.
         collection = self._cliente.create_collection(
@@ -37,6 +34,13 @@ class IndiceChroma:
                 documents=[c.texto for c in parte],
                 metadatas=[_metadados(c) for c in parte],
             )
+
+    def remover(self, colecao: str) -> None:
+        """Apaga a collection; a que não existe já está removida."""
+        try:
+            self._cliente.delete_collection(colecao)
+        except NotFoundError:
+            pass
 
     def buscar(self, colecao: str, vetor: list[float], k: int) -> list[Trecho]:
         resultado = self._collection(colecao).query(
@@ -66,7 +70,7 @@ class IndiceChroma:
 
 
 def _metadados(chunk: Chunk) -> dict:
-    return {
+    metadados = {
         "owner": chunk.repositorio.owner,
         "repositorio": chunk.repositorio.nome,
         "caminho": chunk.caminho,
@@ -76,7 +80,15 @@ def _metadados(chunk: Chunk) -> dict:
         "linha_inicial": chunk.linha_inicial,
         "linha_final": chunk.linha_final,
         "hash_ativo": chunk.hash_ativo,
+        "blob": chunk.blob,
+        "ramo_citado": chunk.ramo,
     }
+    # O Chroma recusa lista vazia: issue, PR e commit ficam sem `ramos`.
+    if chunk.ramos:
+        metadados["ramos"] = list(chunk.ramos)
+    if chunk.autores:
+        metadados["autores"] = list(chunk.autores)
+    return metadados
 
 
 def _chunk(texto: str, meta: dict) -> Chunk:
@@ -90,4 +102,9 @@ def _chunk(texto: str, meta: dict) -> Chunk:
         texto=texto,
         hash_ativo=meta["hash_ativo"],
         tipo_fonte=TipoFonte(meta["tipo_fonte"]),
+        # Collections anteriores à SPEC-024 não têm estes metadados.
+        blob=meta.get("blob", ""),
+        ramos=tuple(meta.get("ramos", ())),
+        ramo=meta.get("ramo_citado", ""),
+        autores=tuple(meta.get("autores", ())),  # anteriores à SPEC-008 vêm sem
     )

@@ -6,11 +6,12 @@ from datetime import UTC, datetime
 import chromadb
 
 from rag_fabrica.adaptadores.chroma import IndiceChroma
-from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, FilaSqlite
+from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, FilaSqlite, PerfisSqlite
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
+from rag_fabrica.aplicacao.remocao import RemoverRepositorio
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.responder import Responder
-from rag_fabrica.dominio import Discussao, MensagemCommit, StatusJob, TipoFonte, TipoJob
+from rag_fabrica.dominio import Discussao, MensagemCommit, Papel, StatusJob, TipoFonte, TipoJob, Usuario
 from tests import fakes
 
 # Token falso no formato do GitHub, montado em partes.
@@ -24,9 +25,16 @@ def test_token_plantado_nao_chega_ao_indice_nem_ao_sqlite(tmp_path):
     indice = IndiceChroma(tmp_path / "chroma")
     embedder = fakes.EmbedderFalso()
     ingerir = Ingerir(
-        fakes.ColetorFalso({
-            "README.md": "# Portal\nComo configurar o login.",
-            "src/config.py": f"GITHUB_TOKEN = '{TOKEN}'\n",
+        fakes.ColetorFalso(por_ramo={
+            "main": {
+                "README.md": "# Portal\nComo configurar o login.",
+                "src/config.py": f"GITHUB_TOKEN = '{TOKEN}'\n",
+            },
+            # o segredo só no dev também é mascarado (SPEC-024)
+            "dev": {
+                "README.md": "# Portal\nComo configurar o login.",
+                "src/deploy.py": f"TOKEN_DEPLOY = '{TOKEN}'\n",
+            },
         }),
         embedder, indice, catalogo, fakes.RelogioFalso(),
         historico=fakes.HistoricoFalso({}, mensagens={fakes.REPO.nome_completo: [
@@ -37,17 +45,22 @@ def test_token_plantado_nao_chega_ao_indice_nem_ao_sqlite(tmp_path):
                       "closed", DATA, []),
         ]),
     )
-    executar = ExecutarProximoJob(fila, fakes.RelogioFalso(), lambda org: {}, ingerir)
+    executar = ExecutarProximoJob(
+        fila, fakes.RelogioFalso(), lambda org: {}, ingerir, catalogo, RemoverRepositorio(indice, catalogo)
+    )
     job = fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", DATA)
     concluido = executar()
     assert concluido.status is StatusJob.CONCLUIDO
-    # arquivo, issue e commit: a contagem entra no diagnóstico (Cap. 5)
-    assert concluido.resultado["segredos_mascarados"] == 3
+    # dois arquivos, issue e commit: a contagem entra no diagnóstico (Cap. 5)
+    assert concluido.resultado["segredos_mascarados"] == 4
 
     # uma consulta também passa pelo SQLite
-    Responder(embedder, indice, fakes.GeradorFalso("Veja [1]."), catalogo, fakes.RelogioFalso())(
-        "Por que o login quebrou?", catalogo.listar_repositorios()
-    )
+    perfis = PerfisSqlite(banco)
+    perfis.criar_versao(fakes.PARAMETROS, DATA)
+    Responder(
+        embedder, indice, fakes.GeradorFalso("Veja [1]."), catalogo, fakes.RelogioFalso(),
+        perfis, fakes.PseudonimizadorFalso(),
+    )(Usuario("admin-local", Papel.ADMIN), "Por que o login quebrou?", catalogo.listar_repositorios())
 
     [indexado] = catalogo.listar_repositorios()
     colecao = chromadb.PersistentClient(path=str(tmp_path / "chroma")).get_collection(
@@ -57,6 +70,8 @@ def test_token_plantado_nao_chega_ao_indice_nem_ao_sqlite(tmp_path):
     assert {m["tipo_fonte"] for m in tudo["metadatas"]} == {"doc", "codigo", "issue", "commit"}
     assert all(TOKEN not in d for d in tudo["documents"])
     assert all(TOKEN not in str(m) for m in tudo["metadatas"])
+    deploy = [m for m in tudo["metadatas"] if m["caminho"] == "src/deploy.py"]
+    assert deploy and all(m["classe"] == "codigo" and m["sha"] == "ponta-dev" for m in deploy)
 
     for arquivo in tmp_path.glob("catalogo.db*"):  # inclui o -wal
         assert TOKEN.encode() not in arquivo.read_bytes(), arquivo.name

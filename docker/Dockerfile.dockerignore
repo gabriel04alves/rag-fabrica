@@ -1,0 +1,23 @@
+# Lido pelo BuildKit por estar ao lado do Dockerfile; os caminhos são relativos
+# ao contexto, a raiz do repositório.
+
+# Segredos ficam fora da imagem; chegam só em tempo de execução (RNF05).
+.env
+.env.*
+!.env.example
+
+# Dados locais: no contêiner, ficam no volume `dados` (SPEC-009).
+dados/
+
+# Ambiente e caches do desenvolvimento
+.venv/
+.git/
+**/__pycache__/
+.pytest_cache/
+.import_linter_cache/
+
+# Fora do que o app e o worker executam
+.claude/
+.github/
+docs/
+tests/

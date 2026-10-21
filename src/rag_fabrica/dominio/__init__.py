@@ -1,6 +1,7 @@
 """Domínio: entidades e taxonomia, sem dependência de tecnologia."""
 
 from rag_fabrica.dominio.acesso import AcessoNegado, Papel, Usuario
+from rag_fabrica.dominio.conversa import Conversa, Mensagem, PapelMensagem
 from rag_fabrica.dominio.inventario import (
     Atividade,
     Commit,
@@ -10,9 +11,20 @@ from rag_fabrica.dominio.inventario import (
     Ramo,
     ano,
     atividade_por_periodo,
+    ramo_citavel,
     semestre,
 )
-from rag_fabrica.dominio.jobs import Job, Projeto, StatusJob, TipoJob
+from rag_fabrica.dominio.jobs import (
+    EstadoRepositorio,
+    EtapaIngestao,
+    Job,
+    ProgressoIngestao,
+    Projeto,
+    RepositorioOcupado,
+    RepositorioPausado,
+    StatusJob,
+    TipoJob,
+)
 from rag_fabrica.dominio.modelos import (
     Arquivo,
     Ativo,
@@ -21,8 +33,11 @@ from rag_fabrica.dominio.modelos import (
     Comentario,
     Consulta,
     Discussao,
+    Estimativa,
     Fonte,
+    Geracao,
     MensagemCommit,
+    OrigemAbstencao,
     Repositorio,
     RepositorioIndexado,
     Resposta,
@@ -30,9 +45,12 @@ from rag_fabrica.dominio.modelos import (
     TipoFonte,
     Trecho,
 )
+from rag_fabrica.dominio.painel import ConsultaRegistrada, Painel
+from rag_fabrica.dominio.perfil import DISTANCIA_MAXIMA, ParametrosPerfil, Perfil
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
 __all__ = [
+    "DISTANCIA_MAXIMA",
     "AcessoNegado",
     "Arquivo",
     "Atividade",
@@ -43,18 +61,33 @@ __all__ = [
     "Comentario",
     "Commit",
     "Consulta",
+    "ConsultaRegistrada",
+    "Conversa",
     "Discussao",
     "Discussoes",
+    "EstadoRepositorio",
+    "EtapaIngestao",
+    "Estimativa",
     "Fonte",
+    "Geracao",
     "Job",
     "LinhaInventario",
+    "Mensagem",
     "MensagemCommit",
     "MetadadosRepositorio",
+    "OrigemAbstencao",
+    "Painel",
     "Papel",
+    "PapelMensagem",
+    "ParametrosPerfil",
+    "Perfil",
+    "ProgressoIngestao",
     "Projeto",
     "Ramo",
     "Repositorio",
     "RepositorioIndexado",
+    "RepositorioOcupado",
+    "RepositorioPausado",
     "Resposta",
     "ResultadoIngestao",
     "StatusJob",
@@ -64,5 +97,6 @@ __all__ = [
     "Usuario",
     "ano",
     "atividade_por_periodo",
+    "ramo_citavel",
     "semestre",
 ]

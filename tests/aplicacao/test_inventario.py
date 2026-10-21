@@ -156,3 +156,21 @@ def test_csv_dos_ramos_reproduz_as_pontas(levantar, catalogo):
     ]
     assert linhas[0]["ultimo_commit"].startswith("2025-02-10")
     assert linhas[0]["levantado_em"]
+
+
+def test_inventario_mede_arquivos_e_linhas_so_no_ramo_padrao(catalogo):
+    """O inventário da SPEC-002 continua no ramo padrão (fora do escopo da SPEC-024)."""
+
+    class ColetorDeRamos:
+        def capturar(self, repositorio):
+            return fakes.ColetorFalso(por_ramo={
+                "main": {"src/app.py": "x = 1\n"},
+                "dev": {"src/app.py": "x = 1\ny = 2\n", "src/novo.py": "z = 3\n"},
+            }).capturar(repositorio)
+
+    organizacao = fakes.OrganizacaoFalsa([MetadadosRepositorio(fakes.REPO, "publico", "Python")])
+    LevantarInventario(
+        organizacao, ColetorDeRamos(), fakes.HistoricoFalso({}), catalogo, fakes.RelogioFalso()
+    )("fabrica-ifc")
+    [portal] = catalogo.listar_inventario()
+    assert (portal.arquivos, portal.linhas_codigo) == (1, 1)

@@ -23,6 +23,8 @@ if casos.usuario.e_admin:
     paginas["Admin"] = [
         st.Page("app_pages/inventario.py", title="Inventário", icon=":material/inventory_2:"),
         st.Page("app_pages/projetos.py", title="Projetos", icon=":material/folder:"),
+        st.Page("app_pages/repositorios.py", title="Repositórios", icon=":material/database:"),
+        st.Page("app_pages/painel.py", title="Painel", icon=":material/monitoring:"),
     ]
 
 st.navigation(paginas, position="top").run()

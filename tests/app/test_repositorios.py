@@ -1,0 +1,210 @@
+"""Admin › Repositórios com AppTest e serviços falsos (SPEC-005, RF02)."""
+
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+import streamlit as st
+from streamlit.testing.v1 import AppTest
+
+from rag_fabrica import composicao
+from rag_fabrica.app.tabelas import tabela_ramos, tabela_repositorios
+from rag_fabrica.dominio import (
+    ClasseAtivo,
+    EstadoRepositorio,
+    EtapaIngestao,
+    Job,
+    Papel,
+    ProgressoIngestao,
+    Ramo,
+    Repositorio,
+    RepositorioIndexado,
+    StatusJob,
+    TipoJob,
+    Usuario,
+)
+from tests import fakes
+from tests.app.servicos import servicos_falsos
+
+APP = str(Path(__file__).resolve().parents[2] / "src" / "rag_fabrica" / "app" / "main.py")
+PAGINA = "app_pages/repositorios.py"
+FRONT = Repositorio("fabrica-ifc", "portal-front")
+INSTANTE = datetime(2026, 10, 18, 12, 0, tzinfo=UTC)
+RAMOS = [
+    Ramo("main", INSTANTE, True, "a" * 40),
+    Ramo("dev", INSTANTE, False, "b" * 40),
+]
+
+
+def _indexado(repo=fakes.REPO):
+    return RepositorioIndexado(
+        repo, "a" * 40, f"col-{repo.nome}",
+        {ClasseAtivo.CODIGO: 5, ClasseAtivo.RACIOCINIO: 2}, INSTANTE, list(RAMOS),
+    )
+
+
+@pytest.fixture
+def estado():
+    catalogo, fila = fakes.CatalogoFalso(), fakes.FilaFalsa()
+    catalogo.registrar_repositorio(_indexado())
+    return catalogo, fila
+
+
+@pytest.fixture
+def app(monkeypatch):
+    def iniciar(servicos):
+        st.cache_resource.clear()
+        monkeypatch.setattr(composicao, "carregar_configuracao", lambda: None)
+        monkeypatch.setattr(composicao, "montar_app", lambda _: servicos)
+        at = AppTest.from_file(APP, default_timeout=10).run()
+        return at.switch_page(PAGINA).run()
+
+    return iniciar
+
+
+def _tela(at) -> str:
+    return " ".join(str(d.value.to_dict()) for d in at.dataframe)
+
+
+def test_mostra_pontas_contagem_e_erro(app, estado):
+    catalogo, fila = estado
+    job = fila.enfileirar(TipoJob.REMOCAO, {"repositorio": FRONT.nome_completo}, "admin-local", INSTANTE)
+    fila.falhar(job.id, "collection travada", INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert not at.exception
+    tabela = at.dataframe[0].value
+    assert list(tabela["Repositório"]) == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
+    assert tabela.iloc[0]["Chunks por classe"] == "codigo: 5 · raciocinio: 2"
+    assert tabela.iloc[0]["Ramos"] == 2
+    assert tabela.iloc[1]["Erro"] == "collection travada"
+    ramos = at.dataframe[1].value  # o selecionado é o primeiro
+    assert list(ramos["Ramo"]) == ["main", "dev"]
+    assert list(ramos["SHA da ponta"]) == ["a" * 40, "b" * 40]
+
+
+def test_sincronizar_e_reindexar_gravam_jobs(app, estado):
+    catalogo, fila = estado
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    at.button(key="sincronizar").click().run()
+    assert not at.exception
+    [job] = fila.listar(10)
+    assert job.parametros == {"repositorio": "fabrica-ifc/portal", "reprocessar": False}
+
+    fila.concluir(job.id, {}, INSTANTE)  # o worker terminou
+    at.run()
+    at.button(key="reindexar").click().run()
+    assert fila.listar(1)[0].parametros == {"repositorio": "fabrica-ifc/portal", "reprocessar": True}
+
+
+def test_segundo_pedido_mostra_aviso(app, estado):
+    catalogo, fila = estado
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    at.button(key="sincronizar").click().run()
+    assert at.button(key="sincronizar").disabled  # ocupado
+    at.checkbox(key="confirmar-remocao").check().run()
+    at.button(key="remover").click().run()
+    assert not at.exception
+    assert len(fila.listar(10)) == 1
+    assert "já tem o job" in at.warning[0].value
+
+
+def test_pausar_e_retomar(app, estado):
+    catalogo, fila = estado
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    at.button(key="pausar").click().run()
+    assert catalogo.pausados() == {fakes.REPO}
+    assert at.button(key="pausar").label == "Retomar"
+    assert at.button(key="sincronizar").disabled and at.button(key="reindexar").disabled
+    assert "pausado" in at.dataframe[0].value.iloc[0]["Situação"]
+
+    at.button(key="pausar").click().run()
+    assert catalogo.pausados() == set()
+    assert at.button(key="pausar").label == "Pausar"
+
+
+def test_remover_pede_confirmacao(app, estado):
+    catalogo, fila = estado
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert at.button(key="remover").disabled
+    at.checkbox(key="confirmar-remocao").check().run()
+    at.button(key="remover").click().run()
+    assert not at.exception
+    [job] = fila.listar(10)
+    assert (job.tipo, job.parametros) == (TipoJob.REMOCAO, {"repositorio": "fabrica-ifc/portal"})
+    assert not at.checkbox(key="confirmar-remocao").value
+
+
+def test_sem_repositorios_orienta_o_inventario(app):
+    at = app(servicos_falsos())
+    assert not at.exception
+    assert "Inventário" in at.info[0].value
+
+
+def test_usuario_sem_papel_nao_ve_a_pagina(monkeypatch):
+    st.cache_resource.clear()
+    servicos = servicos_falsos(usuario=Usuario("u1", Papel.USUARIO))
+    monkeypatch.setattr(composicao, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(composicao, "montar_app", lambda _: servicos)
+    at = AppTest.from_file(APP, default_timeout=10).run()
+    with pytest.raises(ValueError):
+        at.switch_page(PAGINA)
+
+
+def test_tabela_de_repositorios_descreve_situacao_e_ultimo_job():
+    job = Job(7, TipoJob.INGESTAO, {"repositorio": "fabrica-ifc/portal", "reprocessar": True},
+              StatusJob.EXECUTANDO, "admin-local", INSTANTE)
+    [linha] = tabela_repositorios([EstadoRepositorio(fakes.REPO, _indexado(), True, job)])
+    assert linha["Situação"] == "pausado, executando"
+    assert linha["Último job"] == "reindexar (executando)"
+    assert linha["Ponta do ramo padrão"] == "main@aaaaaaa"
+    assert linha["Ingerido em"] == INSTANTE
+    [nao_indexado] = tabela_repositorios([EstadoRepositorio(FRONT)])
+    assert (nao_indexado["Situação"], nao_indexado["Ramos"], nao_indexado["Último job"]) == ("fora do índice", None, "")
+
+
+def test_tabela_de_ramos():
+    assert tabela_ramos(RAMOS)[0] == {
+        "Ramo": "main", "Padrão": True, "SHA da ponta": "a" * 40, "Último commit": INSTANTE,
+    }
+
+
+# SPEC-029: progresso do job na página.
+
+PROGRESSO = ProgressoIngestao(EtapaIngestao.EMBEDDING, ramos=2, textos_embeddados=300, textos_total=1200)
+
+
+def _ingestao_em_execucao(fila):
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    job = fila.proximo(INSTANTE)
+    fila.registrar_progresso(job.id, PROGRESSO, INSTANTE)
+    return job
+
+
+def test_job_em_execucao_mostra_barra_e_progresso(app, estado):
+    catalogo, fila = estado
+    _ingestao_em_execucao(fila)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert not at.exception
+    assert at.dataframe[0].value.iloc[0]["Progresso"] == "embedding 300/1.200 textos · 2 ramos"
+    barras = at.get("progress")
+    assert len(barras) == 1
+    assert barras[0].proto.value == 25
+    hora = INSTANTE.astimezone().strftime("%H:%M:%S")
+    assert barras[0].proto.text == f"fabrica-ifc/portal: embedding 300/1.200 textos · 2 ramos (atualizado às {hora})"
+
+
+def test_job_que_falhou_mantem_progresso_e_erro_sem_barra(app, estado):
+    """RNF02: o admin vê até onde o job foi e por que parou."""
+    catalogo, fila = estado
+    job = _ingestao_em_execucao(fila)
+    fila.falhar(job.id, "429: cota diária esgotada", INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    linha = at.dataframe[0].value.iloc[0]
+    assert linha["Progresso"] == "embedding 300/1.200 textos · 2 ramos"
+    assert linha["Erro"] == "429: cota diária esgotada"
+    assert len(at.get("progress")) == 0
+
+
+def test_tabela_sem_progresso_fica_vazia():
+    estado = EstadoRepositorio(fakes.REPO, _indexado())
+    assert tabela_repositorios([estado])[0]["Progresso"] == ""
