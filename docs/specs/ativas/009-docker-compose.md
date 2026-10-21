@@ -120,7 +120,7 @@ testes  pass  41s
 
 ## Revisão acadêmica
 
-2026-10-20, commit `9c90b9d`.
+2026-10-20, primeira rodada no commit `9c90b9d` e segunda no `b6f48da`, depois das tarefas 8 e 9. A segunda rodada foi feita sem um novo `/verificar` completo, por decisão do humano. A verificação registrada abaixo é a do `64af8f5`; no `b6f48da`, rodaram a suíte (516 testes, 6 contratos), o CI (`testes` e `imagem` verdes), o health do app e o `docker inspect` sem chaves.
 
 - **CBBs e objetivo:** CBB Suporte, com RNF07, RNF08 e RNF05. Avança o objetivo 3 na etapa de projeto da DSR e prepara a demonstração (etapa 4): o orientador e a banca sobem o artefato com um comando. Não toca o núcleo, o `responder`, a taxonomia nem a avaliação; os itens 2 a 5, 7 e 10 passaram sem ressalva. Fecha o Núcleo no prazo (2026-10-25).
 
@@ -129,12 +129,13 @@ testes  pass  41s
 | 6a. Imagem base e `git` do apt sem versão fixa; o lock e o `uv` estão fixados | Ajustar nesta entrega: fixar a imagem base por digest | Tarefa 8 |
 | 6b. As chaves aparecem no `docker inspect` do contêiner em execução, porque o `env_file` as transforma em variáveis | Ajustar nesta entrega: montar o `.env` só para leitura em vez do `env_file` | Tarefa 9 |
 | 1/8. "Máquina sem Python" verificada em contêiner nesta máquina, não numa máquina limpa (por exemplo, Windows com Docker Desktop) | Aceito: a verificação em contêiner, sem o `.venv` do host, basta | Aceito; delimitação no texto |
+| Segunda rodada: 6a e 6b | Resolvidos: `FROM` fixado por digest; o `docker inspect` não mostra chave. O `uv` vem pela tag `0.13.1`, que fixa a versão | Aceito |
 | 11. A skill falava em vários volumes e em OIDC no `.env` | Manutenção da skill feita na revisão | `.claude/skills/tcc-rag-fabrica/references/arquitetura.md`, seção 9 |
 
 ### Para o texto
 
 - **Cap. 4 (artefato):** a entrega por Docker Compose, com uma imagem para app e worker, construída com `uv sync --locked` sobre Python 3.13 (RNF07, RNF08), e o volume nomeado que guarda as três camadas de dados. O motivo do volume nomeado: o SQLite em WAL com dois processos precisa de lock compartilhado.
-- **Cap. 4 (segredos, RNF05):** o `.env` fica fora da imagem, conferido no CI com um valor sentinela, e chega ao contêiner só em tempo de execução, como arquivo só de leitura (depois da tarefa 9).
+- **Cap. 4 (segredos, RNF05):** o `.env` fica fora da imagem, conferido no CI com um valor sentinela, e chega ao contêiner só em tempo de execução, como arquivo só de leitura, sem virar variável de ambiente; o `docker inspect` não mostra chave. A imagem base fica fixada por digest.
 - **Delimitação:** a reprodução foi verificada em Linux com Docker 29; outros sistemas não foram testados.
 - **Pergunta da banca que abre:** "o artefato roda fora da máquina do autor?". Resposta: `docker compose -f docker/compose.yaml up`, com a imagem de lock e base fixos.
 
