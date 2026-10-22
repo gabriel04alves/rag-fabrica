@@ -19,7 +19,7 @@ As telas cobertas são doze: as três de entrada (Entrar, Sem acesso e Termo de 
 ## Fora do escopo
 
 - CSS ou HTML customizado, fontes externas e animações; o `unsafe_allow_html` segue desligado. O estilo vem do tema em `config.toml` e dos elementos nativos. A paleta da `ui-ux-pro-max` entra como ponto de partida; as fontes que ela sugere (Outfit, Work Sans) não entram.
-- Funcionalidade nova. O feedback (SPEC-018), o mermaid (SPEC-019), o login (SPEC-014) e a permissão por projeto (SPEC-022) já existem e entram na revisão só pela apresentação, sem mudar o comportamento. A página de configuração (SPEC-017), os modelos (SPEC-026), sugestões de pergunta no chat e resposta em streaming ficam de fora.
+- Funcionalidade nova, salvo a busca nas conversas, pedida pelo humano na revisão de 2026-10-22: é um filtro de título na interface, sobre a lista que o núcleo já devolve (RF06). O feedback (SPEC-018), o mermaid (SPEC-019), o login (SPEC-014) e a permissão por projeto (SPEC-022) já existem e entram na revisão só pela apresentação, sem mudar o comportamento. A página de configuração (SPEC-017), os modelos (SPEC-026), sugestões de pergunta no chat e resposta em streaming ficam de fora.
 - Mudança no núcleo, nos casos de uso, no `responder` ou no prompt. Uma melhoria que pedir dado novo do núcleo vira sugestão nesta spec.
 - Teste de usabilidade com bolsistas (pendência "Com o Fábio").
 - Páginas que ainda não existem: elas seguem as convenções que esta spec registra.
@@ -36,6 +36,11 @@ As telas cobertas são doze: as três de entrada (Entrar, Sem acesso e Termo de 
 - [x] Todo widget das doze telas tem rótulo não vazio, e as ações destrutivas (remover projeto, repositório e documento) ficam no fim do cartão, separadas das ações de rotina, e pedem confirmação (teste `AppTest`).
 - [x] No chat, cada fonte mostra rótulo clicável, classe e autores pelo handle, e a abstenção fica visualmente distinta de uma resposta (teste `AppTest`; RF12, RF13, RF14).
 - [x] Capturas das telas, antes e depois, ficam registradas para o Cap. 4 (passo manual descrito na Verificação).
+- [ ] No chat, a barra lateral traz "Nova conversa", o escopo da conversa nova (projeto e repositórios), a busca por título e a lista de conversas da mais recente para a mais antiga, uma linha por conversa; as fontes da resposta ficam num expander recolhido, com os links clicáveis (teste `AppTest`; RF06, RF12).
+- [ ] Inventário e Repositórios são uma página só, com uma tabela de todos os repositórios da organização e a situação no índice; ingerir e reingerir ficam em destaque, no topo e como ação principal do cartão (teste `AppTest`; RF02, RF16).
+- [ ] Os campos de edição (nome e composição do projeto, acesso, projetos do documento, papel e ativação da conta) gravam ao mudar, sem botão "Salvar"; criar, enviar e remover seguem com botão, e a remoção com confirmação (teste `AppTest`).
+- [ ] Todo campo das telas tem um ícone no rótulo que diz do que ele trata (teste `AppTest` transversal).
+- [ ] "Minha conta" abre um menu com Perfil e Sair; Sair só aparece com login Google (teste `AppTest`).
 - [x] `uv run lint-imports` passa (RNF01).
 - [x] Testes passam.
 
@@ -180,6 +185,36 @@ Referências: **S** = `developing-with-streamlit` (arquivo de `references/`), **
 | F4 | Confirmação por `st.dialog` | Fora: o `AppTest` não alcança o botão do diálogo |
 | F5 | Fonte própria (a `ui-ux-pro-max` sugeriu Outfit e Work Sans) | Fora: sem fontes externas |
 
+### Revisão do humano (2026-10-22)
+
+Depois da verificação de `28afdf5`, o humano pediu mudanças de disposição e de navegação. As decisões abaixo foram tomadas com ele; R1 a R9 são pedidos dele, R10 a R12 vieram da investigação que ele pediu ("ver se há mais algo que faz sentido alterar").
+
+| # | Pedido ou achado | Decisão |
+| --- | --- | --- |
+| R1 | A barra lateral do chat está feia, confusa e mal formatada: títulos centralizados, quebrando em duas linhas e agrupados por projeto. | Lista plana, da mais recente para a mais antiga, com cabeçalhos de data (Hoje, Ontem, Últimos 7 dias, Mais antigas). Uma linha por conversa, com o projeto e a data na dica. Alinhada à esquerda com `st.page_link` e `?conversa=<id>`, que deixa a conversa com endereço próprio; se o link não reabrir a página, botão terciário com `wrap=False` (t. 11) |
+| R2 | A conversa mais recente no topo. | Pela data de criação, que o núcleo já devolve em ordem (`ORDER BY criada_em DESC`). Ordenar pela última mensagem pede dado novo do núcleo: sugestão (t. 11) |
+| R3 | O escopo da conversa nova (as "configurações") vai para a barra lateral. | Projeto e Repositórios abaixo de "Nova conversa"; na conversa aberta, o escopo fixo aparece ali como legenda. O corpo fica com título, orientação, mensagens e a caixa de pergunta (t. 11) |
+| R4 | Busca nas conversas. | Campo `type="search"` acima da lista, que filtra por título e projeto, sem acento e sem caixa. Busca no texto das mensagens pede caso de uso novo: sugestão (t. 11) |
+| R5 | Fontes recolhidas na resposta. | Expander "Fontes (n)", fechado, dentro da mensagem; as marcas `[n]` seguem no texto e os links seguem clicáveis (RF12). Reverte a decisão das fontes em legenda (t. 11) |
+| R6 | Menos páginas: Inventário e Repositórios numa só, com reingerir em evidência. | Página "Repositórios" com uma tabela só: toda a organização, com situação no índice, linguagem, linhas de código, último commit, ramos, ponta indexada, chunks por classe, último job e erro. As métricas do levantamento (issues, PRs, semestres e anos) ficam no CSV. No topo: "Atualizar inventário", os CSVs e "Ingerir selecionados" como ação principal. O cartão vale para qualquer repositório: fora do índice, "Ingerir"; no índice, "Reingerir" como ação principal (o antigo Sincronizar), "Reindexar", "Pausar", os ramos e a remoção. Os pedidos ao worker ficam no fim. O Admin fica com cinco páginas (t. 12) |
+| R7 | Menos botões de confirmação nas telas de edição: o campo já grava com Enter. | Gravar ao mudar (`on_change`) no nome do projeto (Enter ou sair do campo), nos repositórios e documentos do projeto, na visibilidade e nos membros, nos projetos do documento e no papel e na ativação da conta. Cada gravação dá um aviso breve; o erro aparece abaixo do campo. Ficam com botão: criar projeto, adicionar conta, enviar documento, enviar versão nova, salvar a descrição (que reindexa o documento e gasta embedding) e a remoção, que mantém a confirmação (t. 13) |
+| R8 | Ícones que digam do que se trata cada campo. | Um mapa de ícones por campo em `interface.py` (projeto, repositório, documento, nome, membros, visibilidade, e-mail, papel, ativo, classe, arquivos, descrição, período, busca), no rótulo de todo widget, com `:material/...:` (t. 14) |
+| R9 | "Minha conta" abre um menu com Sair e o perfil. | Seção "Minha conta" na navegação do topo, como o Admin, com "Perfil" (a página atual) e "Sair", uma página que chama `st.logout()`. No modo local não há Sair (t. 10) |
+| R10 | Usuários mistura "Nova conta" com as contas existentes no mesmo seletor, e o mesmo botão cria e edita. | Como em Projetos: "Adicionar conta" num formulário de uma linha no topo; o seletor só lista as contas existentes, que gravam ao mudar (t. 13) |
+| R11 | Células vazias aparecem como "None" nas tabelas (Documentos: Partes, Chunks, Indexado em). | Contorno em `tabelas.py`: texto "—" no lugar do nulo nas colunas de texto e número; nas de data, o vazio. Antes era sugestão (t. 14) |
+| R12 | A lista de conversas não dá referência de tempo. | Os cabeçalhos de data de R1 resolvem (t. 11) |
+
+Riscos da revisão:
+
+| Risco | Mitigação |
+| --- | --- |
+| Prazo: a SPEC-030 cede a vez se a avaliação não puder começar até 2026-10-27 | As tarefas 10 a 14 são independentes; a ordem é a do valor para quem usa (navegação e chat primeiro) |
+| Gravar ao mudar grava por engano | Cada gravação avisa; a ação que custa (descrição, que reindexa) e a destrutiva seguem com botão |
+| O `st.page_link` para a própria página não reabrir com o parâmetro | Conferir no Chrome na tarefa 11; o plano B é o botão com `wrap=False` |
+| Testes `AppTest` atuais dependem dos botões e da página Inventário | Cada tarefa reescreve os testes da tela que muda |
+
+ADR novo: nenhum. Dependência nova: nenhuma. Sem mudança no núcleo.
+
 ## Tarefas
 
 Cada tarefa é um commit; as de código têm teste.
@@ -194,7 +229,18 @@ Cada tarefa é um commit; as de código têm teste.
 - [x] 8. Navegação, telas de entrada, Minha conta e Documento: ordem do menu Admin, aviso do modo local, títulos, mensagens e estado vazio (E1, T7); testes.
 - [x] 9. Teste transversal de rótulos nas doze telas, auditoria de depois e capturas de depois.
 
+Da revisão do humano (2026-10-22):
+
+- [ ] 10. Navegação: seção "Minha conta" com Perfil e Sair (Sair só com login Google), Admin sem Inventário; `interface.md` (Navegação) e testes (R9).
+- [ ] 11. Chat: escopo da conversa nova na barra lateral, busca por título e projeto, lista plana da mais recente com cabeçalhos de data e uma linha por conversa, fontes num expander recolhido; `interface.md` (Conversa) e testes (R1 a R5, R12).
+- [ ] 12. Repositórios com o inventário: tabela única, ingerir e reingerir em destaque, cartão para qualquer repositório, pedidos ao worker no fim; remover `inventario.py`, ajustar os links de estado vazio que levavam a ele; `interface.md` (Onde cada funcionalidade fica, Vocabulário) e testes (R6).
+- [ ] 13. Gravar ao mudar em Projetos, Documentos e Usuários; "Adicionar conta" separado da edição; `interface.md` (Princípios, Mensagens) e testes (R7, R10).
+- [ ] 14. Ícones por campo em todo rótulo e "—" nas células vazias; teste transversal de ícone no rótulo (R8, R11).
+- [ ] 15. Auditoria de depois da revisão, no Chrome, e capturas em `docs/capturas/030/revisao/`.
+
 ## Verificação
+
+> Vale para as tarefas 1 a 9. As tarefas 10 a 15, da revisão do humano, pedem um novo `/verificar`.
 
 2026-10-22, commit `28afdf5`. Suíte rodada no disco Linux (`/home`), com `uv sync`, `uv run pytest` e `uv run lint-imports`.
 
@@ -243,4 +289,7 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
   - a legenda "indexando" de um documento que ainda está na fila.
 - **Fontes no chat:** ficaram em legenda (`st.caption`), à vista e clicáveis, em vez de recolhidas num expander. Assim a citação continua visível (RF12) sem pesar mais que a resposta.
 - Sugestão: as células vazias do `st.dataframe` aparecem como "None", em inglês. O Streamlit não oferece um texto próprio para nulo; fica para uma revisão futura.
-- Sugestão: na barra lateral, os títulos das conversas ficam centralizados, como todo `st.button`. Alinhar à esquerda pediria CSS, que está fora do escopo.
+- Sugestão: na barra lateral, os títulos das conversas ficam centralizados, como todo `st.button`. Alinhar à esquerda pediria CSS, que está fora do escopo. Superada pela revisão (R1): `st.page_link` alinha à esquerda sem CSS.
+- **Revisão do humano (2026-10-22):** depois da verificação de `28afdf5`, o humano pediu as mudanças R1 a R9 e uma investigação de outros ajustes (R10 a R12). Viraram as tarefas 10 a 15 e cinco critérios novos. Três decisões anteriores mudam: as fontes saem da legenda para um expander (R5), Inventário e Repositórios viram uma página (R6, contra a tabela de "Onde cada funcionalidade fica") e a edição grava ao mudar (R7, contra o princípio "uma ação principal por grupo"). A busca nas conversas entra como exceção ao "Fora do escopo".
+- Sugestão: ordenar as conversas pela última mensagem, e não pela criação (R2). Pede a data da última mensagem na listagem do núcleo.
+- Sugestão: buscar no texto das mensagens, e não só no título (R4). Pede um caso de uso de busca nas conversas.

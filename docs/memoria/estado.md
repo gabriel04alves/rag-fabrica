@@ -5,7 +5,7 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-030** (revisão de estilo e usabilidade da interface): tarefas concluídas em 2026-10-21, na branch `feat/030-usabilidade-interface` ([PR #32](https://github.com/gabriel04alves/rag-fabrica/pull/32), em rascunho). Próximo: `/verificar`.
+- **SPEC-030** (revisão de estilo e usabilidade da interface): tarefas 1 a 9 verificadas em 2026-10-22 (`28afdf5`), na branch `feat/030-usabilidade-interface` ([PR #32](https://github.com/gabriel04alves/rag-fabrica/pull/32), em rascunho). Na revisão, o humano pediu mudanças de navegação e de disposição, que viraram as tarefas 10 a 15 (R1 a R12 na spec). Próximo: `/implementar`.
   - Auditoria das doze telas no Chrome, com as skills; convenções em `docs/arquitetura/interface.md`; tema testado; envio de documentos movido para Documentos; Projetos com tabela, seletor e cartão; menu Admin na ordem do caminho do admin; capturas antes e depois em `docs/capturas/030/`. A suíte tinha 866 testes verdes antes da tarefa 9.
   - Doze telas, não cinco: a auditoria com as skills `developing-with-streamlit` e `ui-ux-pro-max` decide a disposição, a ordem, a largura e o agrupamento dos elementos, e as convenções vão para `docs/arquitetura/interface.md`.
   - Tema em `src/rag_fabrica/app/.streamlit/config.toml`, ao lado do script principal, para entrar na imagem; contraste testado a partir do arquivo nos modos claro e escuro. Sem ADR nem dependência nova.
@@ -32,7 +32,7 @@ As três revisões do roadmap de 2026-10-21 foram integradas à `dev` (PRs #27, 
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. `/verificar` a SPEC-030 (revisão de estilo e usabilidade), a pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27. A SPEC-022 já foi integrada à `dev` (PR #31).
+1. `/implementar` as tarefas 10 a 15 da SPEC-030 (revisão do humano: barra lateral do chat, Repositórios com o inventário, gravar ao mudar, ícones nos campos, menu Minha conta), depois `/verificar` de novo. Cede a vez se a avaliação não puder começar até 2026-10-27. A SPEC-022 já foi integrada à `dev` (PR #31).
 2. `/plano 038` (mapa do repositório), primeira entrega elegível: não depende de pendência e precisa entrar antes do congelamento do índice (SPEC-010).
 3. Aceitar o ADR-0023 e `/plano 032` (embedder local), que vem antes do congelamento do índice avaliado (SPEC-010).
 4. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6) e a do roteamento de consultas (objetivo específico ou trabalho futuro).
