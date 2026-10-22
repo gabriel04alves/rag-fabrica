@@ -18,6 +18,8 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 
 ## Bloqueiam a avaliação
 
+- [ ] **Critério do diagrama na SPEC-038 (entrega pausada em 2026-10-22):** a pergunta "Desenhe um diagrama do projeto para mim" não recupera o mapa (20º lugar), embora as perguntas de estrutura o recuperem em 1º ([testes-manuais](../testes-manuais/038-mapa-repositorio.md)). Opções: aceitar como limitação, trocar a pergunta do critério ou abrir spec para acrescentar o mapa quando `pede_diagrama` dispara. Também falta gerar de novo duas perguntas de "por quê" que deram 503 no Gemini. A SPEC-010 depende da SPEC-038: decidir antes do congelamento do índice ou registrar a 038 como limitação.
+
 - [ ] **Meta de latência (RNF09):** a fatia mediu 5,0 s e 8,2 s por consulta com `gemini-3.8-flash` e uma só chamada ao LLM. Fixar a meta depois da SPEC-007, que acrescenta a reescrita da pergunta (revisão da SPEC-001). **Dado novo (verificação da SPEC-006, 2026-10-19):** uma consulta real no `fabricaNeeds_backEnd` levou 15,1 s com uma só chamada ao `gemini-3.8-flash`, com 2.084 tokens de entrada e 316 de saída. A latência e os tokens agora ficam em `consultas`. **Dado novo (verificação da SPEC-007, 2026-10-19):** 4,1 a 11,9 s sem histórico, 7,9 a 23,2 s com a reescrita e 0,4 s na abstenção pelo limiar, com o `gemini-3.8-flash`.
 
 - [ ] **Gerador:** escolher a versão do Gemini Flash e congelá-la. A POC usa o 2.5 Flash, e a API já anuncia o 3.8 Flash.
