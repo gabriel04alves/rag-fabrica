@@ -10,7 +10,7 @@ from collections.abc import Callable
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ESCOLHA, ICONES, confirmar_remocao, estado_vazio
+from rag_fabrica.app.interface import ESCOLHA, ICONES, colunas_de_data, confirmar_remocao, estado_vazio
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import acao_do_job, tabela_ramos, tabela_repositorios
 from rag_fabrica.dominio import (
@@ -47,6 +47,7 @@ def painel_estado() -> None:
         st.dataframe(
             tabela_repositorios(atuais),
             hide_index=True,
+            column_config=colunas_de_data("Ingerido em"),
             alt="Repositórios com a situação, os ramos, a contagem por classe e o último job",
         )
     for e in atuais:
@@ -138,6 +139,7 @@ with st.container(border=True):
             st.dataframe(
                 tabela_ramos(ramos),
                 hide_index=True,
+                column_config=colunas_de_data("Último commit"),
                 alt=f"Ramos de {nome} com o SHA da ponta na última ingestão",
             )
         else:

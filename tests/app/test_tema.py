@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from rag_fabrica.aplicacao.documentos import TAMANHO_MAXIMO
+
 CONFIG = Path(__file__).resolve().parents[2] / "src" / "rag_fabrica" / "app" / ".streamlit" / "config.toml"
 AA = 4.5
 # A primária como cor de componente (borda, seleção, foco) pede 3:1 (WCAG 1.4.11).
@@ -65,3 +67,7 @@ def test_cliente_sem_deploy_e_sem_traceback(config):
 def test_tema_sem_fonte_externa(config):
     assert "fontFaces" not in config["theme"]
     assert not any("font" in chave.lower() for chave in config["theme"] if chave != "headingFontSizes")
+
+
+def test_limite_de_envio_igual_ao_do_nucleo(config):
+    assert config["server"]["maxUploadSize"] == TAMANHO_MAXIMO // (1024 * 1024)

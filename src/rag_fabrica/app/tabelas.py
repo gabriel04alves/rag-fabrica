@@ -1,4 +1,8 @@
-"""Converte entidades em linhas de tabela para `st.dataframe`, sem Streamlit."""
+"""Converte entidades em linhas de tabela para `st.dataframe`, sem Streamlit.
+
+Os valores crus do domínio (`codigo`, `concluido`, `publico`) ganham aqui o
+rótulo da tela, com acento (RNF06, SPEC-030).
+"""
 
 from rag_fabrica.aplicacao.documentos import EstadoDocumento
 
@@ -32,16 +36,49 @@ NOME_CLASSE = {
     ClasseAtivo.AUTORIA: "Autoria",
 }
 
+_TIPO_JOB = {
+    TipoJob.INVENTARIO: "inventário",
+    TipoJob.INGESTAO: "ingestão",
+    TipoJob.REMOCAO: "remoção",
+    TipoJob.DOCUMENTO: "documento",
+    TipoJob.REMOCAO_DOCUMENTO: "remoção de documento",
+}
+_STATUS_JOB = {
+    StatusJob.PENDENTE: "na fila",
+    StatusJob.EXECUTANDO: "executando",
+    StatusJob.CONCLUIDO: "concluído",
+    StatusJob.ERRO: "erro",
+}
+_VISIBILIDADE_GITHUB = {"publico": "público", "privado": "privado", "interno": "interno"}
+TAMANHO_DO_ERRO = 160
+
+
+def rotulo_classe(classe: ClasseAtivo) -> str:
+    """O nome da classe e o código da tese (A1 a A5, na ordem do `Enum`; ADR-0015)."""
+    return f"{NOME_CLASSE[classe]} (A{list(ClasseAtivo).index(classe) + 1})"
+
+
+def resumo_do_erro(erro: str | None) -> str:
+    """O erro do worker em uma linha; a cota esgotada da API ganha uma frase em português."""
+    if not erro:
+        return ""
+    if "RESOURCE_EXHAUSTED" in erro or erro.startswith("429"):
+        return "Cota da API esgotada (429): o pedido volta a funcionar quando a cota renovar."
+    linha = erro.strip().splitlines()[0]
+    return linha if len(linha) <= TAMANHO_DO_ERRO else linha[: TAMANHO_DO_ERRO - 1] + "…"
+
 
 def _periodos(atividades: dict[str, Atividade]) -> str:
     return " · ".join(f"{p}: {a.commits}/{a.contribuidores}" for p, a in atividades.items())
 
 
-def tabela_inventario(linhas: list[LinhaInventario]) -> list[dict]:
+def tabela_inventario(linhas: list[LinhaInventario], no_indice: set[str] = frozenset()) -> list[dict]:
+    """O levantamento; `no_indice` são os repositórios que o chat já consulta."""
     return [
         {
             "Repositório": l.repositorio.nome_completo,
-            "Visibilidade": l.visibilidade,
+            "No índice": l.repositorio.nome_completo in no_indice,
+            "Visibilidade": _VISIBILIDADE_GITHUB.get(l.visibilidade, l.visibilidade),
             "Linguagem": l.linguagem or "",
             "Arquivos": l.arquivos,
             "Linhas de código": l.linhas_codigo,
@@ -58,7 +95,7 @@ def tabela_inventario(linhas: list[LinhaInventario]) -> list[dict]:
             "SHA": (l.sha or "")[:7],
             "Semestres (commits/contribuidores)": _periodos(l.semestres),
             "Anos (commits/contribuidores)": _periodos(l.anos),
-            "Erro": l.erro or "",
+            "Erro": resumo_do_erro(l.erro),
         }
         for l in linhas
     ]
@@ -68,12 +105,12 @@ def tabela_jobs(jobs: list[Job]) -> list[dict]:
     return [
         {
             "Job": j.id,
-            "Tipo": j.tipo.value,
+            "Tipo": acao_do_job(j),
             "Pedido": ", ".join(str(v) for v in j.parametros.values()),
-            "Status": j.status.value,
+            "Status": _STATUS_JOB[j.status],
             "Criado em": j.criado_em,
             "Concluído em": j.concluido_em,
-            "Resultado ou erro": j.erro or _resumo(j.resultado),
+            "Resultado ou erro": resumo_do_erro(j.erro) or _resumo(j.resultado),
         }
         for j in jobs
     ]
@@ -91,7 +128,7 @@ def acao_do_job(job: Job) -> str:
         return "remover"
     if job.tipo is TipoJob.INGESTAO and "reprocessar" in job.parametros:
         return "reindexar" if job.parametros["reprocessar"] else "sincronizar"
-    return "ingerir" if job.tipo is TipoJob.INGESTAO else job.tipo.value
+    return "ingerir" if job.tipo is TipoJob.INGESTAO else _TIPO_JOB[job.tipo]
 
 
 def _situacao(estado: EstadoRepositorio) -> str:
@@ -99,7 +136,7 @@ def _situacao(estado: EstadoRepositorio) -> str:
     if estado.pausado:
         partes.append("pausado")
     if estado.ocupado:
-        partes.append(estado.ultimo_job.status.value)
+        partes.append(_STATUS_JOB[estado.ultimo_job.status])
     if not partes:
         partes.append("ativo" if estado.indexado else "fora do índice")
     return ", ".join(partes)
@@ -118,22 +155,19 @@ def tabela_repositorios(estados: list[EstadoRepositorio]) -> list[dict]:
                 "Ponta do ramo padrão": f"{padrao.nome}@{(padrao.sha or '')[:7]}" if padrao else "",
                 "Ingerido em": indexado.ingerido_em if indexado else None,
                 "Chunks por classe": " · ".join(
-                    f"{c.value}: {n}" for c, n in sorted(indexado.chunks_por_classe.items())
+                    f"{NOME_CLASSE[c]}: {n}" for c, n in sorted(indexado.chunks_por_classe.items())
                 ) if indexado else "",
-                "Último job": f"{acao_do_job(job)} ({job.status.value})" if job else "",
+                "Último job": f"{acao_do_job(job)} ({_STATUS_JOB[job.status]})" if job else "",
                 # O último progresso fica visível também depois de um erro (SPEC-029, RNF02).
                 "Progresso": job.progresso.descricao if job and job.progresso else "",
-                "Erro": e.erro or "",
+                "Erro": resumo_do_erro(e.erro),
             }
         )
     return linhas
 
 
 # No upload, a classe aparece pelo nome e pelo código da tese (ADR-0022).
-ROTULO_CLASSE_DOCUMENTO = {
-    ClasseAtivo.DOCUMENTACAO: "Documentação (A2)",
-    ClasseAtivo.REUNIOES: "Atas e planos (A4)",
-}
+ROTULO_CLASSE_DOCUMENTO = {c: rotulo_classe(c) for c in (ClasseAtivo.DOCUMENTACAO, ClasseAtivo.REUNIOES)}
 
 _SITUACAO_DOCUMENTO = {
     StatusJob.PENDENTE: "na fila",
@@ -172,7 +206,7 @@ def tabela_documentos(
             "Partes": d.partes or None,
             "Chunks": d.chunks or None,
             "Indexado em": d.indexado_em,
-            "Erro": e.erro or "",
+            "Erro": resumo_do_erro(e.erro),
         }
         linhas.append(linha)
     return linhas
@@ -202,11 +236,6 @@ def tabela_ramos(ramos: list[Ramo]) -> list[dict]:
         {"Ramo": r.nome, "Padrão": r.padrao, "SHA da ponta": r.sha or "", "Último commit": r.ultimo_commit}
         for r in ramos
     ]
-
-
-def rotulo_classe(classe: ClasseAtivo) -> str:
-    """O código da tese (A1 a A5, na ordem do `Enum`) e o nome da classe (ADR-0015)."""
-    return f"A{list(ClasseAtivo).index(classe) + 1} {classe.value}"
 
 
 def series_do_painel(painel: Painel) -> dict[str, list[dict]]:

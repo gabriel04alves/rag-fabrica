@@ -1,5 +1,6 @@
 """Páginas de admin com AppTest e serviços falsos."""
 
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -8,14 +9,13 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
-from rag_fabrica.app.tabelas import tabela_inventario, tabela_jobs
+from rag_fabrica.app.tabelas import resumo_do_erro, tabela_inventario, tabela_jobs
 from rag_fabrica.dominio import (
     Atividade,
     Consentimento,
     LinhaInventario,
     Papel,
     Repositorio,
-    StatusJob,
     TipoJob,
     Usuario,
     UsuarioCadastrado,
@@ -283,4 +283,14 @@ def test_tabelas_sao_texto_sem_dados_pessoais():
     assert linhas[0]["Anos (commits/contribuidores)"] == "2024: 10/2"
     assert linhas[0]["ADR"] is True
     jobs = tabela_jobs([fakes.FilaFalsa().enfileirar(TipoJob.INGESTAO, {"repositorio": "a/b"}, "admin-local", datetime(2026, 10, 18, tzinfo=UTC))])
-    assert jobs[0]["Status"] == StatusJob.PENDENTE.value and jobs[0]["Pedido"] == "a/b"
+    assert jobs[0]["Status"] == "na fila" and jobs[0]["Pedido"] == "a/b"
+    assert jobs[0]["Tipo"] == "ingerir"
+
+
+def test_rotulos_da_tela_tem_acento_e_erro_resumido():
+    linha = tabela_inventario([_linha(fakes.REPO)], {"fabrica-ifc/portal"})[0]
+    assert linha["No índice"] is True
+    assert tabela_inventario([replace(_linha(fakes.REPO), visibilidade="publico")])[0]["Visibilidade"] == "público"
+    longo = "falhou\n" + "Traceback (most recent call last):"
+    assert resumo_do_erro(longo) == "falhou"
+    assert resumo_do_erro("x" * 400).endswith("…") and len(resumo_do_erro("x" * 400)) == 160

@@ -7,6 +7,7 @@ interação: desativar uma conta vale na próxima ação da pessoa.
 import streamlit as st
 
 from rag_fabrica.app import sessao
+from rag_fabrica.app.interface import ICONES, colunas_de_data
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import ROTULO_PAPEL, tabela_usuarios
 from rag_fabrica.dominio import AcessoNegado, CadastroInvalido, Papel
@@ -27,7 +28,12 @@ except AcessoNegado as erro:
     st.error(str(erro), title="Acesso negado")
     st.stop()
 
-st.dataframe(tabela_usuarios(contas), hide_index=True)
+st.dataframe(
+    tabela_usuarios(contas),
+    hide_index=True,
+    column_config=colunas_de_data("Cadastrado em"),
+    alt="Contas liberadas, com o papel, se estão ativas e o consentimento",
+)
 por_email = {c.email: c for c in contas}
 
 
@@ -44,7 +50,7 @@ def salvar(email: str, sufixo: str) -> None:
         return
     if not email:
         estado["usuario-email"] = ""
-    st.toast(f"Conta {salvo.email} salva.", icon=":material/check:")
+    st.toast(f"Conta {salvo.email} salva.", icon=ICONES["feito"])
 
 
 with st.container(border=True):
@@ -65,8 +71,8 @@ with st.container(border=True):
     )
     st.toggle("Ativo", value=atual.ativo if atual else True, key=f"usuario-ativo-{sufixo}")
     st.button(
-        "Salvar", type="primary", icon=":material/save:", key="usuario-salvar",
+        "Salvar conta", type="primary", icon=ICONES["salvar"], key="usuario-salvar",
         on_click=salvar, args=(atual.email if atual else "", sufixo),
     )
     if erro := st.session_state.pop("usuario-erro", None):
-        st.error(erro)
+        st.error(erro, icon=ICONES["erro"])

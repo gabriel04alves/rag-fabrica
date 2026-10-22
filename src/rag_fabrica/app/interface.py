@@ -8,6 +8,8 @@ from collections.abc import Callable
 
 import streamlit as st
 
+from rag_fabrica.composicao import FUSO
+
 # Material Symbols por ação; o mesmo ícone para a mesma ação em todas as telas.
 ICONES = {
     "criar": ":material/add:",
@@ -33,6 +35,11 @@ ICONES = {
 # O placeholder padrão dos campos de escolha vem em inglês (RNF06).
 ESCOLHA = "Escolha uma opção"
 ESCOLHAS = "Escolha uma ou mais opções"
+
+
+def colunas_de_data(*nomes: str) -> dict:
+    """Datas em dd/mm/aaaa hh:mm, no fuso da Fábrica, em vez de UTC com o deslocamento."""
+    return {n: st.column_config.DatetimeColumn(format="DD/MM/YYYY HH:mm", timezone=str(FUSO)) for n in nomes}
 
 
 def falha(acao: str) -> str:

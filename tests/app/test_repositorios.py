@@ -74,7 +74,7 @@ def test_mostra_pontas_contagem_e_erro(app, estado):
     assert not at.exception
     tabela = at.dataframe[0].value
     assert list(tabela["Repositório"]) == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
-    assert tabela.iloc[0]["Chunks por classe"] == "codigo: 5 · raciocinio: 2"
+    assert tabela.iloc[0]["Chunks por classe"] == "Código: 5 · Raciocínio: 2"
     assert tabela.iloc[0]["Ramos"] == 2
     assert tabela.iloc[1]["Erro"] == "collection travada"
     ramos = at.dataframe[1].value  # o selecionado é o primeiro
@@ -201,7 +201,7 @@ def test_job_que_falhou_mantem_progresso_e_erro_sem_barra(app, estado):
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     linha = at.dataframe[0].value.iloc[0]
     assert linha["Progresso"] == "embedding 300/1.200 textos · 2 ramos"
-    assert linha["Erro"] == "429: cota diária esgotada"
+    assert linha["Erro"] == "Cota da API esgotada (429): o pedido volta a funcionar quando a cota renovar."
     assert len(at.get("progress")) == 0
 
 

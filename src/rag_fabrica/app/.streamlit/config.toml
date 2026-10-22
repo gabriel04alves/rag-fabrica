@@ -7,6 +7,10 @@ toolbarMode = "minimal"
 # Exceção não tratada não mostra o traceback (RF18). Para depurar: STREAMLIT_CLIENT_SHOW_ERROR_DETAILS=full.
 showErrorDetails = "none"
 
+[server]
+# O mesmo limite do núcleo (20 MB por documento, SPEC-016): o campo de envio já mostra o número certo.
+maxUploadSize = 20
+
 [theme]
 headingFontSizes = ["2rem", "1.5rem", "1.25rem"]
 

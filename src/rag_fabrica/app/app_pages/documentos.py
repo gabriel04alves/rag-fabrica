@@ -10,7 +10,7 @@ import streamlit as st
 
 from rag_fabrica.aplicacao.documentos import FORMATOS_ACEITOS, TAMANHO_MAXIMO
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, confirmar_remocao, estado_vazio
+from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, colunas_de_data, confirmar_remocao, estado_vazio
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import ROTULO_CLASSE_DOCUMENTO, tabela_documentos
 from rag_fabrica.dominio import DESCRICAO_MAXIMA, AcessoNegado
@@ -101,7 +101,12 @@ if not estados:
     estado_vazio("Sem documentos", "Nenhum documento enviado. Use o formulário acima para enviar o primeiro.")
     st.stop()
 
-st.dataframe(tabela_documentos(estados, projetos), hide_index=True, alt="Documentos enviados, com a classe, os projetos e a situação")
+st.dataframe(
+    tabela_documentos(estados, projetos),
+    hide_index=True,
+    column_config=colunas_de_data("Indexado em"),
+    alt="Documentos enviados, com a classe, os projetos e a situação",
+)
 
 por_id = {e.documento.id: e for e in estados}
 escolhido = st.selectbox(
