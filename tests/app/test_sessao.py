@@ -122,4 +122,25 @@ def test_modo_local_avisa_que_nao_ha_login(monkeypatch):
     monkeypatch.setattr(composicao, "montar_app", lambda _: servicos)
     at = AppTest.from_file(APP, default_timeout=10).run()
     assert not at.exception
-    assert "sem login" in " ".join(w.value for w in at.warning)
+    # Uma legenda com selo, e não um aviso amarelo no topo de toda página (SPEC-030).
+    assert "Sem login" in at.caption[0].value and not at.warning
+
+
+def test_menu_admin_segue_o_caminho_do_admin(monkeypatch):
+    st.cache_resource.clear()
+    servicos = servicos_falsos()
+    monkeypatch.setattr(composicao, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(composicao, "montar_app", lambda _: servicos)
+    menus = []
+    navegar = st.navigation
+
+    def anotar(paginas, **opcoes):
+        menus.append(paginas)
+        return navegar(paginas, **opcoes)
+
+    # O AppTest roda o script neste processo: a troca vale para o `st.navigation` do main.py.
+    monkeypatch.setattr(st, "navigation", anotar)
+    AppTest.from_file(APP, default_timeout=10).run()
+    assert [p.title for p in menus[-1]["Admin"]] == [
+        "Inventário", "Repositórios", "Projetos", "Documentos", "Usuários", "Painel"
+    ]

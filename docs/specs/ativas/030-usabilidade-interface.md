@@ -191,7 +191,7 @@ Cada tarefa é um commit; as de código têm teste.
 - [x] 5. Chat: classe na fonte, abstenção, `submit_mode`, mensagem de falha sem a exceção, título e disposição do escopo; testes.
 - [x] 6. Projetos, Repositórios e Documentos: layout, tabela, seletor e cartão em Projetos, envio de documentos em Documentos, ações antes dos detalhes em Repositórios, rótulos com objeto, ícones e remoção no fim do cartão com confirmação (E2, E3, E5, T5, T9, A1, A2); testes.
 - [x] 7. Inventário, Painel e Usuários: layout, coluna "No índice", rótulos das classes e da visibilidade, cartões de métricas iguais, estado vazio antes das métricas e mensagens (E4, T10, T11, A3 a A5); testes.
-- [ ] 8. Navegação, telas de entrada, Minha conta e Documento: ordem do menu Admin, aviso do modo local, títulos, mensagens e estado vazio (E1, T7); testes.
+- [x] 8. Navegação, telas de entrada, Minha conta e Documento: ordem do menu Admin, aviso do modo local, títulos, mensagens e estado vazio (E1, T7); testes.
 - [ ] 9. Teste transversal de rótulos nas doze telas, auditoria de depois e capturas de depois.
 
 ## Verificação

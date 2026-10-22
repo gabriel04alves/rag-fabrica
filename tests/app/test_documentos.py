@@ -224,7 +224,7 @@ def test_pagina_do_documento_oferece_o_original_ao_admin(app, estado):
     assert not at.exception
     assert len(at.get("download_button")) == 1
     assert at.text[0].value == "Abertura"
-    assert "versão 1" in at.caption[0].value
+    assert any("versão 1" in c.value for c in at.caption)
 
 
 def test_pagina_do_documento_mostra_a_descricao(app, estado):
@@ -263,3 +263,10 @@ def test_chat_cita_o_documento_com_link_para_a_pagina(app):
     assert not at.exception
     fontes = next(c.value for c in at.caption if "documento?id=" in c.value)
     assert f"[documentos · Plano.pdf, p. 1](documento?id={envio.documento.id}&parte=1)" in fontes
+
+
+def test_pagina_do_documento_sem_indice_avisa_o_que_falta(app, estado):
+    at = app(estado.servicos(), DOCUMENTO, id=str(estado.manual.documento.id))
+    assert not at.exception
+    assert at.info[0].proto.title == "Ainda não indexado"
+    assert len(at.selectbox) == 0
