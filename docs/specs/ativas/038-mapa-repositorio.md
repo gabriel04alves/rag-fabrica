@@ -157,3 +157,8 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 ## Desvios e notas
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+
+- **2026-10-22, tarefa 7 (passo manual do diagrama falhou):** depois do reprocessamento, "Desenhe um diagrama do projeto para mim" não recupera o mapa: ele fica em 20º lugar (distância 0,367; o 8º tem 0,356). As perguntas com termo de estrutura recuperam o mapa em 1º lugar. Uma frase descritiva no início do mapa não mudou a distância (de 0,364 a 0,369). O registro está em [`testes-manuais/038-mapa-repositorio.md`](../../testes-manuais/038-mapa-repositorio.md). Tarefa 7 não marcada; a decisão fica com o humano.
+- **Sugestão para outra spec (fora do escopo desta):** quando `pede_diagrama` dispara, acrescentar o mapa dos repositórios do escopo aos trechos recuperados. É regra fixa no código, sem chamada extra ao LLM, então continua RAG (regra 1 da skill). Ela muda o `responder` e o índice avaliado, por isso vem antes do congelamento da SPEC-010 ou entra como limitação.
+- **2026-10-22, tarefa 7 (perguntas de "por quê"):** a recuperação das três perguntas não mudou depois do reprocessamento (mesmos 8 trechos, na mesma ordem). A geração variou: a consulta 45 virou abstenção com os mesmos trechos. Duas gerações falharam com 503 do Gemini, e o critério de citar as mesmas fontes não pôde ser fechado.
+
