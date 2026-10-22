@@ -1,6 +1,6 @@
 # SPEC-038: Mapa do repositório na ingestão: estrutura do projeto como ativo A1 citável
 
-- **Status:** Aprovada (2026-10-22)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF07, RF06, RF12, RF15, RF18, RNF03
 - **CBBs:** B2, C2
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-024, SPEC-019
 - **Marco:** Melhoria das respostas (2026-10-26)
 - **Branch:** `feat/038-mapa-repositorio`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#34](https://github.com/gabriel04alves/rag-fabrica/pull/34)
 
 ## Objetivo
 
