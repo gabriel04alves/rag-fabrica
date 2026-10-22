@@ -289,7 +289,22 @@ Os 5 avisos são o `DeprecationWarning` do ChromaDB sobre a configuração legad
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+2026-10-22, commit `9bbe0dd`.
+
+**CBBs e objetivo:** sem CBB nem RF novo. A entrega muda a apresentação de RF02, RF04, RF06, RF12–RF14, RF16 e RF17 e dá apoio ao B2 e ao C4. Avança o objetivo 5 (utilidade percebida) de forma indireta, na etapa de demonstração da DSR. O diff de `src` fica só em `app/`: o `responder`, os adaptadores, o índice e o perfil não mudaram (RF19, RNF03).
+
+Passaram sem ressalva: RAG, não agente; taxonomia e A3 (rótulos vêm do `ClasseAtivo`); avaliação honesta; segredos e reprodutibilidade; escopo.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| Rastreio: a entrega não tem RF nem CBB próprio e só se liga ao objetivo 5 de forma indireta | Aceito como apoio ao B2 e ao C4, descrito como usabilidade; falta ligar a uma pergunta do questionário | Aceito; pendência em `pendencias.md` |
+| Prazo: 18 tarefas, fora do caminho crítico, com a avaliação precisando começar até 2026-10-27 | Encerrar a entrega agora; ajuste novo de interface vai para o backlog | Aceito; próximo `/pr` |
+
+**Para o texto**
+
+- Cap. 4: a auditoria das doze telas, com as skills e as regras que a guiaram, e as capturas de antes, de depois e da revisão (`docs/capturas/030/`). Mostra a evolução do artefato, e `docs/arquitetura/interface.md` serve de base à descrição da interface.
+- Cap. 4: decisões com motivo: tema com contraste WCAG AA testado, gravar ao mudar, confirmação de remoção sem `st.dialog` (o `AppTest` não o alcança) e fontes recolhidas sem perder o link (RF12).
+- Pergunta provável da banca: como se sabe que a interface ficou mais usável? A resposta hoje é só a taxa de votos positivos (RF17), um indicador indireto; a pendência trata disso.
 
 ## Desvios e notas
 
