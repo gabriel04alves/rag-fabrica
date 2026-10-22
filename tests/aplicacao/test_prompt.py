@@ -154,6 +154,15 @@ def test_nota_do_diagrama_mantem_a_evidencia_e_as_citacoes_no_texto():
     assert nota.endswith("Pergunta: Qual o fluxo de login?\n")
 
 
+def test_nota_do_diagrama_e_didatica_e_aceita_estrutura_parcial():
+    # Pedido do humano: sem a estrutura completa nos trechos, o modelo desenha e
+    # explica a parte que eles mostram, em vez de se abster.
+    conteudo = montar_conteudo("Desenhe um diagrama do projeto para mim", [])
+    nota = conteudo[conteudo.index("Nota do sistema") :]
+    for regra in ("didática", "como elas se ligam", "parte da estrutura", "o que falta", "SEM_EVIDENCIA"):
+        assert regra in nota
+
+
 def test_segredo_e_diagrama_vem_os_dois_avisos():
     conteudo = montar_conteudo("Qual o fluxo do token abc?", [], segredo_na_pergunta=True)
     assert "alerte" in conteudo and "```mermaid" in conteudo

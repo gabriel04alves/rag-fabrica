@@ -61,6 +61,10 @@ def test_bloco_sem_fechamento_e_diagrama_invalido_ate_o_fim():
         "erDiagram\n  PROJETO ||--o{ REPOSITORIO : tem\n  REPOSITORIO }|..|{ RAMO : contem\n",
         'flowchart TB\n  A[("Banco")] --> B(["Fila"])\n  B --> C[["Worker"]]\n',
         "%% comentário\nflowchart LR\n  A --> B\n",
+        # Saída real do Gemini na pergunta "Desenhe um diagrama do projeto".
+        'flowchart TD\n  subgraph Frontend["Frontend (Vue.js / Vite)"]\n'
+        '    UI["Interface (Vuetify)"]\n  end\n  subgraph Servidor["Servidor"]\n'
+        '    S["server/charts/"]\n  end\n  UI --> S\n',
     ],
 )
 def test_diagrama_valido(codigo):

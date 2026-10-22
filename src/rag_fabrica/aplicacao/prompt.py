@@ -83,12 +83,17 @@ TERMOS_DIAGRAMA = (
 _GATILHO_DIAGRAMA = re.compile(r"\b(?:" + "|".join(TERMOS_DIAGRAMA) + r")\b")
 
 _NOTA_DIAGRAMA = (
-    "Nota do sistema: a pergunta é sobre estrutura ou fluxo. Se os trechos "
-    "sustentarem essa estrutura, acrescente ao texto um só bloco ```mermaid, do "
-    "tipo flowchart ou sequenceDiagram, com até 15 nós e os rótulos entre aspas, "
-    "em português, só com elementos que aparecem nos trechos. Não ponha citação "
-    "dentro do diagrama; as citações ficam no texto. Se os trechos não sustentarem "
-    "a estrutura, não faça diagrama.\n"
+    "Nota do sistema: a pergunta é sobre estrutura ou fluxo. Responda de forma "
+    "didática, como quem ensina: apresente as partes que os trechos mostram "
+    "(pastas, arquivos, componentes, dependências, chamadas, etapas, decisões de "
+    "PRs e issues), o papel de cada uma e como elas se ligam, com citação no texto. "
+    "Acrescente um só bloco ```mermaid, do tipo flowchart ou sequenceDiagram, com "
+    "até 15 nós e os rótulos entre aspas, em português, só com elementos que "
+    "aparecem nos trechos. Não ponha citação dentro do diagrama; as citações ficam "
+    "no texto. Se os trechos mostrarem só parte da estrutura, desenhe e explique "
+    "essa parte e diga o que falta; não use SEM_EVIDENCIA só porque falta a "
+    "estrutura completa. Deixe o diagrama de fora apenas se nenhum trecho mostrar "
+    "parte da estrutura pedida.\n"
 )
 
 
