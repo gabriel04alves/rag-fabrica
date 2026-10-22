@@ -25,4 +25,4 @@ Passos manuais dos critérios "Na página Admin › Projetos, o admin marca um p
 
 ## Resultado
 
-Ainda não executado.
+2026-10-21: passou, executado pelo humano no `/verificar` em `33a906e` (Admin › Projetos e dois usuários).

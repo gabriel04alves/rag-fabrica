@@ -25,17 +25,17 @@ Cada projeto passa a ser aberto ou restrito. Um usuário só vê e consulta os p
 
 ## Pronto quando
 
-- [ ] `projetos` ganha a visibilidade aberto ou restrito, e uma tabela liga usuários a projetos restritos. As duas são editadas só pelo admin, com o papel conferido no núcleo (RF11, teste).
-- [ ] Na página Admin › Projetos, o admin marca um projeto como restrito e escolhe os usuários que o veem (passo manual).
-- [ ] O seletor de escopo do chat lista só os projetos abertos e os restritos ligados ao usuário. O admin vê todos (teste com `AppTest`).
-- [ ] O núcleo recusa iniciar, abrir ou perguntar numa conversa de projeto não permitido, mesmo com a chamada montada fora da interface e mesmo que a permissão tenha sido retirada depois de a conversa nascer (teste).
-- [ ] A página do documento só abre um documento vinculado a algum projeto permitido ao usuário (pendência da revisão da SPEC-016, teste).
-- [ ] "Quem sabe sobre X" e a sugestão de autores na abstenção consideram só os projetos permitidos ao usuário (RF13, RF14, teste).
-- [ ] O `responder` não confere a permissão: a CLI de avaliação (SPEC-010) o chama com os projetos do golden, sem passar por ela (RF19, teste). A interface não chama o `responder` direto (teste).
-- [ ] Admin › Projetos avisa quando um repositório de projeto restrito também está num projeto aberto (teste com `AppTest`).
-- [ ] Um repositório privado ingerido num projeto restrito não aparece para um usuário fora dele (passo manual com dois usuários).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] `projetos` ganha a visibilidade aberto ou restrito, e uma tabela liga usuários a projetos restritos. As duas são editadas só pelo admin, com o papel conferido no núcleo (RF11, teste).
+- [x] Na página Admin › Projetos, o admin marca um projeto como restrito e escolhe os usuários que o veem (passo manual).
+- [x] O seletor de escopo do chat lista só os projetos abertos e os restritos ligados ao usuário. O admin vê todos (teste com `AppTest`).
+- [x] O núcleo recusa iniciar, abrir ou perguntar numa conversa de projeto não permitido, mesmo com a chamada montada fora da interface e mesmo que a permissão tenha sido retirada depois de a conversa nascer (teste).
+- [x] A página do documento só abre um documento vinculado a algum projeto permitido ao usuário (pendência da revisão da SPEC-016, teste).
+- [x] "Quem sabe sobre X" e a sugestão de autores na abstenção consideram só os projetos permitidos ao usuário (RF13, RF14, teste).
+- [x] O `responder` não confere a permissão: a CLI de avaliação (SPEC-010) o chama com os projetos do golden, sem passar por ela (RF19, teste). A interface não chama o `responder` direto (teste).
+- [x] Admin › Projetos avisa quando um repositório de projeto restrito também está num projeto aberto (teste com `AppTest`).
+- [x] Um repositório privado ingerido num projeto restrito não aparece para um usuário fora dele (passo manual com dois usuários).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -106,7 +106,30 @@ O ADR-0016 vira funcionalidade verificável no Cap. 4: o controle de acesso por 
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**2026-10-21, commit `33a906e`.** Árvore limpa, sete tarefas concluídas.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Visibilidade e tabela de membros, editadas só pelo admin (RF11) | `tests/adaptadores/test_sqlite_permissao.py` (6 testes) e `test_definir_acesso_so_admin` | Passou |
+| Admin › Projetos marca o projeto como restrito e escolhe os usuários | Passo manual do humano, mais `test_restringir_projeto_e_escolher_os_membros` | Passou |
+| Seletor do chat só com os projetos permitidos; o admin vê todos | `AppTest`: `test_seletor_lista_so_os_projetos_permitidos` e `test_admin_ve_todos_os_projetos_no_seletor` | Passou |
+| Recusa no núcleo, inclusive com a permissão retirada depois | `test_iniciar_em_projeto_restrito_so_para_membros` e `test_permissao_retirada_vale_na_proxima_interacao` | Passou |
+| Documento só de projeto permitido | `test_abrir_documento_so_de_projeto_permitido` | Passou |
+| "Quem sabe sobre X" e a sugestão na abstenção (RF13, RF14) | `test_quem_sabe_sobre_x_so_ve_os_projetos_permitidos` | Passou |
+| `responder` sem conferência; a interface não o chama (RF19) | `test_responder_nao_confere_a_permissao`, `test_interface_nao_chama_o_responder_dos_servicos` e o contrato novo | Passou |
+| Aviso de repositório restrito em projeto aberto | `AppTest`: `test_aviso_de_repositorio_restrito_em_projeto_aberto`, mais o passo manual | Passou |
+| Repositório restrito não aparece para quem está fora (dois usuários) | Passo manual do humano ([`022-permissao-projeto.md`](../../testes-manuais/022-permissao-projeto.md)) | Passou |
+| `uv run lint-imports` (RNF01) | Comando | Passou, 7 contratos |
+| Testes | `uv run pytest` | Passou, 823 testes |
+
+Os 28 testes de permissão, rodados à parte, passaram. O passo manual com dois usuários foi relatado pelo humano como passou, sem detalhe de qual repositório (privado ou público) nem de quais contas.
+
+```
+================ 823 passed, 1 deselected, 5 warnings in 31.25s ================
+A interface pergunta por Perguntar, que confere a permissão do projeto
+(ADR-0016) KEPT
+Contracts: 7 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
