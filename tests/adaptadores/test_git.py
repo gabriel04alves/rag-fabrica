@@ -229,3 +229,21 @@ def test_mensagens_trazem_o_autor_opaco_e_nunca_o_email(tmp_path, origem):
     # O mesmo id do inventário, que já não expõe o e-mail.
     assert autores == {c.autor for c in commits}
     assert not any("@" in m.autor or "exemplo" in m.autor.lower() for m in mensagens)
+
+
+def test_arvore_e_o_ramo_padrao_inteiro_com_binarios_e_sem_links(tmp_path, origem):
+    """A árvore do mapa do repositório (SPEC-038): só o ramo padrão, no SHA ingerido."""
+    (origem / "atalho.py").symlink_to("src/app.py")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "atalho")
+    _git(origem, "switch", "-q", "-c", "dev")
+    (origem / "src" / "so_dev.py").write_text("x = 1\n")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "trabalho no dev")
+    _git(origem, "switch", "-q", "main")
+
+    captura = _coletor(tmp_path).capturar(REPO)
+
+    assert captura.arvore == (".gitignore", "README.md", "logo.bin", "src/app.py")
+    # o reprocessamento lê a mesma árvore do clone, sem rede
+    assert _coletor(tmp_path).capturar(REPO, atualizar=False).arvore == captura.arvore
