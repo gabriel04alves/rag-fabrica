@@ -5,7 +5,8 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-022** (permissão por projeto, ADR-0016) foi planejada e aprovada em 2026-10-21, na branch `feat/022-permissao-projeto`, a pedido do humano, antes da SPEC-038. A spec está em [`ativas/`](../specs/ativas/022-permissao-projeto.md).
+- **SPEC-022** (permissão por projeto, ADR-0016): tarefas concluídas em 2026-10-21, na branch `feat/022-permissao-projeto` ([PR #31](https://github.com/gabriel04alves/rag-fabrica/pull/31), rascunho). A spec está em [`ativas/`](../specs/ativas/022-permissao-projeto.md). Foi planejada a pedido do humano, antes da SPEC-038.
+  - 823 testes e 7 contratos passam. Falta o passo manual com dois usuários ([`testes-manuais/022-permissao-projeto.md`](../testes-manuais/022-permissao-projeto.md)).
   - Projeto aberto ou restrito, com `projetos_usuarios` (migração 16) editada só pelo admin. A conferência fica em `IniciarConversa`, `AbrirConversa`, `Perguntar` e `AbrirDocumento`, a cada chamada; o `responder` não muda (RF19), e um contrato novo impede o app de importá-lo.
 - **SPEC-019** (diagramas mermaid nas respostas) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/019-mermaid.md). O [PR #29](https://github.com/gabriel04alves/rag-fabrica/pull/29) está pronto para revisão.
   - Verificada em `1b50422` (797 testes, 6 contratos e o passo manual do diagrama no app) e revisada: sem ajuste de código, três pendências novas (nota do diagrama e fidelidade, diagrama no golden e nas métricas, mapa do repositório).
@@ -26,7 +27,7 @@ As três revisões do roadmap de 2026-10-21 foram integradas à `dev` (PRs #27, 
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. `/implementar` da SPEC-022 (permissão por projeto), em andamento.
+1. `/verificar` da SPEC-022 (permissão por projeto), com o passo manual de dois usuários, ou o adiamento dele.
 2. `/plano 038` (mapa do repositório), primeira entrega elegível: não depende de pendência e precisa entrar antes do congelamento do índice (SPEC-010).
 3. Aceitar o ADR-0023 e `/plano 032` (embedder local), que vem antes do congelamento do índice avaliado (SPEC-010).
 4. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
@@ -126,3 +127,4 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-21 | SPEC-019 concluída |
 | 2026-10-21 | Roadmap revisado: SPEC-038 (mapa do repositório) nova, no marco Avaliação, antes da SPEC-010 |
 | 2026-10-21 | SPEC-022 (permissão por projeto) planejada e aprovada |
+| 2026-10-21 | SPEC-022: tarefas concluídas (domínio, migração 16, casos de uso, conferência, contrato, interface, docs) |
