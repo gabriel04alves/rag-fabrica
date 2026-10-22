@@ -5,6 +5,10 @@
 ## Agora
 
 - Fase: implementação.
+- **SPEC-030** (revisão de estilo e usabilidade da interface) foi aprovada em 2026-10-21, na branch `feat/030-usabilidade-interface`, em [`ativas/`](../specs/ativas/030-usabilidade-interface.md).
+  - Doze telas, não cinco: a auditoria com as skills `developing-with-streamlit` e `ui-ux-pro-max` decide a disposição, a ordem, a largura e o agrupamento dos elementos, e as convenções vão para `docs/arquitetura/interface.md`.
+  - Tema em `src/rag_fabrica/app/.streamlit/config.toml`, ao lado do script principal, para entrar na imagem; contraste testado a partir do arquivo nos modos claro e escuro. Sem ADR nem dependência nova.
+  - A confirmação por `st.dialog` foi descartada: o `AppTest` não alcança o botão do diálogo depois do rerun.
 - **SPEC-022** (permissão por projeto, ADR-0016) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/022-permissao-projeto.md). O [PR #31](https://github.com/gabriel04alves/rag-fabrica/pull/31) está pronto para revisão.
   - Verificada em `33a906e` (823 testes, 7 contratos e os passos manuais de Admin › Projetos e de dois usuários) e revisada: sem ajuste de código; a pendência da skill sobre a permissão por projeto segue aberta.
   - Projeto aberto ou restrito, com `projetos_usuarios` (migração 16) editada só pelo admin. A conferência fica em `IniciarConversa`, `AbrirConversa`, `Perguntar` e `AbrirDocumento`, a cada chamada; o `responder` não mudou (RF19), e um contrato impede o app de importá-lo.
@@ -27,14 +31,13 @@ As três revisões do roadmap de 2026-10-21 foram integradas à `dev` (PRs #27, 
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. Revisão do PR da SPEC-022 (permissão por projeto) e `/merge`.
+1. `/implementar` a SPEC-030 (revisão de estilo e usabilidade), a pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27. A SPEC-022 já foi integrada à `dev` (PR #31).
 2. `/plano 038` (mapa do repositório), primeira entrega elegível: não depende de pendência e precisa entrar antes do congelamento do índice (SPEC-010).
 3. Aceitar o ADR-0023 e `/plano 032` (embedder local), que vem antes do congelamento do índice avaliado (SPEC-010).
-4. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
-5. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6) e a do roteamento de consultas (objetivo específico ou trabalho futuro).
-6. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
-7. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
-8. O fluxo de avaliação: SPEC-004 (golden), 010 (rodada congelada), 031 (métricas sem juiz), 011 e 012, a começar até 2026-10-27. Se não começar, rever o marco de 2026-11-01.
+4. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6) e a do roteamento de consultas (objetivo específico ou trabalho futuro).
+5. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
+6. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
+7. O fluxo de avaliação: SPEC-004 (golden), 010 (rodada congelada), 031 (métricas sem juiz), 011 e 012, a começar até 2026-10-27. Se não começar, rever o marco de 2026-11-01.
 
 ## Prazos conhecidos
 
