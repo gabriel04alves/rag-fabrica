@@ -172,6 +172,8 @@ def test_navegacao_fica_na_barra_lateral_com_a_conta_no_topo(google, monkeypatch
     conta, configuracoes = at.sidebar.get("menu_button")
     assert (conta.key, conta.label, _opcoes(conta)) == ("menu-conta", "Ana", ["Perfil", "Sair"])
     assert at.sidebar.button[0].label == "Nova conversa"  # logo abaixo da conta
+    # Um divisor entre a conta e o chat, e outro antes de Configurações.
+    assert len(at.sidebar.divider) == 2
     assert (configuracoes.key, configuracoes.label) == ("menu-configuracoes", "Configurações")
     assert _opcoes(configuracoes) == ["Repositórios", "Projetos", "Documentos", "Usuários", "Painel"]
 

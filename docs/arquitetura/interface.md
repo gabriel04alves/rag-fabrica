@@ -31,7 +31,7 @@ O tema não tem tamanho de fonte só para a barra lateral (`baseFontSize` vale p
 
 | Menu | Páginas, nesta ordem |
 | --- | --- |
-| Barra lateral, no topo | Menu com o nome da pessoa (Perfil e, com login Google, Sair) |
+| Barra lateral, no topo | Menu com o nome da pessoa (Perfil e, com login Google, Sair), separado do chat por um divisor |
 | Barra lateral, abaixo | No chat: "Nova conversa", a busca e as conversas; nas outras páginas: "Voltar ao chat" |
 | Barra lateral, no fim | Menu "Configurações" (Repositórios, Projetos, Documentos, Usuários, Painel), só para admin |
 

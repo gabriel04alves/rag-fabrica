@@ -112,6 +112,7 @@ def menu_da_conta(nome: str, pode_sair: bool) -> None:
         st.switch_page(PERFIL)
     elif escolha == "Sair":
         st.logout()
+    st.divider()  # separa a conta do chat, como Configurações no fim
 
 
 def menu_de_configuracoes() -> None:
