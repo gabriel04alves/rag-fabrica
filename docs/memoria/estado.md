@@ -20,18 +20,18 @@
 
 ## Próximo passo
 
-O roadmap de 2026-10-21 foi integrado à `dev` (PR #27), e a SPEC-018 também (PR #26).
+As duas primeiras revisões do roadmap de 2026-10-21 foram integradas à `dev` (PRs #27 e #28), assim como as SPEC-018 (PR #26) e 019 (PR #29).
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-0. Revisão do PR #29 (SPEC-019) e `/merge`.
-1. Revisão do PR da segunda revisão do roadmap (roteamento de consultas, SPEC-036 e 037) e `/merge`.
-2. Aceitar o ADR-0023 e `/plano 032` (embedder local), que vem antes do congelamento do índice avaliado (SPEC-010).
-3. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
-4. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6) e a do roteamento de consultas (objetivo específico ou trabalho futuro).
-5. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
-6. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
-7. O fluxo de avaliação: SPEC-004 (golden), 010 (rodada congelada), 031 (métricas sem juiz), 011 e 012, a começar até 2026-10-27. Se não começar, rever o marco de 2026-11-01.
+1. Revisão do PR da terceira revisão do roadmap (mapa do repositório, SPEC-038) e `/merge`.
+2. `/plano 038` (mapa do repositório), primeira entrega elegível: não depende de pendência e precisa entrar antes do congelamento do índice (SPEC-010).
+3. Aceitar o ADR-0023 e `/plano 032` (embedder local), que vem antes do congelamento do índice avaliado (SPEC-010).
+4. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
+5. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6) e a do roteamento de consultas (objetivo específico ou trabalho futuro).
+6. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
+7. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
+8. O fluxo de avaliação: SPEC-004 (golden), 010 (rodada congelada), 031 (métricas sem juiz), 011 e 012, a começar até 2026-10-27. Se não começar, rever o marco de 2026-11-01.
 
 ## Prazos conhecidos
 
@@ -122,3 +122,4 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-21 | SPEC-019: tarefa 6 (nota do diagrama didática, com estrutura parcial), pedida pelo humano |
 | 2026-10-21 | SPEC-019 verificada e revisada; três pendências novas |
 | 2026-10-21 | SPEC-019 concluída |
+| 2026-10-21 | Roadmap revisado: SPEC-038 (mapa do repositório) nova, no marco Avaliação, antes da SPEC-010 |
