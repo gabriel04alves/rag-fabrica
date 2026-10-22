@@ -1,0 +1,26 @@
+# Tema e cliente do app (SPEC-030; convenções em docs/arquitetura/interface.md).
+# Fica ao lado do script principal para valer no `uv run` e no contêiner, que só copia `src/`.
+
+[client]
+# Sem o botão Deploy e o menu de desenvolvedor.
+toolbarMode = "minimal"
+# Exceção não tratada não mostra o traceback (RF18). Para depurar: STREAMLIT_CLIENT_SHOW_ERROR_DETAILS=full.
+showErrorDetails = "none"
+
+[theme]
+headingFontSizes = ["2rem", "1.5rem", "1.25rem"]
+
+[theme.light]
+primaryColor = "#2563EB"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9"
+textColor = "#0F172A"
+linkColor = "#1D4ED8"
+
+[theme.dark]
+# O texto do botão primário é branco nos dois modos: um azul mais claro cairia abaixo de 4,5:1.
+primaryColor = "#2563EB"
+backgroundColor = "#0E1117"
+secondaryBackgroundColor = "#1A202C"
+textColor = "#F1F5F9"
+linkColor = "#60A5FA"

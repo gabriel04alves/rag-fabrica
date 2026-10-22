@@ -15,12 +15,12 @@ As peças que se repetem ficam em `src/rag_fabrica/app/interface.py`, e os rótu
 
 | Chave | Valor | Por quê |
 | --- | --- | --- |
-| `primaryColor` | azul, um tom por modo | O vermelho padrão se lê como erro, e o texto branco sobre ele tem 3,3:1 |
+| `primaryColor` | `#2563EB` nos dois modos | O vermelho padrão se lê como erro, e o texto branco sobre ele tem 3,3:1. O Streamlit pinta o texto do botão primário de branco também no modo escuro, e um azul mais claro cairia abaixo de 4,5:1 |
 | `headingFontSizes` | título de 2rem | O título padrão (2,75rem) pesa mais que o conteúdo |
 | `client.toolbarMode` | `minimal` | Tira o botão Deploy e o menu de desenvolvedor |
 | `client.showErrorDetails` | `none` | Uma exceção não tratada não mostra o traceback (RF18). Para depurar: `STREAMLIT_CLIENT_SHOW_ERROR_DETAILS=full` |
 
-O `tests/app/test_tema.py` calcula a razão de contraste da WCAG a partir do arquivo: texto sobre fundo, texto do botão primário sobre a primária e primária sobre fundo ficam em ao menos 4,5:1, nos modos claro e escuro.
+O `tests/app/test_tema.py` calcula a razão de contraste da WCAG a partir do arquivo, nos modos claro e escuro. Texto sobre os dois fundos, link sobre o fundo e texto do botão sobre a primária ficam em ao menos 4,5:1. A primária como cor de componente (borda, seleção, foco) fica em ao menos 3:1 (WCAG 1.4.11): no escuro, ela dá 3,66:1 sobre o fundo.
 
 ## Navegação
 
