@@ -9,7 +9,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
-from rag_fabrica.app.tabelas import resumo_do_erro, tabela_inventario, tabela_jobs
+from rag_fabrica.app.tabelas import resumo_do_erro, tabela_jobs
 from rag_fabrica.dominio import (
     Atividade,
     Consentimento,
@@ -26,7 +26,7 @@ from tests import fakes
 from tests.app.servicos import servicos_falsos
 
 APP = str(Path(__file__).resolve().parents[2] / "src" / "rag_fabrica" / "app" / "main.py")
-INVENTARIO = "app_pages/inventario.py"
+REPOSITORIOS = "app_pages/repositorios.py"
 PROJETOS = "app_pages/projetos.py"
 FRONT = Repositorio("fabrica-ifc", "portal-front")
 TOKEN = "ghp_tokenQueNaoPodeAparecerNaTela"
@@ -58,69 +58,6 @@ def app(monkeypatch):
         return AppTest.from_file(APP, default_timeout=10).run()
 
     return iniciar
-
-
-def test_inventario_lista_metricas_e_pede_atualizacao(app, estado):
-    catalogo, fila = estado
-    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    at.switch_page(INVENTARIO).run()
-    assert not at.exception
-    tabela = at.dataframe[0].value
-    assert list(tabela["Repositório"]) == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
-    assert tabela.iloc[0]["Linhas de código"] == 340
-
-    at.button(key="atualizar").click().run()
-    [job] = fila.listar(10)
-    assert (job.tipo, job.parametros) == (TipoJob.INVENTARIO, {"org": "fabrica-ifc"})
-
-
-def test_marcar_para_ingestao_grava_jobs(app, estado):
-    catalogo, fila = estado
-    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    at.switch_page(INVENTARIO).run()
-    at.multiselect(key="ingerir").set_value(["fabrica-ifc/portal"]).run()
-    at.button(key="pedir_ingestao").click().run()
-    assert not at.exception
-    assert [(j.tipo, j.parametros) for j in fila.listar(10)] == [
-        (TipoJob.INGESTAO, {"repositorio": "fabrica-ifc/portal"})
-    ]
-
-
-def test_ingestao_avisa_os_repositorios_pulados(app, estado):
-    catalogo, fila = estado
-    catalogo.pausar(fakes.REPO, True)
-    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    at.switch_page(INVENTARIO).run()
-    at.multiselect(key="ingerir").set_value(["fabrica-ifc/portal"]).run()
-    at.button(key="pedir_ingestao").click().run()
-    assert fila.listar(10) == []
-    assert "pausados ou já na fila" in at.toast[0].value
-
-
-def test_csv_para_download(app, estado):
-    catalogo, fila = estado
-    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    at.switch_page(INVENTARIO).run()
-    assert not at.exception
-    rotulos = [b.label for b in at.get("download_button")]
-    assert "Baixar CSV" in rotulos and "Baixar CSV dos ramos" in rotulos
-
-
-def test_painel_de_jobs_mostra_erro_sem_token(app, estado):
-    catalogo, fila = estado
-    job = fila.enfileirar(TipoJob.INVENTARIO, {"org": "fabrica-ifc"}, "admin-local", datetime(2026, 10, 18, tzinfo=UTC))
-    fila.falhar(job.id, "GitHub respondeu 401 ao consultar repositories", datetime(2026, 10, 18, tzinfo=UTC))
-    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    at.switch_page(INVENTARIO).run()
-    tela = " ".join(str(d.value.to_dict()) for d in at.dataframe)
-    assert "GitHub respondeu 401" in tela and TOKEN not in tela
-
-
-def test_inventario_vazio_orienta_o_worker(app):
-    at = app(servicos_falsos())
-    at.switch_page(INVENTARIO).run()
-    assert not at.exception
-    assert "rag-worker executar" in at.info[0].value
 
 
 def test_criar_projeto_e_associar_repositorios(app, estado):
@@ -274,23 +211,16 @@ def test_usuario_sem_papel_nao_ve_as_paginas_de_admin(app):
     at = app(servicos_falsos(papel=Papel.USUARIO))
     assert not at.exception
     with pytest.raises(ValueError):
-        at.switch_page(INVENTARIO)
+        at.switch_page(REPOSITORIOS)
 
 
 def test_tabelas_sao_texto_sem_dados_pessoais():
-    linhas = tabela_inventario([_linha(fakes.REPO)])
-    assert linhas[0]["Semestres (commits/contribuidores)"] == "2024.1: 10/2"
-    assert linhas[0]["Anos (commits/contribuidores)"] == "2024: 10/2"
-    assert linhas[0]["ADR"] is True
     jobs = tabela_jobs([fakes.FilaFalsa().enfileirar(TipoJob.INGESTAO, {"repositorio": "a/b"}, "admin-local", datetime(2026, 10, 18, tzinfo=UTC))])
     assert jobs[0]["Status"] == "na fila" and jobs[0]["Pedido"] == "a/b"
     assert jobs[0]["Tipo"] == "ingerir"
 
 
 def test_rotulos_da_tela_tem_acento_e_erro_resumido():
-    linha = tabela_inventario([_linha(fakes.REPO)], {"fabrica-ifc/portal"})[0]
-    assert linha["No índice"] is True
-    assert tabela_inventario([replace(_linha(fakes.REPO), visibilidade="publico")])[0]["Visibilidade"] == "público"
     longo = "falhou\n" + "Traceback (most recent call last):"
     assert resumo_do_erro(longo) == "falhou"
     assert resumo_do_erro("x" * 400).endswith("…") and len(resumo_do_erro("x" * 400)) == 160

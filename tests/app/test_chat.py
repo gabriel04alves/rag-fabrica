@@ -107,8 +107,8 @@ def test_projeto_sem_repositorio_ingerido_orienta_a_ingestao(app):
     at.sidebar.selectbox[0].select("Vazio").run()
     assert not at.exception
     assert at.info[0].proto.title == "Projeto sem índice"
-    assert "Admin › Inventário" in at.info[0].value
-    assert at.page_link[0].proto.label == "Ir para Admin › Inventário"
+    assert "Admin › Repositórios" in at.info[0].value
+    assert at.page_link[0].proto.label == "Ir para Admin › Repositórios"
     assert len(at.chat_input) == 0
 
 

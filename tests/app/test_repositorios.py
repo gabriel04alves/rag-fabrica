@@ -8,7 +8,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
-from rag_fabrica.app.tabelas import tabela_ramos, tabela_repositorios
+from rag_fabrica.app.tabelas import tabela_da_organizacao, tabela_ramos, tabela_repositorios
 from rag_fabrica.dominio import (
     ClasseAtivo,
     EstadoRepositorio,
@@ -25,6 +25,7 @@ from rag_fabrica.dominio import (
 )
 from tests import fakes
 from tests.app.servicos import servicos_falsos
+from tests.app.test_admin import _linha
 
 APP = str(Path(__file__).resolve().parents[2] / "src" / "rag_fabrica" / "app" / "main.py")
 PAGINA = "app_pages/repositorios.py"
@@ -82,10 +83,13 @@ def test_mostra_pontas_contagem_e_erro(app, estado):
     assert list(ramos["SHA da ponta"]) == ["a" * 40, "b" * 40]
 
 
-def test_sincronizar_e_reindexar_gravam_jobs(app, estado):
+def test_reingerir_e_reindexar_gravam_jobs(app, estado):
     catalogo, fila = estado
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    at.button(key="sincronizar").click().run()
+    # Reingerir é a ação principal do cartão (SPEC-030, R6).
+    reingerir = at.button(key="sincronizar")
+    assert (reingerir.label, reingerir.proto.type) == ("Reingerir", "primary")
+    reingerir.click().run()
     assert not at.exception
     [job] = fila.listar(10)
     assert job.parametros == {"repositorio": "fabrica-ifc/portal", "reprocessar": False}
@@ -134,10 +138,11 @@ def test_remover_pede_confirmacao(app, estado):
     assert not at.checkbox(key="confirmar-repositorio").value
 
 
-def test_sem_repositorios_orienta_o_inventario(app):
+def test_sem_nada_levantado_orienta_atualizar_o_inventario(app):
     at = app(servicos_falsos())
     assert not at.exception
-    assert "Inventário" in at.info[0].value
+    assert at.info[0].proto.title == "Nada levantado"
+    assert "Atualizar inventário" in at.info[0].value and "rag-worker executar" in at.info[0].value
 
 
 def test_usuario_sem_papel_nao_ve_a_pagina(monkeypatch):
@@ -220,7 +225,7 @@ def test_motivo_do_bloqueio_aparece_no_cartao(app, estado):
     assert any("Retome para pedir de novo" in c.value for c in at.caption)
     at.button(key="pausar").click().run()
     at.button(key="sincronizar").click().run()
-    assert any("Há um pedido em andamento (sincronizar, pendente)" in c.value for c in at.caption)
+    assert any("Há um pedido em andamento (reingerir, pendente)" in c.value for c in at.caption)
 
 
 def test_ramos_ficam_recolhidos_e_a_remocao_no_fim(app, estado):
@@ -230,7 +235,103 @@ def test_ramos_ficam_recolhidos_e_a_remocao_no_fim(app, estado):
     assert at.subheader[0].value == "fabrica-ifc/portal"
 
 
-def test_sem_repositorios_leva_ao_inventario(app):
-    at = app(servicos_falsos())
-    assert at.info[0].proto.title == "Nada no índice"
-    assert at.page_link[0].proto.label == "Ir para Admin › Inventário"
+
+# SPEC-030, R6: o inventário da organização na mesma página, numa tabela só.
+
+
+@pytest.fixture
+def organizacao(estado):
+    catalogo, fila = estado
+    catalogo.salvar_inventario([_linha(fakes.REPO), _linha(FRONT, erro="repositório vazio")])
+    return catalogo, fila
+
+
+def test_tabela_une_o_inventario_e_o_indice(app, organizacao):
+    catalogo, fila = organizacao
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert not at.exception
+    tabela = at.dataframe[0].value
+    assert list(tabela["Repositório"]) == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
+    assert list(tabela["Situação"]) == ["ativo", "fora do índice"]
+    assert tabela.iloc[0]["Linhas de código"] == 340
+    assert tabela.iloc[0]["Chunks por classe"] == "Código: 5 · Raciocínio: 2"
+    assert tabela.iloc[1]["Erro"] == "repositório vazio"
+    # As métricas do levantamento ficam no CSV.
+    assert "Semestres (commits/contribuidores)" not in tabela.columns
+
+
+def test_indice_vem_antes_e_o_resto_por_nome():
+    outro = Repositorio("fabrica-ifc", "aaa")
+    linhas = tabela_da_organizacao(
+        [_linha(outro), _linha(fakes.REPO)], [EstadoRepositorio(fakes.REPO, _indexado())]
+    )
+    assert [l["Repositório"] for l in linhas] == ["fabrica-ifc/portal", "fabrica-ifc/aaa"]
+    assert linhas[1]["Ramos"] is None and linhas[1]["Situação"] == "fora do índice"
+
+
+def test_atualizar_inventario_e_csvs_ficam_no_topo(app, organizacao):
+    catalogo, fila = organizacao
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    rotulos = [b.label for b in at.get("download_button")]
+    assert "Baixar CSV" in rotulos and "Baixar CSV dos ramos" in rotulos
+    at.button(key="atualizar").click().run()
+    [job] = fila.listar(10)
+    assert (job.tipo, job.parametros) == (TipoJob.INVENTARIO, {"org": "fabrica-ifc"})
+
+
+def test_ingerir_selecionados_e_a_acao_principal(app, organizacao):
+    catalogo, fila = organizacao
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    botao = at.button(key="pedir_ingestao")
+    assert botao.proto.type == "primary" and botao.disabled
+    # O que está com erro no levantamento não se oferece.
+    assert at.multiselect(key="ingerir").options == ["fabrica-ifc/portal"]
+    at.multiselect(key="ingerir").set_value(["fabrica-ifc/portal"]).run()
+    at.button(key="pedir_ingestao").click().run()
+    assert not at.exception
+    assert [(j.tipo, j.parametros) for j in fila.listar(10)] == [
+        (TipoJob.INGESTAO, {"repositorio": "fabrica-ifc/portal"})
+    ]
+
+
+def test_ingestao_avisa_os_repositorios_pulados(app, organizacao):
+    catalogo, fila = organizacao
+    catalogo.pausar(fakes.REPO, True)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    at.multiselect(key="ingerir").set_value(["fabrica-ifc/portal"]).run()
+    at.button(key="pedir_ingestao").click().run()
+    assert fila.listar(10) == []
+    assert "pausados ou já na fila" in at.toast[0].value
+
+
+def test_cartao_de_repositorio_fora_do_indice_oferece_ingerir(app, estado):
+    catalogo, fila = estado
+    catalogo.salvar_inventario([_linha(fakes.REPO), _linha(FRONT)])
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    at.selectbox(key="repositorio").set_value("fabrica-ifc/portal-front").run()
+    assert not at.exception
+    ingerir = at.button(key="ingerir-um")
+    assert (ingerir.label, ingerir.proto.type) == ("Ingerir", "primary")
+    assert not [e for e in at.expander if e.label.startswith("Remover")]
+    ingerir.click().run()
+    assert [(j.tipo, j.parametros) for j in fila.listar(10)] == [
+        (TipoJob.INGESTAO, {"repositorio": "fabrica-ifc/portal-front"})
+    ]
+
+
+def test_repositorio_com_erro_no_levantamento_nao_se_ingere(app, organizacao):
+    catalogo, fila = organizacao
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    at.selectbox(key="repositorio").set_value("fabrica-ifc/portal-front").run()
+    assert at.button(key="ingerir-um").disabled
+    assert any("repositório vazio" in c.value for c in at.caption)
+
+
+def test_pedidos_ao_worker_no_fim_sem_token(app, organizacao):
+    catalogo, fila = organizacao
+    job = fila.enfileirar(TipoJob.INVENTARIO, {"org": "fabrica-ifc"}, "admin-local", INSTANTE)
+    fila.falhar(job.id, "GitHub respondeu 401 ao consultar repositories", INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert at.subheader[-1].value == "Pedidos ao worker"
+    tela = _tela(at)
+    assert "GitHub respondeu 401" in tela and "ghp_" not in tela

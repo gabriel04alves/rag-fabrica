@@ -10,7 +10,6 @@ from datetime import datetime
 from rag_fabrica.aplicacao.documentos import EstadoDocumento
 
 from rag_fabrica.dominio import (
-    Atividade,
     ClasseAtivo,
     ConsultaRegistrada,
     Conversa,
@@ -53,7 +52,6 @@ _STATUS_JOB = {
     StatusJob.CONCLUIDO: "concluído",
     StatusJob.ERRO: "erro",
 }
-_VISIBILIDADE_GITHUB = {"publico": "público", "privado": "privado", "interno": "interno"}
 TAMANHO_DO_ERRO = 160
 
 
@@ -70,39 +68,6 @@ def resumo_do_erro(erro: str | None) -> str:
         return "Cota da API esgotada (429): o pedido volta a funcionar quando a cota renovar."
     linha = erro.strip().splitlines()[0]
     return linha if len(linha) <= TAMANHO_DO_ERRO else linha[: TAMANHO_DO_ERRO - 1] + "…"
-
-
-def _periodos(atividades: dict[str, Atividade]) -> str:
-    return " · ".join(f"{p}: {a.commits}/{a.contribuidores}" for p, a in atividades.items())
-
-
-def tabela_inventario(linhas: list[LinhaInventario], no_indice: set[str] = frozenset()) -> list[dict]:
-    """O levantamento; `no_indice` são os repositórios que o chat já consulta."""
-    return [
-        {
-            "Repositório": l.repositorio.nome_completo,
-            "No índice": l.repositorio.nome_completo in no_indice,
-            "Visibilidade": _VISIBILIDADE_GITHUB.get(l.visibilidade, l.visibilidade),
-            "Linguagem": l.linguagem or "",
-            "Arquivos": l.arquivos,
-            "Linhas de código": l.linhas_codigo,
-            "README": l.tem_readme,
-            "Docs": l.tem_docs,
-            "ADR": l.tem_adr,
-            "Issues (3+ coment.)": l.issues_discutidas,
-            "PRs (3+ coment.)": l.prs_discutidos,
-            "Primeiro commit": l.primeiro_commit.date() if l.primeiro_commit else None,
-            "Último commit": l.ultimo_commit.date() if l.ultimo_commit else None,
-            "Ramos": l.ramos,
-            "Ramo padrão": l.ramo_padrao or "",
-            "Ramo mais recente": l.ramo_mais_recente or "",
-            "SHA": (l.sha or "")[:7],
-            "Semestres (commits/contribuidores)": _periodos(l.semestres),
-            "Anos (commits/contribuidores)": _periodos(l.anos),
-            "Erro": resumo_do_erro(l.erro),
-        }
-        for l in linhas
-    ]
 
 
 def tabela_jobs(jobs: list[Job]) -> list[dict]:
@@ -131,7 +96,7 @@ def acao_do_job(job: Job) -> str:
     if job.tipo is TipoJob.REMOCAO:
         return "remover"
     if job.tipo is TipoJob.INGESTAO and "reprocessar" in job.parametros:
-        return "reindexar" if job.parametros["reprocessar"] else "sincronizar"
+        return "reindexar" if job.parametros["reprocessar"] else "reingerir"
     return "ingerir" if job.tipo is TipoJob.INGESTAO else _TIPO_JOB[job.tipo]
 
 
@@ -165,6 +130,37 @@ def tabela_repositorios(estados: list[EstadoRepositorio]) -> list[dict]:
                 # O último progresso fica visível também depois de um erro (SPEC-029, RNF02).
                 "Progresso": job.progresso.descricao if job and job.progresso else "",
                 "Erro": resumo_do_erro(e.erro),
+            }
+        )
+    return linhas
+
+
+def tabela_da_organizacao(inventario: list[LinhaInventario], estados: list[EstadoRepositorio]) -> list[dict]:
+    """Toda a organização numa tabela: o índice primeiro, depois o resto, por nome (SPEC-030).
+
+    Junta o levantamento (linguagem, tamanho, último commit) e o estado no índice.
+    As métricas do levantamento por período e por discussão ficam no CSV.
+    """
+    no_indice = {e.repositorio.nome_completo: linha for e, linha in zip(estados, tabela_repositorios(estados))}
+    levantamento = {l.repositorio.nome_completo: l for l in inventario}
+    indexados = {e.repositorio.nome_completo for e in estados if e.indexado}
+    linhas = []
+    for nome in sorted(set(no_indice) | set(levantamento), key=lambda n: (n not in indexados, n)):
+        estado, l = no_indice.get(nome, {}), levantamento.get(nome)
+        linhas.append(
+            {
+                "Repositório": nome,
+                "Situação": estado.get("Situação", "fora do índice"),
+                "Linguagem": (l.linguagem or "") if l else "",
+                "Linhas de código": l.linhas_codigo if l else None,
+                "Último commit": l.ultimo_commit.date() if l and l.ultimo_commit else None,
+                "Ramos": estado.get("Ramos"),
+                "Ponta do ramo padrão": estado.get("Ponta do ramo padrão", ""),
+                "Ingerido em": estado.get("Ingerido em"),
+                "Chunks por classe": estado.get("Chunks por classe", ""),
+                "Último job": estado.get("Último job", ""),
+                "Progresso": estado.get("Progresso", ""),
+                "Erro": estado.get("Erro") or resumo_do_erro(l.erro if l else None),
             }
         )
     return linhas

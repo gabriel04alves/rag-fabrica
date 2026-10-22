@@ -28,11 +28,11 @@ O `tests/app/test_tema.py` calcula a razão de contraste da WCAG a partir do arq
 | --- | --- |
 | (topo) | Chat |
 | Minha conta | Perfil e, com login Google, Sair |
-| Admin | Inventário, Repositórios, Projetos, Documentos, Usuários, Painel |
+| Admin | Repositórios, Projetos, Documentos, Usuários, Painel |
 
 "Minha conta" é um menu, como o Admin: o perfil e a saída ficam juntos, e a saída não disputa espaço com o conteúdo do perfil. No modo local não há Sair.
 
-O menu Admin segue o caminho do admin: levantar a organização e pedir a ingestão, acompanhar o índice, agrupar os repositórios em projetos, anexar documentos e liberar as pessoas. O Painel, de acompanhamento, vem no fim. A página Documento, aberta pela citação, fica fora do menu.
+O menu Admin segue o caminho do admin: levantar a organização, pedir a ingestão e acompanhar o índice (tudo em Repositórios), agrupar os repositórios em projetos, anexar documentos e liberar as pessoas. O Painel, de acompanhamento, vem no fim. A página Documento, aberta pela citação, fica fora do menu.
 
 No modo local, uma legenda com o selo laranja "Modo local" fica no topo de toda página, em vez de um aviso amarelo.
 
@@ -42,7 +42,7 @@ No modo local, uma legenda com o selo laranja "Modo local" fica no topo de toda 
 | --- | --- | --- | --- |
 | Conversa | Chat | centrada | Barra lateral: "Nova conversa"; o escopo (Projeto e Repositórios na conversa nova, legenda do escopo fixo na aberta); a busca por título e projeto; as conversas da mais recente, sob Hoje, Ontem, Últimos 7 dias e Mais antigas, uma linha por conversa (botão `width="content"`, `wrap=False`). Corpo: título, orientação ou estado vazio, mensagens com as fontes num expander "Fontes (n)" recolhido, e a caixa de pergunta no rodapé |
 | Leitura | Perfil, Documento, Entrar, Sem acesso, Termo | centrada | Título, legenda de contexto, conteúdo num cartão e a ação no fim |
-| Gestão | Inventário, Repositórios, Projetos, Documentos, Usuários | larga quando a tabela tem mais colunas do que cabem na centrada (Inventário, Repositórios, Documentos); centrada nas outras | Título, legenda de uma linha, ações da página, tabela-resumo, seletor do item e cartão do item |
+| Gestão | Repositórios, Projetos, Documentos, Usuários | larga quando a tabela tem mais colunas do que cabem na centrada (Repositórios, Documentos); centrada nas outras | Título, legenda de uma linha, ações da página, tabela-resumo, seletor do item e cartão do item |
 | Acompanhamento | Painel | larga | Período, métricas em colunas iguais, gráficos lado a lado com a mesma altura e a tabela de detalhe |
 
 O cartão do item de gestão segue sempre a mesma ordem:
@@ -59,8 +59,7 @@ A tabela fica em cima porque responde "o que existe e em que estado"; o cartão,
 
 | Funcionalidade | Página | Observação |
 | --- | --- | --- |
-| Levantar a organização, pedir ingestão, ver os pedidos ao worker | Inventário | A coluna "No índice" mostra o que já foi ingerido |
-| Situação do índice, sincronizar, reindexar, pausar, remover e progresso | Repositórios | |
+| Levantar a organização, ingerir, reingerir, reindexar, pausar, remover, progresso e pedidos ao worker | Repositórios | Uma tabela com toda a organização e a situação no índice; "Ingerir selecionados" no topo e "Reingerir" no cartão são as ações principais. As métricas do levantamento por período ficam no CSV |
 | Criar, renomear, compor (repositórios e documentos), acesso e remover projeto | Projetos | Documentos e repositórios se escolhem do mesmo jeito: multiselect e "Salvar" |
 | Enviar, editar, versão nova, reenfileirar e remover documento | Documentos | O envio pede o projeto; vínculos com outros projetos ficam no cartão do documento e no do projeto |
 | Contas, papéis e ativação | Usuários | |
@@ -78,8 +77,8 @@ A tabela fica em cima porque responde "o que existe e em que estado"; o cartão,
 
 | Termo | Uso na tela |
 | --- | --- |
-| ingerir | A primeira coleta e indexação de um repositório, pedida no Inventário |
-| sincronizar | Buscar o remoto de novo e refazer a ingestão |
+| ingerir | A primeira coleta e indexação de um repositório |
+| reingerir | Buscar o remoto de novo e refazer a ingestão; antes, "sincronizar" |
 | reindexar | Refazer o índice só com o que já está em disco |
 | remover | Tirar do índice ou desfazer o projeto; nunca "excluir" ou "apagar" |
 | pedido | O job na fila: "Pedido gravado", "Pedidos ao worker" |
@@ -99,7 +98,7 @@ Material Symbols, sempre com texto ao lado. O mapa fica em `interface.ICONES`.
 | salvar | `save` | enviar arquivo | `upload_file` |
 | renomear | `edit` | ingerir | `upload` |
 | remover | `delete` | vincular | `link` |
-| sincronizar | `sync` | acesso | `lock` |
+| reingerir | `sync` | acesso | `lock` |
 | reindexar, tentar de novo | `refresh` | sucesso (toast) | `check` |
 | pausar / retomar | `pause` / `play_arrow` | pedido na fila (toast) | `schedule` |
 | erro | `error` | sem dados | `inbox` |
@@ -111,9 +110,8 @@ Material Symbols, sempre com texto ao lado. O mapa fica em `interface.ICONES`.
 | Tela | Título | Próximo passo |
 | --- | --- | --- |
 | Chat sem projeto | Sem projetos | Admin › Projetos |
-| Chat com projeto sem índice | Projeto sem índice | Admin › Inventário |
-| Inventário vazio | Inventário vazio | Atualizar inventário, com o worker rodando |
-| Repositórios vazio | Nada no índice | Admin › Inventário |
+| Chat com projeto sem índice | Projeto sem índice | Admin › Repositórios |
+| Repositórios sem levantamento | Nada levantado | Atualizar inventário, com o worker rodando |
 | Projetos vazio | Sem projetos | O formulário "Criar projeto", logo acima |
 | Documentos vazio | Sem documentos | O formulário "Enviar documentos", logo acima |
 | Painel sem consultas | Sem consultas no período | Outro período |

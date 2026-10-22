@@ -147,7 +147,7 @@ def _menus(monkeypatch, servicos) -> list[dict]:
 def test_menu_admin_segue_o_caminho_do_admin(monkeypatch):
     menus = _menus(monkeypatch, servicos_falsos())
     assert [p.title for p in menus[-1]["Admin"]] == [
-        "Inventário", "Repositórios", "Projetos", "Documentos", "Usuários", "Painel"
+        "Repositórios", "Projetos", "Documentos", "Usuários", "Painel"
     ]
 
 

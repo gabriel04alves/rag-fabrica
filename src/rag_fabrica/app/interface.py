@@ -16,7 +16,7 @@ ICONES = {
     "salvar": ":material/save:",
     "renomear": ":material/edit:",
     "remover": ":material/delete:",
-    "sincronizar": ":material/sync:",
+    "reingerir": ":material/sync:",
     "reindexar": ":material/refresh:",
     "pausar": ":material/pause:",
     "retomar": ":material/play_arrow:",

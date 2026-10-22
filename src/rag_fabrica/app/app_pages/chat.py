@@ -234,9 +234,9 @@ if not por_nome:
     if usuario.e_admin:
         estado_vazio(
             "Projeto sem índice",
-            "Nenhum repositório deste projeto está no índice. Peça a ingestão em Admin › Inventário.",
-            "app_pages/inventario.py",
-            "Admin › Inventário",
+            "Nenhum repositório deste projeto está no índice. Peça a ingestão em Admin › Repositórios.",
+            "app_pages/repositorios.py",
+            "Admin › Repositórios",
         )
     else:
         estado_vazio(

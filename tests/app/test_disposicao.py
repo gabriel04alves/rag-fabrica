@@ -26,7 +26,7 @@ WIDGETS = (
     "button", "checkbox", "selectbox", "multiselect", "text_input", "text_area",
     "download_button", "file_uploader", "button_group", "page_link",
 )
-LARGAS = {"app_pages/inventario.py", "app_pages/repositorios.py", "app_pages/documentos.py", "app_pages/painel.py"}
+LARGAS = {"app_pages/repositorios.py", "app_pages/documentos.py", "app_pages/painel.py"}
 CENTRADAS = {"app_pages/chat.py", "app_pages/conta.py", "app_pages/projetos.py", "app_pages/usuarios.py"}
 
 
@@ -81,7 +81,7 @@ def test_todo_widget_das_telas_do_app_tem_rotulo(app):
     at.chat_input[0].set_value("Onde fica o login?").run()
     telas["chat (conversa)"] = _sem_rotulo(at)
     for pagina in (
-        "app_pages/conta.py", "app_pages/inventario.py", "app_pages/repositorios.py", "app_pages/projetos.py",
+        "app_pages/conta.py", "app_pages/repositorios.py", "app_pages/projetos.py",
         "app_pages/documentos.py", "app_pages/usuarios.py", "app_pages/painel.py",
     ):
         at.switch_page(pagina).run()

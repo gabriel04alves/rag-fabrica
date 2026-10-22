@@ -46,9 +46,8 @@ paginas = {
 if casos.modo_login is composicao.ModoLogin.GOOGLE:
     paginas["Minha conta"].append(st.Page("app_pages/sair.py", title="Sair", icon=":material/logout:"))
 if usuario.e_admin:
-    # Na ordem em que o admin monta o acervo; o Painel, de acompanhamento, no fim (SPEC-030).
+    # Na ordem em que o admin monta o acervo (o inventário fica em Repositórios); o Painel, de acompanhamento, no fim (SPEC-030).
     paginas["Admin"] = [
-        st.Page("app_pages/inventario.py", title="Inventário", icon=":material/inventory_2:"),
         st.Page("app_pages/repositorios.py", title="Repositórios", icon=":material/database:"),
         st.Page("app_pages/projetos.py", title="Projetos", icon=":material/folder:"),
         st.Page("app_pages/documentos.py", title="Documentos", icon=":material/description:"),
