@@ -1,6 +1,6 @@
 # SPEC-022: Permissão por projeto
 
-- **Status:** Aprovada (2026-10-21)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF11 (ampliado pelo ADR-0016), RF01, RF06, RF13
 - **CBBs:** Suporte, B3
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-002, SPEC-007, SPEC-008, SPEC-014
 - **Marco:** Complementos
 - **Branch:** `feat/022-permissao-projeto`
-- **PR:** [#31](https://github.com/gabriel04alves/rag-fabrica/pull/31) (rascunho)
+- **PR:** [#31](https://github.com/gabriel04alves/rag-fabrica/pull/31)
 
 ## Objetivo
 
