@@ -143,19 +143,20 @@ with st.container(border=True):
             f"Situação: {situacao_documento(estado)}. Tentar de novo e remover voltam quando o worker terminar."
         )
 
+    def _salvar_projetos() -> None:
+        """Grava ao mudar, sem botão "Salvar" (SPEC-030, R7)."""
+        atuais, escolhidos = set(documento.projetos), set(st.session_state[f"projetos-{documento.id}"])
+        for projeto_id in escolhidos - atuais:
+            casos.vincular_documento(usuario, projeto_id, [documento.id])
+        for projeto_id in atuais - escolhidos:
+            casos.desvincular_documento(usuario, projeto_id, [documento.id])
+        st.toast(f"Projetos de {documento.nome} salvos.", icon=ICONES["feito"])
+
     with st.container(horizontal=True, vertical_alignment="bottom"):
-        escolhidos = st.multiselect(
+        st.multiselect(
             "Projetos", list(projetos), default=list(documento.projetos), format_func=projetos.get,
-            key=f"projetos-{documento.id}", placeholder=ESCOLHAS,
+            key=f"projetos-{documento.id}", placeholder=ESCOLHAS, on_change=_salvar_projetos,
         )
-        if st.button("Salvar projetos", icon=ICONES["salvar"], key=f"salvar-projetos-{documento.id}"):
-            atuais = set(documento.projetos)
-            for projeto_id in set(escolhidos) - atuais:
-                casos.vincular_documento(usuario, projeto_id, [documento.id])
-            for projeto_id in atuais - set(escolhidos):
-                casos.desvincular_documento(usuario, projeto_id, [documento.id])
-            st.toast(f"Projetos de {documento.nome} salvos.", icon=ICONES["feito"])
-            st.rerun()
         if st.button(
             "Tentar de novo",
             icon=ICONES["reindexar"],

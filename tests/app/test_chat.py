@@ -145,7 +145,6 @@ def test_seletor_do_chat_acompanha_a_gestao_dos_projetos(app):
     at.switch_page("app_pages/projetos.py").run()
     at.selectbox(key="projeto").set_value(portal.id).run()
     at.multiselect(key=f"repos-{portal.id}").set_value(["fabrica-ifc/portal-front"]).run()
-    at.button(key=f"salvar-{portal.id}").click().run()
     at.selectbox(key="projeto").set_value(vazio.id).run()
     at.checkbox(key=f"confirmar-{vazio.id}").check().run()
     at.button(key=f"remover-{vazio.id}").click().run()

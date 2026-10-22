@@ -131,7 +131,6 @@ def test_vincular_varios_documentos_ja_enviados(app, estado):
     at = _projeto(app, estado)
     ids = [estado.manual.documento.id, estado.ata.documento.id, terceiro.documento.id]
     at.multiselect(key=f"documentos-{estado.portal.id}").set_value(ids).run()
-    at.button(key=f"salvar-documentos-{estado.portal.id}").click().run()
     assert not at.exception
     assert [d.nome for d in estado.documentos.listar(estado.portal.id)] == ["Ata.md", "Manual.md", "Plano.md"]
 
@@ -139,7 +138,6 @@ def test_vincular_varios_documentos_ja_enviados(app, estado):
 def test_desvincular_documentos(app, estado):
     at = _projeto(app, estado)
     at.multiselect(key=f"documentos-{estado.portal.id}").set_value([]).run()
-    at.button(key=f"salvar-documentos-{estado.portal.id}").click().run()
     assert estado.documentos.obter(estado.manual.documento.id).projetos == ()
 
 
@@ -178,7 +176,7 @@ def test_gestao_salva_a_descricao(app, estado):
 def test_gestao_troca_os_projetos(app, estado):
     at = _gestao(app, estado)
     at.multiselect(key=f"projetos-{estado.manual.documento.id}").set_value([estado.news.id]).run()
-    at.button(key=f"salvar-projetos-{estado.manual.documento.id}").click().run()
+    assert not [b for b in at.button if b.label == "Salvar projetos"]
     assert estado.documentos.obter(estado.manual.documento.id).projetos == (estado.news.id,)
 
 

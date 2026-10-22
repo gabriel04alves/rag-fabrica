@@ -8,7 +8,8 @@ As peças que se repetem ficam em `src/rag_fabrica/app/interface.py`, e os rótu
 
 - Só elementos nativos do Streamlit. Sem CSS, HTML, fontes externas ou animação; o `unsafe_allow_html` fica desligado.
 - O visual vem do tema em `src/rag_fabrica/app/.streamlit/config.toml`, ao lado do script principal. Assim ele vale no `uv run` e no contêiner, que só copia `src/`.
-- Uma ação principal por grupo, no fim do grupo e com o objeto no rótulo: "Salvar repositórios", não "Salvar".
+- Uma ação principal por grupo, no fim do grupo e com o objeto no rótulo: "Ingerir selecionados", não "Ingerir".
+- Campo de edição grava ao mudar (`on_change`), sem botão "Salvar": o texto grava com Enter ou ao sair do campo, e a escolha grava na hora. Cada gravação dá um toast; a recusa aparece logo abaixo do campo, que volta ao valor gravado (por isso esses campos se iniciam pelo `st.session_state`, sem `default=`). Ficam com botão o que cria (projeto, conta), o que envia arquivo, o que custa (a descrição do documento, que reindexa) e o que remove, com confirmação.
 - O que é raro ou destrutivo fica recolhido; o que é frequente fica à vista.
 
 ## Tema
@@ -59,7 +60,7 @@ A tabela fica em cima porque responde "o que existe e em que estado"; o cartão,
 | Funcionalidade | Página | Observação |
 | --- | --- | --- |
 | Levantar a organização, ingerir, reingerir, reindexar, pausar, remover, progresso e pedidos ao worker | Repositórios | Uma tabela com toda a organização e a situação no índice; "Ingerir selecionados" no topo e "Reingerir" no cartão são as ações principais. As métricas do levantamento por período ficam no CSV |
-| Criar, renomear, compor (repositórios e documentos), acesso e remover projeto | Projetos | Documentos e repositórios se escolhem do mesmo jeito: multiselect e "Salvar" |
+| Criar, renomear, compor (repositórios e documentos), acesso e remover projeto | Projetos | Documentos e repositórios se escolhem do mesmo jeito: multiselect que grava ao mudar |
 | Enviar, editar, versão nova, reenfileirar e remover documento | Documentos | O envio pede o projeto; vínculos com outros projetos ficam no cartão do documento e no do projeto |
 | Contas, papéis e ativação | Usuários | |
 | Uso, avaliações e consultas sem resposta | Painel | |

@@ -234,7 +234,7 @@ Da revisão do humano (2026-10-22):
 - [x] 10. Navegação: seção "Minha conta" com Perfil e Sair (Sair só com login Google), Admin sem Inventário; `interface.md` (Navegação) e testes (R9).
 - [x] 11. Chat: escopo da conversa nova na barra lateral, busca por título e projeto, lista plana da mais recente com cabeçalhos de data e uma linha por conversa, fontes num expander recolhido; `interface.md` (Conversa) e testes (R1 a R5, R12).
 - [x] 12. Repositórios com o inventário: tabela única, ingerir e reingerir em destaque, cartão para qualquer repositório, pedidos ao worker no fim; remover `inventario.py`, ajustar os links de estado vazio que levavam a ele; `interface.md` (Onde cada funcionalidade fica, Vocabulário) e testes (R6).
-- [ ] 13. Gravar ao mudar em Projetos, Documentos e Usuários; "Adicionar conta" separado da edição; `interface.md` (Princípios, Mensagens) e testes (R7, R10).
+- [x] 13. Gravar ao mudar em Projetos, Documentos e Usuários; "Adicionar conta" separado da edição; `interface.md` (Princípios, Mensagens) e testes (R7, R10).
 - [ ] 14. Ícones por campo em todo rótulo e "—" nas células vazias; teste transversal de ícone no rótulo (R8, R11).
 - [x] 16. Correção do humano durante a tarefa 12: o escopo da conversa nova volta para o corpo do chat, e a barra lateral passa a ter a navegação, como nas interfaces de chat conhecidas: conversas em cima, menus "Admin" e da conta (Perfil, Sair) no fim; testes (R3, R9).
 - [ ] 15. Auditoria de depois da revisão, no Chrome, e capturas em `docs/capturas/030/revisao/`.

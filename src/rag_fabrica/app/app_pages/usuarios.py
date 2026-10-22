@@ -14,7 +14,6 @@ from rag_fabrica.dominio import AcessoNegado, CadastroInvalido, Papel
 
 casos = servicos()
 usuario = sessao.usuario_atual()
-NOVA = "Nova conta"
 
 st.title("Usuários")
 st.caption(
@@ -28,6 +27,25 @@ except AcessoNegado as erro:
     st.error(str(erro), title="Acesso negado")
     st.stop()
 
+# Adicionar fica num formulário de uma linha, separado da edição; Enter no e-mail envia (SPEC-030, R10).
+with st.form("nova-conta", clear_on_submit=True, border=False):
+    with st.container(horizontal=True, vertical_alignment="bottom"):
+        email = st.text_input("E-mail da conta nova", key="usuario-email", placeholder="nome@gmail.com")
+        papel = st.segmented_control(
+            "Papel", list(Papel), default=Papel.USUARIO, required=True, format_func=ROTULO_PAPEL.get,
+            key="usuario-papel-nova",
+        )
+        adicionar = st.form_submit_button("Adicionar conta", icon=ICONES["criar"])
+if adicionar:
+    try:
+        nova = casos.salvar_usuario(usuario, email, papel, True)
+    except CadastroInvalido as erro:
+        st.error(str(erro), icon=ICONES["erro"])
+    else:
+        st.session_state["usuario-conta"] = nova.email  # o cartão já abre na conta nova
+        st.toast(f"Conta {nova.email} adicionada.", icon=ICONES["feito"])
+        contas = casos.listar_usuarios(usuario)
+
 st.dataframe(
     tabela_usuarios(contas),
     hide_index=True,
@@ -37,42 +55,34 @@ st.dataframe(
 por_email = {c.email: c for c in contas}
 
 
-def salvar(email: str, sufixo: str) -> None:
-    # Lê os widgets pelo estado: o callback roda antes do script, com os valores do clique.
-    estado = st.session_state
+def salvar(conta) -> None:
+    """Grava ao mudar o papel ou a ativação; na recusa, os campos voltam ao gravado (SPEC-030, R7)."""
+    estado, papel, ativo = st.session_state, f"usuario-papel-{conta.email}", f"usuario-ativo-{conta.email}"
     try:
-        salvo = casos.salvar_usuario(
-            usuario, email or estado.get("usuario-email", ""),
-            estado[f"usuario-papel-{sufixo}"], estado[f"usuario-ativo-{sufixo}"],
-        )
+        salvo = casos.salvar_usuario(usuario, conta.email, estado[papel], estado[ativo])
     except CadastroInvalido as erro:
+        estado[papel], estado[ativo] = conta.papel, conta.ativo
         estado["usuario-erro"] = str(erro)
         return
-    if not email:
-        estado["usuario-email"] = ""
     st.toast(f"Conta {salvo.email} salva.", icon=ICONES["feito"])
 
 
+if not por_email:
+    st.stop()
+
+if st.session_state.get("usuario-conta") not in por_email:
+    st.session_state.pop("usuario-conta", None)
 with st.container(border=True):
-    escolha = st.selectbox("Conta", [NOVA, *por_email], key="usuario-conta")
-    atual = por_email.get(escolha)
-    sufixo = atual.email if atual else "nova"
-    if atual:
-        st.markdown(f"**{atual.email}**")
-    else:
-        st.text_input("E-mail", key="usuario-email", placeholder="nome@gmail.com")
+    escolha = st.selectbox("Conta", list(por_email), key="usuario-conta")
+    atual = por_email[escolha]
+    st.subheader(atual.email, anchor=False)
+    # Sem `default=`/`value=`: na recusa, o callback devolve os campos pelo estado.
+    st.session_state.setdefault(f"usuario-papel-{atual.email}", atual.papel)
+    st.session_state.setdefault(f"usuario-ativo-{atual.email}", atual.ativo)
     st.segmented_control(
-        "Papel",
-        list(Papel),
-        default=atual.papel if atual else Papel.USUARIO,
-        required=True,
-        format_func=ROTULO_PAPEL.get,
-        key=f"usuario-papel-{sufixo}",
+        "Papel", list(Papel), required=True, format_func=ROTULO_PAPEL.get,
+        key=f"usuario-papel-{atual.email}", on_change=salvar, args=(atual,),
     )
-    st.toggle("Ativo", value=atual.ativo if atual else True, key=f"usuario-ativo-{sufixo}")
-    st.button(
-        "Salvar conta", type="primary", icon=ICONES["salvar"], key="usuario-salvar",
-        on_click=salvar, args=(atual.email if atual else "", sufixo),
-    )
+    st.toggle("Ativo", key=f"usuario-ativo-{atual.email}", on_change=salvar, args=(atual,))
     if erro := st.session_state.pop("usuario-erro", None):
         st.error(erro, icon=ICONES["erro"])

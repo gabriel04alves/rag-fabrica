@@ -70,9 +70,11 @@ def test_criar_projeto_e_associar_repositorios(app, estado):
     [projeto] = catalogo.listar_projetos()
     # O cartão já abre no projeto criado.
     assert at.subheader[0].value == "Portal"
+    # Grava ao mudar, sem botão "Salvar" (SPEC-030, R7).
     at.multiselect(key=f"repos-{projeto.id}").set_value(["fabrica-ifc/portal", "fabrica-ifc/portal-front"]).run()
-    at.button(key=f"salvar-{projeto.id}").click().run()
+    assert not at.exception
     assert catalogo.listar_projetos()[0].repositorios == [fakes.REPO, FRONT]
+    assert "Repositórios de Portal salvos." in [t.value for t in at.toast]
     assert at.dataframe[0].value.iloc[0]["Repositórios"] == 2
 
 
@@ -100,8 +102,7 @@ def _com_projetos(app, estado):
 
 def test_renomear_projeto(app, estado):
     at, catalogo, portal = _com_projetos(app, estado)
-    at.text_input(key=f"nome-{portal.id}").set_value("Portal novo")
-    at.button(key=f"renomear-{portal.id}").click().run()
+    at.text_input(key=f"nome-{portal.id}").set_value("Portal novo").run()  # Enter grava
     assert not at.exception
     assert [p.nome for p in catalogo.listar_projetos()] == ["Hackathon", "Portal novo"]
     assert "Portal novo" in [s.value for s in at.subheader]
@@ -110,10 +111,11 @@ def test_renomear_projeto(app, estado):
 @pytest.mark.parametrize(("nome", "mensagem"), [("Hackathon", "Hackathon"), ("  ", "nome")])
 def test_renomear_com_nome_invalido_mostra_erro(app, estado, nome, mensagem):
     at, catalogo, portal = _com_projetos(app, estado)
-    at.text_input(key=f"nome-{portal.id}").set_value(nome)
-    at.button(key=f"renomear-{portal.id}").click().run()
+    at.text_input(key=f"nome-{portal.id}").set_value(nome).run()
     assert mensagem in at.error[0].value
     assert [p.nome for p in catalogo.listar_projetos()] == ["Hackathon", "Portal"]
+    # O campo volta ao nome gravado, para não mostrar um nome que não vale.
+    assert at.text_input(key=f"nome-{portal.id}").value == "Portal"
 
 
 def test_remover_projeto_pede_confirmacao(app, estado):
@@ -166,8 +168,7 @@ def test_restringir_projeto_e_escolher_os_membros(app, estado):
     # Só contas ativas sem papel de admin; o admin já vê tudo.
     assert membros.options == [BOLSISTA] and membros.disabled
     _visibilidade(at, portal).set_value(Visibilidade.RESTRITO).run()
-    at.multiselect(key=f"membros-{portal.id}").set_value([BOLSISTA])
-    at.button(key=f"acesso-{portal.id}").click().run()
+    at.multiselect(key=f"membros-{portal.id}").set_value([BOLSISTA]).run()
     assert not at.exception
     lido = next(p for p in catalogo.listar_projetos() if p.id == portal.id)
     assert lido.visibilidade is Visibilidade.RESTRITO and lido.membros == {BOLSISTA}
@@ -195,8 +196,8 @@ def test_projetos_tem_tabela_seletor_e_cartao_de_um_so(app, estado):
     assert list(tabela["Repositórios"]) == [0, 1]
     assert list(tabela["Acesso"]) == ["Aberto a todos", "Aberto a todos"]
     assert [s.value for s in at.subheader] == ["Portal"]
-    rotulos = [b.label for b in at.button]
-    assert "Salvar repositórios" in rotulos and "Salvar documentos" in rotulos
+    # Os campos gravam ao mudar: sobram só criar e remover (SPEC-030, R7).
+    assert not [b.label for b in at.button if b.label.startswith(("Salvar", "Renomear"))]
 
 
 def test_projetos_vazio_aponta_o_formulario(app):

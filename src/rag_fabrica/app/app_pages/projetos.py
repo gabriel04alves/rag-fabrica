@@ -75,34 +75,83 @@ projeto_id = st.selectbox(
 projeto: Projeto = por_id[projeto_id]
 
 
+# Os campos gravam ao mudar, sem botão "Salvar" (SPEC-030, R7). O callback roda antes do
+# script: grava, avisa num toast e, na recusa, devolve o campo ao valor gravado.
+
+
+def _falhou(chave: str, valor, erro: Exception) -> None:
+    st.session_state[chave] = valor
+    st.session_state[f"erro-{chave}"] = str(erro)
+
+
+def _erro_do_campo(chave: str) -> None:
+    """O erro fica logo abaixo do campo que o causou."""
+    if mensagem := st.session_state.pop(f"erro-{chave}", None):
+        st.error(mensagem, icon=ICONES["erro"])
+
+
+def _renomear(projeto: Projeto) -> None:
+    chave = f"nome-{projeto.id}"
+    try:
+        casos.renomear_projeto(usuario, projeto.id, st.session_state[chave])
+    except ValueError as erro:
+        _falhou(chave, projeto.nome, erro)
+        return
+    st.toast(f"Projeto renomeado para {st.session_state[chave].strip()}.", icon=ICONES["feito"])
+
+
+def _salvar_repositorios(projeto: Projeto) -> None:
+    escolhidos = st.session_state[f"repos-{projeto.id}"]
+    casos.associar_repositorios(usuario, projeto.id, [Repositorio.de_nome_completo(n) for n in escolhidos])
+    st.toast(f"Repositórios de {projeto.nome} salvos.", icon=ICONES["feito"])
+
+
+def _salvar_documentos(projeto: Projeto, vinculados: list[int]) -> None:
+    marcados = st.session_state[f"documentos-{projeto.id}"]
+    if novos := [i for i in marcados if i not in vinculados]:
+        casos.vincular_documento(usuario, projeto.id, novos)
+    if fora := [i for i in vinculados if i not in marcados]:
+        casos.desvincular_documento(usuario, projeto.id, fora)
+    st.toast(f"Documentos de {projeto.nome} salvos.", icon=ICONES["feito"])
+
+
+def _salvar_acesso(projeto: Projeto) -> None:
+    estado = st.session_state
+    chave = f"membros-{projeto.id}"
+    try:
+        casos.definir_acesso_projeto(usuario, projeto.id, estado[f"visibilidade-{projeto.id}"], estado[chave])
+    except ValueError as erro:
+        _falhou(chave, sorted(projeto.membros), erro)
+        return
+    st.toast(f"Acesso de {projeto.nome} salvo.", icon=ICONES["feito"])
+
+
 def acesso_do_projeto(projeto: Projeto) -> None:
-    visibilidade = st.segmented_control(
+    st.segmented_control(
         "Visibilidade",
         list(Visibilidade),
         default=projeto.visibilidade,
         format_func=ROTULO_VISIBILIDADE.get,
         required=True,
         key=f"visibilidade-{projeto.id}",
+        on_change=_salvar_acesso,
+        args=(projeto,),
     )
-    restrito = visibilidade is Visibilidade.RESTRITO
-    membros = st.multiselect(
+    restrito = st.session_state[f"visibilidade-{projeto.id}"] is Visibilidade.RESTRITO
+    # Sem `default=`: na recusa, o callback devolve o campo pelo estado.
+    st.session_state.setdefault(f"membros-{projeto.id}", sorted(projeto.membros))
+    st.multiselect(
         "Membros",
         # Quem foi desativado continua listado enquanto for membro.
         sorted(set(CONTAS) | projeto.membros),
-        default=sorted(projeto.membros),
         disabled=not restrito,
         key=f"membros-{projeto.id}",
         placeholder=ESCOLHAS,
         help="Quem vê o projeto restrito. Num projeto aberto, a lista fica guardada sem efeito.",
+        on_change=_salvar_acesso,
+        args=(projeto,),
     )
-    if st.button("Salvar acesso", icon=ICONES["acesso"], key=f"acesso-{projeto.id}"):
-        try:
-            casos.definir_acesso_projeto(usuario, projeto.id, visibilidade, membros)
-        except ValueError as erro:
-            st.error(str(erro), icon=ICONES["erro"])
-            return
-        st.toast(f"Acesso de {projeto.nome} salvo.", icon=ICONES["feito"])
-        st.rerun()
+    _erro_do_campo(f"membros-{projeto.id}")
 
 
 atuais = [r.nome_completo for r in projeto.repositorios]
@@ -120,51 +169,34 @@ with st.container(border=True):
             icon=":material/visibility:",
         )
 
-    with st.container(horizontal=True, vertical_alignment="bottom"):
-        novo_nome = st.text_input("Nome", value=projeto.nome, key=f"nome-{projeto.id}")
-        renomear = st.button("Renomear", icon=ICONES["renomear"], key=f"renomear-{projeto.id}")
-    if renomear:
-        try:
-            casos.renomear_projeto(usuario, projeto.id, novo_nome)
-        except ValueError as erro:
-            st.error(str(erro), icon=ICONES["erro"])
-        else:
-            st.toast(f"Projeto renomeado para {novo_nome.strip()}.", icon=ICONES["feito"])
-            st.rerun()
+    st.session_state.setdefault(f"nome-{projeto.id}", projeto.nome)
+    st.text_input(
+        "Nome", key=f"nome-{projeto.id}", on_change=_renomear, args=(projeto,),
+        help="Enter ou sair do campo grava o nome novo.",
+    )
+    _erro_do_campo(f"nome-{projeto.id}")
 
-    with st.container(horizontal=True, vertical_alignment="bottom"):
-        escolhidos = st.multiselect(
-            "Repositórios",
-            sorted(set(inventario) | set(atuais)),
-            default=atuais,
-            key=f"repos-{projeto.id}",
-            placeholder=ESCOLHAS,
-            help="Do inventário da organização. O chat só consulta os que estão no índice.",
-        )
-        if st.button("Salvar repositórios", icon=ICONES["salvar"], key=f"salvar-{projeto.id}"):
-            casos.associar_repositorios(
-                usuario, projeto.id, [Repositorio.de_nome_completo(n) for n in escolhidos]
-            )
-            st.toast(f"Repositórios de {projeto.nome} salvos.", icon=ICONES["feito"])
-            st.rerun()
-
-    with st.container(horizontal=True, vertical_alignment="bottom"):
-        marcados = st.multiselect(
-            "Documentos",
-            list(documentos),
-            default=vinculados,
-            format_func=lambda i: documentos[i].nome,
-            key=f"documentos-{projeto.id}",
-            placeholder=ESCOLHAS,
-            help="Dos documentos já enviados. Para enviar um novo, use Admin › Documentos.",
-        )
-        if st.button("Salvar documentos", icon=ICONES["salvar"], key=f"salvar-documentos-{projeto.id}"):
-            if novos := [i for i in marcados if i not in vinculados]:
-                casos.vincular_documento(usuario, projeto.id, novos)
-            if fora := [i for i in vinculados if i not in marcados]:
-                casos.desvincular_documento(usuario, projeto.id, fora)
-            st.toast(f"Documentos de {projeto.nome} salvos.", icon=ICONES["feito"])
-            st.rerun()
+    st.multiselect(
+        "Repositórios",
+        sorted(set(inventario) | set(atuais)),
+        default=atuais,
+        key=f"repos-{projeto.id}",
+        placeholder=ESCOLHAS,
+        help="Do inventário da organização. O chat só consulta os que estão no índice.",
+        on_change=_salvar_repositorios,
+        args=(projeto,),
+    )
+    st.multiselect(
+        "Documentos",
+        list(documentos),
+        default=vinculados,
+        format_func=lambda i: documentos[i].nome,
+        key=f"documentos-{projeto.id}",
+        placeholder=ESCOLHAS,
+        help="Dos documentos já enviados. Para enviar um novo, use Admin › Documentos.",
+        on_change=_salvar_documentos,
+        args=(projeto, vinculados),
+    )
 
     with st.expander("Acesso", icon=ICONES["acesso"]):
         acesso_do_projeto(projeto)
