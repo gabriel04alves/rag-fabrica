@@ -62,7 +62,7 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | 19 | [013](finalizadas/013-painel-uso.md) | Painel de uso | RF16 (painel) | C4 | SPEC-002, SPEC-006 | Avaliação (2026-11-01) | Concluída |
 | 20 | [014](finalizadas/014-acesso-bolsistas.md) | Acesso dos bolsistas: login Google, papéis e HTTPS | RF11, RNF04, RNF05, RNF10, RF18 | Suporte | SPEC-002, SPEC-009 | Avaliação (2026-11-01) | Concluída |
 | 21 | [029](finalizadas/029-progresso-indexacao.md) | Acompanhamento da indexação em tempo real | RF02, RNF02 | C1, Suporte | SPEC-005 | Complementos | Concluída |
-| 22 | [030](ativas/030-usabilidade-interface.md) | Revisão de estilo e usabilidade da interface | RF06, RF12, RF13, RF14, RF02, RF16, RF17, RF04, RNF06 | B2, Suporte | SPEC-007, SPEC-008, SPEC-013, SPEC-029 | Complementos | Aprovada |
+| 22 | [030](ativas/030-usabilidade-interface.md) | Revisão de estilo e usabilidade da interface | RF06, RF12, RF13, RF14, RF02, RF16, RF17, RF04, RNF06 | B2, Suporte | SPEC-007, SPEC-008, SPEC-013, SPEC-029 | Complementos | Em andamento |
 | 23 | [026](backlog/026-gestao-modelos.md) | Gestão dos modelos: provedores, Groq e ordem de fallback no Admin | RF09, RF11, RF19, RNF02, RNF03, RNF05 | Suporte | SPEC-002, SPEC-006, `pendência: ADR-0018` | Complementos | Rascunho |
 | 24 | [027](backlog/027-provedor-embeddings.md) | Embedder trocável pelo admin (EmbeddingGemma 2, Harrier, Gemini): perfil de indexação e reindexação | RF09, RF02, RF11, RF19, RNF02, RNF03 | Suporte, B2 | SPEC-026, SPEC-032, `pendência: ADR-0019` | Complementos | Rascunho |
 | 25 | [025](backlog/025-linha-do-tempo.md) | Linha do tempo e perguntas de histórico | RF15, RF12, RF06, RF08 (perguntas da classe A3) | B2, C2 | SPEC-003, SPEC-007 | Complementos | Rascunho |

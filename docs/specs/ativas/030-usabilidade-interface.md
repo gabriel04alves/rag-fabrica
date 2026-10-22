@@ -1,6 +1,6 @@
 # SPEC-030: Revisão de estilo e usabilidade da interface
 
-- **Status:** Aprovada (2026-10-21)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF06, RF12, RF13, RF14, RF02, RF16, RF17, RF04, RNF06
 - **CBBs:** B2, Suporte
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-007, SPEC-008, SPEC-013, SPEC-029
 - **Marco:** Complementos
 - **Branch:** `feat/030-usabilidade-interface`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#32](https://github.com/gabriel04alves/rag-fabrica/pull/32)
 
 ## Objetivo
 
