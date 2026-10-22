@@ -54,6 +54,24 @@ def test_pagina_executando_trabalho_do_worker_quebra_o_contrato(tmp_path):
     assert "rag_fabrica.app.app_pages.infratora -> rag_fabrica.aplicacao.ingerir" in resultado.stdout
 
 
+def test_pagina_importando_o_responder_quebra_o_contrato(tmp_path):
+    """ADR-0016: a interface pergunta por `Perguntar`, que confere a permissão."""
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    (tmp_path / "rag_fabrica" / "app" / "app_pages" / "infratora.py").write_text(
+        "from rag_fabrica.aplicacao.responder import Responder\n"
+    )
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "rag_fabrica.app.app_pages.infratora -> rag_fabrica.aplicacao.responder" in resultado.stdout
+
+
+def test_interface_nao_chama_o_responder_dos_servicos():
+    """O campo `responder` dos serviços é da CLI de avaliação (RF19), não das páginas."""
+    app = RAIZ / "src" / "rag_fabrica" / "app"
+    chamam = [p.name for p in app.rglob("*.py") if re.search(r"\.responder\b", p.read_text())]
+    assert chamam == []
+
+
 def test_so_o_worker_escreve_o_progresso_do_job():
     """SPEC-029: fora da porta e do adaptador, só a execução do worker grava o progresso."""
     pacote = RAIZ / "src" / "rag_fabrica"
