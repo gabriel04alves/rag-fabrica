@@ -6,7 +6,7 @@
 - **CBBs:** Suporte, B2
 - **ADRs relacionados:** ADR-0003, ADR-0009, ADR-0019, ADR-0020, ADR-0021, ADR-0023
 - **Depende de:** `pendência: ADR-0023`
-- **Marco:** Avaliação (2026-11-01)
+- **Marco:** Melhoria das respostas (2026-10-26)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 

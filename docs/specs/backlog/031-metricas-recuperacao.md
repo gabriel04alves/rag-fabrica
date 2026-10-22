@@ -25,6 +25,7 @@ O relatório de avaliação ganha as métricas que não precisam de juiz, calcul
 
 - [ ] As métricas são calculadas das saídas guardadas da rodada, sem chamar o LLM nem o Chroma de novo (teste).
 - [ ] O relatório traz recall@k e MRR no nível do ativo e a taxa de abstenção correta, separada por `origem_abstencao` (limiar ou modelo), com média e desvio, por configuração e por categoria do golden (RF08, teste).
+- [ ] Se a SPEC-020 foi entregue, o relatório compara recall@k e MRR com a flag `BUSCA_HIBRIDA` desligada e ligada, no mesmo índice congelado (roadmap de 2026-10-22).
 - [ ] O relatório traz a latência média e o p95 por configuração, e a meta do RNF09 fica registrada a partir delas.
 - [ ] Repetir a rodada reproduz as métricas dentro da dispersão (RF19; passo descrito na Verificação).
 - [ ] `uv run lint-imports` passa (RNF01).
