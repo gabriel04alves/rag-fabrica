@@ -15,6 +15,7 @@ from rag_fabrica.dominio.acesso import (
     normalizar_email,
 )
 from rag_fabrica.dominio.conversa import Conversa, Mensagem, PapelMensagem
+from rag_fabrica.dominio.diagramas import Segmento, diagrama_valido, separar_diagramas
 from rag_fabrica.dominio.documentos import (
     CLASSES_DE_DOCUMENTO,
     DESCRICAO_MAXIMA,
@@ -132,6 +133,7 @@ __all__ = [
     "RepositorioPausado",
     "Resposta",
     "ResultadoIngestao",
+    "Segmento",
     "StatusJob",
     "TipoFonte",
     "TipoJob",
@@ -143,8 +145,10 @@ __all__ = [
     "Voto",
     "ano",
     "atividade_por_periodo",
+    "diagrama_valido",
     "email_valido",
     "normalizar_email",
     "ramo_citavel",
     "semestre",
+    "separar_diagramas",
 ]

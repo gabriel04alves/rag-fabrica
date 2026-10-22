@@ -1,5 +1,7 @@
 """Prompts da reescrita e da resposta. As regras fixas ficam no código, não no perfil editável."""
 
+import re
+import unicodedata
 from collections.abc import Mapping, Sequence
 
 from rag_fabrica.dominio import Mensagem, PapelMensagem, Trecho
@@ -54,6 +56,55 @@ _ALERTA_SEGREDO = (
     "usuário e recomende remover a mensagem e trocar a credencial.\n"
 )
 
+# Gatilho do diagrama (RF07): regra fixa, sem acento e sem caixa, aplicada à
+# pergunta de busca. Fora dele, o prompt é o de sempre, byte a byte.
+TERMOS_DIAGRAMA = (
+    r"fluxos?",
+    r"estrutur\w*",
+    r"arquitetur\w*",
+    r"diagram\w*",
+    r"etapas",
+    r"sequenci\w*",
+    r"ciclo de vida",
+    r"pipelines?",
+    r"como funciona\w*",
+    r"como se organiza\w*",
+    r"relac\w* entre",
+    r"(?:work)?flows?",
+    r"structur\w*",
+    r"architect\w*",
+    r"steps",
+    r"sequences?",
+    r"life ?cycles?",
+    r"how (?:does|do|is|are) [\w\s-]{1,40}work\w*",
+    r"how (?:is|are) [\w\s-]{1,40}organi[sz]ed",
+    r"relationships? between",
+)
+_GATILHO_DIAGRAMA = re.compile(r"\b(?:" + "|".join(TERMOS_DIAGRAMA) + r")\b")
+
+_NOTA_DIAGRAMA = (
+    "Nota do sistema: a pergunta é sobre estrutura ou fluxo. Responda de forma "
+    "didática, como quem ensina: apresente as partes que os trechos mostram "
+    "(pastas, arquivos, componentes, dependências, chamadas, etapas, decisões de "
+    "PRs e issues), o papel de cada uma e como elas se ligam, com citação no texto. "
+    "Acrescente um só bloco ```mermaid, do tipo flowchart ou sequenceDiagram, com "
+    "até 15 nós e os rótulos entre aspas, em português, só com elementos que "
+    "aparecem nos trechos. Não ponha citação dentro do diagrama; as citações ficam "
+    "no texto. Se os trechos mostrarem só parte da estrutura, desenhe e explique "
+    "essa parte e diga o que falta; não use SEM_EVIDENCIA só porque falta a "
+    "estrutura completa. Deixe o diagrama de fora apenas se nenhum trecho mostrar "
+    "parte da estrutura pedida.\n"
+)
+
+
+def _sem_acento(texto: str) -> str:
+    decomposto = unicodedata.normalize("NFKD", texto.casefold())
+    return "".join(c for c in decomposto if not unicodedata.combining(c))
+
+
+def pede_diagrama(pergunta: str) -> bool:
+    return _GATILHO_DIAGRAMA.search(_sem_acento(pergunta)) is not None
+
 
 def _escapar(texto: str, tag: str) -> str:
     """Impede que o texto feche o delimitador."""
@@ -96,4 +147,6 @@ def montar_conteudo(
     conteudo += "<trechos>\n" + "\n".join(blocos) + "\n</trechos>\n\n"
     if segredo_na_pergunta:
         conteudo += _ALERTA_SEGREDO
+    if pede_diagrama(pergunta):
+        conteudo += _NOTA_DIAGRAMA
     return conteudo + f"Pergunta: {pergunta}\n"

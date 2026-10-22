@@ -63,7 +63,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 ### RF07 — Markdown com mermaid
 
-- **Como:** o `st.markdown` renderiza mermaid desde a 1.59. Se o diagrama vier com erro, o app mostra o código. O prompt só pede diagrama quando a pergunta é sobre estrutura ou fluxo.
+- **Como:** o prompt só pede diagrama quando a pergunta de busca (a reescrita, quando há histórico) traz um termo de estrutura ou fluxo de uma lista fixa no código (`TERMOS_DIAGRAMA`, em português e inglês, sem acento e sem caixa), como fluxo, estrutura, arquitetura, etapas, sequência, ciclo de vida ou "como funciona". O pedido vai numa nota no conteúdo, e as instruções não mudam: fora do gatilho, o prompt é o mesmo de antes. A nota pede uma explicação didática das partes que os trechos mostram, com citação no texto, e um só bloco `mermaid` (`flowchart` ou `sequenceDiagram`), até 15 nós, rótulos entre aspas, só com elementos dos trechos e sem citação dentro do diagrama. Se os trechos mostram só parte da estrutura, o modelo desenha essa parte e diz o que falta, em vez de se abster. O domínio confere o diagrama (tipo conhecido, pares e aspas fechados, sem `click` nem `%%{init}%%`, até 60 linhas); o válido aparece com `st.mermaid_chart`, e o inválido como código, com uma legenda. Um `[n]` dentro do diagrama não é citação (RF12) (SPEC-019).
 - **Aceite:** uma pergunta sobre um fluxo exibe o diagrama renderizado.
 
 ### RF08 — Tipos de pergunta

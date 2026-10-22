@@ -38,6 +38,7 @@ from rag_fabrica.dominio import (
     Resposta,
     Trecho,
     Usuario,
+    separar_diagramas,
 )
 from rag_fabrica.dominio.autoria import SEM_CONTA
 from rag_fabrica.portas import (
@@ -336,10 +337,17 @@ def _com_fontes(texto: str, trechos: Sequence[Trecho], ramos_padrao: Mapping[str
             novo_numero[n] = list(fontes).index(fonte.permalink()) + 1
         return f"[{novo_numero[n]}]"
 
-    texto = _CITACAO_EM_LISTA.sub(
-        lambda lista: "".join(f"[{n.strip()}]" for n in lista.group(1).split(",")), texto
+    def citar(trecho: str) -> str:
+        trecho = _CITACAO_EM_LISTA.sub(
+            lambda lista: "".join(f"[{n.strip()}]" for n in lista.group(1).split(",")), trecho
+        )
+        return _CITACAO.sub(renumerar, trecho)
+
+    # Dentro do diagrama, um nó `A[1]` não é citação: o bloco fica como veio (RF07).
+    texto = "".join(
+        segmento.bruto if segmento.diagrama else citar(segmento.bruto)
+        for segmento in separar_diagramas(texto)
     )
-    texto = _CITACAO.sub(renumerar, texto)
     if fontes:
         return Resposta(texto, list(fontes.values()))
     # O modelo não citou: mostra o que foi consultado, para manter a fonte (RF12).

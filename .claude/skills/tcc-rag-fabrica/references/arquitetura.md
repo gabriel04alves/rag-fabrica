@@ -81,7 +81,7 @@ As dependências apontam para dentro. Transforme estas regras em contratos do im
 4. Os resultados são juntados com um limite por repositório, para que um não domine. Se nenhum passa do limiar do perfil, o sistema se abstém e sugere quem trabalhou na área (RF14, RF13).
 5. Segunda chamada ao LLM: gera a resposta a partir do contexto, citando as fontes (RF12).
 6. O núcleo anexa a autoria dos arquivos citados e registra a consulta com ativos, classes, versão do perfil, latência e tokens (RF13, RF16).
-7. O app renderiza o markdown, com mermaid quando houver (RF07).
+7. O app renderiza o markdown; o diagrama mermaid que passa na conferência do domínio aparece com `st.mermaid_chart`, e o que não passa aparece como código (RF07).
 
 São no máximo duas chamadas ao LLM: a reescrita pode ser pulada quando não há histórico, e a abstenção pode ser uma resposta fixa, sem geração. Não acrescente uma terceira (classificador de intenção, verificador, reranking por LLM) sem decisão registrada: muda custo, latência e o enquadramento de RAG, não agente.
 

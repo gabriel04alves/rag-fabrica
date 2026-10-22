@@ -307,3 +307,34 @@ def test_mensagem_antiga_sem_consulta_fica_sem_feedback(app):
     at.run()
     assert not at.exception
     assert len(at.feedback) == 0
+
+
+DIAGRAMA = 'flowchart LR\n  A["Login"] --> B["Token"]\n'
+
+
+def test_diagrama_valido_aparece_desenhado_sem_codigo(app):
+    at = app(_servicos(f"O fluxo do login [1].\n\n```mermaid\n{DIAGRAMA}```\n\nDepois, o token."))
+    at.chat_input[0].set_value("Qual o fluxo do login?").run()
+    assert not at.exception
+    textos = [m.value for m in at.markdown]
+    # O `st.mermaid_chart` vira um markdown com o bloco e o nome acessível.
+    [grafico] = [t for t in textos if t.startswith("````mermaid")]
+    assert "%% stAlt: " in grafico and 'A["Login"] --> B["Token"]' in grafico
+    assert "O fluxo do login [1]." in [t.strip() for t in textos]
+    assert "Depois, o token." in [t.strip() for t in textos]
+    assert not at.code
+    assert any("src/login.py" in t for t in textos)
+
+
+def test_diagrama_com_erro_aparece_como_codigo_sem_quebrar_a_resposta(app):
+    invalido = "flowchart LR\n  A[Login --> B\n"
+    at = app(_servicos(f"O fluxo do login [1].\n\n```mermaid\n{invalido}```"))
+    at.chat_input[0].set_value("Qual o fluxo do login?").run()
+    assert not at.exception
+    assert [c.value for c in at.code] == [invalido.rstrip()]
+    assert at.code[0].language == "text"
+    assert any("erro" in c.value for c in at.caption)
+    textos = [m.value for m in at.markdown]
+    assert not any(t.startswith("````mermaid") for t in textos)
+    assert "O fluxo do login [1]." in [t.strip() for t in textos]
+    assert any("src/login.py" in t for t in textos)
