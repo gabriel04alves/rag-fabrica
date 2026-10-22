@@ -10,6 +10,7 @@ Mapa da pasta `docs/`. Cada pasta tem um papel diferente, e o que muda com frequ
 | [`adr/`](adr/) | Decisões de arquitetura, uma por arquivo, numeradas | Humano e agente | Só o status; a decisão nova vira outro ADR |
 | [`specs/`](specs/) | Specs do SDD: uma por entrega, com "pronto quando", em `backlog/`, `ativas/` e `finalizadas/`, mais o roadmap | Humano e agente, pelos commands | Sim, até a entrega fechar |
 | [`processo/`](processo/) | Como o trabalho anda: GitFlow e fluxo de entrega com os commands | Humano e agente | Só com decisão registrada (ADR-0014) |
+| [`capturas/`](capturas/) | Capturas de tela das entregas de interface, antes e depois, por spec (`capturas/NNN/`), para o texto do TCC | Agente, na entrega | Não. Cada pasta é um retrato da entrega |
 | [`testes-manuais/`](testes-manuais/) | Passos manuais de verificação adiados pelo humano, um arquivo por spec, com o índice dos pendentes | Agente, no `/verificar`; humano, ao executar | Sim, até cada passo ser feito |
 | [`memoria/`](memoria/) | Memória de trabalho: estado atual, pendências, aprendizados, glossário | Agente, revisado pelo humano | Sim, a cada sessão |
 

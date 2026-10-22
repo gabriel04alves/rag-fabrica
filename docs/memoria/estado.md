@@ -5,6 +5,11 @@
 ## Agora
 
 - Fase: implementação.
+- **SPEC-030** (revisão de estilo e usabilidade da interface): concluída em 2026-10-22 e em [`finalizadas/`](../specs/finalizadas/030-usabilidade-interface.md). O [PR #32](https://github.com/gabriel04alves/rag-fabrica/pull/32) está pronto para revisão. Verificada em `91128af` (880 testes, 7 contratos) e revisada: sem ajuste de código, uma pendência nova (medida de usabilidade). As tarefas 10 a 18 vieram da revisão do humano (R1 a R15) e da auditoria com a `ui-ux-pro-max` (U1 a U9).
+  - Navegação na barra lateral, como nas interfaces de chat conhecidas: "Configurações" no topo, com as páginas de admin à vista (fora do chat, abaixo de "Voltar ao chat"), conversas com busca e cabeçalhos de data no meio, menu da conta (Perfil, Sair) no fim. Inventário e Repositórios numa página só; campos de edição gravam ao mudar; ícone em todo rótulo; "—" nas células vazias; fontes do chat recolhidas; tema da barra lateral com contraste testado. Capturas em `docs/capturas/030/revisao/`. Suíte: 880 testes verdes.
+  - Doze telas, não cinco: a auditoria com as skills `developing-with-streamlit` e `ui-ux-pro-max` decide a disposição, a ordem, a largura e o agrupamento dos elementos, e as convenções vão para `docs/arquitetura/interface.md`.
+  - Tema em `src/rag_fabrica/app/.streamlit/config.toml`, ao lado do script principal, para entrar na imagem; contraste testado a partir do arquivo nos modos claro e escuro. Sem ADR nem dependência nova.
+  - A confirmação por `st.dialog` foi descartada: o `AppTest` não alcança o botão do diálogo depois do rerun.
 - **SPEC-022** (permissão por projeto, ADR-0016) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/022-permissao-projeto.md). O [PR #31](https://github.com/gabriel04alves/rag-fabrica/pull/31) está pronto para revisão.
   - Verificada em `33a906e` (823 testes, 7 contratos e os passos manuais de Admin › Projetos e de dois usuários) e revisada: sem ajuste de código; a pendência da skill sobre a permissão por projeto segue aberta.
   - Projeto aberto ou restrito, com `projetos_usuarios` (migração 16) editada só pelo admin. A conferência fica em `IniciarConversa`, `AbrirConversa`, `Perguntar` e `AbrirDocumento`, a cada chamada; o `responder` não mudou (RF19), e um contrato impede o app de importá-lo.
@@ -25,7 +30,7 @@
 
 Roadmap revisado em 2026-10-22 (branch `docs/roadmap-2026-10-22`): ajuste na ferramenta (F1, F2) separado do método de avaliação (M), com o marco novo Melhoria das respostas (2026-10-26) antes do congelamento ([`specs/README.md`](../specs/README.md)).
 
-1. `/pr` e `/merge` do roadmap revisado; `/merge` do PR #32 (SPEC-030), depois da revisão no GitHub.
+1. Mergear o PR do roadmap revisado (SPEC-030 já está na `dev`, PR #32).
 2. `/plano 038` (mapa do repositório), primeira entrega elegível do marco Melhoria das respostas.
 3. Aceitar o ADR-0023 e `/plano 032` (embedder local); depois `/plano 025` (linha do tempo) e `/plano 020` (busca híbrida, com a flag). O que não fechar até 2026-10-26 vai para depois da avaliação.
 4. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25 e escrever as perguntas do golden (SPEC-004).
@@ -128,4 +133,5 @@ Roadmap revisado em 2026-10-22 (branch `docs/roadmap-2026-10-22`): ajuste na fer
 | 2026-10-21 | SPEC-022: tarefas concluídas (domínio, migração 16, casos de uso, conferência, contrato, interface, docs) |
 | 2026-10-21 | SPEC-022 verificada e revisada |
 | 2026-10-21 | SPEC-022 concluída |
+| 2026-10-22 | SPEC-030 concluída: tema, navegação na barra lateral, Repositórios com o inventário, gravar ao mudar |
 | 2026-10-22 | Roadmap revisado: ferramenta (F1, F2) separada do método de avaliação (M); marco Melhoria das respostas (2026-10-26) com as SPEC-038, 032, 025 e 020 (flag `BUSCA_HIBRIDA`); golden em paralelo |
