@@ -163,19 +163,14 @@ def aviso_modo_local() -> None:
     )
 
 
-def menu_de_configuracoes(atual: str | None = None) -> None:
-    """O topo da barra lateral, só para admin: as páginas de gestão, como "Configurações" (SPEC-030).
+def configuracoes() -> None:
+    """As páginas de gestão à vista na barra lateral, só para admin (SPEC-030, R15).
 
-    Em uma delas, o rótulo diz qual (`atual`): a barra mostra onde se está.
+    O `st.page_link` da página aberta já sai destacado: a barra mostra onde se está.
     """
-    icones = {titulo: icone for _, titulo, icone in PAGINAS_ADMIN}
-    destino = st.menu_button(
-        f"Configurações · {atual}" if atual else "Configurações", list(icones), key="menu-configuracoes",
-        icon=":material/settings:", type="tertiary", format_func=lambda t: f"{icones[t]} {t}",
-    )
-    if destino:
-        st.switch_page(next(c for c, titulo, _ in PAGINAS_ADMIN if titulo == destino))
-    st.divider()  # separa Configurações do chat
+    st.caption(":material/settings: Configurações")
+    for caminho, titulo, icone in PAGINAS_ADMIN:
+        st.page_link(caminho, label=titulo, icon=icone)
 
 
 def menu_da_conta(nome: str, pode_sair: bool) -> None:

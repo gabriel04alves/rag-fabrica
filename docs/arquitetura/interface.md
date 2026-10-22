@@ -31,11 +31,10 @@ O tema não tem tamanho de fonte só para a barra lateral (`baseFontSize` vale p
 
 | Menu | Páginas, nesta ordem |
 | --- | --- |
-| Barra lateral, no topo | Menu "Configurações" (Repositórios, Projetos, Documentos, Usuários, Painel), só para admin, separado do chat por um divisor. Numa dessas páginas, o rótulo diz qual: "Configurações · Painel" |
-| Barra lateral, abaixo | No chat: "Nova conversa", a busca e as conversas; nas outras páginas: "Voltar ao chat" |
-| Barra lateral, no fim | Menu com o nome da pessoa (Perfil e, com login Google, Sair), depois de um divisor |
+| No chat | Legenda "Configurações" com as cinco páginas à vista (Repositórios, Projetos, Documentos, Usuários, Painel), só para admin; divisor; "Nova conversa", a busca e as conversas; divisor; a conta |
+| Nas outras páginas | "Voltar ao chat" no topo; divisor; Configurações, só para admin, com a página aberta destacada; divisor; a conta |
 
-A navegação fica na barra lateral, como nas interfaces de chat conhecidas: "Configurações", as páginas de admin, no topo, as conversas no meio e a conta no fim. Na tela, essas páginas se chamam "Configurações › Projetos"; no código e nos documentos, seguem como páginas de admin, pelo papel que as abre. O `st.navigation` usa `position="hidden"` e os menus são `st.menu_button`, desenhados por `interface.menu_da_conta` e `interface.menu_de_configuracoes`. O chat os desenha no fim do seu bloco da barra lateral, e o `main.py` nas outras páginas, sempre antes de qualquer `st.stop()`, que descartaria o que viesse depois. A lista de conversas tem altura fixa com rolagem, para os menus ficarem à vista. No modo local não há Sair.
+A navegação fica na barra lateral, como nas interfaces de chat conhecidas. Quando a barra muda, só o meio muda, e a ordem acompanha a página: no chat, as conversas; fora dele, "Voltar ao chat" vem primeiro. As Configurações ficam à vista, em `st.page_link`, sem menu recolhido: o link da página aberta já sai destacado, o que diz onde se está. Na tela, essas páginas se chamam "Configurações › Projetos"; no código e nos documentos, seguem como páginas de admin, pelo papel que as abre. O `st.navigation` usa `position="hidden"`; as Configurações vêm de `interface.configuracoes` e a conta é um `st.menu_button` com o nome da pessoa (Perfil e, com login Google, Sair), em `interface.menu_da_conta`. O chat desenha a barra, e o `main.py` a das outras páginas, sempre antes de qualquer `st.stop()`, que descartaria o que viesse depois. A lista de conversas tem altura fixa com rolagem, menor para o admin (280 px, contra 420 px), para a conta ficar à vista. No modo local não há Sair.
 
 O menu Admin segue o caminho do admin: levantar a organização, pedir a ingestão e acompanhar o índice (tudo em Repositórios), agrupar os repositórios em projetos, anexar documentos e liberar as pessoas. O Painel, de acompanhamento, vem no fim. A página Documento, aberta pela citação, fica fora do menu.
 

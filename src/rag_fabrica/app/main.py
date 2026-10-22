@@ -10,7 +10,7 @@ import streamlit as st
 
 from rag_fabrica import composicao
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import CHAT, PAGINAS_ADMIN, PERFIL, aviso_modo_local, menu_da_conta, menu_de_configuracoes
+from rag_fabrica.app.interface import CHAT, PAGINAS_ADMIN, PERFIL, aviso_modo_local, configuracoes, menu_da_conta
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.dominio import ROTA_DOCUMENTO
 
@@ -45,14 +45,14 @@ if usuario.e_admin:
     # Na ordem em que o admin monta o acervo (o inventário fica em Repositórios); o Painel no fim.
     paginas["Admin"] = [st.Page(c, title=titulo, icon=icone) for c, titulo, icone in PAGINAS_ADMIN]
 
-# A navegação é a da barra lateral, como nas interfaces de chat conhecidas (SPEC-030):
-# Configurações no topo e a conta no fim. O chat desenha os seus; nas outras páginas, o main.
+# A navegação é a da barra lateral, como nas interfaces de chat conhecidas (SPEC-030). O chat
+# desenha a sua; fora dele, a ordem acompanha a página: voltar, Configurações e a conta (R15).
 pagina = st.navigation(paginas, position="hidden")
 if pagina.title != "Chat":
     with st.sidebar:
+        st.page_link(CHAT, label="Voltar ao chat", icon=":material/arrow_back:")
         if usuario.e_admin:
-            gestao = {titulo for _, titulo, _ in PAGINAS_ADMIN}
-            menu_de_configuracoes(pagina.title if pagina.title in gestao else None)
-        st.page_link(CHAT, label="Voltar ao chat", icon=":material/forum:")
+            st.divider()
+            configuracoes()
         menu_da_conta(sessao.nome_atual(), casos.modo_login is composicao.ModoLogin.GOOGLE)
 pagina.run()

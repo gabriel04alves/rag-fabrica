@@ -40,7 +40,7 @@ As telas cobertas são doze: as três de entrada (Entrar, Sem acesso e Termo de 
 - [ ] Inventário e Repositórios são uma página só, com uma tabela de todos os repositórios da organização e a situação no índice; ingerir e reingerir ficam em destaque, no topo e como ação principal do cartão (teste `AppTest`; RF02, RF16).
 - [ ] Os campos de edição (nome e composição do projeto, acesso, projetos do documento, papel e ativação da conta) gravam ao mudar, sem botão "Salvar"; criar, enviar e remover seguem com botão, e a remoção com confirmação (teste `AppTest`).
 - [ ] Todo campo das telas tem um ícone no rótulo que diz do que ele trata (teste `AppTest` transversal).
-- [ ] A navegação fica na barra lateral: no topo, o menu "Configurações" com as páginas de admin (só para admin), e no fim o menu da conta com Perfil e Sair; Sair só aparece com login Google (teste `AppTest`).
+- [ ] A navegação fica na barra lateral: no topo, "Configurações" com as páginas de admin à vista (só para admin; fora do chat, abaixo de "Voltar ao chat"), e no fim o menu da conta com Perfil e Sair; Sair só aparece com login Google (teste `AppTest`).
 - [x] `uv run lint-imports` passa (RNF01).
 - [x] Testes passam.
 
@@ -205,6 +205,7 @@ Depois da verificação de `28afdf5`, o humano pediu mudanças de disposição e
 | R12 | A lista de conversas não dá referência de tempo. | Os cabeçalhos de data de R1 resolvem (t. 11) |
 | R13 | O perfil acima de "Nova conversa"; o menu Admin, chamado "Configurações", no fim (pedido durante a tarefa 13). Depois, na tarefa 15, o humano pediu para inverter: Configurações no topo e o perfil no fim. | Menu "Configurações" no topo da barra lateral e menu da conta no fim, cada um separado do chat por um divisor. Na tela, "Admin ›" vira "Configurações ›"; no código, as páginas seguem como de admin (t. 16) |
 | R14 | Ajustar a visualização da barra lateral: tamanho e cor das fontes (pedido durante a tarefa 13). | Tema `[theme.light.sidebar]` e `[theme.dark.sidebar]`: fundo num tom próprio e texto slate, com o contraste testado; `paddingTop` menor; títulos das conversas em `:small[...]`. O tema não tem tamanho de fonte só para a barra lateral (t. 17) |
+| R15 | As Configurações fora do menu recolhido, todas à vista; quando a barra lateral muda (fora do chat), a ordem acompanha: voltar no topo, Configurações em seguida (pedido no `/implementar` de 2026-10-22). | As cinco páginas viram `st.page_link` à vista sob a legenda "Configurações", e a atual fica destacada pelo próprio link. No chat: Configurações, divisor, "Nova conversa", a busca, as conversas e a conta. Nas outras páginas: "Voltar ao chat" no topo, divisor, Configurações (só admin) e a conta. Escolhido com o humano: os cinco links também no chat, para a barra mudar só no meio (t. 18) |
 
 Riscos da revisão:
 
@@ -256,6 +257,7 @@ Da revisão do humano (2026-10-22):
 - [x] 14. Ícones por campo em todo rótulo e "—" nas células vazias; teste transversal de ícone no rótulo (R8, R11).
 - [x] 16. Correção do humano durante a tarefa 12: o escopo da conversa nova volta para o corpo do chat, e a barra lateral passa a ter a navegação, como nas interfaces de chat conhecidas: conversas em cima, menus "Admin" e da conta (Perfil, Sair) no fim; testes (R3, R9).
 - [x] 17. Barra lateral: tom próprio e texto slate no tema, com teste de contraste, `paddingTop` menor e títulos das conversas menores (R14).
+- [x] 18. Barra lateral: Configurações à vista, sem o menu recolhido, e "Voltar ao chat" no topo fora do chat; `interface.md` (Navegação) e testes (R15).
 - [x] 15. Auditoria de depois da revisão, com a `ui-ux-pro-max` na estética (pedido do humano durante a tarefa 13), no Chrome, e capturas em `docs/capturas/030/revisao/`.
 
 ## Verificação
@@ -316,3 +318,4 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - **Tarefa 15 (2026-10-22):** durante a auditoria, o humano pediu um divisor entre o menu da conta e o chat e, depois, para inverter as posições: Configurações no topo e o perfil no fim (R13). A auditoria corrigiu U1 a U4 sem mudar o plano.
 - Sugestão: ordenar as conversas pela última mensagem, e não pela criação (R2). Pede a data da última mensagem na listagem do núcleo.
 - Sugestão: buscar no texto das mensagens, e não só no título (R4). Pede um caso de uso de busca nas conversas.
+- **Tarefa 18 (2026-10-22):** no `/implementar`, o humano pediu as Configurações fora do menu recolhido e a ordem da barra acompanhando a página (R15). O menu `menu_de_configuracoes` virou `interface.configuracoes`, com `st.page_link`. Ao ver a barra, o humano notou que a conta saiu da tela: a lista de conversas do admin desceu de 420 para 280 px.

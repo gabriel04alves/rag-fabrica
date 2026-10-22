@@ -5,7 +5,7 @@ from datetime import datetime
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, estado_vazio, falha, rotulo, menu_da_conta, menu_de_configuracoes
+from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, configuracoes, estado_vazio, falha, rotulo, menu_da_conta
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import NOME_CLASSE, faixa_de_data, filtrar_conversas
 from rag_fabrica.composicao import FUSO, ModoLogin
@@ -156,8 +156,9 @@ def lista_de_conversas() -> None:
         st.caption("Nenhuma conversa com esse termo." if todas else "As suas conversas aparecem aqui.")
         return
     agora, faixa = datetime.now(FUSO), None
-    # Com rolagem própria, para os menus do fim da barra ficarem à vista.
-    lista = st.container(height=420, border=False)
+    # Com rolagem própria, para a conta no fim da barra ficar à vista; o admin tem as
+    # Configurações em cima e uma lista mais baixa (SPEC-030, R15).
+    lista = st.container(height=280 if usuario.e_admin else 420, border=False)
     for conversa in conversas:
         if (atual := faixa_de_data(conversa.criada_em, agora)) != faixa:
             faixa = atual
@@ -192,7 +193,8 @@ if st.session_state.conversa_id is not None:
 # conversas e, no fim, a conta (SPEC-030). Fica antes de qualquer `st.stop()`.
 with st.sidebar:
     if usuario.e_admin:
-        menu_de_configuracoes()
+        configuracoes()
+        st.divider()  # separa Configurações do chat
     st.button(
         "Nova conversa",
         icon=":material/add_comment:",

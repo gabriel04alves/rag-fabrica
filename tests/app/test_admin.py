@@ -127,7 +127,7 @@ def test_remover_projeto_pede_confirmacao(app, estado):
     assert not at.exception
     assert [p.nome for p in catalogo.listar_projetos()] == ["Hackathon"]
     assert [s.value for s in at.subheader] == ["Hackathon"]
-    assert "Desfaz o projeto e os vínculos" in at.caption[-1].value
+    assert "Desfaz o projeto e os vínculos" in at.main.caption[-1].value
 
 
 BOLSISTA, SAIU = "bolsista@ifc.edu.br", "saiu@ifc.edu.br"
