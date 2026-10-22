@@ -283,6 +283,11 @@ class CatalogoFalso:
     def remover_projeto(self, projeto_id: int) -> None:
         self.projetos.pop(projeto_id, None)
 
+    def definir_acesso(self, projeto_id: int, visibilidade, membros) -> None:
+        self.projetos[projeto_id] = replace(
+            self.projetos[projeto_id], visibilidade=visibilidade, membros=frozenset(membros)
+        )
+
     def listar_projetos(self) -> list[Projeto]:
         return sorted(self.projetos.values(), key=lambda p: p.nome)
 
