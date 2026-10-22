@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-002, SPEC-007, SPEC-008, SPEC-014
 - **Marco:** Complementos
 - **Branch:** `feat/022-permissao-projeto`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#31](https://github.com/gabriel04alves/rag-fabrica/pull/31) (rascunho)
 
 ## Objetivo
 
