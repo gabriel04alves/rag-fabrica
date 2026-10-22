@@ -1,0 +1,117 @@
+# SPEC-022: Permissão por projeto
+
+- **Status:** Aprovada (2026-10-21)
+- **Tipo:** feat
+- **Requisitos:** RF11 (ampliado pelo ADR-0016), RF01, RF06, RF13
+- **CBBs:** Suporte, B3
+- **ADRs relacionados:** ADR-0002, ADR-0003, ADR-0016
+- **Depende de:** SPEC-002, SPEC-007, SPEC-008, SPEC-014
+- **Marco:** Complementos
+- **Branch:** `feat/022-permissao-projeto`
+- **PR:** preenchido pelo `/implementar`
+
+## Objetivo
+
+Cada projeto passa a ser aberto ou restrito. Um usuário só vê e consulta os projetos restritos aos quais o admin o ligou, o que permite ingerir repositórios privados sem expor o conteúdo a quem não deveria vê-lo (ADR-0016).
+
+## Fora do escopo
+
+- Espelhar as permissões do GitHub (alternativa descartada no ADR-0016).
+- Permissão por repositório ou por documento, dentro de um projeto.
+- Aplicar a permissão na exposição via MCP (SPEC-021) e na API (SPEC-035), que entram quando aquelas specs forem planejadas.
+- Mudar o `responder`: ele continua recebendo o escopo já resolvido, sem conferir a permissão (ADR-0016).
+- Impedir que um repositório fique num projeto aberto e num restrito ao mesmo tempo. O admin é avisado, e a escolha é dele.
+- Mostrar ou editar os projetos de cada usuário em Admin › Usuários.
+
+## Pronto quando
+
+- [ ] `projetos` ganha a visibilidade aberto ou restrito, e uma tabela liga usuários a projetos restritos. As duas são editadas só pelo admin, com o papel conferido no núcleo (RF11, teste).
+- [ ] Na página Admin › Projetos, o admin marca um projeto como restrito e escolhe os usuários que o veem (passo manual).
+- [ ] O seletor de escopo do chat lista só os projetos abertos e os restritos ligados ao usuário. O admin vê todos (teste com `AppTest`).
+- [ ] O núcleo recusa iniciar, abrir ou perguntar numa conversa de projeto não permitido, mesmo com a chamada montada fora da interface e mesmo que a permissão tenha sido retirada depois de a conversa nascer (teste).
+- [ ] A página do documento só abre um documento vinculado a algum projeto permitido ao usuário (pendência da revisão da SPEC-016, teste).
+- [ ] "Quem sabe sobre X" e a sugestão de autores na abstenção consideram só os projetos permitidos ao usuário (RF13, RF14, teste).
+- [ ] O `responder` não confere a permissão: a CLI de avaliação (SPEC-010) o chama com os projetos do golden, sem passar por ela (RF19, teste). A interface não chama o `responder` direto (teste).
+- [ ] Admin › Projetos avisa quando um repositório de projeto restrito também está num projeto aberto (teste com `AppTest`).
+- [ ] Um repositório privado ingerido num projeto restrito não aparece para um usuário fora dele (passo manual com dois usuários).
+- [ ] `uv run lint-imports` passa (RNF01).
+- [ ] Testes passam.
+
+## Plano
+
+### Decisões de desenho
+
+| Ponto | Escolha | Motivo |
+| --- | --- | --- |
+| Regra | `Projeto.permitido(usuario)`: admin, ou projeto aberto, ou o e-mail do usuário entre os membros | Fica no domínio, testável sem banco; é a regra do ADR-0016 numa linha |
+| Membros | Tabela `projetos_usuarios (projeto_id, email)`, com chave estrangeira para `usuarios(email)` e cascata | O id do `Usuario` é o e-mail (SPEC-014); não há outro identificador. O e-mail passa a ficar em mais uma tabela, só operacional, nunca no log nem no índice (RNF04); a visão geral registra |
+| Projeto aberto de novo | Os membros ficam guardados, sem efeito | Reabrir e restringir de novo não obriga o admin a reescolher as pessoas |
+| Onde se confere | `IniciarConversa`, `AbrirConversa`, `Perguntar` e `AbrirDocumento`, a cada chamada | O escopo é o da conversa, fixado antes; conferir a cada pergunta faz a retirada da permissão valer na próxima interação, como a desativação da conta (SPEC-014) |
+| `responder` | Não muda | ADR-0016: o escopo chega resolvido, e a avaliação usa o mesmo caminho (RF19) |
+| RF13 | Sem código novo de busca: autoria e sugestão saem dos trechos do escopo da conversa | Os ativos A5 ficam na collection de cada repositório (SPEC-008); com o escopo conferido, "quem sabe sobre X" já só vê os permitidos. O teste prova |
+| Repositório em dois projetos | Aviso no Admin › Projetos | A permissão é do projeto; um repositório privado num projeto aberto fica visível pelo aberto. Proibir mudaria o RF01; avisar basta |
+
+### Módulos
+
+| Camada | Arquivo | Mudança | Serve |
+| --- | --- | --- | --- |
+| Domínio | `dominio/jobs.py` | `Visibilidade` (`aberto`, `restrito`); `Projeto` ganha `visibilidade` e `membros` (padrão aberto, sem membros), `permitido(usuario)` e `expostos(projetos)`, os repositórios de um projeto restrito que também estão num aberto. `ProjetoNaoPermitido`, filha de `AcessoNegado` | RF11, B3 |
+| Migração | `sqlite/migracoes/016_permissao_projetos.sql` | `projetos.visibilidade` com `CHECK` e padrão `aberto`; `projetos_usuarios` | RF11 |
+| Porta | `Catalogo.definir_acesso(projeto_id, visibilidade, membros)`; `listar_projetos` traz visibilidade e membros | RF11 |
+| Adaptador | `adaptadores/sqlite` | implementa a porta; e-mail fora de cadastro vira `ValueError` | RF11 |
+| Aplicação | `aplicacao/acesso.py` | `exigir_permissao(projeto, usuario)` | RF11 |
+| Aplicação | `aplicacao/projetos.py` | `DefinirAcessoProjeto` (só admin; membros normalizados e conferidos em `usuarios`); `ListarProjetos(usuario)` devolve só os permitidos | RF11, RF01, B3 |
+| Aplicação | `aplicacao/conversas.py` | conferência nos três casos de uso | RF06, B3 |
+| Aplicação | `aplicacao/documentos.py` | `AbrirDocumento` confere os projetos do documento | RF04, RF12 |
+| Composição | `composicao.py` | liga `DefinirAcessoProjeto` e os novos argumentos | — |
+| Interface | `app_pages/projetos.py` | visibilidade, membros (usuários ativos sem papel de admin) e o aviso de exposição | RF11 |
+| Interface | `app_pages/chat.py`, `app_pages/documentos.py` | `listar_projetos(usuario)` | RF06 |
+| Fronteira | `pyproject.toml` | contrato novo: `rag_fabrica.app` não importa `rag_fabrica.aplicacao.responder` | RF19, ADR-0016 (o risco "escopo montado fora do caso de uso") |
+
+Sem dependência nova, sem ADR novo: tudo cumpre o ADR-0016, já aceito. O campo `responder` dos serviços fica para a CLI de avaliação; um teste confere que nenhuma página o chama.
+
+### Verificação
+
+| Critério | Como |
+| --- | --- |
+| Tabela, coluna e papel no núcleo | Teste do adaptador (migração, cascata, e-mail desconhecido) e de `DefinirAcessoProjeto` com usuário comum |
+| Admin › Projetos | Passo manual em `docs/testes-manuais/022-permissao-projeto.md` |
+| Seletor do chat | `AppTest` com usuário comum, um projeto aberto e dois restritos (um ligado, um não); o admin vê os três |
+| Recusa no núcleo | Testes de `IniciarConversa`, `AbrirConversa` e `Perguntar` chamados direto, inclusive depois de retirar a permissão; o índice falso confere que a collection restrita não foi buscada |
+| Documento | Teste de `AbrirDocumento` com documento só de projeto restrito |
+| RF13 | Teste com o ativo A5 só no repositório restrito: pergunta "quem trabalhou em X" do usuário fora dele não traz o handle |
+| RF19 | Teste do `Responder` com escopo de projeto restrito e usuário sem vínculo: responde; teste do contrato do import-linter |
+| Aviso | `AppTest` da página de projetos |
+| Privado com dois usuários | Passo manual, quando o token alcançar um privado (pendência "Repositórios privados no token"); sem privado, o passo usa um público num projeto restrito |
+
+### Riscos
+
+- O token ainda não alcança os privados. O passo manual do privado pode ficar pendente, como o da SPEC-008; o código é o mesmo com um público.
+- Conversas antigas de um projeto que vira restrito deixam de abrir para quem não é membro. É o comportamento pedido, e a mensagem diz por quê.
+- O link da fonte de um repositório privado leva ao GitHub, que pede o acesso da própria pessoa. Fica como nota.
+
+### O que rende para o texto
+
+O ADR-0016 vira funcionalidade verificável no Cap. 4: o controle de acesso por projeto é do CBB Suporte e delimita o escopo (B3), e a avaliação segue sem ele, pelo mesmo `responder` (RF19). A skill ainda diz que não há permissão por projeto (pendência já aberta).
+
+## Tarefas
+
+- [ ] 1. Domínio: `Visibilidade`, campos e regra do `Projeto`, `expostos` e `ProjetoNaoPermitido`, com testes
+- [ ] 2. Migração 16, porta `definir_acesso` e adaptador SQLite (e o falso dos testes), com testes
+- [ ] 3. Casos de uso: `exigir_permissao`, `DefinirAcessoProjeto` e `ListarProjetos(usuario)`, com testes
+- [ ] 4. Conferência em `IniciarConversa`, `AbrirConversa`, `Perguntar` e `AbrirDocumento`, com os testes de recusa, de RF13 e de RF19
+- [ ] 5. Contrato do import-linter (o app não importa o `responder`) e o teste dele
+- [ ] 6. Interface: visibilidade, membros e aviso em Admin › Projetos; seletor filtrado no chat e em Admin › Documentos; composição; testes com `AppTest`
+- [ ] 7. Documentos: visão geral (tabela nova, e-mail em `projetos_usuarios`, conferência), passo manual em `testes-manuais/` e fechamento da pendência dos documentos
+
+## Verificação
+
+Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+
+## Revisão acadêmica
+
+Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+
+## Desvios e notas
+
+Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
