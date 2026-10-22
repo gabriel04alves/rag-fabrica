@@ -185,7 +185,7 @@ Referências: **S** = `developing-with-streamlit` (arquivo de `references/`), **
 Cada tarefa é um commit; as de código têm teste.
 
 - [x] 1. Auditoria das doze telas com as duas skills e capturas de antes; tabela de achados nesta spec, capturas em `docs/capturas/030/antes/`.
-- [ ] 2. Convenções em `docs/arquitetura/interface.md` (disposição por tipo de tela, títulos, ícones, vocabulário, estados vazios, mensagens e confirmação) e o apontador em `visao-geral.md`.
+- [x] 2. Convenções em `docs/arquitetura/interface.md` (disposição por tipo de tela, títulos, ícones, vocabulário, estados vazios, mensagens e confirmação) e o apontador em `visao-geral.md`.
 - [ ] 3. Tema em `src/rag_fabrica/app/.streamlit/config.toml` e `tests/app/test_tema.py` (contraste nos dois modos).
 - [ ] 4. `app/interface.py` com as peças das convenções e os testes delas.
 - [ ] 5. Chat: classe na fonte, abstenção, `submit_mode`, mensagem de falha sem a exceção, título e disposição do escopo; testes.

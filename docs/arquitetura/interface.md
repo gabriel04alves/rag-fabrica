@@ -1,0 +1,148 @@
+# Convenções da interface
+
+Como as telas do app se organizam (SPEC-030). Vale para as páginas que existem e para as que vierem. Saiu da auditoria das doze telas com as skills `developing-with-streamlit` e `ui-ux-pro-max`, registrada na [SPEC-030](../specs/ativas/030-usabilidade-interface.md).
+
+As peças que se repetem ficam em `src/rag_fabrica/app/interface.py`, e os rótulos de tabela em `app/tabelas.py`. A interface só chama casos de uso (RNF01): nada aqui decide regra de negócio.
+
+## Princípios
+
+- Só elementos nativos do Streamlit. Sem CSS, HTML, fontes externas ou animação; o `unsafe_allow_html` fica desligado.
+- O visual vem do tema em `src/rag_fabrica/app/.streamlit/config.toml`, ao lado do script principal. Assim ele vale no `uv run` e no contêiner, que só copia `src/`.
+- Uma ação principal por grupo, no fim do grupo e com o objeto no rótulo: "Salvar repositórios", não "Salvar".
+- O que é raro ou destrutivo fica recolhido; o que é frequente fica à vista.
+
+## Tema
+
+| Chave | Valor | Por quê |
+| --- | --- | --- |
+| `primaryColor` | azul, um tom por modo | O vermelho padrão se lê como erro, e o texto branco sobre ele tem 3,3:1 |
+| `headingFontSizes` | título de 2rem | O título padrão (2,75rem) pesa mais que o conteúdo |
+| `client.toolbarMode` | `minimal` | Tira o botão Deploy e o menu de desenvolvedor |
+| `client.showErrorDetails` | `none` | Uma exceção não tratada não mostra o traceback (RF18). Para depurar: `STREAMLIT_CLIENT_SHOW_ERROR_DETAILS=full` |
+
+O `tests/app/test_tema.py` calcula a razão de contraste da WCAG a partir do arquivo: texto sobre fundo, texto do botão primário sobre a primária e primária sobre fundo ficam em ao menos 4,5:1, nos modos claro e escuro.
+
+## Navegação
+
+| Menu | Páginas, nesta ordem |
+| --- | --- |
+| (topo) | Chat, Minha conta |
+| Admin | Inventário, Repositórios, Projetos, Documentos, Usuários, Painel |
+
+O menu Admin segue o caminho do admin: levantar a organização e pedir a ingestão, acompanhar o índice, agrupar os repositórios em projetos, anexar documentos e liberar as pessoas. O Painel, de acompanhamento, vem no fim. A página Documento, aberta pela citação, fica fora do menu.
+
+No modo local, uma legenda com o selo laranja "Modo local" fica no topo de toda página, em vez de um aviso amarelo.
+
+## Tipos de tela
+
+| Tipo | Telas | Largura | Disposição, de cima para baixo |
+| --- | --- | --- | --- |
+| Conversa | Chat | centrada | Barra lateral: "Nova conversa" e as conversas agrupadas por projeto. Corpo: título ("Nova conversa" ou o título da conversa), legenda do escopo, mensagens e a caixa de pergunta no rodapé |
+| Leitura | Minha conta, Documento, Entrar, Sem acesso, Termo | centrada | Título, legenda de contexto, conteúdo num cartão e a ação no fim |
+| Gestão | Inventário, Repositórios, Projetos, Documentos, Usuários | larga quando a tabela tem mais colunas do que cabem na centrada (Inventário, Repositórios, Documentos); centrada nas outras | Título, legenda de uma linha, ações da página, tabela-resumo, seletor do item e cartão do item |
+| Acompanhamento | Painel | larga | Período, métricas em colunas iguais, gráficos lado a lado com a mesma altura e a tabela de detalhe |
+
+O cartão do item de gestão segue sempre a mesma ordem:
+
+1. Nome do item como subtítulo, com selos de estado (restrito, pausado).
+2. Por que alguma ação está bloqueada, numa legenda.
+3. Ações de rotina numa linha (`st.container(horizontal=True, vertical_alignment="bottom")`).
+4. Detalhes longos em expanders: ramos, documentos, acesso.
+5. A remoção, num expander próprio, no fim.
+
+A tabela fica em cima porque responde "o que existe e em que estado"; o cartão, embaixo, responde "o que faço com este". A escolha é por `selectbox`, porque o `AppTest` não simula a seleção de linha do `st.dataframe`.
+
+## Onde cada funcionalidade fica
+
+| Funcionalidade | Página | Observação |
+| --- | --- | --- |
+| Levantar a organização, pedir ingestão, ver os pedidos ao worker | Inventário | A coluna "No índice" mostra o que já foi ingerido |
+| Situação do índice, sincronizar, reindexar, pausar, remover e progresso | Repositórios | |
+| Criar, renomear, compor (repositórios e documentos), acesso e remover projeto | Projetos | Documentos e repositórios se escolhem do mesmo jeito: multiselect e "Salvar" |
+| Enviar, editar, versão nova, reenfileirar e remover documento | Documentos | O envio pede o projeto; vínculos com outros projetos ficam no cartão do documento e no do projeto |
+| Contas, papéis e ativação | Usuários | |
+| Uso, avaliações e consultas sem resposta | Painel | |
+
+## Títulos e textos
+
+- `st.title` uma vez por página, igual ao nome no menu; no chat, "Nova conversa" ou o título da conversa.
+- `st.subheader` para as seções e para o nome do item no cartão. Nada de `st.divider`.
+- Frases em caixa de frase ("Pedidos ao worker", não "Pedidos Ao Worker").
+- `st.caption` para contexto e metadados; `st.info` só para o estado vazio e a abstenção.
+- Todo `selectbox` e `multiselect` tem `placeholder` em português.
+
+## Vocabulário
+
+| Termo | Uso na tela |
+| --- | --- |
+| ingerir | A primeira coleta e indexação de um repositório, pedida no Inventário |
+| sincronizar | Buscar o remoto de novo e refazer a ingestão |
+| reindexar | Refazer o índice só com o que já está em disco |
+| remover | Tirar do índice ou desfazer o projeto; nunca "excluir" ou "apagar" |
+| pedido | O job na fila: "Pedido gravado", "Pedidos ao worker" |
+| situação | O estado de um repositório ou documento na tabela |
+| índice | O que o chat consulta |
+| fonte | O trecho citado na resposta, com link |
+| sem resposta | A abstenção, no Painel |
+| classe | O nome e o código da tese: "Raciocínio (A3)" no admin; só o nome no chat |
+
+## Ícones por ação
+
+Material Symbols, sempre com texto ao lado. O mapa fica em `interface.ICONES`.
+
+| Ação | Ícone | Ação | Ícone |
+| --- | --- | --- | --- |
+| criar | `add` | baixar | `download` |
+| salvar | `save` | enviar arquivo | `upload_file` |
+| renomear | `edit` | ingerir | `upload` |
+| remover | `delete` | vincular | `link` |
+| sincronizar | `sync` | acesso | `lock` |
+| reindexar, tentar de novo | `refresh` | sucesso (toast) | `check` |
+| pausar / retomar | `pause` / `play_arrow` | pedido na fila (toast) | `schedule` |
+| erro | `error` | sem dados | `inbox` |
+
+## Estados vazios
+
+`interface.estado_vazio(titulo, texto, pagina)`: um `st.info` com título, o que falta e o que fazer. Quando o próximo passo é numa página de admin e quem vê é admin, vem também o `st.page_link` para ela. Quem não é admin lê "Peça a um admin..." e não recebe link.
+
+| Tela | Título | Próximo passo |
+| --- | --- | --- |
+| Chat sem projeto | Sem projetos | Admin › Projetos |
+| Chat com projeto sem índice | Projeto sem índice | Admin › Inventário |
+| Inventário vazio | Inventário vazio | Atualizar inventário, com o worker rodando |
+| Repositórios vazio | Nada no índice | Admin › Inventário |
+| Projetos vazio | Sem projetos | O formulário "Criar projeto", logo acima |
+| Documentos vazio | Sem documentos | O formulário "Enviar documentos", logo acima |
+| Painel sem consultas | Sem consultas no período | Outro período |
+| Documento sem índice | Ainda não indexado | Esperar o worker |
+
+## Mensagens
+
+| Situação | Elemento | Exemplo |
+| --- | --- | --- |
+| Ação feita | `st.toast`, ícone `check` | "Repositórios de Portal salvos." |
+| Pedido na fila | `st.toast`, ícone `schedule` | "Sincronização de portal na fila do worker." |
+| Recusa esperada (pausado, ocupado) | `st.warning` com título "Pedido recusado" | A mensagem do núcleo |
+| Erro de preenchimento | `st.error` logo abaixo do formulário | "Escolha ao menos um arquivo e a classe." |
+| Acesso negado | `st.error` com título "Acesso negado" | A mensagem do núcleo |
+| Falha inesperada | `st.error` com `interface.FALHA` | Causa provável e o que fazer, sem o nome nem o texto da exceção |
+
+As mensagens do núcleo (`ValueError`, `AcessoNegado`) já vêm em português e sem dado sensível; a interface as mostra como vieram. Qualquer outra exceção vira `interface.FALHA`.
+
+## Ações destrutivas
+
+`interface.confirmar_remocao(objeto, nome, chave)`, sempre no fim do cartão:
+
+- um expander "Remover <objeto>", com o ícone `delete`;
+- uma legenda com o efeito: o que sai e o que fica;
+- a caixa "Confirmo a remoção de <nome>";
+- o botão "Remover <objeto>", desabilitado até a confirmação.
+
+A confirmação não usa `st.dialog`, porque o `AppTest` não alcança o botão dentro do diálogo.
+
+## Acessibilidade
+
+- Todo widget tem rótulo não vazio. Para escondê-lo, `label_visibility="collapsed"`.
+- `alt=` em todo `st.dataframe` e gráfico.
+- A cor nunca é o único sinal: selo e aviso trazem texto e ícone.
+- Linhas que misturam campo com rótulo e botão usam `vertical_alignment="bottom"`.
