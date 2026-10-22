@@ -5,7 +5,7 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-030** (revisão de estilo e usabilidade da interface): tarefas 1 a 18 concluídas em 2026-10-22, na branch `feat/030-usabilidade-interface` ([PR #32](https://github.com/gabriel04alves/rag-fabrica/pull/32), em rascunho). As tarefas 10 a 18 vieram da revisão do humano (R1 a R15) e da auditoria estética com a `ui-ux-pro-max` (U1 a U9). Próximo: `/verificar`.
+- **SPEC-030** (revisão de estilo e usabilidade da interface): concluída em 2026-10-22 e em [`finalizadas/`](../specs/finalizadas/030-usabilidade-interface.md). O [PR #32](https://github.com/gabriel04alves/rag-fabrica/pull/32) está pronto para revisão. Verificada em `91128af` (880 testes, 7 contratos) e revisada: sem ajuste de código, uma pendência nova (medida de usabilidade). As tarefas 10 a 18 vieram da revisão do humano (R1 a R15) e da auditoria com a `ui-ux-pro-max` (U1 a U9).
   - Navegação na barra lateral, como nas interfaces de chat conhecidas: "Configurações" no topo, com as páginas de admin à vista (fora do chat, abaixo de "Voltar ao chat"), conversas com busca e cabeçalhos de data no meio, menu da conta (Perfil, Sair) no fim. Inventário e Repositórios numa página só; campos de edição gravam ao mudar; ícone em todo rótulo; "—" nas células vazias; fontes do chat recolhidas; tema da barra lateral com contraste testado. Capturas em `docs/capturas/030/revisao/`. Suíte: 880 testes verdes.
   - Doze telas, não cinco: a auditoria com as skills `developing-with-streamlit` e `ui-ux-pro-max` decide a disposição, a ordem, a largura e o agrupamento dos elementos, e as convenções vão para `docs/arquitetura/interface.md`.
   - Tema em `src/rag_fabrica/app/.streamlit/config.toml`, ao lado do script principal, para entrar na imagem; contraste testado a partir do arquivo nos modos claro e escuro. Sem ADR nem dependência nova.
@@ -32,7 +32,7 @@ As três revisões do roadmap de 2026-10-21 foram integradas à `dev` (PRs #27, 
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-1. `/verificar` a SPEC-030 de novo: as tarefas 10 a 18 trouxeram cinco critérios novos. Cede a vez se a avaliação não puder começar até 2026-10-27. A SPEC-022 já foi integrada à `dev` (PR #31).
+1. `/merge` do PR #32 (SPEC-030), depois da revisão no GitHub.
 2. `/plano 038` (mapa do repositório), primeira entrega elegível: não depende de pendência e precisa entrar antes do congelamento do índice (SPEC-010).
 3. Aceitar o ADR-0023 e `/plano 032` (embedder local), que vem antes do congelamento do índice avaliado (SPEC-010).
 4. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6) e a do roteamento de consultas (objetivo específico ou trabalho futuro).
@@ -134,3 +134,4 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-21 | SPEC-022: tarefas concluídas (domínio, migração 16, casos de uso, conferência, contrato, interface, docs) |
 | 2026-10-21 | SPEC-022 verificada e revisada |
 | 2026-10-21 | SPEC-022 concluída |
+| 2026-10-22 | SPEC-030 concluída: tema, navegação na barra lateral, Repositórios com o inventário, gravar ao mudar |

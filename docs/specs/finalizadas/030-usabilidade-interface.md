@@ -1,6 +1,6 @@
 # SPEC-030: Revisão de estilo e usabilidade da interface
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-22)
 - **Tipo:** feat
 - **Requisitos:** RF06, RF12, RF13, RF14, RF02, RF16, RF17, RF04, RNF06
 - **CBBs:** B2, Suporte
