@@ -12,7 +12,7 @@ from rag_fabrica.aplicacao.documentos import FORMATOS_ACEITOS, TAMANHO_MAXIMO
 from rag_fabrica.app import sessao
 from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, colunas_de_data, confirmar_remocao, estado_vazio
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import ROTULO_CLASSE_DOCUMENTO, tabela_documentos
+from rag_fabrica.app.tabelas import ROTULO_CLASSE_DOCUMENTO, situacao_documento, tabela_documentos
 from rag_fabrica.dominio import DESCRICAO_MAXIMA, AcessoNegado
 
 st.set_page_config(layout="wide")
@@ -139,7 +139,9 @@ with st.container(border=True):
         st.info("A remoção está na fila do worker.", icon=":material/hourglass_empty:")
         st.stop()
     if estado.ocupado:
-        st.caption("O worker está indexando este documento; tentar de novo e remover voltam quando ele terminar.")
+        st.caption(
+            f"Situação: {situacao_documento(estado)}. Tentar de novo e remover voltam quando o worker terminar."
+        )
 
     with st.container(horizontal=True, vertical_alignment="bottom"):
         escolhidos = st.multiselect(

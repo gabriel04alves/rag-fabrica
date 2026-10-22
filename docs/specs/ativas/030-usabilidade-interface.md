@@ -192,7 +192,7 @@ Cada tarefa é um commit; as de código têm teste.
 - [x] 6. Projetos, Repositórios e Documentos: layout, tabela, seletor e cartão em Projetos, envio de documentos em Documentos, ações antes dos detalhes em Repositórios, rótulos com objeto, ícones e remoção no fim do cartão com confirmação (E2, E3, E5, T5, T9, A1, A2); testes.
 - [x] 7. Inventário, Painel e Usuários: layout, coluna "No índice", rótulos das classes e da visibilidade, cartões de métricas iguais, estado vazio antes das métricas e mensagens (E4, T10, T11, A3 a A5); testes.
 - [x] 8. Navegação, telas de entrada, Minha conta e Documento: ordem do menu Admin, aviso do modo local, títulos, mensagens e estado vazio (E1, T7); testes.
-- [ ] 9. Teste transversal de rótulos nas doze telas, auditoria de depois e capturas de depois.
+- [x] 9. Teste transversal de rótulos nas doze telas, auditoria de depois e capturas de depois.
 
 ## Verificação
 
@@ -209,3 +209,11 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - Sugestão: pílulas com perguntas de exemplo no chat vazio (`chat-ui.md`, "Suggestion chips"). É funcionalidade nova e pede saber que perguntas o índice responde bem; fica para depois do golden (SPEC-004).
 - **Tarefa 1 (2026-10-21):** a pedido do humano no `/implementar`, a auditoria também revisou a estrutura, ou seja, em que página cada funcionalidade fica (achados E1 a E5). Viraram tarefa três mudanças só da interface: o envio de documentos passa para Documentos, Projetos ganha tabela, seletor e cartão como as outras páginas de gestão, e o menu Admin segue o caminho do admin. Nenhuma pede caso de uso, porta ou dado novo do núcleo. As tarefas 6 a 8 foram detalhadas com os achados.
 - **Tarefa 1:** as capturas foram feitas pelo agente, com a extensão do Chrome, e ficam em `docs/capturas/030/`, e não num passo manual em `testes-manuais/`. Foram feitas em modo local, sobre uma cópia de `dados/` no diretório temporário, para não gravar o aceite do termo nem conversas na base real. A pasta `capturas/` entrou no mapa de `docs/README.md`.
+- **Tarefa 9 (2026-10-21):** auditoria de depois no Chrome, sobre a cópia de `dados/`, com um documento de exemplo enviado pela página Documentos. As capturas estão em `docs/capturas/030/depois/`. Ela achou e corrigiu, sem mudar o plano:
+  - a coluna Erro com o texto cru do 429 da API, agora resumido em português (`resumo_do_erro`);
+  - as datas em UTC com o fuso, agora em dd/mm/aaaa hh:mm no fuso da Fábrica (`colunas_de_data`);
+  - o "200MB per file" do campo de envio, agora com o mesmo limite do núcleo (`server.maxUploadSize = 20`);
+  - a legenda "indexando" de um documento que ainda está na fila.
+- **Fontes no chat:** ficaram em legenda (`st.caption`), à vista e clicáveis, em vez de recolhidas num expander. Assim a citação continua visível (RF12) sem pesar mais que a resposta.
+- Sugestão: as células vazias do `st.dataframe` aparecem como "None", em inglês. O Streamlit não oferece um texto próprio para nulo; fica para uma revisão futura.
+- Sugestão: na barra lateral, os títulos das conversas ficam centralizados, como todo `st.button`. Alinhar à esquerda pediria CSS, que está fora do escopo.

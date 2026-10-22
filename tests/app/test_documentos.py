@@ -270,3 +270,9 @@ def test_pagina_do_documento_sem_indice_avisa_o_que_falta(app, estado):
     assert not at.exception
     assert at.info[0].proto.title == "Ainda não indexado"
     assert len(at.selectbox) == 0
+
+
+def test_documento_na_fila_diz_por_que_as_acoes_esperam(app, estado):
+    at = _gestao(app, estado)
+    assert any(c.value.startswith("Situação: na fila.") for c in at.caption)
+    assert at.button(key=f"reindexar-{estado.manual.documento.id}").disabled
