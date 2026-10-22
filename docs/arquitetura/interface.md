@@ -19,18 +19,23 @@ As peças que se repetem ficam em `src/rag_fabrica/app/interface.py`, e os rótu
 | `primaryColor` | `#2563EB` nos dois modos | O vermelho padrão se lê como erro, e o texto branco sobre ele tem 3,3:1. O Streamlit pinta o texto do botão primário de branco também no modo escuro, e um azul mais claro cairia abaixo de 4,5:1 |
 | `headingFontSizes` | título de 2rem | O título padrão (2,75rem) pesa mais que o conteúdo |
 | `client.toolbarMode` | `minimal` | Tira o botão Deploy e o menu de desenvolvedor |
+| `light.sidebar`, `dark.sidebar` | fundo num tom próprio (`#F8FAFC`, `#151A23`), texto slate (`#334155`, `#CBD5E1`) | A barra lateral se distingue do conteúdo, e a navegação pesa menos que a conversa, sem cair abaixo de 4,5:1 |
+| `sidebar.paddingTop` | `1.5rem` | O menu da conta fica no alto da barra lateral |
 | `client.showErrorDetails` | `none` | Uma exceção não tratada não mostra o traceback (RF18). Para depurar: `STREAMLIT_CLIENT_SHOW_ERROR_DETAILS=full` |
 
-O `tests/app/test_tema.py` calcula a razão de contraste da WCAG a partir do arquivo, nos modos claro e escuro. Texto sobre os dois fundos, link sobre o fundo e texto do botão sobre a primária ficam em ao menos 4,5:1. A primária como cor de componente (borda, seleção, foco) fica em ao menos 3:1 (WCAG 1.4.11): no escuro, ela dá 3,66:1 sobre o fundo.
+O `tests/app/test_tema.py` calcula a razão de contraste da WCAG a partir do arquivo, nos modos claro e escuro. Texto sobre os dois fundos, link sobre o fundo e texto do botão sobre a primária ficam em ao menos 4,5:1. A primária como cor de componente (borda, seleção, foco) fica em ao menos 3:1 (WCAG 1.4.11): no escuro, ela dá 3,66:1 sobre o fundo. O texto da barra lateral passa no AA sobre os fundos dela e fica com menos contraste que o do conteúdo.
+
+O tema não tem tamanho de fonte só para a barra lateral (`baseFontSize` vale para o app inteiro). Os títulos das conversas usam a diretiva `:small[...]` no rótulo.
 
 ## Navegação
 
 | Menu | Páginas, nesta ordem |
 | --- | --- |
-| Barra lateral, em cima | No chat: "Nova conversa", a busca e as conversas; nas outras páginas: "Voltar ao chat" |
-| Barra lateral, no fim | Menu "Admin" (Repositórios, Projetos, Documentos, Usuários, Painel), só para admin; menu com o nome da pessoa (Perfil e, com login Google, Sair) |
+| Barra lateral, no topo | Menu com o nome da pessoa (Perfil e, com login Google, Sair) |
+| Barra lateral, abaixo | No chat: "Nova conversa", a busca e as conversas; nas outras páginas: "Voltar ao chat" |
+| Barra lateral, no fim | Menu "Configurações" (Repositórios, Projetos, Documentos, Usuários, Painel), só para admin |
 
-A navegação fica na barra lateral, como nas interfaces de chat conhecidas: as conversas em cima e os menus de administração e da conta no fim. O `st.navigation` usa `position="hidden"` e os menus são `st.menu_button`, desenhados por `interface.menus_da_barra`. O chat os desenha no fim do seu bloco da barra lateral, e o `main.py` nas outras páginas, sempre antes de qualquer `st.stop()`, que descartaria o que viesse depois. A lista de conversas tem altura fixa com rolagem, para os menus ficarem à vista. No modo local não há Sair.
+A navegação fica na barra lateral, como nas interfaces de chat conhecidas: a conta no topo, as conversas no meio e "Configurações", as páginas de admin, no fim. Na tela, essas páginas se chamam "Configurações › Projetos"; no código e nos documentos, seguem como páginas de admin, pelo papel que as abre. O `st.navigation` usa `position="hidden"` e os menus são `st.menu_button`, desenhados por `interface.menu_da_conta` e `interface.menu_de_configuracoes`. O chat os desenha no fim do seu bloco da barra lateral, e o `main.py` nas outras páginas, sempre antes de qualquer `st.stop()`, que descartaria o que viesse depois. A lista de conversas tem altura fixa com rolagem, para os menus ficarem à vista. No modo local não há Sair.
 
 O menu Admin segue o caminho do admin: levantar a organização, pedir a ingestão e acompanhar o índice (tudo em Repositórios), agrupar os repositórios em projetos, anexar documentos e liberar as pessoas. O Painel, de acompanhamento, vem no fim. A página Documento, aberta pela citação, fica fora do menu.
 
@@ -109,8 +114,8 @@ Material Symbols, sempre com texto ao lado. O mapa fica em `interface.ICONES`.
 
 | Tela | Título | Próximo passo |
 | --- | --- | --- |
-| Chat sem projeto | Sem projetos | Admin › Projetos |
-| Chat com projeto sem índice | Projeto sem índice | Admin › Repositórios |
+| Chat sem projeto | Sem projetos | Configurações › Projetos |
+| Chat com projeto sem índice | Projeto sem índice | Configurações › Repositórios |
 | Repositórios sem levantamento | Nada levantado | Atualizar inventário, com o worker rodando |
 | Projetos vazio | Sem projetos | O formulário "Criar projeto", logo acima |
 | Documentos vazio | Sem documentos | O formulário "Enviar documentos", logo acima |

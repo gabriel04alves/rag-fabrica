@@ -8,7 +8,7 @@ from rag_fabrica.app import interface
 def _estado_vazio_com_link():
     from rag_fabrica.app import interface
 
-    interface.estado_vazio("Sem projetos", "Nenhum projeto criado.", "https://exemplo.org", "Admin › Projetos")
+    interface.estado_vazio("Sem projetos", "Nenhum projeto criado.", "https://exemplo.org", "Configurações › Projetos")
 
 
 def _estado_vazio_sem_link():
@@ -38,7 +38,7 @@ def test_estado_vazio_diz_o_que_falta_e_leva_a_pagina():
     [aviso] = at.info
     assert aviso.value == "Nenhum projeto criado." and aviso.proto.title == "Sem projetos"
     [link] = at.page_link
-    assert link.proto.label == "Ir para Admin › Projetos"
+    assert link.proto.label == "Ir para Configurações › Projetos"
 
 
 def test_estado_vazio_sem_pagina_nao_tem_link():

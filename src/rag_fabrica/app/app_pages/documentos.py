@@ -41,7 +41,7 @@ if not projetos:
         "Sem projetos",
         "Todo documento pertence a um projeto. Crie um projeto antes de enviar documentos.",
         "app_pages/projetos.py",
-        "Admin › Projetos",
+        "Configurações › Projetos",
     )
     st.stop()
 

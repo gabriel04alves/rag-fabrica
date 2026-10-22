@@ -107,8 +107,8 @@ def test_projeto_sem_repositorio_ingerido_orienta_a_ingestao(app):
     at.selectbox[0].select("Vazio").run()
     assert not at.exception
     assert at.info[0].proto.title == "Projeto sem índice"
-    assert "Admin › Repositórios" in at.info[0].value
-    assert at.page_link[0].proto.label == "Ir para Admin › Repositórios"
+    assert "Configurações › Repositórios" in at.info[0].value
+    assert at.page_link[0].proto.label == "Ir para Configurações › Repositórios"
     assert len(at.chat_input) == 0
 
 
@@ -116,7 +116,7 @@ def test_sem_projeto_orienta_criar(app):
     at = app(_servicos("x", projeto=False))
     assert not at.exception
     assert at.info[0].proto.title == "Sem projetos"
-    assert at.page_link[0].proto.label == "Ir para Admin › Projetos"
+    assert at.page_link[0].proto.label == "Ir para Configurações › Projetos"
     assert len(at.chat_input) == 0
 
 
@@ -185,7 +185,7 @@ def test_conversa_fica_na_barra_lateral_e_reabre_com_o_historico(app):
     at.chat_input[0].set_value("Onde fica o login?").run()
     assert not at.exception
     [botao] = [b for b in at.sidebar.button if b.key and b.key.startswith("conversa-")]
-    assert botao.label == "Onde fica o login?"
+    assert _conversas(at) == ["Onde fica o login?"]
     at.sidebar.button[0].click().run()  # Nova conversa
     assert at.main.selectbox[0].label.endswith("Projeto")
     at.button(key=botao.key).click().run()
@@ -405,7 +405,10 @@ def test_caixa_de_pergunta_fica_desligada_durante_a_resposta(app):
 
 
 def _conversas(at) -> list[str]:
-    return [b.label for b in at.sidebar.button if b.key and b.key.startswith("conversa-")]
+    """Os títulos na barra lateral, em texto menor (`:small[...]`, SPEC-030)."""
+    rotulos = [b.label for b in at.sidebar.button if b.key and b.key.startswith("conversa-")]
+    assert all(r.startswith(":small[") and r.endswith("]") for r in rotulos)
+    return [r[len(":small["):-1] for r in rotulos]
 
 
 def test_conversas_vem_da_mais_recente_e_a_busca_filtra(app):

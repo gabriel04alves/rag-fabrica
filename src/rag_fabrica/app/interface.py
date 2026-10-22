@@ -32,7 +32,7 @@ ICONES = {
     "ir": ":material/arrow_forward:",
 }
 
-# As páginas de admin, na ordem do caminho do admin (SPEC-030): caminho, título e ícone.
+# As páginas de admin, no menu "Configurações", na ordem do caminho do admin (SPEC-030).
 PAGINAS_ADMIN = [
     ("app_pages/repositorios.py", "Repositórios", ":material/database:"),
     ("app_pages/projetos.py", "Projetos", ":material/folder:"),
@@ -101,20 +101,8 @@ def aviso_modo_local() -> None:
     )
 
 
-def menus_da_barra(nome: str, admin: bool, pode_sair: bool) -> None:
-    """O fim da barra lateral, como nas interfaces de chat conhecidas: Admin e a conta (SPEC-030).
-
-    Quem chama desenha antes de qualquer `st.stop()`, que descartaria o que viesse depois.
-    """
-    st.divider()
-    if admin:
-        icones = {titulo: icone for _, titulo, icone in PAGINAS_ADMIN}
-        destino = st.menu_button(
-            "Admin", list(icones), key="menu-admin", icon=":material/admin_panel_settings:",
-            type="tertiary", format_func=lambda t: f"{icones[t]} {t}",
-        )
-        if destino:
-            st.switch_page(next(c for c, titulo, _ in PAGINAS_ADMIN if titulo == destino))
+def menu_da_conta(nome: str, pode_sair: bool) -> None:
+    """O topo da barra lateral, acima de "Nova conversa": o perfil e a saída (SPEC-030)."""
     opcoes = {"Perfil": ":material/account_circle:"} | ({"Sair": ":material/logout:"} if pode_sair else {})
     escolha = st.menu_button(
         nome, list(opcoes), key="menu-conta", icon=":material/account_circle:",
@@ -124,3 +112,18 @@ def menus_da_barra(nome: str, admin: bool, pode_sair: bool) -> None:
         st.switch_page(PERFIL)
     elif escolha == "Sair":
         st.logout()
+
+
+def menu_de_configuracoes() -> None:
+    """O fim da barra lateral, só para admin: as páginas de gestão, como "Configurações" (SPEC-030).
+
+    Quem chama desenha antes de qualquer `st.stop()`, que descartaria o que viesse depois.
+    """
+    st.divider()
+    icones = {titulo: icone for _, titulo, icone in PAGINAS_ADMIN}
+    destino = st.menu_button(
+        "Configurações", list(icones), key="menu-configuracoes", icon=":material/settings:",
+        type="tertiary", format_func=lambda t: f"{icones[t]} {t}",
+    )
+    if destino:
+        st.switch_page(next(c for c, titulo, _ in PAGINAS_ADMIN if titulo == destino))

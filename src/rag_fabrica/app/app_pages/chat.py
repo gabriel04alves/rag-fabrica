@@ -5,7 +5,7 @@ from datetime import datetime
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, estado_vazio, falha, menus_da_barra
+from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, estado_vazio, falha, menu_da_conta, menu_de_configuracoes
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import NOME_CLASSE, faixa_de_data, filtrar_conversas
 from rag_fabrica.composicao import FUSO, ModoLogin
@@ -134,6 +134,11 @@ def perguntar(conversa_id: int, pergunta: str) -> None:
     st.rerun()
 
 
+def _pequeno(texto: str) -> str:
+    """Texto menor na barra lateral; os colchetes da pergunta não fecham a diretiva."""
+    return ":small[" + texto.replace("[", "\\[").replace("]", "\\]") + "]"
+
+
 def lista_de_conversas() -> None:
     """As conversas, da mais recente, sob o cabeçalho da data, com a busca por título e projeto."""
     termo = st.text_input(
@@ -153,7 +158,7 @@ def lista_de_conversas() -> None:
             lista.caption(faixa)
         # Uma linha por conversa, alinhada à esquerda; o título longo termina em reticências.
         lista.button(
-            conversa.titulo,
+            _pequeno(conversa.titulo),
             key=f"conversa-{conversa.id}",
             help=f"{conversa.projeto} · aberta em {conversa.criada_em.astimezone(FUSO):%d/%m/%Y %H:%M}",
             on_click=abrir,
@@ -176,9 +181,10 @@ if st.session_state.conversa_id is not None:
         st.session_state.conversa_id = None
         st.error(str(erro), icon=ICONES["erro"])
 
-# A barra lateral, como nas interfaces de chat conhecidas: nova conversa, busca, conversas
-# e, no fim, os menus Admin e da conta (SPEC-030). Fica antes de qualquer `st.stop()`.
+# A barra lateral, como nas interfaces de chat conhecidas: a conta, nova conversa, busca,
+# conversas e, no fim, Configurações (SPEC-030). Fica antes de qualquer `st.stop()`.
 with st.sidebar:
+    menu_da_conta(sessao.nome_atual(), casos.modo_login is ModoLogin.GOOGLE)
     st.button(
         "Nova conversa",
         icon=":material/add_comment:",
@@ -188,7 +194,8 @@ with st.sidebar:
         type="primary" if conversa is None else "secondary",
     )
     lista_de_conversas()
-    menus_da_barra(sessao.nome_atual(), usuario.e_admin, casos.modo_login is ModoLogin.GOOGLE)
+    if usuario.e_admin:
+        menu_de_configuracoes()
 
 if conversa is not None:
     st.title(conversa.titulo)
@@ -215,7 +222,7 @@ if not projetos:
             "Sem projetos",
             "Nenhum projeto criado. Crie um projeto e escolha os repositórios dele.",
             "app_pages/projetos.py",
-            "Admin › Projetos",
+            "Configurações › Projetos",
         )
     else:
         estado_vazio("Sem projetos", "Nenhum projeto está liberado para você. Peça acesso a um admin.")
@@ -227,9 +234,9 @@ if not por_nome:
     if usuario.e_admin:
         estado_vazio(
             "Projeto sem índice",
-            "Nenhum repositório deste projeto está no índice. Peça a ingestão em Admin › Repositórios.",
+            "Nenhum repositório deste projeto está no índice. Peça a ingestão em Configurações › Repositórios.",
             "app_pages/repositorios.py",
-            "Admin › Repositórios",
+            "Configurações › Repositórios",
         )
     else:
         estado_vazio(

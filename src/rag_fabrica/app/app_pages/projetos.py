@@ -193,7 +193,7 @@ with st.container(border=True):
         format_func=lambda i: documentos[i].nome,
         key=f"documentos-{projeto.id}",
         placeholder=ESCOLHAS,
-        help="Dos documentos já enviados. Para enviar um novo, use Admin › Documentos.",
+        help="Dos documentos já enviados. Para enviar um novo, use Configurações › Documentos.",
         on_change=_salvar_documentos,
         args=(projeto, vinculados),
     )

@@ -71,3 +71,16 @@ def test_tema_sem_fonte_externa(config):
 
 def test_limite_de_envio_igual_ao_do_nucleo(config):
     assert config["server"]["maxUploadSize"] == TAMANHO_MAXIMO // (1024 * 1024)
+
+
+@pytest.mark.parametrize("modo", ["light", "dark"])
+def test_barra_lateral_tem_tom_proprio_e_texto_legivel(config, modo):
+    """A barra lateral se distingue do conteúdo e o texto dela passa no AA (SPEC-030)."""
+    cores, barra = config["theme"][modo], config["theme"][modo]["sidebar"]
+    assert barra["backgroundColor"] != cores["backgroundColor"]
+    assert contraste(barra["textColor"], barra["backgroundColor"]) >= AA
+    assert contraste(barra["textColor"], barra["secondaryBackgroundColor"]) >= AA
+    # O texto da barra é secundário: menos contraste que o do conteúdo, sem cair abaixo do AA.
+    assert contraste(barra["textColor"], barra["backgroundColor"]) < contraste(
+        cores["textColor"], cores["backgroundColor"]
+    )

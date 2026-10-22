@@ -156,8 +156,8 @@ def _opcoes(menu) -> list[str]:
     return [o.split(": ", 1)[1] for o in menu.options]
 
 
-def test_navegacao_fica_na_barra_lateral_com_os_menus_no_fim(google, monkeypatch):
-    """Como nas interfaces de chat conhecidas: conversas em cima, Admin e a conta no fim (SPEC-030, R9)."""
+def test_navegacao_fica_na_barra_lateral_com_a_conta_no_topo(google, monkeypatch):
+    """A conta em cima de "Nova conversa", e Configurações (o admin) no fim (SPEC-030, R9)."""
     opcoes = []
     navegar = st.navigation
 
@@ -169,33 +169,33 @@ def test_navegacao_fica_na_barra_lateral_com_os_menus_no_fim(google, monkeypatch
     at, _ = google(sessao.Identidade("ana@gmail.com", True, "Ana"))
     assert not at.exception
     assert opcoes[-1]["position"] == "hidden"
-    conta = at.sidebar.get("menu_button")[-1]
+    conta, configuracoes = at.sidebar.get("menu_button")
     assert (conta.key, conta.label, _opcoes(conta)) == ("menu-conta", "Ana", ["Perfil", "Sair"])
-    admin = at.sidebar.get("menu_button")[-2]
-    assert admin.key == "menu-admin"
-    assert _opcoes(admin) == ["Repositórios", "Projetos", "Documentos", "Usuários", "Painel"]
+    assert at.sidebar.button[0].label == "Nova conversa"  # logo abaixo da conta
+    assert (configuracoes.key, configuracoes.label) == ("menu-configuracoes", "Configurações")
+    assert _opcoes(configuracoes) == ["Repositórios", "Projetos", "Documentos", "Usuários", "Painel"]
 
 
 def test_menus_levam_as_paginas(monkeypatch):
     menus = _menus(monkeypatch, servicos_falsos())
     assert menus
     at = AppTest.from_file(APP, default_timeout=10).run()
-    at.sidebar.get("menu_button")[-2].set_value("Projetos").run()
+    at.sidebar.get("menu_button")[-1].set_value("Projetos").run()
     assert not at.exception
     assert at.title[0].value == "Projetos"
     # Fora do chat, a barra lateral leva de volta a ele.
     assert at.sidebar.get("page_link")[0].proto.label == "Voltar ao chat"
-    at.sidebar.get("menu_button")[-1].set_value("Perfil").run()
+    at.sidebar.get("menu_button")[0].set_value("Perfil").run()
     assert at.title[0].value == "Perfil"
 
 
 def test_modo_local_nao_tem_sair(monkeypatch):
     _menus(monkeypatch, servicos_falsos())
     at = AppTest.from_file(APP, default_timeout=10).run()
-    assert _opcoes(at.sidebar.get("menu_button")[-1]) == ["Perfil"]
+    assert _opcoes(at.sidebar.get("menu_button")[0]) == ["Perfil"]
 
 
-def test_usuario_comum_nao_tem_o_menu_admin(google):
+def test_usuario_comum_nao_tem_o_menu_de_configuracoes(google):
     bia = _cadastro("bia@gmail.com")
     at, _ = google(sessao.Identidade("bia@gmail.com", True, "Bia"), bia)
     assert not at.exception

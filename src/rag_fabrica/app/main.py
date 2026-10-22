@@ -10,7 +10,7 @@ import streamlit as st
 
 from rag_fabrica import composicao
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import CHAT, PAGINAS_ADMIN, PERFIL, aviso_modo_local, menus_da_barra
+from rag_fabrica.app.interface import CHAT, PAGINAS_ADMIN, PERFIL, aviso_modo_local, menu_da_conta, menu_de_configuracoes
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.dominio import ROTA_DOCUMENTO
 
@@ -46,12 +46,12 @@ if usuario.e_admin:
     paginas["Admin"] = [st.Page(c, title=titulo, icon=icone) for c, titulo, icone in PAGINAS_ADMIN]
 
 # A navegação é a da barra lateral, como nas interfaces de chat conhecidas (SPEC-030):
-# o chat desenha as conversas e os menus; nas outras páginas, o main desenha a volta e os menus.
+# a conta no topo e Configurações no fim. O chat desenha os seus; nas outras páginas, o main.
 pagina = st.navigation(paginas, position="hidden")
 if pagina.title != "Chat":
     with st.sidebar:
+        menu_da_conta(sessao.nome_atual(), casos.modo_login is composicao.ModoLogin.GOOGLE)
         st.page_link(CHAT, label="Voltar ao chat", icon=":material/forum:")
-        menus_da_barra(
-            sessao.nome_atual(), usuario.e_admin, casos.modo_login is composicao.ModoLogin.GOOGLE
-        )
+        if usuario.e_admin:
+            menu_de_configuracoes()
 pagina.run()

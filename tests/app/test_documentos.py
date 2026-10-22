@@ -104,7 +104,7 @@ def test_sem_projetos_o_envio_leva_a_projetos(app):
     at = app(servicos_falsos(), GESTAO)
     assert not at.exception
     assert at.info[0].proto.title == "Sem projetos"
-    assert at.page_link[0].proto.label == "Ir para Admin › Projetos"
+    assert at.page_link[0].proto.label == "Ir para Configurações › Projetos"
     assert len(at.get("file_uploader")) == 0
 
 

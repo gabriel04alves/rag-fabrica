@@ -14,6 +14,10 @@ maxUploadSize = 20
 [theme]
 headingFontSizes = ["2rem", "1.5rem", "1.25rem"]
 
+[theme.sidebar]
+# A conta fica no alto da barra lateral, como nas interfaces de chat conhecidas.
+paddingTop = "1.5rem"
+
 [theme.light]
 primaryColor = "#2563EB"
 backgroundColor = "#FFFFFF"
@@ -28,3 +32,16 @@ backgroundColor = "#0E1117"
 secondaryBackgroundColor = "#1A202C"
 textColor = "#F1F5F9"
 linkColor = "#60A5FA"
+
+# A barra lateral num tom próprio, com o texto secundário (slate): a conversa pesa mais que a navegação.
+[theme.light.sidebar]
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#EEF2F6"
+textColor = "#334155"
+borderColor = "#E2E8F0"
+
+[theme.dark.sidebar]
+backgroundColor = "#151A23"
+secondaryBackgroundColor = "#1E2532"
+textColor = "#CBD5E1"
+borderColor = "#2A3240"
