@@ -1,11 +1,14 @@
 """Chat com conversas salvas e escopo fixo por conversa (RF06, RF12, RF14, RF17, B3)."""
 
+from datetime import datetime
+
 import streamlit as st
 
 from rag_fabrica.app import sessao
 from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, estado_vazio, falha
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import NOME_CLASSE
+from rag_fabrica.app.tabelas import NOME_CLASSE, faixa_de_data, filtrar_conversas
+from rag_fabrica.composicao import FUSO
 from rag_fabrica.dominio import (
     TAMANHO_COMENTARIO,
     AcessoNegado,
@@ -36,7 +39,7 @@ def fontes_em_markdown(resposta: Resposta) -> str:
         + (f" · por {', '.join(f.autores)}" if f.autores else "")
         for n, f in enumerate(resposta.fontes, start=1)
     ]
-    return "**Fontes**\n\n" + "\n".join(linhas)
+    return "\n".join(linhas)
 
 
 def avaliar(consulta_id: int, voto: Voto | None, comentario: str) -> None:
@@ -101,10 +104,11 @@ def mostrar(
         else:
             texto_com_diagramas(texto)
             if resposta and resposta.fontes:
-                if not resposta.fontes_citadas:
-                    st.caption("O modelo não citou trechos; estas são as fontes consultadas.")
-                # Em legenda: à vista e clicáveis, sem pesar mais que a resposta (RF12).
-                st.caption(fontes_em_markdown(resposta))
+                # Recolhidas, sem pesar mais que a resposta; os links seguem clicáveis (RF12, SPEC-030).
+                with st.expander(f"Fontes ({len(resposta.fontes)})", icon=":material/link:"):
+                    if not resposta.fontes_citadas:
+                        st.caption("O modelo não citou trechos; estas são as fontes consultadas.")
+                    st.markdown(fontes_em_markdown(resposta))
         # A abstenção também se avalia; as respostas de antes da SPEC-018 não têm consulta.
         if resposta and resposta.consulta_id is not None:
             avaliacao(resposta.consulta_id, feedback)
@@ -131,24 +135,46 @@ def perguntar(conversa_id: int, pergunta: str) -> None:
 
 
 def lista_de_conversas() -> None:
-    """As conversas na barra lateral, agrupadas por projeto, da mais recente."""
-    por_projeto: dict[str, list] = {}
-    for conversa in casos.listar_conversas(usuario):
-        por_projeto.setdefault(conversa.projeto, []).append(conversa)
-    for nome, conversas in por_projeto.items():
-        st.caption(f":material/folder: {nome}")
-        for conversa in conversas:
-            st.button(
-                conversa.titulo,
-                key=f"conversa-{conversa.id}",
-                help=f"Aberta em {conversa.criada_em:%d/%m/%Y %H:%M}",
-                on_click=abrir,
-                args=(conversa.id,),
-                width="stretch",
-                type="tertiary" if conversa.id != st.session_state.conversa_id else "secondary",
-            )
+    """As conversas, da mais recente, sob o cabeçalho da data, com a busca por título e projeto."""
+    termo = st.text_input(
+        "Buscar conversa", key="busca-conversas", type="search", placeholder="Título ou projeto"
+    )
+    todas = casos.listar_conversas(usuario)
+    conversas = filtrar_conversas(todas, termo)
+    if not conversas:
+        st.caption("Nenhuma conversa com esse termo." if todas else "As suas conversas aparecem aqui.")
+    agora, faixa = datetime.now(FUSO), None
+    for conversa in conversas:
+        if (atual := faixa_de_data(conversa.criada_em, agora)) != faixa:
+            faixa = atual
+            st.caption(faixa)
+        # Uma linha por conversa, alinhada à esquerda; o título longo termina em reticências.
+        st.button(
+            conversa.titulo,
+            key=f"conversa-{conversa.id}",
+            help=f"{conversa.projeto} · aberta em {conversa.criada_em.astimezone(FUSO):%d/%m/%Y %H:%M}",
+            on_click=abrir,
+            args=(conversa.id,),
+            width="content",
+            wrap=False,
+            type="tertiary" if conversa.id != st.session_state.conversa_id else "secondary",
+        )
 
 
+# A caixa fica desligada enquanto a resposta é gerada: sem pergunta dupla.
+PERGUNTA = {"placeholder": "Pergunte sobre o projeto", "submit_mode": "disable"}
+FIXO = "O escopo fica fixo na conversa; para trocá-lo, abra uma conversa nova."
+
+conversa = None
+if st.session_state.conversa_id is not None:
+    try:
+        conversa, mensagens = casos.abrir_conversa(usuario, st.session_state.conversa_id)
+    except (ValueError, AcessoNegado) as erro:
+        st.session_state.conversa_id = None
+        st.error(str(erro), icon=ICONES["erro"])
+
+# A barra lateral: nova conversa, o escopo e as conversas (SPEC-030).
+projetos, por_nome, escolhidos = {}, {}, []
 with st.sidebar:
     st.button(
         "Nova conversa",
@@ -156,26 +182,31 @@ with st.sidebar:
         on_click=abrir,
         args=(None,),
         width="stretch",
-        type="primary" if st.session_state.conversa_id is None else "secondary",
+        type="primary" if conversa is None else "secondary",
     )
+    if conversa is not None:
+        # O escopo é fixo: para trocar, abre-se outra conversa (B3).
+        st.caption(
+            f":material/folder: {conversa.projeto} · "
+            + ", ".join(r.nome_completo for r in conversa.repositorios)
+        )
+        st.caption(FIXO)
+    else:
+        projetos = {p.nome: p for p in casos.listar_projetos(usuario)}
+        if projetos:
+            projeto = projetos[st.selectbox("Projeto", list(projetos), placeholder=ESCOLHA)]
+            por_nome = {r.repositorio.nome_completo: r for r in casos.escopo_do_projeto(usuario, projeto)}
+            if por_nome:
+                escolhidos = st.multiselect(
+                    "Repositórios", list(por_nome), default=list(por_nome), key=f"escopo-{projeto.id}",
+                    placeholder=ESCOLHAS,
+                )
+                st.caption(FIXO)
+    st.divider()
     lista_de_conversas()
 
-# A caixa fica desligada enquanto a resposta é gerada: sem pergunta dupla.
-PERGUNTA = {"placeholder": "Pergunte sobre o projeto", "submit_mode": "disable"}
-
-if st.session_state.conversa_id is not None:
-    try:
-        conversa, mensagens = casos.abrir_conversa(usuario, st.session_state.conversa_id)
-    except (ValueError, AcessoNegado) as erro:
-        st.session_state.conversa_id = None
-        st.error(str(erro), icon=ICONES["erro"])
-        st.stop()
+if conversa is not None:
     st.title(conversa.titulo)
-    # O escopo é fixo: para trocar, abre-se outra conversa (B3).
-    st.caption(
-        f":material/folder: {conversa.projeto} · "
-        + ", ".join(r.nome_completo for r in conversa.repositorios)
-    )
     votos = casos.feedback_da_conversa(usuario, conversa.id)
     for mensagem in mensagens:
         consulta_id = mensagem.resposta.consulta_id if mensagem.resposta else None
@@ -187,7 +218,6 @@ if st.session_state.conversa_id is not None:
 
 st.title("Nova conversa")
 
-projetos = {p.nome: p for p in casos.listar_projetos(usuario)}
 if not projetos:
     if usuario.e_admin:
         estado_vazio(
@@ -200,8 +230,6 @@ if not projetos:
         estado_vazio("Sem projetos", "Nenhum projeto está liberado para você. Peça acesso a um admin.")
     st.stop()
 
-projeto = projetos[st.selectbox("Projeto", list(projetos), placeholder=ESCOLHA)]
-por_nome = {r.repositorio.nome_completo: r for r in casos.escopo_do_projeto(usuario, projeto)}
 if not por_nome:
     if usuario.e_admin:
         estado_vazio(
@@ -217,18 +245,13 @@ if not por_nome:
         )
     st.stop()
 
-escolhidos = st.multiselect(
-    "Repositórios", list(por_nome), default=list(por_nome), key=f"escopo-{projeto.id}",
-    placeholder=ESCOLHAS,
-)
-st.caption("O escopo fica fixo na conversa; para trocá-lo, abra uma conversa nova.")
 if escolhidos:
     st.caption(
         ":material/lightbulb: Pergunte onde algo está, como fazer, por que foi decidido assim ou quem "
         "trabalhou nisso. A resposta cita as fontes; sem evidência, o assistente avisa que não encontrou."
     )
 else:
-    st.caption(":material/info: Escolha ao menos um repositório para perguntar.")
+    st.caption(":material/info: Escolha ao menos um repositório na barra lateral para perguntar.")
 
 if pergunta := st.chat_input(**PERGUNTA, disabled=not escolhidos):
     mostrar(PapelMensagem.USUARIO.value, pergunta)

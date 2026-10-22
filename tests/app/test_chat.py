@@ -67,13 +67,18 @@ def app(monkeypatch):
 def test_projeto_com_dois_repositorios_no_seletor_de_escopo(app):
     at = app(_servicos("x"))
     assert not at.exception
-    assert at.selectbox[0].label == "Projeto"
-    assert at.selectbox[0].options == ["Portal", "Vazio"]
-    assert at.multiselect[0].value == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
+    # O escopo da conversa nova fica na barra lateral; o corpo, com a conversa (SPEC-030, R3).
+    assert at.sidebar.selectbox[0].label.endswith("Projeto")
+    assert at.sidebar.selectbox[0].options == ["Portal", "Vazio"]
+    assert at.sidebar.multiselect[0].value == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
+    assert not at.main.selectbox and not at.main.multiselect
 
 
-def _fontes(at, trecho="https://github.com"):
-    return next(c.value for c in at.caption if trecho in c.value)
+def _fontes(at):
+    """As fontes ficam num expander recolhido, com os links clicáveis (RF12, SPEC-030)."""
+    expander = next(e for e in at.expander if e.label.startswith("Fontes"))
+    assert not expander.proto.expanded
+    return "\n".join(m.value for m in expander.markdown)
 
 
 def test_pergunta_volta_com_resposta_e_fonte_clicavel(app):
@@ -99,7 +104,7 @@ def test_fonte_de_issue_mostra_o_rotulo_e_o_link_da_issue(app):
 
 def test_projeto_sem_repositorio_ingerido_orienta_a_ingestao(app):
     at = app(_servicos("x"))
-    at.selectbox[0].select("Vazio").run()
+    at.sidebar.selectbox[0].select("Vazio").run()
     assert not at.exception
     assert at.info[0].proto.title == "Projeto sem índice"
     assert "Admin › Inventário" in at.info[0].value
@@ -183,12 +188,12 @@ def test_conversa_fica_na_barra_lateral_e_reabre_com_o_historico(app):
     [botao] = [b for b in at.sidebar.button if b.key and b.key.startswith("conversa-")]
     assert botao.label == "Onde fica o login?"
     at.sidebar.button[0].click().run()  # Nova conversa
-    assert at.selectbox[0].label == "Projeto"
+    assert at.sidebar.selectbox[0].label.endswith("Projeto")
     at.button(key=botao.key).click().run()
     assert not at.exception
     assert at.title[0].value == "Onde fica o login?"
     assert "O login está em `login` [1]." in [m.value for m in at.markdown]
-    assert any("Portal · fabrica-ifc/portal" in c.value for c in at.caption)
+    assert any("Portal · fabrica-ifc/portal" in c.value for c in at.sidebar.caption)
 
 
 def test_acompanhamento_reescreve_com_o_historico_e_o_escopo_fica_fixo(app):
@@ -400,7 +405,45 @@ def test_caixa_de_pergunta_fica_desligada_durante_a_resposta(app):
     assert at.chat_input[0].proto.submit_mode == ChatInput.SubmitMode.SUBMIT_MODE_DISABLE
 
 
-def test_conversas_ficam_agrupadas_por_projeto_na_barra_lateral(app):
+def _conversas(at) -> list[str]:
+    return [b.label for b in at.sidebar.button if b.key and b.key.startswith("conversa-")]
+
+
+def test_conversas_vem_da_mais_recente_e_a_busca_filtra(app):
     at = app(_servicos("O login está em `login` [1]."))
     at.chat_input[0].set_value("Onde fica o login?").run()
-    assert [c.value for c in at.sidebar.caption] == [":material/folder: Portal"]
+    at.sidebar.button[0].click().run()  # Nova conversa
+    at.chat_input[0].set_value("Quem fez a tela?").run()
+    assert not at.exception
+    # Lista plana, da mais recente, com o cabeçalho da data, sem agrupar por projeto (R1, R2).
+    assert _conversas(at) == ["Quem fez a tela?", "Onde fica o login?"]
+    legendas = [c.value for c in at.sidebar.caption]
+    assert ":material/folder: Portal" not in legendas
+    assert {"Hoje", "Ontem", "Últimos 7 dias", "Mais antigas"} & set(legendas)
+    busca = at.sidebar.text_input(key="busca-conversas")
+    assert busca.proto.type == busca.proto.SEARCH
+    busca.set_value("LOGIN").run()
+    assert _conversas(at) == ["Onde fica o login?"]
+    busca.set_value("portál").run()  # o projeto também, sem acento nem caixa
+    assert len(_conversas(at)) == 2
+    busca.set_value("zeppelin").run()
+    assert _conversas(at) == []
+    assert any("Nenhuma conversa" in c.value for c in at.sidebar.caption)
+
+
+def test_faixa_de_data_das_conversas():
+    from rag_fabrica.app.tabelas import faixa_de_data
+
+    agora = datetime(2026, 10, 22, 10, 0, tzinfo=UTC)
+    assert faixa_de_data(datetime(2026, 10, 22, 9, 0, tzinfo=UTC), agora) == "Hoje"
+    assert faixa_de_data(datetime(2026, 10, 21, 23, 0, tzinfo=UTC), agora) == "Ontem"
+    assert faixa_de_data(datetime(2026, 10, 17, 9, 0, tzinfo=UTC), agora) == "Últimos 7 dias"
+    assert faixa_de_data(datetime(2026, 9, 1, 9, 0, tzinfo=UTC), agora) == "Mais antigas"
+
+
+def test_conversa_aberta_mostra_o_escopo_fixo_na_barra_lateral(app):
+    at = app(_servicos("O login está em `login` [1]."))
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    assert not at.exception
+    assert not at.sidebar.selectbox and not at.sidebar.multiselect
+    assert any("fixo" in c.value for c in at.sidebar.caption)

@@ -232,7 +232,7 @@ Cada tarefa é um commit; as de código têm teste.
 Da revisão do humano (2026-10-22):
 
 - [x] 10. Navegação: seção "Minha conta" com Perfil e Sair (Sair só com login Google), Admin sem Inventário; `interface.md` (Navegação) e testes (R9).
-- [ ] 11. Chat: escopo da conversa nova na barra lateral, busca por título e projeto, lista plana da mais recente com cabeçalhos de data e uma linha por conversa, fontes num expander recolhido; `interface.md` (Conversa) e testes (R1 a R5, R12).
+- [x] 11. Chat: escopo da conversa nova na barra lateral, busca por título e projeto, lista plana da mais recente com cabeçalhos de data e uma linha por conversa, fontes num expander recolhido; `interface.md` (Conversa) e testes (R1 a R5, R12).
 - [ ] 12. Repositórios com o inventário: tabela única, ingerir e reingerir em destaque, cartão para qualquer repositório, pedidos ao worker no fim; remover `inventario.py`, ajustar os links de estado vazio que levavam a ele; `interface.md` (Onde cada funcionalidade fica, Vocabulário) e testes (R6).
 - [ ] 13. Gravar ao mudar em Projetos, Documentos e Usuários; "Adicionar conta" separado da edição; `interface.md` (Princípios, Mensagens) e testes (R7, R10).
 - [ ] 14. Ícones por campo em todo rótulo e "—" nas células vazias; teste transversal de ícone no rótulo (R8, R11).
@@ -291,5 +291,6 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - Sugestão: as células vazias do `st.dataframe` aparecem como "None", em inglês. O Streamlit não oferece um texto próprio para nulo; fica para uma revisão futura.
 - Sugestão: na barra lateral, os títulos das conversas ficam centralizados, como todo `st.button`. Alinhar à esquerda pediria CSS, que está fora do escopo. Superada pela revisão (R1): `st.page_link` alinha à esquerda sem CSS.
 - **Revisão do humano (2026-10-22):** depois da verificação de `28afdf5`, o humano pediu as mudanças R1 a R9 e uma investigação de outros ajustes (R10 a R12). Viraram as tarefas 10 a 15 e cinco critérios novos. Três decisões anteriores mudam: as fontes saem da legenda para um expander (R5), Inventário e Repositórios viram uma página (R6, contra a tabela de "Onde cada funcionalidade fica") e a edição grava ao mudar (R7, contra o princípio "uma ação principal por grupo"). A busca nas conversas entra como exceção ao "Fora do escopo".
+- **Tarefa 11:** as conversas ficaram em `st.button(width="content", wrap=False)`, o plano B de R1, e não em `st.page_link`: com a largura do conteúdo, o botão já se alinha à esquerda e termina o título longo em reticências (conferido no Chrome), sem mudar a navegação por estado. O endereço próprio da conversa (`?conversa=<id>`) fica como sugestão. Se a conversa aberta some (removida ou de outra pessoa), o chat avisa e volta à conversa nova, em vez de parar sem a barra lateral.
 - Sugestão: ordenar as conversas pela última mensagem, e não pela criação (R2). Pede a data da última mensagem na listagem do núcleo.
 - Sugestão: buscar no texto das mensagens, e não só no título (R4). Pede um caso de uso de busca nas conversas.

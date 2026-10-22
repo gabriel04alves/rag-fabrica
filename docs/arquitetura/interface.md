@@ -40,7 +40,7 @@ No modo local, uma legenda com o selo laranja "Modo local" fica no topo de toda 
 
 | Tipo | Telas | Largura | Disposição, de cima para baixo |
 | --- | --- | --- | --- |
-| Conversa | Chat | centrada | Barra lateral: "Nova conversa" e as conversas agrupadas por projeto. Corpo: título ("Nova conversa" ou o título da conversa), legenda do escopo, mensagens e a caixa de pergunta no rodapé |
+| Conversa | Chat | centrada | Barra lateral: "Nova conversa"; o escopo (Projeto e Repositórios na conversa nova, legenda do escopo fixo na aberta); a busca por título e projeto; as conversas da mais recente, sob Hoje, Ontem, Últimos 7 dias e Mais antigas, uma linha por conversa (botão `width="content"`, `wrap=False`). Corpo: título, orientação ou estado vazio, mensagens com as fontes num expander "Fontes (n)" recolhido, e a caixa de pergunta no rodapé |
 | Leitura | Perfil, Documento, Entrar, Sem acesso, Termo | centrada | Título, legenda de contexto, conteúdo num cartão e a ação no fim |
 | Gestão | Inventário, Repositórios, Projetos, Documentos, Usuários | larga quando a tabela tem mais colunas do que cabem na centrada (Inventário, Repositórios, Documentos); centrada nas outras | Título, legenda de uma linha, ações da página, tabela-resumo, seletor do item e cartão do item |
 | Acompanhamento | Painel | larga | Período, métricas em colunas iguais, gráficos lado a lado com a mesma altura e a tabela de detalhe |

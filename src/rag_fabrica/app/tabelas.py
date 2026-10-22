@@ -4,12 +4,16 @@ Os valores crus do domínio (`codigo`, `concluido`, `publico`) ganham aqui o
 rótulo da tela, com acento (RNF06, SPEC-030).
 """
 
+import unicodedata
+from datetime import datetime
+
 from rag_fabrica.aplicacao.documentos import EstadoDocumento
 
 from rag_fabrica.dominio import (
     Atividade,
     ClasseAtivo,
     ConsultaRegistrada,
+    Conversa,
     Documento,
     EstadoRepositorio,
     Job,
@@ -277,3 +281,24 @@ def tabela_usuarios(usuarios: list[UsuarioCadastrado]) -> list[dict]:
         }
         for u in usuarios
     ]
+
+
+def faixa_de_data(quando: datetime, agora: datetime) -> str:
+    """O cabeçalho da conversa na barra lateral, pelo dia no fuso de `agora` (SPEC-030)."""
+    dias = (agora.date() - quando.astimezone(agora.tzinfo).date()).days
+    if dias <= 0:
+        return "Hoje"
+    if dias == 1:
+        return "Ontem"
+    return "Últimos 7 dias" if dias <= 7 else "Mais antigas"
+
+
+def _sem_acento(texto: str) -> str:
+    decomposto = unicodedata.normalize("NFKD", texto.casefold())
+    return "".join(c for c in decomposto if not unicodedata.combining(c))
+
+
+def filtrar_conversas(conversas: list[Conversa], termo: str) -> list[Conversa]:
+    """As conversas cujo título ou projeto contém o termo, sem acento e sem caixa."""
+    busca = _sem_acento(termo.strip())
+    return [c for c in conversas if busca in _sem_acento(f"{c.titulo} {c.projeto}")]
