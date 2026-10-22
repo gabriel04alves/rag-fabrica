@@ -27,17 +27,17 @@ As telas cobertas são doze: as três de entrada (Entrar, Sem acesso e Termo de 
 
 ## Pronto quando
 
-- [ ] A auditoria das doze telas, com as skills `developing-with-streamlit` e `ui-ux-pro-max` (referências e buscas listadas no Plano), fica registrada nesta spec; cada achado está marcado como corrigido, sugestão ou fora do escopo (passo descrito na Verificação).
-- [ ] As convenções de interface ficam em `docs/arquitetura/interface.md`: a disposição por tipo de tela (ordem dos elementos, largura, agrupamento, onde fica a ação principal e onde fica a destrutiva), títulos, ícones por ação, vocabulário, estados vazios e mensagens. As doze telas as seguem, conferido na auditoria de depois.
-- [ ] O tema fica em `src/rag_fabrica/app/.streamlit/config.toml`, ao lado do script principal, para valer no `uv run` e no contêiner; o texto principal e o texto dos botões primários têm contraste de ao menos 4,5:1 sobre o fundo (WCAG AA), nos modos claro e escuro, com um teste que calcula a razão a partir do arquivo.
-- [ ] As páginas de tabela larga (Inventário, Repositórios, Documentos e Painel) usam o layout largo; o chat e as páginas de leitura ficam no centrado (teste `AppTest`).
-- [ ] Cada tela sem dados (sem projetos, sem repositórios, sem documentos, sem consultas, chat sem escopo, documento sem índice) diz o que fazer a seguir e onde (teste `AppTest`).
-- [ ] As ações que esperam o worker ou o LLM mostram retorno de carregamento, o chat não aceita uma segunda pergunta enquanto responde, e os erros aparecem em português, sem traceback, sem o texto cru nem o nome da exceção (teste `AppTest`; RF18, RNF06).
-- [ ] Todo widget das doze telas tem rótulo não vazio, e as ações destrutivas (remover projeto, repositório e documento) ficam no fim do cartão, separadas das ações de rotina, e pedem confirmação (teste `AppTest`).
-- [ ] No chat, cada fonte mostra rótulo clicável, classe e autores pelo handle, e a abstenção fica visualmente distinta de uma resposta (teste `AppTest`; RF12, RF13, RF14).
-- [ ] Capturas das telas, antes e depois, ficam registradas para o Cap. 4 (passo manual descrito na Verificação).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] A auditoria das doze telas, com as skills `developing-with-streamlit` e `ui-ux-pro-max` (referências e buscas listadas no Plano), fica registrada nesta spec; cada achado está marcado como corrigido, sugestão ou fora do escopo (passo descrito na Verificação).
+- [x] As convenções de interface ficam em `docs/arquitetura/interface.md`: a disposição por tipo de tela (ordem dos elementos, largura, agrupamento, onde fica a ação principal e onde fica a destrutiva), títulos, ícones por ação, vocabulário, estados vazios e mensagens. As doze telas as seguem, conferido na auditoria de depois.
+- [x] O tema fica em `src/rag_fabrica/app/.streamlit/config.toml`, ao lado do script principal, para valer no `uv run` e no contêiner; o texto principal e o texto dos botões primários têm contraste de ao menos 4,5:1 sobre o fundo (WCAG AA), nos modos claro e escuro, com um teste que calcula a razão a partir do arquivo.
+- [x] As páginas de tabela larga (Inventário, Repositórios, Documentos e Painel) usam o layout largo; o chat e as páginas de leitura ficam no centrado (teste `AppTest`).
+- [x] Cada tela sem dados (sem projetos, sem repositórios, sem documentos, sem consultas, chat sem escopo, documento sem índice) diz o que fazer a seguir e onde (teste `AppTest`).
+- [x] As ações que esperam o worker ou o LLM mostram retorno de carregamento, o chat não aceita uma segunda pergunta enquanto responde, e os erros aparecem em português, sem traceback, sem o texto cru nem o nome da exceção (teste `AppTest`; RF18, RNF06).
+- [x] Todo widget das doze telas tem rótulo não vazio, e as ações destrutivas (remover projeto, repositório e documento) ficam no fim do cartão, separadas das ações de rotina, e pedem confirmação (teste `AppTest`).
+- [x] No chat, cada fonte mostra rótulo clicável, classe e autores pelo handle, e a abstenção fica visualmente distinta de uma resposta (teste `AppTest`; RF12, RF13, RF14).
+- [x] Capturas das telas, antes e depois, ficam registradas para o Cap. 4 (passo manual descrito na Verificação).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ### O que mudou no `/plano`
 
@@ -196,7 +196,34 @@ Cada tarefa é um commit; as de código têm teste.
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+2026-10-22, commit `28afdf5`. Suíte rodada no disco Linux (`/home`), com `uv sync`, `uv run pytest` e `uv run lint-imports`.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Auditoria das doze telas | Passo manual: o humano percorreu as telas no app rodando (modo local, porta 8502, cópia de `dados/`) contra os achados E1–E5, T1–T11, C1–C8 e A1–A5 | Passou |
+| Convenções em `interface.md` | Passo manual: revisão do `docs/arquitetura/interface.md` pelo humano e conferência nas telas; o apontador está em `visao-geral.md` | Passou |
+| Tema e contraste | `tests/app/test_tema.py`: texto, link e texto do botão sobre a primária ≥ 4,5:1, nos modos claro e escuro. Com a imagem do contêiner construída, o `config.toml` está em `/app/src/rag_fabrica/app/.streamlit/`, ao lado do `servidor.py` que o Compose roda | Passou |
+| Layout por página | `test_disposicao.py::test_largura_por_tipo_de_tela` | Passou |
+| Estados vazios | `test_interface.py::test_estado_vazio_*`, `test_admin.py::test_projetos_vazio_aponta_o_formulario` e `test_inventario_vazio_orienta_o_worker`, `test_repositorios.py::test_sem_repositorios_leva_ao_inventario`, `test_documentos.py::test_sem_*` e `test_pagina_do_documento_sem_indice_avisa_o_que_falta`, `test_painel.py::test_painel_sem_consultas_avisa_antes_das_metricas`, `test_chat.py::test_sem_projeto_*` e `test_projeto_sem_repositorio_ingerido_orienta_a_ingestao` | Passou |
+| Carregamento e erros | `test_chat.py::test_caixa_de_pergunta_fica_desligada_durante_a_resposta` e `test_falha_da_geracao_mostra_erro_e_fica_registrada` (sem `RuntimeError` nem `429` na tela), `test_interface.py::test_falha_nao_traz_a_excecao`, `test_admin.py::test_rotulos_da_tela_tem_acento_e_erro_resumido`; retorno da fila em `test_documentos.py::test_documento_na_fila_diz_por_que_as_acoes_esperam`. O `st.spinner` do chat não é visível ao `AppTest`: conferido no código (`chat.py:120`) e na auditoria (C8) | Passou |
+| Rótulos e confirmação | `test_disposicao.py::test_todo_widget_*` (doze telas) e `test_a_conferencia_pega_o_rotulo_vazio`; `test_admin.py::test_remover_projeto_pede_confirmacao`, `test_repositorios.py::test_remover_pede_confirmacao` e `test_ramos_ficam_recolhidos_e_a_remocao_no_fim`, `test_documentos.py::test_gestao_remove_com_confirmacao`, `test_interface.py::test_remocao_*` | Passou |
+| Fontes e abstenção | `test_chat.py::test_pergunta_volta_com_resposta_e_fonte_clicavel`, `test_fonte_de_issue_mostra_o_rotulo_e_o_link_da_issue` (classe), `test_fonte_mostra_os_autores`, `test_abstencao_aparece_como_aviso_sem_fontes` | Passou |
+| Capturas antes e depois | Passo manual: `docs/capturas/030/antes/` (13) e `depois/` (14). Faltam Sem acesso e Documento nos dois conjuntos; o humano aceitou as dez telas capturadas para o Cap. 4 | Passou |
+| `lint-imports` | `uv run lint-imports` | Passou |
+| Testes | `uv run pytest` | Passou |
+
+```text
+$ uv run pytest
+867 passed, 1 deselected, 5 warnings in 35.91s
+
+$ uv run pytest -q tests/app/   # os arquivos dos critérios
+133 passed in 19.07s
+
+$ uv run lint-imports
+Contracts: 7 kept, 0 broken.
+```
+
+Os 5 avisos são o `DeprecationWarning` do ChromaDB sobre a configuração legada da função de embedding, já conhecido e sem relação com esta entrega.
 
 ## Revisão acadêmica
 
