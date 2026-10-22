@@ -156,8 +156,8 @@ def _opcoes(menu) -> list[str]:
     return [o.split(": ", 1)[1] for o in menu.options]
 
 
-def test_navegacao_fica_na_barra_lateral_com_a_conta_no_topo(google, monkeypatch):
-    """A conta em cima de "Nova conversa", e Configurações (o admin) no fim (SPEC-030, R9)."""
+def test_navegacao_fica_na_barra_lateral_com_configuracoes_no_topo(google, monkeypatch):
+    """Configurações (o admin) em cima de "Nova conversa", e a conta no fim (SPEC-030, R9, R13)."""
     opcoes = []
     navegar = st.navigation
 
@@ -169,10 +169,10 @@ def test_navegacao_fica_na_barra_lateral_com_a_conta_no_topo(google, monkeypatch
     at, _ = google(sessao.Identidade("ana@gmail.com", True, "Ana"))
     assert not at.exception
     assert opcoes[-1]["position"] == "hidden"
-    conta, configuracoes = at.sidebar.get("menu_button")
+    configuracoes, conta = at.sidebar.get("menu_button")
     assert (conta.key, conta.label, _opcoes(conta)) == ("menu-conta", "Ana", ["Perfil", "Sair"])
-    assert at.sidebar.button[0].label == "Nova conversa"  # logo abaixo da conta
-    # Um divisor entre a conta e o chat, e outro antes de Configurações.
+    assert at.sidebar.button[0].label == "Nova conversa"  # logo abaixo de Configurações
+    # Um divisor entre Configurações e o chat, e outro antes da conta.
     assert len(at.sidebar.divider) == 2
     assert (configuracoes.key, configuracoes.label) == ("menu-configuracoes", "Configurações")
     assert _opcoes(configuracoes) == ["Repositórios", "Projetos", "Documentos", "Usuários", "Painel"]
@@ -182,19 +182,21 @@ def test_menus_levam_as_paginas(monkeypatch):
     menus = _menus(monkeypatch, servicos_falsos())
     assert menus
     at = AppTest.from_file(APP, default_timeout=10).run()
-    at.sidebar.get("menu_button")[-1].set_value("Projetos").run()
+    at.sidebar.get("menu_button")[0].set_value("Projetos").run()
     assert not at.exception
     assert at.title[0].value == "Projetos"
+    # O menu diz em que página se está (nav-state-active).
+    assert at.sidebar.get("menu_button")[0].label == "Configurações · Projetos"
     # Fora do chat, a barra lateral leva de volta a ele.
     assert at.sidebar.get("page_link")[0].proto.label == "Voltar ao chat"
-    at.sidebar.get("menu_button")[0].set_value("Perfil").run()
+    at.sidebar.get("menu_button")[-1].set_value("Perfil").run()
     assert at.title[0].value == "Perfil"
 
 
 def test_modo_local_nao_tem_sair(monkeypatch):
     _menus(monkeypatch, servicos_falsos())
     at = AppTest.from_file(APP, default_timeout=10).run()
-    assert _opcoes(at.sidebar.get("menu_button")[0]) == ["Perfil"]
+    assert _opcoes(at.sidebar.get("menu_button")[-1]) == ["Perfil"]
 
 
 def test_usuario_comum_nao_tem_o_menu_de_configuracoes(google):

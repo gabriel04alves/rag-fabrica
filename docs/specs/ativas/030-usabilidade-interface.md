@@ -203,7 +203,7 @@ Depois da verificação de `28afdf5`, o humano pediu mudanças de disposição e
 | R10 | Usuários mistura "Nova conta" com as contas existentes no mesmo seletor, e o mesmo botão cria e edita. | Como em Projetos: "Adicionar conta" num formulário de uma linha no topo; o seletor só lista as contas existentes, que gravam ao mudar (t. 13) |
 | R11 | Células vazias aparecem como "None" nas tabelas (Documentos: Partes, Chunks, Indexado em). | Contorno em `tabelas.py`: texto "—" no lugar do nulo nas colunas de texto e número; nas de data, o vazio. Antes era sugestão (t. 14) |
 | R12 | A lista de conversas não dá referência de tempo. | Os cabeçalhos de data de R1 resolvem (t. 11) |
-| R13 | O perfil acima de "Nova conversa"; o menu Admin, chamado "Configurações", no fim (pedido durante a tarefa 13). | Menu da conta no topo da barra lateral e menu "Configurações" no fim. Na tela, "Admin ›" vira "Configurações ›"; no código, as páginas seguem como de admin (t. 16) |
+| R13 | O perfil acima de "Nova conversa"; o menu Admin, chamado "Configurações", no fim (pedido durante a tarefa 13). Depois, na tarefa 15, o humano pediu para inverter: Configurações no topo e o perfil no fim. | Menu "Configurações" no topo da barra lateral e menu da conta no fim, cada um separado do chat por um divisor. Na tela, "Admin ›" vira "Configurações ›"; no código, as páginas seguem como de admin (t. 16) |
 | R14 | Ajustar a visualização da barra lateral: tamanho e cor das fontes (pedido durante a tarefa 13). | Tema `[theme.light.sidebar]` e `[theme.dark.sidebar]`: fundo num tom próprio e texto slate, com o contraste testado; `paddingTop` menor; títulos das conversas em `:small[...]`. O tema não tem tamanho de fonte só para a barra lateral (t. 17) |
 
 Riscos da revisão:
@@ -216,6 +216,22 @@ Riscos da revisão:
 | Testes `AppTest` atuais dependem dos botões e da página Inventário | Cada tarefa reescreve os testes da tela que muda |
 
 ADR novo: nenhum. Dependência nova: nenhuma. Sem mudança no núcleo.
+
+### Auditoria de depois da revisão (tarefa 15, 2026-10-22)
+
+No Chrome, em modo local, sobre uma cópia de `dados/`, com as regras da `ui-ux-pro-max` (`references/quick-reference.md`, prioridades 1, 4, 6, 8 e 9) e buscas `--domain ux` por gravação automática, rótulo com ícone, navegação lateral e célula vazia. As capturas estão em [`docs/capturas/030/revisao/`](../../capturas/030/revisao/).
+
+| # | Achado | Regra | Decisão |
+| --- | --- | --- | --- |
+| U1 | O título longo da conversa termina em reticências, e a dica só mostrava projeto e data. | `truncation-strategy` | Corrigido: o título inteiro na dica |
+| U2 | Os avatares padrão do chat são vermelho e laranja, fora da paleta azul; o vermelho se lê como erro. | `color-semantic`, `consistency` | Corrigido: `:material/person:` e `:material/smart_toy:`, no tom do tema |
+| U3 | Nas páginas de gestão, a barra lateral não dizia onde se está. | `nav-state-active` | Corrigido: "Configurações · Painel" no rótulo do menu |
+| U4 | O eixo do gráfico por dia saía em inglês ("Wed 23", "October"). | RNF06 | Corrigido: `st.altair_chart` com o eixo em dd/mm |
+| U5 | Repositórios tem duas ações principais ("Ingerir selecionados" e "Reingerir"). | `primary-action` | Mantido: pedido do humano (R6); uma fica na página e a outra no cartão |
+| U6 | "Remover" não usa a cor de perigo. | `destructive-emphasis` | Fora do escopo: o Streamlit não tem botão vermelho sem CSS; a remoção segue recolhida no fim do cartão, com confirmação |
+| U7 | O espaço entre as conversas na barra lateral é o do botão terciário. | `whitespace-balance` | Fora do escopo: pede CSS |
+| U8 | Gravar ao mudar avisa cada gravação, e a recusa aparece abaixo do campo. | Forms: Submit Feedback, Error Placement | Sem mudança |
+| U9 | Ícone e texto em todo rótulo; a busca tem a lupa no campo e o rótulo recolhido para leitor de tela. | `input-labels`, `icon-context` | Sem mudança |
 
 ## Tarefas
 
@@ -240,7 +256,7 @@ Da revisão do humano (2026-10-22):
 - [x] 14. Ícones por campo em todo rótulo e "—" nas células vazias; teste transversal de ícone no rótulo (R8, R11).
 - [x] 16. Correção do humano durante a tarefa 12: o escopo da conversa nova volta para o corpo do chat, e a barra lateral passa a ter a navegação, como nas interfaces de chat conhecidas: conversas em cima, menus "Admin" e da conta (Perfil, Sair) no fim; testes (R3, R9).
 - [x] 17. Barra lateral: tom próprio e texto slate no tema, com teste de contraste, `paddingTop` menor e títulos das conversas menores (R14).
-- [ ] 15. Auditoria de depois da revisão, com a `ui-ux-pro-max` na estética (pedido do humano durante a tarefa 13), no Chrome, e capturas em `docs/capturas/030/revisao/`.
+- [x] 15. Auditoria de depois da revisão, com a `ui-ux-pro-max` na estética (pedido do humano durante a tarefa 13), no Chrome, e capturas em `docs/capturas/030/revisao/`.
 
 ## Verificação
 
@@ -297,5 +313,6 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - **Revisão do humano (2026-10-22):** depois da verificação de `28afdf5`, o humano pediu as mudanças R1 a R9 e uma investigação de outros ajustes (R10 a R12). Viraram as tarefas 10 a 15 e cinco critérios novos. Três decisões anteriores mudam: as fontes saem da legenda para um expander (R5), Inventário e Repositórios viram uma página (R6, contra a tabela de "Onde cada funcionalidade fica") e a edição grava ao mudar (R7, contra o princípio "uma ação principal por grupo"). A busca nas conversas entra como exceção ao "Fora do escopo".
 - **Tarefa 11:** as conversas ficaram em `st.button(width="content", wrap=False)`, o plano B de R1, e não em `st.page_link`: com a largura do conteúdo, o botão já se alinha à esquerda e termina o título longo em reticências (conferido no Chrome), sem mudar a navegação por estado. O endereço próprio da conversa (`?conversa=<id>`) fica como sugestão. Se a conversa aberta some (removida ou de outra pessoa), o chat avisa e volta à conversa nova, em vez de parar sem a barra lateral.
 - **Tarefa 16 (2026-10-22):** durante a tarefa 12, o humano corrigiu R3: as "configurações" que iam para a barra lateral eram a navegação (Minha conta, Admin e afins), inspirada nas interfaces de chat conhecidas, e não o escopo. O escopo voltou ao corpo do chat. Depois, o humano pediu a conta no topo e o menu Admin com o nome "Configurações", no fim (R13). A navegação do topo (tarefa 10) virou `st.navigation(position="hidden")` com `st.menu_button` no fim da barra lateral, e a página `sair.py` saiu: o menu chama `st.logout()`. Os menus são desenhados antes de qualquer `st.stop()`, porque o que vem depois dele se perde, inclusive num `finally` (conferido com `AppTest`).
+- **Tarefa 15 (2026-10-22):** durante a auditoria, o humano pediu um divisor entre o menu da conta e o chat e, depois, para inverter as posições: Configurações no topo e o perfil no fim (R13). A auditoria corrigiu U1 a U4 sem mudar o plano.
 - Sugestão: ordenar as conversas pela última mensagem, e não pela criação (R2). Pede a data da última mensagem na listagem do núcleo.
 - Sugestão: buscar no texto das mensagens, e não só no título (R4). Pede um caso de uso de busca nas conversas.

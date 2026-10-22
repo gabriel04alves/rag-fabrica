@@ -397,6 +397,13 @@ def test_conversa_nova_tem_titulo_e_orienta_a_pergunta(app):
     assert at.chat_input[0].proto.disabled
 
 
+def test_avatares_seguem_o_tema(app):
+    """Ícones no lugar do vermelho e do laranja padrão, que destoam do tema azul (SPEC-030)."""
+    at = app(_servicos("O login está em `login` [1]."))
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    assert [m.avatar for m in at.chat_message] == [":material/person:", ":material/smart_toy:"]
+
+
 def test_caixa_de_pergunta_fica_desligada_durante_a_resposta(app):
     at = app(_servicos("x"))
     assert at.chat_input[0].proto.submit_mode == ChatInput.SubmitMode.SUBMIT_MODE_DISABLE
@@ -421,6 +428,9 @@ def test_conversas_vem_da_mais_recente_e_a_busca_filtra(app):
     assert _conversas(at) == ["Quem fez a tela?", "Onde fica o login?"]
     legendas = [c.value for c in at.sidebar.caption]
     assert {"Hoje", "Ontem", "Últimos 7 dias", "Mais antigas"} & set(legendas)
+    # O título inteiro fica na dica, já que o rótulo termina em reticências (truncation-strategy).
+    dica = next(b for b in at.sidebar.button if b.key and b.key.startswith("conversa-")).help
+    assert dica.startswith("Quem fez a tela?") and "Portal" in dica
     busca = at.sidebar.text_input(key="busca-conversas")
     assert busca.proto.type == busca.proto.SEARCH
     busca.set_value("LOGIN").run()

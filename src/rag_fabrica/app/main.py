@@ -46,12 +46,13 @@ if usuario.e_admin:
     paginas["Admin"] = [st.Page(c, title=titulo, icon=icone) for c, titulo, icone in PAGINAS_ADMIN]
 
 # A navegação é a da barra lateral, como nas interfaces de chat conhecidas (SPEC-030):
-# a conta no topo e Configurações no fim. O chat desenha os seus; nas outras páginas, o main.
+# Configurações no topo e a conta no fim. O chat desenha os seus; nas outras páginas, o main.
 pagina = st.navigation(paginas, position="hidden")
 if pagina.title != "Chat":
     with st.sidebar:
-        menu_da_conta(sessao.nome_atual(), casos.modo_login is composicao.ModoLogin.GOOGLE)
-        st.page_link(CHAT, label="Voltar ao chat", icon=":material/forum:")
         if usuario.e_admin:
-            menu_de_configuracoes()
+            gestao = {titulo for _, titulo, _ in PAGINAS_ADMIN}
+            menu_de_configuracoes(pagina.title if pagina.title in gestao else None)
+        st.page_link(CHAT, label="Voltar ao chat", icon=":material/forum:")
+        menu_da_conta(sessao.nome_atual(), casos.modo_login is composicao.ModoLogin.GOOGLE)
 pagina.run()

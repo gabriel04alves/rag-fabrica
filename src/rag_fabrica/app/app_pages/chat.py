@@ -94,10 +94,14 @@ def texto_com_diagramas(texto: str) -> None:
             st.code(segmento.texto, language="text")
 
 
+# Ícones no tom do tema, no lugar do vermelho e do laranja padrão (SPEC-030).
+AVATAR = {PapelMensagem.USUARIO.value: ":material/person:", PapelMensagem.ASSISTENTE.value: ":material/smart_toy:"}
+
+
 def mostrar(
     papel: str, texto: str, resposta: Resposta | None = None, feedback: Feedback | None = None
 ) -> None:
-    with st.chat_message(papel):
+    with st.chat_message(papel, avatar=AVATAR[papel]):
         if resposta and resposta.abstencao:
             # A abstenção não é resposta: aviso próprio, sem fontes (RF14).
             st.info(texto, icon=":material/search_off:")
@@ -162,7 +166,8 @@ def lista_de_conversas() -> None:
         lista.button(
             _pequeno(conversa.titulo),
             key=f"conversa-{conversa.id}",
-            help=f"{conversa.projeto} · aberta em {conversa.criada_em.astimezone(FUSO):%d/%m/%Y %H:%M}",
+            # O título inteiro na dica: o rótulo pode terminar em reticências.
+            help=f"{conversa.titulo}  \n{conversa.projeto} · aberta em {conversa.criada_em.astimezone(FUSO):%d/%m/%Y %H:%M}",
             on_click=abrir,
             args=(conversa.id,),
             width="content",
@@ -183,10 +188,11 @@ if st.session_state.conversa_id is not None:
         st.session_state.conversa_id = None
         st.error(str(erro), icon=ICONES["erro"])
 
-# A barra lateral, como nas interfaces de chat conhecidas: a conta, nova conversa, busca,
-# conversas e, no fim, Configurações (SPEC-030). Fica antes de qualquer `st.stop()`.
+# A barra lateral, como nas interfaces de chat conhecidas: Configurações, nova conversa, busca,
+# conversas e, no fim, a conta (SPEC-030). Fica antes de qualquer `st.stop()`.
 with st.sidebar:
-    menu_da_conta(sessao.nome_atual(), casos.modo_login is ModoLogin.GOOGLE)
+    if usuario.e_admin:
+        menu_de_configuracoes()
     st.button(
         "Nova conversa",
         icon=":material/add_comment:",
@@ -196,8 +202,7 @@ with st.sidebar:
         type="primary" if conversa is None else "secondary",
     )
     lista_de_conversas()
-    if usuario.e_admin:
-        menu_de_configuracoes()
+    menu_da_conta(sessao.nome_atual(), casos.modo_login is ModoLogin.GOOGLE)
 
 if conversa is not None:
     st.title(conversa.titulo)

@@ -163,8 +163,27 @@ def aviso_modo_local() -> None:
     )
 
 
+def menu_de_configuracoes(atual: str | None = None) -> None:
+    """O topo da barra lateral, só para admin: as páginas de gestão, como "Configurações" (SPEC-030).
+
+    Em uma delas, o rótulo diz qual (`atual`): a barra mostra onde se está.
+    """
+    icones = {titulo: icone for _, titulo, icone in PAGINAS_ADMIN}
+    destino = st.menu_button(
+        f"Configurações · {atual}" if atual else "Configurações", list(icones), key="menu-configuracoes",
+        icon=":material/settings:", type="tertiary", format_func=lambda t: f"{icones[t]} {t}",
+    )
+    if destino:
+        st.switch_page(next(c for c, titulo, _ in PAGINAS_ADMIN if titulo == destino))
+    st.divider()  # separa Configurações do chat
+
+
 def menu_da_conta(nome: str, pode_sair: bool) -> None:
-    """O topo da barra lateral, acima de "Nova conversa": o perfil e a saída (SPEC-030)."""
+    """O fim da barra lateral, como nas interfaces de chat conhecidas: o perfil e a saída (SPEC-030).
+
+    Quem chama desenha antes de qualquer `st.stop()`, que descartaria o que viesse depois.
+    """
+    st.divider()
     opcoes = {"Perfil": ":material/account_circle:"} | ({"Sair": ":material/logout:"} if pode_sair else {})
     escolha = st.menu_button(
         nome, list(opcoes), key="menu-conta", icon=":material/account_circle:",
@@ -174,19 +193,3 @@ def menu_da_conta(nome: str, pode_sair: bool) -> None:
         st.switch_page(PERFIL)
     elif escolha == "Sair":
         st.logout()
-    st.divider()  # separa a conta do chat, como Configurações no fim
-
-
-def menu_de_configuracoes() -> None:
-    """O fim da barra lateral, só para admin: as páginas de gestão, como "Configurações" (SPEC-030).
-
-    Quem chama desenha antes de qualquer `st.stop()`, que descartaria o que viesse depois.
-    """
-    st.divider()
-    icones = {titulo: icone for _, titulo, icone in PAGINAS_ADMIN}
-    destino = st.menu_button(
-        "Configurações", list(icones), key="menu-configuracoes", icon=":material/settings:",
-        type="tertiary", format_func=lambda t: f"{icones[t]} {t}",
-    )
-    if destino:
-        st.switch_page(next(c for c, titulo, _ in PAGINAS_ADMIN if titulo == destino))

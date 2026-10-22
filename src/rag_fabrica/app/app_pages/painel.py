@@ -3,6 +3,8 @@
 As abstenções apontam lacunas de documentação da Fábrica. O texto da pergunta não aparece.
 """
 
+import altair
+import pandas
 import streamlit as st
 
 from rag_fabrica.app import sessao
@@ -88,7 +90,14 @@ avaliacao[2].metric(
 series = series_do_painel(painel)
 with st.container(border=True):
     st.subheader("Consultas por dia", anchor=False)
-    st.bar_chart(series["dia"], x="Dia", y="Consultas", alt="Consultas por dia no período")
+    # O eixo de data do `st.bar_chart` sai em inglês ("Wed 23", "October"); em dd/mm não há nome (RNF06).
+    dias = pandas.DataFrame(series["dia"]).astype({"Dia": "datetime64[ns]"})
+    por_dia = altair.Chart(dias).mark_bar().encode(
+        x=altair.X("Dia:T", title="Dia", axis=altair.Axis(format="%d/%m")),
+        y=altair.Y("Consultas:Q", title="Consultas"),
+        tooltip=[altair.Tooltip("Dia:T", title="Dia", format="%d/%m/%Y"), altair.Tooltip("Consultas:Q")],
+    )
+    st.altair_chart(por_dia, alt="Consultas por dia no período")
 por_projeto, por_classe = st.columns(2, border=True)
 with por_projeto:
     st.subheader("Por projeto", anchor=False)

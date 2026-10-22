@@ -31,11 +31,11 @@ O tema não tem tamanho de fonte só para a barra lateral (`baseFontSize` vale p
 
 | Menu | Páginas, nesta ordem |
 | --- | --- |
-| Barra lateral, no topo | Menu com o nome da pessoa (Perfil e, com login Google, Sair), separado do chat por um divisor |
+| Barra lateral, no topo | Menu "Configurações" (Repositórios, Projetos, Documentos, Usuários, Painel), só para admin, separado do chat por um divisor. Numa dessas páginas, o rótulo diz qual: "Configurações · Painel" |
 | Barra lateral, abaixo | No chat: "Nova conversa", a busca e as conversas; nas outras páginas: "Voltar ao chat" |
-| Barra lateral, no fim | Menu "Configurações" (Repositórios, Projetos, Documentos, Usuários, Painel), só para admin |
+| Barra lateral, no fim | Menu com o nome da pessoa (Perfil e, com login Google, Sair), depois de um divisor |
 
-A navegação fica na barra lateral, como nas interfaces de chat conhecidas: a conta no topo, as conversas no meio e "Configurações", as páginas de admin, no fim. Na tela, essas páginas se chamam "Configurações › Projetos"; no código e nos documentos, seguem como páginas de admin, pelo papel que as abre. O `st.navigation` usa `position="hidden"` e os menus são `st.menu_button`, desenhados por `interface.menu_da_conta` e `interface.menu_de_configuracoes`. O chat os desenha no fim do seu bloco da barra lateral, e o `main.py` nas outras páginas, sempre antes de qualquer `st.stop()`, que descartaria o que viesse depois. A lista de conversas tem altura fixa com rolagem, para os menus ficarem à vista. No modo local não há Sair.
+A navegação fica na barra lateral, como nas interfaces de chat conhecidas: "Configurações", as páginas de admin, no topo, as conversas no meio e a conta no fim. Na tela, essas páginas se chamam "Configurações › Projetos"; no código e nos documentos, seguem como páginas de admin, pelo papel que as abre. O `st.navigation` usa `position="hidden"` e os menus são `st.menu_button`, desenhados por `interface.menu_da_conta` e `interface.menu_de_configuracoes`. O chat os desenha no fim do seu bloco da barra lateral, e o `main.py` nas outras páginas, sempre antes de qualquer `st.stop()`, que descartaria o que viesse depois. A lista de conversas tem altura fixa com rolagem, para os menus ficarem à vista. No modo local não há Sair.
 
 O menu Admin segue o caminho do admin: levantar a organização, pedir a ingestão e acompanhar o índice (tudo em Repositórios), agrupar os repositórios em projetos, anexar documentos e liberar as pessoas. O Painel, de acompanhamento, vem no fim. A página Documento, aberta pela citação, fica fora do menu.
 
@@ -45,10 +45,10 @@ No modo local, uma legenda com o selo laranja "Modo local" fica no topo de toda 
 
 | Tipo | Telas | Largura | Disposição, de cima para baixo |
 | --- | --- | --- | --- |
-| Conversa | Chat | centrada | Barra lateral: "Nova conversa", a busca por título e projeto, as conversas da mais recente, sob Hoje, Ontem, Últimos 7 dias e Mais antigas, uma linha por conversa (botão `width="content"`, `wrap=False`), e os menus no fim. Corpo: título; na conversa nova, Projeto e Repositórios, a orientação ou o estado vazio; na aberta, a legenda do escopo fixo; as mensagens com as fontes num expander "Fontes (n)" recolhido; a caixa de pergunta no rodapé |
+| Conversa | Chat | centrada | Barra lateral: "Nova conversa", a busca por título e projeto, as conversas da mais recente, sob Hoje, Ontem, Últimos 7 dias e Mais antigas, uma linha por conversa (botão `width="content"`, `wrap=False`, rótulo em `:small[...]` e o título inteiro na dica), e a conta no fim. Corpo: título; na conversa nova, Projeto e Repositórios, a orientação ou o estado vazio; na aberta, a legenda do escopo fixo; as mensagens, com os avatares `person` e `smart_toy` no tom do tema (o padrão é vermelho e laranja), e as fontes num expander "Fontes (n)" recolhido; a caixa de pergunta no rodapé |
 | Leitura | Perfil, Documento, Entrar, Sem acesso, Termo | centrada | Título, legenda de contexto, conteúdo num cartão e a ação no fim |
 | Gestão | Repositórios, Projetos, Documentos, Usuários | larga quando a tabela tem mais colunas do que cabem na centrada (Repositórios, Documentos); centrada nas outras | Título, legenda de uma linha, ações da página, tabela-resumo, seletor do item e cartão do item |
-| Acompanhamento | Painel | larga | Período, métricas em colunas iguais, gráficos lado a lado com a mesma altura e a tabela de detalhe |
+| Acompanhamento | Painel | larga | Período, métricas em colunas iguais, gráficos lado a lado com a mesma altura e a tabela de detalhe. O gráfico por dia é um `st.altair_chart` com o eixo em dd/mm: o do `st.bar_chart` sai em inglês ("Wed 23") |
 
 O cartão do item de gestão segue sempre a mesma ordem:
 
