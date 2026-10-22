@@ -109,7 +109,24 @@ Contracts: 6 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**Data:** 2026-10-21. **Commit revisado:** `80c8595`.
+
+**CBB e objetivo:** B2 (busca e acesso ao conhecimento), RF07 (Could). Avança o objetivo específico 4 (exploração dos ativos em linguagem natural, com citação) na etapa de demonstração da DSR.
+
+**Sem ressalva:** rastreio (#1), RAG e não agente (#3), taxonomia e A3 (#4), mesmo `responder` (#5), objetivo e DSR (#8) e prazo (#10).
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| #7 A nota abrandada aceita estrutura parcial; no teste real o diagrama trouxe setas que nenhum trecho mostra, e a abstenção pode cair nas perguntas de projeto inexistente com termo do gatilho | Registrar como pendência | `pendencias.md`: "Nota do diagrama e fidelidade"; conferir na SPEC-010/011 |
+| #2 Gatilho amplo, diagrama sem registro em `consultas` e sem tratamento no juiz | Registrar como pendência | `pendencias.md`: "Diagrama no golden e nas métricas" (SPEC-004, 010, 011 e 012) |
+| #9 Pergunta sobre o projeto inteiro não acha a estrutura | Registrar como pendência | `pendencias.md`: "Mapa do repositório" (spec nova, antes da SPEC-010) |
+| #11 O RF07 da skill estava defasado em relação ao repositório | Ajustado nesta entrega | `references/requisitos.md` e `references/arquitetura.md` da skill, sem tarefa nova (só documentação) |
+
+**Para o texto (capítulos 4 e 5):**
+- **Decisão:** o gatilho é uma regra fixa, e o pedido vai como nota no conteúdo, com as instruções intactas. É o que preserva a comparação entre rodadas e a reprodutibilidade; sem isso, o diagrama alteraria o prompt de toda pergunta.
+- **Conferência:** a validação do diagrama no domínio, sem dependência, é conservadora. O Streamlit 1.66 esconde o código quando a sintaxe falha, e a conferência recusa o que pode virar link, porque o contexto é dado e não instrução.
+- **Achado para a discussão:** a primeira nota levou a uma abstenção do modelo (consulta 12) porque a recuperação por trechos não alcança a estrutura do projeto inteiro. A correção didática trouxe um segundo achado, as ligações deduzidas e não citadas. Os dois alimentam a seção de limitações e o trabalho futuro (mapa do repositório).
+- **Pergunta provável da banca:** como o diagrama entra nas métricas com juiz? A resposta depende da decisão da SPEC-011.
 
 ## Desvios e notas
 

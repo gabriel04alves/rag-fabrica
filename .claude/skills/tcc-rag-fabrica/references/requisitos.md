@@ -71,7 +71,7 @@ Dez são Must, quase todos no caminho de ingestão, resposta e avaliação.
 
 ### RF07 — Markdown com mermaid
 
-- **Como:** o `st.markdown` renderiza mermaid desde a versão 1.59. Se o diagrama vier com erro, o app mostra o código. O prompt só pede diagrama quando a pergunta é sobre estrutura ou fluxo, para não poluir a avaliação.
+- **Como:** o prompt só pede diagrama quando a pergunta de busca traz um termo de estrutura ou fluxo de uma lista fixa no código (`TERMOS_DIAGRAMA`), por uma nota no conteúdo; as instruções não mudam, para não poluir a avaliação. O domínio confere o diagrama (`dominio/diagramas.py`): o válido aparece com `st.mermaid_chart`, e o inválido como código, porque o Streamlit 1.66 mostra só "Mermaid diagram error". Um `[n]` dentro do diagrama não é citação (RF12) (SPEC-019).
 - **Aceite:** uma pergunta sobre um fluxo exibe o diagrama renderizado.
 
 ### RF08 — Tipos de pergunta
