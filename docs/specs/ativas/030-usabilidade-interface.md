@@ -36,11 +36,11 @@ As telas cobertas são doze: as três de entrada (Entrar, Sem acesso e Termo de 
 - [x] Todo widget das doze telas tem rótulo não vazio, e as ações destrutivas (remover projeto, repositório e documento) ficam no fim do cartão, separadas das ações de rotina, e pedem confirmação (teste `AppTest`).
 - [x] No chat, cada fonte mostra rótulo clicável, classe e autores pelo handle, e a abstenção fica visualmente distinta de uma resposta (teste `AppTest`; RF12, RF13, RF14).
 - [x] Capturas das telas, antes e depois, ficam registradas para o Cap. 4 (passo manual descrito na Verificação).
-- [ ] No chat, a barra lateral traz "Nova conversa", a busca por título e a lista de conversas da mais recente para a mais antiga, uma linha por conversa; as fontes da resposta ficam num expander recolhido, com os links clicáveis (teste `AppTest`; RF06, RF12).
-- [ ] Inventário e Repositórios são uma página só, com uma tabela de todos os repositórios da organização e a situação no índice; ingerir e reingerir ficam em destaque, no topo e como ação principal do cartão (teste `AppTest`; RF02, RF16).
-- [ ] Os campos de edição (nome e composição do projeto, acesso, projetos do documento, papel e ativação da conta) gravam ao mudar, sem botão "Salvar"; criar, enviar e remover seguem com botão, e a remoção com confirmação (teste `AppTest`).
-- [ ] Todo campo das telas tem um ícone no rótulo que diz do que ele trata (teste `AppTest` transversal).
-- [ ] A navegação fica na barra lateral: no topo, "Configurações" com as páginas de admin à vista (só para admin; fora do chat, abaixo de "Voltar ao chat"), e no fim o menu da conta com Perfil e Sair; Sair só aparece com login Google (teste `AppTest`).
+- [x] No chat, a barra lateral traz "Nova conversa", a busca por título e a lista de conversas da mais recente para a mais antiga, uma linha por conversa; as fontes da resposta ficam num expander recolhido, com os links clicáveis (teste `AppTest`; RF06, RF12).
+- [x] Inventário e Repositórios são uma página só, com uma tabela de todos os repositórios da organização e a situação no índice; ingerir e reingerir ficam em destaque, no topo e como ação principal do cartão (teste `AppTest`; RF02, RF16).
+- [x] Os campos de edição (nome e composição do projeto, acesso, projetos do documento, papel e ativação da conta) gravam ao mudar, sem botão "Salvar"; criar, enviar e remover seguem com botão, e a remoção com confirmação (teste `AppTest`).
+- [x] Todo campo das telas tem um ícone no rótulo que diz do que ele trata (teste `AppTest` transversal).
+- [x] A navegação fica na barra lateral: no topo, "Configurações" com as páginas de admin à vista (só para admin; fora do chat, abaixo de "Voltar ao chat"), e no fim o menu da conta com Perfil e Sair; Sair só aparece com login Google (teste `AppTest`).
 - [x] `uv run lint-imports` passa (RNF01).
 - [x] Testes passam.
 
@@ -262,30 +262,24 @@ Da revisão do humano (2026-10-22):
 
 ## Verificação
 
-> Vale para as tarefas 1 a 9. As tarefas 10 a 15, da revisão do humano, pedem um novo `/verificar`.
-
-2026-10-22, commit `28afdf5`. Suíte rodada no disco Linux (`/home`), com `uv sync`, `uv run pytest` e `uv run lint-imports`.
+2026-10-22, commit `91128af`. Suíte rodada no disco Linux (`/home`), com `uv sync`, `uv run pytest` e `uv run lint-imports`. Tarefas 1 a 18 marcadas; árvore limpa.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
-| Auditoria das doze telas | Passo manual: o humano percorreu as telas no app rodando (modo local, porta 8502, cópia de `dados/`) contra os achados E1–E5, T1–T11, C1–C8 e A1–A5 | Passou |
-| Convenções em `interface.md` | Passo manual: revisão do `docs/arquitetura/interface.md` pelo humano e conferência nas telas; o apontador está em `visao-geral.md` | Passou |
-| Tema e contraste | `tests/app/test_tema.py`: texto, link e texto do botão sobre a primária ≥ 4,5:1, nos modos claro e escuro. Com a imagem do contêiner construída, o `config.toml` está em `/app/src/rag_fabrica/app/.streamlit/`, ao lado do `servidor.py` que o Compose roda | Passou |
-| Layout por página | `test_disposicao.py::test_largura_por_tipo_de_tela` | Passou |
-| Estados vazios | `test_interface.py::test_estado_vazio_*`, `test_admin.py::test_projetos_vazio_aponta_o_formulario` e `test_inventario_vazio_orienta_o_worker`, `test_repositorios.py::test_sem_repositorios_leva_ao_inventario`, `test_documentos.py::test_sem_*` e `test_pagina_do_documento_sem_indice_avisa_o_que_falta`, `test_painel.py::test_painel_sem_consultas_avisa_antes_das_metricas`, `test_chat.py::test_sem_projeto_*` e `test_projeto_sem_repositorio_ingerido_orienta_a_ingestao` | Passou |
-| Carregamento e erros | `test_chat.py::test_caixa_de_pergunta_fica_desligada_durante_a_resposta` e `test_falha_da_geracao_mostra_erro_e_fica_registrada` (sem `RuntimeError` nem `429` na tela), `test_interface.py::test_falha_nao_traz_a_excecao`, `test_admin.py::test_rotulos_da_tela_tem_acento_e_erro_resumido`; retorno da fila em `test_documentos.py::test_documento_na_fila_diz_por_que_as_acoes_esperam`. O `st.spinner` do chat não é visível ao `AppTest`: conferido no código (`chat.py:120`) e na auditoria (C8) | Passou |
-| Rótulos e confirmação | `test_disposicao.py::test_todo_widget_*` (doze telas) e `test_a_conferencia_pega_o_rotulo_vazio`; `test_admin.py::test_remover_projeto_pede_confirmacao`, `test_repositorios.py::test_remover_pede_confirmacao` e `test_ramos_ficam_recolhidos_e_a_remocao_no_fim`, `test_documentos.py::test_gestao_remove_com_confirmacao`, `test_interface.py::test_remocao_*` | Passou |
-| Fontes e abstenção | `test_chat.py::test_pergunta_volta_com_resposta_e_fonte_clicavel`, `test_fonte_de_issue_mostra_o_rotulo_e_o_link_da_issue` (classe), `test_fonte_mostra_os_autores`, `test_abstencao_aparece_como_aviso_sem_fontes` | Passou |
-| Capturas antes e depois | Passo manual: `docs/capturas/030/antes/` (13) e `depois/` (14). Faltam Sem acesso e Documento nos dois conjuntos; o humano aceitou as dez telas capturadas para o Cap. 4 | Passou |
+| Auditoria, convenções, capturas | Verificados com o humano em `28afdf5` (tarefas 1 a 9); a revisão (R1 a R15) foi auditada na tarefa 15, com capturas em `docs/capturas/030/revisao/` | Passou |
+| Tema e contraste | `test_tema.py`, nos modos claro e escuro, incluindo a barra lateral | Passou |
+| Layout, estados vazios, carregamento e erros, rótulos e confirmação, fontes e abstenção | Testes `AppTest` de `tests/app/` (`test_disposicao.py`, `test_chat.py`, `test_admin.py`, `test_documentos.py`, `test_repositorios.py`, `test_interface.py`, `test_painel.py`), todos na suíte | Passou |
+| Chat: Nova conversa, busca, lista da mais recente, fontes em expander recolhido | `test_chat.py::test_conversas_vem_da_mais_recente_e_a_busca_filtra`, `test_faixa_de_data_das_conversas`; expander fechado em `test_chat.py:80` | Passou |
+| Repositórios com o inventário, ingerir e reingerir em destaque | `test_repositorios.py::test_tabela_une_o_inventario_e_o_indice`, `test_atualizar_inventario_e_csvs_ficam_no_topo`, `test_ingerir_selecionados_e_a_acao_principal`, `test_cartao_de_repositorio_fora_do_indice_oferece_ingerir`, `test_reingerir_e_reindexar_gravam_jobs` | Passou |
+| Gravar ao mudar, sem "Salvar" | `test_admin.py::test_projetos_tem_tabela_seletor_e_cartao_de_um_so` e `test_restringir_projeto_e_escolher_os_membros`, `test_documentos.py` (sem "Salvar projetos"), `test_usuarios.py::test_admin_altera_conta_escolhida`; remoção com confirmação em `test_remover_projeto_pede_confirmacao` | Passou |
+| Ícone no rótulo de todo campo | `test_disposicao.py::test_todo_campo_das_telas_tem_icone_no_rotulo` | Passou |
+| Navegação na barra lateral | `test_sessao.py::test_navegacao_fica_na_barra_lateral_com_configuracoes_no_topo`, `test_fora_do_chat_voltar_fica_no_topo`, `test_modo_local_nao_tem_sair`, `test_usuario_comum_nao_tem_as_configuracoes` | Passou |
 | `lint-imports` | `uv run lint-imports` | Passou |
 | Testes | `uv run pytest` | Passou |
 
 ```text
 $ uv run pytest
-867 passed, 1 deselected, 5 warnings in 35.91s
-
-$ uv run pytest -q tests/app/   # os arquivos dos critérios
-133 passed in 19.07s
+880 passed, 1 deselected, 5 warnings in 37.73s
 
 $ uv run lint-imports
 Contracts: 7 kept, 0 broken.
