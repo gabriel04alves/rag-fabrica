@@ -40,7 +40,7 @@ As telas cobertas são doze: as três de entrada (Entrar, Sem acesso e Termo de 
 - [ ] Inventário e Repositórios são uma página só, com uma tabela de todos os repositórios da organização e a situação no índice; ingerir e reingerir ficam em destaque, no topo e como ação principal do cartão (teste `AppTest`; RF02, RF16).
 - [ ] Os campos de edição (nome e composição do projeto, acesso, projetos do documento, papel e ativação da conta) gravam ao mudar, sem botão "Salvar"; criar, enviar e remover seguem com botão, e a remoção com confirmação (teste `AppTest`).
 - [ ] Todo campo das telas tem um ícone no rótulo que diz do que ele trata (teste `AppTest` transversal).
-- [ ] A navegação fica na barra lateral: no fim, o menu "Admin" (só para admin) e o menu da conta com Perfil e Sair; Sair só aparece com login Google (teste `AppTest`).
+- [ ] A navegação fica na barra lateral: no topo, o menu "Configurações" com as páginas de admin (só para admin), e no fim o menu da conta com Perfil e Sair; Sair só aparece com login Google (teste `AppTest`).
 - [x] `uv run lint-imports` passa (RNF01).
 - [x] Testes passam.
 
