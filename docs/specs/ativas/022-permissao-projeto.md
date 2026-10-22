@@ -133,7 +133,18 @@ Contracts: 7 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-10-21, commit `a9a5b9d`.**
+
+- **CBBs e objetivo:** Suporte (RF11, controle de acesso) e B3 (escopo por projeto). Entra na etapa de demonstração da DSR e viabiliza o uso por bolsistas, base do objetivo 5.
+- **Sem ressalva:** rastreio (RF11, RF01, RF06, RF13), RAG e não agente (o `responder` não mudou), taxonomia e A3 intactas, avaliação pelo mesmo `responder` (RF19, testada e protegida por contrato), segredos e log, escopo e prazo (fora do caminho crítico da avaliação).
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| Suporte sem métrica de avaliação | Aceitar como está | Delimitação no texto: requisito de suporte, verificado por teste e passo manual |
+| E-mail também em `projetos_usuarios` (RNF04) | Aceitar como está | Tabela operacional, fora do log e do índice; registrada na visão geral |
+| Skill diz que não há permissão por projeto | Manter a pendência | Já em `pendencias.md` (alinhar `decisoes.md` e `requisitos.md` da skill) |
+
+**Para o texto (Cap. 4):** a decisão do ADR-0016 (aberto ou restrito por projeto, atribuído pelo admin, em vez de espelhar o GitHub); a conferência no núcleo antes do `responder`, com o contrato do import-linter que impede a interface de contorná-la; a retirada da permissão valendo na próxima interação. **Pergunta da banca:** por que não espelhar as permissões do GitHub? Resposta: o login é Google, e espelhar exigiria o handle de cada pessoa e a API, com mais acoplamento.
 
 ## Desvios e notas
 
