@@ -28,6 +28,7 @@ from rag_fabrica.dominio import (
     StatusJob,
     TipoJob,
     Usuario,
+    Visibilidade,
 )
 from tests import fakes
 from tests.adaptadores.test_documentos import docx, pdf
@@ -184,7 +185,7 @@ def test_abrir_documento_traz_as_partes_mascaradas(amb):
     partes = [Parte(1, "senha [segredo removido]", pagina=1)]
     amb.armazem.guardar_partes(envio.documento.hash, partes)
 
-    documento, lidas = AbrirDocumento(amb.documentos, amb.armazem)(USUARIO, envio.documento.id)
+    documento, lidas = AbrirDocumento(amb.documentos, amb.armazem, amb.catalogo)(USUARIO, envio.documento.id)
 
     assert documento.id == envio.documento.id and lidas == partes
 
@@ -192,12 +193,28 @@ def test_abrir_documento_traz_as_partes_mascaradas(amb):
 def test_abrir_documento_fora_de_projeto_so_para_admin(amb):
     envio = amb.enviar(ADMIN, amb.portal.id, "a.md", b"x", ClasseAtivo.DOCUMENTACAO)
     DesvincularDocumento(amb.documentos)(ADMIN, amb.portal.id, [envio.documento.id])
-    abrir = AbrirDocumento(amb.documentos, amb.armazem)
+    abrir = AbrirDocumento(amb.documentos, amb.armazem, amb.catalogo)
     with pytest.raises(ValueError, match="não existe"):
         abrir(USUARIO, envio.documento.id)
     assert abrir(ADMIN, envio.documento.id)[0].id == envio.documento.id
     with pytest.raises(ValueError, match="não existe"):
         abrir(USUARIO, 99)
+
+
+def test_abrir_documento_so_de_projeto_permitido(amb):
+    """Pendência da revisão da SPEC-016: o projeto restrito vale também na citação."""
+    envio = amb.enviar(ADMIN, amb.portal.id, "a.md", b"x", ClasseAtivo.DOCUMENTACAO)
+    amb.catalogo.definir_acesso(amb.portal.id, Visibilidade.RESTRITO, ["outro@ifc.edu.br"])
+    abrir = AbrirDocumento(amb.documentos, amb.armazem, amb.catalogo)
+    with pytest.raises(ValueError, match="não existe"):
+        abrir(USUARIO, envio.documento.id)
+    assert abrir(ADMIN, envio.documento.id)[0].id == envio.documento.id
+    # Vinculado também a um projeto aberto, abre pelo aberto.
+    VincularDocumento(amb.documentos, amb.catalogo)(ADMIN, amb.news.id, [envio.documento.id])
+    assert abrir(USUARIO, envio.documento.id)[0].id == envio.documento.id
+    amb.catalogo.definir_acesso(amb.portal.id, Visibilidade.RESTRITO, [USUARIO.id])
+    DesvincularDocumento(amb.documentos)(ADMIN, amb.news.id, [envio.documento.id])
+    assert abrir(USUARIO, envio.documento.id)[0].id == envio.documento.id
 
 
 def test_baixar_original_so_admin(amb):

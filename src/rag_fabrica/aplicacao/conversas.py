@@ -4,12 +4,14 @@ A conversa nasce com o escopo fixo, um projeto e repositórios dele, e só o
 dono a abre. A cada pergunta, o escopo é o da conversa, menos o que saiu do
 projeto ou do índice desde então: uma conversa nunca ganha repositório de
 outro projeto. Os documentos indexados do projeto entram a cada pergunta
-(SPEC-016).
+(SPEC-016). A permissão do projeto é conferida a cada chamada, antes do
+`responder`: retirada, vale na próxima interação (ADR-0016).
 """
 
 from collections.abc import Sequence
 from dataclasses import replace
 
+from rag_fabrica.aplicacao.acesso import exigir_permissao
 from rag_fabrica.aplicacao.responder import Responder
 from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.dominio import (
@@ -56,6 +58,7 @@ class IniciarConversa:
         projeto = _projeto(self._catalogo, projeto_id)
         if projeto is None:
             raise ValueError(f"Projeto {projeto_id} não existe")
+        exigir_permissao(projeto, usuario)
         if not repositorios:
             raise ValueError("Escolha ao menos um repositório do projeto")
         if fora := [r.nome_completo for r in repositorios if r not in projeto.repositorios]:
@@ -80,12 +83,18 @@ class ListarConversas:
 
 
 class AbrirConversa:
-    def __init__(self, conversas: Conversas, pseudonimizador: Pseudonimizador):
+    """O histórico da conversa. O de um projeto removido ainda abre; o de um que
+    deixou de ser permitido, não."""
+
+    def __init__(self, conversas: Conversas, catalogo: Catalogo, pseudonimizador: Pseudonimizador):
         self._conversas = conversas
+        self._catalogo = catalogo
         self._pseudonimizador = pseudonimizador
 
     def __call__(self, usuario: Usuario, conversa_id: int) -> tuple[Conversa, list[Mensagem]]:
         conversa = _da_pessoa(self._conversas, self._pseudonimizador, usuario, conversa_id)
+        if projeto := _projeto(self._catalogo, conversa.projeto_id):
+            exigir_permissao(projeto, usuario)
         return conversa, self._conversas.mensagens(conversa.id)
 
 
@@ -116,6 +125,7 @@ class Perguntar:
         projeto = _projeto(self._catalogo, conversa.projeto_id)
         if projeto is None:
             raise ValueError(f"O projeto {conversa.projeto} foi removido; abra uma conversa nova")
+        exigir_permissao(projeto, usuario)
         escopo = self._escopo(conversa, projeto)
         if not escopo:
             raise ValueError(

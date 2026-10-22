@@ -99,7 +99,7 @@ O ADR-0016 vira funcionalidade verificável no Cap. 4: o controle de acesso por 
 - [x] 1. Domínio: `Visibilidade`, campos e regra do `Projeto`, `expostos` e `ProjetoNaoPermitido`, com testes
 - [x] 2. Migração 16, porta `definir_acesso` e adaptador SQLite (e o falso dos testes), com testes
 - [x] 3. Casos de uso: `exigir_permissao`, `DefinirAcessoProjeto` e `ListarProjetos(usuario)`, com testes
-- [ ] 4. Conferência em `IniciarConversa`, `AbrirConversa`, `Perguntar` e `AbrirDocumento`, com os testes de recusa, de RF13 e de RF19
+- [x] 4. Conferência em `IniciarConversa`, `AbrirConversa`, `Perguntar` e `AbrirDocumento`, com os testes de recusa, de RF13 e de RF19
 - [ ] 5. Contrato do import-linter (o app não importa o `responder`) e o teste dele
 - [ ] 6. Interface: visibilidade, membros e aviso em Admin › Projetos; seletor filtrado no chat e em Admin › Documentos; composição; testes com `AppTest`
 - [ ] 7. Documentos: visão geral (tabela nova, e-mail em `projetos_usuarios`, conferência), passo manual em `testes-manuais/` e fechamento da pendência dos documentos
