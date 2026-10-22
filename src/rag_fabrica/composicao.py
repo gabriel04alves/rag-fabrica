@@ -60,6 +60,7 @@ from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil, SemearPerfil, parame
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
+    DefinirAcessoProjeto,
     EscopoDoProjeto,
     ListarProjetos,
     RemoverProjeto,
@@ -152,6 +153,7 @@ class ServicosApp:
     escopo_do_projeto: EscopoDoProjeto
     criar_projeto: CriarProjeto
     renomear_projeto: RenomearProjeto
+    definir_acesso_projeto: DefinirAcessoProjeto
     remover_projeto: RemoverProjeto
     associar_repositorios: AssociarRepositorios
     listar_inventario: ListarInventario
@@ -391,6 +393,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
         escopo_do_projeto=EscopoDoProjeto(catalogo),
         criar_projeto=CriarProjeto(catalogo, relogio),
         renomear_projeto=RenomearProjeto(catalogo),
+        definir_acesso_projeto=DefinirAcessoProjeto(catalogo, usuarios),
         remover_projeto=RemoverProjeto(catalogo),
         associar_repositorios=AssociarRepositorios(catalogo),
         listar_inventario=ListarInventario(catalogo),

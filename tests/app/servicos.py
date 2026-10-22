@@ -25,6 +25,7 @@ from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
+    DefinirAcessoProjeto,
     EscopoDoProjeto,
     ListarProjetos,
     RemoverProjeto,
@@ -96,6 +97,7 @@ def servicos_falsos(
         escopo_do_projeto=EscopoDoProjeto(catalogo),
         criar_projeto=CriarProjeto(catalogo, relogio),
         renomear_projeto=RenomearProjeto(catalogo),
+        definir_acesso_projeto=DefinirAcessoProjeto(catalogo, usuarios),
         remover_projeto=RemoverProjeto(catalogo),
         associar_repositorios=AssociarRepositorios(catalogo),
         listar_inventario=ListarInventario(catalogo),

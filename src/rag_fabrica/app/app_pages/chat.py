@@ -170,13 +170,13 @@ if st.session_state.conversa_id is not None:
         perguntar(conversa.id, pergunta)
     st.stop()
 
-projetos = {p.nome: p for p in casos.listar_projetos()}
+projetos = {p.nome: p for p in casos.listar_projetos(usuario)}
 if not projetos:
     st.info("Nenhum projeto criado. Um admin cria projetos em Admin › Projetos.", title="Sem projetos")
     st.stop()
 
 projeto = projetos[st.selectbox("Projeto", list(projetos))]
-por_nome = {r.repositorio.nome_completo: r for r in casos.escopo_do_projeto(projeto)}
+por_nome = {r.repositorio.nome_completo: r for r in casos.escopo_do_projeto(usuario, projeto)}
 if not por_nome:
     st.info(
         "Nenhum repositório deste projeto foi ingerido. Peça a ingestão em Admin › Inventário.",

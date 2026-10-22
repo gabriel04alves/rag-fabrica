@@ -6,9 +6,16 @@ conversa são os repositórios ingeridos de um projeto.
 
 from collections.abc import Sequence
 
-from rag_fabrica.aplicacao.acesso import exigir_admin
-from rag_fabrica.dominio import Projeto, Repositorio, RepositorioIndexado, Usuario
-from rag_fabrica.portas import Catalogo, Relogio
+from rag_fabrica.aplicacao.acesso import exigir_admin, exigir_permissao
+from rag_fabrica.dominio import (
+    Projeto,
+    Repositorio,
+    RepositorioIndexado,
+    Usuario,
+    Visibilidade,
+    normalizar_email,
+)
+from rag_fabrica.portas import Catalogo, Relogio, Usuarios
 
 
 class CriarProjeto:
@@ -59,14 +66,36 @@ class RemoverProjeto:
         self._catalogo.remover_projeto(projeto_id)
 
 
+class DefinirAcessoProjeto:
+    """Torna o projeto aberto ou restrito e escolhe quem vê o restrito (ADR-0016).
+
+    Os membros são e-mails de `usuarios`; num projeto aberto, ficam guardados.
+    """
+
+    def __init__(self, catalogo: Catalogo, usuarios: Usuarios):
+        self._catalogo = catalogo
+        self._usuarios = usuarios
+
+    def __call__(
+        self, usuario: Usuario, projeto_id: int, visibilidade: Visibilidade, membros: Sequence[str]
+    ) -> None:
+        exigir_admin(usuario)
+        if not any(p.id == projeto_id for p in self._catalogo.listar_projetos()):
+            raise ValueError(f"Projeto {projeto_id} não existe")
+        emails = list(dict.fromkeys(normalizar_email(e) for e in membros))
+        if fora := [e for e in emails if self._usuarios.obter(e) is None]:
+            raise ValueError(f"Não cadastrados em Admin › Usuários: {', '.join(fora)}")
+        self._catalogo.definir_acesso(projeto_id, visibilidade, emails)
+
+
 class ListarProjetos:
-    """Todos os projetos. A permissão por projeto chega com a SPEC-022."""
+    """Os projetos que o usuário vê: os abertos e os restritos dele; o admin vê todos."""
 
     def __init__(self, catalogo: Catalogo):
         self._catalogo = catalogo
 
-    def __call__(self) -> list[Projeto]:
-        return self._catalogo.listar_projetos()
+    def __call__(self, usuario: Usuario) -> list[Projeto]:
+        return [p for p in self._catalogo.listar_projetos() if p.permitido(usuario)]
 
 
 class EscopoDoProjeto:
@@ -75,6 +104,7 @@ class EscopoDoProjeto:
     def __init__(self, catalogo: Catalogo):
         self._catalogo = catalogo
 
-    def __call__(self, projeto: Projeto) -> list[RepositorioIndexado]:
+    def __call__(self, usuario: Usuario, projeto: Projeto) -> list[RepositorioIndexado]:
+        exigir_permissao(projeto, usuario)
         membros = set(projeto.repositorios)
         return [r for r in self._catalogo.listar_repositorios() if r.repositorio in membros]

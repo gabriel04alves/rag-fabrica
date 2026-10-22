@@ -23,7 +23,7 @@ except AcessoNegado as erro:
     st.error(str(erro), title="Acesso negado")
     st.stop()
 
-projetos = {p.id: p.nome for p in casos.listar_projetos()}
+projetos = {p.id: p.nome for p in casos.listar_projetos(usuario)}
 if not estados:
     st.info("Nenhum documento enviado. Envie documentos em Admin › Projetos.", title="Sem documentos")
     st.stop()

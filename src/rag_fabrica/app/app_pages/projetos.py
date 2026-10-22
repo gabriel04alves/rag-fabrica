@@ -123,7 +123,7 @@ def documentos_do_projeto(projeto: Projeto) -> None:
     st.caption("Versão nova, descrição e remoção ficam em Admin › Documentos.")
 
 
-for projeto in casos.listar_projetos():
+for projeto in casos.listar_projetos(usuario):
     atuais = [r.nome_completo for r in projeto.repositorios]
     with st.container(border=True):
         st.subheader(projeto.nome)

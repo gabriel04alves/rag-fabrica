@@ -110,7 +110,7 @@ def test_configuracao_invalida_mostra_erro(app, monkeypatch):
 
 def test_seletor_do_chat_acompanha_a_gestao_dos_projetos(app):
     servicos = _servicos("x")
-    portal, vazio = servicos.listar_projetos()
+    portal, vazio = servicos.listar_projetos(composicao.usuario_local())
     at = app(servicos)
     at.switch_page("app_pages/projetos.py").run()
     at.multiselect(key=f"repos-{portal.id}").set_value(["fabrica-ifc/portal-front"]).run()
