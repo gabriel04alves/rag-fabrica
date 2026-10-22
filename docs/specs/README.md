@@ -71,7 +71,7 @@ Ordem das entregas, mantida pelos commands. O link aponta para a pasta onde a sp
 | 28 | [017](backlog/017-perfis-politica.md) | Perfis editáveis e política de resposta | RF09, RF10 | Suporte | SPEC-002, SPEC-006, SPEC-026 | Complementos | Rascunho |
 | 29 | [018](finalizadas/018-feedback.md) | Feedback nas respostas | RF17 | C4 | SPEC-007 | Complementos | Concluída |
 | 30 | [019](finalizadas/019-mermaid.md) | Diagramas mermaid nas respostas | RF07 | B2 | SPEC-007 | Complementos | Concluída |
-| 31 | [022](ativas/022-permissao-projeto.md) | Permissão por projeto | RF11 (ADR-0016), RF01, RF06, RF13 | Suporte, B3 | SPEC-002, SPEC-007, SPEC-008, SPEC-014 | Complementos | Em andamento |
+| 31 | [022](finalizadas/022-permissao-projeto.md) | Permissão por projeto | RF11 (ADR-0016), RF01, RF06, RF13 | Suporte, B3 | SPEC-002, SPEC-007, SPEC-008, SPEC-014 | Complementos | Concluída |
 | 32 | [023](backlog/023-chunking-configuravel.md) | Chunking configurável pelo admin e guia de chunking | RF09, RF02, RF11, RF19 | B3, Suporte | SPEC-005, SPEC-006, SPEC-014, SPEC-027 | Complementos | Rascunho |
 | 33 | [034](backlog/034-revisao-arquitetura.md) | Revisão da arquitetura: módulos por responsabilidade, acoplamento e dependências | RNF01, RNF08 | Suporte | SPEC-032 | Complementos | Rascunho |
 | 34 | [020](backlog/020-busca-hibrida.md) | Busca híbrida (BM25 com vetorial) | Bônus dos requisitos funcionais; toca RF06 e RF09 (peso entre busca léxica e vetorial) | B2 | SPEC-007, SPEC-010, SPEC-031 | Bônus | Rascunho |

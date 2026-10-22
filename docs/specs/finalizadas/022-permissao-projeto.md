@@ -1,6 +1,6 @@
 # SPEC-022: Permissão por projeto
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-21)
 - **Tipo:** feat
 - **Requisitos:** RF11 (ampliado pelo ADR-0016), RF01, RF06, RF13
 - **CBBs:** Suporte, B3
