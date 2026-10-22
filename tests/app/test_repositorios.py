@@ -101,8 +101,8 @@ def test_segundo_pedido_mostra_aviso(app, estado):
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     at.button(key="sincronizar").click().run()
     assert at.button(key="sincronizar").disabled  # ocupado
-    at.checkbox(key="confirmar-remocao").check().run()
-    at.button(key="remover").click().run()
+    at.checkbox(key="confirmar-repositorio").check().run()
+    at.button(key="remover-repositorio").click().run()
     assert not at.exception
     assert len(fila.listar(10)) == 1
     assert any("já tem o job" in w.value for w in at.warning)
@@ -125,13 +125,13 @@ def test_pausar_e_retomar(app, estado):
 def test_remover_pede_confirmacao(app, estado):
     catalogo, fila = estado
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    assert at.button(key="remover").disabled
-    at.checkbox(key="confirmar-remocao").check().run()
-    at.button(key="remover").click().run()
+    assert at.button(key="remover-repositorio").disabled
+    at.checkbox(key="confirmar-repositorio").check().run()
+    at.button(key="remover-repositorio").click().run()
     assert not at.exception
     [job] = fila.listar(10)
     assert (job.tipo, job.parametros) == (TipoJob.REMOCAO, {"repositorio": "fabrica-ifc/portal"})
-    assert not at.checkbox(key="confirmar-remocao").value
+    assert not at.checkbox(key="confirmar-repositorio").value
 
 
 def test_sem_repositorios_orienta_o_inventario(app):
@@ -208,3 +208,29 @@ def test_job_que_falhou_mantem_progresso_e_erro_sem_barra(app, estado):
 def test_tabela_sem_progresso_fica_vazia():
     estado = EstadoRepositorio(fakes.REPO, _indexado())
     assert tabela_repositorios([estado])[0]["Progresso"] == ""
+
+
+# SPEC-030: cartão do repositório com o motivo do bloqueio, as ações e os ramos recolhidos.
+
+
+def test_motivo_do_bloqueio_aparece_no_cartao(app, estado):
+    catalogo, fila = estado
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    at.button(key="pausar").click().run()
+    assert any("Retome para pedir de novo" in c.value for c in at.caption)
+    at.button(key="pausar").click().run()
+    at.button(key="sincronizar").click().run()
+    assert any("Há um pedido em andamento (sincronizar, pendente)" in c.value for c in at.caption)
+
+
+def test_ramos_ficam_recolhidos_e_a_remocao_no_fim(app, estado):
+    catalogo, fila = estado
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert [e.label for e in at.expander] == ["Ramos (2)", "Remover repositório"]
+    assert at.subheader[0].value == "fabrica-ifc/portal"
+
+
+def test_sem_repositorios_leva_ao_inventario(app):
+    at = app(servicos_falsos())
+    assert at.info[0].proto.title == "Nada no índice"
+    assert at.page_link[0].proto.label == "Ir para Admin › Inventário"

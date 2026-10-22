@@ -6,18 +6,22 @@ from rag_fabrica.dominio import (
     Atividade,
     ClasseAtivo,
     ConsultaRegistrada,
+    Documento,
     EstadoRepositorio,
     Job,
     LinhaInventario,
     Painel,
     Papel,
+    Projeto,
     StatusJob,
     Ramo,
     TipoJob,
     UsuarioCadastrado,
+    Visibilidade,
 )
 
 ROTULO_PAPEL = {Papel.ADMIN: "Admin", Papel.USUARIO: "Usuário"}
+ROTULO_VISIBILIDADE = {Visibilidade.ABERTO: "Aberto a todos", Visibilidade.RESTRITO: "Restrito aos membros"}
 
 # O nome de cada classe na tela, com acento (RNF06); o código da tese vem à parte.
 NOME_CLASSE = {
@@ -81,7 +85,7 @@ def _resumo(resultado: dict | None) -> str:
     return ", ".join(f"{k}: {v}" for k, v in resultado.items() if k != "erros")
 
 
-def _acao(job: Job) -> str:
+def acao_do_job(job: Job) -> str:
     """O nome da ação na página, a partir do tipo e dos parâmetros do job."""
     if job.tipo is TipoJob.REMOCAO:
         return "remover"
@@ -116,7 +120,7 @@ def tabela_repositorios(estados: list[EstadoRepositorio]) -> list[dict]:
                 "Chunks por classe": " · ".join(
                     f"{c.value}: {n}" for c, n in sorted(indexado.chunks_por_classe.items())
                 ) if indexado else "",
-                "Último job": f"{_acao(job)} ({job.status.value})" if job else "",
+                "Último job": f"{acao_do_job(job)} ({job.status.value})" if job else "",
                 # O último progresso fica visível também depois de um erro (SPEC-029, RNF02).
                 "Progresso": job.progresso.descricao if job and job.progresso else "",
                 "Erro": e.erro or "",
@@ -171,6 +175,24 @@ def tabela_documentos(
             "Erro": e.erro or "",
         }
         linhas.append(linha)
+    return linhas
+
+
+def tabela_projetos(projetos: list[Projeto], documentos: list[Documento]) -> list[dict]:
+    """O resumo de cada projeto: acesso, repositórios e documentos vinculados."""
+    linhas = []
+    for p in projetos:
+        acesso = ROTULO_VISIBILIDADE[p.visibilidade]
+        if p.visibilidade is Visibilidade.RESTRITO:
+            acesso = f"Restrito · {len(p.membros)} {'membro' if len(p.membros) == 1 else 'membros'}"
+        linhas.append(
+            {
+                "Projeto": p.nome,
+                "Acesso": acesso,
+                "Repositórios": len(p.repositorios),
+                "Documentos": sum(1 for d in documentos if p.id in d.projetos),
+            }
+        )
     return linhas
 
 

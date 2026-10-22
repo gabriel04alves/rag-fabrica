@@ -131,9 +131,12 @@ def test_criar_projeto_e_associar_repositorios(app, estado):
     at.form_submit_button[0].click().run()
     assert not at.exception
     [projeto] = catalogo.listar_projetos()
+    # O cartão já abre no projeto criado.
+    assert at.subheader[0].value == "Portal"
     at.multiselect(key=f"repos-{projeto.id}").set_value(["fabrica-ifc/portal", "fabrica-ifc/portal-front"]).run()
     at.button(key=f"salvar-{projeto.id}").click().run()
     assert catalogo.listar_projetos()[0].repositorios == [fakes.REPO, FRONT]
+    assert at.dataframe[0].value.iloc[0]["Repositórios"] == 2
 
 
 def test_nome_repetido_mostra_erro(app, estado):
@@ -154,6 +157,7 @@ def _com_projetos(app, estado):
     catalogo.associar(portal.id, [fakes.REPO])
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     at.switch_page(PROJETOS).run()
+    at.selectbox(key="projeto").set_value(portal.id).run()
     return at, catalogo, portal
 
 
@@ -183,7 +187,8 @@ def test_remover_projeto_pede_confirmacao(app, estado):
     at.button(key=f"remover-{portal.id}").click().run()
     assert not at.exception
     assert [p.nome for p in catalogo.listar_projetos()] == ["Hackathon"]
-    assert "Portal" not in [s.value for s in at.subheader]
+    assert [s.value for s in at.subheader] == ["Hackathon"]
+    assert "Desfaz o projeto e os vínculos" in at.caption[-1].value
 
 
 BOLSISTA, SAIU = "bolsista@ifc.edu.br", "saiu@ifc.edu.br"
@@ -209,6 +214,7 @@ def _acesso(app, estado):
     catalogo.associar(aberto.id, [FRONT])
     at = app(servicos_falsos(catalogo=catalogo, fila=fila, usuarios=_contas()))
     at.switch_page(PROJETOS).run()
+    at.selectbox(key="projeto").set_value(portal.id).run()
     return at, catalogo, portal
 
 
@@ -242,6 +248,26 @@ def test_aviso_de_repositorio_restrito_em_projeto_aberto(app, estado):
     assert avisos() == ["Também em projeto aberto, à vista de todos: fabrica-ifc/portal-front."]
     # O membro desativado continua na lista enquanto for membro.
     assert SAIU in at.multiselect(key=f"membros-{portal.id}").options
+
+
+def test_projetos_tem_tabela_seletor_e_cartao_de_um_so(app, estado):
+    at, catalogo, portal = _com_projetos(app, estado)
+    assert not at.exception
+    tabela = at.dataframe[0].value
+    assert list(tabela["Projeto"]) == ["Hackathon", "Portal"]
+    assert list(tabela["Repositórios"]) == [0, 1]
+    assert list(tabela["Acesso"]) == ["Aberto a todos", "Aberto a todos"]
+    assert [s.value for s in at.subheader] == ["Portal"]
+    rotulos = [b.label for b in at.button]
+    assert "Salvar repositórios" in rotulos and "Salvar documentos" in rotulos
+
+
+def test_projetos_vazio_aponta_o_formulario(app):
+    at = app(servicos_falsos())
+    at.switch_page(PROJETOS).run()
+    assert not at.exception
+    assert at.info[0].proto.title == "Sem projetos"
+    assert at.text_input[0].label == "Nome do projeto novo"
 
 
 def test_usuario_sem_papel_nao_ve_as_paginas_de_admin(app):

@@ -10,8 +10,9 @@ from collections.abc import Callable
 import streamlit as st
 
 from rag_fabrica.app import sessao
+from rag_fabrica.app.interface import ESCOLHA, ICONES, confirmar_remocao, estado_vazio
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import tabela_ramos, tabela_repositorios
+from rag_fabrica.app.tabelas import acao_do_job, tabela_ramos, tabela_repositorios
 from rag_fabrica.dominio import (
     AcessoNegado,
     Repositorio,
@@ -19,6 +20,8 @@ from rag_fabrica.dominio import (
     RepositorioPausado,
     StatusJob,
 )
+
+st.set_page_config(layout="wide")
 
 casos = servicos()
 usuario = sessao.usuario_atual()
@@ -32,8 +35,8 @@ except AcessoNegado as erro:
     st.stop()
 
 st.caption(
-    "Sincronizar busca o remoto e refaz a ingestão; reindexar refaz o índice só com o que já "
-    "está em disco. O worker executa os pedidos (`uv run rag-worker executar`)."
+    "O que está no índice e em que estado. Sincronizar busca o remoto e refaz a ingestão; reindexar "
+    "refaz o índice só com o que já está em disco. O worker executa os pedidos (`uv run rag-worker executar`)."
 )
 
 
@@ -57,9 +60,11 @@ def painel_estado() -> None:
 
 
 if not estados:
-    st.info(
-        "Nenhum repositório no índice. Peça a ingestão em Admin › Inventário.",
-        title="Nada para gerenciar",
+    estado_vazio(
+        "Nada no índice",
+        "Nenhum repositório foi ingerido. Escolha os repositórios e peça a ingestão em Admin › Inventário.",
+        "app_pages/inventario.py",
+        "Admin › Inventário",
     )
     st.stop()
 
@@ -79,41 +84,45 @@ def _pedir(acao: Callable[[], object], mensagem: str) -> None:
 
 
 def _remover(repositorio: Repositorio) -> None:
-    _pedir(lambda: casos.solicitar_remocao(usuario, repositorio), f"Remoção de {repositorio.nome} pedida.")
-    st.session_state["confirmar-remocao"] = False
+    _pedir(lambda: casos.solicitar_remocao(usuario, repositorio), f"Remoção de {repositorio.nome} na fila do worker.")
+    st.session_state["confirmar-repositorio"] = False
 
 
 por_nome = {e.repositorio.nome_completo: e for e in estados}
-nome = st.selectbox("Repositório", list(por_nome), key="repositorio")
+nome = st.selectbox("Repositório", list(por_nome), key="repositorio", placeholder=ESCOLHA)
 estado = por_nome[nome]
 repositorio = estado.repositorio
+job = estado.ultimo_job
 
 with st.container(border=True):
-    if estado.indexado:
-        st.dataframe(
-            tabela_ramos(estado.indexado.ramos),
-            hide_index=True,
-            alt=f"Ramos de {nome} com o SHA da ponta na última ingestão",
+    st.subheader(nome, anchor=False)
+    # O motivo do bloqueio vem antes dos botões desabilitados.
+    if estado.pausado:
+        st.badge("Pausado", icon=ICONES["pausar"], color="orange")
+        st.caption("Pausado, o worker não sincroniza nem reindexa este repositório. Retome para pedir de novo.")
+    elif estado.ocupado and job:
+        st.caption(
+            f"Há um pedido em andamento ({acao_do_job(job)}, {job.status.value}). "
+            "As ações voltam quando o worker terminar."
         )
-    else:
-        st.caption("Ainda não está no índice.")
 
     with st.container(horizontal=True, vertical_alignment="bottom"):
         bloqueado = estado.pausado or estado.ocupado
         st.button(
-            "Sincronizar", icon=":material/sync:", key="sincronizar", disabled=bloqueado,
+            "Sincronizar", icon=ICONES["sincronizar"], key="sincronizar", disabled=bloqueado,
+            help="Busca o remoto no GitHub e refaz a ingestão.",
             on_click=_pedir,
-            args=(lambda: casos.solicitar_sincronizacao(usuario, repositorio), f"Sincronização de {repositorio.nome} pedida."),
+            args=(lambda: casos.solicitar_sincronizacao(usuario, repositorio), f"Sincronização de {repositorio.nome} na fila do worker."),
         )
         st.button(
-            "Reindexar", icon=":material/refresh:", key="reindexar", disabled=bloqueado,
+            "Reindexar", icon=ICONES["reindexar"], key="reindexar", disabled=bloqueado,
             help="Refaz o índice a partir da camada bruta, sem chamar o GitHub.",
             on_click=_pedir,
-            args=(lambda: casos.solicitar_reindexacao(usuario, repositorio), f"Reindexação de {repositorio.nome} pedida."),
+            args=(lambda: casos.solicitar_reindexacao(usuario, repositorio), f"Reindexação de {repositorio.nome} na fila do worker."),
         )
         st.button(
             "Retomar" if estado.pausado else "Pausar",
-            icon=":material/play_arrow:" if estado.pausado else ":material/pause:",
+            icon=ICONES["retomar"] if estado.pausado else ICONES["pausar"],
             key="pausar",
             help="Pausado, o worker não sincroniza nem reindexa o repositório.",
             on_click=_pedir,
@@ -122,17 +131,31 @@ with st.container(border=True):
                 f"{repositorio.nome} {'retomado' if estado.pausado else 'pausado'}.",
             ),
         )
-        confirmado = st.checkbox("Confirmo a remoção", key="confirmar-remocao")
-        st.button(
-            "Remover", icon=":material/delete:", key="remover", type="primary", disabled=not confirmado,
-            help="Apaga a collection e tira o repositório dos projetos. O clone e as discussões ficam em disco.",
-            on_click=_remover, args=(repositorio,),
-        )
+
+    ramos = estado.indexado.ramos if estado.indexado else []
+    with st.expander(f"Ramos ({len(ramos)})", icon=":material/account_tree:"):
+        if estado.indexado:
+            st.dataframe(
+                tabela_ramos(ramos),
+                hide_index=True,
+                alt=f"Ramos de {nome} com o SHA da ponta na última ingestão",
+            )
+        else:
+            st.caption("Ainda não está no índice.")
+
+    confirmar_remocao(
+        "repositório",
+        repositorio.nome,
+        "Apaga a collection e tira o repositório dos projetos. O clone e as discussões ficam em disco.",
+        "repositorio",
+        on_click=_remover,
+        args=(repositorio,),
+    )
 
 if aviso := st.session_state.pop("aviso_repositorio", None):
     tipo, texto = aviso
     if tipo == "toast":
-        st.toast(texto, icon=":material/schedule:")
+        st.toast(texto, icon=ICONES["na_fila"])
     elif tipo == "warning":
         st.warning(texto, title="Pedido recusado")
     else:

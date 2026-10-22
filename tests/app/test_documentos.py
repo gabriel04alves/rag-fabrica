@@ -1,4 +1,4 @@
-"""Documentos em Admin › Projetos, a página do documento e a fonte no chat (SPEC-016)."""
+"""Documentos em Admin › Documentos e Projetos, a página do documento e a fonte no chat (SPEC-016, SPEC-030)."""
 
 from datetime import UTC, datetime
 from pathlib import Path
@@ -72,44 +72,74 @@ def _tabela(at, n=0):
     return at.dataframe[n].value
 
 
-def test_projeto_lista_os_documentos_e_oferece_a2_e_a4(app, estado):
-    at = app(estado.servicos(), PROJETOS)
+def test_envio_fica_em_documentos_e_oferece_a2_e_a4(app, estado):
+    at = app(estado.servicos(), GESTAO)
     assert not at.exception
-    # Projetos em ordem de nome: News e depois Portal.
-    assert list(_tabela(at, 0)["Documento"]) == ["Ata.md"]
-    assert list(_tabela(at, 1)["Documento"]) == ["Manual.md"]
-    assert list(_tabela(at, 1)["Situação"]) == ["na fila"]
-    assert list(_tabela(at, 0)["Classe"]) == ["Atas e planos (A4)"]
-    controle = at.get("button_group")[0]
-    assert controle.proto.options[0].content == "Documentação (A2)"
+    assert at.expander[0].label == "Enviar documentos"
+    assert at.selectbox(key="projeto-envio").options == ["News", "Portal"]
+    controle = next(b for b in at.get("button_group") if b.key == "classe-envio")
     assert [o.content for o in controle.proto.options] == ["Documentação (A2)", "Atas e planos (A4)"]
-    assert len(at.get("file_uploader")) == 2
+    assert len(at.get("file_uploader")) == 2  # o envio e a versão nova
+    assert list(_tabela(at)["Classe"]) == ["Atas e planos (A4)", "Documentação (A2)"]
 
 
 def test_enviar_sem_arquivo_mostra_erro(app, estado):
-    at = app(estado.servicos(), PROJETOS)
-    at.form_submit_button[1].click().run()
+    at = app(estado.servicos(), GESTAO)
+    at.button(key="FormSubmitter:enviar-Enviar documentos").click().run()
     assert "Escolha ao menos um arquivo" in at.error[0].value
-    assert at.text_area(key=f"descricao-{estado.portal.id}").max_chars == 500
+    assert at.text_area(key="descricao-envio").max_chars == 500
     assert at.get("file_uploader")[0].proto.multiple_files
+
+
+def test_sem_documentos_o_envio_vem_aberto(app):
+    catalogo = fakes.CatalogoFalso()
+    catalogo.criar_projeto("Portal", QUANDO)
+    at = app(servicos_falsos(catalogo=catalogo), GESTAO)
+    assert not at.exception
+    assert at.expander[0].label == "Enviar documentos" and at.expander[0].proto.expanded
+    assert at.info[0].proto.title == "Sem documentos"
+
+
+def test_sem_projetos_o_envio_leva_a_projetos(app):
+    at = app(servicos_falsos(), GESTAO)
+    assert not at.exception
+    assert at.info[0].proto.title == "Sem projetos"
+    assert at.page_link[0].proto.label == "Ir para Admin › Projetos"
+    assert len(at.get("file_uploader")) == 0
+
+
+def _projeto(app, estado):
+    at = app(estado.servicos(), PROJETOS)
+    at.selectbox(key="projeto").set_value(estado.portal.id).run()
+    return at
+
+
+def test_projeto_mostra_os_documentos_vinculados(app, estado):
+    at = _projeto(app, estado)
+    assert not at.exception
+    escolha = at.multiselect(key=f"documentos-{estado.portal.id}")
+    assert escolha.value == [estado.manual.documento.id]
+    assert list(at.dataframe[0].value["Documentos"]) == [1, 1]
+    # O envio não fica mais no projeto.
+    assert len(at.get("file_uploader")) == 0
 
 
 def test_vincular_varios_documentos_ja_enviados(app, estado):
     terceiro = EnviarDocumento(
         estado.documentos, estado.armazem, estado.fila, estado.catalogo, fakes.RelogioFalso()
     )(ADMIN, estado.news.id, "Plano.md", b"# Plano", ClasseAtivo.REUNIOES)
-    at = app(estado.servicos(), PROJETOS)
-    ids = [estado.ata.documento.id, terceiro.documento.id]
-    at.multiselect(key=f"vincular-doc-{estado.portal.id}").set_value(ids).run()
-    at.button(key=f"vincular-{estado.portal.id}").click().run()
+    at = _projeto(app, estado)
+    ids = [estado.manual.documento.id, estado.ata.documento.id, terceiro.documento.id]
+    at.multiselect(key=f"documentos-{estado.portal.id}").set_value(ids).run()
+    at.button(key=f"salvar-documentos-{estado.portal.id}").click().run()
     assert not at.exception
     assert [d.nome for d in estado.documentos.listar(estado.portal.id)] == ["Ata.md", "Manual.md", "Plano.md"]
 
 
 def test_desvincular_documentos(app, estado):
-    at = app(estado.servicos(), PROJETOS)
-    at.multiselect(key=f"documento-{estado.portal.id}").set_value([estado.manual.documento.id]).run()
-    at.button(key=f"desvincular-{estado.portal.id}").click().run()
+    at = _projeto(app, estado)
+    at.multiselect(key=f"documentos-{estado.portal.id}").set_value([]).run()
+    at.button(key=f"salvar-documentos-{estado.portal.id}").click().run()
     assert estado.documentos.obter(estado.manual.documento.id).projetos == ()
 
 
@@ -139,8 +169,8 @@ def test_gestao_tentar_de_novo_depois_do_erro(app, estado):
 
 def test_gestao_salva_a_descricao(app, estado):
     at = _gestao(app, estado)
-    at.text_area[0].set_value("Manual do servidor de deploy")
-    at.form_submit_button[0].click().run()
+    at.text_area(key=f"texto-descricao-{estado.manual.documento.id}").set_value("Manual do servidor de deploy")
+    at.button(key=f"FormSubmitter:descricao-{estado.manual.documento.id}-Salvar descrição").click().run()
     assert not at.exception
     assert estado.documentos.obter(estado.manual.documento.id).descricao == "Manual do servidor de deploy"
 
