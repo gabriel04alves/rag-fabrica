@@ -31,7 +31,6 @@ if casos.modo_login is composicao.ModoLogin.LOCAL:
 paginas = {
     "": [
         st.Page("app_pages/chat.py", title="Chat", icon=":material/forum:", default=True),
-        st.Page("app_pages/conta.py", title="Minha conta", icon=":material/account_circle:"),
         # Fora do menu: a citação de documento leva a ela (RF12, SPEC-016).
         st.Page(
             "app_pages/documento.py",
@@ -40,8 +39,12 @@ paginas = {
             url_path=ROTA_DOCUMENTO,
             visibility="hidden",
         ),
-    ]
+    ],
+    # Um menu, como o Admin: o perfil e, com login Google, a saída (SPEC-030).
+    "Minha conta": [st.Page("app_pages/conta.py", title="Perfil", icon=":material/account_circle:")],
 }
+if casos.modo_login is composicao.ModoLogin.GOOGLE:
+    paginas["Minha conta"].append(st.Page("app_pages/sair.py", title="Sair", icon=":material/logout:"))
 if usuario.e_admin:
     # Na ordem em que o admin monta o acervo; o Painel, de acompanhamento, no fim (SPEC-030).
     paginas["Admin"] = [

@@ -126,9 +126,8 @@ def test_modo_local_avisa_que_nao_ha_login(monkeypatch):
     assert "Sem login" in at.caption[0].value and not at.warning
 
 
-def test_menu_admin_segue_o_caminho_do_admin(monkeypatch):
+def _menus(monkeypatch, servicos) -> list[dict]:
     st.cache_resource.clear()
-    servicos = servicos_falsos()
     monkeypatch.setattr(composicao, "carregar_configuracao", lambda: None)
     monkeypatch.setattr(composicao, "montar_app", lambda _: servicos)
     menus = []
@@ -140,7 +139,33 @@ def test_menu_admin_segue_o_caminho_do_admin(monkeypatch):
 
     # O AppTest roda o script neste processo: a troca vale para o `st.navigation` do main.py.
     monkeypatch.setattr(st, "navigation", anotar)
-    AppTest.from_file(APP, default_timeout=10).run()
+    at = AppTest.from_file(APP, default_timeout=10).run()
+    assert not at.exception
+    return menus
+
+
+def test_menu_admin_segue_o_caminho_do_admin(monkeypatch):
+    menus = _menus(monkeypatch, servicos_falsos())
     assert [p.title for p in menus[-1]["Admin"]] == [
         "Inventário", "Repositórios", "Projetos", "Documentos", "Usuários", "Painel"
     ]
+
+
+def test_minha_conta_abre_perfil_e_sair_com_login_google(google, monkeypatch):
+    menus = []
+    navegar = st.navigation
+
+    def anotar(paginas, **opcoes):
+        menus.append(paginas)
+        return navegar(paginas, **opcoes)
+
+    monkeypatch.setattr(st, "navigation", anotar)
+    at, _ = google(sessao.Identidade("ana@gmail.com", True))
+    assert not at.exception
+    assert [p.title for p in menus[-1]["Minha conta"]] == ["Perfil", "Sair"]
+    assert [p.title for p in menus[-1][""] if p.visibility != "hidden"] == ["Chat"]
+
+
+def test_modo_local_nao_tem_sair(monkeypatch):
+    menus = _menus(monkeypatch, servicos_falsos())
+    assert [p.title for p in menus[-1]["Minha conta"]] == ["Perfil"]

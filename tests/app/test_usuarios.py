@@ -90,7 +90,9 @@ def test_minha_conta_mostra_os_dados_e_o_termo(entrar):
     texto = " ".join(str(m.value) for m in at.markdown)
     assert "bia@gmail.com" in texto and "Usuário" in texto
     assert "pseudônimo" in texto
-    assert [b.label for b in at.button] == ["Sair"]
+    assert at.title[0].value == "Perfil"
+    # Sair fica no menu "Minha conta", não na página (SPEC-030, R9).
+    assert not at.button
 
 
 def test_tabela_de_usuarios_mostra_o_consentimento_pendente():

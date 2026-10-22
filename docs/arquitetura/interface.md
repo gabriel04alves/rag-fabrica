@@ -26,8 +26,11 @@ O `tests/app/test_tema.py` calcula a razão de contraste da WCAG a partir do arq
 
 | Menu | Páginas, nesta ordem |
 | --- | --- |
-| (topo) | Chat, Minha conta |
+| (topo) | Chat |
+| Minha conta | Perfil e, com login Google, Sair |
 | Admin | Inventário, Repositórios, Projetos, Documentos, Usuários, Painel |
+
+"Minha conta" é um menu, como o Admin: o perfil e a saída ficam juntos, e a saída não disputa espaço com o conteúdo do perfil. No modo local não há Sair.
 
 O menu Admin segue o caminho do admin: levantar a organização e pedir a ingestão, acompanhar o índice, agrupar os repositórios em projetos, anexar documentos e liberar as pessoas. O Painel, de acompanhamento, vem no fim. A página Documento, aberta pela citação, fica fora do menu.
 
@@ -38,7 +41,7 @@ No modo local, uma legenda com o selo laranja "Modo local" fica no topo de toda 
 | Tipo | Telas | Largura | Disposição, de cima para baixo |
 | --- | --- | --- | --- |
 | Conversa | Chat | centrada | Barra lateral: "Nova conversa" e as conversas agrupadas por projeto. Corpo: título ("Nova conversa" ou o título da conversa), legenda do escopo, mensagens e a caixa de pergunta no rodapé |
-| Leitura | Minha conta, Documento, Entrar, Sem acesso, Termo | centrada | Título, legenda de contexto, conteúdo num cartão e a ação no fim |
+| Leitura | Perfil, Documento, Entrar, Sem acesso, Termo | centrada | Título, legenda de contexto, conteúdo num cartão e a ação no fim |
 | Gestão | Inventário, Repositórios, Projetos, Documentos, Usuários | larga quando a tabela tem mais colunas do que cabem na centrada (Inventário, Repositórios, Documentos); centrada nas outras | Título, legenda de uma linha, ações da página, tabela-resumo, seletor do item e cartão do item |
 | Acompanhamento | Painel | larga | Período, métricas em colunas iguais, gráficos lado a lado com a mesma altura e a tabela de detalhe |
 
