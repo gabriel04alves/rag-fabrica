@@ -140,7 +140,7 @@ Por nome, em qualquer pasta fora de `PASTAS_FORA_DO_MAPA`, ordenados por profund
 1. [x] Domínio: `TipoFonte.MAPA`, `Captura.arvore`, `permalink()` para a árvore no SHA e `rotulo()` "mapa do repositório"; `CLASSE_POR_FONTE[MAPA] = CODIGO`. Testes em `test_modelos.py` e `test_selecao.py`.
 2. [x] Adaptador git: `capturar` preenche `Captura.arvore` com os caminhos do ramo padrão, binários incluídos, sem links simbólicos nem submódulos. Teste em `test_git.py`.
 3. [x] Prata: `_de_mapa` em `aplicacao/ativos.py`, com árvore, arquivos-chave, extensões, tetos, máscara e determinismo, chamado por `montar_ativos` quando há árvore. Testes em `tests/aplicacao/test_mapa.py`, inclusive o teto por chunk.
-4. [ ] Português do A5 em `_de_autoria`: "Autoria do repositório" e "no repositório". Teste.
+4. [x] Português do A5 em `_de_autoria`: "Autoria do repositório" e "no repositório". Teste.
 5. [ ] Ingestão e Chroma: teste de que o mapa chega ao índice com classe A1 e `tipo_fonte` `mapa`, conta em `ativos_por_tipo` e volta do metadado do Chroma.
 6. [ ] Antes de reprocessar: fazer as três perguntas de "por quê" no `fabricaTransparencia` e registrar as fontes em `docs/testes-manuais/038-mapa-repositorio.md`.
 7. [ ] Reprocessar o `fabricaTransparencia` (`--estimar` e depois `--reprocessar`), conferir `mapa: 1` e executar os dois passos manuais.

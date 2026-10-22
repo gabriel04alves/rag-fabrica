@@ -193,8 +193,8 @@ def _de_autoria(
         quem = contribuicoes(mensagens, logins, diretorio)[:AUTORES_POR_RESUMO]
         if not quem:
             continue
-        alvo = f"{diretorio}/" if diretorio else "o repositório"
-        cabecalho = f"Autoria de {alvo} em {captura.repositorio.nome_completo}"
+        de, em = (f"de {diretorio}/", f"em {diretorio}/") if diretorio else ("do repositório", "no repositório")
+        cabecalho = f"Autoria {de} em {captura.repositorio.nome_completo}"
         linhas = [
             f"- {c.handle}: {c.commits} commit{'s' if c.commits > 1 else ''}, "
             f"de {c.primeira:%Y-%m} a {c.ultima:%Y-%m}"
@@ -206,7 +206,7 @@ def _de_autoria(
                 classe=ClasseAtivo.AUTORIA,
                 caminho=f"autoria/{diretorio}" if diretorio else "autoria",
                 sha=captura.sha,
-                texto=f"{cabecalho}\nQuem mais fez commits em {alvo}, do que mais fez ao que menos fez:\n"
+                texto=f"{cabecalho}\nQuem mais fez commits {em}, do que mais fez ao que menos fez:\n"
                 + "\n".join(linhas),
                 cabecalho=cabecalho,
                 autores=tuple(c.handle for c in quem),
