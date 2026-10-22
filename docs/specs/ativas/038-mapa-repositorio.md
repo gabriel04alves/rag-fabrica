@@ -137,7 +137,7 @@ Por nome, em qualquer pasta fora de `PASTAS_FORA_DO_MAPA`, ordenados por profund
 
 ## Tarefas
 
-1. [ ] Domínio: `TipoFonte.MAPA`, `Captura.arvore`, `permalink()` para a árvore no SHA e `rotulo()` "mapa do repositório"; `CLASSE_POR_FONTE[MAPA] = CODIGO`. Testes em `test_modelos.py` e `test_selecao.py`.
+1. [x] Domínio: `TipoFonte.MAPA`, `Captura.arvore`, `permalink()` para a árvore no SHA e `rotulo()` "mapa do repositório"; `CLASSE_POR_FONTE[MAPA] = CODIGO`. Testes em `test_modelos.py` e `test_selecao.py`.
 2. [ ] Adaptador git: `capturar` preenche `Captura.arvore` com os caminhos do ramo padrão, binários incluídos, sem links simbólicos nem submódulos. Teste em `test_git.py`.
 3. [ ] Prata: `_de_mapa` em `aplicacao/ativos.py`, com árvore, arquivos-chave, extensões, tetos, máscara e determinismo, chamado por `montar_ativos` quando há árvore. Testes em `tests/aplicacao/test_mapa.py`, inclusive o teto por chunk.
 4. [ ] Português do A5 em `_de_autoria`: "Autoria do repositório" e "no repositório". Teste.

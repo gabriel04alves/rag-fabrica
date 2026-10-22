@@ -71,6 +71,7 @@ def test_descarta_vazio():
         (TipoFonte.ISSUE, ClasseAtivo.RACIOCINIO),
         (TipoFonte.PR, ClasseAtivo.RACIOCINIO),
         (TipoFonte.COMMIT, ClasseAtivo.RACIOCINIO),
+        (TipoFonte.MAPA, ClasseAtivo.CODIGO),
     ],
 )
 def test_classe_pela_origem(tipo, classe):

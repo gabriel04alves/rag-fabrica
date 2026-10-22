@@ -91,6 +91,7 @@ def _fonte(tipo: TipoFonte, caminho: str, classe=ClasseAtivo.RACIOCINIO) -> Font
         (TipoFonte.ISSUE, "issues/12", "/issues/12", "issue #12"),
         (TipoFonte.PR, "pull/7", "/pull/7", "PR #7"),
         (TipoFonte.COMMIT, "commit/abc1234def", "/commit/abc1234def", "commit abc1234"),
+        (TipoFonte.MAPA, "mapa", "/tree/abc1234def", "mapa do repositório"),
     ],
 )
 def test_link_e_rotulo_dependem_do_tipo_de_fonte(tipo, caminho, link, rotulo):
@@ -122,3 +123,10 @@ def test_fonte_do_chunk_marca_so_o_ramo_que_nao_e_o_padrao():
     assert base.fonte(ramo_padrao="main").ramo == "dev"
     assert base.fonte(ramo_padrao="dev").ramo == ""
     assert base.fonte().ramo == ""
+
+
+def test_mapa_nao_e_arquivo_e_a_captura_comeca_sem_arvore():
+    from rag_fabrica.dominio import Captura
+
+    assert not TipoFonte.MAPA.e_arquivo
+    assert Captura(Repositorio("fabrica-ifc", "portal"), "abc", []).arvore == ()

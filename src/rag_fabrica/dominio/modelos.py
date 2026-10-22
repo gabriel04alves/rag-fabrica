@@ -22,6 +22,7 @@ class TipoFonte(StrEnum):
     COMMIT = "commit"
     AUTORIA = "autoria"  # resumo de quem trabalhou no repositório ou num diretório (A5)
     DOCUMENTO = "documento"  # enviado pelo admin, fora do GitHub (RF04)
+    MAPA = "mapa"  # estrutura do repositório no ramo padrão: pastas, arquivos-chave, extensões (A1)
 
     @property
     def e_arquivo(self) -> bool:
@@ -67,13 +68,16 @@ class Arquivo:
 class Captura:
     """Estado de um repositório na camada bruta: os ramos e as versões de arquivo.
 
-    O `sha` é a ponta do ramo padrão, que issues e PRs citam.
+    O `sha` é a ponta do ramo padrão, que issues e PRs citam. A `arvore` tem
+    os caminhos de todos os arquivos do ramo padrão, binários incluídos, para
+    o mapa do repositório; vazia, não há mapa.
     """
 
     repositorio: Repositorio
     sha: str
     arquivos: list[Arquivo]
     ramos: list["Ramo"] = field(default_factory=list)
+    arvore: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -191,6 +195,8 @@ class Fonte:
             # O histórico do diretório no SHA ingerido; sem diretório, o do repositório.
             diretorio = self.caminho.removeprefix("autoria").strip("/")
             return f"{self.repositorio.url}/commits/{self.sha}" + (f"/{diretorio}" if diretorio else "")
+        if self.tipo_fonte is TipoFonte.MAPA:
+            return f"{self.repositorio.url}/tree/{self.sha}"
         if not self.tipo_fonte.e_arquivo:
             # O caminho de issue, PR e commit já é o caminho no GitHub.
             return f"{self.repositorio.url}/{self.caminho}"
@@ -212,6 +218,8 @@ class Fonte:
             case TipoFonte.AUTORIA:
                 diretorio = self.caminho.removeprefix("autoria").strip("/")
                 return f"autoria de {diretorio}/" if diretorio else "autoria do repositório"
+            case TipoFonte.MAPA:
+                return "mapa do repositório"
             case TipoFonte.DOCUMENTO:
                 return f"{self.documento}, {self.rotulo_parte}" if self.rotulo_parte else self.documento
         rotulo = f"{self.caminho}, L{self.linha_inicial}–L{self.linha_final}"
