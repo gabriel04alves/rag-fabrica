@@ -53,9 +53,11 @@ def test_admin_ve_as_contas(entrar):
 
 def test_admin_adiciona_conta(entrar):
     at, usuarios = entrar("ana@gmail.com", Papel.ADMIN, USUARIOS)
+    # Adicionar fica num formulário próprio, separado da edição (SPEC-030, R10).
     at.text_input(key="usuario-email").input(" Caio@Gmail.com ")
-    at.button(key="usuario-salvar").click().run()
+    at.button(key="FormSubmitter:nova-conta-Adicionar conta").click().run()
     assert not at.exception
+    assert "caio@gmail.com" in at.selectbox(key="usuario-conta").options
     caio = usuarios.obter("caio@gmail.com")
     assert (caio.papel, caio.ativo, caio.consentimento) == (Papel.USUARIO, True, None)
 
@@ -63,20 +65,21 @@ def test_admin_adiciona_conta(entrar):
 def test_admin_altera_conta_escolhida(entrar):
     at, usuarios = entrar("ana@gmail.com", Papel.ADMIN, USUARIOS)
     at.selectbox(key="usuario-conta").select("bia@gmail.com").run()
-    at.toggle(key="usuario-ativo-bia@gmail.com").set_value(False)
-    at.button(key="usuario-salvar").click().run()
+    assert "Nova conta" not in at.selectbox(key="usuario-conta").options
+    at.toggle(key="usuario-ativo-bia@gmail.com").set_value(False).run()  # grava ao mudar
     assert not at.exception
     assert usuarios.obter("bia@gmail.com").ativo is False
+    assert "Conta bia@gmail.com salva." in [t.value for t in at.toast]
 
 
 def test_recusa_do_nucleo_aparece_na_tela(entrar):
     at, usuarios = entrar("ana@gmail.com", Papel.ADMIN, USUARIOS)
     at.selectbox(key="usuario-conta").select("ana@gmail.com").run()
-    at.toggle(key="usuario-ativo-ana@gmail.com").set_value(False)
-    at.button(key="usuario-salvar").click().run()
+    at.toggle(key="usuario-ativo-ana@gmail.com").set_value(False).run()
     assert not at.exception
     assert "própria conta" in at.error[0].value
     assert usuarios.obter("ana@gmail.com").ativo is True
+    assert at.toggle(key="usuario-ativo-ana@gmail.com").value is True  # o campo volta ao gravado
 
 
 def test_usuario_comum_nao_abre_a_pagina(entrar):
@@ -90,7 +93,9 @@ def test_minha_conta_mostra_os_dados_e_o_termo(entrar):
     texto = " ".join(str(m.value) for m in at.markdown)
     assert "bia@gmail.com" in texto and "Usuário" in texto
     assert "pseudônimo" in texto
-    assert [b.label for b in at.button] == ["Sair"]
+    assert at.title[0].value == "Perfil"
+    # Sair fica no menu "Minha conta", não na página (SPEC-030, R9).
+    assert not at.button
 
 
 def test_tabela_de_usuarios_mostra_o_consentimento_pendente():

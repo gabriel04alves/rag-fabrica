@@ -1,0 +1,86 @@
+"""Tema do app: contraste WCAG AA nos dois modos e opções do cliente (SPEC-030)."""
+
+import tomllib
+from pathlib import Path
+
+import pytest
+
+from rag_fabrica.aplicacao.documentos import TAMANHO_MAXIMO
+
+CONFIG = Path(__file__).resolve().parents[2] / "src" / "rag_fabrica" / "app" / ".streamlit" / "config.toml"
+AA = 4.5
+# A primária como cor de componente (borda, seleção, foco) pede 3:1 (WCAG 1.4.11).
+COMPONENTE = 3.0
+# O Streamlit escreve o texto do botão primário em branco nos dois modos (conferido no Chrome).
+TEXTO_DO_BOTAO = "#FFFFFF"
+
+
+def _luminancia(cor: str) -> float:
+    canais = [int(cor.lstrip("#")[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+    r, g, b = (c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in canais)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contraste(frente: str, fundo: str) -> float:
+    claro, escuro = sorted((_luminancia(frente), _luminancia(fundo)), reverse=True)
+    return (claro + 0.05) / (escuro + 0.05)
+
+
+@pytest.fixture(scope="module")
+def config() -> dict:
+    return tomllib.loads(CONFIG.read_text(encoding="utf-8"))
+
+
+def test_contraste_da_formula_wcag():
+    assert contraste("#FFFFFF", "#000000") == pytest.approx(21)
+    # A primária padrão do Streamlit não passa: era o achado T1 da auditoria.
+    assert contraste("#FFFFFF", "#FF4B4B") < AA
+
+
+@pytest.mark.parametrize("modo", ["light", "dark"])
+@pytest.mark.parametrize(
+    ("frente", "fundo"),
+    [
+        ("textColor", "backgroundColor"),
+        ("textColor", "secondaryBackgroundColor"),
+        ("linkColor", "backgroundColor"),
+        (TEXTO_DO_BOTAO, "primaryColor"),
+    ],
+)
+def test_texto_passa_no_aa(config, modo, frente, fundo):
+    cores = config["theme"][modo]
+    cor_da_frente = frente if frente.startswith("#") else cores[frente]
+    assert contraste(cor_da_frente, cores[fundo]) >= AA, (modo, frente, fundo)
+
+
+@pytest.mark.parametrize("modo", ["light", "dark"])
+def test_primaria_se_destaca_do_fundo(config, modo):
+    cores = config["theme"][modo]
+    assert contraste(cores["primaryColor"], cores["backgroundColor"]) >= COMPONENTE
+
+
+def test_cliente_sem_deploy_e_sem_traceback(config):
+    assert config["client"]["toolbarMode"] == "minimal"
+    assert config["client"]["showErrorDetails"] == "none"
+
+
+def test_tema_sem_fonte_externa(config):
+    assert "fontFaces" not in config["theme"]
+    assert not any("font" in chave.lower() for chave in config["theme"] if chave != "headingFontSizes")
+
+
+def test_limite_de_envio_igual_ao_do_nucleo(config):
+    assert config["server"]["maxUploadSize"] == TAMANHO_MAXIMO // (1024 * 1024)
+
+
+@pytest.mark.parametrize("modo", ["light", "dark"])
+def test_barra_lateral_tem_tom_proprio_e_texto_legivel(config, modo):
+    """A barra lateral se distingue do conteúdo e o texto dela passa no AA (SPEC-030)."""
+    cores, barra = config["theme"][modo], config["theme"][modo]["sidebar"]
+    assert barra["backgroundColor"] != cores["backgroundColor"]
+    assert contraste(barra["textColor"], barra["backgroundColor"]) >= AA
+    assert contraste(barra["textColor"], barra["secondaryBackgroundColor"]) >= AA
+    # O texto da barra é secundário: menos contraste que o do conteúdo, sem cair abaixo do AA.
+    assert contraste(barra["textColor"], barra["backgroundColor"]) < contraste(
+        cores["textColor"], cores["backgroundColor"]
+    )

@@ -1,19 +1,20 @@
-"""Admin › Projetos: cria, renomeia, edita os repositórios e remove projetos (RF01, B3).
+"""Admin › Projetos: cria, renomeia, compõe, define o acesso e remove projetos (RF01, B3).
 
-Remover um projeto só desfaz as associações; o índice dos repositórios fica.
-Cada projeto tem seus documentos: o admin envia vários de uma vez, vincula os
-já enviados e desvincula (RF04). O worker indexa o documento enviado (RF02).
+Remover um projeto só desfaz as associações; o índice dos repositórios e os
+documentos ficam. O projeto se compõe de repositórios e de documentos já
+enviados, escolhidos do mesmo jeito; o envio fica em Admin › Documentos (RF04).
 O projeto é aberto ou restrito aos membros que o admin escolhe (ADR-0016).
 """
 
 import streamlit as st
 
-from rag_fabrica.aplicacao.documentos import FORMATOS_ACEITOS, TAMANHO_MAXIMO
 from rag_fabrica.app import sessao
+from rag_fabrica.app.interface import (
+    ESCOLHA, ESCOLHAS, ICONES, confirmar_remocao, estado_vazio, rotulo, tabela,
+)
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import ROTULO_CLASSE_DOCUMENTO, tabela_documentos
+from rag_fabrica.app.tabelas import ROTULO_VISIBILIDADE, tabela_projetos
 from rag_fabrica.dominio import (
-    DESCRICAO_MAXIMA,
     AcessoNegado,
     Papel,
     Projeto,
@@ -33,186 +34,180 @@ except AcessoNegado as erro:
     st.error(str(erro), title="Acesso negado")
     st.stop()
 
-with st.form("novo_projeto", clear_on_submit=True):
-    nome = st.text_input("Nome do projeto")
-    if st.form_submit_button("Criar projeto", icon=":material/add:"):
-        try:
-            casos.criar_projeto(usuario, nome)
-            st.toast(f"Projeto {nome.strip()} criado.", icon=":material/check:")
-        except ValueError as erro:
-            st.error(str(erro))
+st.caption(
+    "Um projeto agrupa repositórios e documentos e define quem pode consultá-los no chat. "
+    "Remover um projeto não tira nada do índice."
+)
 
-CLASSE_POR_ROTULO = {rotulo: classe for classe, rotulo in ROTULO_CLASSE_DOCUMENTO.items()}
-ROTULO_VISIBILIDADE = {Visibilidade.ABERTO: "Aberto a todos", Visibilidade.RESTRITO: "Restrito aos membros"}
+# A ação da página: criar, numa linha.
+with st.form("novo_projeto", clear_on_submit=True, border=False):
+    with st.container(horizontal=True, vertical_alignment="bottom"):
+        nome = st.text_input(rotulo("nome", "Nome do projeto novo"), placeholder="Ex.: Fábrica Transparência")
+        criar = st.form_submit_button("Criar projeto", icon=ICONES["criar"])
+if criar:
+    try:
+        novo = casos.criar_projeto(usuario, nome)
+    except ValueError as erro:
+        st.error(str(erro), icon=ICONES["erro"])
+    else:
+        st.session_state.projeto = novo.id  # o cartão já abre no projeto novo
+        st.toast(f"Projeto {novo.nome} criado.", icon=ICONES["feito"])
+
 # O admin vê todos os projetos; membro só faz sentido para quem não é admin.
 CONTAS = [c.email for c in casos.listar_usuarios(usuario) if c.ativo and c.papel is Papel.USUARIO]
 
+projetos = casos.listar_projetos(usuario)
+if not projetos:
+    estado_vazio("Sem projetos", "Nenhum projeto criado. Dê um nome ao primeiro no campo acima.")
+    st.stop()
 
-def enviar(projeto: Projeto, arquivos: list, rotulo: str | None, descricao: str) -> None:
-    """Um documento por arquivo; a falha de um não impede os outros."""
-    if not arquivos or rotulo is None:
-        st.error("Escolha ao menos um arquivo e a classe.")
+documentos = {e.documento.id: e.documento for e in casos.listar_documentos(usuario)}
+st.dataframe(
+    **tabela(tabela_projetos(projetos, list(documentos.values()))),
+    alt="Projetos com o acesso e a quantidade de repositórios e de documentos",
+)
+
+por_id = {p.id: p for p in projetos}
+if st.session_state.get("projeto") not in por_id:
+    st.session_state.pop("projeto", None)  # removido ou de outra sessão: volta ao primeiro
+projeto_id = st.selectbox(
+    rotulo("projeto", "Projeto"), list(por_id), format_func=lambda i: por_id[i].nome, key="projeto", placeholder=ESCOLHA
+)
+projeto: Projeto = por_id[projeto_id]
+
+
+# Os campos gravam ao mudar, sem botão "Salvar" (SPEC-030, R7). O callback roda antes do
+# script: grava, avisa num toast e, na recusa, devolve o campo ao valor gravado.
+
+
+def _falhou(chave: str, valor, erro: Exception) -> None:
+    st.session_state[chave] = valor
+    st.session_state[f"erro-{chave}"] = str(erro)
+
+
+def _erro_do_campo(chave: str) -> None:
+    """O erro fica logo abaixo do campo que o causou."""
+    if mensagem := st.session_state.pop(f"erro-{chave}", None):
+        st.error(mensagem, icon=ICONES["erro"])
+
+
+def _renomear(projeto: Projeto) -> None:
+    chave = f"nome-{projeto.id}"
+    try:
+        casos.renomear_projeto(usuario, projeto.id, st.session_state[chave])
+    except ValueError as erro:
+        _falhou(chave, projeto.nome, erro)
         return
-    enviados, erros = [], []
-    for arquivo in arquivos:
-        try:
-            envio = casos.enviar_documento(
-                usuario, projeto.id, arquivo.name, arquivo.getvalue(), CLASSE_POR_ROTULO[rotulo], descricao
-            )
-        except ValueError as erro:
-            erros.append(f"{arquivo.name}: {erro}")
-        else:
-            enviados.append(
-                envio.documento.nome if envio.novo else f"{arquivo.name} (já guardado como {envio.documento.nome})"
-            )
-    for erro in erros:
-        st.error(erro, icon=":material/error:")
-    if enviados:
-        st.toast(f"Enviados: {', '.join(enviados)}. O worker vai indexar.", icon=":material/check:")
-        if not erros:
-            st.rerun()
+    st.toast(f"Projeto renomeado para {st.session_state[chave].strip()}.", icon=ICONES["feito"])
 
 
-def documentos_do_projeto(projeto: Projeto) -> None:
-    estados = casos.listar_documentos(usuario, projeto.id)
-    if estados:
-        st.dataframe(tabela_documentos(estados), hide_index=True)
-    else:
-        st.caption("Nenhum documento neste projeto.")
+def _salvar_repositorios(projeto: Projeto) -> None:
+    escolhidos = st.session_state[f"repos-{projeto.id}"]
+    casos.associar_repositorios(usuario, projeto.id, [Repositorio.de_nome_completo(n) for n in escolhidos])
+    st.toast(f"Repositórios de {projeto.nome} salvos.", icon=ICONES["feito"])
 
-    with st.form(f"enviar-{projeto.id}", clear_on_submit=True):
-        arquivos = st.file_uploader(
-            "Arquivos",
-            accept_multiple_files=True,
-            key=f"arquivo-{projeto.id}",
-            help=f"Aceita {FORMATOS_ACEITOS}, até {TAMANHO_MAXIMO // (1024 * 1024)} MB cada.",
-        )
-        rotulo = st.segmented_control(
-            "Classe", list(CLASSE_POR_ROTULO), default=list(CLASSE_POR_ROTULO)[0], key=f"classe-{projeto.id}"
-        )
-        descricao = st.text_area(
-            "Descrição (opcional)",
-            max_chars=DESCRICAO_MAXIMA,
-            key=f"descricao-{projeto.id}",
-            help="Do que trata o documento; ajuda a busca. Vale para todos os arquivos deste envio.",
-        )
-        enviou = st.form_submit_button("Enviar documentos", icon=":material/upload_file:")
-    if enviou:
-        enviar(projeto, arquivos or [], rotulo, descricao)
 
-    no_projeto = {e.documento.id: e.documento.nome for e in estados}
-    outros = {
-        e.documento.id: e.documento.nome
-        for e in casos.listar_documentos(usuario)
-        if e.documento.id not in no_projeto
-    }
-    if outros:
-        with st.container(horizontal=True, vertical_alignment="bottom"):
-            escolhidos = st.multiselect(
-                "Vincular documentos já enviados",
-                list(outros),
-                format_func=outros.get,
-                key=f"vincular-doc-{projeto.id}",
-            )
-            if st.button(
-                "Vincular", icon=":material/link:", key=f"vincular-{projeto.id}", disabled=not escolhidos
-            ):
-                casos.vincular_documento(usuario, projeto.id, escolhidos)
-                st.rerun()
-    if no_projeto:
-        with st.container(horizontal=True, vertical_alignment="bottom"):
-            escolhidos = st.multiselect(
-                "Desvincular documentos",
-                list(no_projeto),
-                format_func=no_projeto.get,
-                key=f"documento-{projeto.id}",
-            )
-            if st.button(
-                "Desvincular", icon=":material/link_off:", key=f"desvincular-{projeto.id}", disabled=not escolhidos
-            ):
-                casos.desvincular_documento(usuario, projeto.id, escolhidos)
-                st.rerun()
-    st.caption("Versão nova, descrição e remoção ficam em Admin › Documentos.")
+def _salvar_documentos(projeto: Projeto, vinculados: list[int]) -> None:
+    marcados = st.session_state[f"documentos-{projeto.id}"]
+    if novos := [i for i in marcados if i not in vinculados]:
+        casos.vincular_documento(usuario, projeto.id, novos)
+    if fora := [i for i in vinculados if i not in marcados]:
+        casos.desvincular_documento(usuario, projeto.id, fora)
+    st.toast(f"Documentos de {projeto.nome} salvos.", icon=ICONES["feito"])
+
+
+def _salvar_acesso(projeto: Projeto) -> None:
+    estado = st.session_state
+    chave = f"membros-{projeto.id}"
+    try:
+        casos.definir_acesso_projeto(usuario, projeto.id, estado[f"visibilidade-{projeto.id}"], estado[chave])
+    except ValueError as erro:
+        _falhou(chave, sorted(projeto.membros), erro)
+        return
+    st.toast(f"Acesso de {projeto.nome} salvo.", icon=ICONES["feito"])
 
 
 def acesso_do_projeto(projeto: Projeto) -> None:
-    visibilidade = st.segmented_control(
-        "Visibilidade",
+    st.segmented_control(
+        rotulo("visibilidade", "Visibilidade"),
         list(Visibilidade),
         default=projeto.visibilidade,
         format_func=ROTULO_VISIBILIDADE.get,
         required=True,
         key=f"visibilidade-{projeto.id}",
+        on_change=_salvar_acesso,
+        args=(projeto,),
     )
-    restrito = visibilidade is Visibilidade.RESTRITO
-    membros = st.multiselect(
-        "Membros",
+    restrito = st.session_state[f"visibilidade-{projeto.id}"] is Visibilidade.RESTRITO
+    # Sem `default=`: na recusa, o callback devolve o campo pelo estado.
+    st.session_state.setdefault(f"membros-{projeto.id}", sorted(projeto.membros))
+    st.multiselect(
+        rotulo("membros", "Membros"),
         # Quem foi desativado continua listado enquanto for membro.
         sorted(set(CONTAS) | projeto.membros),
-        default=sorted(projeto.membros),
         disabled=not restrito,
         key=f"membros-{projeto.id}",
+        placeholder=ESCOLHAS,
         help="Quem vê o projeto restrito. Num projeto aberto, a lista fica guardada sem efeito.",
+        on_change=_salvar_acesso,
+        args=(projeto,),
     )
-    if st.button("Salvar acesso", icon=":material/lock:", key=f"acesso-{projeto.id}"):
-        try:
-            casos.definir_acesso_projeto(usuario, projeto.id, visibilidade, membros)
-        except ValueError as erro:
-            st.error(str(erro), icon=":material/error:")
-            return
-        st.toast(f"Acesso de {projeto.nome} salvo.", icon=":material/check:")
-        st.rerun()
+    _erro_do_campo(f"membros-{projeto.id}")
 
 
-projetos = casos.listar_projetos(usuario)
-# A permissão é do projeto: pelo projeto aberto, o repositório fica à vista de todos.
-expostos_por_projeto = expostos(projetos)
+atuais = [r.nome_completo for r in projeto.repositorios]
+vinculados = [d.id for d in documentos.values() if projeto.id in d.projetos]
 
-for projeto in projetos:
-    atuais = [r.nome_completo for r in projeto.repositorios]
-    with st.container(border=True):
-        st.subheader(projeto.nome)
-        if projeto.visibilidade is Visibilidade.RESTRITO:
-            n = len(projeto.membros)
-            st.badge(f"Restrito · {n} {'membro' if n == 1 else 'membros'}", icon=":material/lock:", color="orange")
-        if comuns := expostos_por_projeto.get(projeto.id):
-            st.warning(
-                f"Também em projeto aberto, à vista de todos: {', '.join(r.nome_completo for r in comuns)}.",
-                icon=":material/visibility:",
-            )
-        with st.container(horizontal=True, vertical_alignment="bottom"):
-            novo_nome = st.text_input("Nome", value=projeto.nome, key=f"nome-{projeto.id}")
-            renomear = st.button("Renomear", icon=":material/edit:", key=f"renomear-{projeto.id}")
-        if renomear:
-            try:
-                casos.renomear_projeto(usuario, projeto.id, novo_nome)
-                st.toast(f"Projeto renomeado para {novo_nome.strip()}.", icon=":material/check:")
-                st.rerun()
-            except ValueError as erro:
-                st.error(str(erro))
-        escolhidos = st.multiselect(
-            "Repositórios",
-            sorted(set(inventario) | set(atuais)),
-            default=atuais,
-            key=f"repos-{projeto.id}",
+with st.container(border=True):
+    st.subheader(projeto.nome, anchor=False)
+    if projeto.visibilidade is Visibilidade.RESTRITO:
+        n = len(projeto.membros)
+        st.badge(f"Restrito · {n} {'membro' if n == 1 else 'membros'}", icon=ICONES["acesso"], color="orange")
+    # A permissão é do projeto: pelo projeto aberto, o repositório fica à vista de todos.
+    if comuns := expostos(projetos).get(projeto.id):
+        st.warning(
+            f"Também em projeto aberto, à vista de todos: {', '.join(r.nome_completo for r in comuns)}.",
+            icon=":material/visibility:",
         )
-        if st.button("Salvar", icon=":material/save:", key=f"salvar-{projeto.id}"):
-            casos.associar_repositorios(
-                usuario, projeto.id, [Repositorio.de_nome_completo(n) for n in escolhidos]
-            )
-            st.toast(f"Repositórios de {projeto.nome} salvos.", icon=":material/check:")
-        with st.expander("Documentos", icon=":material/description:"):
-            documentos_do_projeto(projeto)
-        with st.expander("Acesso", icon=":material/group:"):
-            acesso_do_projeto(projeto)
-        with st.expander("Remover projeto", icon=":material/delete:"):
-            st.caption("Desfaz o projeto. Os repositórios continuam ingeridos e no índice.")
-            confirmado = st.checkbox(
-                f"Confirmo a remoção de {projeto.nome}", key=f"confirmar-{projeto.id}"
-            )
-            if st.button(
-                "Remover", type="primary", disabled=not confirmado, key=f"remover-{projeto.id}"
-            ):
-                casos.remover_projeto(usuario, projeto.id)
-                st.toast(f"Projeto {projeto.nome} removido.", icon=":material/check:")
-                st.rerun()
+
+    st.session_state.setdefault(f"nome-{projeto.id}", projeto.nome)
+    st.text_input(
+        rotulo("nome", "Nome"), key=f"nome-{projeto.id}", on_change=_renomear, args=(projeto,),
+        help="Enter ou sair do campo grava o nome novo.",
+    )
+    _erro_do_campo(f"nome-{projeto.id}")
+
+    st.multiselect(
+        rotulo("repositorio", "Repositórios"),
+        sorted(set(inventario) | set(atuais)),
+        default=atuais,
+        key=f"repos-{projeto.id}",
+        placeholder=ESCOLHAS,
+        help="Do inventário da organização. O chat só consulta os que estão no índice.",
+        on_change=_salvar_repositorios,
+        args=(projeto,),
+    )
+    st.multiselect(
+        rotulo("documento", "Documentos"),
+        list(documentos),
+        default=vinculados,
+        format_func=lambda i: documentos[i].nome,
+        key=f"documentos-{projeto.id}",
+        placeholder=ESCOLHAS,
+        help="Dos documentos já enviados. Para enviar um novo, use Configurações › Documentos.",
+        on_change=_salvar_documentos,
+        args=(projeto, vinculados),
+    )
+
+    with st.expander("Acesso", icon=ICONES["acesso"]):
+        acesso_do_projeto(projeto)
+
+    if confirmar_remocao(
+        "projeto",
+        projeto.nome,
+        "Desfaz o projeto e os vínculos. Os repositórios e os documentos continuam no índice.",
+        str(projeto.id),
+    ):
+        casos.remover_projeto(usuario, projeto.id)
+        st.toast(f"Projeto {projeto.nome} removido.", icon=ICONES["feito"])
+        st.rerun()

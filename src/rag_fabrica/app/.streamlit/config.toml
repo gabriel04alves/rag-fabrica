@@ -1,0 +1,47 @@
+# Tema e cliente do app (SPEC-030; convenções em docs/arquitetura/interface.md).
+# Fica ao lado do script principal para valer no `uv run` e no contêiner, que só copia `src/`.
+
+[client]
+# Sem o botão Deploy e o menu de desenvolvedor.
+toolbarMode = "minimal"
+# Exceção não tratada não mostra o traceback (RF18). Para depurar: STREAMLIT_CLIENT_SHOW_ERROR_DETAILS=full.
+showErrorDetails = "none"
+
+[server]
+# O mesmo limite do núcleo (20 MB por documento, SPEC-016): o campo de envio já mostra o número certo.
+maxUploadSize = 20
+
+[theme]
+headingFontSizes = ["2rem", "1.5rem", "1.25rem"]
+
+[theme.sidebar]
+# A conta fica no alto da barra lateral, como nas interfaces de chat conhecidas.
+paddingTop = "1.5rem"
+
+[theme.light]
+primaryColor = "#2563EB"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5F9"
+textColor = "#0F172A"
+linkColor = "#1D4ED8"
+
+[theme.dark]
+# O texto do botão primário é branco nos dois modos: um azul mais claro cairia abaixo de 4,5:1.
+primaryColor = "#2563EB"
+backgroundColor = "#0E1117"
+secondaryBackgroundColor = "#1A202C"
+textColor = "#F1F5F9"
+linkColor = "#60A5FA"
+
+# A barra lateral num tom próprio, com o texto secundário (slate): a conversa pesa mais que a navegação.
+[theme.light.sidebar]
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#EEF2F6"
+textColor = "#334155"
+borderColor = "#E2E8F0"
+
+[theme.dark.sidebar]
+backgroundColor = "#151A23"
+secondaryBackgroundColor = "#1E2532"
+textColor = "#CBD5E1"
+borderColor = "#2A3240"

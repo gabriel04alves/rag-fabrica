@@ -122,4 +122,102 @@ def test_modo_local_avisa_que_nao_ha_login(monkeypatch):
     monkeypatch.setattr(composicao, "montar_app", lambda _: servicos)
     at = AppTest.from_file(APP, default_timeout=10).run()
     assert not at.exception
-    assert "sem login" in " ".join(w.value for w in at.warning)
+    # Uma legenda com selo, e não um aviso amarelo no topo de toda página (SPEC-030).
+    assert "Sem login" in at.caption[0].value and not at.warning
+
+
+def _menus(monkeypatch, servicos) -> list[dict]:
+    st.cache_resource.clear()
+    monkeypatch.setattr(composicao, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(composicao, "montar_app", lambda _: servicos)
+    menus = []
+    navegar = st.navigation
+
+    def anotar(paginas, **opcoes):
+        menus.append(paginas)
+        return navegar(paginas, **opcoes)
+
+    # O AppTest roda o script neste processo: a troca vale para o `st.navigation` do main.py.
+    monkeypatch.setattr(st, "navigation", anotar)
+    at = AppTest.from_file(APP, default_timeout=10).run()
+    assert not at.exception
+    return menus
+
+
+def test_menu_admin_segue_o_caminho_do_admin(monkeypatch):
+    menus = _menus(monkeypatch, servicos_falsos())
+    assert [p.title for p in menus[-1]["Admin"]] == [
+        "Repositórios", "Projetos", "Documentos", "Usuários", "Painel"
+    ]
+
+
+def _opcoes(menu) -> list[str]:
+    """O texto de cada opção, sem o ícone que vem antes dele."""
+    return [o.split(": ", 1)[1] for o in menu.options]
+
+
+ADMIN = ["Repositórios", "Projetos", "Documentos", "Usuários", "Painel"]
+
+
+def _links(at) -> list[str]:
+    return [link.proto.label for link in at.sidebar.get("page_link")]
+
+
+def test_navegacao_fica_na_barra_lateral_com_configuracoes_no_topo(google, monkeypatch):
+    """Configurações à vista em cima de "Nova conversa", e a conta no fim (SPEC-030, R9, R13, R15)."""
+    opcoes = []
+    navegar = st.navigation
+
+    def anotar(paginas, **kwargs):
+        opcoes.append(kwargs)
+        return navegar(paginas, **kwargs)
+
+    monkeypatch.setattr(st, "navigation", anotar)
+    at, _ = google(sessao.Identidade("ana@gmail.com", True, "Ana"))
+    assert not at.exception
+    assert opcoes[-1]["position"] == "hidden"
+    # As páginas de gestão ficam à vista, sem menu recolhido; o único menu é o da conta.
+    assert at.sidebar.caption[0].value.endswith("Configurações")
+    assert _links(at) == ADMIN
+    (conta,) = at.sidebar.get("menu_button")
+    assert (conta.key, conta.label, _opcoes(conta)) == ("menu-conta", "Ana", ["Perfil", "Sair"])
+    assert at.sidebar.button[0].label == "Nova conversa"  # logo abaixo de Configurações
+    # Um divisor entre Configurações e o chat, e outro antes da conta.
+    assert len(at.sidebar.divider) == 2
+
+
+def test_fora_do_chat_voltar_fica_no_topo(monkeypatch):
+    """Quando a barra muda, a ordem acompanha: voltar, Configurações e a conta (SPEC-030, R15)."""
+    _menus(monkeypatch, servicos_falsos())
+    at = AppTest.from_file(APP, default_timeout=10).run()
+    at.switch_page("app_pages/projetos.py").run()
+    assert not at.exception
+    assert at.title[0].value == "Projetos"
+    assert _links(at) == ["Voltar ao chat", *ADMIN]
+    # Sem as conversas: um divisor depois de voltar e outro antes da conta.
+    assert not at.sidebar.button and len(at.sidebar.divider) == 2
+    at.sidebar.get("menu_button")[-1].set_value("Perfil").run()
+    assert at.title[0].value == "Perfil"
+    assert _links(at)[0] == "Voltar ao chat"
+
+
+def test_perfil_do_usuario_comum_so_tem_voltar_e_a_conta(google):
+    bia = _cadastro("bia@gmail.com")
+    at, _ = google(sessao.Identidade("bia@gmail.com", True, "Bia"), bia)
+    at.sidebar.get("menu_button")[-1].set_value("Perfil").run()
+    assert not at.exception
+    assert _links(at) == ["Voltar ao chat"]
+
+
+def test_modo_local_nao_tem_sair(monkeypatch):
+    _menus(monkeypatch, servicos_falsos())
+    at = AppTest.from_file(APP, default_timeout=10).run()
+    assert _opcoes(at.sidebar.get("menu_button")[-1]) == ["Perfil"]
+
+
+def test_usuario_comum_nao_tem_as_configuracoes(google):
+    bia = _cadastro("bia@gmail.com")
+    at, _ = google(sessao.Identidade("bia@gmail.com", True, "Bia"), bia)
+    assert not at.exception
+    assert [m.key for m in at.sidebar.get("menu_button")] == ["menu-conta"]
+    assert not _links(at) and len(at.sidebar.divider) == 1
