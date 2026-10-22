@@ -24,7 +24,7 @@ ADMIN = Usuario(composicao.ID_LOCAL, Papel.ADMIN)
 # traz o nome acessível do próprio Streamlit, e a caixa, o placeholder.
 WIDGETS = (
     "button", "checkbox", "selectbox", "multiselect", "text_input", "text_area",
-    "download_button", "file_uploader", "button_group", "page_link",
+    "download_button", "file_uploader", "button_group", "page_link", "menu_button",
 )
 LARGAS = {"app_pages/repositorios.py", "app_pages/documentos.py", "app_pages/painel.py"}
 CENTRADAS = {"app_pages/chat.py", "app_pages/conta.py", "app_pages/projetos.py", "app_pages/usuarios.py"}

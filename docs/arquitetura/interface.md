@@ -26,11 +26,10 @@ O `tests/app/test_tema.py` calcula a razão de contraste da WCAG a partir do arq
 
 | Menu | Páginas, nesta ordem |
 | --- | --- |
-| (topo) | Chat |
-| Minha conta | Perfil e, com login Google, Sair |
-| Admin | Repositórios, Projetos, Documentos, Usuários, Painel |
+| Barra lateral, em cima | No chat: "Nova conversa", a busca e as conversas; nas outras páginas: "Voltar ao chat" |
+| Barra lateral, no fim | Menu "Admin" (Repositórios, Projetos, Documentos, Usuários, Painel), só para admin; menu com o nome da pessoa (Perfil e, com login Google, Sair) |
 
-"Minha conta" é um menu, como o Admin: o perfil e a saída ficam juntos, e a saída não disputa espaço com o conteúdo do perfil. No modo local não há Sair.
+A navegação fica na barra lateral, como nas interfaces de chat conhecidas: as conversas em cima e os menus de administração e da conta no fim. O `st.navigation` usa `position="hidden"` e os menus são `st.menu_button`, desenhados por `interface.menus_da_barra`. O chat os desenha no fim do seu bloco da barra lateral, e o `main.py` nas outras páginas, sempre antes de qualquer `st.stop()`, que descartaria o que viesse depois. A lista de conversas tem altura fixa com rolagem, para os menus ficarem à vista. No modo local não há Sair.
 
 O menu Admin segue o caminho do admin: levantar a organização, pedir a ingestão e acompanhar o índice (tudo em Repositórios), agrupar os repositórios em projetos, anexar documentos e liberar as pessoas. O Painel, de acompanhamento, vem no fim. A página Documento, aberta pela citação, fica fora do menu.
 
@@ -40,7 +39,7 @@ No modo local, uma legenda com o selo laranja "Modo local" fica no topo de toda 
 
 | Tipo | Telas | Largura | Disposição, de cima para baixo |
 | --- | --- | --- | --- |
-| Conversa | Chat | centrada | Barra lateral: "Nova conversa"; o escopo (Projeto e Repositórios na conversa nova, legenda do escopo fixo na aberta); a busca por título e projeto; as conversas da mais recente, sob Hoje, Ontem, Últimos 7 dias e Mais antigas, uma linha por conversa (botão `width="content"`, `wrap=False`). Corpo: título, orientação ou estado vazio, mensagens com as fontes num expander "Fontes (n)" recolhido, e a caixa de pergunta no rodapé |
+| Conversa | Chat | centrada | Barra lateral: "Nova conversa", a busca por título e projeto, as conversas da mais recente, sob Hoje, Ontem, Últimos 7 dias e Mais antigas, uma linha por conversa (botão `width="content"`, `wrap=False`), e os menus no fim. Corpo: título; na conversa nova, Projeto e Repositórios, a orientação ou o estado vazio; na aberta, a legenda do escopo fixo; as mensagens com as fontes num expander "Fontes (n)" recolhido; a caixa de pergunta no rodapé |
 | Leitura | Perfil, Documento, Entrar, Sem acesso, Termo | centrada | Título, legenda de contexto, conteúdo num cartão e a ação no fim |
 | Gestão | Repositórios, Projetos, Documentos, Usuários | larga quando a tabela tem mais colunas do que cabem na centrada (Repositórios, Documentos); centrada nas outras | Título, legenda de uma linha, ações da página, tabela-resumo, seletor do item e cartão do item |
 | Acompanhamento | Painel | larga | Período, métricas em colunas iguais, gráficos lado a lado com a mesma altura e a tabela de detalhe |

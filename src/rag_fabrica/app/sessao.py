@@ -96,6 +96,11 @@ def identidade_atual() -> Identidade:
     return st.session_state[_IDENTIDADE]
 
 
+def nome_atual() -> str:
+    """O nome da pessoa no menu da conta; sem nome, o e-mail."""
+    return identidade_atual().nome or cadastro_atual().email
+
+
 def _pagina(tela, titulo: str, icone: str) -> NoReturn:
     """Mostra só esta tela, sem as páginas do app, e encerra a execução."""
     st.navigation([st.Page(tela, title=titulo, icon=icone)], position="hidden").run()

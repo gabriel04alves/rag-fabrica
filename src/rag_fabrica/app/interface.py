@@ -32,6 +32,17 @@ ICONES = {
     "ir": ":material/arrow_forward:",
 }
 
+# As páginas de admin, na ordem do caminho do admin (SPEC-030): caminho, título e ícone.
+PAGINAS_ADMIN = [
+    ("app_pages/repositorios.py", "Repositórios", ":material/database:"),
+    ("app_pages/projetos.py", "Projetos", ":material/folder:"),
+    ("app_pages/documentos.py", "Documentos", ":material/description:"),
+    ("app_pages/usuarios.py", "Usuários", ":material/group:"),
+    ("app_pages/painel.py", "Painel", ":material/monitoring:"),
+]
+CHAT = "app_pages/chat.py"
+PERFIL = "app_pages/conta.py"
+
 # O placeholder padrão dos campos de escolha vem em inglês (RNF06).
 ESCOLHA = "Escolha uma opção"
 ESCOLHAS = "Escolha uma ou mais opções"
@@ -88,3 +99,28 @@ def aviso_modo_local() -> None:
         ":orange-badge[:material/lock_open: Modo local] "
         "Sem login: todo acesso entra como o admin local. Use só nesta máquina."
     )
+
+
+def menus_da_barra(nome: str, admin: bool, pode_sair: bool) -> None:
+    """O fim da barra lateral, como nas interfaces de chat conhecidas: Admin e a conta (SPEC-030).
+
+    Quem chama desenha antes de qualquer `st.stop()`, que descartaria o que viesse depois.
+    """
+    st.divider()
+    if admin:
+        icones = {titulo: icone for _, titulo, icone in PAGINAS_ADMIN}
+        destino = st.menu_button(
+            "Admin", list(icones), key="menu-admin", icon=":material/admin_panel_settings:",
+            type="tertiary", format_func=lambda t: f"{icones[t]} {t}",
+        )
+        if destino:
+            st.switch_page(next(c for c, titulo, _ in PAGINAS_ADMIN if titulo == destino))
+    opcoes = {"Perfil": ":material/account_circle:"} | ({"Sair": ":material/logout:"} if pode_sair else {})
+    escolha = st.menu_button(
+        nome, list(opcoes), key="menu-conta", icon=":material/account_circle:",
+        type="tertiary", format_func=lambda o: f"{opcoes[o]} {o}",
+    )
+    if escolha == "Perfil":
+        st.switch_page(PERFIL)
+    elif escolha == "Sair":
+        st.logout()

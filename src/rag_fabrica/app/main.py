@@ -10,7 +10,7 @@ import streamlit as st
 
 from rag_fabrica import composicao
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import aviso_modo_local
+from rag_fabrica.app.interface import CHAT, PAGINAS_ADMIN, PERFIL, aviso_modo_local, menus_da_barra
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.dominio import ROTA_DOCUMENTO
 
@@ -30,29 +30,28 @@ if casos.modo_login is composicao.ModoLogin.LOCAL:
 
 paginas = {
     "": [
-        st.Page("app_pages/chat.py", title="Chat", icon=":material/forum:", default=True),
+        st.Page(CHAT, title="Chat", icon=":material/forum:", default=True),
         # Fora do menu: a citação de documento leva a ela (RF12, SPEC-016).
         st.Page(
             "app_pages/documento.py",
             title="Documento",
             icon=":material/description:",
             url_path=ROTA_DOCUMENTO,
-            visibility="hidden",
         ),
     ],
-    # Um menu, como o Admin: o perfil e, com login Google, a saída (SPEC-030).
-    "Minha conta": [st.Page("app_pages/conta.py", title="Perfil", icon=":material/account_circle:")],
+    "Minha conta": [st.Page(PERFIL, title="Perfil", icon=":material/account_circle:")],
 }
-if casos.modo_login is composicao.ModoLogin.GOOGLE:
-    paginas["Minha conta"].append(st.Page("app_pages/sair.py", title="Sair", icon=":material/logout:"))
 if usuario.e_admin:
-    # Na ordem em que o admin monta o acervo (o inventário fica em Repositórios); o Painel, de acompanhamento, no fim (SPEC-030).
-    paginas["Admin"] = [
-        st.Page("app_pages/repositorios.py", title="Repositórios", icon=":material/database:"),
-        st.Page("app_pages/projetos.py", title="Projetos", icon=":material/folder:"),
-        st.Page("app_pages/documentos.py", title="Documentos", icon=":material/description:"),
-        st.Page("app_pages/usuarios.py", title="Usuários", icon=":material/group:"),
-        st.Page("app_pages/painel.py", title="Painel", icon=":material/monitoring:"),
-    ]
+    # Na ordem em que o admin monta o acervo (o inventário fica em Repositórios); o Painel no fim.
+    paginas["Admin"] = [st.Page(c, title=titulo, icon=icone) for c, titulo, icone in PAGINAS_ADMIN]
 
-st.navigation(paginas, position="top").run()
+# A navegação é a da barra lateral, como nas interfaces de chat conhecidas (SPEC-030):
+# o chat desenha as conversas e os menus; nas outras páginas, o main desenha a volta e os menus.
+pagina = st.navigation(paginas, position="hidden")
+if pagina.title != "Chat":
+    with st.sidebar:
+        st.page_link(CHAT, label="Voltar ao chat", icon=":material/forum:")
+        menus_da_barra(
+            sessao.nome_atual(), usuario.e_admin, casos.modo_login is composicao.ModoLogin.GOOGLE
+        )
+pagina.run()

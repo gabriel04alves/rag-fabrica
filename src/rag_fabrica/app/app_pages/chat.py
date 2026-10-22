@@ -5,10 +5,10 @@ from datetime import datetime
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, estado_vazio, falha
+from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, estado_vazio, falha, menus_da_barra
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import NOME_CLASSE, faixa_de_data, filtrar_conversas
-from rag_fabrica.composicao import FUSO
+from rag_fabrica.composicao import FUSO, ModoLogin
 from rag_fabrica.dominio import (
     TAMANHO_COMENTARIO,
     AcessoNegado,
@@ -143,13 +143,16 @@ def lista_de_conversas() -> None:
     conversas = filtrar_conversas(todas, termo)
     if not conversas:
         st.caption("Nenhuma conversa com esse termo." if todas else "As suas conversas aparecem aqui.")
+        return
     agora, faixa = datetime.now(FUSO), None
+    # Com rolagem própria, para os menus do fim da barra ficarem à vista.
+    lista = st.container(height=420, border=False)
     for conversa in conversas:
         if (atual := faixa_de_data(conversa.criada_em, agora)) != faixa:
             faixa = atual
-            st.caption(faixa)
+            lista.caption(faixa)
         # Uma linha por conversa, alinhada à esquerda; o título longo termina em reticências.
-        st.button(
+        lista.button(
             conversa.titulo,
             key=f"conversa-{conversa.id}",
             help=f"{conversa.projeto} · aberta em {conversa.criada_em.astimezone(FUSO):%d/%m/%Y %H:%M}",
@@ -173,8 +176,8 @@ if st.session_state.conversa_id is not None:
         st.session_state.conversa_id = None
         st.error(str(erro), icon=ICONES["erro"])
 
-# A barra lateral: nova conversa, o escopo e as conversas (SPEC-030).
-projetos, por_nome, escolhidos = {}, {}, []
+# A barra lateral, como nas interfaces de chat conhecidas: nova conversa, busca, conversas
+# e, no fim, os menus Admin e da conta (SPEC-030). Fica antes de qualquer `st.stop()`.
 with st.sidebar:
     st.button(
         "Nova conversa",
@@ -184,29 +187,16 @@ with st.sidebar:
         width="stretch",
         type="primary" if conversa is None else "secondary",
     )
-    if conversa is not None:
-        # O escopo é fixo: para trocar, abre-se outra conversa (B3).
-        st.caption(
-            f":material/folder: {conversa.projeto} · "
-            + ", ".join(r.nome_completo for r in conversa.repositorios)
-        )
-        st.caption(FIXO)
-    else:
-        projetos = {p.nome: p for p in casos.listar_projetos(usuario)}
-        if projetos:
-            projeto = projetos[st.selectbox("Projeto", list(projetos), placeholder=ESCOLHA)]
-            por_nome = {r.repositorio.nome_completo: r for r in casos.escopo_do_projeto(usuario, projeto)}
-            if por_nome:
-                escolhidos = st.multiselect(
-                    "Repositórios", list(por_nome), default=list(por_nome), key=f"escopo-{projeto.id}",
-                    placeholder=ESCOLHAS,
-                )
-                st.caption(FIXO)
-    st.divider()
     lista_de_conversas()
+    menus_da_barra(sessao.nome_atual(), usuario.e_admin, casos.modo_login is ModoLogin.GOOGLE)
 
 if conversa is not None:
     st.title(conversa.titulo)
+    # O escopo é fixo: para trocar, abre-se outra conversa (B3).
+    st.caption(
+        f":material/folder: {conversa.projeto} · "
+        + ", ".join(r.nome_completo for r in conversa.repositorios)
+    )
     votos = casos.feedback_da_conversa(usuario, conversa.id)
     for mensagem in mensagens:
         consulta_id = mensagem.resposta.consulta_id if mensagem.resposta else None
@@ -218,6 +208,7 @@ if conversa is not None:
 
 st.title("Nova conversa")
 
+projetos = {p.nome: p for p in casos.listar_projetos(usuario)}
 if not projetos:
     if usuario.e_admin:
         estado_vazio(
@@ -230,6 +221,8 @@ if not projetos:
         estado_vazio("Sem projetos", "Nenhum projeto está liberado para você. Peça acesso a um admin.")
     st.stop()
 
+projeto = projetos[st.selectbox("Projeto", list(projetos), placeholder=ESCOLHA)]
+por_nome = {r.repositorio.nome_completo: r for r in casos.escopo_do_projeto(usuario, projeto)}
 if not por_nome:
     if usuario.e_admin:
         estado_vazio(
@@ -245,13 +238,18 @@ if not por_nome:
         )
     st.stop()
 
+escolhidos = st.multiselect(
+    "Repositórios", list(por_nome), default=list(por_nome), key=f"escopo-{projeto.id}",
+    placeholder=ESCOLHAS,
+)
+st.caption(FIXO)
 if escolhidos:
     st.caption(
         ":material/lightbulb: Pergunte onde algo está, como fazer, por que foi decidido assim ou quem "
         "trabalhou nisso. A resposta cita as fontes; sem evidência, o assistente avisa que não encontrou."
     )
 else:
-    st.caption(":material/info: Escolha ao menos um repositório na barra lateral para perguntar.")
+    st.caption(":material/info: Escolha ao menos um repositório para perguntar.")
 
 if pergunta := st.chat_input(**PERGUNTA, disabled=not escolhidos):
     mostrar(PapelMensagem.USUARIO.value, pergunta)

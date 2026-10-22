@@ -67,11 +67,11 @@ def app(monkeypatch):
 def test_projeto_com_dois_repositorios_no_seletor_de_escopo(app):
     at = app(_servicos("x"))
     assert not at.exception
-    # O escopo da conversa nova fica na barra lateral; o corpo, com a conversa (SPEC-030, R3).
-    assert at.sidebar.selectbox[0].label.endswith("Projeto")
-    assert at.sidebar.selectbox[0].options == ["Portal", "Vazio"]
-    assert at.sidebar.multiselect[0].value == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
-    assert not at.main.selectbox and not at.main.multiselect
+    # O escopo da conversa nova fica no corpo do chat; a barra lateral é da navegação (SPEC-030, R3).
+    assert at.main.selectbox[0].label.endswith("Projeto")
+    assert at.main.selectbox[0].options == ["Portal", "Vazio"]
+    assert at.main.multiselect[0].value == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
+    assert not at.sidebar.selectbox and not at.sidebar.multiselect
 
 
 def _fontes(at):
@@ -104,7 +104,7 @@ def test_fonte_de_issue_mostra_o_rotulo_e_o_link_da_issue(app):
 
 def test_projeto_sem_repositorio_ingerido_orienta_a_ingestao(app):
     at = app(_servicos("x"))
-    at.sidebar.selectbox[0].select("Vazio").run()
+    at.selectbox[0].select("Vazio").run()
     assert not at.exception
     assert at.info[0].proto.title == "Projeto sem índice"
     assert "Admin › Repositórios" in at.info[0].value
@@ -188,12 +188,12 @@ def test_conversa_fica_na_barra_lateral_e_reabre_com_o_historico(app):
     [botao] = [b for b in at.sidebar.button if b.key and b.key.startswith("conversa-")]
     assert botao.label == "Onde fica o login?"
     at.sidebar.button[0].click().run()  # Nova conversa
-    assert at.sidebar.selectbox[0].label.endswith("Projeto")
+    assert at.main.selectbox[0].label.endswith("Projeto")
     at.button(key=botao.key).click().run()
     assert not at.exception
     assert at.title[0].value == "Onde fica o login?"
     assert "O login está em `login` [1]." in [m.value for m in at.markdown]
-    assert any("Portal · fabrica-ifc/portal" in c.value for c in at.sidebar.caption)
+    assert any("Portal · fabrica-ifc/portal" in c.value for c in at.main.caption)
 
 
 def test_acompanhamento_reescreve_com_o_historico_e_o_escopo_fica_fixo(app):
@@ -418,7 +418,6 @@ def test_conversas_vem_da_mais_recente_e_a_busca_filtra(app):
     # Lista plana, da mais recente, com o cabeçalho da data, sem agrupar por projeto (R1, R2).
     assert _conversas(at) == ["Quem fez a tela?", "Onde fica o login?"]
     legendas = [c.value for c in at.sidebar.caption]
-    assert ":material/folder: Portal" not in legendas
     assert {"Hoje", "Ontem", "Últimos 7 dias", "Mais antigas"} & set(legendas)
     busca = at.sidebar.text_input(key="busca-conversas")
     assert busca.proto.type == busca.proto.SEARCH
@@ -441,9 +440,9 @@ def test_faixa_de_data_das_conversas():
     assert faixa_de_data(datetime(2026, 9, 1, 9, 0, tzinfo=UTC), agora) == "Mais antigas"
 
 
-def test_conversa_aberta_mostra_o_escopo_fixo_na_barra_lateral(app):
+def test_conversa_aberta_mostra_o_escopo_fixo_abaixo_do_titulo(app):
     at = app(_servicos("O login está em `login` [1]."))
     at.chat_input[0].set_value("Onde fica o login?").run()
     assert not at.exception
-    assert not at.sidebar.selectbox and not at.sidebar.multiselect
-    assert any("fixo" in c.value for c in at.sidebar.caption)
+    assert not at.selectbox and not at.multiselect
+    assert any("fabrica-ifc/portal" in c.value for c in at.main.caption)
