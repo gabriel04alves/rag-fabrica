@@ -5,7 +5,7 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-019** (diagramas mermaid nas respostas): tarefas concluídas em 2026-10-21, na branch `feat/019-mermaid`, com o [PR #29](https://github.com/gabriel04alves/rag-fabrica/pull/29) em rascunho. 795 testes e 6 contratos passam. Falta o `/verificar`, com o passo manual do diagrama desenhado numa pergunta de fluxo.
+- **SPEC-019** (diagramas mermaid nas respostas): tarefas concluídas em 2026-10-21, na branch `feat/019-mermaid`, com o [PR #29](https://github.com/gabriel04alves/rag-fabrica/pull/29) em rascunho. 797 testes e 6 contratos passam. A tarefa 6, pedida pelo humano, deixou a nota do diagrama didática e aceita estrutura parcial: "Desenhe um diagrama do projeto" deixou de virar abstenção. Falta o `/verificar`, com o passo manual do diagrama desenhado numa pergunta de fluxo.
   - Gatilho fixo por termos de estrutura ou fluxo (`pede_diagrama`), nota no conteúdo do prompt (as `INSTRUCOES` não mudam), conferência do diagrama em `dominio/diagramas.py`, citações só fora dos blocos mermaid e `st.mermaid_chart` no chat, com o inválido como código.
 - **SPEC-018** (feedback nas respostas) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/018-feedback.md). O [PR #26](https://github.com/gabriel04alves/rag-fabrica/pull/26) está pronto para revisão.
   - Verificada em `dd4e2d9` (747 testes, 6 contratos e o passo manual de votar, comentar, trocar, desmarcar e reabrir) e revisada duas vezes.
@@ -118,3 +118,4 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-21 | Roadmap revisado: SPEC-036 (roteamento de consultas) e 037 (ablação) novas no Bônus, de prioridade baixa e primeiras no corte; coluna `fonte_esperada` na SPEC-004 |
 | 2026-10-21 | SPEC-019 (diagramas mermaid nas respostas) planejada e aprovada |
 | 2026-10-21 | SPEC-019: tarefas concluídas (domínio, gatilho do prompt, citações, chat e docs) |
+| 2026-10-21 | SPEC-019: tarefa 6 (nota do diagrama didática, com estrutura parcial), pedida pelo humano |
