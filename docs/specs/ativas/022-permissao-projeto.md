@@ -102,7 +102,7 @@ O ADR-0016 vira funcionalidade verificável no Cap. 4: o controle de acesso por 
 - [x] 4. Conferência em `IniciarConversa`, `AbrirConversa`, `Perguntar` e `AbrirDocumento`, com os testes de recusa, de RF13 e de RF19
 - [x] 5. Contrato do import-linter (o app não importa o `responder`) e o teste dele
 - [x] 6. Interface: visibilidade, membros e aviso em Admin › Projetos; seletor filtrado no chat e em Admin › Documentos; composição; testes com `AppTest`
-- [ ] 7. Documentos: visão geral (tabela nova, e-mail em `projetos_usuarios`, conferência), passo manual em `testes-manuais/` e fechamento da pendência dos documentos
+- [x] 7. Documentos: visão geral (tabela nova, e-mail em `projetos_usuarios`, conferência), passo manual em `testes-manuais/` e fechamento da pendência dos documentos
 
 ## Verificação
 
@@ -115,3 +115,16 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 ## Desvios e notas
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+
+### Implementação (2026-10-21)
+
+- **`EscopoDoProjeto` também confere a permissão.** O plano não citava esse caso de uso. Ele recebe o usuário e recusa o projeto restrito, para que o seletor do chat não monte o escopo de um projeto que o usuário não vê, nem com uma chamada direta.
+- **Composição e chamadas das páginas na tarefa 3.** Com a assinatura nova de `ListarProjetos` e de `EscopoDoProjeto`, as páginas e a composição mudaram junto, para cada commit manter a suíte verde. A tarefa 6 ficou com os controles de acesso e os testes de interface.
+- **`AbrirConversa` recebe o catálogo.** A conversa de projeto removido ainda abre, como antes; a de projeto que deixou de ser permitido, não.
+- **Passo manual.** Os passos estão em [`testes-manuais/022-permissao-projeto.md`](../../testes-manuais/022-permissao-projeto.md). A linha em "Pendentes" do índice só entra se o humano adiar o passo no `/verificar`.
+- **O catálogo falso não confere o e-mail dos membros.** No SQLite, a chave estrangeira recusa e-mail fora de `usuarios`; nos testes, o caso de uso confere antes.
+
+### Sugestões fora do escopo
+
+- A barra lateral do chat ainda lista o título das conversas de um projeto que deixou de ser permitido; abrir é recusado. Esconder essas conversas ou marcá-las seria um ajuste pequeno de `ListarConversas`.
+- Mostrar, em Admin › Usuários, os projetos restritos de cada pessoa.
