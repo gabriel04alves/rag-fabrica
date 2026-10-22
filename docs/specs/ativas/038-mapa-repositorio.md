@@ -1,0 +1,159 @@
+# SPEC-038: Mapa do repositório na ingestão: estrutura do projeto como ativo A1 citável
+
+- **Status:** Aprovada (2026-10-22)
+- **Tipo:** feat
+- **Requisitos:** RF07, RF06, RF12, RF15, RF18, RNF03
+- **CBBs:** B2, C2
+- **ADRs relacionados:** ADR-0015, ADR-0017
+- **Depende de:** SPEC-024, SPEC-019
+- **Marco:** Melhoria das respostas (2026-10-26)
+- **Branch:** `feat/038-mapa-repositorio`
+- **PR:** preenchido pelo `/implementar`
+
+## Objetivo
+
+Perguntas sobre o projeto inteiro, como "desenhe um diagrama do projeto", passam a achar a estrutura do repositório. Hoje nenhum chunk descreve o todo, e a recuperação por trechos só traz PRs, issues e o `package.json` (consulta 12, revisão da SPEC-019). A ingestão gera, por repositório, um ativo "mapa" determinístico, de classe A1 e citável, antes do congelamento do índice avaliado (SPEC-010).
+
+O mapa sai da captura do ramo padrão, no SHA ingerido, sem LLM:
+
+- a árvore de pastas até uma profundidade fixa, com a contagem de arquivos de cada uma;
+- os arquivos-chave: README, manifestos (`package.json`, `pyproject.toml` e afins), Docker e configurações de build;
+- as extensões predominantes.
+
+Os limites ficam no código, como nos resumos de autoria (A5).
+
+## Fora do escopo
+
+- Mapa por projeto, juntando vários repositórios: a composição do projeto muda no SQLite e o mapa no Chroma ficaria velho.
+- Mapa dos ramos que não são o padrão.
+- Resumo gerado por LLM na ingestão.
+- Grafo de imports ou de dependências por análise estática.
+- Forçar o mapa no `responder` ou dar peso a ele na recuperação. Se o critério do passo manual falhar, isso vira sugestão para outra spec.
+- Mudar o gatilho (`pede_diagrama`) ou a nota de diagrama da SPEC-019.
+- Pergunta de estrutura no golden: pendência própria ("diagrama no golden").
+- Documentos por upload.
+- Reindexar o índice congelado da avaliação: é tarefa da SPEC-010.
+
+## Pronto quando
+
+- [ ] A ingestão gera um ativo mapa por repositório, com a árvore, os arquivos-chave e as extensões dentro dos limites fixos (teste com captura sintética).
+- [ ] A árvore do mapa é a do ramo padrão inteiro, binários incluídos, sem links simbólicos nem submódulos; arquivos que só existem em outro ramo não entram (teste do adaptador git e teste da prata).
+- [ ] O texto do mapa é mascarado (RF18) e determinístico: a mesma captura dá o mesmo texto (teste).
+- [ ] Num repositório grande, o mapa respeita o teto, com "e mais N", e nenhum chunk dele passa do limite de tokens do embedder (teste).
+- [ ] A fonte do mapa é clicável e aponta para a árvore do repositório no SHA ingerido (RF12) (teste do link).
+- [ ] O ativo tem classe A1 e um `tipo_fonte` próprio no metadado, e o catálogo o conta (RF15) (teste).
+- [ ] `uv run rag-worker ingerir <owner/repo> --reprocessar` gera o mapa de novo só a partir do disco, sem rede (comando).
+- [ ] Passo manual: no `fabricaTransparencia` reprocessado, "Desenhe um diagrama do projeto para mim" recupera o mapa entre os trechos, e a resposta traz um diagrama com citação ao mapa, sem abstenção. Registrado em `docs/testes-manuais/`.
+- [ ] Passo manual: três perguntas de "por quê", registradas antes de reprocessar, continuam citando as mesmas fontes A3 depois.
+- [ ] O resumo A5 diz "do repositório", não "de o repositório", o que fecha a pendência "Português do ativo A5" (teste).
+- [ ] `uv run lint-imports` passa (RNF01).
+- [ ] Testes passam.
+
+## Plano
+
+### Decisões do `/plano`
+
+| Decisão | Escolha | Por quê |
+| --- | --- | --- |
+| `tipo_fonte` do mapa | Valor novo, `TipoFonte.MAPA = "mapa"`, classe A1 por `CLASSE_POR_FONTE` | O link é outro (a árvore, não um blob com linhas); `e_arquivo` fica falso, e o mapa não entra em `blobs_distintos` nem em `arquivos_por_classe` (métrica C1 conta arquivos); o relatório e o roteamento (SPEC-036) separam o mapa do código. Fecha o "se" da pendência "Mapa das rotas": o mapa vai para a rota de código. |
+| De onde vem a árvore | Campo novo `Captura.arvore: tuple[str, ...] = ()`, os caminhos de todos os blobs do ramo padrão, preenchido pelo `ColetorGit` a partir do `ls-tree` que ele já roda | `Captura.arquivos` descarta binários e mistura todos os ramos; contar só os textos esconderia pastas de imagens e assets. O `ls-tree` lê o clone em disco, então o `--reprocessar` continua sem rede. Sem árvore (capturas antigas dos testes), não há mapa, como sem `logins` não há A5. |
+| Pastas fora do mapa | As de `DIRETORIOS_IGNORADOS` (dependências e gerados), menos `migrations` | `migrations/` diz a estrutura de um projeto Django; `node_modules/` versionado só faria ruído. |
+| Profundidade e tetos | Árvore até 3 níveis; 35 pastas; 12 arquivos-chave; 8 extensões | Medido nos clones da organização: até 3 níveis, o maior repositório tem 60 pastas (`fabricaPainel_frontEnd`) e a maioria tem menos de 30; com 2 níveis, `src/components/` some dos frontends. Com esses tetos o texto fica em até cerca de 57 linhas, abaixo da janela de 60, e o mapa tende a ser um chunk só. Se passar de 4.000 caracteres, a janela parte com o cabeçalho repetido. |
+| Escolha das pastas acima do teto | Por número de arquivos, decrescente, com empate pela profundidade e depois pelo caminho; exibidas em ordem de caminho, indentadas | A pasta-mãe tem pelo menos tantos arquivos quanto a filha e vence o empate, então nunca aparece filha sem mãe. É o critério dos resumos A5. |
+| Custo de embedding | Um texto por repositório, cerca de 1.000 tokens: umas 46 chamadas para a organização inteira | Medido com `--estimar` no `fabricaTransparencia` na tarefa de reprocessar. |
+
+### Forma do texto
+
+```
+Mapa do repositório fabricadesoftware-ifc/fabricaTransparencia no ramo main (commit abc1234)
+31 arquivos em 12 pastas.
+
+Pastas, até 3 níveis, com o número de arquivos:
+- na raiz: 6 arquivos
+- src/ (20)
+  - src/components/ (8)
+- e mais N pastas
+
+Arquivos-chave:
+- README.md
+- package.json
+- Dockerfile
+
+Extensões mais comuns: .vue (12), .js (8), .json (3), e outras 4
+```
+
+O cabeçalho é a primeira linha. Sem data de ingestão no texto, para a mesma captura dar o mesmo texto.
+
+### Módulos tocados
+
+| Onde | O quê | Serve a |
+| --- | --- | --- |
+| `dominio/modelos.py` | `TipoFonte.MAPA`; `Captura.arvore`; em `Fonte`, `permalink()` dá `<repo>/tree/<sha>` e `rotulo()` dá "mapa do repositório" | RF12, RF15 |
+| `aplicacao/selecao.py` | `CLASSE_POR_FONTE[MAPA] = CODIGO` (a regra da classe fica onde já está) | RF15, C2 |
+| `aplicacao/ativos.py` | `_de_mapa(captura, mascara)`, com as constantes `PROFUNDIDADE_MAPA`, `MAXIMO_PASTAS_MAPA`, `MAXIMO_ARQUIVOS_CHAVE`, `MAXIMO_EXTENSOES`, os nomes e padrões de arquivo-chave e `PASTAS_FORA_DO_MAPA`; chamado por `montar_ativos` quando há árvore. Correção do português em `_de_autoria` | RF07 (estrutura para o diagrama), RF15, RF18, RF13 |
+| `adaptadores/git.py` | `_versoes` também devolve os caminhos do ramo padrão; `capturar` os põe em `Captura.arvore` | RNF03 (o mapa sai do SHA ingerido) |
+| `aplicacao/ingerir.py` | Nada a mudar: `ativos_por_tipo`, `chunks_por_classe` e o metadado do Chroma já são genéricos no `tipo_fonte` | RF15 |
+| `docs/` | `requisitos/funcionais.md` (RF07 e RF15), `arquitetura/visao-geral.md` (prata e `TipoFonte`), memória e pendências | — |
+
+Sem porta nova, sem adaptador novo, sem tabela nem migração, sem dependência nova. Os contratos do import-linter não mudam: o mapa fica na aplicação, sem tecnologia.
+
+### Arquivos-chave
+
+Por nome, em qualquer pasta fora de `PASTAS_FORA_DO_MAPA`, ordenados por profundidade e caminho:
+
+- documentação de entrada: `README*`, `CONTRIBUTING*`;
+- manifestos: `package.json`, `pyproject.toml`, `requirements*.txt`, `setup.py`, `setup.cfg`, `Pipfile`, `manage.py`, `composer.json`, `pom.xml`, `build.gradle*`, `go.mod`, `Cargo.toml`, `Gemfile`;
+- contêiner: `Dockerfile*`, `docker-compose*.y*ml`, `compose.y*ml`;
+- build e configuração: `Makefile`, `Procfile`, `tsconfig.json`, `vite.config.*`, `vue.config.*`, `nuxt.config.*`, `next.config.*`, `webpack.config.*`, `angular.json`, `quasar.config.*`, e os arquivos de `.github/workflows/`.
+
+### Como cada critério será verificado
+
+| Critério | Verificação |
+| --- | --- |
+| Mapa com árvore, chave e extensões | `tests/aplicacao/test_mapa.py`, captura sintética com pastas, binário e arquivos-chave |
+| Ramo padrão, binários, sem links | `tests/adaptadores/test_git.py` com repositório git local (arquivo binário, link simbólico, arquivo só noutro ramo); teste da prata com `arvore` |
+| Mascarado e determinístico | Caminho com padrão de credencial sai mascarado; duas chamadas dão o mesmo texto; ordem dos arquivos embaralhada dá o mesmo texto |
+| Teto e "e mais N" | Captura com 500 pastas e 50 arquivos-chave; cada chunk em `janelas_com_cabecalho` fica dentro de `JANELA_PADRAO.max_caracteres` |
+| Link da fonte | `tests/dominio/test_modelos.py`: `permalink()` e `rotulo()` do `TipoFonte.MAPA` |
+| Classe A1, `tipo_fonte`, catálogo | `tests/aplicacao/test_ingerir.py`: `ativos_por_tipo[MAPA] == 1`, chunk com classe `CODIGO` e `tipo_fonte` `mapa` no índice falso; `tests/adaptadores/test_chroma.py`: o metadado volta como `MAPA` |
+| `--reprocessar` sem rede | `uv run rag-worker ingerir fabricadesoftware-ifc/fabricaTransparencia --reprocessar`, com a saída mostrando `mapa: 1` |
+| Passos manuais | `docs/testes-manuais/038-mapa-repositorio.md`, com as três perguntas de "por quê" e as fontes antes, e depois do reprocessamento |
+| Português do A5 | `tests/aplicacao/test_autoria_ingestao.py` (ou o teste existente do A5) confere "Autoria do repositório" e "no repositório" |
+| Fronteiras e testes | `uv run lint-imports` e `uv run pytest` |
+
+### Métrica da avaliação e CBB
+
+- **C2 (classificação):** o mapa é classificado A1 pela origem, como os demais.
+- **B2 (recuperação):** o mapa entra no top-k das perguntas de estrutura (consulta 12). Não é medido isoladamente (iteração de construção da DSR, roadmap de 2026-10-22), mas muda o índice congelado da SPEC-010.
+
+### Riscos
+
+| Risco | Mitigação |
+| --- | --- |
+| O mapa (A1) disputa vaga no top-k com A2 e A3 em perguntas que não são de estrutura, e muda o Recall@k | Passo manual das três perguntas de "por quê"; a pendência "Classes presentes em cada configuração" já pede declarar as classes por configuração, e o mapa entra na lista. A ablação "RAG sem A3" mantém o mapa. |
+| O mapa não é recuperado pela pergunta de diagrama (a busca é por semelhança, e o texto do mapa é lista de caminhos) | O cabeçalho diz "Mapa do repositório … pastas, arquivos-chave", palavras próximas de "estrutura do projeto". Se o passo manual falhar, forçar o mapa vira sugestão para outra spec (fora do escopo). |
+| A correção do A5 e o mapa mudam o texto embeddado: só valem depois de reingerir | Reprocessar o `fabricaTransparencia` aqui; os demais na reindexação da SPEC-010. |
+| `Captura` com campo novo quebra fakes | Padrão `()`; sem árvore, sem mapa. |
+
+## Tarefas
+
+1. [ ] Domínio: `TipoFonte.MAPA`, `Captura.arvore`, `permalink()` para a árvore no SHA e `rotulo()` "mapa do repositório"; `CLASSE_POR_FONTE[MAPA] = CODIGO`. Testes em `test_modelos.py` e `test_selecao.py`.
+2. [ ] Adaptador git: `capturar` preenche `Captura.arvore` com os caminhos do ramo padrão, binários incluídos, sem links simbólicos nem submódulos. Teste em `test_git.py`.
+3. [ ] Prata: `_de_mapa` em `aplicacao/ativos.py`, com árvore, arquivos-chave, extensões, tetos, máscara e determinismo, chamado por `montar_ativos` quando há árvore. Testes em `tests/aplicacao/test_mapa.py`, inclusive o teto por chunk.
+4. [ ] Português do A5 em `_de_autoria`: "Autoria do repositório" e "no repositório". Teste.
+5. [ ] Ingestão e Chroma: teste de que o mapa chega ao índice com classe A1 e `tipo_fonte` `mapa`, conta em `ativos_por_tipo` e volta do metadado do Chroma.
+6. [ ] Antes de reprocessar: fazer as três perguntas de "por quê" no `fabricaTransparencia` e registrar as fontes em `docs/testes-manuais/038-mapa-repositorio.md`.
+7. [ ] Reprocessar o `fabricaTransparencia` (`--estimar` e depois `--reprocessar`), conferir `mapa: 1` e executar os dois passos manuais.
+8. [ ] Docs: `requisitos/funcionais.md` (RF07 e RF15), `arquitetura/visao-geral.md` (prata e `TipoFonte`), pendências ("Português do ativo A5" fechada; "Mapa das rotas" e "Classes presentes em cada configuração" com o mapa) e memória.
+
+## Verificação
+
+Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+
+## Revisão acadêmica
+
+Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+
+## Desvios e notas
+
+Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
