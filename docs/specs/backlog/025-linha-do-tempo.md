@@ -6,7 +6,7 @@
 - **CBBs:** B2, C2
 - **ADRs relacionados:** ADR-0003, ADR-0009, ADR-0017
 - **Depende de:** SPEC-003, SPEC-007
-- **Marco:** Complementos
+- **Marco:** Melhoria das respostas (2026-10-26)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 

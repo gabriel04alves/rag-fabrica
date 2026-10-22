@@ -5,7 +5,7 @@
 - **Requisitos:** RF19, RNF03
 - **CBBs:** B2, B3, Avaliação
 - **ADRs relacionados:** ADR-0003, ADR-0004, ADR-0005
-- **Depende de:** SPEC-004, SPEC-006, SPEC-007, SPEC-008, SPEC-032, SPEC-033, SPEC-038, `pendência: Gerador`, `pendência: Calibração do limiar sem vazamento`
+- **Depende de:** SPEC-004, SPEC-006, SPEC-007, SPEC-008, SPEC-032, SPEC-033, SPEC-038, SPEC-025, SPEC-020 (ou o adiamento dela registrado), `pendência: Gerador`, `pendência: Calibração do limiar sem vazamento`
 - **Marco:** Avaliação (2026-11-01)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`

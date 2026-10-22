@@ -5,26 +5,28 @@
 - **Requisitos:** Bônus dos requisitos funcionais; toca RF06 e RF09 (peso entre busca léxica e vetorial)
 - **CBBs:** B2
 - **ADRs relacionados:** ADR-0008, ADR-0010
-- **Depende de:** SPEC-007, SPEC-010, SPEC-031
-- **Marco:** Bônus
+- **Depende de:** SPEC-007
+- **Marco:** Melhoria das respostas (2026-10-26)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
 ## Objetivo
 
-A recuperação combina BM25, pelo FTS5 do mesmo SQLite, com a busca vetorial, sem refazer os embeddings, o que ajuda nas perguntas com identificadores de código. Só entra se o núcleo fechar até 2026-10-25 e antes das rodadas finais da avaliação.
+A recuperação combina BM25, pelo FTS5 do mesmo SQLite, com a busca vetorial, sem refazer os embeddings, o que ajuda nas perguntas com identificadores de código. Fica atrás da flag `BUSCA_HIBRIDA`, para que a SPEC-031 meça a recuperação com e sem ela no mesmo índice congelado. Roadmap de 2026-10-22: sai do Bônus para o marco Melhoria das respostas, antes do congelamento (SPEC-010); se não fechar até 2026-10-26, volta ao Bônus.
 
 ## Fora do escopo
 
 - Comparação de embeddings ou de chunkings (fora do escopo dos requisitos).
 - Banco ou índice novo além do SQLite.
+- A comparação com e sem a busca híbrida: é critério da SPEC-031, sobre a rodada congelada.
 
 ## Pronto quando
 
 - [ ] Os chunks indexados também vão para uma tabela FTS5 no SQLite, escrita só pelo worker (teste).
 - [ ] O `responder` junta os resultados léxicos e vetoriais com um peso definido no perfil (RF09, teste).
 - [ ] Ativar a busca híbrida não refaz os embeddings (teste com adaptador falso que conta as chamadas).
-- [ ] O relatório da SPEC-031 compara recall@k e MRR com e sem a busca híbrida.
+- [ ] A flag `BUSCA_HIBRIDA` (on/off), lida na composição, troca o modo sem outra mudança de código; desligada, o `responder` se comporta como antes (teste de regressão).
+- [ ] Cada consulta e cada rodada registram se a busca híbrida estava ligada e o peso usado (RNF03, teste).
 - [ ] `uv run lint-imports` passa (RNF01).
 - [ ] Testes passam.
 
