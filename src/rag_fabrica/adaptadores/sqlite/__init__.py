@@ -45,6 +45,7 @@ from rag_fabrica.dominio import (
     TipoJob,
     UsuarioCadastrado,
     VersaoDocumento,
+    Visibilidade,
     Voto,
 )
 
@@ -409,9 +410,28 @@ class CatalogoSqlite(_Banco):
         with closing(self._conectar()) as conexao, conexao:
             conexao.execute("DELETE FROM projetos WHERE id = ?", (projeto_id,))
 
+    def definir_acesso(
+        self, projeto_id: int, visibilidade: Visibilidade, membros: Sequence[str]
+    ) -> None:
+        """Troca a visibilidade e substitui os membros, numa transação só."""
+        try:
+            with closing(self._conectar()) as conexao, conexao:
+                conexao.execute(
+                    "UPDATE projetos SET visibilidade = ? WHERE id = ?", (visibilidade.value, projeto_id)
+                )
+                conexao.execute("DELETE FROM projetos_usuarios WHERE projeto_id = ?", (projeto_id,))
+                conexao.executemany(
+                    "INSERT OR IGNORE INTO projetos_usuarios VALUES (?, ?)",
+                    [(projeto_id, email) for email in membros],
+                )
+        except sqlite3.IntegrityError as erro:
+            raise ValueError("Só usuários cadastrados podem ser membros de um projeto") from erro
+
     def listar_projetos(self) -> list[Projeto]:
         with closing(self._conectar()) as conexao:
-            projetos = conexao.execute("SELECT id, nome FROM projetos ORDER BY nome").fetchall()
+            projetos = conexao.execute(
+                "SELECT id, nome, visibilidade FROM projetos ORDER BY nome"
+            ).fetchall()
             membros = conexao.execute(
                 """
                 SELECT pr.projeto_id, r.owner, r.nome FROM projeto_repositorios pr
@@ -419,11 +439,14 @@ class CatalogoSqlite(_Banco):
                 ORDER BY r.owner, r.nome
                 """
             ).fetchall()
+            pessoas = conexao.execute("SELECT projeto_id, email FROM projetos_usuarios").fetchall()
         return [
             Projeto(
                 p["id"],
                 p["nome"],
                 [Repositorio(m["owner"], m["nome"]) for m in membros if m["projeto_id"] == p["id"]],
+                Visibilidade(p["visibilidade"]),
+                frozenset(u["email"] for u in pessoas if u["projeto_id"] == p["id"]),
             )
             for p in projetos
         ]

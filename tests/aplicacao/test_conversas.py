@@ -16,9 +16,11 @@ from rag_fabrica.dominio import (
     AcessoNegado,
     PapelMensagem,
     Papel,
+    ProjetoNaoPermitido,
     Repositorio,
     RepositorioIndexado,
     Usuario,
+    Visibilidade,
 )
 from tests import fakes
 
@@ -37,7 +39,7 @@ def mundo():
         colecao = f"repo-{repo.nome}__falso-64__x"
         from dataclasses import replace
 
-        chunk = replace(fakes.chunk("a.py", texto), repositorio=repo)
+        chunk = replace(fakes.chunk("a.py", texto), repositorio=repo, autores=(f"dono-{repo.nome}",))
         indice.substituir(colecao, [chunk], embedder.embeddar_documentos([texto]))
         catalogo.registrar_repositorio(RepositorioIndexado(repo, "sha", colecao, {}, QUANDO))
     portal = catalogo.criar_projeto("Portal", QUANDO)
@@ -58,8 +60,9 @@ def mundo():
         "outro": catalogo.projetos[outro.id],
         "iniciar": IniciarConversa(conversas, catalogo, pseudo, relogio),
         "listar": ListarConversas(conversas, pseudo),
-        "abrir": AbrirConversa(conversas, pseudo),
+        "abrir": AbrirConversa(conversas, catalogo, pseudo),
         "perguntar": Perguntar(conversas, catalogo, responder, pseudo, relogio),
+        "responder": responder,
     }
 
 
@@ -177,3 +180,52 @@ def test_mensagem_do_assistente_guarda_o_id_da_consulta(mundo):
     _, mensagens = mundo["abrir"](ANA, conversa.id)
     assert resposta.consulta_id == len(mundo["catalogo"].consultas)
     assert mensagens[1].resposta.consulta_id == resposta.consulta_id
+
+
+def _restringir(mundo, projeto, *membros: Usuario) -> None:
+    mundo["catalogo"].definir_acesso(projeto.id, Visibilidade.RESTRITO, [u.id for u in membros])
+
+
+def test_iniciar_em_projeto_restrito_so_para_membros(mundo):
+    _restringir(mundo, mundo["outro"], ANA)
+    with pytest.raises(ProjetoNaoPermitido):
+        mundo["iniciar"](BETO, mundo["outro"].id, [OUTRO], "login")
+    assert mundo["iniciar"](ANA, mundo["outro"].id, [OUTRO], "login").projeto == "Outro"
+    admin = Usuario("admin@ifc.edu.br", Papel.ADMIN)
+    assert mundo["iniciar"](admin, mundo["outro"].id, [OUTRO], "login").projeto == "Outro"
+
+
+def test_permissao_retirada_vale_na_proxima_interacao(mundo):
+    """A conversa nasceu com permissão; sem ela, não abre nem pergunta (ADR-0016)."""
+    conversa = mundo["iniciar"](ANA, mundo["outro"].id, [OUTRO], "login")
+    mundo["perguntar"](ANA, conversa.id, "login")
+    consultas = len(mundo["catalogo"].consultas)
+    _restringir(mundo, mundo["outro"], BETO)
+    with pytest.raises(ProjetoNaoPermitido):
+        mundo["abrir"](ANA, conversa.id)
+    with pytest.raises(ProjetoNaoPermitido):
+        mundo["perguntar"](ANA, conversa.id, "login")
+    # A recusa vem antes do `responder`: nada foi buscado nem registrado.
+    assert len(mundo["catalogo"].consultas) == consultas
+
+
+def test_quem_sabe_sobre_x_so_ve_os_projetos_permitidos(mundo):
+    """RF13: a autoria do repositório restrito não aparece na conversa do projeto aberto."""
+    _restringir(mundo, mundo["outro"], BETO)
+    mundo["gerador"].resposta = "SEM_EVIDENCIA"
+    conversa = mundo["iniciar"](ANA, mundo["portal"].id, [BACK, FRONT], "quem trabalhou no login?")
+    resposta = mundo["perguntar"](ANA, conversa.id, "quem trabalhou no login?")
+    contexto = " ".join(c[1] for c in mundo["gerador"].chamadas)
+    assert "login do outro" not in contexto
+    assert "dono-outro" not in resposta.autores_sugeridos
+    assert "dono-back" in resposta.autores_sugeridos
+    assert mundo["catalogo"].consultas[-1].repositorios == [BACK.nome_completo, FRONT.nome_completo]
+
+
+def test_responder_nao_confere_a_permissao(mundo):
+    """RF19: a CLI de avaliação chama o `responder` com os projetos do golden, sem usuário membro."""
+    _restringir(mundo, mundo["outro"], BETO)
+    escopo = [r for r in mundo["catalogo"].listar_repositorios() if r.repositorio == OUTRO]
+    resposta = mundo["responder"](ANA, "login", escopo)
+    assert not resposta.abstencao
+    assert mundo["catalogo"].consultas[-1].repositorios == [OUTRO.nome_completo]

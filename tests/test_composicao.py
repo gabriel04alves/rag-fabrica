@@ -68,7 +68,7 @@ def test_monta_worker_e_app(tmp_path):
     assert isinstance(servicos.responder, Responder)
     assert servicos.listar_repositorios() == []
     assert composicao.usuario_local().papel is Papel.ADMIN
-    assert servicos.listar_projetos() == []
+    assert servicos.listar_projetos(composicao.usuario_local()) == []
     assert servicos.listar_conversas(composicao.usuario_local()) == []
     with pytest.raises(ValueError):  # o feedback lê `consultas` do mesmo banco (RF17)
         servicos.avaliar_resposta(composicao.usuario_local(), 1, None)

@@ -60,6 +60,7 @@ from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil, SemearPerfil, parame
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
+    DefinirAcessoProjeto,
     EscopoDoProjeto,
     ListarProjetos,
     RemoverProjeto,
@@ -152,6 +153,7 @@ class ServicosApp:
     escopo_do_projeto: EscopoDoProjeto
     criar_projeto: CriarProjeto
     renomear_projeto: RenomearProjeto
+    definir_acesso_projeto: DefinirAcessoProjeto
     remover_projeto: RemoverProjeto
     associar_repositorios: AssociarRepositorios
     listar_inventario: ListarInventario
@@ -391,6 +393,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
         escopo_do_projeto=EscopoDoProjeto(catalogo),
         criar_projeto=CriarProjeto(catalogo, relogio),
         renomear_projeto=RenomearProjeto(catalogo),
+        definir_acesso_projeto=DefinirAcessoProjeto(catalogo, usuarios),
         remover_projeto=RemoverProjeto(catalogo),
         associar_repositorios=AssociarRepositorios(catalogo),
         listar_inventario=ListarInventario(catalogo),
@@ -407,7 +410,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
         criar_versao_perfil=CriarVersaoPerfil(perfis, relogio),
         iniciar_conversa=IniciarConversa(conversas, catalogo, pseudonimizador, relogio),
         listar_conversas=ListarConversas(conversas, pseudonimizador),
-        abrir_conversa=AbrirConversa(conversas, pseudonimizador),
+        abrir_conversa=AbrirConversa(conversas, catalogo, pseudonimizador),
         perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio, documentos),
         avaliar_resposta=AvaliarResposta(feedbacks, pseudonimizador, relogio),
         feedback_da_conversa=FeedbackDaConversa(feedbacks, conversas, pseudonimizador),
@@ -422,7 +425,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
         desvincular_documento=DesvincularDocumento(documentos),
         listar_documentos=ListarDocumentos(documentos, fila),
         reindexar_documento=ReindexarDocumento(documentos, fila, relogio),
-        abrir_documento=AbrirDocumento(documentos, armazem),
+        abrir_documento=AbrirDocumento(documentos, armazem, catalogo),
         baixar_original=BaixarOriginal(documentos, armazem),
         editar_descricao=EditarDescricao(documentos, fila, relogio),
         enviar_versao=EnviarVersao(documentos, armazem, fila, relogio),

@@ -40,6 +40,7 @@ from rag_fabrica.dominio import (
     Trecho,
     VersaoDocumento,
     UsuarioCadastrado,
+    Visibilidade,
 )
 
 Vetor = list[float]
@@ -200,7 +201,18 @@ class Catalogo(Protocol):
         """Desfaz as associações do projeto; repositórios e índice ficam intactos."""
         ...
 
-    def listar_projetos(self) -> list[Projeto]: ...
+    def definir_acesso(
+        self, projeto_id: int, visibilidade: Visibilidade, membros: Sequence[str]
+    ) -> None:
+        """Troca a visibilidade e substitui os membros pelos e-mails dados (ADR-0016).
+
+        Levanta `ValueError` se um e-mail não está em `usuarios`.
+        """
+        ...
+
+    def listar_projetos(self) -> list[Projeto]:
+        """Com a visibilidade e os membros de cada projeto."""
+        ...
 
 
 @runtime_checkable

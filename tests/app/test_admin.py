@@ -11,13 +11,17 @@ from rag_fabrica import composicao
 from rag_fabrica.app.tabelas import tabela_inventario, tabela_jobs
 from rag_fabrica.dominio import (
     Atividade,
+    Consentimento,
     LinhaInventario,
     Papel,
     Repositorio,
     StatusJob,
     TipoJob,
     Usuario,
+    UsuarioCadastrado,
+    Visibilidade,
 )
+from rag_fabrica.dominio.consentimento import VERSAO_TERMO
 from tests import fakes
 from tests.app.servicos import servicos_falsos
 
@@ -180,6 +184,64 @@ def test_remover_projeto_pede_confirmacao(app, estado):
     assert not at.exception
     assert [p.nome for p in catalogo.listar_projetos()] == ["Hackathon"]
     assert "Portal" not in [s.value for s in at.subheader]
+
+
+BOLSISTA, SAIU = "bolsista@ifc.edu.br", "saiu@ifc.edu.br"
+
+
+def _contas():
+    instante = datetime(2026, 10, 1, tzinfo=UTC)
+    return fakes.UsuariosFalsos(
+        UsuarioCadastrado(
+            composicao.ID_LOCAL, Papel.ADMIN, True, instante, Consentimento(VERSAO_TERMO, instante)
+        ),
+        UsuarioCadastrado(BOLSISTA, Papel.USUARIO, True, instante),
+        UsuarioCadastrado(SAIU, Papel.USUARIO, False, instante),
+    )
+
+
+def _acesso(app, estado):
+    catalogo, fila = estado
+    instante = datetime(2026, 10, 18, tzinfo=UTC)
+    portal = catalogo.criar_projeto("Portal", instante)
+    aberto = catalogo.criar_projeto("Aberto", instante)
+    catalogo.associar(portal.id, [fakes.REPO, FRONT])
+    catalogo.associar(aberto.id, [FRONT])
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila, usuarios=_contas()))
+    at.switch_page(PROJETOS).run()
+    return at, catalogo, portal
+
+
+def _visibilidade(at, projeto):
+    return next(b for b in at.get("button_group") if b.key == f"visibilidade-{projeto.id}")
+
+
+def test_restringir_projeto_e_escolher_os_membros(app, estado):
+    at, catalogo, portal = _acesso(app, estado)
+    assert not at.exception
+    membros = at.multiselect(key=f"membros-{portal.id}")
+    # Só contas ativas sem papel de admin; o admin já vê tudo.
+    assert membros.options == [BOLSISTA] and membros.disabled
+    _visibilidade(at, portal).set_value(Visibilidade.RESTRITO).run()
+    at.multiselect(key=f"membros-{portal.id}").set_value([BOLSISTA])
+    at.button(key=f"acesso-{portal.id}").click().run()
+    assert not at.exception
+    lido = next(p for p in catalogo.listar_projetos() if p.id == portal.id)
+    assert lido.visibilidade is Visibilidade.RESTRITO and lido.membros == {BOLSISTA}
+    assert any("Restrito · 1 membro" in m.value for m in at.markdown)
+
+
+def test_aviso_de_repositorio_restrito_em_projeto_aberto(app, estado):
+    at, catalogo, portal = _acesso(app, estado)
+    def avisos():
+        return [w.value for w in at.warning if "projeto aberto" in w.value]
+
+    assert avisos() == []
+    catalogo.definir_acesso(portal.id, Visibilidade.RESTRITO, [SAIU])
+    at.run()
+    assert avisos() == ["Também em projeto aberto, à vista de todos: fabrica-ifc/portal-front."]
+    # O membro desativado continua na lista enquanto for membro.
+    assert SAIU in at.multiselect(key=f"membros-{portal.id}").options
 
 
 def test_usuario_sem_papel_nao_ve_as_paginas_de_admin(app):

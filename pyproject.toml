@@ -99,3 +99,10 @@ forbidden_modules = [
     "rag_fabrica.aplicacao.indexacao_documentos",
 ]
 allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "A interface pergunta por Perguntar, que confere a permissão do projeto (ADR-0016)"
+type = "forbidden"
+source_modules = ["rag_fabrica.app"]
+forbidden_modules = ["rag_fabrica.aplicacao.responder"]
+allow_indirect_imports = true

@@ -305,17 +305,20 @@ class ReindexarDocumento:
 class AbrirDocumento:
     """O documento e as partes já mascaradas, para a página da citação (RF12, RF18).
 
-    Quem entrou no app abre um documento vinculado a algum projeto; até a
-    permissão por projeto (SPEC-022), todo projeto é aberto.
+    Quem entrou no app abre um documento vinculado a algum projeto que ele vê
+    (ADR-0016); o admin abre qualquer um. Para os outros, o documento sem
+    projeto permitido não existe: a recusa não revela que ele está lá.
     """
 
-    def __init__(self, documentos: Documentos, armazem: ArmazemDocumentos):
+    def __init__(self, documentos: Documentos, armazem: ArmazemDocumentos, catalogo: Catalogo):
         self._documentos = documentos
         self._armazem = armazem
+        self._catalogo = catalogo
 
     def __call__(self, usuario: Usuario, documento_id: int) -> tuple[Documento, list[Parte]]:
         documento = self._documentos.obter(documento_id)
-        if documento is None or not (documento.projetos or usuario.e_admin):
+        permitidos = {p.id for p in self._catalogo.listar_projetos() if p.permitido(usuario)}
+        if documento is None or not (usuario.e_admin or permitidos & set(documento.projetos)):
             raise ValueError(f"Documento {documento_id} não existe")
         return documento, self._armazem.ler_partes(documento.hash)
 

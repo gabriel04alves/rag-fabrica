@@ -10,7 +10,7 @@ from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
 from rag_fabrica.aplicacao.ingerir import Ingerir
-from rag_fabrica.dominio import Discussao, Repositorio, TipoFonte
+from rag_fabrica.dominio import Discussao, Papel, Repositorio, TipoFonte, Visibilidade
 from tests import fakes
 from tests.app.servicos import servicos_falsos
 
@@ -21,7 +21,13 @@ FRONT = Repositorio("fabrica-ifc", "portal-front")
 
 
 def _servicos(
-    resposta: str, ingerido: bool = True, projeto: bool = True, discussoes=(), gerador=None
+    resposta: str,
+    ingerido: bool = True,
+    projeto: bool = True,
+    discussoes=(),
+    gerador=None,
+    papel: Papel = Papel.ADMIN,
+    restritos: bool = False,
 ) -> composicao.ServicosApp:
     embedder, indice, catalogo = fakes.EmbedderFalso(), fakes.IndiceFalso(), fakes.CatalogoFalso()
     if ingerido:
@@ -35,9 +41,14 @@ def _servicos(
     if projeto:
         criado = catalogo.criar_projeto("Portal", fakes.RelogioFalso().agora())
         catalogo.associar(criado.id, [fakes.REPO, FRONT])
-        catalogo.criar_projeto("Vazio", fakes.RelogioFalso().agora())
+        vazio = catalogo.criar_projeto("Vazio", fakes.RelogioFalso().agora())
+    if restritos:
+        sigilo = catalogo.criar_projeto("Sigilo", fakes.RelogioFalso().agora())
+        catalogo.associar(sigilo.id, [FRONT])
+        catalogo.definir_acesso(vazio.id, Visibilidade.RESTRITO, [composicao.ID_LOCAL])
+        catalogo.definir_acesso(sigilo.id, Visibilidade.RESTRITO, ["outra@ifc.edu.br"])
     return servicos_falsos(
-        resposta=resposta, embedder=embedder, indice=indice, catalogo=catalogo, gerador=gerador
+        resposta=resposta, embedder=embedder, indice=indice, catalogo=catalogo, gerador=gerador, papel=papel
     )
 
 
@@ -110,7 +121,7 @@ def test_configuracao_invalida_mostra_erro(app, monkeypatch):
 
 def test_seletor_do_chat_acompanha_a_gestao_dos_projetos(app):
     servicos = _servicos("x")
-    portal, vazio = servicos.listar_projetos()
+    portal, vazio = servicos.listar_projetos(composicao.usuario_local())
     at = app(servicos)
     at.switch_page("app_pages/projetos.py").run()
     at.multiselect(key=f"repos-{portal.id}").set_value(["fabrica-ifc/portal-front"]).run()
@@ -338,3 +349,16 @@ def test_diagrama_com_erro_aparece_como_codigo_sem_quebrar_a_resposta(app):
     assert not any(t.startswith("````mermaid") for t in textos)
     assert "O fluxo do login [1]." in [t.strip() for t in textos]
     assert any("src/login.py" in t for t in textos)
+
+
+
+def test_seletor_lista_so_os_projetos_permitidos(app):
+    """Portal aberto; Vazio restrito ao usuário local; Sigilo restrito a outra pessoa."""
+    at = app(_servicos("x", papel=Papel.USUARIO, restritos=True))
+    assert not at.exception
+    assert at.selectbox[0].options == ["Portal", "Vazio"]
+
+
+def test_admin_ve_todos_os_projetos_no_seletor(app):
+    at = app(_servicos("x", restritos=True))
+    assert at.selectbox[0].options == ["Portal", "Sigilo", "Vazio"]
