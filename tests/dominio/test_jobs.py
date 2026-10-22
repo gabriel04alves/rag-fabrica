@@ -5,13 +5,20 @@ from datetime import UTC, datetime
 import pytest
 
 from rag_fabrica.dominio import (
+    AcessoNegado,
     EstadoRepositorio,
     EtapaIngestao,
     Job,
+    Papel,
     ProgressoIngestao,
+    Projeto,
+    ProjetoNaoPermitido,
     Repositorio,
     StatusJob,
     TipoJob,
+    Usuario,
+    Visibilidade,
+    expostos,
 )
 
 REPO = Repositorio("fabrica-ifc", "portal")
@@ -78,3 +85,31 @@ def test_job_sem_progresso_por_padrao():
     job = _job(StatusJob.PENDENTE)
     assert job.progresso is None
     assert job.progresso_em is None
+
+
+def test_projeto_aberto_por_padrao():
+    projeto = Projeto(1, "Portal", [])
+    assert projeto.visibilidade is Visibilidade.ABERTO
+    assert projeto.membros == frozenset()
+    assert projeto.permitido(Usuario("bolsista@ifc.edu.br", Papel.USUARIO))
+
+
+def test_projeto_restrito_so_para_membros_e_admin():
+    projeto = Projeto(1, "Sigilo", [], Visibilidade.RESTRITO, frozenset({"membro@ifc.edu.br"}))
+    assert projeto.permitido(Usuario("membro@ifc.edu.br", Papel.USUARIO))
+    assert not projeto.permitido(Usuario("outro@ifc.edu.br", Papel.USUARIO))
+    assert projeto.permitido(Usuario("admin@ifc.edu.br", Papel.ADMIN))
+
+
+def test_repositorios_expostos_por_projeto_aberto():
+    privado, comum = Repositorio("org", "privado"), Repositorio("org", "comum")
+    projetos = [
+        Projeto(1, "Sigilo", [privado, comum], Visibilidade.RESTRITO),
+        Projeto(2, "Aberto", [comum]),
+        Projeto(3, "Outro restrito", [privado], Visibilidade.RESTRITO),
+    ]
+    assert expostos(projetos) == {1: [comum]}
+
+
+def test_projeto_nao_permitido_e_acesso_negado():
+    assert issubclass(ProjetoNaoPermitido, AcessoNegado)

@@ -62,6 +62,10 @@ class AcessoNegado(Exception):
     """O usuário não pode fazer o que pediu: falta o papel ou o acesso."""
 
 
+class ProjetoNaoPermitido(AcessoNegado):
+    """O projeto é restrito, e o usuário não está entre os membros (ADR-0016)."""
+
+
 class NaoCadastrado(AcessoNegado):
     """O e-mail não está em `usuarios`."""
 
