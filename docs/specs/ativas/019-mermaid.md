@@ -23,12 +23,12 @@ Perguntas sobre estrutura ou fluxo recebem, além do texto, um diagrama mermaid 
 
 ## Pronto quando
 
-- [ ] O prompt só pede diagrama quando a pergunta é sobre estrutura ou fluxo (teste do montador do prompt).
-- [ ] Uma pergunta sobre um fluxo exibe o diagrama renderizado (RF07; passo manual).
-- [ ] Um diagrama com erro de sintaxe aparece como código, sem quebrar a resposta (teste).
-- [ ] Um número entre colchetes dentro do diagrama não vira citação nem fonte (teste do `responder`).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] O prompt só pede diagrama quando a pergunta é sobre estrutura ou fluxo (teste do montador do prompt).
+- [x] Uma pergunta sobre um fluxo exibe o diagrama renderizado (RF07; passo manual).
+- [x] Um diagrama com erro de sintaxe aparece como código, sem quebrar a resposta (teste).
+- [x] Um número entre colchetes dentro do diagrama não vira citação nem fonte (teste do `responder`).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 Mudança na leitura: entrou o critério das citações. O `responder` lê `[n]` como citação (RF12), e um nó mermaid como `A[1]` viraria fonte.
 
@@ -91,7 +91,21 @@ Um módulo novo no domínio, que separa e confere os diagramas, uma nota a mais 
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**Data:** 2026-10-21. **Commit verificado:** `1b50422`.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| O prompt só pede diagrama em estrutura ou fluxo | `tests/aplicacao/test_prompt.py`: 11 perguntas de estrutura ou fluxo levam a nota; 4 outras não, e o conteúdo fica igual ao de antes; hash das `INSTRUCOES` inalterado | Passou |
+| Pergunta de fluxo exibe o diagrama renderizado | Passo manual no app com o Gemini ("Desenhe um diagrama do projeto para mim", `fabricaTransparencia`): a primeira rodada virou abstenção do modelo; depois da tarefa 6, o diagrama apareceu desenhado, com texto e fontes (confirmado pelo humano) | Passou |
+| Diagrama com erro aparece como código | `tests/dominio/test_diagramas.py` (11 casos inválidos, bloco sem fechamento) e `AppTest` do chat (`code` com o diagrama, legenda, texto e fontes; sem `code` no válido) | Passou |
+| `[n]` no diagrama não vira citação | `tests/aplicacao/test_responder.py::test_colchete_dentro_do_diagrama_nao_vira_citacao` | Passou |
+| `uv run lint-imports` passa | `uv run lint-imports` | Passou |
+| Testes passam | `uv run pytest` | Passou |
+
+```
+================ 797 passed, 1 deselected, 5 warnings in 29.71s ================
+Contracts: 6 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
