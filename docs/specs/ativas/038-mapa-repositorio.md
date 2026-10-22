@@ -141,7 +141,7 @@ Por nome, em qualquer pasta fora de `PASTAS_FORA_DO_MAPA`, ordenados por profund
 2. [x] Adaptador git: `capturar` preenche `Captura.arvore` com os caminhos do ramo padrão, binários incluídos, sem links simbólicos nem submódulos. Teste em `test_git.py`.
 3. [x] Prata: `_de_mapa` em `aplicacao/ativos.py`, com árvore, arquivos-chave, extensões, tetos, máscara e determinismo, chamado por `montar_ativos` quando há árvore. Testes em `tests/aplicacao/test_mapa.py`, inclusive o teto por chunk.
 4. [x] Português do A5 em `_de_autoria`: "Autoria do repositório" e "no repositório". Teste.
-5. [ ] Ingestão e Chroma: teste de que o mapa chega ao índice com classe A1 e `tipo_fonte` `mapa`, conta em `ativos_por_tipo` e volta do metadado do Chroma.
+5. [x] Ingestão e Chroma: teste de que o mapa chega ao índice com classe A1 e `tipo_fonte` `mapa`, conta em `ativos_por_tipo` e volta do metadado do Chroma.
 6. [ ] Antes de reprocessar: fazer as três perguntas de "por quê" no `fabricaTransparencia` e registrar as fontes em `docs/testes-manuais/038-mapa-repositorio.md`.
 7. [ ] Reprocessar o `fabricaTransparencia` (`--estimar` e depois `--reprocessar`), conferir `mapa: 1` e executar os dois passos manuais.
 8. [ ] Docs: `requisitos/funcionais.md` (RF07 e RF15), `arquitetura/visao-geral.md` (prata e `TipoFonte`), pendências ("Português do ativo A5" fechada; "Mapa das rotas" e "Classes presentes em cada configuração" com o mapa) e memória.

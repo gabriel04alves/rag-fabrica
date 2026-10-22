@@ -117,8 +117,10 @@ class ColetorFalso:
         *,
         por_ramo: dict[str, dict[str, str]] | None = None,
         ramos: list[Ramo] | None = None,
+        arvore: tuple[str, ...] = (),
     ):
         self.arquivos = arquivos or {}
+        self.arvore = arvore
         self.sha = sha
         self.por_ramo = por_ramo
         self.ramos = ramos if ramos is not None else (RAMOS if por_ramo else [])
@@ -132,7 +134,7 @@ class ColetorFalso:
         else:
             arquivos = versoes(self.por_ramo)
             sha = next(r.sha for r in self.ramos if r.padrao)
-        return Captura(repositorio=repositorio, sha=sha, arquivos=arquivos, ramos=self.ramos)
+        return Captura(repositorio=repositorio, sha=sha, arquivos=arquivos, ramos=self.ramos, arvore=self.arvore)
 
 
 class RastreadorFalso:
