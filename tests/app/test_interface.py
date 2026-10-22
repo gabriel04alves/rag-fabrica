@@ -53,7 +53,7 @@ def test_remocao_pede_confirmacao_e_diz_o_efeito():
     [secao] = at.expander
     assert secao.label == "Remover projeto"
     assert at.caption[0].value == "Os repositórios ficam no índice."
-    assert at.checkbox(key="confirmar-portal").label == "Confirmo a remoção de Portal"
+    assert at.checkbox(key="confirmar-portal").label == ":material/warning: Confirmo a remoção de Portal"
     botao = at.button(key="remover-portal")
     assert botao.label == "Remover projeto" and botao.disabled
     at.checkbox(key="confirmar-portal").check().run()
@@ -89,3 +89,28 @@ def test_aviso_do_modo_local_e_uma_legenda_com_selo():
     at = AppTest.from_function(_modo_local).run()
     assert len(at.warning) == 0
     assert "Modo local" in at.caption[0].value and "orange-badge" in at.caption[0].value
+
+
+def test_tabela_troca_o_vazio_por_travessao_e_formata_a_data_com_vazio():
+    """O `st.dataframe` mostra "None" no vazio, em inglês e sem opção própria (SPEC-030, R11)."""
+    from datetime import UTC, datetime
+
+    quando = datetime(2026, 10, 21, 15, 30, tzinfo=UTC)
+    args = interface.tabela(
+        [
+            {"Nome": "a", "Partes": 3, "Indexado em": quando, "Criado em": quando},
+            {"Nome": None, "Partes": None, "Indexado em": None, "Criado em": quando},
+        ],
+        "Indexado em",
+        "Criado em",
+    )
+    assert args["hide_index"] is True
+    linhas = args["data"]
+    assert linhas[1]["Nome"] == "—" and linhas[1]["Partes"] == "—"
+    # O número com vazio vira texto alinhado à direita, em vez de cair no "None" do Arrow.
+    assert linhas[0]["Partes"] == "3"
+    assert args["column_config"]["Partes"]["alignment"] == "right"
+    # A data com vazio vira texto já no fuso da Fábrica; a sem vazio segue tipada e formatada.
+    assert (linhas[0]["Indexado em"], linhas[1]["Indexado em"]) == ("21/10/2026 12:30", "—")
+    assert linhas[1]["Criado em"] == quando
+    assert set(args["column_config"]) == {"Criado em", "Partes"}

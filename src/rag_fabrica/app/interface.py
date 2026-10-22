@@ -32,6 +32,34 @@ ICONES = {
     "ir": ":material/arrow_forward:",
 }
 
+# Material Symbols por campo, no começo do rótulo: dizem do que o campo trata (SPEC-030, R8).
+CAMPOS = {
+    "projeto": ":material/folder:",
+    "repositorio": ":material/database:",
+    "documento": ":material/description:",
+    "parte": ":material/bookmark:",
+    "nome": ":material/badge:",
+    "membros": ":material/group:",
+    "visibilidade": ":material/visibility:",
+    "email": ":material/mail:",
+    "papel": ":material/shield_person:",
+    "ativo": ":material/toggle_on:",
+    "conta": ":material/account_circle:",
+    "classe": ":material/category:",
+    "arquivos": ":material/attach_file:",
+    "descricao": ":material/notes:",
+    "comentario": ":material/chat:",
+    "periodo": ":material/date_range:",
+    "confirmar": ":material/warning:",
+    "termo": ":material/policy:",
+}
+
+
+def rotulo(campo: str, texto: str) -> str:
+    """O rótulo visível do campo com o ícone dele; o texto continua sendo o nome do campo."""
+    return f"{CAMPOS[campo]} {texto}"
+
+
 # As páginas de admin, no menu "Configurações", na ordem do caminho do admin (SPEC-030).
 PAGINAS_ADMIN = [
     ("app_pages/repositorios.py", "Repositórios", ":material/database:"),
@@ -51,6 +79,40 @@ ESCOLHAS = "Escolha uma ou mais opções"
 def colunas_de_data(*nomes: str) -> dict:
     """Datas em dd/mm/aaaa hh:mm, no fuso da Fábrica, em vez de UTC com o deslocamento."""
     return {n: st.column_config.DatetimeColumn(format="DD/MM/YYYY HH:mm", timezone=str(FUSO)) for n in nomes}
+
+
+VAZIO = "—"
+
+
+def tabela(linhas: list[dict], *datas: str) -> dict:
+    """Os argumentos do `st.dataframe`: sem índice, com "—" no vazio e as datas no fuso da Fábrica.
+
+    O `st.dataframe` mostra "None" no vazio, em inglês, e não tem opção para outro texto
+    (SPEC-030, R11). A coluna de data sem vazio segue tipada, com a ordenação de data; a que
+    tem vazio vira texto já formatado.
+    """
+    colunas = {c for linha in linhas for c in linha}
+    com_vazio = {c for c in colunas if any(l.get(c) is None for l in linhas)}
+    # Número com vazio vira texto de propósito, alinhado à direita como número.
+    numeros = {
+        c for c in com_vazio - set(datas)
+        if any(isinstance(l.get(c), int | float) and not isinstance(l.get(c), bool) for l in linhas)
+    }
+
+    def celula(coluna: str, valor):
+        if valor is None:
+            return VAZIO
+        if coluna in datas and coluna in com_vazio:
+            return f"{valor.astimezone(FUSO):%d/%m/%Y %H:%M}"
+        return str(valor) if coluna in numeros else valor
+
+    config = colunas_de_data(*(c for c in datas if c not in com_vazio))
+    config |= {c: st.column_config.TextColumn(alignment="right") for c in numeros}
+    return {
+        "data": [{c: celula(c, v) for c, v in linha.items()} for linha in linhas],
+        "hide_index": True,
+        "column_config": config,
+    }
 
 
 def falha(acao: str) -> str:
@@ -82,7 +144,7 @@ def confirmar_remocao(
     """A remoção no fim do cartão: o efeito, a confirmação e o botão, recolhidos."""
     with st.expander(f"Remover {objeto}", icon=ICONES["remover"]):
         st.caption(efeito)
-        confirmado = st.checkbox(f"Confirmo a remoção de {nome}", key=f"confirmar-{chave}")
+        confirmado = st.checkbox(rotulo("confirmar", f"Confirmo a remoção de {nome}"), key=f"confirmar-{chave}")
         return st.button(
             f"Remover {objeto}",
             icon=ICONES["remover"],

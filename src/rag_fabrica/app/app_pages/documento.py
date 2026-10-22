@@ -7,7 +7,7 @@ só o admin baixa.
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ICONES, estado_vazio
+from rag_fabrica.app.interface import ICONES, estado_vazio, rotulo
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import ROTULO_CLASSE_DOCUMENTO
 from rag_fabrica.dominio import AcessoNegado
@@ -51,7 +51,7 @@ if not partes:
 numeros = [p.numero for p in partes]
 por_numero = {p.numero: p for p in partes}
 numero = st.selectbox(
-    "Parte",
+    rotulo("parte", "Parte"),
     numeros,
     index=numeros.index(pedida) if pedida in por_numero else 0,
     format_func=lambda n: por_numero[n].rotulo or f"parte {n}",

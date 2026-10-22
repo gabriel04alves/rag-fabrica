@@ -73,6 +73,51 @@ def _sem_rotulo(at) -> list[str]:
     return faltam
 
 
+# Os campos de entrada levam um ícone no rótulo que diz do que tratam (SPEC-030, R8). A busca
+# das conversas já traz a lupa dentro do campo; o polegar do feedback é do próprio Streamlit.
+CAMPOS = ("selectbox", "multiselect", "text_input", "text_area", "checkbox", "toggle", "file_uploader", "button_group")
+SEM_ICONE = {"busca-conversas"}
+
+
+def _sem_icone(at) -> list[str]:
+    faltam = []
+    for tipo in CAMPOS:
+        for widget in at.get(tipo):
+            chave = getattr(widget, "key", None) or ""
+            if chave in SEM_ICONE or chave.startswith("feedback-"):
+                continue
+            rotulo = str(getattr(widget, "label", None) or widget.proto.label)
+            if not rotulo.startswith(":material/"):
+                faltam.append(f"{tipo} {rotulo!r}")
+    return faltam
+
+
+def _percorrer(at, documento_id, conferir) -> dict:
+    """Passa pelas telas do app e devolve o que `conferir` achou em cada uma."""
+    telas = {"chat (nova)": conferir(at)}
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    telas["chat (conversa)"] = conferir(at)
+    for pagina in (
+        "app_pages/conta.py", "app_pages/repositorios.py", "app_pages/projetos.py",
+        "app_pages/documentos.py", "app_pages/usuarios.py", "app_pages/painel.py",
+    ):
+        at.switch_page(pagina).run()
+        assert not at.exception, pagina
+        telas[pagina] = conferir(at)
+    at.query_params["id"] = str(documento_id)
+    at.switch_page("app_pages/documento.py").run()
+    assert not at.exception
+    telas["documento"] = conferir(at)
+    return {tela: faltam for tela, faltam in telas.items() if faltam}
+
+
+def test_todo_campo_das_telas_tem_icone_no_rotulo(app):
+    servicos, documento_id = _servicos()
+    at = app(servicos).run()
+    assert not at.exception
+    assert _percorrer(at, documento_id, _sem_icone) == {}
+
+
 def test_todo_widget_das_telas_do_app_tem_rotulo(app):
     servicos, documento_id = _servicos()
     at = app(servicos).run()
@@ -115,6 +160,7 @@ def test_todo_widget_das_telas_de_entrada_tem_rotulo(app, monkeypatch, tela):
     assert not at.exception
     assert at.button, tela  # a tela tem ao menos a sua ação
     assert _sem_rotulo(at) == []
+    assert _sem_icone(at) == []
 
 
 def test_largura_por_tipo_de_tela(app, monkeypatch):

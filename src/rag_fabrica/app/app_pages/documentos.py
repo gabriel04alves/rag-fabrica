@@ -10,7 +10,9 @@ import streamlit as st
 
 from rag_fabrica.aplicacao.documentos import FORMATOS_ACEITOS, TAMANHO_MAXIMO
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, colunas_de_data, confirmar_remocao, estado_vazio
+from rag_fabrica.app.interface import (
+    ESCOLHA, ESCOLHAS, ICONES, confirmar_remocao, estado_vazio, rotulo, tabela,
+)
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import ROTULO_CLASSE_DOCUMENTO, situacao_documento, tabela_documentos
 from rag_fabrica.dominio import DESCRICAO_MAXIMA, AcessoNegado
@@ -34,7 +36,7 @@ st.caption(
 )
 
 projetos = {p.id: p.nome for p in casos.listar_projetos(usuario)}
-CLASSE_POR_ROTULO = {rotulo: classe for classe, rotulo in ROTULO_CLASSE_DOCUMENTO.items()}
+CLASSE_POR_ROTULO = {nome: classe for classe, nome in ROTULO_CLASSE_DOCUMENTO.items()}
 
 if not projetos:
     estado_vazio(
@@ -46,16 +48,16 @@ if not projetos:
     st.stop()
 
 
-def enviar(projeto_id: int | None, arquivos: list, rotulo: str | None, descricao: str) -> None:
+def enviar(projeto_id: int | None, arquivos: list, nome_da_classe: str | None, descricao: str) -> None:
     """Um documento por arquivo; a falha de um não impede os outros."""
-    if not arquivos or rotulo is None or projeto_id is None:
+    if not arquivos or nome_da_classe is None or projeto_id is None:
         st.error("Escolha ao menos um arquivo, o projeto e a classe.", icon=ICONES["erro"])
         return
     enviados, erros = [], []
     for arquivo in arquivos:
         try:
             envio = casos.enviar_documento(
-                usuario, projeto_id, arquivo.name, arquivo.getvalue(), CLASSE_POR_ROTULO[rotulo], descricao
+                usuario, projeto_id, arquivo.name, arquivo.getvalue(), CLASSE_POR_ROTULO[nome_da_classe], descricao
             )
         except ValueError as erro:
             erros.append(f"{arquivo.name}: {erro}")
@@ -75,42 +77,40 @@ def enviar(projeto_id: int | None, arquivos: list, rotulo: str | None, descricao
 with st.expander("Enviar documentos", icon=ICONES["enviar"], expanded=not estados):
     with st.form("enviar", clear_on_submit=True, border=False):
         arquivos = st.file_uploader(
-            "Arquivos",
+            rotulo("arquivos", "Arquivos"),
             accept_multiple_files=True,
             key="arquivos",
             help=f"Aceita {FORMATOS_ACEITOS}, até {TAMANHO_MAXIMO // (1024 * 1024)} MB cada.",
         )
         with st.container(horizontal=True, vertical_alignment="bottom"):
             projeto_envio = st.selectbox(
-                "Projeto", list(projetos), format_func=projetos.get, key="projeto-envio", placeholder=ESCOLHA
+                rotulo("projeto", "Projeto"), list(projetos), format_func=projetos.get, key="projeto-envio", placeholder=ESCOLHA
             )
-            rotulo = st.segmented_control(
-                "Classe", list(CLASSE_POR_ROTULO), default=list(CLASSE_POR_ROTULO)[0], key="classe-envio"
+            classe = st.segmented_control(
+                rotulo("classe", "Classe"), list(CLASSE_POR_ROTULO), default=list(CLASSE_POR_ROTULO)[0], key="classe-envio"
             )
         descricao = st.text_area(
-            "Descrição (opcional)",
+            rotulo("descricao", "Descrição (opcional)"),
             max_chars=DESCRICAO_MAXIMA,
             key="descricao-envio",
             help="Do que trata o documento; ajuda a busca. Vale para todos os arquivos deste envio.",
         )
         enviou = st.form_submit_button("Enviar documentos", icon=ICONES["enviar"])
     if enviou:
-        enviar(projeto_envio, arquivos or [], rotulo, descricao)
+        enviar(projeto_envio, arquivos or [], classe, descricao)
 
 if not estados:
     estado_vazio("Sem documentos", "Nenhum documento enviado. Use o formulário acima para enviar o primeiro.")
     st.stop()
 
 st.dataframe(
-    tabela_documentos(estados, projetos),
-    hide_index=True,
-    column_config=colunas_de_data("Indexado em"),
+    **tabela(tabela_documentos(estados, projetos), "Indexado em"),
     alt="Documentos enviados, com a classe, os projetos e a situação",
 )
 
 por_id = {e.documento.id: e for e in estados}
 escolhido = st.selectbox(
-    "Documento", list(por_id), format_func=lambda i: por_id[i].documento.nome, key="documento", placeholder=ESCOLHA
+    rotulo("documento", "Documento"), list(por_id), format_func=lambda i: por_id[i].documento.nome, key="documento", placeholder=ESCOLHA
 )
 estado = por_id[escolhido]
 documento = estado.documento
@@ -154,7 +154,7 @@ with st.container(border=True):
 
     with st.container(horizontal=True, vertical_alignment="bottom"):
         st.multiselect(
-            "Projetos", list(projetos), default=list(documento.projetos), format_func=projetos.get,
+            rotulo("projeto", "Projetos"), list(projetos), default=list(documento.projetos), format_func=projetos.get,
             key=f"projetos-{documento.id}", placeholder=ESCOLHAS, on_change=_salvar_projetos,
         )
         if st.button(
@@ -169,7 +169,7 @@ with st.container(border=True):
     with st.expander("Editar a descrição", icon=ICONES["renomear"]):
         with st.form(f"descricao-{documento.id}", border=False):
             descricao = st.text_area(
-                "Descrição (opcional)", value=documento.descricao, max_chars=DESCRICAO_MAXIMA,
+                rotulo("descricao", "Descrição (opcional)"), value=documento.descricao, max_chars=DESCRICAO_MAXIMA,
                 key=f"texto-descricao-{documento.id}",
                 help="Vai no início de cada trecho do documento e ajuda a busca; salvar reindexa.",
             )
@@ -182,7 +182,7 @@ with st.container(border=True):
     with st.expander("Enviar versão nova", icon=ICONES["enviar"]):
         with st.form(f"versao-{documento.id}", clear_on_submit=True, border=False):
             arquivo = st.file_uploader(
-                "Versão nova",
+                rotulo("arquivos", "Versão nova"),
                 help=f"Aceita {FORMATOS_ACEITOS}, até {TAMANHO_MAXIMO // (1024 * 1024)} MB. "
                 "Nome, classe e projetos ficam; o worker troca o texto indexado.",
             )

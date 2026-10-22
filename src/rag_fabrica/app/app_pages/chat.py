@@ -5,7 +5,7 @@ from datetime import datetime
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, estado_vazio, falha, menu_da_conta, menu_de_configuracoes
+from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, estado_vazio, falha, rotulo, menu_da_conta, menu_de_configuracoes
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import NOME_CLASSE, faixa_de_data, filtrar_conversas
 from rag_fabrica.composicao import FUSO, ModoLogin
@@ -71,7 +71,7 @@ def avaliacao(consulta_id: int, feedback: Feedback | None) -> None:
         with st.popover("Comentar", icon=":material/chat:", type="tertiary"):
             with st.form(f"comentario-{consulta_id}", border=False):
                 comentario = st.text_area(
-                    "Comentário (opcional)",
+                    rotulo("comentario", "Comentário (opcional)"),
                     value=feedback.comentario,
                     max_chars=TAMANHO_COMENTARIO,
                     placeholder="O que faltou ou ajudou nesta resposta?",
@@ -141,8 +141,10 @@ def _pequeno(texto: str) -> str:
 
 def lista_de_conversas() -> None:
     """As conversas, da mais recente, sob o cabeçalho da data, com a busca por título e projeto."""
+    # A lupa fica dentro do campo (`type="search"`); o rótulo segue para leitores de tela.
     termo = st.text_input(
-        "Buscar conversa", key="busca-conversas", type="search", placeholder="Título ou projeto"
+        "Buscar conversa", key="busca-conversas", type="search", placeholder="Buscar por título ou projeto",
+        label_visibility="collapsed",
     )
     todas = casos.listar_conversas(usuario)
     conversas = filtrar_conversas(todas, termo)
@@ -228,7 +230,7 @@ if not projetos:
         estado_vazio("Sem projetos", "Nenhum projeto está liberado para você. Peça acesso a um admin.")
     st.stop()
 
-projeto = projetos[st.selectbox("Projeto", list(projetos), placeholder=ESCOLHA)]
+projeto = projetos[st.selectbox(rotulo("projeto", "Projeto"), list(projetos), placeholder=ESCOLHA)]
 por_nome = {r.repositorio.nome_completo: r for r in casos.escopo_do_projeto(usuario, projeto)}
 if not por_nome:
     if usuario.e_admin:
@@ -246,7 +248,7 @@ if not por_nome:
     st.stop()
 
 escolhidos = st.multiselect(
-    "Repositórios", list(por_nome), default=list(por_nome), key=f"escopo-{projeto.id}",
+    rotulo("repositorio", "Repositórios"), list(por_nome), default=list(por_nome), key=f"escopo-{projeto.id}",
     placeholder=ESCOLHAS,
 )
 st.caption(FIXO)

@@ -13,7 +13,9 @@ from collections.abc import Callable
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, colunas_de_data, confirmar_remocao, estado_vazio
+from rag_fabrica.app.interface import (
+    ESCOLHA, ESCOLHAS, ICONES, confirmar_remocao, estado_vazio, rotulo, tabela,
+)
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import acao_do_job, resumo_do_erro, tabela_da_organizacao, tabela_jobs, tabela_ramos
 from rag_fabrica.dominio import (
@@ -105,9 +107,7 @@ def painel_jobs() -> None:
     jobs = casos.listar_jobs(usuario, limite=10)
     if jobs:
         st.dataframe(
-            tabela_jobs(jobs),
-            hide_index=True,
-            column_config=colunas_de_data("Criado em", "Concluído em"),
+            **tabela(tabela_jobs(jobs), "Criado em", "Concluído em"),
             alt="Pedidos recentes ao worker e seus status",
         )
     else:
@@ -126,7 +126,7 @@ if not inventario and not estados:
 # Ingerir e reingerir em destaque, antes da tabela: é o que o admin mais faz aqui.
 with st.container(horizontal=True, vertical_alignment="bottom"):
     para_ingerir = st.multiselect(
-        "Repositórios para ingerir",
+        rotulo("repositorio", "Repositórios para ingerir"),
         [l.repositorio.nome_completo for l in inventario if not l.erro],
         key="ingerir",
         placeholder=ESCOLHAS,
@@ -142,9 +142,7 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
 def painel_estado() -> None:
     atuais = casos.estado_dos_repositorios(usuario)
     st.dataframe(
-        tabela_da_organizacao(inventario, atuais),
-        hide_index=True,
-        column_config=colunas_de_data("Ingerido em"),
+        **tabela(tabela_da_organizacao(inventario, atuais), "Ingerido em"),
         alt="Repositórios da organização com a situação no índice, o tamanho, a contagem por classe e o último job",
     )
     for e in atuais:
@@ -162,7 +160,7 @@ painel_estado()
 por_nome = {e.repositorio.nome_completo: e for e in estados}
 levantamento = {l.repositorio.nome_completo: l for l in inventario}
 nomes = [linha["Repositório"] for linha in tabela_da_organizacao(inventario, estados)]
-nome = st.selectbox("Repositório", nomes, key="repositorio", placeholder=ESCOLHA)
+nome = st.selectbox(rotulo("repositorio", "Repositório"), nomes, key="repositorio", placeholder=ESCOLHA)
 repositorio = Repositorio.de_nome_completo(nome)
 estado = por_nome.get(nome) or EstadoRepositorio(repositorio)
 job = estado.ultimo_job
@@ -220,9 +218,7 @@ with st.container(border=True):
         ramos = estado.indexado.ramos
         with st.expander(f"Ramos ({len(ramos)})", icon=":material/account_tree:"):
             st.dataframe(
-                tabela_ramos(ramos),
-                hide_index=True,
-                column_config=colunas_de_data("Último commit"),
+                **tabela(tabela_ramos(ramos), "Último commit"),
                 alt=f"Ramos de {nome} com o SHA da ponta na última ingestão",
             )
 

@@ -205,7 +205,7 @@ def test_projetos_vazio_aponta_o_formulario(app):
     at.switch_page(PROJETOS).run()
     assert not at.exception
     assert at.info[0].proto.title == "Sem projetos"
-    assert at.text_input[0].label == "Nome do projeto novo"
+    assert at.text_input[0].label == ":material/badge: Nome do projeto novo"
 
 
 def test_usuario_sem_papel_nao_ve_as_paginas_de_admin(app):

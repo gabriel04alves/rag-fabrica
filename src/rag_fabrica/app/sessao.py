@@ -12,6 +12,7 @@ from typing import NoReturn
 import streamlit as st
 
 from rag_fabrica import composicao
+from rag_fabrica.app.interface import rotulo
 from rag_fabrica.dominio import (
     AcessoNegado,
     ConsentimentoPendente,
@@ -140,7 +141,7 @@ def _tela_consentimento(casos: composicao.ServicosApp, quem: Identidade) -> None
     st.caption(f"Versão {VERSAO_TERMO}. Leia antes do primeiro uso.")
     with st.container(border=True):
         st.markdown(TERMO)
-    aceito = st.checkbox("Li e concordo com o termo")
+    aceito = st.checkbox(rotulo("termo", "Li e concordo com o termo"))
     with st.container(horizontal=True):
         if st.button("Aceitar e continuar", type="primary", disabled=not aceito, icon=":material/check:"):
             casos.registrar_consentimento(quem.email, quem.verificado, VERSAO_TERMO)

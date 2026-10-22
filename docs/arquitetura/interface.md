@@ -108,6 +108,26 @@ Material Symbols, sempre com texto ao lado. O mapa fica em `interface.ICONES`.
 | pausar / retomar | `pause` / `play_arrow` | pedido na fila (toast) | `schedule` |
 | erro | `error` | sem dados | `inbox` |
 
+## Ícones por campo
+
+Todo campo de entrada leva um ícone no começo do rótulo, que diz do que ele trata: `interface.rotulo("projeto", "Projeto")`. O ícone acompanha o texto; nunca o substitui. A exceção é a busca das conversas, que já traz a lupa dentro do campo (`type="search"`) e tem o rótulo recolhido. O mapa fica em `interface.CAMPOS`.
+
+| Campo | Ícone | Campo | Ícone |
+| --- | --- | --- | --- |
+| projeto | `folder` | e-mail | `mail` |
+| repositório | `database` | papel | `shield_person` |
+| documento | `description` | ativo | `toggle_on` |
+| parte | `bookmark` | conta | `account_circle` |
+| nome | `badge` | classe | `category` |
+| membros | `group` | arquivos | `attach_file` |
+| visibilidade | `visibility` | descrição | `notes` |
+| comentário | `chat` | período | `date_range` |
+| confirmar remoção | `warning` | termo | `policy` |
+
+## Tabelas
+
+`st.dataframe(**interface.tabela(linhas, *datas), alt=...)`: sem índice, com "—" na célula vazia, em vez do "None" do Streamlit, que não tem opção para outro texto. A data sem vazio segue tipada, em dd/mm/aaaa hh:mm no fuso da Fábrica e com a ordenação de data; a coluna de data com vazio vira texto já formatado. O número com vazio vira texto alinhado à direita.
+
 ## Estados vazios
 
 `interface.estado_vazio(titulo, texto, pagina)`: um `st.info` com título, o que falta e o que fazer. Quando o próximo passo é numa página de admin e quem vê é admin, vem também o `st.page_link` para ela. Quem não é admin lê "Peça a um admin..." e não recebe link.

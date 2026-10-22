@@ -76,7 +76,8 @@ def test_mostra_pontas_contagem_e_erro(app, estado):
     tabela = at.dataframe[0].value
     assert list(tabela["Repositório"]) == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
     assert tabela.iloc[0]["Chunks por classe"] == "Código: 5 · Raciocínio: 2"
-    assert tabela.iloc[0]["Ramos"] == 2
+    assert tabela.iloc[0]["Ramos"] == "2"  # a coluna tem vazio: vira texto, com "—" (SPEC-030)
+    assert tabela.iloc[1]["Ramos"] == "—"
     assert tabela.iloc[1]["Erro"] == "collection travada"
     ramos = at.dataframe[1].value  # o selecionado é o primeiro
     assert list(ramos["Ramo"]) == ["main", "dev"]

@@ -7,7 +7,7 @@ interação: desativar uma conta vale na próxima ação da pessoa.
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ICONES, colunas_de_data
+from rag_fabrica.app.interface import ICONES, rotulo, tabela
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import ROTULO_PAPEL, tabela_usuarios
 from rag_fabrica.dominio import AcessoNegado, CadastroInvalido, Papel
@@ -30,9 +30,9 @@ except AcessoNegado as erro:
 # Adicionar fica num formulário de uma linha, separado da edição; Enter no e-mail envia (SPEC-030, R10).
 with st.form("nova-conta", clear_on_submit=True, border=False):
     with st.container(horizontal=True, vertical_alignment="bottom"):
-        email = st.text_input("E-mail da conta nova", key="usuario-email", placeholder="nome@gmail.com")
+        email = st.text_input(rotulo("email", "E-mail da conta nova"), key="usuario-email", placeholder="nome@gmail.com")
         papel = st.segmented_control(
-            "Papel", list(Papel), default=Papel.USUARIO, required=True, format_func=ROTULO_PAPEL.get,
+            rotulo("papel", "Papel"), list(Papel), default=Papel.USUARIO, required=True, format_func=ROTULO_PAPEL.get,
             key="usuario-papel-nova",
         )
         adicionar = st.form_submit_button("Adicionar conta", icon=ICONES["criar"])
@@ -47,9 +47,7 @@ if adicionar:
         contas = casos.listar_usuarios(usuario)
 
 st.dataframe(
-    tabela_usuarios(contas),
-    hide_index=True,
-    column_config=colunas_de_data("Cadastrado em"),
+    **tabela(tabela_usuarios(contas), "Cadastrado em"),
     alt="Contas liberadas, com o papel, se estão ativas e o consentimento",
 )
 por_email = {c.email: c for c in contas}
@@ -73,16 +71,16 @@ if not por_email:
 if st.session_state.get("usuario-conta") not in por_email:
     st.session_state.pop("usuario-conta", None)
 with st.container(border=True):
-    escolha = st.selectbox("Conta", list(por_email), key="usuario-conta")
+    escolha = st.selectbox(rotulo("conta", "Conta"), list(por_email), key="usuario-conta")
     atual = por_email[escolha]
     st.subheader(atual.email, anchor=False)
     # Sem `default=`/`value=`: na recusa, o callback devolve os campos pelo estado.
     st.session_state.setdefault(f"usuario-papel-{atual.email}", atual.papel)
     st.session_state.setdefault(f"usuario-ativo-{atual.email}", atual.ativo)
     st.segmented_control(
-        "Papel", list(Papel), required=True, format_func=ROTULO_PAPEL.get,
+        rotulo("papel", "Papel"), list(Papel), required=True, format_func=ROTULO_PAPEL.get,
         key=f"usuario-papel-{atual.email}", on_change=salvar, args=(atual,),
     )
-    st.toggle("Ativo", key=f"usuario-ativo-{atual.email}", on_change=salvar, args=(atual,))
+    st.toggle(rotulo("ativo", "Ativo"), key=f"usuario-ativo-{atual.email}", on_change=salvar, args=(atual,))
     if erro := st.session_state.pop("usuario-erro", None):
         st.error(erro, icon=ICONES["erro"])

@@ -9,7 +9,9 @@ O projeto é aberto ou restrito aos membros que o admin escolhe (ADR-0016).
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, confirmar_remocao, estado_vazio
+from rag_fabrica.app.interface import (
+    ESCOLHA, ESCOLHAS, ICONES, confirmar_remocao, estado_vazio, rotulo, tabela,
+)
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import ROTULO_VISIBILIDADE, tabela_projetos
 from rag_fabrica.dominio import (
@@ -40,7 +42,7 @@ st.caption(
 # A ação da página: criar, numa linha.
 with st.form("novo_projeto", clear_on_submit=True, border=False):
     with st.container(horizontal=True, vertical_alignment="bottom"):
-        nome = st.text_input("Nome do projeto novo", placeholder="Ex.: Fábrica Transparência")
+        nome = st.text_input(rotulo("nome", "Nome do projeto novo"), placeholder="Ex.: Fábrica Transparência")
         criar = st.form_submit_button("Criar projeto", icon=ICONES["criar"])
 if criar:
     try:
@@ -61,8 +63,7 @@ if not projetos:
 
 documentos = {e.documento.id: e.documento for e in casos.listar_documentos(usuario)}
 st.dataframe(
-    tabela_projetos(projetos, list(documentos.values())),
-    hide_index=True,
+    **tabela(tabela_projetos(projetos, list(documentos.values()))),
     alt="Projetos com o acesso e a quantidade de repositórios e de documentos",
 )
 
@@ -70,7 +71,7 @@ por_id = {p.id: p for p in projetos}
 if st.session_state.get("projeto") not in por_id:
     st.session_state.pop("projeto", None)  # removido ou de outra sessão: volta ao primeiro
 projeto_id = st.selectbox(
-    "Projeto", list(por_id), format_func=lambda i: por_id[i].nome, key="projeto", placeholder=ESCOLHA
+    rotulo("projeto", "Projeto"), list(por_id), format_func=lambda i: por_id[i].nome, key="projeto", placeholder=ESCOLHA
 )
 projeto: Projeto = por_id[projeto_id]
 
@@ -128,7 +129,7 @@ def _salvar_acesso(projeto: Projeto) -> None:
 
 def acesso_do_projeto(projeto: Projeto) -> None:
     st.segmented_control(
-        "Visibilidade",
+        rotulo("visibilidade", "Visibilidade"),
         list(Visibilidade),
         default=projeto.visibilidade,
         format_func=ROTULO_VISIBILIDADE.get,
@@ -141,7 +142,7 @@ def acesso_do_projeto(projeto: Projeto) -> None:
     # Sem `default=`: na recusa, o callback devolve o campo pelo estado.
     st.session_state.setdefault(f"membros-{projeto.id}", sorted(projeto.membros))
     st.multiselect(
-        "Membros",
+        rotulo("membros", "Membros"),
         # Quem foi desativado continua listado enquanto for membro.
         sorted(set(CONTAS) | projeto.membros),
         disabled=not restrito,
@@ -171,13 +172,13 @@ with st.container(border=True):
 
     st.session_state.setdefault(f"nome-{projeto.id}", projeto.nome)
     st.text_input(
-        "Nome", key=f"nome-{projeto.id}", on_change=_renomear, args=(projeto,),
+        rotulo("nome", "Nome"), key=f"nome-{projeto.id}", on_change=_renomear, args=(projeto,),
         help="Enter ou sair do campo grava o nome novo.",
     )
     _erro_do_campo(f"nome-{projeto.id}")
 
     st.multiselect(
-        "Repositórios",
+        rotulo("repositorio", "Repositórios"),
         sorted(set(inventario) | set(atuais)),
         default=atuais,
         key=f"repos-{projeto.id}",
@@ -187,7 +188,7 @@ with st.container(border=True):
         args=(projeto,),
     )
     st.multiselect(
-        "Documentos",
+        rotulo("documento", "Documentos"),
         list(documentos),
         default=vinculados,
         format_func=lambda i: documentos[i].nome,

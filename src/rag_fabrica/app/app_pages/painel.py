@@ -6,7 +6,7 @@ As abstenções apontam lacunas de documentação da Fábrica. O texto da pergun
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import estado_vazio
+from rag_fabrica.app.interface import estado_vazio, rotulo, tabela
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import series_do_painel, tabela_sem_resposta
 from rag_fabrica.dominio import AcessoNegado
@@ -20,7 +20,7 @@ usuario = sessao.usuario_atual()
 
 st.title("Painel")
 
-periodo = st.segmented_control("Período", list(PERIODOS), default="30 dias", required=True, key="periodo")
+periodo = st.segmented_control(rotulo("periodo", "Período"), list(PERIODOS), default="30 dias", required=True, key="periodo")
 
 try:
     painel = casos.painel_de_uso(usuario, PERIODOS[periodo])
@@ -110,9 +110,7 @@ st.caption(
 )
 if painel.sem_resposta:
     st.dataframe(
-        tabela_sem_resposta(painel.sem_resposta),
-        hide_index=True,
-        column_config={"Data": st.column_config.DatetimeColumn(format="DD/MM/YYYY HH:mm")},
+        **tabela(tabela_sem_resposta(painel.sem_resposta), "Data"),
         alt="Consultas que terminaram em abstenção, com data, projeto, escopo, classes recuperadas e via",
     )
 else:
