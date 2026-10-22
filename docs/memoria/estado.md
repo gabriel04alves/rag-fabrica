@@ -5,8 +5,9 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-019** (diagramas mermaid nas respostas): tarefas concluídas em 2026-10-21, na branch `feat/019-mermaid`, com o [PR #29](https://github.com/gabriel04alves/rag-fabrica/pull/29) em rascunho. 797 testes e 6 contratos passam. A tarefa 6, pedida pelo humano, deixou a nota do diagrama didática e aceita estrutura parcial: "Desenhe um diagrama do projeto" deixou de virar abstenção. Falta o `/verificar`, com o passo manual do diagrama desenhado numa pergunta de fluxo.
-  - Gatilho fixo por termos de estrutura ou fluxo (`pede_diagrama`), nota no conteúdo do prompt (as `INSTRUCOES` não mudam), conferência do diagrama em `dominio/diagramas.py`, citações só fora dos blocos mermaid e `st.mermaid_chart` no chat, com o inválido como código.
+- **SPEC-019** (diagramas mermaid nas respostas) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/019-mermaid.md). O [PR #29](https://github.com/gabriel04alves/rag-fabrica/pull/29) está pronto para revisão.
+  - Verificada em `1b50422` (797 testes, 6 contratos e o passo manual do diagrama no app) e revisada: sem ajuste de código, três pendências novas (nota do diagrama e fidelidade, diagrama no golden e nas métricas, mapa do repositório).
+  - Gatilho fixo por termos de estrutura ou fluxo (`pede_diagrama`), nota didática no conteúdo do prompt (as `INSTRUCOES` não mudam), conferência do diagrama em `dominio/diagramas.py`, citações só fora dos blocos mermaid e `st.mermaid_chart` no chat, com o inválido como código.
 - **SPEC-018** (feedback nas respostas) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/018-feedback.md). O [PR #26](https://github.com/gabriel04alves/rag-fabrica/pull/26) está pronto para revisão.
   - Verificada em `dd4e2d9` (747 testes, 6 contratos e o passo manual de votar, comentar, trocar, desmarcar e reabrir) e revisada duas vezes.
   - Cada resposta do chat, inclusive a abstenção, tem o polegar e um comentário opcional. O voto fica na tabela `feedback` (migração 15), ligado à consulta, com o id pseudônimo; o núcleo confere o dono e mascara o comentário. O termo de consentimento está na versão 2, e todos aceitam de novo.
@@ -23,7 +24,7 @@ O roadmap de 2026-10-21 foi integrado à `dev` (PR #27), e a SPEC-018 também (P
 
 A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
 
-0. `/verificar` da SPEC-019.
+0. Revisão do PR #29 (SPEC-019) e `/merge`.
 1. Revisão do PR da segunda revisão do roadmap (roteamento de consultas, SPEC-036 e 037) e `/merge`.
 2. Aceitar o ADR-0023 e `/plano 032` (embedder local), que vem antes do congelamento do índice avaliado (SPEC-010).
 3. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
@@ -119,3 +120,5 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-21 | SPEC-019 (diagramas mermaid nas respostas) planejada e aprovada |
 | 2026-10-21 | SPEC-019: tarefas concluídas (domínio, gatilho do prompt, citações, chat e docs) |
 | 2026-10-21 | SPEC-019: tarefa 6 (nota do diagrama didática, com estrutura parcial), pedida pelo humano |
+| 2026-10-21 | SPEC-019 verificada e revisada; três pendências novas |
+| 2026-10-21 | SPEC-019 concluída |

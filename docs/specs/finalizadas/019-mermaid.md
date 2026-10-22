@@ -1,6 +1,6 @@
 # SPEC-019: Diagramas mermaid nas respostas
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-21)
 - **Tipo:** feat
 - **Requisitos:** RF07
 - **CBBs:** B2
