@@ -111,22 +111,87 @@ Sem porta, adaptador, tabela, migração ou dependência nova. O `interface.py` 
 | Escopo crescer com a auditoria | Achado que pede funcionalidade ou dado novo do núcleo vira sugestão |
 | Prazo: a SPEC-030 cede a vez se a avaliação não puder começar até 2026-10-27 | Tarefas pequenas; a auditoria e o tema já entregam valor sozinhos |
 | `AppTest` lento em `/mnt/c` (pendência "Suíte lenta") | Rodar a suíte num disco Linux, como na SPEC-029 |
-| Capturas dependem do ambiente com dados reais | Passo manual em `docs/testes-manuais/030-usabilidade-interface.md` |
+| Capturas dependem do ambiente com dados reais | O agente as faz com a extensão do Chrome, em modo local, sobre uma cópia de `dados/` |
 
 ADR novo: nenhum. Dependência nova: nenhuma.
+
+### Auditoria das telas (tarefa 1, 2026-10-21)
+
+Feita com o código e com o app rodando no Chrome (extensão Claude in Chrome), em modo local, sobre uma cópia de `dados/` (1 projeto, 2 repositórios no índice, 46 no inventário, 16 conversas). As capturas de antes estão em [`docs/capturas/030/antes/`](../../capturas/030/antes/). A tela Entrar foi vista numa segunda instância com `RAG_LOGIN=google`, sem fazer login. A tela Sem acesso e a página Documento sem dados ficaram só na leitura do código.
+
+Referências: **S** = `developing-with-streamlit` (arquivo de `references/`), **U** = `ui-ux-pro-max` (regra de `quick-reference.md` ou busca `--domain ux`).
+
+**Estrutura: onde cada funcionalidade fica**
+
+| # | Achado | Referência | Decisão |
+| --- | --- | --- | --- |
+| E1 | O menu Admin segue a ordem em que as páginas foram criadas (Inventário, Projetos, Repositórios, Documentos, Painel, Usuários), não o caminho do admin. Para o primeiro uso, o caminho é levantar e ingerir, acompanhar o índice, agrupar em projetos, anexar documentos e liberar as pessoas; o painel é o acompanhamento. | U `nav-hierarchy`, `navigation-consistency` | Corrigir (t. 8): Inventário, Repositórios, Projetos, Documentos, Usuários, Painel |
+| E2 | O envio de documentos fica dentro do cartão de cada projeto. A página Documentos, onde o admin procura documentos, só manda voltar a Projetos. Vincular e desvincular existem nas duas páginas, com controles diferentes. | U `empty-nav-state`, `redundant-entry`; S `layouts.md` | Corrigir (t. 6): o envio vai para Documentos, com o projeto escolhido no formulário. No projeto, os documentos viram uma escolha igual à dos repositórios (multiselect e "Salvar documentos") |
+| E3 | Projetos empilha um cartão por projeto, cada um com nome, repositórios e três expanders. Repositórios, Documentos e Usuários seguem outro padrão: tabela no topo, seletor e cartão do item. Com mais projetos, a página vira uma rolagem longa. | U `navigation-consistency`, `progressive-disclosure` | Corrigir (t. 6): tabela-resumo, seletor e cartão do projeto escolhido; "Criar projeto" vira formulário de uma linha |
+| E4 | O inventário não diz quais repositórios já estão no índice; o admin precisa abrir Repositórios para saber. | U `redundant-entry` | Corrigir (t. 7): coluna "No índice", juntando `listar_inventario` e `estado_dos_repositorios` na página, sem dado novo do núcleo |
+| E5 | Em Repositórios, as ações (Sincronizar, Reindexar, Pausar) ficam abaixo de uma tabela de 56 ramos: o admin rola para agir. | S `layouts.md` (ordem), U `content-priority` | Corrigir (t. 6): no cartão, nome e situação no topo, ações logo abaixo, ramos num expander |
+
+**Transversais**
+
+| # | Achado | Referência | Decisão |
+| --- | --- | --- | --- |
+| T1 | Sem tema. A primária padrão `#FF4B4B` com texto branco tem 3,30:1 (abaixo de 4,5:1), e o vermelho em "Nova conversa", nos chips dos multiselects e em "Salvar" se lê como erro ou ação destrutiva. | U `color-contrast`, `color-semantic`; S `theme.md` | Corrigir (t. 3): primária azul, testada nos dois modos |
+| T2 | O botão "Deploy" e o menu de desenvolvedor aparecem no topo, sem uso para quem consulta. | S `theme.md`, `cli.md` | Corrigir (t. 3): `client.toolbarMode = "minimal"` |
+| T3 | Uma exceção não tratada mostra o traceback (`client.showErrorDetails` padrão `full`), o que pode expor caminho e dado (RF18). | U `error-clarity` | Corrigir (t. 3): `showErrorDetails = "none"`; os erros esperados seguem com mensagem própria |
+| T4 | O título de página (2,75rem) pesa mais que o conteúdo, sobretudo em Minha conta e Documentos. | U `font-scale`, `visual-hierarchy` | Corrigir (t. 3): `headingFontSizes` menores no tema |
+| T5 | Todas as páginas no layout centrado: o Inventário mostra 6 de 19 colunas, Repositórios 5 de 9, e o Painel corta a tabela de lacunas. | S `design.md` (page config) | Corrigir (t. 6 e 7): layout largo em Inventário, Repositórios, Documentos e Painel |
+| T6 | Placeholder dos multiselects em inglês ("Choose options"). | RNF06 | Corrigir (t. 5 a 8): `placeholder` em português em todo `selectbox` e `multiselect` |
+| T7 | O aviso do modo local é um `st.warning` amarelo no topo de toda página e disputa a atenção com o título. | S `design.md` ("caption over info") | Corrigir (t. 8): legenda com um selo laranja |
+| T8 | Estados vazios com formatos diferentes. Dizem para onde ir, mas sem link. | U `empty-states`; S `design.md` | Corrigir (t. 4): `estado_vazio` com título, texto e, para o admin, o link da página certa |
+| T9 | Botões sem objeto no rótulo ("Salvar", "Remover") e a mesma ação com ícones diferentes; "Remover" de Projetos sem ícone. | S `design.md` (ícones); U `icon-context` | Corrigir (t. 4 e 6): rótulo verbo + objeto e um mapa de ícones por ação |
+| T10 | As classes aparecem como o valor cru do `Enum`, sem acento ("A2 documentacao", "A3 raciocinio"), no Painel; no envio, como "Documentação (A2)". | RNF06; ADR-0015 | Corrigir (t. 7): um rótulo por classe em `tabelas.py`, com o nome e o código da tese |
+| T11 | A visibilidade do inventário vem como "publico", sem acento. | RNF06 | Corrigir (t. 7): rótulo na tabela |
+
+**Chat**
+
+| # | Achado | Referência | Decisão |
+| --- | --- | --- | --- |
+| C1 | A fonte não mostra a classe. | RF12 | Corrigir (t. 5) |
+| C2 | A lista de fontes tem o mesmo peso da resposta: oito links de duas linhas dobram o tamanho da mensagem, e o nome da organização se repete em cada link. | U `visual-hierarchy`, `whitespace-balance` | Corrigir (t. 5): fontes em legenda (`st.caption`), com o repositório sem a organização, a classe e os autores; continuam visíveis e clicáveis |
+| C3 | O erro inesperado mostra o nome da exceção (`ServerError`). | U `error-clarity`, `error-recovery`; RNF06 | Corrigir (t. 5): mensagem com causa provável e o que fazer |
+| C4 | O `st.chat_input` aceita outra pergunta enquanto a resposta é gerada. | U `loading-buttons`; S `chat-ui.md` (`submit_mode`) | Corrigir (t. 5): `submit_mode="disable"` |
+| C5 | O título "RAG da Fábrica" não bate com o menu "Chat" e não diz em que conversa se está. | U `nav-state-active` | Corrigir (t. 5): "Nova conversa" ou o título da conversa aberta |
+| C6 | Na conversa nova, um vão vazio separa o escopo da caixa de pergunta, sem dizer o que perguntar nem que a resposta cita as fontes. | U `empty-states` | Corrigir (t. 5): orientação curta abaixo do escopo |
+| C7 | Lista de conversas: títulos repetidos, centralizados e quebrando em duas linhas; projeto e data só no tooltip. | U `truncation-strategy`; S `layouts.md` (barra lateral) | Corrigir (t. 5): conversas agrupadas por projeto na barra lateral |
+| C8 | O retorno de carregamento (`st.spinner`) e a abstenção em `st.info`, com ícone próprio, já atendem. | U `loading-indicators`; RF14 | Sem mudança |
+
+**Admin**
+
+| # | Achado | Referência | Decisão |
+| --- | --- | --- | --- |
+| A1 | Repositórios: "Confirmo a remoção" e "Remover" na mesma linha das ações de rotina. | U `destructive-emphasis`, `confirmation-dialogs` | Corrigir (t. 6): expander "Remover repositório" no fim do cartão |
+| A2 | Repositórios: os botões ficam desabilitados durante um job ou com o repositório pausado, sem dizer por quê. | U `disabled-states`, `error-clarity` | Corrigir (t. 6): legenda com o motivo |
+| A3 | Painel: as métricas ficam num contêiner horizontal com larguras desiguais, e os cartões de gráfico têm alturas diferentes. | S `dashboards.md`, `layouts.md` (cartões iguais) | Corrigir (t. 7): colunas com `height="stretch"` |
+| A4 | Painel: as métricas vazias ("–") aparecem antes do aviso "Sem dados". | U `empty-states` | Corrigir (t. 7): o aviso vem antes |
+| A5 | Usuários: atende; "Salvar" sem objeto. | T9 | Corrigir (t. 7) |
+
+**Fora do escopo ou sugestão**
+
+| # | Achado | Decisão |
+| --- | --- | --- |
+| F1 | Perguntas de exemplo em pílulas no chat vazio (S `chat-ui.md`) | Sugestão: depende do golden (SPEC-004) |
+| F2 | Resposta em streaming (`st.write_stream`) | Fora do escopo: muda o `Gerador` e o `responder` |
+| F3 | Escolher o repositório clicando na linha da tabela | Fora: o `AppTest` não simula a seleção de linhas (aprendizados de 2026-10-18) |
+| F4 | Confirmação por `st.dialog` | Fora: o `AppTest` não alcança o botão do diálogo |
+| F5 | Fonte própria (a `ui-ux-pro-max` sugeriu Outfit e Work Sans) | Fora: sem fontes externas |
 
 ## Tarefas
 
 Cada tarefa é um commit; as de código têm teste.
 
-- [ ] 1. Auditoria das doze telas com as duas skills e capturas de antes; tabela de achados nesta spec e o passo manual em `docs/testes-manuais/030-usabilidade-interface.md`.
+- [x] 1. Auditoria das doze telas com as duas skills e capturas de antes; tabela de achados nesta spec, capturas em `docs/capturas/030/antes/`.
 - [ ] 2. Convenções em `docs/arquitetura/interface.md` (disposição por tipo de tela, títulos, ícones, vocabulário, estados vazios, mensagens e confirmação) e o apontador em `visao-geral.md`.
 - [ ] 3. Tema em `src/rag_fabrica/app/.streamlit/config.toml` e `tests/app/test_tema.py` (contraste nos dois modos).
 - [ ] 4. `app/interface.py` com as peças das convenções e os testes delas.
 - [ ] 5. Chat: classe na fonte, abstenção, `submit_mode`, mensagem de falha sem a exceção, título e disposição do escopo; testes.
-- [ ] 6. Projetos, Repositórios e Documentos: layout, estados vazios, rótulos com objeto, ícones e remoção no fim do cartão com confirmação; testes.
-- [ ] 7. Inventário, Painel e Usuários: layout, cartões de métricas iguais, estado vazio antes das métricas e mensagens; testes.
-- [ ] 8. Telas de entrada, Minha conta e Documento: títulos, mensagens e estado vazio; testes.
+- [ ] 6. Projetos, Repositórios e Documentos: layout, tabela, seletor e cartão em Projetos, envio de documentos em Documentos, ações antes dos detalhes em Repositórios, rótulos com objeto, ícones e remoção no fim do cartão com confirmação (E2, E3, E5, T5, T9, A1, A2); testes.
+- [ ] 7. Inventário, Painel e Usuários: layout, coluna "No índice", rótulos das classes e da visibilidade, cartões de métricas iguais, estado vazio antes das métricas e mensagens (E4, T10, T11, A3 a A5); testes.
+- [ ] 8. Navegação, telas de entrada, Minha conta e Documento: ordem do menu Admin, aviso do modo local, títulos, mensagens e estado vazio (E1, T7); testes.
 - [ ] 9. Teste transversal de rótulos nas doze telas, auditoria de depois e capturas de depois.
 
 ## Verificação
@@ -142,3 +207,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
 
 - Sugestão: pílulas com perguntas de exemplo no chat vazio (`chat-ui.md`, "Suggestion chips"). É funcionalidade nova e pede saber que perguntas o índice responde bem; fica para depois do golden (SPEC-004).
+- **Tarefa 1 (2026-10-21):** a pedido do humano no `/implementar`, a auditoria também revisou a estrutura, ou seja, em que página cada funcionalidade fica (achados E1 a E5). Viraram tarefa três mudanças só da interface: o envio de documentos passa para Documentos, Projetos ganha tabela, seletor e cartão como as outras páginas de gestão, e o menu Admin segue o caminho do admin. Nenhuma pede caso de uso, porta ou dado novo do núcleo. As tarefas 6 a 8 foram detalhadas com os achados.
+- **Tarefa 1:** as capturas foram feitas pelo agente, com a extensão do Chrome, e ficam em `docs/capturas/030/`, e não num passo manual em `testes-manuais/`. Foram feitas em modo local, sobre uma cópia de `dados/` no diretório temporário, para não gravar o aceite do termo nem conversas na base real. A pasta `capturas/` entrou no mapa de `docs/README.md`.
