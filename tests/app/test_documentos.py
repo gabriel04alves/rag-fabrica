@@ -231,5 +231,5 @@ def test_chat_cita_o_documento_com_link_para_a_pagina(app):
     at = app(servicos)
     at.chat_input[0].set_value("Como é o plano de deploy no servidor?").run()
     assert not at.exception
-    fontes = next(m.value for m in at.markdown if "documento?id=" in m.value)
+    fontes = next(c.value for c in at.caption if "documento?id=" in c.value)
     assert f"[documentos · Plano.pdf, p. 1](documento?id={envio.documento.id}&parte=1)" in fontes

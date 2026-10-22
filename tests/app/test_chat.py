@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 import streamlit as st
+from streamlit.proto.ChatInput_pb2 import ChatInput
 from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
@@ -71,15 +72,17 @@ def test_projeto_com_dois_repositorios_no_seletor_de_escopo(app):
     assert at.multiselect[0].value == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
 
 
+def _fontes(at, trecho="https://github.com"):
+    return next(c.value for c in at.caption if trecho in c.value)
+
+
 def test_pergunta_volta_com_resposta_e_fonte_clicavel(app):
     at = app(_servicos("O login está em `login` [1]."))
     at.chat_input[0].set_value("Onde fica o login?").run()
     assert not at.exception
-    textos = [m.value for m in at.markdown]
-    assert "O login está em `login` [1]." in textos
-    assert any(
-        "https://github.com/fabrica-ifc/portal/blob/abc123/src/login.py#L1-L1" in t for t in textos
-    )
+    assert "O login está em `login` [1]." in [m.value for m in at.markdown]
+    # As fontes ficam numa legenda: à vista, clicáveis e mais leves que a resposta (SPEC-030).
+    assert "https://github.com/fabrica-ifc/portal/blob/abc123/src/login.py#L1-L1" in _fontes(at)
 
 
 def test_fonte_de_issue_mostra_o_rotulo_e_o_link_da_issue(app):
@@ -88,24 +91,35 @@ def test_fonte_de_issue_mostra_o_rotulo_e_o_link_da_issue(app):
     at = app(_servicos("Travava [1][2][3].", discussoes=[issue]))
     at.chat_input[0].set_value("Por que o login trava?").run()
     assert not at.exception
-    fontes = next(m.value for m in at.markdown if "https://github.com" in m.value)
-    assert "[fabrica-ifc/portal · issue #12](https://github.com/fabrica-ifc/portal/issues/12)" in fontes
-    assert "fabrica-ifc/portal · src/login.py, L1–L1" in fontes
+    fontes = _fontes(at)
+    # O repositório sem a organização, e a classe de cada fonte (RF12).
+    assert "[portal · issue #12](https://github.com/fabrica-ifc/portal/issues/12) · Raciocínio" in fontes
+    assert "[portal · src/login.py, L1–L1](" in fontes and "· Código" in fontes
 
 
 def test_projeto_sem_repositorio_ingerido_orienta_a_ingestao(app):
     at = app(_servicos("x"))
     at.selectbox[0].select("Vazio").run()
     assert not at.exception
+    assert at.info[0].proto.title == "Projeto sem índice"
     assert "Admin › Inventário" in at.info[0].value
+    assert at.page_link[0].proto.label == "Ir para Admin › Inventário"
     assert len(at.chat_input) == 0
 
 
 def test_sem_projeto_orienta_criar(app):
     at = app(_servicos("x", projeto=False))
     assert not at.exception
-    assert "Admin › Projetos" in at.info[0].value
+    assert at.info[0].proto.title == "Sem projetos"
+    assert at.page_link[0].proto.label == "Ir para Admin › Projetos"
     assert len(at.chat_input) == 0
+
+
+def test_sem_projeto_o_usuario_comum_pede_acesso_sem_link_de_admin(app):
+    at = app(_servicos("x", projeto=False, papel=Papel.USUARIO))
+    assert not at.exception
+    assert "Peça acesso a um admin" in at.info[0].value
+    assert len(at.page_link) == 0
 
 
 def test_configuracao_invalida_mostra_erro(app, monkeypatch):
@@ -142,7 +156,9 @@ def test_falha_da_geracao_mostra_erro_e_fica_registrada(app):
     at = app(servicos)
     at.chat_input[0].set_value("Onde fica o login?").run()
     assert not at.exception
-    assert "RuntimeError" in at.error[0].value
+    # A tela não mostra o tipo nem o texto da exceção (RF18, SPEC-030).
+    assert at.error[0].value.startswith("Não consegui responder agora.")
+    assert "RuntimeError" not in at.error[0].value and "429" not in at.error[0].value
     [consulta] = servicos.responder._catalogo.consultas
     assert consulta.erro.startswith("RuntimeError") and consulta.resposta is None
 
@@ -168,8 +184,9 @@ def test_conversa_fica_na_barra_lateral_e_reabre_com_o_historico(app):
     assert at.selectbox[0].label == "Projeto"
     at.button(key=botao.key).click().run()
     assert not at.exception
+    assert at.title[0].value == "Onde fica o login?"
     assert "O login está em `login` [1]." in [m.value for m in at.markdown]
-    assert "Portal" in at.caption[0].value
+    assert any("Portal · fabrica-ifc/portal" in c.value for c in at.caption)
 
 
 def test_acompanhamento_reescreve_com_o_historico_e_o_escopo_fica_fixo(app):
@@ -197,7 +214,7 @@ def test_abstencao_aparece_como_aviso_sem_fontes(app):
     at.chat_input[0].set_value("Qual o cronograma do projeto Zeppelin?").run()
     assert not at.exception
     assert any("evidência suficiente" in i.value for i in at.info)
-    assert not any("https://github.com" in m.value for m in at.markdown)
+    assert not any("https://github.com" in m.value for m in [*at.markdown, *at.caption])
 
 
 def test_fonte_mostra_os_autores(app):
@@ -208,8 +225,7 @@ def test_fonte_mostra_os_autores(app):
     at = app(servicos)
     at.chat_input[0].set_value("Onde fica o login?").run()
     assert not at.exception
-    fontes = next(m.value for m in at.markdown if "https://github.com" in m.value)
-    assert "por @ana, @beto" in fontes
+    assert "por @ana, @beto" in _fontes(at)
 
 
 def test_abstencao_mostra_a_sugestao_de_autores(app):
@@ -334,7 +350,7 @@ def test_diagrama_valido_aparece_desenhado_sem_codigo(app):
     assert "O fluxo do login [1]." in [t.strip() for t in textos]
     assert "Depois, o token." in [t.strip() for t in textos]
     assert not at.code
-    assert any("src/login.py" in t for t in textos)
+    assert "src/login.py" in _fontes(at)
 
 
 def test_diagrama_com_erro_aparece_como_codigo_sem_quebrar_a_resposta(app):
@@ -348,7 +364,7 @@ def test_diagrama_com_erro_aparece_como_codigo_sem_quebrar_a_resposta(app):
     textos = [m.value for m in at.markdown]
     assert not any(t.startswith("````mermaid") for t in textos)
     assert "O fluxo do login [1]." in [t.strip() for t in textos]
-    assert any("src/login.py" in t for t in textos)
+    assert "src/login.py" in _fontes(at)
 
 
 
@@ -362,3 +378,27 @@ def test_seletor_lista_so_os_projetos_permitidos(app):
 def test_admin_ve_todos_os_projetos_no_seletor(app):
     at = app(_servicos("x", restritos=True))
     assert at.selectbox[0].options == ["Portal", "Sigilo", "Vazio"]
+
+
+def test_conversa_nova_tem_titulo_e_orienta_a_pergunta(app):
+    at = app(_servicos("x"))
+    assert not at.exception
+    assert at.title[0].value == "Nova conversa"
+    assert any("A resposta cita as fontes" in c.value for c in at.caption)
+    assert at.multiselect[0].placeholder == "Escolha uma ou mais opções"
+    at.multiselect[0].set_value([]).run()
+    assert any("Escolha ao menos um repositório" in c.value for c in at.caption)
+    assert at.chat_input[0].proto.disabled
+
+
+def test_caixa_de_pergunta_fica_desligada_durante_a_resposta(app):
+    at = app(_servicos("x"))
+    assert at.chat_input[0].proto.submit_mode == ChatInput.SubmitMode.SUBMIT_MODE_DISABLE
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    assert at.chat_input[0].proto.submit_mode == ChatInput.SubmitMode.SUBMIT_MODE_DISABLE
+
+
+def test_conversas_ficam_agrupadas_por_projeto_na_barra_lateral(app):
+    at = app(_servicos("O login está em `login` [1]."))
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    assert [c.value for c in at.sidebar.caption] == [":material/folder: Portal"]

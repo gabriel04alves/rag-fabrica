@@ -19,6 +19,15 @@ from rag_fabrica.dominio import (
 
 ROTULO_PAPEL = {Papel.ADMIN: "Admin", Papel.USUARIO: "Usuário"}
 
+# O nome de cada classe na tela, com acento (RNF06); o código da tese vem à parte.
+NOME_CLASSE = {
+    ClasseAtivo.CODIGO: "Código",
+    ClasseAtivo.DOCUMENTACAO: "Documentação",
+    ClasseAtivo.RACIOCINIO: "Raciocínio",
+    ClasseAtivo.REUNIOES: "Atas e planos",
+    ClasseAtivo.AUTORIA: "Autoria",
+}
+
 
 def _periodos(atividades: dict[str, Atividade]) -> str:
     return " · ".join(f"{p}: {a.commits}/{a.contribuidores}" for p, a in atividades.items())
