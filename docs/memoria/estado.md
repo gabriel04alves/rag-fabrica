@@ -5,7 +5,7 @@
 ## Agora
 
 - Fase: implementação.
-- **SPEC-038** (mapa do repositório na ingestão): tarefas concluídas em 2026-10-24 ([PR #34](https://github.com/gabriel04alves/rag-fabrica/pull/34), rascunho), na branch `feat/038-mapa-repositorio`, spec em [`ativas/`](../specs/ativas/038-mapa-repositorio.md). Retomada com o replanejamento pedido pelo humano: o mapa de cada repositório do escopo vai para o contexto de toda resposta com evidência (`IndiceVetorial.mapa`), sem contar como evidência nem entrar em `consultas.trechos`, e a regra do diagrama foi para as `INSTRUCOES`, sem o gatilho `pede_diagrama` da SPEC-019. Passos manuais repetidos (consultas 48 a 52): diagrama com citação ao mapa; as três de "por quê" citam as mesmas fontes A3. 884 testes, 7 contratos. O hash das `INSTRUCOES` mudou.
+- **SPEC-038** (mapa do repositório na ingestão): concluída em 2026-10-24 e em [`finalizadas/`](../specs/finalizadas/038-mapa-repositorio.md). Retomada com o replanejamento pedido pelo humano: o mapa de cada repositório do escopo vai para o contexto de toda resposta com evidência (`IndiceVetorial.mapa`), sem contar como evidência nem entrar em `consultas.trechos`, e a regra do diagrama foi para as `INSTRUCOES`, sem o gatilho `pede_diagrama` da SPEC-019. Passos manuais repetidos (consultas 48 a 52): diagrama com citação ao mapa; as três de "por quê" citam as mesmas fontes A3. 884 testes, 7 contratos. O hash das `INSTRUCOES` mudou.
 - **SPEC-030** (revisão de estilo e usabilidade da interface): concluída em 2026-10-22 e em [`finalizadas/`](../specs/finalizadas/030-usabilidade-interface.md). O [PR #32](https://github.com/gabriel04alves/rag-fabrica/pull/32) está pronto para revisão. Verificada em `91128af` (880 testes, 7 contratos) e revisada: sem ajuste de código, uma pendência nova (medida de usabilidade). As tarefas 10 a 18 vieram da revisão do humano (R1 a R15) e da auditoria com a `ui-ux-pro-max` (U1 a U9).
   - Navegação na barra lateral, como nas interfaces de chat conhecidas: "Configurações" no topo, com as páginas de admin à vista (fora do chat, abaixo de "Voltar ao chat"), conversas com busca e cabeçalhos de data no meio, menu da conta (Perfil, Sair) no fim. Inventário e Repositórios numa página só; campos de edição gravam ao mudar; ícone em todo rótulo; "—" nas células vazias; fontes do chat recolhidas; tema da barra lateral com contraste testado. Capturas em `docs/capturas/030/revisao/`. Suíte: 880 testes verdes.
   - Doze telas, não cinco: a auditoria com as skills `developing-with-streamlit` e `ui-ux-pro-max` decide a disposição, a ordem, a largura e o agrupamento dos elementos, e as convenções vão para `docs/arquitetura/interface.md`.
@@ -31,7 +31,7 @@
 
 Roadmap revisado em 2026-10-22 (branch `docs/roadmap-2026-10-22`): ajuste na ferramenta (F1, F2) separado do método de avaliação (M), com o marco novo Melhoria das respostas (2026-10-26) antes do congelamento ([`specs/README.md`](../specs/README.md)).
 
-1. SPEC-038: `/verificar`, `/revisar` e `/pr`.
+1. SPEC-038: [PR #34](https://github.com/gabriel04alves/rag-fabrica/pull/34) pronto para revisão; depois, `/merge`. Pendências novas: qualidade da resposta, mapa no registro da consulta e a skill no RF07.
 2. Escolher a próxima entrega pelo ambiente ([ordem de execução](../specs/README.md)).
 3. Aceitar o ADR-0023 e `/plano 032` (embedder local); depois `/plano 025` (linha do tempo) e `/plano 020` (busca híbrida, com a flag). O que não fechar até 2026-10-26 vai para depois da avaliação.
 4. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25 e escrever as perguntas do golden (SPEC-004).
@@ -137,3 +137,4 @@ Roadmap revisado em 2026-10-22 (branch `docs/roadmap-2026-10-22`): ajuste na fer
 | 2026-10-22 | SPEC-030 concluída: tema, navegação na barra lateral, Repositórios com o inventário, gravar ao mudar |
 | 2026-10-22 | Roadmap revisado: ferramenta (F1, F2) separada do método de avaliação (M); marco Melhoria das respostas (2026-10-26) com as SPEC-038, 032, 025 e 020 (flag `BUSCA_HIBRIDA`); golden em paralelo |
 | 2026-10-22 | SPEC-038 (mapa do repositório) planejada e aprovada |
+| 2026-10-24 | SPEC-038 concluída (mapa no contexto de toda resposta e diagrama sem gatilho) |

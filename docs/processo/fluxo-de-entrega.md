@@ -42,7 +42,7 @@ A pasta da spec diz onde a entrega está; o campo Status dá o detalhe.
 | --- | --- | --- | --- |
 | [`backlog/`](../specs/backlog/) | Planejada, ainda sem branch | `Rascunho`, `Aprovada` | `/roadmap` cria |
 | [`ativas/`](../specs/ativas/) | Com branch e PR em rascunho abertos | `Rascunho`, `Aprovada`, `Em andamento` | `/plano` e `/hotfix` movem para cá |
-| [`travadas/`](../specs/travadas/) | Pausada por decisão do humano, com branch e PR em rascunho abertos | `Em andamento` (pausada) | O humano pede; `/implementar` devolve para `ativas/` |
+| [`travadas/`](../specs/travadas/) | Pausada por decisão do humano, com branch e PR em rascunho abertos | `Em andamento`  | O humano pede; `/implementar` devolve para `ativas/` |
 | [`finalizadas/`](../specs/finalizadas/) | Verificada, revisada e encerrada | `Concluída`, `Abandonada` | `/pr` move para cá |
 
 - As specs mudam de pasta só com `git mv`, pelos commands, para preservar o histórico.
