@@ -120,5 +120,13 @@ def test_instrucoes_fixas_do_diagrama_e_do_mapa():
     ):
         assert regra in INSTRUCOES
     assert hashlib.sha256(INSTRUCOES.encode()).hexdigest() == (
-        "c5dfea463212638b3715426d01786de664d66e132c354688b7c34485198550de"
+        "7fc7556c74f7c30be4e74c050df825528fa76532fde531003631d8e11953aee0"
     )
+
+
+def test_instrucoes_fixas_do_resumo_cronologico():
+    for regra in (
+        "histórico", "evolução", "o que mudou", "resumo cronológico conciso", "por período",
+        "do primeiro ao último mês", '"linha do tempo"', "em ordem de data",
+    ):
+        assert regra in INSTRUCOES

@@ -120,7 +120,7 @@ Por mês: commits em todos os ramos, PRs integrados e issues abertas e fechadas.
 - [x] 3. Datas nos ativos A3 e nos chunks: issue, PR e commit na prata, `ingerir._chunks`, metadado do Chroma e fonte em `mensagens` (testes de ativos, Chroma e SQLite)
 - [x] 4. Linha do tempo na prata: blocos por mês, períodos que cabem num chunk, títulos mascarados, classe A3 (`test_linha_do_tempo.py`)
 - [x] 5. Ordem cronológica dos trechos A3 no contexto, sem mexer no registro (`test_responder.py`)
-- [ ] 6. Regra fixa de resumo cronológico nas `INSTRUCOES`, com o hash novo (`test_prompt.py`)
+- [x] 6. Regra fixa de resumo cronológico nas `INSTRUCOES`, com o hash novo (`test_prompt.py`)
 - [ ] 7. Documentos: `visao-geral.md` (tipo de fonte, prata, fluxo da pergunta), `requisitos/funcionais.md` (RF12 e RF15), `glossario.md` (linha do tempo), pendência "Classes presentes em cada configuração" e `testes-manuais/025-linha-do-tempo.md`
 - [ ] 8. Passo manual: coletar de novo o `fabricaTransparencia`, perguntar o histórico no chat e conferir meses, citação e link
 
