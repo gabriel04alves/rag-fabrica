@@ -4,7 +4,8 @@ import pytest
 
 from rag_fabrica.aplicacao.chamadas import Chamadas
 from rag_fabrica.dominio.agentes import Esforco, PapelAgente, SituacaoEtapa
-from rag_fabrica.portas import ModeloEscolhido
+from rag_fabrica.aplicacao.chamadas import OrcamentoEsgotado
+from rag_fabrica.portas import CadeiaModelos, ModeloEscolhido, ProvedorIndisponivel
 from tests import fakes
 
 
@@ -88,3 +89,73 @@ def test_modo_simples_registra_o_modo_o_hash_e_as_etapas():
     assert (consulta.modo, consulta.instrucoes_hash, consulta.chamadas) == ("simples", HASH_SIMPLES, 1)
     assert [e.papel for e in consulta.etapas] == [PapelAgente.RESPOSTA]
     assert consulta.plano is None and consulta.veredito is None and consulta.marcas_gerais == 0
+
+
+def _cadeia(*geradores):
+    return CadeiaModelos(tuple(ModeloEscolhido(g, f"m{i}", f"prov:m{i}") for i, g in enumerate(geradores)))
+
+
+def _sobrecarregado():
+    gerador = fakes.GeradorFalso("não deveria")
+    gerador.erro = ProvedorIndisponivel("prov respondeu 503 ao gerar com m0")
+    return gerador
+
+
+def test_sobrecarga_cai_para_o_proximo_modelo_da_cadeia():
+    """SPEC-042: a tentativa que caiu vira etapa `sobrecarga`; a seguinte registra quem respondeu."""
+    primeiro, segundo = _sobrecarregado(), fakes.GeradorFalso("ok")
+    chamadas = Chamadas(fakes.RelogioFalso())
+
+    geracao = chamadas.gerar(PapelAgente.COMPOSITOR, _cadeia(primeiro, segundo), "i", "c", 0.2, esforco=Esforco.FORTE)
+
+    assert geracao.texto == "ok"
+    caiu, respondeu = chamadas.etapas
+    assert (caiu.ordem, caiu.modelo, caiu.situacao) == (1, "prov:m0", SituacaoEtapa.SOBRECARGA)
+    assert "503" in caiu.erro
+    assert (respondeu.ordem, respondeu.modelo, respondeu.situacao) == (2, "prov:m1", SituacaoEtapa.OK)
+    assert respondeu.papel is PapelAgente.COMPOSITOR and respondeu.esforco is Esforco.FORTE
+    assert chamadas.usadas == 2  # cada tentativa ocupa uma vaga do teto (ADR-0028)
+
+
+def test_ultimo_da_cadeia_sobrecarregado_propaga_como_falha():
+    chamadas = Chamadas(fakes.RelogioFalso())
+
+    with pytest.raises(ProvedorIndisponivel):
+        chamadas.gerar(PapelAgente.CODIGO, _cadeia(_sobrecarregado(), _sobrecarregado()), "i", "c", 0.2)
+
+    assert [e.situacao for e in chamadas.etapas] == [SituacaoEtapa.SOBRECARGA, SituacaoEtapa.FALHA]
+
+
+def test_erro_nao_temporario_nao_cai_para_o_proximo():
+    quebrado, reserva = fakes.GeradorFalso("x"), fakes.GeradorFalso("ok")
+    quebrado.erro = RuntimeError("400")
+    chamadas = Chamadas(fakes.RelogioFalso())
+
+    with pytest.raises(RuntimeError):
+        chamadas.gerar(PapelAgente.CODIGO, _cadeia(quebrado, reserva), "i", "c", 0.2)
+
+    assert reserva.chamadas == []
+    assert [e.situacao for e in chamadas.etapas] == [SituacaoEtapa.FALHA]
+
+
+def test_sem_fallback_so_o_primeiro_modelo_responde():
+    """Modo avaliação: a sobrecarga propaga, para a rodada refazer com os mesmos modelos (RF19)."""
+    reserva = fakes.GeradorFalso("ok")
+    chamadas = Chamadas(fakes.RelogioFalso(), fallback=False)
+
+    with pytest.raises(ProvedorIndisponivel):
+        chamadas.gerar(PapelAgente.COMPOSITOR, _cadeia(_sobrecarregado(), reserva), "i", "c", 0.2)
+
+    assert reserva.chamadas == []
+    assert [e.situacao for e in chamadas.etapas] == [SituacaoEtapa.FALHA]
+
+
+def test_teto_vale_para_as_tentativas_da_cadeia():
+    reserva = fakes.GeradorFalso("ok")
+    chamadas = Chamadas(fakes.RelogioFalso(), teto=1)
+
+    with pytest.raises(OrcamentoEsgotado):
+        chamadas.gerar(PapelAgente.COMPOSITOR, _cadeia(_sobrecarregado(), reserva), "i", "c", 0.2)
+
+    assert reserva.chamadas == []
+    assert [e.situacao for e in chamadas.etapas] == [SituacaoEtapa.SOBRECARGA, SituacaoEtapa.ORCAMENTO]

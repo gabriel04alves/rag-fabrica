@@ -7,6 +7,10 @@ inteira, como antes da SPEC-039.
 
 Com observador, o modo desenvolvedor, cada chamada é avisada ao fechar, com a
 entrada e a saída; o observador não muda a resposta nem o registro.
+
+Com uma cadeia de modelos, a sobrecarga do provedor passa ao próximo modelo;
+cada tentativa é uma etapa e uma vaga do teto (SPEC-042, ADR-0028). Sem
+fallback, o modo avaliação, só o primeiro modelo responde (RF19).
 """
 
 import threading
@@ -16,7 +20,7 @@ from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.dominio import Geracao
 from rag_fabrica.dominio.agentes import Esforco, Etapa, PapelAgente, SituacaoEtapa
 from rag_fabrica.dominio.depuracao import EventoDepuracao, TipoEvento
-from rag_fabrica.portas import ModeloEscolhido, Observador, Relogio
+from rag_fabrica.portas import CadeiaModelos, ModeloEscolhido, Observador, ProvedorIndisponivel, Relogio
 
 
 class OrcamentoEsgotado(Exception):
@@ -25,9 +29,14 @@ class OrcamentoEsgotado(Exception):
 
 class Chamadas:
     def __init__(
-        self, relogio: Relogio | None = None, teto: int | None = None, observador: Observador | None = None
+        self,
+        relogio: Relogio | None = None,
+        teto: int | None = None,
+        observador: Observador | None = None,
+        fallback: bool = True,
     ):
         self._relogio = relogio
+        self._fallback = fallback
         self._teto = teto
         self._observador = observador
         self._trava = threading.Lock()
@@ -57,13 +66,39 @@ class Chamadas:
     def gerar(
         self,
         papel: PapelAgente,
-        escolhido: ModeloEscolhido,
+        escolhido: ModeloEscolhido | CadeiaModelos,
         instrucoes: str,
         conteudo: str,
         temperatura: float,
         formato_json: bool = False,
         esforco: Esforco | None = None,
         trechos: int = 0,
+    ) -> Geracao:
+        modelos = escolhido.modelos if isinstance(escolhido, CadeiaModelos) else (escolhido,)
+        if not self._fallback:
+            modelos = modelos[:1]
+        for i, modelo in enumerate(modelos):
+            ha_proximo = i < len(modelos) - 1
+            try:
+                return self._gerar_um(
+                    papel, modelo, instrucoes, conteudo, temperatura, formato_json, esforco, trechos, ha_proximo
+                )
+            except ProvedorIndisponivel:
+                if not ha_proximo:
+                    raise
+        raise AssertionError("inalcançável")
+
+    def _gerar_um(
+        self,
+        papel: PapelAgente,
+        escolhido: ModeloEscolhido,
+        instrucoes: str,
+        conteudo: str,
+        temperatura: float,
+        formato_json: bool,
+        esforco: Esforco | None,
+        trechos: int,
+        ha_proximo: bool,
     ) -> Geracao:
         with self._trava:
             ordem = len(self._etapas) + 1
@@ -91,7 +126,10 @@ class Chamadas:
         try:
             geracao = escolhido.gerador.gerar(instrucoes, conteudo, escolhido.modelo, temperatura, **extra)
         except Exception as erro:
-            etapa = self._fechar(ordem, inicio, SituacaoEtapa.FALHA, trechos, erro=f"{type(erro).__name__}: {erro}")
+            # A sobrecarga com outro modelo na cadeia não é falha da etapa: o próximo assume.
+            caiu = isinstance(erro, ProvedorIndisponivel) and ha_proximo
+            situacao = SituacaoEtapa.SOBRECARGA if caiu else SituacaoEtapa.FALHA
+            etapa = self._fechar(ordem, inicio, situacao, trechos, erro=f"{type(erro).__name__}: {erro}")
             self._avisar_chamada(etapa, instrucoes, conteudo)
             raise
         etapa = self._fechar(ordem, inicio, SituacaoEtapa.OK, trechos, geracao)
