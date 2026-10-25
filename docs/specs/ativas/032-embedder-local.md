@@ -26,17 +26,17 @@ Os embeddings deixam de depender da Gemini API: o EmbeddingGemma 2 (só o núcle
 
 ## Pronto quando
 
-- [ ] `EmbedderEmbeddingGemma` implementa a porta `Embedder`, carrega só o núcleo de texto (`vision_config` e `audio_config` nulos), devolve 768 dimensões normalizadas e usa os prompts `SearchQuery` na consulta e `Document` no documento (teste com modelo falso; teste `integracao` com os pesos reais).
-- [ ] `EmbedderHarrier` implementa a porta `Embedder`, com 1.024 dimensões e a instrução de tarefa só na consulta (`web_search_query`), sem prefixo no documento (mesmos testes).
-- [ ] A porta `Embedder` expõe a revisão dos pesos e a dimensão, além do `nome`; o `nome` traz o modelo, a dimensão e o início da revisão, e trocar a revisão gera outra collection (teste).
-- [ ] A composição escolhe o embedder por `RAG_EMBEDDER` (`embeddinggemma`, o padrão, `harrier` ou `gemini`), e o nome do modelo e a revisão dos pesos só aparecem nos adaptadores e na composição (ADR-0021, teste).
-- [ ] Um contrato novo do import-linter impede domínio, portas, aplicação, app e CLIs de importar `torch`, `transformers` e `sentence_transformers` (RNF01, `uv run lint-imports`).
-- [ ] Uma collection nunca mistura vetores de dois embedders, e a consulta recusa, com a mensagem, a collection de outro embedder (teste; a guarda `_exigir_mesmo_embedder` já existe e ganha o caso da revisão).
-- [ ] `rag-worker reindexar` refaz a partir da camada bruta todos os repositórios indexados e todos os documentos, sem chamar o GitHub nem a Gemini, e diz o que falhou. Uma falha ao carregar o modelo falha o job ou o comando com a mensagem, sem trocar de embedder (RNF02, teste).
-- [ ] `consultas` e o resultado da ingestão e da indexação de documento registram o embedder, a revisão dos pesos e a dimensão (RNF03, migração e teste).
-- [ ] A imagem do Compose roda o modelo em CPU, com os pesos no volume `modelos`, e não precisa de chave para os embeddings (RNF07, passo manual).
-- [ ] Passo manual: reindexar o `fabricaTransparencia` com cada um dos dois modelos, registrar tempo e RAM (app e worker juntos) em `aprendizados.md` e responder uma pergunta com ao menos uma fonte clicável.
-- [ ] `uv run lint-imports` passa (RNF01) e os testes passam.
+- [x] `EmbedderEmbeddingGemma` implementa a porta `Embedder`, carrega só o núcleo de texto (`vision_config` e `audio_config` nulos), devolve 768 dimensões normalizadas e usa os prompts `SearchQuery` na consulta e `Document` no documento (teste com modelo falso; teste `integracao` com os pesos reais).
+- [x] `EmbedderHarrier` implementa a porta `Embedder`, com 1.024 dimensões e a instrução de tarefa só na consulta (`web_search_query`), sem prefixo no documento (mesmos testes).
+- [x] A porta `Embedder` expõe a revisão dos pesos e a dimensão, além do `nome`; o `nome` traz o modelo, a dimensão e o início da revisão, e trocar a revisão gera outra collection (teste).
+- [x] A composição escolhe o embedder por `RAG_EMBEDDER` (`embeddinggemma`, o padrão, `harrier` ou `gemini`), e o nome do modelo e a revisão dos pesos só aparecem nos adaptadores e na composição (ADR-0021, teste).
+- [x] Um contrato novo do import-linter impede domínio, portas, aplicação, app e CLIs de importar `torch`, `transformers` e `sentence_transformers` (RNF01, `uv run lint-imports`).
+- [x] Uma collection nunca mistura vetores de dois embedders, e a consulta recusa, com a mensagem, a collection de outro embedder (teste; a guarda `_exigir_mesmo_embedder` já existe e ganha o caso da revisão).
+- [x] `rag-worker reindexar` refaz a partir da camada bruta todos os repositórios indexados e todos os documentos, sem chamar o GitHub nem a Gemini, e diz o que falhou. Uma falha ao carregar o modelo falha o job ou o comando com a mensagem, sem trocar de embedder (RNF02, teste).
+- [x] `consultas` e o resultado da ingestão e da indexação de documento registram o embedder, a revisão dos pesos e a dimensão (RNF03, migração e teste).
+- [x] A imagem do Compose roda o modelo em CPU, com os pesos no volume `modelos`, e não precisa de chave para os embeddings (RNF07, passo manual).
+- [x] Passo manual: reindexar o `fabricaTransparencia` com cada um dos dois modelos, registrar tempo e RAM (app e worker juntos) em `aprendizados.md` e responder uma pergunta com ao menos uma fonte clicável.
+- [x] `uv run lint-imports` passa (RNF01) e os testes passam.
 
 ## Plano
 
@@ -87,7 +87,32 @@ Riscos:
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+2026-10-25, commit `dcf89ad`.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| `EmbedderEmbeddingGemma` (texto só, 768, prompts) | `uv run pytest` (modelo falso); pesos reais no passo manual de 2026-10-24 | Passou. Teste `integracao` não rodado nesta rodada (ver nota) |
+| `EmbedderHarrier` (1.024, instrução só na consulta) | idem | Passou, com a mesma ressalva |
+| Porta expõe revisão e dimensão; revisão nova gera outra collection | `uv run pytest` | Passou |
+| `RAG_EMBEDDER` na composição; nomes só em adaptadores e composição | `uv run pytest` | Passou |
+| Contrato do import-linter para `torch`, `transformers`, `sentence_transformers` | `uv run lint-imports` | Passou |
+| Collection não mistura embedders; guarda com a revisão | `uv run pytest` | Passou |
+| `rag-worker reindexar` e falha ao carregar o modelo | `uv run pytest` | Passou |
+| Registro do embedder, revisão e dimensão (RNF03) | `uv run pytest` | Passou |
+| Compose em CPU, pesos no volume `modelos`, sem chave | Passo manual, humano | Passou |
+| Reindexar com os dois modelos, medir, responder com fonte | Passo manual, humano | Passou, com ressalva: a medição e a resposta passaram (2026-10-24, em "Desvios e notas"); uma nova reindexação nesta rodada derrubou o notebook por falta de RAM |
+| `lint-imports` e testes | comandos | Passou |
+
+```
+================ 918 passed, 3 deselected, 5 warnings in 38.32s ================
+O modelo local só no adaptador (ADR-0023, RNF01) KEPT
+Contracts: 8 kept, 0 broken.
+```
+
+Notas:
+
+- Os testes `integracao` (pesos reais e Gemini API) não rodaram: havia 2 GB de RAM livre, abaixo do pico medido (2,1 GB no EmbeddingGemma, 2,9 GB no Harrier). Os pesos reais foram exercitados no passo manual de 2026-10-24.
+- O humano relatou que o passo manual passou, mas a reindexação seguinte esgotou a memória do notebook (7 GB) e a máquina caiu. Decisão do humano: aceitar a entrega assim. Reforça a sugestão de servir o modelo num processo só (SPEC-035).
 
 ## Revisão acadêmica
 
