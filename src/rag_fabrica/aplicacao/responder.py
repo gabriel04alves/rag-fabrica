@@ -46,6 +46,7 @@ from rag_fabrica.dominio.agentes import Esforco, ModoResposta, PapelAgente, cont
 from rag_fabrica.dominio.autoria import SEM_CONTA
 from rag_fabrica.dominio.depuracao import TipoEvento
 from rag_fabrica.portas import (
+    CadeiaModelos,
     Catalogo,
     Embedder,
     Gerador,
@@ -80,6 +81,7 @@ class Responder:
         modo: ModoResposta = ModoResposta.SIMPLES,
         seletor: SeletorModelos | None = None,
         teto_chamadas: int = TETO_CHAMADAS,
+        fallback: bool = True,
     ):
         self._embedder = embedder
         self._indice = indice
@@ -91,6 +93,7 @@ class Responder:
         self._modo = modo
         self._seletor = seletor
         self._teto = teto_chamadas
+        self._fallback = fallback  # desligado no modo avaliação (RF19, ADR-0028)
         self._simples = EstrategiaSimples(embedder, indice)
         self._multiagente = EstrategiaMultiagente(Ferramentas(embedder, indice), self._simples, seletor)
 
@@ -130,7 +133,9 @@ class Responder:
             conversa_id=conversa_id,
             # O modo simples não mede cada etapa: o relógio conta só a consulta (RNF09).
             chamadas=(
-                Chamadas(self._relogio, self._teto, observador) if multiagente else Chamadas(observador=observador)
+                Chamadas(self._relogio, self._teto, observador, self._fallback)
+                if multiagente
+                else Chamadas(observador=observador)
             ),
         )
         try:
@@ -138,7 +143,7 @@ class Responder:
             if historico:
                 geracao = registro.chamadas.gerar(
                     PapelAgente.REESCRITA,
-                    self._escolher(Esforco.LEVE, perfil) if multiagente else self._do_perfil(perfil),
+                    self._escolher(PapelAgente.REESCRITA, perfil) if multiagente else self._do_perfil(perfil),
                     INSTRUCOES_REESCRITA,
                     montar_reescrita(historico, pergunta),
                     TEMPERATURA_REESCRITA,
@@ -185,9 +190,9 @@ class Responder:
         modelo = perfil.parametros.modelo
         return ModeloEscolhido(self._gerador, modelo, modelo)
 
-    def _escolher(self, esforco: Esforco, perfil: Perfil) -> ModeloEscolhido:
-        """O modelo do nível de esforço; sem configuração, o do perfil."""
-        escolhido = self._seletor.para(esforco) if self._seletor else None
+    def _escolher(self, papel: PapelAgente, perfil: Perfil) -> CadeiaModelos | ModeloEscolhido:
+        """A cadeia do papel; sem configuração, o modelo do perfil."""
+        escolhido = self._seletor.para(papel) if self._seletor else None
         return escolhido or self._do_perfil(perfil)
 
     def _registrar(

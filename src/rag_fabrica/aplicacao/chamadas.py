@@ -50,6 +50,19 @@ class Chamadas:
         return self._usadas
 
     @property
+    def fallback(self) -> bool:
+        return self._fallback
+
+    def propagar_sobrecarga(self, erro: Exception) -> None:
+        """Sem fallback, a sobrecarga derruba a pergunta em vez de degradar a resposta (RF19).
+
+        Os papéis engolem a falha para seguir com o que têm; na avaliação, isso
+        mudaria a resposta sem trocar de modelo, e a rodada precisa refazer a pergunta.
+        """
+        if not self._fallback and isinstance(erro, ProvedorIndisponivel):
+            raise erro
+
+    @property
     def restantes(self) -> int | None:
         return None if self._teto is None else self._teto - self._usadas
 

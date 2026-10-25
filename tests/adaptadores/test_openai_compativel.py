@@ -9,7 +9,7 @@ import pytest
 from rag_fabrica import portas
 from rag_fabrica.adaptadores.modelos import SeletorModelosFixo
 from rag_fabrica.adaptadores.openai_compativel import ErroProvedor, GeradorOpenAICompativel
-from rag_fabrica.dominio.agentes import Esforco
+from rag_fabrica.dominio.agentes import Esforco, PapelAgente
 
 CHAVE = "gsk_chaveDeTesteQueNaoPodeVazar"
 
@@ -163,13 +163,13 @@ def test_sem_conexao_falha_com_mensagem():
 
 def test_cumpre_a_porta_e_o_seletor_tambem():
     gerador = GeradorOpenAICompativel("http://x/v1", None, "ollama")
-    escolhido = portas.ModeloEscolhido(gerador, "m", "ollama:m")
-    seletor = SeletorModelosFixo({Esforco.LEVE: escolhido})
+    cadeia = portas.CadeiaModelos((portas.ModeloEscolhido(gerador, "m", "ollama:m"),))
+    seletor = SeletorModelosFixo({PapelAgente.ORQUESTRADOR: cadeia})
 
     assert isinstance(gerador, portas.Gerador)
     assert isinstance(seletor, portas.SeletorModelos)
-    assert seletor.para(Esforco.LEVE) is escolhido
-    assert seletor.para(Esforco.FORTE) is None
+    assert seletor.para(PapelAgente.ORQUESTRADOR) is cadeia
+    assert seletor.para(PapelAgente.COMPOSITOR) is None
 
 
 @pytest.mark.integracao

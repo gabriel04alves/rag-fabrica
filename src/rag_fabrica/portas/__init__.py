@@ -44,7 +44,7 @@ from rag_fabrica.dominio import (
     UsuarioCadastrado,
     Visibilidade,
 )
-from rag_fabrica.dominio.agentes import Esforco
+from rag_fabrica.dominio.agentes import PapelAgente
 from rag_fabrica.dominio.depuracao import EventoDepuracao
 
 Vetor = list[float]
@@ -232,13 +232,13 @@ class CadeiaModelos:
 
 @runtime_checkable
 class SeletorModelos(Protocol):
-    """O modelo de cada nível de esforço, montado pela composição.
+    """A cadeia de modelos de cada papel, montada pela composição (SPEC-042, ADR-0028).
 
-    A SPEC-026 acrescenta a cadeia de fallback; no futuro, o mapa por usuário.
+    A SPEC-026 leva o mapa para o perfil versionado; no futuro, o mapa por usuário.
     """
 
-    def para(self, esforco: Esforco) -> ModeloEscolhido | None:
-        """`None` quando o nível não foi configurado: vale o modelo do perfil."""
+    def para(self, papel: PapelAgente) -> CadeiaModelos | None:
+        """`None` quando nem o papel nem o seu nível foram configurados: vale o modelo do perfil."""
         ...
 
 
