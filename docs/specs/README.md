@@ -86,7 +86,7 @@ A coluna Natureza separa o ajuste na ferramenta do método de avaliação (roadm
 | 34 | [034](backlog/034-revisao-arquitetura.md) | Revisão da arquitetura: módulos por responsabilidade, acoplamento e dependências | F2 | RNF01, RNF08 | Suporte | SPEC-032 | Complementos | Rascunho |
 | 35 | [021](backlog/021-mcp.md) | Exposição via MCP | F2 | Bônus dos requisitos funcionais | B2 | SPEC-007 | Bônus | Rascunho |
 | 36 | [035](backlog/035-api-fastapi.md) | Núcleo exposto por FastAPI, com o Streamlit como consumidor | F2 | Bônus (mais uma entrada do núcleo); toca RNF01, RNF05, RNF07, RF11 | B2, Suporte | SPEC-032, SPEC-034, `pendência: ADR-0024` | Bônus | Rascunho |
-| 37 | [039](backlog/039-modo-multiagente.md) | Modo multiagente: orquestrador e agentes especializados compondo a resposta, atrás da flag `MODO_MULTIAGENTE` | F1 | Bônus; toca RF06, RF09, RF12, RF13, RF14, RF19, RNF03, RNF09 | B2, B4 | SPEC-010, SPEC-011, SPEC-031, `pendência: Modo multiagente com o orientador`, `pendência: ADR-0025`, `pendência: Papéis dos agentes` | Bônus | Rascunho |
+| 37 | [039](ativas/039-modo-multiagente.md) | Modo multiagente: orquestrador e agentes especializados compondo a resposta, atrás da flag `MODO_MULTIAGENTE` (spin-off) | F1 | Bônus; toca RF06, RF07, RF09, RF12, RF13, RF14, RF16, RF19, RNF01, RNF03, RNF05, RNF06, RNF09 | B2, B4, C4 | Dependências dispensadas pelo humano (spin-off, 2026-10-25); ADR-0025 Proposto | Bônus | Aprovada (2026-10-25) |
 | 38 | [037](backlog/037-ablacao-multiagente.md) | Ablação do modo multiagente: RAGAS, métricas sem juiz, classes por pergunta, custo e relatório | M | RF19, RF08, RNF03, RNF09 | B2, C4, Avaliação | SPEC-039, SPEC-004, SPEC-011, SPEC-031 | Bônus | Rascunho |
 
 Marcos:

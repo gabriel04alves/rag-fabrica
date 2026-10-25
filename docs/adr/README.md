@@ -45,5 +45,7 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | [0021](0021-sem-acoplamento-a-modelo-ou-provedor.md) | A aplicação não se acopla a um modelo nem a um provedor de embedding ou geração; a troca é por interface | Aceito |
 | [0022](0022-classe-a4-pelo-upload.md) | Classe A4 (atas e planos) aceita no upload de documentos, só pelo envio do admin | Proposto |
 | [0023](0023-embedder-local-embeddinggemma-2.md) | Embeddings locais em CPU com o EmbeddingGemma 2 (só texto, 768), Harrier-0.6b como alternativa e checagem de não regressão contra o Gemini; substitui o 0020 | Aceito |
+| 0024 | API FastAPI do núcleo (reservado para o `/plano` da SPEC-035) | — |
+| [0025](0025-modo-multiagente-implementacao-propria.md) | Modo multiagente com implementação própria atrás de portas (orquestrador, especialistas por classe, compositor e verificador, teto de 9 chamadas), esforço por papel e um adaptador compatível com a OpenAI (Groq, Ollama) | Proposto |
 
 Os ADRs 0007 a 0012 correspondem às escolhas "Assumido, confirmar" da especificação.

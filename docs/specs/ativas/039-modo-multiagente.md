@@ -1,0 +1,221 @@
+# SPEC-039: Modo multiagente: orquestrador e agentes especializados compondo a resposta
+
+- **Status:** Aprovada (2026-10-25)
+- **Tipo:** feat
+- **Requisitos:** Bônus; toca RF06, RF07, RF09, RF12, RF13, RF14, RF16, RF19, RNF01, RNF03, RNF05, RNF06 e RNF09
+- **CBBs:** B2, B4, C4
+- **ADRs relacionados:** ADR-0005, ADR-0018, ADR-0021, [ADR-0025](../../adr/0025-modo-multiagente-implementacao-propria.md) (Proposto)
+- **Depende de:** nada. As dependências originais (SPEC-010, 011 e 031 e as pendências do orientador, do ADR-0025 e dos papéis) foram dispensadas pelo humano no `/plano` de 2026-10-25: a entrega é um spin-off para decidir se o projeto muda de abordagem já.
+- **Marco:** Bônus (spin-off)
+- **Branch:** `feat/039-modo-multiagente`
+- **PR:** preenchido pelo `/implementar`
+
+## Objetivo
+
+Um orquestrador lê a pergunta e monta um plano: que agentes especializados acionar e que subpergunta cada um investiga. Cada agente busca só na sua classe da taxonomia: código e mapa (A1), documentação (A2), o porquê (A3, com a linha do tempo) e autoria (A5). Depois analisa o que achou e devolve a sua parte com citações. Um compositor junta as partes numa resposta organizada, e um verificador confere cada afirmação contra o trecho citado antes de entregar. Na dúvida, o verificador aciona uma vez o especialista da classe para revalidar com uma busca dirigida.
+
+O modo fica atrás da flag `MODO_MULTIAGENTE`, ligada por padrão nesta branch. Cada papel usa um modelo escolhido pelo nível de esforço (leve, médio, forte), mapeado para provedor e modelo na composição. Um adaptador compatível com a API da OpenAI traz a Groq e o Ollama local, além da Gemini que já existe. O objetivo é melhorar a qualidade das respostas com modelos gratuitos.
+
+**Spin-off (decisão do humano, 2026-10-25):** a branch só vai para a `dev` se o ganho de qualidade for aparente e o custo, aceitável. A comparação é a memória de uso do humano, sem ferramenta de comparação. Se o resultado não convencer, a direção do trabalho muda. Substitui o roteamento de consultas ([SPEC-036](../finalizadas/036-roteamento-consultas.md)).
+
+## Invariantes
+
+- As regras fixas do RAG valem no modo multiagente: citação clicável (RF12), abstenção abaixo do limiar (RF14), segredos mascarados (RF18), contexto como dado, nunca como instrução, respostas em português (RNF06) e autoria pelo handle (RF13). A saída de um agente que vai para outro também é dado, delimitada como o contexto.
+- Os agentes não escolhem o repositório. O escopo continua definido pelo usuário ou pela condição experimental, o que preserva o controle negativo B2. O plano não tem campo de repositório.
+- Os agentes só leem o índice. Nenhum agente escreve no Chroma nem chama o GitHub em tempo de consulta. As "ferramentas" são leituras determinísticas que o núcleo executa.
+- O núcleo só conhece portas. Orquestrador e agentes chamam o `Gerador` escolhido pelo esforço. Nenhum nome de modelo ou de provedor e nenhum SDK de framework de agentes aparece fora dos adaptadores e da composição (ADR-0021, RNF01).
+- Há um limite fixo de chamadas ao LLM por pergunta, sem laço aberto: 9 com a reescrita (ADR-0025).
+- A avaliação usa o mesmo `responder` do app (RF19): a flag escolhe a estratégia dentro dele.
+- A interface é Streamlit puro e só chama casos de uso.
+
+## Fora do escopo
+
+- Tool calling nativo (function calling) e laço ReAct decidido pelo modelo: as ferramentas são escolhidas no plano e executadas uma vez pelo núcleo (ADR-0025).
+- Frameworks de agentes (LangGraph, LlamaIndex, Haystack, Google ADK, CrewAI, semantic-router): implementação própria (ADR-0025).
+- Agentes com ferramentas que escrevem, executam código ou acessam a rede.
+- Escolher o repositório ou o projeto pela pergunta.
+- Mudar a ingestão, o índice ou as collections.
+- Da SPEC-026: a página Admin › Modelos, a cadeia de fallback entre provedores no 429 e a escolha do gerador definitivo. A configuração por usuário, com modelo e chave próprios (BYOK), fica como trabalho futuro (pendência nova).
+- Comparação lado a lado, seletor de modo no chat e rastro do plano na interface: o humano compara pela memória de uso. O registro em `consultas` guarda o rastro.
+- Reranker cross-encoder e busca híbrida (SPEC-020).
+- A ablação, o RAGAS e o relatório (SPEC-037, 010 e 011).
+
+## Pronto quando
+
+- [ ] O ADR-0025 (Proposto) registra a arquitetura escolhida pelo humano: implementação própria atrás de portas, sem framework; o adaptador compatível com a OpenAI; os papéis; o esforço por papel; o fluxo com a escalada única; o limite de chamadas; o impacto em latência e em cota; e a configuração por usuário (BYOK) como trabalho futuro.
+- [ ] A skill `tcc-rag-fabrica`, o `AGENTS.md` e `docs/arquitetura/visao-geral.md` refletem o modo multiagente: as decisões fechadas "RAG, não agente" e "nenhuma comparação entre RAG e agentes", a regra 1 do `SKILL.md`, o limite de duas chamadas em `references/arquitetura.md`, a regra de nome em `references/escrita.md` e as seções de escopo de `references/decisoes.md` e `references/avaliacao.md`. O humano revisa o diff (passo manual).
+- [ ] O orquestrador monta, a partir da pergunta tratada como dado, um plano com os agentes acionados, a subpergunta de cada um e as ferramentas (mapa, linha do tempo). Se o plano for inválido ou vazio, ou se a chamada falhar, a resposta segue o modo simples (teste).
+- [ ] Cada agente recupera só a sua parte, com o filtro de `tipo_fonte` nas collections existentes e nos documentos do projeto, e devolve a análise com as fontes, ou o marcador de falta de evidência. A falha de um agente não derruba os outros (teste por agente, com dublês das portas).
+- [ ] As ferramentas de leitura são executadas pelo núcleo: o mapa só quando o plano pede ou o agente de código é acionado, e a linha do tempo inteira do escopo quando o plano marca a pergunta como de histórico (teste).
+- [ ] O compositor junta as partes numa resposta com ao menos uma fonte clicável, sem fonte que nenhum agente recuperou, e o sistema se abstém quando nenhuma parte tem evidência acima do limiar (testes de RF12, RF14 e RNF06 no modo multiagente).
+- [ ] O verificador confere a resposta contra os trechos citados e remove ou ressalva a afirmação sem apoio. Uma vez por pergunta, ele pode acionar o especialista de uma classe, com uma busca dirigida, para revalidar. Se o verificador falhar, a resposta sai sem verificação, e o registro diz isso (teste).
+- [ ] O limite de chamadas por pergunta é respeitado. Ao estourar, a resposta sai com as partes já prontas ou se abstém (teste).
+- [ ] A flag `MODO_MULTIAGENTE` (`on` por padrão, `off`), lida na composição, troca o modo sem outra mudança de código. Desligada, o `responder` se comporta como antes: a suíte atual do `responder` passa sem mudança (teste de regressão). A CLI de avaliação da SPEC-010 herda os dois modos pelo mesmo `responder` (RF19).
+- [ ] O esforço de cada papel vem de `RAG_MODELO_LEVE`, `RAG_MODELO_MEDIO` e `RAG_MODELO_FORTE` (`provedor:modelo`), lidos só na composição. O `GeradorOpenAICompativel` atende Groq e Ollama, com JSON, tokens e repetição no 429 e no 5xx. As chaves ficam só no `.env`, e as mensagens de erro não mostram valores (RNF05; testes com HTTP falso e um de `integracao`).
+- [ ] O registro de cada pergunta grava o modo, o plano, o veredito do verificador, o número de chamadas, o hash das instruções e, por etapa, o papel, o modelo, os tokens, a latência e a situação. Cada trecho registrado diz que agente o recuperou (migração 018 e teste).
+- [ ] Um contrato do import-linter impede o núcleo de importar frameworks de agentes, e `uv run lint-imports` passa (RNF01).
+- [ ] Passo manual no app, com o modo ligado e modelos gratuitos: "Qual o histórico do projeto?", uma pergunta de "por quê", "Desenhe um diagrama do projeto para mim", "Quem trabalhou em X?" e uma pergunta fora do escopo. Conferir citações, abstenção, latência e o registro, e anotar a impressão do humano (`testes-manuais/039-modo-multiagente.md`).
+- [ ] Testes passam.
+
+## Plano
+
+### Diagnóstico: por que a resposta atual é fraca
+
+| Sintoma observado | Causa no `responder` atual | Parte do modo multiagente que ataca |
+| --- | --- | --- |
+| "Qual o histórico do projeto?" não traz a linha do tempo (9º lugar, por 0,001; consulta 54) | Uma busca e um top-k para todas as classes: código, docs, A3, A5, mapa e linha do tempo disputam as mesmas vagas | Busca por classe e a ferramenta "linha do tempo" |
+| Versões de ramos diferentes misturadas (consulta 48) | Uma chamada lê de uma vez de 8 a 12 trechos heterogêneos e o mapa | Especialista de código com contexto homogêneo e a regra do ramo; escalada do verificador |
+| Estrutura repetida em lista e no diagrama; setas que o mapa não mostra | Nada confere a resposta antes da entrega | Regras de organização do compositor e o verificador |
+| O mapa vai para o contexto de toda resposta | Contexto fixo da SPEC-038 | O mapa vira ferramenta pedida pelo plano |
+
+Parte do ganho pode vir só da busca por classe, sem LLM. O desenho deixa cada etapa separável para a SPEC-037 medir de onde vem a melhora (sugestão abaixo).
+
+### Fluxo de uma pergunta no modo multiagente
+
+```mermaid
+flowchart TB
+    p["Pergunta (dado)"] --> r{"Histórico?"}
+    r -- sim --> rw["Reescrita (leve)"] --> o
+    r -- não --> o["Orquestrador (leve, JSON): agentes, subperguntas, ferramentas"]
+    o -- "plano inválido ou falha" --> s["Modo simples (o caminho de hoje)"]
+    o --> f["Ferramentas no núcleo: busca por classe, mapa, linha do tempo"]
+    f -- "nenhuma evidência abaixo do limiar" --> ab["Abstenção pelo limiar, com sugestão de autores"]
+    f --> e1["Código A1 (médio)"] & e2["Documentação A2 (médio)"] & e3["Porquê A3 (médio)"] & e4["Autoria A5 (médio)"]
+    e1 & e2 & e3 & e4 --> c["Compositor (forte)"]
+    c --> v["Verificador (médio, JSON)"]
+    v -- "dúvida numa classe, uma vez" --> rv["Especialista da classe: busca dirigida e resposta ajustada"]
+    v -- "aprovada ou corrigida" --> fim["Regras fixas no núcleo: citação no conjunto recuperado, abstenção, handle"]
+    rv --> fim
+```
+
+| Passo | Chamadas | Esforço | Temperatura |
+| --- | --- | --- | --- |
+| Reescrita, só com histórico (a de hoje) | 0 ou 1 | leve | 0 |
+| Orquestrador | 1 | leve | 0 |
+| Especialistas, em paralelo, só os acionados e com evidência | 1 a 4 | médio | a do perfil |
+| Compositor | 1 | forte | a do perfil |
+| Verificador | 1 | médio | 0 |
+| Revalidação pelo especialista, no máximo uma | 0 ou 1 | médio | 0 |
+| **Teto** | **9** | | |
+
+Típico sem histórico: 5 chamadas (orquestrador, dois especialistas, compositor e verificador). O modo simples continua com 1 ou 2.
+
+### Papéis (fecha a pendência "Papéis dos agentes", decidida pelo humano)
+
+| Papel | Lê (`tipo_fonte`) | Faz | Serve |
+| --- | --- | --- | --- |
+| Orquestrador | Só a pergunta e o resumo do escopo (repositórios, chunks por classe, documentos) | Plano em JSON: agentes, subpergunta de cada um, `mapa`, `historico` e `risco` (versão, estrutura ou nenhum) | RF06, B2 |
+| Código (A1) | `codigo`, `mapa` | Onde e como está implementado, com o ramo quando não é o padrão | RF06, RF07, B2 |
+| Documentação (A2/A4) | `doc`, `documento` | O que a documentação deliberada e os documentos enviados dizem | RF04, RF06, B2 |
+| Porquê (A3) | `issue`, `pr`, `commit`, `linha-do-tempo` | Decisões, motivos e trajetória, em ordem de data | RF06, B2, C2 |
+| Autoria (A5) | `autoria`, mais os `autores` dos trechos dos outros agentes | Quem trabalhou na área, só pelo handle | RF13, B4 |
+| Compositor | As análises (dado) e os rótulos das fontes; o mapa, se o plano pediu | Resposta direta, depois os detalhes por aspecto, sem repetir, com diagrama só quando ajuda | RF07, RF12, RNF06 |
+| Verificador | A resposta e o texto dos trechos citados | Veredito em JSON, resposta corrigida (só remove ou ressalva) e, se for o caso, o pedido de revalidação | RF12, RF14 |
+
+### Ferramentas: decisão sobre "funções como ferramentas do modelo"
+
+O mapa do repositório, a linha do tempo, a busca filtrada por classe e a autoria viram **ferramentas de leitura determinísticas**. O orquestrador as escolhe no plano (`mapa`, `historico` e os agentes), e o núcleo as executa uma vez. O modelo não chama ferramenta em laço. Assim, o teto de chamadas não depende do modelo, e a porta `Gerador` não precisa de function calling (cada provedor tem o seu formato). O Ollama e a Groq entram pelo mesmo adaptador.
+
+### Numeração global das fontes
+
+Todos os trechos que os agentes recuperam formam um conjunto só, numerado de 1 a N, sem repetir chunk. Cada agente vê os seus trechos com os números globais, e as análises, o compositor e o verificador citam esses números. O `_com_fontes` existente renumera contra esse conjunto, o que garante que nenhuma fonte fora do que os agentes recuperaram vira link (RF12). O mapa e a linha do tempo inteira, quando vêm por ferramenta, não são evidência (como na SPEC-038): não contam para o limiar nem entram em `consultas.trechos`.
+
+### Módulos tocados
+
+| Camada | Arquivo | O que muda |
+| --- | --- | --- |
+| Domínio | `dominio/agentes.py` (novo) | `PapelAgente`, `Esforco`, `ESPECIALIDADES` (papel → tipos de fonte), `ESFORCO_POR_PAPEL`, `TarefaAgente`, `Plano` (com validação e leitura do JSON), `Veredito`, `Etapa` (papel, modelo, tokens, latência, situação) e `ModoResposta` |
+| Domínio | `dominio/modelos.py` | `Consulta` ganha `modo`, `plano`, `veredito`, `etapas` e `instrucoes_hash`; o `Trecho` registrado leva o agente |
+| Portas | `portas/__init__.py` | `Gerador.gerar(..., formato_json=False)`; `IndiceVetorial.buscar(..., tipos=None)` e `por_tipo(colecao, tipo)` (generaliza o `mapa`); porta nova `SeletorModelos.para(esforco) -> ModeloEscolhido(gerador, identificador)`, que a SPEC-026 vai implementar com cadeia e, no futuro, por usuário |
+| Aplicação | `aplicacao/responder.py` | O caminho atual vira `EstrategiaSimples`, sem mudança de comportamento. O `Responder` mantém escopo, perfil, reescrita, registro e pós-processamento (fontes, abstenção, sugestão) e delega a geração à estratégia escolhida |
+| Aplicação | `aplicacao/multiagente/` (novo pacote) | `orcamento.py` (teto de chamadas, seguro entre threads), `ferramentas.py` (busca por classe, mapa, linha do tempo, numeração global), `prompts.py` (instruções de cada papel, com as regras fixas), `orquestrador.py`, `especialistas.py` (paralelo com `concurrent.futures`), `compositor.py`, `verificador.py` (com a escalada única) e `fluxo.py` (`EstrategiaMultiagente`) |
+| Adaptadores | `adaptadores/chroma.py` | Filtro por `tipo_fonte` com `$in`, combinado com o de documentos por `$and`; `por_tipo` |
+| Adaptadores | `adaptadores/gemini.py` | `formato_json` vira `response_mime_type="application/json"` |
+| Adaptadores | `adaptadores/openai_compativel.py` (novo) | `GeradorOpenAICompativel(url_base, chave, provedor)`: `POST /chat/completions` com `urllib`, como o `github.py`, `response_format` JSON, tokens do `usage`, repetição no 429 (`Retry-After`) e no 5xx. Atende Groq e Ollama; OpenRouter, LM Studio e vLLM depois, sem código novo |
+| Adaptadores | `adaptadores/modelos.py` (novo) | `SeletorModelosFixo`: o mapa esforço → (gerador, `provedor:modelo`) montado pela composição |
+| Adaptadores | `adaptadores/sqlite/migracoes/018_multiagente.sql` | `consultas.modo`, `plano`, `veredito`, `chamadas` e `instrucoes_hash`; tabela `consultas_etapas` (consulta, ordem, papel, esforço, modelo, situação, tokens, latência, trechos, erro); `agente` no JSON de `ativos` |
+| Composição | `composicao.py`, `.env.example` | `MODO_MULTIAGENTE`; `RAG_MODELO_LEVE`, `MEDIO` e `FORTE` (`gemini:`, `groq:` ou `ollama:` seguido do modelo), cada um com o modelo do perfil na Gemini quando ausente; `GROQ_API_KEY` e `OLLAMA_URL`. A validação diz que variável falta, nunca o valor |
+| Contratos | `pyproject.toml` | Contrato novo: núcleo, interface e CLIs sem `langgraph`, `langchain`, `llama_index`, `haystack`, `crewai`, `semantic_router` e `google.adk` |
+| Docs | `visao-geral.md`, `glossario.md`, `AGENTS.md`, skill, `testes-manuais/039-modo-multiagente.md` | Fluxo multiagente, termos novos (orquestrador, agente especializado, compositor, verificador, esforço, ferramenta de leitura), stack e regras |
+
+Nenhuma dependência nova: `urllib`, `json` e `concurrent.futures` são da biblioteca padrão.
+
+### Como cada critério será verificado
+
+| Critério | Verificação |
+| --- | --- |
+| Plano e fallback | `tests/aplicacao/multiagente/test_orquestrador.py`: JSON válido, inválido, vazio, agente desconhecido, campo de repositório ignorado, falha do gerador → modo simples |
+| Busca por classe | `test_ferramentas.py` com o índice falso (filtros e numeração global) e `tests/adaptadores/test_chroma.py` com o Chroma real em `tmp_path` (`$in` e `$and`) |
+| Especialistas | `test_especialistas.py`: análise com citação, marcador de falta de evidência, falha isolada, contexto como dado |
+| Compositor, RF12, RF14 e RNF06 | `test_fluxo.py`: fonte clicável, citação fora do conjunto não vira link, abstenção pelo limiar sem chamar especialista, instruções em português |
+| Verificador e escalada | `test_verificador.py`: corrige, aprova, pede revalidação (uma só, mesmo se pedir duas), falha → resposta não verificada |
+| Limite | `test_orcamento.py` e `test_fluxo.py` com teto baixo: partes prontas ou abstenção |
+| Flag e regressão | As suítes atuais `test_responder*.py` sem mudança; `test_composicao.py` com `on`, `off` e valor inválido |
+| Esforço e adaptador | `tests/adaptadores/test_openai_compativel.py` com HTTP falso; um teste de `integracao` com a Groq (pulado sem chave) |
+| Registro | `tests/adaptadores/test_sqlite_consultas.py`: migração 018, etapas e plano gravados e lidos |
+| Fronteiras | `uv run lint-imports` com o contrato novo |
+| Qualidade aparente | Passo manual com as cinco perguntas e a impressão do humano |
+
+### Riscos
+
+| Risco | Mitigação |
+| --- | --- |
+| Cotas gratuitas (a Gemini Flash tem 20 chamadas por dia; a Groq limita tokens por minuto, o que pesa com especialistas em paralelo) | Esforço leve e médio na Groq ou num Flash-Lite; k por agente igual ao top-k do perfil; repetição no 429; os limites atuais de cada provedor são conferidos no `/implementar` e vão para `aprendizados.md` |
+| Latência de 15 a 25 s, contra 5 a 12 s hoje (RNF09) | Especialistas em paralelo; latência por etapa registrada para decidir; o progresso por etapa no chat fica como sugestão |
+| Modelos leves erram o JSON do plano ou do veredito | Modo JSON do provedor, leitura tolerante e fallback: plano inválido → modo simples; veredito inválido → resposta sem verificação, registrada |
+| O verificador corta demais e a resposta fica pobre | Instrução de só remover ou ressalvar com motivo; a resposta do compositor fica no registro para comparar |
+| Privacidade: provedores gratuitos recebem o código dos repositórios, inclusive os privados de projeto restrito, e alguns usam o dado do plano gratuito para treino | Pendência nova para decidir que provedores valem para projeto restrito antes de bolsistas usarem o modo |
+| Cliente da Gemini usado por várias threads | Teste de `integracao` com dois especialistas em paralelo; se falhar, um cliente por thread na composição |
+| Branch longa diverge da `dev` (a SPEC-020 também mexe no `responder` e no `IndiceVetorial`) | Trazer a `dev` para a branch a cada entrega integrada; a refatoração da tarefa 5 primeiro, para isolar a estratégia |
+| Enquadramento acadêmico: a skill muda a regra 1, e o orientador ainda não opinou | A pendência "Modo multiagente com o orientador" segue aberta para o texto; a entrega não depende dela por decisão do humano |
+
+### Sugestões para depois (não entram)
+
+- SPEC-037: medir separadamente (a) só a busca por classe com uma chamada, (b) com os especialistas e (c) com o verificador. Mostra de onde vem o ganho.
+- Trocar a chamada do orquestrador por um roteador sem LLM (semantic-router ou zero-shot), atrás da mesma interface, e medir.
+- Mostrar no chat o progresso por etapa (`st.status`) e o rastro do plano para o admin.
+- SPEC-026: a página de modelos edita o mapa de esforço no perfil versionado, com a cadeia de fallback por esforço; no futuro, cada usuário sobrescreve o mapa com a própria chave.
+
+## Tarefas
+
+Cada tarefa é um commit e, quando é código, tem teste.
+
+- [ ] 1. Domínio dos agentes: `PapelAgente`, `Esforco`, especialidades, `Plano` com validação e leitura do JSON, `Veredito`, `Etapa`, `ModoResposta`
+- [ ] 2. Portas: `formato_json` no `Gerador`, `tipos` e `por_tipo` no `IndiceVetorial`, `SeletorModelos`; dublês atualizados
+- [ ] 3. Adaptadores Chroma (filtro por tipo e `por_tipo`) e Gemini (`formato_json`)
+- [ ] 4. Adaptador `GeradorOpenAICompativel` (Groq e Ollama) e `SeletorModelosFixo`
+- [ ] 5. Refatoração: o caminho atual vira `EstrategiaSimples`, com as etapas registradas, sem mudança de comportamento (suíte atual verde)
+- [ ] 6. Orçamento de chamadas e ferramentas de leitura (busca por classe, mapa, linha do tempo, numeração global)
+- [ ] 7. Orquestrador: instruções, plano em JSON e fallback para o modo simples
+- [ ] 8. Especialistas: instruções por papel, execução em paralelo, falta de evidência e falha isolada
+- [ ] 9. Compositor: regras de organização e de diagrama, e as partes prontas quando o orçamento acaba
+- [ ] 10. Verificador e a revalidação única pelo especialista
+- [ ] 11. `EstrategiaMultiagente`: o fluxo completo, com abstenção, fontes e sugestão de autores (testes de RF12, RF14, RNF06 e do limite)
+- [ ] 12. Registro: migração 018, `Consulta` e SQLite (modo, plano, veredito, chamadas, hash das instruções, etapas, agente por trecho)
+- [ ] 13. Composição: `MODO_MULTIAGENTE`, `RAG_MODELO_*`, `GROQ_API_KEY`, `OLLAMA_URL` e `.env.example`
+- [ ] 14. Contrato do import-linter contra frameworks de agentes
+- [ ] 15. Docs: `visao-geral.md`, `glossario.md`, `AGENTS.md`, `requisitos` (o RF06 e o RF14 no modo multiagente) e o roteiro do passo manual
+- [ ] 16. Skill `tcc-rag-fabrica`: regra 1, decisões fechadas, limite de chamadas, regra de nome e escopo da avaliação (diff para o humano revisar)
+
+## Verificação
+
+Preenchida pelo `/verificar`.
+
+## Revisão acadêmica
+
+Preenchida pelo `/revisar`.
+
+## Desvios e notas
+
+- `/plano` de 2026-10-25, decisões do humano:
+  - As dependências (SPEC-010, 011 e 031 e as três pendências) foram dispensadas: a entrega é um spin-off para decidir se o projeto muda de abordagem.
+  - Implementação própria mais o adaptador compatível com a OpenAI, depois da comparação com semantic-router, LlamaIndex `RouterRetriever`, Haystack `TransformersZeroShotTextRouter`, LangGraph, Google ADK e CrewAI (ADR-0025).
+  - Fluxo híbrido: pipeline planejado com verificador como regra; um especialista revalida, uma vez, quando o verificador tem dúvida.
+  - Modelos leves e vários provedores, tudo gratuito, com a Groq. No futuro, cada usuário escolhe o modelo e informa a própria chave (BYOK): virou pendência e trabalho futuro no ADR-0025.
+  - Papéis: um agente por classe, com a autoria por LLM.
+  - Sem comparação lado a lado: o sistema muda de vez para o modo multiagente (flag ligada por padrão), e a comparação é a memória de uso do humano.
+- Critério ajustado: "a CLI de avaliação roda os dois modos" saiu, porque a CLI só existe com a SPEC-010. A flag fica dentro do `responder`, e a CLI a herda.
+- Critérios novos: ferramentas de leitura, verificador com a escalada, esforço por papel com o adaptador compatível com a OpenAI, contrato contra frameworks e passo manual.
+- O esforço por papel vem do `.env` e não do perfil versionado. Uma consulta registra o modelo de cada etapa (RNF03), mas trocar o `.env` não cria versão do perfil. A SPEC-026 leva o mapa para o perfil.
+- Critério de corte: sem tempo ou sem ganho aparente, a spec vai para `finalizadas/` como "Abandonada (resultado do spin-off)", e o ADR-0025 registra o motivo.
+- Roadmap de 2026-10-25: o modo multiagente contraria duas decisões que a skill marca como fechadas ("RAG, não agente" e "nenhuma comparação entre RAG e agentes"). O humano aprovou a mudança e pediu que a spec inclua a atualização da skill. O enquadramento no texto (KAM, IT-CMF, objetivos específicos) segue com o orientador na pendência "Modo multiagente com o orientador".
