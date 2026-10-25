@@ -1,6 +1,6 @@
 # SPEC-025: Linha do tempo e perguntas de histórico
 
-- **Status:** Aprovada (2026-10-25)
+- **Status:** Em andamento (2026-10-25)
 - **Tipo:** feat
 - **Requisitos:** RF15, RF12, RF06, RF08 (perguntas da classe A3)
 - **CBBs:** B2, C2
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-003, SPEC-007
 - **Marco:** Melhoria das respostas (2026-10-26)
 - **Branch:** `feat/025-linha-do-tempo`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#36](https://github.com/gabriel04alves/rag-fabrica/pull/36)
 
 ## Objetivo
 
