@@ -54,7 +54,7 @@ Afirmação sobre o projeto (o código, as decisões, as pessoas, a estrutura) c
 - Escolher o repositório ou o projeto pela pergunta.
 - Mudar a ingestão, o índice ou as collections.
 - Da SPEC-026: a página Admin › Modelos, a cadeia de fallback entre provedores no 429 e a escolha do gerador definitivo. A configuração por usuário, com modelo e chave próprios (BYOK), fica como trabalho futuro (pendência nova).
-- Comparação lado a lado, seletor de modo no chat e rastro do plano na interface: o humano compara pela memória de uso. O registro em `consultas` guarda o rastro.
+- Comparação lado a lado e seletor de modo no chat: o humano compara pela memória de uso. O registro em `consultas` guarda o rastro. O rastro na interface entrou como modo desenvolvedor, só para admin (tarefas 18 a 21, pedido do humano).
 - Reranker cross-encoder e busca híbrida (SPEC-020).
 - A ablação, o RAGAS e o relatório (SPEC-037, 010 e 011).
 
@@ -78,6 +78,7 @@ Afirmação sobre o projeto (o código, as decisões, as pessoas, a estrutura) c
 - [ ] O registro de cada pergunta grava o modo, o plano, o veredito do verificador, o número de chamadas, o hash das instruções e, por etapa, o papel, o modelo, os tokens, a latência e a situação. Cada trecho registrado diz que agente o recuperou (migração 018 e teste).
 - [ ] Um contrato do import-linter impede o núcleo de importar frameworks de agentes, e `uv run lint-imports` passa (RNF01).
 - [ ] Passo manual no app, com o modo ligado e modelos gratuitos: "Qual o histórico do projeto?", uma pergunta de "por quê", "Desenhe um diagrama do projeto para mim", "Quem trabalhou em X?" e uma pergunta fora do escopo. Conferir citações, abstenção, latência e o registro, e anotar a impressão do humano (`testes-manuais/039-modo-multiagente.md`).
+- [ ] Modo desenvolvedor: o admin liga um interruptor em Configurações (vale para a sessão), e o chat ganha um painel à direita que mostra, ao vivo e na ordem, cada etapa da pergunta: buscas com os trechos e as distâncias, o agente chamado, o modelo, as instruções, a entrada e a saída brutas, a situação, os tokens e a latência, o plano, o veredito e o resumo do fim. O núcleo recusa o observador de quem não é admin (RF11); entrada e saída saem com os segredos mascarados (RF18); a resposta e o registro são os mesmos com e sem o observador, e a falha do observador não derruba a resposta. O rastro fica só na sessão (testes do núcleo e do `AppTest`).
 - [ ] Testes passam.
 
 ## Plano
@@ -217,8 +218,25 @@ Nenhuma dependência nova: `urllib`, `json` e `concurrent.futures` são da bibli
 
 - SPEC-037: medir separadamente (a) só a busca por classe com uma chamada, (b) com os especialistas e (c) com o verificador. Mostra de onde vem o ganho.
 - Trocar a chamada do orquestrador por um roteador sem LLM (semantic-router ou zero-shot), atrás da mesma interface, e medir.
-- Mostrar no chat o progresso por etapa (`st.status`) e o rastro do plano para o admin.
+- ~~Mostrar no chat o progresso por etapa (`st.status`) e o rastro do plano para o admin.~~ Entrou como modo desenvolvedor (abaixo).
 - SPEC-026: a página de modelos edita o mapa de esforço no perfil versionado, com a cadeia de fallback por esforço; no futuro, cada usuário sobrescreve o mapa com a própria chave.
+
+### Modo desenvolvedor (pedido do humano no `/implementar`, 2026-10-25)
+
+Um depurador do sistema para o admin acompanhar cada etapa de uma pergunta, em qualquer modo. Decisões do humano: entra nesta spec, ao vivo etapa a etapa, com entrada e saída completas, e o rastro só na sessão (nenhuma tabela nova).
+
+| Camada | Arquivo | O que muda |
+| --- | --- | --- |
+| Domínio | `dominio/depuracao.py` (novo) | `TipoEvento` (`chamada`, `busca`, `decisao`, `fim`) e `EventoDepuracao`: papel, título, instruções, entrada, saída, a `Etapa` da chamada e os trechos vistos |
+| Portas | `portas/__init__.py` | Porta nova `Observador`: `__call__(evento)`, chamada de mais de uma thread (os especialistas rodam em paralelo) |
+| Aplicação | `aplicacao/chamadas.py` | `Chamadas(observador=None)` avisa cada chamada ao fechar, com a entrada e a saída mascaradas (`sem_segredos`); a falha do observador é engolida, para não mudar a resposta |
+| Aplicação | `simples.py`, `multiagente/fluxo.py`, `responder.py` | `Registro.avisar(...)`: busca (por classe, mapa, linha do tempo, revalidação), plano ou fallback, sem evidência, veredito e o fim (modo, chamadas, abstenção, latência). `Responder(..., observador=None)` |
+| Aplicação | `aplicacao/conversas.py` | `Perguntar(..., observador=None)`: com observador, `exigir_admin` antes de tudo (RF11) |
+| Interface | `app/interface.py`, `app/app_pages/chat.py`, `app/depurador.py` (novo) | Interruptor "Modo desenvolvedor" sob Configurações, em `st.session_state`; com ele ligado, o chat vira duas colunas e a da direita mostra o rastro. A pergunta roda numa thread; o observador da interface põe os eventos numa `queue.Queue`, e o script desenha cada um conforme chega (os especialistas rodam em threads sem contexto do Streamlit). No fim, o rastro vai para a sessão, por conversa, e a página recarrega |
+
+Verificação: `tests/aplicacao/test_depuracao.py` (eventos na ordem, mascaramento, mesma resposta e mesmo registro com e sem observador, observador que falha, recusa para quem não é admin, os dois modos) e `tests/app/` com o `AppTest` (interruptor só para admin, painel com as etapas depois da pergunta, sem painel com o interruptor desligado).
+
+Sem dependência nova: `threading` e `queue` são da biblioteca padrão.
 
 ## Tarefas
 
@@ -241,6 +259,10 @@ Cada tarefa é um commit e, quando é código, tem teste.
 - [x] 15. Contrato do import-linter contra frameworks de agentes
 - [x] 16. Docs: `visao-geral.md`, `glossario.md` (também atribuição de origem e conhecimento geral), `AGENTS.md` (regras fixas ajustadas pelo ADR-0026), `requisitos` (o RF06, o RF12 e o RF14 no modo multiagente) e o roteiro do passo manual, com uma pergunta conceitual ("o que é um serializer e como o projeto usa?")
 - [x] 17. Skill `tcc-rag-fabrica`: regra 1, decisões fechadas, limite de chamadas, regra de nome e escopo da avaliação (diff para o humano revisar)
+- [ ] 18. Depurador no núcleo: `EventoDepuracao`, porta `Observador` e `Chamadas` avisando cada chamada com entrada e saída mascaradas
+- [ ] 19. Depurador nas estratégias: buscas, plano, veredito e fim avisados; `Responder` e `Perguntar` com o observador, só para admin (RF11)
+- [ ] 20. Interface: interruptor "Modo desenvolvedor" em Configurações e painel à direita no chat, ao vivo, com o rastro na sessão (`AppTest`)
+- [ ] 21. Docs do modo desenvolvedor: `interface.md`, `visao-geral.md`, `glossario.md` e o roteiro do passo manual
 
 ## Verificação
 
@@ -278,3 +300,4 @@ Preenchida pelo `/revisar`.
   - Dois casos que o Plano não previa: numa pergunta de histórico (`historico` no plano) sem o especialista do porquê, ele entra com a pergunta como subpergunta, para a linha do tempo ter quem a leia; e, se todos os especialistas com evidência falharem, a pergunta segue o modo simples, como na falha do orquestrador. O registro marca os dois casos de fallback como `simples-por-falha`.
   - O verificador aceita uma lista de pedidos de revalidação e atende só o primeiro válido.
   - O contrato contra frameworks de agentes não lista `google.adk`: o import-linter recusa subpacote de pacote externo, e o `google` inteiro já é proibido no núcleo, na interface e nas CLIs. Entraram também `openai` e `groq`, os SDKs que o adaptador dispensa.
+- `/implementar` de 2026-10-25, pedido do humano: o modo desenvolvedor (o rastro na interface, antes fora do escopo) entrou nesta spec como as tarefas 18 a 21. O humano escolheu o painel ao vivo, entrada e saída completas e o rastro só na sessão, sem tabela nova. A `Etapa` registrada não muda: o conteúdo das chamadas não vai para o banco.
