@@ -182,7 +182,7 @@ def test_groq_de_verdade_em_json():
     if not config.groq_api_key:
         pytest.skip("sem GROQ_API_KEY no .env")
     leve = config.modelos.get(Esforco.LEVE)
-    modelo = leve.split(":", 1)[1] if leve and leve.startswith("groq:") else "llama-3.1-8b-instant"
+    modelo = leve.split(":", 1)[1] if leve and leve.startswith("groq:") else "openai/gpt-oss-20b"
     gerador = GeradorOpenAICompativel(URL_GROQ, config.groq_api_key, "groq")
 
     geracao = gerador.gerar('Responda só com o JSON {"ok": true}.', "Teste.", modelo, 0.0, formato_json=True)
