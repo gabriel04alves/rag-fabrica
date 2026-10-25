@@ -16,7 +16,18 @@ O principal (`main` ou `master`) e o `dev` de cada repositório são sempre inge
 
 ## Contexto
 
-Caso que motivou a spec (passo manual da SPEC-039, `fabricaTransparencia`): "Desenhe um diagrama do que está rodando na dev" saiu como abstenção. `dev` e `master` têm 31 arquivos e nenhum Docker; `docker-compose.yml` e `Dockerfile` só estão em `feature/new-version`. A abstenção estava certa, mas a sugestão de olhar o `docker-compose.yml` não disse em que ramo ele está. A ingestão do `dev` foi conferida e não tem defeito. Outro dado: o `FabricaAD_backend` tem 56 ramos, e os repositórios usam `dev`, `Dev`, `develop` e `development`.
+Dois casos do passo manual da SPEC-039, no `fabricaTransparencia`, saíram como abstenção ("Não encontrei isso nos repositórios do escopo"):
+
+- "Desenhe um diagrama do projeto com base no que está rodando na dev";
+- "O que já tem desenvolvido na dev do repo?".
+
+"Está rodando" e "tem desenvolvido" pedem o mesmo: o que existe naquele ramo. O ramo existe e foi ingerido. Conferido nos dados: o clone tem `origin/dev`, o catálogo o lista, e 166 chunks de código e 9 de documentação trazem `dev` em `ramos`. A falha é que a recuperação não conhece ramo:
+
+- a pergunta não é ligada ao ramo que ela nomeia, e a busca é só semântica, sem filtro nem prioridade por ramo;
+- os chunks de commit, PR e issue não guardam o ramo, então a trajetória do `dev` não se separa da dos outros;
+- no `fabricaTransparencia`, `dev` e `master` têm os mesmos 31 arquivos (o último commit do `dev` é a fusão do `master`), e o `feature/new-version` tem 89, com o `docker-compose.yml`; a abstenção também não diz que há trabalho em outro ramo.
+
+Outro dado: o `FabricaAD_backend` tem 56 ramos, e os repositórios usam `dev`, `Dev`, `develop` e `development`.
 
 ## Decisões abertas (propostas para o `/plano`)
 
@@ -45,11 +56,13 @@ Se a proposta mudar a regra do ADR-0017, o humano aceita o ADR-0027 antes do `/p
 - [ ] Expurgo: a ingestão seguinte remove do Chroma os chunks que só existem em ramos que saíram do conjunto e atualiza a lista de ramos dos chunks que ficam; um ramo apagado no remoto também sai (teste com Chroma real em `tmp_path`). Só o worker escreve.
 - [ ] O registro da ingestão guarda a classe de cada ramo e os que entraram ou saíram (RNF03; teste), e a página de repositórios os mostra (`AppTest`).
 - [ ] Na busca, o principal e o de integração vêm primeiro; o ramo em andamento só entra se eles não têm evidência acima do limiar, e o rótulo e o texto dizem "em andamento" com o nome do ramo (RF12; teste no `responder` simples e no multiagente).
-- [ ] Se a pergunta nomeia um ramo (ex.: "na dev") e ele não tem evidência, a resposta diz em que ramo o conteúdo existe, ou que o ramo existe e não está no índice, em vez de só abster (RF14; teste).
+- [ ] Se a pergunta nomeia um ramo (ex.: "o que já tem desenvolvido na dev?"), a busca fica restrita aos chunks desse ramo (`ramos`) e aos commits dele, e a resposta descreve o que o ramo tem e, quando for o caso, o que ele tem a mais ou a menos que o principal (teste com índice falso e com o Chroma real).
+- [ ] Chunks de commit, PR e issue passam a guardar o ramo (ou os ramos) a que pertencem, para a trajetória de um ramo poder ser separada (teste e migração do metadado pela reindexação).
+- [ ] Se a pergunta nomeia um ramo e ele não tem evidência, a resposta diz em que ramo o conteúdo existe, ou que o ramo existe e não está no índice, em vez de só abster (RF14; teste).
 - [ ] Nome oficial do ramo: toda saída (rótulo, texto da resposta, registro, página de repositórios, mensagens de ausência) mostra o nome como no GitHub, sem `origin/` nem `refs/remotes/origin/`, com a caixa original (`Dev`, `feature/new-version`). A normalização fica num ponto só do núcleo, e a pergunta que digita `origin/dev` ou `DEV` é reconhecida como o mesmo ramo (teste).
 - [ ] `ramo_citado` do chunk prefere principal, depois integração, depois o mais recente (teste).
 - [ ] Reindexação: `rag-worker reindexar` aplica a regra aos repositórios já ingeridos, e o `--estimar` mostra quantos textos a nova regra poupa (comando).
-- [ ] Passo manual no `fabricaTransparencia`: repetir "Desenhe um diagrama do projeto com base no que roda na dev" e conferir que a resposta aponta `feature/new-version`.
+- [ ] Passo manual no `fabricaTransparencia`: repetir "O que já tem desenvolvido na dev do repo?" e "Desenhe um diagrama do projeto com base no que está rodando na dev" e conferir que as respostas descrevem o conteúdo do `dev`, com citações; e perguntar pelo `feature/new-version` e conferir que vem rotulado "em andamento".
 - [ ] `uv run lint-imports` passa (RNF01).
 - [ ] Testes passam.
 

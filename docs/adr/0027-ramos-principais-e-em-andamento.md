@@ -11,8 +11,8 @@
 O ADR-0017 manda ingerir todos os ramos. Nos dados reais isso pesa e confunde:
 
 - o `FabricaAD_backend` tem 56 ramos, quase todos de feature já fundidos ou abandonados;
-- no `fabricaTransparencia`, `master` e `dev` têm 31 arquivos cada; o `docker-compose.yml` e os `Dockerfile` só existem em `feature/new-version`, com 89 arquivos;
-- uma pergunta sobre "o que roda na dev" saiu como abstenção correta, mas sem dizer que o conteúdo estava em outro ramo;
+- no `fabricaTransparencia`, `master` e `dev` têm 31 arquivos cada; o `feature/new-version` tem 89 arquivos, com o `docker-compose.yml`;
+- perguntas sobre "o que tem na dev" saíram como abstenção, embora o `dev` esteja ingerido: a recuperação não conhece o ramo que a pergunta nomeia (SPEC-043);
 - cada ramo a mais multiplica blobs, embeddings e a cota diária do provedor (pendência "Cota diária de embeddings").
 
 O humano quer tratar o `main` ou `master` e o `dev` como o que o projeto é, e os demais como implementação em andamento.
