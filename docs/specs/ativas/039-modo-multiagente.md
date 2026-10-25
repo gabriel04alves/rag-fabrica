@@ -230,7 +230,7 @@ Cada tarefa é um commit e, quando é código, tem teste.
 - [x] 4. Adaptador `GeradorOpenAICompativel` (Groq e Ollama) e `SeletorModelosFixo`
 - [x] 5. Refatoração: o caminho atual vira `EstrategiaSimples`, com as etapas registradas, sem mudança de comportamento (suíte atual verde)
 - [x] 6. Orçamento de chamadas e ferramentas de leitura (busca por classe, mapa, linha do tempo, numeração global)
-- [ ] 7. Orquestrador: instruções, plano em JSON e fallback para o modo simples
+- [x] 7. Orquestrador: instruções, plano em JSON e fallback para o modo simples
 - [ ] 8. Especialistas: instruções por papel, execução em paralelo, falta de evidência e falha isolada
 - [ ] 9. Compositor: estilo didático, atribuição de origem (`[n]` e `[geral]`), "por onde continuar", regras de organização e de diagrama, o caso sem evidência e as partes prontas quando o orçamento acaba
 - [ ] 10. Verificador (com as regras das marcas) e a revalidação única pelo especialista
