@@ -32,6 +32,7 @@ from tests import fakes
         (fakes.ExtratorFalso(), portas.Extrator),
         (fakes.FeedbacksFalsos(fakes.CatalogoFalso()), portas.Feedbacks),
         (fakes.SeletorFalso(), portas.SeletorModelos),
+        (fakes.ObservadorFalso(), portas.Observador),
     ],
 )
 def test_fake_cumpre_a_porta(fake, porta):

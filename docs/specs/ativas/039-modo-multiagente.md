@@ -259,7 +259,7 @@ Cada tarefa é um commit e, quando é código, tem teste.
 - [x] 15. Contrato do import-linter contra frameworks de agentes
 - [x] 16. Docs: `visao-geral.md`, `glossario.md` (também atribuição de origem e conhecimento geral), `AGENTS.md` (regras fixas ajustadas pelo ADR-0026), `requisitos` (o RF06, o RF12 e o RF14 no modo multiagente) e o roteiro do passo manual, com uma pergunta conceitual ("o que é um serializer e como o projeto usa?")
 - [x] 17. Skill `tcc-rag-fabrica`: regra 1, decisões fechadas, limite de chamadas, regra de nome e escopo da avaliação (diff para o humano revisar)
-- [ ] 18. Depurador no núcleo: `EventoDepuracao`, porta `Observador` e `Chamadas` avisando cada chamada com entrada e saída mascaradas
+- [x] 18. Depurador no núcleo: `EventoDepuracao`, porta `Observador` e `Chamadas` avisando cada chamada com entrada e saída mascaradas
 - [ ] 19. Depurador nas estratégias: buscas, plano, veredito e fim avisados; `Responder` e `Perguntar` com o observador, só para admin (RF11)
 - [ ] 20. Interface: interruptor "Modo desenvolvedor" em Configurações e painel à direita no chat, ao vivo, com o rastro na sessão (`AppTest`)
 - [ ] 21. Docs do modo desenvolvedor: `interface.md`, `visao-geral.md`, `glossario.md` e o roteiro do passo manual

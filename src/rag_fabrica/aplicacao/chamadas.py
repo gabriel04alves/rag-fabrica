@@ -4,13 +4,19 @@ Com teto, nenhuma chamada passa dele, nem com especialistas em paralelo: a
 reserva da vaga é atômica (ADR-0025). Sem teto, o modo simples só registra.
 Sem relógio, a etapa fica sem latência: o modo simples mede só a consulta
 inteira, como antes da SPEC-039.
+
+Com observador, o modo desenvolvedor, cada chamada é avisada ao fechar, com a
+entrada e a saída; o observador não muda a resposta nem o registro.
 """
 
 import threading
+from dataclasses import replace
 
+from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.dominio import Geracao
 from rag_fabrica.dominio.agentes import Esforco, Etapa, PapelAgente, SituacaoEtapa
-from rag_fabrica.portas import ModeloEscolhido, Relogio
+from rag_fabrica.dominio.depuracao import EventoDepuracao, TipoEvento
+from rag_fabrica.portas import ModeloEscolhido, Observador, Relogio
 
 
 class OrcamentoEsgotado(Exception):
@@ -18,9 +24,12 @@ class OrcamentoEsgotado(Exception):
 
 
 class Chamadas:
-    def __init__(self, relogio: Relogio | None = None, teto: int | None = None):
+    def __init__(
+        self, relogio: Relogio | None = None, teto: int | None = None, observador: Observador | None = None
+    ):
         self._relogio = relogio
         self._teto = teto
+        self._observador = observador
         self._trava = threading.Lock()
         self._etapas: list[Etapa] = []
         self._geracoes: dict[int, Geracao] = {}  # pela ordem da etapa
@@ -59,9 +68,11 @@ class Chamadas:
         with self._trava:
             ordem = len(self._etapas) + 1
             if self._teto is not None and self._usadas >= self._teto:
-                self._etapas.append(
-                    Etapa(ordem, papel, esforco, escolhido.identificador, SituacaoEtapa.ORCAMENTO, None, trechos=trechos)
+                etapa = Etapa(
+                    ordem, papel, esforco, escolhido.identificador, SituacaoEtapa.ORCAMENTO, None, trechos=trechos
                 )
+                self._etapas.append(etapa)
+                self._avisar_chamada(etapa, instrucoes, conteudo)
                 raise OrcamentoEsgotado(f"Teto de {self._teto} chamadas ao LLM na pergunta")
             self._usadas += 1
             # A vaga na ordem fica reservada: a etapa entra quando a chamada voltar.
@@ -72,10 +83,42 @@ class Chamadas:
         try:
             geracao = escolhido.gerador.gerar(instrucoes, conteudo, escolhido.modelo, temperatura, **extra)
         except Exception as erro:
-            self._fechar(ordem, inicio, SituacaoEtapa.FALHA, trechos, erro=f"{type(erro).__name__}: {erro}")
+            etapa = self._fechar(ordem, inicio, SituacaoEtapa.FALHA, trechos, erro=f"{type(erro).__name__}: {erro}")
+            self._avisar_chamada(etapa, instrucoes, conteudo)
             raise
-        self._fechar(ordem, inicio, SituacaoEtapa.OK, trechos, geracao)
+        etapa = self._fechar(ordem, inicio, SituacaoEtapa.OK, trechos, geracao)
+        self._avisar_chamada(etapa, instrucoes, conteudo, geracao.texto)
         return geracao
+
+    def avisar(self, evento: EventoDepuracao) -> None:
+        """Passa o evento ao observador, com os segredos mascarados (RF18).
+
+        O depurador não pode derrubar a resposta: a falha dele é engolida.
+        """
+        if self._observador is None:
+            return
+        evento = replace(
+            evento,
+            detalhe=sem_segredos(evento.detalhe),
+            entrada=sem_segredos(evento.entrada),
+            saida=sem_segredos(evento.saida),
+            etapa=replace(evento.etapa, erro=sem_segredos(evento.etapa.erro))
+            if evento.etapa and evento.etapa.erro
+            else evento.etapa,
+        )
+        try:
+            self._observador(evento)
+        except Exception:
+            pass
+
+    def _avisar_chamada(self, etapa: Etapa, instrucoes: str, conteudo: str, saida: str = "") -> None:
+        if self._observador is not None:
+            self.avisar(
+                EventoDepuracao(
+                    TipoEvento.CHAMADA, etapa.papel.value, etapa.papel, instrucoes=instrucoes,
+                    entrada=conteudo, saida=saida, etapa=etapa,
+                )
+            )
 
     def marcar(self, geracao: Geracao, situacao: SituacaoEtapa, erro: str | None = None) -> None:
         """Muda a situação da etapa que gerou `geracao`, como o JSON inválido."""
@@ -96,7 +139,7 @@ class Chamadas:
         trechos: int,
         geracao: Geracao | None = None,
         erro: str | None = None,
-    ) -> None:
+    ) -> Etapa:
         latencia = round((self._relogio.segundos() - inicio) * 1000) if self._relogio else None
         with self._trava:
             i = next(i for i, e in enumerate(self._etapas) if e.ordem == ordem)
@@ -109,3 +152,4 @@ class Chamadas:
             )
             if geracao is not None:
                 self._geracoes[ordem] = geracao
+            return self._etapas[i]

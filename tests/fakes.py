@@ -658,3 +658,16 @@ class SeletorFalso:
 
     def para(self, esforco):
         return self.escolhas.get(esforco)
+
+
+class ObservadorFalso:
+    """Guarda os eventos do modo desenvolvedor, na ordem em que chegam."""
+
+    def __init__(self, erro: Exception | None = None):
+        self.eventos = []
+        self.erro = erro
+
+    def __call__(self, evento) -> None:
+        self.eventos.append(evento)
+        if self.erro:
+            raise self.erro

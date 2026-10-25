@@ -45,6 +45,7 @@ from rag_fabrica.dominio import (
     Visibilidade,
 )
 from rag_fabrica.dominio.agentes import Esforco
+from rag_fabrica.dominio.depuracao import EventoDepuracao
 
 Vetor = list[float]
 
@@ -215,6 +216,16 @@ class SeletorModelos(Protocol):
     def para(self, esforco: Esforco) -> ModeloEscolhido | None:
         """`None` quando o nível não foi configurado: vale o modelo do perfil."""
         ...
+
+
+@runtime_checkable
+class Observador(Protocol):
+    """Quem acompanha os passos de uma pergunta no modo desenvolvedor (SPEC-039).
+
+    É chamado de mais de uma thread: os especialistas rodam em paralelo.
+    """
+
+    def __call__(self, evento: EventoDepuracao) -> None: ...
 
 
 @runtime_checkable
@@ -516,6 +527,7 @@ __all__ = [
     "Perfis",
     "Pseudonimizador",
     "Rastreador",
+    "Observador",
     "Relogio",
     "SeletorModelos",
     "Usuarios",
