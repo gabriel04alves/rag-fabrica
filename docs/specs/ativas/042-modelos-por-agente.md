@@ -1,6 +1,6 @@
 # SPEC-042: Análise e otimização dos modelos por tarefa e por agente
 
-- **Status:** Aprovada (2026-10-25)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RNF02, RNF03, RNF09; toca RF06, RF12, RF14, RF19, RNF05
 - **CBBs:** B2, C4, Suporte
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-039
 - **Marco:** Lapidação do RAG agêntico (2026-10-28)
 - **Branch:** `feat/042-modelos-por-agente`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#41](https://github.com/gabriel04alves/rag-fabrica/pull/41)
 
 ## Objetivo
 
