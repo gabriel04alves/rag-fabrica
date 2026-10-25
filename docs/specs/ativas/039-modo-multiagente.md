@@ -1,6 +1,6 @@
 # SPEC-039: Modo multiagente: orquestrador e agentes especializados compondo a resposta
 
-- **Status:** Aprovada (2026-10-25)
+- **Status:** Em andamento (2026-10-25)
 - **Tipo:** feat
 - **Requisitos:** Bônus; toca RF06, RF07, RF09, RF12, RF13, RF14, RF16, RF19, RNF01, RNF03, RNF05, RNF06 e RNF09
 - **CBBs:** B2, B4, C4
@@ -8,7 +8,7 @@
 - **Depende de:** nada. As dependências originais (SPEC-010, 011 e 031 e as pendências do orientador, do ADR-0025 e dos papéis) foram dispensadas pelo humano no `/plano` de 2026-10-25: a entrega é um spin-off para decidir se o projeto muda de abordagem já.
 - **Marco:** Bônus (spin-off)
 - **Branch:** `feat/039-modo-multiagente`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#38](https://github.com/gabriel04alves/rag-fabrica/pull/38)
 
 ## Objetivo
 
