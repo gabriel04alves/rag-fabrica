@@ -159,7 +159,9 @@ def _conteudo(evento: EventoDepuracao) -> None:
         st.caption(evento.detalhe)
     if etapa is not None:
         st.caption(_metadados(etapa))
-        if etapa.erro:
+        if etapa.erro and etapa.situacao is SituacaoEtapa.SOBRECARGA:
+            st.warning(etapa.erro, icon=":material/hourglass_top:")  # o próximo modelo da cadeia assume
+        elif etapa.erro:
             st.error(etapa.erro, icon=":material/error:")
     if evento.trechos:
         st.markdown(
@@ -180,11 +182,16 @@ def _rotulo(evento: EventoDepuracao) -> str:
     rotulo = f"{ICONE[evento.tipo]} {evento.titulo}"
     if evento.etapa is not None and evento.etapa.latencia_ms is not None:
         rotulo += f" · {evento.etapa.latencia_ms / 1000:.1f} s"
+    if evento.etapa is not None and evento.etapa.situacao is SituacaoEtapa.SOBRECARGA:
+        rotulo += " · sobrecarga"
     return rotulo
 
 
 def _metadados(etapa: Etapa) -> str:
-    partes = [f"modelo `{etapa.modelo}`", f"situação {etapa.situacao.value}"]
+    situacao = etapa.situacao.value
+    if etapa.situacao is SituacaoEtapa.SOBRECARGA:
+        situacao += " · tentou o próximo modelo da cadeia"
+    partes = [f"modelo `{etapa.modelo}`", f"situação {situacao}"]
     if etapa.esforco is not None:
         partes.append(f"esforço {etapa.esforco.value}")
     if etapa.tokens_entrada is not None or etapa.tokens_saida is not None:
