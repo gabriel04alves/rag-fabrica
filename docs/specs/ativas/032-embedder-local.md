@@ -117,7 +117,7 @@ Notas:
 
 ## Revisão acadêmica
 
-2026-10-25, commit `1612909`.
+2026-10-25, primeira rodada no commit `1612909` e segunda no `d1a3ef2`.
 
 - **CBBs:** Suporte, mais B2 (captura e indexação: o índice é refeito a partir da camada bruta, sem cota).
 - **Objetivo e DSR:** a entrega avança o objetivo da instanciação (construir o artefato). Na DSR, entra no projeto e no desenvolvimento e prepara a demonstração, porque tira a cota do caminho da ingestão dos 46 repositórios.
@@ -127,6 +127,7 @@ Notas:
 | --- | --- | --- |
 | RAM: o app e o worker carregam o modelo cada um, e o notebook de 7 GB caiu ao reindexar (RNF07, demonstração) | Registrar como pendência | `pendencias.md`, ligada à SPEC-035; o texto declara a RAM mínima |
 | A skill e o `AGENTS.md` ainda citam o `gemini-embedding-2` | Ajustar nesta entrega | Tarefa 10 |
+| (2ª rodada) O `references/arquitetura.md` da skill ainda cita o `gemini-embedding-2` (linhas 27, 39, 49 e 50) | Registrar como pendência | `pendencias.md`, corrigir antes do Cap. 4 |
 | O embedder do índice avaliado precisa ser congelado antes da SPEC-010 (vazamento na SPEC-033) | Já registrado | Pendência "Validação do embedder sem vazamento" |
 
 ### Para o texto

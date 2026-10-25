@@ -93,6 +93,7 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 
 ## Lacunas de documentação
 
+- [ ] **Skill `tcc-rag-fabrica`, embedder (revisão da SPEC-032, 2026-10-25):** o `references/arquitetura.md` ainda cita o `gemini-embedding-2` na tabela da stack, no motivo da escolha e nos serviços externos do app e do worker (linhas 27, 39, 49 e 50). Desde o ADR-0023, o embedder é o EmbeddingGemma 2 local, sem chamada de rede. Corrigir antes de escrever o Cap. 4.
 - [ ] **Skill `tcc-rag-fabrica`, checkpoint (revisão da SPEC-029, 2026-10-20):** `references/arquitetura.md` diz "embedding em lotes, com backoff e checkpoint, para retomar de onde parou". O repositório não tem checkpoint: reindexar recomeça do zero. A SPEC-029 grava o progresso, que não serve para retomar. Alinhar a skill ou decidir se o checkpoint entra, antes do Cap. 4. Até lá, o texto não afirma retomada.
 
 - [ ] **RF16 na skill (revisão da SPEC-013, 2026-10-20):** `references/requisitos.md` da skill `tcc-rag-fabrica` diz que o painel "lista as perguntas sem resposta". O painel agora lista as consultas sem resposta sem o texto da pergunta (`docs/requisitos/funcionais.md` já atualizado). Corrigir a skill quando fechar a pendência "Com o Fábio, lacunas sem o texto da pergunta".
