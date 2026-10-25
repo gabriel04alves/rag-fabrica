@@ -1,6 +1,6 @@
 # SPEC-025: Linha do tempo e perguntas de histórico
 
-- **Status:** Em andamento (2026-10-25)
+- **Status:** Concluída (2026-10-25)
 - **Tipo:** feat
 - **Requisitos:** RF15, RF12, RF06, RF08 (perguntas da classe A3)
 - **CBBs:** B2, C2

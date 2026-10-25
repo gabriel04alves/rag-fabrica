@@ -1,6 +1,6 @@
 # SPEC-025: linha do tempo e perguntas de histórico
 
-Passo manual da [SPEC-025](../specs/ativas/025-linha-do-tempo.md), no `fabricadesoftware-ifc/fabricaTransparencia`.
+Passo manual da [SPEC-025](../specs/finalizadas/025-linha-do-tempo.md), no `fabricadesoftware-ifc/fabricaTransparencia`.
 
 ## Passos
 
