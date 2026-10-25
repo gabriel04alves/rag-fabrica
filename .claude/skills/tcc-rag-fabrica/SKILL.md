@@ -7,7 +7,7 @@ description: Contexto e regras do TCC de Gabriel Alves (BSI, IFC Araquari), um a
 
 Esta skill dá o contexto do TCC para que cada decisão de código ou de texto sirva à pesquisa. O sistema não é um chatbot sobre repositórios: é a instanciação de um método (CBB do KAM → requisito → funcionalidade → métrica) e é avaliado por esse método. Tudo o que for construído precisa caber nessa cadeia.
 
-Consolidado em 21/10/2026. Se o repositório tiver `ARQUITETURA.md`, `DECISOES.md` ou specs de entrega, eles mandam nos detalhes de implementação; esta skill explica o porquê. Se divergirem, aponte a divergência em vez de escolher em silêncio.
+Consolidado em 25/10/2026. Se o repositório tiver `ARQUITETURA.md`, `DECISOES.md` ou specs de entrega, eles mandam nos detalhes de implementação; esta skill explica o porquê. Se divergirem, aponte a divergência em vez de escolher em silêncio.
 
 ## O trabalho em um minuto
 

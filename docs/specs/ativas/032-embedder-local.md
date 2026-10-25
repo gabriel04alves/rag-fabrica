@@ -84,7 +84,7 @@ Riscos:
 - [x] 7. Compose com o volume `modelos` e `HF_HOME`
 - [x] 8. `visao-geral.md`, `AGENTS.md` (stack e comandos) e `.env.example`
 - [x] 9. Passo manual: reindexar o `fabricaTransparencia` com os dois modelos, medir tempo e RAM, responder com fonte, registrar em `aprendizados.md`
-- [ ] 10. Revisão acadêmica: trocar `gemini-embedding-2` pelo embedder local em `AGENTS.md` (tabela de skills, `rag-implementation`) e em `.claude/skills/tcc-rag-fabrica/references/decisoes.md` (escolhas assumidas), citando o ADR-0023
+- [x] 10. Revisão acadêmica: trocar `gemini-embedding-2` pelo embedder local em `AGENTS.md` (tabela de skills, `rag-implementation`) e em `.claude/skills/tcc-rag-fabrica/references/decisoes.md` (escolhas assumidas), citando o ADR-0023
 
 ## Verificação
 
