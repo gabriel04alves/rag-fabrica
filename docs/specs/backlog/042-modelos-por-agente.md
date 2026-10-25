@@ -63,3 +63,16 @@ Preenchida pelo `/revisar`.
 ## Desvios e notas
 
 - Registrada a pedido do humano em 2026-10-25, depois do uso do modo multiagente com o depurador (SPEC-039). A cadeia de fallback no 429 sai da SPEC-026 para esta spec, só para os papéis do modo multiagente; a SPEC-026 fica com a página e o perfil.
+- **Medida de 2026-10-25 (insumo para o `/plano`):** o perfil e os três níveis vazios mandavam todas as chamadas ao `gemini-3.8-flash`, cuja cota gratuita é de 20 requisições por dia, por projeto e modelo. Uma pergunta multiagente gasta até 9. Teste com os adaptadores do projeto, instruções de sistema e `formato_json`:
+
+  | Modelo | Resultado | Latência | Limite gratuito |
+  | --- | --- | --- | --- |
+  | `gemini-3.8-flash`, `gemini-3.7-flash` | 429, cota diária esgotada | — | 20 por dia, por modelo |
+  | `gemini-3.6-flash` | JSON válido | 15,6 s | cota própria, por modelo |
+  | `gemini-3.5-flash` | JSON válido depois de repetições (503) | 302 s | cota própria |
+  | `gemini-3.5-flash-lite` | JSON válido | 0,9 s | cota própria (não medida) |
+  | `gemini-3.1-flash-lite`, `gemma-4-26b-a4b-it`, `gemma-4-31b-it` | JSON válido | 12 a 67 s | cota própria |
+  | `gemini-2.5-flash`, `gemini-2.5-flash-lite` | 404, fora da API | — | — |
+  | Groq `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`, `openai/gpt-oss-120b` | JSON válido | 0,5 a 0,9 s | 1.000 por dia e 8.000 tokens por minuto, por modelo |
+
+  Configuração provisória no `.env`, sem mudar código: `RAG_MODELO_LEVE=groq:qwen/qwen3.8-27b` (orquestrador e reescrita, poucas chamadas pequenas), `RAG_MODELO_MEDIO=gemini:gemini-3.5-flash-lite` (até 6 chamadas em paralelo; os 8.000 tokens por minuto da Groq não comportam 4 especialistas de uma vez) e `RAG_MODELO_FORTE=gemini:gemini-3.6-flash` (só o compositor). O modo simples por falha continua com o modelo do perfil.

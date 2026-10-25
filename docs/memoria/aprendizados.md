@@ -59,3 +59,10 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 - **2026-10-22:** o `st.dataframe` do Streamlit 1.66 mostra "None" na célula vazia em qualquer tipo (texto, `Int64`, `datetime64`), e o `column_config` não tem opção para outro texto. Trocar o vazio por "—" numa coluna de número ou data faz o Arrow cair para texto, com um `ArrowInvalid` no log; converta a coluna de propósito, como em `interface.tabela`. O tema não tem tamanho de fonte só para a barra lateral (`theme.sidebar` aceita cores, fonte e `paddingTop`); a diretiva `:small[...]` no rótulo reduz o texto. O eixo de data do `st.bar_chart` sai em inglês; um `st.altair_chart` com `axis=altair.Axis(format="%d/%m")` evita nomes de dia e mês (SPEC-030).
 - **2026-10-22:** com `uv run streamlit run` aberto, uma mudança em `app/interface.py` só vale depois de reiniciar o app: as páginas rodam de novo, mas o módulo importado fica em memória e o `main.py` novo falha com `ImportError` de um nome que ele ainda não tem (SPEC-030).
 
+
+## Cotas gratuitas de geração (2026-10-25)
+
+- Na Gemini, a cota gratuita diária é por projeto **e por modelo**: o `gemini-3.8-flash` tem 20 requisições por dia, mas o 3.6, o 3.5 e os flash-lite têm cotas separadas. Distribuir os papéis entre versões multiplica a cota.
+- `gemini-2.5-flash` e `gemini-2.5-flash-lite` saíram da API (404).
+- Na Groq gratuita, os modelos de texto têm 1.000 requisições por dia e 8.000 tokens por minuto, cada um. Os limites vêm nos cabeçalhos `x-ratelimit-limit-requests` e `x-ratelimit-limit-tokens` de qualquer resposta. O `llama-3.1-8b-instant` não está mais na lista.
+- O `openai/gpt-oss-20b` gasta centenas de tokens de raciocínio até numa resposta curta, e isso conta nos 8.000 por minuto.

@@ -179,6 +179,8 @@ flowchart TB
 | Papéis | `orquestrador.py`, `especialistas.py`, `compositor.py`, `verificador.py`, `prompts.py` | O plano escolhe agentes, subperguntas, `mapa`, `historico` e `risco`, sem repositório; especialistas em paralelo com `concurrent.futures`; compositor com as partes prontas como saída quando o teto acaba; verificador com uma revalidação |
 | Modelos | `portas.SeletorModelos`, `adaptadores/modelos.py`, `adaptadores/openai_compativel.py` | `RAG_MODELO_LEVE`, `MEDIO` e `FORTE` (`gemini:`, `groq:` ou `ollama:`) viram um `ModeloEscolhido` na composição; o nível vazio usa o modelo do perfil, na Gemini. O `GeradorOpenAICompativel` usa só `urllib`, com modo JSON e repetição no 429 e no 5xx |
 
+Os modelos de cada etapa, com a configuração em uso, estão em [`modelos.md`](modelos.md).
+
 Teto de 9 chamadas: reescrita, orquestrador, quatro especialistas, compositor, verificador e uma revalidação. Típico sem histórico: 5. Sem evidência: 2 (orquestrador e compositor). O plano inválido e a falha de todos os especialistas levam ao modo simples (`simples-por-falha`); a falha de um especialista tira só a parte dele; a falha do verificador entrega a resposta como `nao-verificada`. No chat, `[geral]` aparece como o selo "conhecimento geral", e as citações `[n]` seguem como links.
 
 ### Modo desenvolvedor
