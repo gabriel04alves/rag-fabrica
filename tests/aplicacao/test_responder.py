@@ -309,3 +309,45 @@ def test_mapa_nao_e_evidencia(ambiente):
     caso, gerador, _ = _responder(ambiente, "não deveria", perfis=perfis)
     resposta = caso(USUARIO, "Como funciona o login?", catalogo.listar_repositorios())
     assert resposta.texto == RESPOSTA_SEM_TRECHOS and gerador.chamadas == []
+
+
+def _a3(caminho, tipo, data, distancia):
+    from rag_fabrica.dominio import Trecho
+
+    chunk = replace(fakes.chunk(caminho, f"texto de {caminho}", ClasseAtivo.RACIOCINIO, tipo), data=data)
+    return Trecho(chunk, distancia)
+
+
+def test_em_ordem_cronologica_reordena_so_as_posicoes_dos_a3():
+    from rag_fabrica.aplicacao.responder import em_ordem_cronologica
+    from rag_fabrica.dominio import Trecho
+
+    codigo = Trecho(fakes.chunk("src/login.py", "def login(): ..."), 0.1)
+    pr = _a3("pull/8", TipoFonte.PR, "2024-05-15", 0.2)
+    linha = _a3("linha-do-tempo/2024-01/2024-06", TipoFonte.LINHA_DO_TEMPO, "2024-01-01", 0.3)
+    doc = Trecho(fakes.chunk("README.md", "# Portal", ClasseAtivo.DOCUMENTACAO), 0.4)
+    antigo = _a3("issues/3", TipoFonte.ISSUE, "", 0.5)  # collection anterior à SPEC-025
+    commit = _a3("commit/abc1234", TipoFonte.COMMIT, "2023-12-02", 0.6)
+    ordenados = em_ordem_cronologica([pr, codigo, linha, doc, antigo, commit])
+    assert ordenados == [commit, codigo, linha, doc, pr, antigo]
+
+
+def test_contexto_vai_em_ordem_cronologica_e_o_registro_na_ordem_da_busca(ambiente, monkeypatch):
+    caso, gerador, catalogo = _responder(ambiente, "Começou em 2023 [1] e seguiu [3].")
+    _, indice, _ = ambiente
+    pr = _a3("pull/8", TipoFonte.PR, "2024-05-15", 0.1)
+    linha = _a3("linha-do-tempo/2023-11/2024-06", TipoFonte.LINHA_DO_TEMPO, "2023-11-01", 0.2)
+    commit = _a3("commit/abc1234", TipoFonte.COMMIT, "2024-01-10", 0.3)
+    monkeypatch.setattr(indice, "buscar", lambda colecao, vetor, k, documentos=None: [pr, linha, commit])
+
+    resposta = caso(USUARIO, "Qual o histórico do projeto?", catalogo.listar_repositorios())
+
+    conteudo = gerador.chamadas[0][1]
+    assert [_texto_do_trecho(conteudo, n).split("\n")[1] for n in (1, 2, 3)] == [
+        "texto de linha-do-tempo/2023-11/2024-06", "texto de commit/abc1234", "texto de pull/8"
+    ]
+    assert [t.chunk.caminho for t in catalogo.consultas[-1].trechos] == [
+        "pull/8", "linha-do-tempo/2023-11/2024-06", "commit/abc1234"
+    ]
+    # a numeração das citações segue o contexto: [1] é a linha do tempo, [3] o PR
+    assert [f.rotulo() for f in resposta.fontes] == ["linha do tempo, 2023-11 a 2024-06", "PR #8, 2024-05-15"]

@@ -155,3 +155,16 @@ def test_mapa_le_so_os_chunks_do_mapa_sem_vetor(indice):
     assert indice.mapa("col-1") == [mapa]
     indice.substituir("col-2", [codigo], [[1.0, 0.0]])
     assert indice.mapa("col-2") == []
+
+
+def test_data_vai_e_volta_nos_metadados_e_vazia_e_omitida(indice):
+    from dataclasses import replace
+
+    pr = replace(fakes.chunk("pull/8", "PR #8", ClasseAtivo.RACIOCINIO, TipoFonte.PR), data="2024-05-15")
+    arquivo = fakes.chunk("b.py", "y = 2")
+    indice.substituir("repo-d__e__j", [pr, arquivo], [[1.0, 0.0], [0.0, 1.0]])
+    trechos = indice.buscar("repo-d__e__j", [1.0, 0.0], k=2)
+    assert [t.chunk.data for t in trechos] == ["2024-05-15", ""]
+    assert trechos[0].chunk.fonte().rotulo() == "PR #8, 2024-05-15"
+    metadados = indice._cliente.get_collection("repo-d__e__j").get(include=["metadatas"])["metadatas"]
+    assert sorted("data" in m for m in metadados) == [False, True]

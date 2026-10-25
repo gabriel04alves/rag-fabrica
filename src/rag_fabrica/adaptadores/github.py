@@ -77,7 +77,7 @@ query discussoesIssues($owner: String!, $nome: String!, $cursor: String) {
     issues(first: 50, after: $cursor, orderBy: {field: CREATED_AT, direction: ASC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number title body state createdAt author { login }
+        number title body state createdAt closedAt author { login }
         comments(first: 100) { totalCount nodes { body createdAt author { login } } }
       }
     }
@@ -91,7 +91,7 @@ query discussoesPrs($owner: String!, $nome: String!, $cursor: String) {
     pullRequests(first: 20, after: $cursor, orderBy: {field: CREATED_AT, direction: ASC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number title body state merged createdAt author { login }
+        number title body state merged createdAt closedAt mergedAt author { login }
         comments(first: 100) { totalCount nodes { body createdAt author { login } } }
         reviews(first: 50) { totalCount nodes { body createdAt author { login } } }
         reviewThreads(first: 50) {
@@ -297,6 +297,12 @@ def _comentarios(conexao: dict[str, Any], caminho: str | None = None) -> list[Co
     ]
 
 
+def _data_opcional(no: dict[str, Any], campo: str) -> datetime | None:
+    """Nula se a discussão segue aberta ou o bruto é anterior à SPEC-025."""
+    valor = no.get(campo)
+    return _data(valor) if valor else None
+
+
 def _issue(no: dict[str, Any]) -> Discussao:
     return Discussao(
         tipo=TipoFonte.ISSUE,
@@ -308,6 +314,7 @@ def _issue(no: dict[str, Any]) -> Discussao:
         comentarios=_comentarios(no["comments"]),
         completa=_completa(no["comments"]),
         autor=_login(no),
+        fechada_em=_data_opcional(no, "closedAt"),
     )
 
 
@@ -328,4 +335,6 @@ def _pr(no: dict[str, Any]) -> Discussao:
             no["comments"], no["reviews"], threads, *(t["comments"] for t in threads["nodes"])
         ),
         autor=_login(no),
+        fechada_em=_data_opcional(no, "closedAt"),
+        integrada_em=_data_opcional(no, "mergedAt"),
     )

@@ -26,6 +26,7 @@
 | Golden | Conjunto de perguntas com resposta esperada usado na avaliação |
 | Handle | Login do GitHub com arroba, como `@ana`: a única forma em que a autoria aparece. Quem fez commit com e-mail sem conta aparece como "autor sem conta no GitHub" (RF13, RNF04) |
 | Job | Pedido gravado na tabela `jobs` pela interface e executado pelo worker |
+| Linha do tempo | Ativo A3 gerado por regras na ingestão: por mês com atividade, a contagem de commits, os PRs integrados e as issues abertas e fechadas de um repositório, em períodos que cabem num chunk; serve às perguntas de histórico (SPEC-025) |
 | Marco | Data do cronograma que agrupa entregas do roadmap e costuma fechar com uma release (por exemplo, o núcleo em 2026-10-25) |
 | Perfil | Configuração versionada do modelo: gerador, temperatura, top-k, limiar e política (RF09, RF10) |
 | POC | Prova de conceito anterior a este artefato |

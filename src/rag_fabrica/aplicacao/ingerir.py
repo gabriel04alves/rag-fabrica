@@ -206,6 +206,7 @@ class Ingerir:
                 ramos=ativo.ramos,
                 ramo=ativo.ramo,
                 autores=ativo.autores,
+                data=ativo.data,
             )
             for inicio, fim, texto in janelas_com_cabecalho(ativo.texto, self._janela, ativo.cabecalho)
         ]

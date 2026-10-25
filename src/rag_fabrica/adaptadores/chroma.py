@@ -135,6 +135,8 @@ def _metadados(chunk: Chunk) -> dict:
         metadados["ramos"] = list(chunk.ramos)
     if chunk.autores:
         metadados["autores"] = list(chunk.autores)
+    if chunk.data:
+        metadados["data"] = chunk.data
     return metadados
 
 
@@ -154,6 +156,7 @@ def _chunk(texto: str, meta: dict) -> Chunk:
         ramos=tuple(meta.get("ramos", ())),
         ramo=meta.get("ramo_citado", ""),
         autores=tuple(meta.get("autores", ())),  # anteriores à SPEC-008 vêm sem
+        data=meta.get("data", ""),  # anteriores à SPEC-025 vêm sem
         documento_id=meta.get("documento_id"),
         documento=meta.get("documento", ""),
         parte=meta.get("parte", 0),

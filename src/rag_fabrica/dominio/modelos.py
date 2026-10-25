@@ -1,5 +1,6 @@
 """Entidades do domínio."""
 
+import calendar
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
@@ -23,6 +24,7 @@ class TipoFonte(StrEnum):
     AUTORIA = "autoria"  # resumo de quem trabalhou no repositório ou num diretório (A5)
     DOCUMENTO = "documento"  # enviado pelo admin, fora do GitHub (RF04)
     MAPA = "mapa"  # estrutura do repositório no ramo padrão: pastas, arquivos-chave, extensões (A1)
+    LINHA_DO_TEMPO = "linha-do-tempo"  # atividade por mês num período, montada por regras (A3)
 
     @property
     def e_arquivo(self) -> bool:
@@ -104,6 +106,9 @@ class Discussao:
     # Falso quando a API tinha mais comentários do que a consulta trouxe.
     completa: bool = True
     autor: str | None = None  # login do GitHub
+    # Nulas quando a camada bruta é anterior à SPEC-025 ou a discussão segue aberta.
+    fechada_em: datetime | None = None
+    integrada_em: datetime | None = None  # só de PR
 
     def __post_init__(self) -> None:
         if self.tipo not in (TipoFonte.ISSUE, TipoFonte.PR):
@@ -146,6 +151,7 @@ class Ativo:
     ramos: tuple[str, ...] = ()
     ramo: str = ""
     autores: tuple[str, ...] = ()  # de arquivo e de commit, pelo handle (RF13)
+    data: str = ""  # `AAAA-MM-DD`, só dos A3: abertura da discussão, data do commit, início do período
 
 
 @dataclass(frozen=True)
@@ -177,6 +183,7 @@ class Fonte:
     tipo_fonte: TipoFonte
     ramo: str = ""  # só quando não é o padrão: código de outro ramo não parece o atual
     autores: tuple[str, ...] = ()  # handles do GitHub (RF13)
+    data: str = ""  # `AAAA-MM-DD`, só dos A3
     # Só de documento: o id, o nome, o número da parte e o rótulo dela.
     documento_id: int | None = None
     documento: str = ""
@@ -197,6 +204,12 @@ class Fonte:
             return f"{self.repositorio.url}/commits/{self.sha}" + (f"/{diretorio}" if diretorio else "")
         if self.tipo_fonte is TipoFonte.MAPA:
             return f"{self.repositorio.url}/tree/{self.sha}"
+        if self.tipo_fonte is TipoFonte.LINHA_DO_TEMPO:
+            # Os commits do ramo padrão no período; o texto conta os de todos os ramos.
+            inicio, fim = self._periodo()
+            ano, mes = (int(p) for p in fim.split("-"))
+            ultimo = calendar.monthrange(ano, mes)[1]
+            return f"{self.repositorio.url}/commits/{self.sha}?since={inicio}-01&until={fim}-{ultimo:02d}"
         if not self.tipo_fonte.e_arquivo:
             # O caminho de issue, PR e commit já é o caminho no GitHub.
             return f"{self.repositorio.url}/{self.caminho}"
@@ -208,13 +221,17 @@ class Fonte:
     def rotulo(self) -> str:
         """Texto curto do link, sem o repositório."""
         numero = self.caminho.rsplit("/", 1)[-1]
+        data = f", {self.data}" if self.data else ""
         match self.tipo_fonte:
             case TipoFonte.ISSUE:
-                return f"issue #{numero}"
+                return f"issue #{numero}{data}"
             case TipoFonte.PR:
-                return f"PR #{numero}"
+                return f"PR #{numero}{data}"
             case TipoFonte.COMMIT:
-                return f"commit {numero[:7]}"
+                return f"commit {numero[:7]}{data}"
+            case TipoFonte.LINHA_DO_TEMPO:
+                inicio, fim = self._periodo()
+                return f"linha do tempo, {inicio}" + (f" a {fim}" if fim != inicio else "")
             case TipoFonte.AUTORIA:
                 diretorio = self.caminho.removeprefix("autoria").strip("/")
                 return f"autoria de {diretorio}/" if diretorio else "autoria do repositório"
@@ -224,6 +241,11 @@ class Fonte:
                 return f"{self.documento}, {self.rotulo_parte}" if self.rotulo_parte else self.documento
         rotulo = f"{self.caminho}, L{self.linha_inicial}–L{self.linha_final}"
         return f"{rotulo} (ramo {self.ramo})" if self.ramo else rotulo
+
+    def _periodo(self) -> tuple[str, str]:
+        """Primeiro e último mês (`AAAA-MM`) do caminho `linha-do-tempo/<início>/<fim>`."""
+        _, inicio, fim = self.caminho.split("/")
+        return inicio, fim
 
 
 @dataclass(frozen=True)
@@ -243,6 +265,7 @@ class Chunk:
     ramos: tuple[str, ...] = ()
     ramo: str = ""
     autores: tuple[str, ...] = ()  # handles de quem mais mexeu no caminho (A5)
+    data: str = ""  # `AAAA-MM-DD`, só dos A3, para o rótulo e a ordem cronológica
     # Só de documento; as linhas contam dentro da parte.
     documento_id: int | None = None
     documento: str = ""
@@ -276,6 +299,7 @@ class Chunk:
             tipo_fonte=self.tipo_fonte,
             ramo=self.ramo if fora_do_padrao else "",
             autores=self.autores,
+            data=self.data,
             documento_id=self.documento_id,
             documento=self.documento,
             parte=self.parte,

@@ -92,12 +92,59 @@ def _fonte(tipo: TipoFonte, caminho: str, classe=ClasseAtivo.RACIOCINIO) -> Font
         (TipoFonte.PR, "pull/7", "/pull/7", "PR #7"),
         (TipoFonte.COMMIT, "commit/abc1234def", "/commit/abc1234def", "commit abc1234"),
         (TipoFonte.MAPA, "mapa", "/tree/abc1234def", "mapa do repositório"),
+        (
+            TipoFonte.LINHA_DO_TEMPO,
+            "linha-do-tempo/2024-01/2024-06",
+            "/commits/abc1234def?since=2024-01-01&until=2024-06-30",
+            "linha do tempo, 2024-01 a 2024-06",
+        ),
+        (
+            TipoFonte.LINHA_DO_TEMPO,
+            "linha-do-tempo/2024-02/2024-02",
+            "/commits/abc1234def?since=2024-02-01&until=2024-02-29",
+            "linha do tempo, 2024-02",
+        ),
+        (
+            TipoFonte.LINHA_DO_TEMPO,
+            "linha-do-tempo/2023-11/2023-12",
+            "/commits/abc1234def?since=2023-11-01&until=2023-12-31",
+            "linha do tempo, 2023-11 a 2023-12",
+        ),
     ],
 )
 def test_link_e_rotulo_dependem_do_tipo_de_fonte(tipo, caminho, link, rotulo):
     fonte = _fonte(tipo, caminho)
     assert fonte.permalink() == "https://github.com/fabrica-ifc/portal" + link
     assert fonte.rotulo() == rotulo
+
+
+@pytest.mark.parametrize(
+    ("tipo", "caminho", "rotulo"),
+    [
+        (TipoFonte.ISSUE, "issues/3", "issue #3, 2024-05-15"),
+        (TipoFonte.PR, "pull/8", "PR #8, 2024-05-15"),
+        (TipoFonte.COMMIT, "commit/abc1234def", "commit abc1234, 2024-05-15"),
+    ],
+)
+def test_rotulo_dos_a3_mostra_a_data(tipo, caminho, rotulo):
+    from dataclasses import replace
+
+    assert replace(_fonte(tipo, caminho), data="2024-05-15").rotulo() == rotulo
+
+
+def test_fonte_do_chunk_leva_a_data():
+    from dataclasses import replace
+
+    from tests.fakes import chunk
+
+    assert replace(chunk("pull/8", "x"), data="2024-05-15").fonte().data == "2024-05-15"
+    assert chunk("a.py", "x").fonte().data == ""
+
+
+def test_discussao_comeca_sem_datas_de_fechamento_e_integracao():
+    data = datetime(2026, 3, 1, tzinfo=UTC)
+    issue = Discussao(TipoFonte.ISSUE, 12, "Bug", "corpo", "closed", data, [])
+    assert issue.fechada_em is None and issue.integrada_em is None
 
 
 def test_localizador_de_discussao_e_commit_e_o_caminho_no_github():

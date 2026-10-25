@@ -35,6 +35,11 @@ e trocar a credencial.
 atributo autores; nunca invente autor nem cite nome ou e-mail.
 - O trecho de origem "mapa do repositório" traz as pastas, os arquivos-chave e \
 as extensões do repositório; use-o para situar a estrutura e cite-o quando usar.
+- Em pergunta sobre o histórico, a evolução ou o que mudou num projeto, \
+responda com um resumo cronológico conciso, por período, do primeiro ao último \
+mês que os trechos mostram. Use os trechos de origem "linha do tempo" para \
+cobrir o período e os outros trechos de raciocínio (issues, PRs e commits) para \
+o detalhe, sempre com citação. Os trechos de raciocínio vêm em ordem de data.
 - Decida se um diagrama ajuda a explicar a resposta, como numa pergunta sobre \
 estrutura, fluxo, arquitetura ou etapas. Se ajudar, responda de forma didática, \
 como quem ensina: apresente as partes que os trechos mostram, o papel de cada \
