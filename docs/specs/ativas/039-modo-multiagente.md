@@ -238,7 +238,7 @@ Cada tarefa é um commit e, quando é código, tem teste.
 - [x] 12. Registro: migração 018, `Consulta` e SQLite (modo, plano, veredito, chamadas, hash das instruções, marcas gerais, etapas, agente por trecho)
 - [x] 13. Chat: o selo "conhecimento geral" no lugar de `[geral]` (`AppTest`)
 - [x] 14. Composição: `MODO_MULTIAGENTE`, `RAG_MODELO_*`, `GROQ_API_KEY`, `OLLAMA_URL` e `.env.example`
-- [ ] 15. Contrato do import-linter contra frameworks de agentes
+- [x] 15. Contrato do import-linter contra frameworks de agentes
 - [ ] 16. Docs: `visao-geral.md`, `glossario.md` (também atribuição de origem e conhecimento geral), `AGENTS.md` (regras fixas ajustadas pelo ADR-0026), `requisitos` (o RF06, o RF12 e o RF14 no modo multiagente) e o roteiro do passo manual, com uma pergunta conceitual ("o que é um serializer e como o projeto usa?")
 - [ ] 17. Skill `tcc-rag-fabrica`: regra 1, decisões fechadas, limite de chamadas, regra de nome e escopo da avaliação (diff para o humano revisar)
 
@@ -277,3 +277,4 @@ Preenchida pelo `/revisar`.
   - No modo simples, a etapa fica sem latência própria (`latencia_ms` nula): o relógio falso da suíte atual avança a cada leitura, e medir cada etapa mudaria a latência da consulta nos testes que não podem mudar. A latência da consulta continua medida.
   - Dois casos que o Plano não previa: numa pergunta de histórico (`historico` no plano) sem o especialista do porquê, ele entra com a pergunta como subpergunta, para a linha do tempo ter quem a leia; e, se todos os especialistas com evidência falharem, a pergunta segue o modo simples, como na falha do orquestrador. O registro marca os dois casos de fallback como `simples-por-falha`.
   - O verificador aceita uma lista de pedidos de revalidação e atende só o primeiro válido.
+  - O contrato contra frameworks de agentes não lista `google.adk`: o import-linter recusa subpacote de pacote externo, e o `google` inteiro já é proibido no núcleo, na interface e nas CLIs. Entraram também `openai` e `groq`, os SDKs que o adaptador dispensa.

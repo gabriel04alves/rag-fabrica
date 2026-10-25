@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 RAIZ = Path(__file__).resolve().parents[1]
 LINT_IMPORTS = Path(sys.executable).with_name("lint-imports")
 
@@ -63,6 +65,25 @@ def test_pagina_importando_o_responder_quebra_o_contrato(tmp_path):
     resultado = _lint_imports(tmp_path)
     assert resultado.returncode != 0
     assert "rag_fabrica.app.app_pages.infratora -> rag_fabrica.aplicacao.responder" in resultado.stdout
+
+
+@pytest.mark.parametrize("modulo", ["langgraph.graph", "crewai", "llama_index.core", "openai"])
+def test_framework_de_agentes_no_nucleo_quebra_o_contrato(tmp_path, modulo):
+    """ADR-0025: o modo multiagente é implementação própria, só com portas."""
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    (tmp_path / "rag_fabrica" / "aplicacao" / "multiagente" / "infrator.py").write_text(f"import {modulo}\n")
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "Modo multiagente sem framework de agentes" in resultado.stdout
+    assert "BROKEN" in resultado.stdout
+
+
+def test_nenhum_nome_de_modelo_ou_provedor_no_nucleo():
+    """ADR-0021: provedor é adaptador, e modelo é configuração."""
+    nucleo = [RAIZ / "src" / "rag_fabrica" / pasta for pasta in ("dominio", "portas", "aplicacao")]
+    nomes = re.compile(r"\b(groq|ollama|llama|gemini-\d|gpt-|qwen|mistral)", re.IGNORECASE)
+    achados = [p.name for pasta in nucleo for p in pasta.rglob("*.py") if nomes.search(p.read_text())]
+    assert achados == []
 
 
 def test_interface_nao_chama_o_responder_dos_servicos():

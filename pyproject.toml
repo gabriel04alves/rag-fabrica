@@ -135,3 +135,27 @@ source_modules = [
 ]
 forbidden_modules = ["torch", "transformers", "sentence_transformers"]
 allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Modo multiagente sem framework de agentes (ADR-0025, RNF01)"
+type = "forbidden"
+source_modules = [
+    "rag_fabrica.dominio",
+    "rag_fabrica.portas",
+    "rag_fabrica.aplicacao",
+    "rag_fabrica.app",
+    "rag_fabrica.cli",
+]
+forbidden_modules = [
+    "langgraph",
+    "langchain",
+    "langchain_core",
+    "llama_index",
+    "haystack",
+    "crewai",
+    "semantic_router",
+    # O Google ADK fica de fora pelo `google` inteiro, já proibido nos contratos acima.
+    "openai",
+    "groq",
+]
+allow_indirect_imports = true
