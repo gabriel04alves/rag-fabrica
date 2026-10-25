@@ -273,7 +273,7 @@ def test_app_envia_documento_e_o_worker_indexa(tmp_path, monkeypatch):
     """SPEC-016: upload pelo app, original no disco e indexação pelo worker, com SQLite e Chroma reais."""
     from tests import fakes
 
-    monkeypatch.setattr(composicao, "EmbedderGemini", lambda cliente: fakes.EmbedderFalso())
+    monkeypatch.setattr(composicao, "_embedder", lambda config: fakes.EmbedderFalso())
     config = composicao.carregar_configuracao(
         _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nRAG_DIR_DADOS={tmp_path}/d\n")
     )
@@ -293,3 +293,59 @@ def test_app_envia_documento_e_o_worker_indexa(tmp_path, monkeypatch):
     documento, partes = app.abrir_documento(admin, envio.documento.id)
     assert [p.titulo for p in partes] == ["Deploy"]
     assert app.baixar_original(admin, documento.id).startswith(b"# Deploy")
+
+
+def _config_embedder(tmp_path, linha: str = ""):
+    return composicao.carregar_configuracao(_env(tmp_path, f"GEMINI_API_KEY=k\n{linha}"))
+
+
+def test_embedder_padrao_e_o_embeddinggemma_local(tmp_path):
+    from rag_fabrica.adaptadores.local import EmbedderEmbeddingGemma
+
+    config = _config_embedder(tmp_path)
+    assert config.embedder is composicao.TipoEmbedder.EMBEDDINGGEMMA
+    embedder = composicao._embedder(config)
+    assert isinstance(embedder, EmbedderEmbeddingGemma)
+    modelo, revisao, dimensao = composicao.MODELOS_LOCAIS[EmbedderEmbeddingGemma]
+    assert (embedder.revisao, embedder.dimensao) == (revisao, dimensao) == (revisao, 768)
+    assert len(revisao) == 40  # a revisão é um commit do Hugging Face, não um ramo
+
+
+@pytest.mark.parametrize(
+    ("valor", "classe", "dimensao"),
+    [("harrier", "EmbedderHarrier", 1024), ("GEMINI", "EmbedderGemini", 768)],
+)
+def test_rag_embedder_escolhe_o_adaptador(tmp_path, valor, classe, dimensao):
+    embedder = composicao._embedder(_config_embedder(tmp_path, f"RAG_EMBEDDER={valor}\n"))
+    assert type(embedder).__name__ == classe and embedder.dimensao == dimensao
+
+
+def test_rag_embedder_desconhecido_e_recusado(tmp_path):
+    with pytest.raises(composicao.ConfiguracaoInvalida, match="RAG_EMBEDDER"):
+        _config_embedder(tmp_path, "RAG_EMBEDDER=ollama\n")
+
+
+def test_app_e_worker_usam_o_mesmo_embedder_da_configuracao(tmp_path, monkeypatch):
+    from tests import fakes
+
+    criados = []
+    monkeypatch.setattr(composicao, "_embedder", lambda config: criados.append(config.embedder) or fakes.EmbedderFalso())
+    config = composicao.carregar_configuracao(
+        _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nRAG_DIR_DADOS={tmp_path}/d\nRAG_EMBEDDER=harrier\n")
+    )
+    composicao.montar_app(config)
+    composicao.montar_worker(config)
+    assert criados == [composicao.TipoEmbedder.HARRIER] * 2
+
+
+def test_nome_de_modelo_de_embedding_so_nos_adaptadores_e_na_composicao():
+    """ADR-0021: o núcleo, a interface e as CLIs não conhecem modelo de embedding."""
+    raiz = Path(composicao.__file__).parent
+    nomes = ("embeddinggemma", "harrier", "gemini-embedding")
+    achados = [
+        str(arquivo.relative_to(raiz))
+        for arquivo in raiz.rglob("*.py")
+        if arquivo.parent.name != "adaptadores" and arquivo.name != "composicao.py"
+        and any(n in arquivo.read_text().lower() for n in nomes)
+    ]
+    assert achados == []
