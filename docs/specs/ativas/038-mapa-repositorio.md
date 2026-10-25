@@ -35,20 +35,20 @@ Os limites ficam no código, como nos resumos de autoria (A5).
 
 ## Pronto quando
 
-- [ ] A ingestão gera um ativo mapa por repositório, com a árvore, os arquivos-chave e as extensões dentro dos limites fixos (teste com captura sintética).
-- [ ] A árvore do mapa é a do ramo padrão inteiro, binários incluídos, sem links simbólicos nem submódulos; arquivos que só existem em outro ramo não entram (teste do adaptador git e teste da prata).
-- [ ] O texto do mapa é mascarado (RF18) e determinístico: a mesma captura dá o mesmo texto (teste).
-- [ ] Num repositório grande, o mapa respeita o teto, com "e mais N", e nenhum chunk dele passa do limite de tokens do embedder (teste).
-- [ ] A fonte do mapa é clicável e aponta para a árvore do repositório no SHA ingerido (RF12) (teste do link).
-- [ ] O ativo tem classe A1 e um `tipo_fonte` próprio no metadado, e o catálogo o conta (RF15) (teste).
-- [ ] `uv run rag-worker ingerir <owner/repo> --reprocessar` gera o mapa de novo só a partir do disco, sem rede (comando).
-- [ ] O mapa de cada repositório do escopo entra no contexto da resposta quando há evidência, mesmo fora do top-k, e não conta como evidência: sem trecho abaixo do limiar, o sistema se abstém como antes (RF14). O registro da consulta guarda só os trechos recuperados (teste).
-- [ ] O diagrama é decisão do modelo pelas regras fixas das `INSTRUCOES`, sem gatilho por termos (`pede_diagrama` removido) (teste).
-- [ ] Passo manual: no `fabricaTransparencia` reprocessado, "Desenhe um diagrama do projeto para mim" traz um diagrama com citação ao mapa, sem abstenção. Registrado em `docs/testes-manuais/`.
-- [ ] Passo manual: três perguntas de "por quê", registradas antes de reprocessar, continuam citando as mesmas fontes A3 depois.
-- [ ] O resumo A5 diz "do repositório", não "de o repositório", o que fecha a pendência "Português do ativo A5" (teste).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] A ingestão gera um ativo mapa por repositório, com a árvore, os arquivos-chave e as extensões dentro dos limites fixos (teste com captura sintética).
+- [x] A árvore do mapa é a do ramo padrão inteiro, binários incluídos, sem links simbólicos nem submódulos; arquivos que só existem em outro ramo não entram (teste do adaptador git e teste da prata).
+- [x] O texto do mapa é mascarado (RF18) e determinístico: a mesma captura dá o mesmo texto (teste).
+- [x] Num repositório grande, o mapa respeita o teto, com "e mais N", e nenhum chunk dele passa do limite de tokens do embedder (teste).
+- [x] A fonte do mapa é clicável e aponta para a árvore do repositório no SHA ingerido (RF12) (teste do link).
+- [x] O ativo tem classe A1 e um `tipo_fonte` próprio no metadado, e o catálogo o conta (RF15) (teste).
+- [x] `uv run rag-worker ingerir <owner/repo> --reprocessar` gera o mapa de novo só a partir do disco, sem rede (comando).
+- [x] O mapa de cada repositório do escopo entra no contexto da resposta quando há evidência, mesmo fora do top-k, e não conta como evidência: sem trecho abaixo do limiar, o sistema se abstém como antes (RF14). O registro da consulta guarda só os trechos recuperados (teste).
+- [x] O diagrama é decisão do modelo pelas regras fixas das `INSTRUCOES`, sem gatilho por termos (`pede_diagrama` removido) (teste).
+- [x] Passo manual: no `fabricaTransparencia` reprocessado, "Desenhe um diagrama do projeto para mim" traz um diagrama com citação ao mapa, sem abstenção. Registrado em `docs/testes-manuais/`.
+- [x] Passo manual: três perguntas de "por quê", registradas antes de reprocessar, continuam citando as mesmas fontes A3 depois.
+- [x] O resumo A5 diz "do repositório", não "de o repositório", o que fecha a pendência "Português do ativo A5" (teste).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -164,7 +164,30 @@ O passo manual mostrou o mapa em 20º lugar na pergunta de diagrama. O humano de
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+- **Data:** 2026-10-24
+- **Commit verificado:** `c599613`
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Ativo mapa com árvore, arquivos-chave e extensões nos limites | `tests/aplicacao/test_mapa.py` | Passou |
+| Ramo padrão inteiro, binários incluídos, sem links nem submódulos | `tests/adaptadores/test_git.py`, teste da prata | Passou |
+| Mascarado e determinístico | `tests/aplicacao/test_mapa.py` | Passou |
+| Teto com "e mais N" e chunk dentro do limite | `tests/aplicacao/test_mapa.py` | Passou |
+| Fonte clicável para a árvore no SHA | `tests/dominio/test_modelos.py`, `tests/adaptadores/test_chroma.py` | Passou |
+| Classe A1, `tipo_fonte` próprio, contado no catálogo | `tests/aplicacao/test_ingerir.py`, `test_selecao.py`, `test_chroma.py` | Passou |
+| `--reprocessar` sem rede | `uv run rag-worker ingerir fabricadesoftware-ifc/fabricaTransparencia --reprocessar` | Passou: `fonte mapa: 1 ativos`, 361 chunks, 348 textos embeddados |
+| Mapa no contexto, sem contar como evidência nem entrar no registro | `tests/aplicacao/test_responder.py` (três testes do mapa) | Passou |
+| Diagrama sem gatilho, pelas `INSTRUCOES` | `tests/aplicacao/test_prompt.py` | Passou |
+| Passo manual do diagrama | Consulta 48, confirmada pelo humano | Passou, com ressalva: o humano achou a resposta ruim; precisa de muitos ajustes para ficar consistente e organizada (pendência "Qualidade da resposta com diagrama") |
+| Passo manual das três de "por quê" | Consultas 49 a 51, confirmadas pelo humano | Passou: as mesmas fontes A3 |
+| Português do A5 | `tests/aplicacao/test_autoria_ingestao.py` | Passou |
+| `uv run lint-imports` | Comando | Passou |
+| Testes passam | `uv run pytest` | Passou |
+
+```
+884 passed, 1 deselected, 5 warnings in 35.71s
+Contracts: 7 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
