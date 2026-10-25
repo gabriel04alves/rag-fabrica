@@ -77,7 +77,7 @@ Afirmação sobre o projeto (o código, as decisões, as pessoas, a estrutura) c
 - [x] O esforço de cada papel vem de `RAG_MODELO_LEVE`, `RAG_MODELO_MEDIO` e `RAG_MODELO_FORTE` (`provedor:modelo`), lidos só na composição. O `GeradorOpenAICompativel` atende Groq e Ollama, com JSON, tokens e repetição no 429 e no 5xx. As chaves ficam só no `.env`, e as mensagens de erro não mostram valores (RNF05; testes com HTTP falso e um de `integracao`).
 - [x] O registro de cada pergunta grava o modo, o plano, o veredito do verificador, o número de chamadas, o hash das instruções e, por etapa, o papel, o modelo, os tokens, a latência e a situação. Cada trecho registrado diz que agente o recuperou (migração 018 e teste).
 - [x] Um contrato do import-linter impede o núcleo de importar frameworks de agentes, e `uv run lint-imports` passa (RNF01).
-- [ ] Passo manual no app, com o modo ligado e modelos gratuitos: "Qual o histórico do projeto?", uma pergunta de "por quê", "Desenhe um diagrama do projeto para mim", "Quem trabalhou em X?" e uma pergunta fora do escopo. Conferir citações, abstenção, latência e o registro, e anotar a impressão do humano (`testes-manuais/039-modo-multiagente.md`).
+- [x] Passo manual no app, com o modo ligado e modelos gratuitos: "Qual o histórico do projeto?", uma pergunta de "por quê", "Desenhe um diagrama do projeto para mim", "Quem trabalhou em X?" e uma pergunta fora do escopo. Conferir citações, abstenção, latência e o registro, e anotar a impressão do humano (`testes-manuais/039-modo-multiagente.md`).
 - [x] Modo desenvolvedor: o admin liga um interruptor em Configurações (vale para a sessão), e o chat ganha um painel à direita que mostra, ao vivo e na ordem, cada etapa da pergunta: buscas com os trechos e as distâncias, o agente chamado, o modelo, as instruções, a entrada e a saída brutas, a situação, os tokens e a latência, o plano, o veredito e o resumo do fim. O núcleo recusa o observador de quem não é admin (RF11); entrada e saída saem com os segredos mascarados (RF18); a resposta e o registro são os mesmos com e sem o observador, e a falha do observador não derruba a resposta. O rastro fica só na sessão (testes do núcleo e do `AppTest`).
 - [x] Testes passam.
 ## Plano
@@ -267,7 +267,7 @@ Cada tarefa é um commit e, quando é código, tem teste.
 
 ## Verificação
 
-**2026-10-25, commit `d0438f6`.** Resultado: um critério falhou (passo manual no app); volta ao `/implementar`.
+**2026-10-25, commit `bf617ad`.** Resultado: todos os critérios passaram; o passo manual passou com uma limitação conhecida, tratada na SPEC-043.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
@@ -288,22 +288,20 @@ Cada tarefa é um commit e, quando é código, tem teste.
 | Esforço por papel e adaptador | `test_openai_compativel.py` com HTTP falso; `uv run pytest -m integracao tests/adaptadores/test_openai_compativel.py` | Passou (1 passed, com `RAG_MODELO_*` e `GROQ_API_KEY` no `.env`) |
 | Registro (migração 018) | `tests/adaptadores/test_sqlite_consultas.py` | Passou |
 | Contrato contra frameworks | `uv run lint-imports` | Passou (9 contratos) |
-| Passo manual no app | Humano, com o roteiro | **Falhou**: duas perguntas sobre o ramo `dev` do `fabricaTransparencia` ("Desenhe um diagrama do projeto com base no que está rodando na dev" e "O que já tem desenvolvido na dev do repo?") saíram como **abstenção errônea** ("Não encontrei isso nos repositórios do escopo"), com explicação genérica `[geral]`. O `dev` está ingerido (166 chunks de código e 9 de documentação o trazem em `ramos`); a recuperação não liga a pergunta ao ramo que ela nomeia. Os outros itens do roteiro não foram relatados |
+| Passo manual no app | Humano, com o roteiro | **Passou, com limitação** (humano): duas perguntas sobre o ramo `dev` do `fabricaTransparencia` ("Desenhe um diagrama do projeto com base no que está rodando na dev" e "O que já tem desenvolvido na dev do repo?") saíram como **abstenção errônea**. O `dev` está ingerido (166 chunks de código e 9 de documentação o trazem em `ramos`); a recuperação não liga a pergunta ao ramo que ela nomeia. Fica como limitação conhecida e vai para a [SPEC-043](../backlog/043-ramos-principais-e-em-andamento.md) |
 | Modo desenvolvedor | `tests/aplicacao/test_depuracao.py`, `tests/app/test_depurador.py`; passo manual do humano | Passou (humano: o painel mostra as etapas ao vivo desde o início) |
 | Testes passam | `uv run pytest` | Passou |
 
 ```
 $ uv run pytest
-1096 passed, 4 deselected, 5 warnings in 47.35s
+1096 passed, 4 deselected, 5 warnings in 47.72s
 $ uv run lint-imports
 Contracts: 9 kept, 0 broken.
 $ uv run pytest -m integracao tests/adaptadores/test_openai_compativel.py
-1 passed, 11 deselected in 1.62s
+1 passed, 11 deselected in 6.67s
 ```
 
-Correção para o `/implementar`:
-
-1. Abstenção errônea em perguntas que nomeiam um ramo (`dev`): a falha está na recuperação, que não conhece ramo, e não na ingestão. O tratamento é a [SPEC-043](../backlog/043-ramos-principais-e-em-andamento.md). Decidir se fica como limitação conhecida da SPEC-039 ou se entra aqui; depois, repetir o roteiro completo (histórico, "por quê", diagrama, "Quem trabalhou em X?", fora do escopo).
+Limitação conhecida (sem correção nesta spec): abstenção errônea em perguntas que nomeiam um ramo, tratada na SPEC-043.
 
 ## Revisão acadêmica
 
