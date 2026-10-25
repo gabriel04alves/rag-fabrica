@@ -227,7 +227,7 @@ Cada tarefa é um commit e, quando é código, tem teste.
 - [x] 1. Domínio dos agentes: `PapelAgente`, `Esforco`, especialidades, `Plano` com validação e leitura do JSON, `Veredito`, `Etapa`, `ModoResposta`
 - [x] 2. Portas: `formato_json` no `Gerador`, `tipos` e `por_tipo` no `IndiceVetorial`, `SeletorModelos`; dublês atualizados
 - [x] 3. Adaptadores Chroma (filtro por tipo e `por_tipo`) e Gemini (`formato_json`)
-- [ ] 4. Adaptador `GeradorOpenAICompativel` (Groq e Ollama) e `SeletorModelosFixo`
+- [x] 4. Adaptador `GeradorOpenAICompativel` (Groq e Ollama) e `SeletorModelosFixo`
 - [ ] 5. Refatoração: o caminho atual vira `EstrategiaSimples`, com as etapas registradas, sem mudança de comportamento (suíte atual verde)
 - [ ] 6. Orçamento de chamadas e ferramentas de leitura (busca por classe, mapa, linha do tempo, numeração global)
 - [ ] 7. Orquestrador: instruções, plano em JSON e fallback para o modo simples
