@@ -115,7 +115,7 @@ Por mês: commits em todos os ramos, PRs integrados e issues abertas e fechadas.
 
 ## Tarefas
 
-- [ ] 1. Domínio: `TipoFonte.LINHA_DO_TEMPO` (classe A3 em `selecao.py`), `data` em `Ativo`, `Chunk` e `Fonte`, `fechada_em` e `integrada_em` em `Discussao`; rótulo com data e link do período (testes do domínio)
+- [x] 1. Domínio: `TipoFonte.LINHA_DO_TEMPO` (classe A3 em `selecao.py`), `data` em `Ativo`, `Chunk` e `Fonte`, `fechada_em` e `integrada_em` em `Discussao`; rótulo com data e link do período (testes do domínio)
 - [ ] 2. GitHub: `closedAt` e `mergedAt` na GraphQL e na leitura da camada bruta, com a antiga sem os campos (`test_rastreador.py`)
 - [ ] 3. Datas nos ativos A3 e nos chunks: issue, PR e commit na prata, `ingerir._chunks`, metadado do Chroma e fonte em `mensagens` (testes de ativos, Chroma e SQLite)
 - [ ] 4. Linha do tempo na prata: blocos por mês, períodos que cabem num chunk, títulos mascarados, classe A3 (`test_linha_do_tempo.py`)

@@ -26,7 +26,6 @@ O golden ganha formato fixo e um validador que confere cada pergunta contra o ca
 - [ ] O golden é um JSONL versionado no repositório, uma pergunta por linha, com id, projeto, categoria, pergunta, resposta de referência e ativos de referência.
 - [ ] Os ativos de referência ficam no nível do ativo (caminho e intervalo de linhas, número da issue ou do PR, documento e página), nunca no id do chunk. Um arquivo é identificado pelo caminho: qualquer versão dele, de qualquer ramo, conta como acerto (revisão da SPEC-024).
 - [ ] Um comando de validação rejeita linha fora do esquema, categoria desconhecida e ativo de referência que não existe no catálogo, apontando a linha (teste).
-- [ ] O esquema aceita a coluna opcional `fonte_esperada` (`codigo`, `docs_apoio` ou `misto`), que o validador confere quando presente, para a ablação do roteamento (SPEC-037; roadmap de 2026-10-21; teste).
 - [ ] O validador mostra a distribuição por projeto e por categoria (A1, A2, A3, A5 e abstenção).
 - [ ] O golden tem ao menos 15 perguntas validadas pelo humano.
 - [ ] Um conjunto de calibração do limiar, separado do golden e sem perguntas em comum, tem perguntas legítimas e fora do domínio em mais de um projeto; o validador recusa sobreposição com o golden (pendência "Calibração do limiar sem vazamento", revisão da SPEC-007; teste).

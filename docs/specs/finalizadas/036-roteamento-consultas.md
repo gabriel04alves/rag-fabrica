@@ -1,6 +1,6 @@
 # SPEC-036: Roteamento de consultas por tipo de fonte
 
-- **Status:** Rascunho
+- **Status:** Abandonada (substituída pela SPEC-039, modo multiagente, a pedido do humano no roadmap de 2026-10-25)
 - **Tipo:** feat
 - **Requisitos:** Bônus; toca RF06, RF09, RF19 e RNF03
 - **CBBs:** B2
@@ -73,3 +73,4 @@ Preenchida pelo `/revisar`.
 ## Desvios e notas
 
 - Critério de corte: sem tempo, a spec vai para `finalizadas/` como "Abandonada (trabalho futuro)", e o ADR-0025 registra isso como trabalho futuro.
+- Roadmap de 2026-10-25: o humano avaliou o roteamento e preferiu agentes com funções diferentes compondo a resposta, com um orquestrador. A entrega foi substituída pela [SPEC-039](../backlog/039-modo-multiagente.md), e a ablação ([SPEC-037](../backlog/037-ablacao-multiagente.md)) passou a medir o modo multiagente. A coluna `fonte_esperada` saiu da SPEC-004.
