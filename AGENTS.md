@@ -43,7 +43,7 @@ Ficam no código, não no perfil editável:
 
 ## Stack
 
-Python 3.13 com uv · Streamlit 1.59+ · ChromaDB · SQLite WAL · `gemini-embedding-2` (768 dim, ADR-0020) · Gemini Flash · RAGAS · import-linter · Docker Compose. Motivos e status em [`docs/adr/`](docs/adr/README.md).
+Python 3.13 com uv · Streamlit 1.59+ · ChromaDB · SQLite WAL · EmbeddingGemma 2 em CPU (768 dim, `sentence-transformers` e PyTorch só para CPU; Harrier-0.6b como alternativa, ADR-0023) · Gemini Flash · RAGAS · import-linter · Docker Compose. Motivos e status em [`docs/adr/`](docs/adr/README.md).
 
 - Não suba para Python 3.14: o ChromaDB não importa.
 - Não adicione dependência nova sem dizer por quê; dependência que muda a arquitetura exige ADR.
@@ -56,10 +56,11 @@ Atualize esta seção se os comandos mudarem.
 ```sh
 uv sync                                          # instala dependências
 uv run pytest                                    # testes, sem rede (CI)
-uv run pytest -m integracao                      # testes que chamam a Gemini API
+uv run pytest -m integracao                      # testes que chamam a Gemini API ou carregam os pesos dos embedders locais
 uv run lint-imports                              # fronteiras da arquitetura
 uv run rag-worker executar [--uma-vez]           # worker: consome a fila jobs
 uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]  # worker: ingere um repositório, sem a fila, com o progresso no stderr; --reprocessar lê só o disco; --estimar só conta o custo
+uv run rag-worker reindexar                      # worker: refaz da camada bruta todos os repositórios e documentos com o embedder de RAG_EMBEDDER
 uv run streamlit run src/rag_fabrica/app/servidor.py  # app, pelo lançador que entrega o login ao Streamlit; sem Google, RAG_LOGIN=local no .env
 docker compose -f docker/compose.yaml up --build -d  # app (localhost:8501) e worker em contêiner, com o volume dados
 docker compose -f docker/compose.yaml run --rm worker rag-worker ingerir <owner/repo>  # CLI do worker no contêiner
