@@ -2,6 +2,44 @@
 
 Que modelo atende cada etapa de uma pergunta e de onde vem a escolha. O núcleo não conhece nome de modelo nem de provedor: conhece papéis e níveis de esforço, e a composição liga cada nível a `provedor:modelo` (ADR-0021, ADR-0025). Trocar um modelo é configuração no `.env` e não muda código.
 
+## Fluxograma: do chat à resposta
+
+Cada caixa diz o que a etapa faz, com que modelo ou ferramenta e em que módulo. Os modelos são os da configuração em uso (tabela abaixo). Azul é chamada ao LLM; verde é o núcleo, sem LLM; os losangos são decisões do fluxo, também sem LLM.
+
+```mermaid
+flowchart TB
+    classDef llm fill:#e8f0fe,stroke:#4a6fd1,color:#1a1a1a
+    classDef nucleo fill:#eef7ee,stroke:#4c9a52,color:#1a1a1a
+    classDef dado fill:#fff6e5,stroke:#c9962b,color:#1a1a1a
+
+    u(["Pergunta no chat<br/>app/app_pages/chat.py"]) --> pg["Perguntar<br/>confere dono da conversa e permissão do projeto<br/>aplicacao/conversas.py · SQLite"]:::nucleo
+    pg --> h{"Histórico na conversa?"}
+    h -- sim --> rw["Reescrita · nível leve<br/>groq:qwen/qwen3.8-27b · temperatura 0<br/>pergunta autônoma para a busca"]:::llm
+    h -- não --> orq
+    rw --> orq["Orquestrador · nível leve<br/>groq:qwen/qwen3.8-27b · temperatura 0 · JSON<br/>especialistas, subperguntas, mapa, histórico, risco<br/>multiagente/orquestrador.py"]:::llm
+    orq --> pv{"Plano válido?"}
+    pv -- não --> ms["Modo simples por falha<br/>busca única e resposta com o modelo do perfil<br/>gemini-3.8-flash · aplicacao/simples.py"]:::llm
+    pv -- sim --> bu["Ferramentas de leitura · sem LLM<br/>EmbeddingGemma 2 em CPU vetoriza cada subpergunta<br/>ChromaDB: busca por tipo_fonte, k vagas por especialista, limiar do perfil<br/>mapa e linha do tempo como contexto<br/>multiagente/ferramentas.py · adaptadores/chroma.py"]:::nucleo
+    bu --> ev{"Algum trecho abaixo do limiar?"}
+    ev -- não --> se["Compositor sem evidência · nível forte<br/>gemini:gemini-3.6-flash<br/>diz que não achou e ensina o geral com a marca geral<br/>o registro marca abstenção"]:::llm
+    ev -- sim --> es["Especialistas em paralelo · nível médio<br/>gemini:gemini-3.5-flash-lite · temperatura do perfil<br/>código A1 · documentação A2/A4 · porquê A3 · autoria A5<br/>cada um lê só a sua classe e cita os trechos<br/>multiagente/especialistas.py · ThreadPoolExecutor"]:::llm
+    es --> pa{"Alguma parte com análise?"}
+    pa -- "todos falharam" --> ms
+    pa -- "nenhuma achou" --> se
+    pa -- sim --> co["Compositor · nível forte<br/>gemini:gemini-3.6-flash · temperatura do perfil<br/>resposta didática, com citação e marca geral<br/>multiagente/compositor.py"]:::llm
+    co --> ve["Verificador · nível médio<br/>gemini:gemini-3.5-flash-lite · temperatura 0 · JSON<br/>confere cada afirmação contra os trechos citados<br/>multiagente/verificador.py"]:::llm
+    ve --> rv{"Pediu revalidação?"}
+    rv -- "sim, uma vez" --> re["Revalidação · nível médio<br/>gemini:gemini-3.5-flash-lite<br/>busca dirigida e o especialista ajusta a resposta"]:::llm
+    rv -- não --> fi
+    re --> fi["Regras fixas no núcleo · sem LLM<br/>renumera as citações contra o que foi recuperado, RF12<br/>autores pelo handle, RF13 · sugestão de quem trabalhou perto<br/>segredos mascarados, RF18 · responder.py"]:::nucleo
+    ms --> fi
+    se --> rg
+    fi --> rg[("Registro no SQLite<br/>consultas: modo, plano, veredito, chamadas, marcas gerais<br/>consultas_etapas: papel, modelo, tokens e latência de cada chamada")]:::dado
+    rg --> r(["Resposta no chat<br/>fontes clicáveis e o selo conhecimento geral<br/>com o modo desenvolvedor, cada passo no painel à direita"])
+```
+
+Teto de 9 chamadas ao LLM por pergunta (`aplicacao/chamadas.py`). Se o teto acaba no meio, a resposta sai com as partes já prontas ou se abstém.
+
 ## De onde vem a escolha
 
 | Fonte | Variável ou lugar | Vale para |

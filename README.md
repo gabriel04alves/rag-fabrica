@@ -66,7 +66,7 @@ flowchart TB
 7. **Verificação:** o verificador confere a resposta contra os trechos citados. Uma vez por pergunta, ele pode pedir a um especialista uma busca dirigida para revalidar.
 8. **Saída:** o núcleo renumera as citações contra o que os agentes recuperaram, o que impede fonte inventada (RF12). A autoria aparece pelo handle (RF13), e os segredos saem mascarados (RF18). A consulta é registrada com o modo, o plano, o veredito e uma linha por chamada ao LLM.
 
-O teto é de 9 chamadas ao LLM por pergunta (ADR-0025). Os modelos de cada etapa e de onde vem a escolha estão em [`docs/arquitetura/modelos.md`](docs/arquitetura/modelos.md). No app, o admin acompanha cada passo ao vivo pelo "Modo desenvolvedor", em Configurações.
+O teto é de 9 chamadas ao LLM por pergunta (ADR-0025). O fluxograma detalhado, com o modelo, a ferramenta e o módulo de cada etapa, está em [`docs/arquitetura/modelos.md`](docs/arquitetura/modelos.md). Cada pacote de `src/rag_fabrica/` tem um README curto, a partir de [`src/rag_fabrica/README.md`](src/rag_fabrica/README.md). No app, o admin acompanha cada passo ao vivo pelo "Modo desenvolvedor", em Configurações.
 
 ## Stack
 

@@ -1,0 +1,17 @@
+# `dominio`
+
+Entidades e regras do negócio, sem tecnologia: nada de Streamlit, Chroma, Gemini ou SQL aqui. Entidades são `dataclass`.
+
+| Arquivo | O que tem |
+| --- | --- |
+| `modelos.py` | Entidades centrais: `Repositorio`, `Chunk`, `Trecho`, `Fonte`, `Resposta`, `Consulta` |
+| `taxonomia.py` | Classes de ativo A1 a A5 e tipos de fonte (ADR-0015) |
+| `agentes.py` | Modo multiagente: papéis, esforço por papel, `Plano`, `Veredito`, `Etapa`, `ModoResposta`, `Estilo` |
+| `depuracao.py` | `EventoDepuracao`: um passo do rastro do modo desenvolvedor |
+| `acesso.py` | Usuários e papéis (RF11) |
+| `autoria.py` | Autoria pelo handle do GitHub (A5, RF13) |
+| `conversa.py` | Conversa com escopo fixo e histórico (RF06) |
+| `documentos.py` | Documentos enviados pelo admin (RF04) |
+| `perfil.py` | Perfil versionado do `responder` (RF09, RNF03) |
+| `jobs.py` | Projetos e a fila do worker (RF01, RF02) |
+| `inventario.py`, `painel.py`, `feedback.py`, `consentimento.py`, `diagramas.py` | Inventário (C1), painel de uso (C4), voto nas respostas (RF17), termo (RNF04) e diagramas mermaid (RF07) |
