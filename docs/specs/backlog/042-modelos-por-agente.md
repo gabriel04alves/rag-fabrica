@@ -6,7 +6,7 @@
 - **CBBs:** B2, C4, Suporte
 - **ADRs relacionados:** ADR-0021, [ADR-0025](../../adr/0025-modo-multiagente-implementacao-propria.md) e [ADR-0026](../../adr/0026-resposta-aberta-com-atribuicao-de-origem.md) (Propostos)
 - **Depende de:** SPEC-039
-- **Marco:** Lapidação do RAG agêntico
+- **Marco:** Lapidação do RAG agêntico (2026-10-28)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
@@ -40,6 +40,8 @@ A preencher no `/plano`. Esboço:
 - [ ] Um relatório em `docs/` compara, por papel, ao menos dois modelos de provedores diferentes: JSON válido, latência, tokens, falhas por sobrecarga e a impressão do humano, a partir de `consultas` e `consultas_etapas`.
 - [ ] O mapa de modelos aceita a escolha por papel, lida só na composição (ADR-0021, RNF05; teste).
 - [ ] Na sobrecarga (503 ou 429 depois das repetições), o papel cai para o próximo modelo configurado, e a etapa registra o modelo que respondeu (RNF03; teste com HTTP falso).
+- [ ] No modo avaliação, nenhum papel cai para outro modelo: a falha propaga, para que a SPEC-010 deixe a pergunta pendente e a refaça com os mesmos modelos (RF19; teste).
+- [ ] O relatório estima as chamadas por modelo de uma rodada da SPEC-010 (50 perguntas, cinco configurações, 3 rodadas) contra a cota gratuita de cada provedor e recomenda o mapa papel → modelo que a rodada congela (pendência "Gerador").
 - [ ] O `.env.example` traz a configuração recomendada pelo relatório.
 - [ ] `uv run lint-imports` passa (RNF01).
 - [ ] Testes passam.
@@ -76,3 +78,4 @@ Preenchida pelo `/revisar`.
   | Groq `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`, `openai/gpt-oss-120b` | JSON válido | 0,5 a 0,9 s | 1.000 por dia e 8.000 tokens por minuto, por modelo |
 
   Configuração provisória no `.env`, sem mudar código: `RAG_MODELO_LEVE=groq:qwen/qwen3.8-27b` (orquestrador e reescrita, poucas chamadas pequenas), `RAG_MODELO_MEDIO=gemini:gemini-3.5-flash-lite` (até 6 chamadas em paralelo; os 8.000 tokens por minuto da Groq não comportam 4 especialistas de uma vez) e `RAG_MODELO_FORTE=gemini:gemini-3.6-flash` (só o compositor). O modo simples por falha continua com o modelo do perfil.
+- Roadmap de 2026-10-25 (segundo): passa ao caminho crítico, antes do congelamento da SPEC-010. Sem modelos que aguentem a rodada, a avaliação do modo agêntico não roda. Ganhou dois critérios: sem fallback no modo avaliação e a estimativa da rodada contra as cotas.

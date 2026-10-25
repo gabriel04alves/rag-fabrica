@@ -6,7 +6,7 @@
 - **CBBs:** B2
 - **ADRs relacionados:** ADR-0008, ADR-0010
 - **Depende de:** SPEC-007
-- **Marco:** Melhoria das respostas (2026-10-26)
+- **Marco:** Bônus (voltou de Melhoria das respostas no roadmap de 2026-10-25, segundo)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
@@ -53,3 +53,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 ## Desvios e notas
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+
+- Roadmap de 2026-10-25 (segundo): não começou até 2026-10-26 e voltou ao Bônus, como previa a ordem de corte. Fica depois da avaliação e não entra na rodada congelada. No modo agêntico, a fusão vale para a busca por classe de cada especialista, e o critério do `responder` vale para os dois modos.
