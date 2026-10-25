@@ -28,8 +28,7 @@ Os limites ficam no código, como nos resumos de autoria (A5).
 - Mapa dos ramos que não são o padrão.
 - Resumo gerado por LLM na ingestão.
 - Grafo de imports ou de dependências por análise estática.
-- Forçar o mapa no `responder` ou dar peso a ele na recuperação. Se o critério do passo manual falhar, isso vira sugestão para outra spec.
-- Mudar o gatilho (`pede_diagrama`) ou a nota de diagrama da SPEC-019.
+- Dar peso ao mapa na recuperação (a busca não muda; o mapa entra no contexto à parte, tarefa 9).
 - Pergunta de estrutura no golden: pendência própria ("diagrama no golden").
 - Documentos por upload.
 - Reindexar o índice congelado da avaliação: é tarefa da SPEC-010.
@@ -43,7 +42,9 @@ Os limites ficam no código, como nos resumos de autoria (A5).
 - [ ] A fonte do mapa é clicável e aponta para a árvore do repositório no SHA ingerido (RF12) (teste do link).
 - [ ] O ativo tem classe A1 e um `tipo_fonte` próprio no metadado, e o catálogo o conta (RF15) (teste).
 - [ ] `uv run rag-worker ingerir <owner/repo> --reprocessar` gera o mapa de novo só a partir do disco, sem rede (comando).
-- [ ] Passo manual: no `fabricaTransparencia` reprocessado, "Desenhe um diagrama do projeto para mim" recupera o mapa entre os trechos, e a resposta traz um diagrama com citação ao mapa, sem abstenção. Registrado em `docs/testes-manuais/`.
+- [ ] O mapa de cada repositório do escopo entra no contexto da resposta quando há evidência, mesmo fora do top-k, e não conta como evidência: sem trecho abaixo do limiar, o sistema se abstém como antes (RF14). O registro da consulta guarda só os trechos recuperados (teste).
+- [ ] O diagrama é decisão do modelo pelas regras fixas das `INSTRUCOES`, sem gatilho por termos (`pede_diagrama` removido) (teste).
+- [ ] Passo manual: no `fabricaTransparencia` reprocessado, "Desenhe um diagrama do projeto para mim" traz um diagrama com citação ao mapa, sem abstenção. Registrado em `docs/testes-manuais/`.
 - [ ] Passo manual: três perguntas de "por quê", registradas antes de reprocessar, continuam citando as mesmas fontes A3 depois.
 - [ ] O resumo A5 diz "do repositório", não "de o repositório", o que fecha a pendência "Português do ativo A5" (teste).
 - [ ] `uv run lint-imports` passa (RNF01).
@@ -135,6 +136,18 @@ Por nome, em qualquer pasta fora de `PASTAS_FORA_DO_MAPA`, ordenados por profund
 | A correção do A5 e o mapa mudam o texto embeddado: só valem depois de reingerir | Reprocessar o `fabricaTransparencia` aqui; os demais na reindexação da SPEC-010. |
 | `Captura` com campo novo quebra fakes | Padrão `()`; sem árvore, sem mapa. |
 
+### Replanejamento de 2026-10-24 (pedido do humano)
+
+O passo manual mostrou o mapa em 20º lugar na pergunta de diagrama. O humano decidiu: (1) o modelo decide quando desenhar, sem o gatilho da SPEC-019; (2) o mapa do repositório vai sempre para o contexto, de antemão.
+
+| Decisão | Escolha | Por quê |
+| --- | --- | --- |
+| Regra do diagrama | Sai das notas por pergunta e vai para as `INSTRUCOES` fixas, com o mesmo conteúdo (didática, um só bloco mermaid, até 15 nós, só elementos dos trechos, sem citação no diagrama, estrutura parcial sem abstenção) e "só quando ajudar a explicar" | Regra fixa no código, não no perfil. O hash das `INSTRUCOES` muda, e o prompt fica um só para toda pergunta. |
+| Como o mapa chega | Método novo de leitura `IndiceVetorial.mapa(colecao)`: os chunks com `tipo_fonte` `mapa`, por `get` com filtro de metadado, sem vetor | O app e a CLI só leem o Chroma; a busca por semelhança não muda. Índice sem mapa devolve vazio. |
+| Onde o mapa entra | Depois dos trechos recuperados, numerado em seguida, só os mapas que a busca não trouxe | Citável como qualquer trecho (RF12); a ordem dos recuperados não muda. |
+| Abstenção | O mapa não é evidência: sem trecho abaixo do limiar, abstém sem chamar o LLM (RF14) | Senão toda pergunta teria "evidência". |
+| Registro e avaliação | `consultas.trechos` guarda só os recuperados | Recall@k e MRR medem a busca (RF19); o mapa é contexto fixo, declarado como parte da configuração. |
+
 ## Tarefas
 
 1. [x] Domínio: `TipoFonte.MAPA`, `Captura.arvore`, `permalink()` para a árvore no SHA e `rotulo()` "mapa do repositório"; `CLASSE_POR_FONTE[MAPA] = CODIGO`. Testes em `test_modelos.py` e `test_selecao.py`.
@@ -144,6 +157,9 @@ Por nome, em qualquer pasta fora de `PASTAS_FORA_DO_MAPA`, ordenados por profund
 5. [x] Ingestão e Chroma: teste de que o mapa chega ao índice com classe A1 e `tipo_fonte` `mapa`, conta em `ativos_por_tipo` e volta do metadado do Chroma.
 6. [x] Antes de reprocessar: fazer as três perguntas de "por quê" no `fabricaTransparencia` e registrar as fontes em `docs/testes-manuais/038-mapa-repositorio.md`.
 7. [ ] Reprocessar o `fabricaTransparencia` (`--estimar` e depois `--reprocessar`), conferir `mapa: 1` e executar os dois passos manuais.
+9. [ ] Mapa no contexto: `IndiceVetorial.mapa`, no Chroma e no índice falso; o `responder` junta os mapas do escopo depois dos trechos, só quando há evidência, sem mudar o registro. Testes.
+10. [ ] Diagrama sem gatilho: regra nas `INSTRUCOES`, `pede_diagrama` e a nota removidos; testes do prompt ajustados.
+11. [ ] Repetir os passos manuais (diagrama e as duas perguntas de "por quê" que deram 503).
 8. [ ] Docs: `requisitos/funcionais.md` (RF07 e RF15), `arquitetura/visao-geral.md` (prata e `TipoFonte`), pendências ("Português do ativo A5" fechada; "Mapa das rotas" e "Classes presentes em cada configuração" com o mapa) e memória.
 
 ## Verificação
