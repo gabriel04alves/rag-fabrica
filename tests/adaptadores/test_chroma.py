@@ -146,3 +146,12 @@ def test_mapa_volta_do_metadado_com_o_link_da_arvore(indice):
     assert trecho.chunk == mapa and trecho.chunk.tipo_fonte is TipoFonte.MAPA
     assert trecho.chunk.fonte().permalink() == "https://github.com/fabrica-ifc/portal/tree/sha1"
     assert trecho.chunk.fonte().rotulo() == "mapa do repositório"
+
+
+def test_mapa_le_so_os_chunks_do_mapa_sem_vetor(indice):
+    mapa = fakes.chunk("mapa", "Mapa do repositório fabrica-ifc/portal", ClasseAtivo.CODIGO, TipoFonte.MAPA)
+    codigo = fakes.chunk("src/app.py", "x = 1")
+    indice.substituir("col-1", [codigo, mapa], [[1.0, 0.0], [0.0, 1.0]])
+    assert indice.mapa("col-1") == [mapa]
+    indice.substituir("col-2", [codigo], [[1.0, 0.0]])
+    assert indice.mapa("col-2") == []

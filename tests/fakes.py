@@ -200,6 +200,10 @@ class IndiceFalso:
         outros = [(c, v) for c, v in self.colecoes.get(colecao, []) if c.documento_id != documento_id]
         self.colecoes[colecao] = outros + list(zip(chunks, vetores, strict=True))
 
+    def mapa(self, colecao) -> list[Chunk]:
+        chunks = [c for c, _ in self.colecoes.get(colecao, []) if c.tipo_fonte is TipoFonte.MAPA]
+        return sorted(chunks, key=lambda c: c.linha_inicial)
+
     def buscar(self, colecao, vetor, k, documentos=None) -> list[Trecho]:
         trechos = [
             Trecho(c, 1.0 - sum(a * b for a, b in zip(v, vetor, strict=True)))

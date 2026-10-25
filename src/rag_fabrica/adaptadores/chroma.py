@@ -89,6 +89,13 @@ class IndiceChroma:
             )
         ]
 
+    def mapa(self, colecao: str) -> list[Chunk]:
+        resultado = self._collection(colecao).get(
+            where={"tipo_fonte": TipoFonte.MAPA.value}, include=["documents", "metadatas"]
+        )
+        chunks = [_chunk(t, m) for t, m in zip(resultado["documents"], resultado["metadatas"], strict=True)]
+        return sorted(chunks, key=lambda c: c.linha_inicial)
+
     def configuracao(self, colecao: str) -> dict:
         """O HNSW gravado na collection, para o registro da ingestão (RNF03)."""
         return {"hnsw": dict(self._collection(colecao).configuration["hnsw"])}
