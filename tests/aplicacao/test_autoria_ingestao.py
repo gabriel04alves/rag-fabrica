@@ -119,3 +119,14 @@ def test_email_nunca_chega_ao_indice():
     chunks = [c for c, _ in caso._indice.colecoes[resultado.indexado.colecao]]
     assert all(EMAIL not in c.texto and "id-ana" not in c.texto for c in chunks)
     assert all("id-" not in a for c in chunks for a in c.autores)
+
+
+def test_resumo_a5_do_repositorio_em_bom_portugues():
+    """Fecha a pendência "Português do ativo A5" (SPEC-038)."""
+    ativos = _por_caminho(montar_ativos(_captura(), [], MENSAGENS, LOGINS)[0])
+    repo, pasta = ativos["autoria"], ativos["autoria/src"]
+    assert repo.cabecalho == f"Autoria do repositório em {fakes.REPO.nome_completo}"
+    assert "Quem mais fez commits no repositório," in repo.texto
+    assert pasta.cabecalho == f"Autoria de src/ em {fakes.REPO.nome_completo}"
+    assert "Quem mais fez commits em src/," in pasta.texto
+    assert " de o " not in repo.texto and " em o " not in repo.texto

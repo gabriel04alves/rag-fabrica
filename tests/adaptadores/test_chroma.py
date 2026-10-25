@@ -137,3 +137,21 @@ def test_versao_do_documento_volta_no_chunk(indice):
     documento = replace(fakes.chunk_documento(1, "um"), documento_versao=2)
     indice.gravar_documento("docs", 1, [documento], [[1.0, 0.0]])
     assert indice.buscar("docs", [1.0, 0.0], k=1)[0].chunk == documento
+
+
+def test_mapa_volta_do_metadado_com_o_link_da_arvore(indice):
+    mapa = fakes.chunk("mapa", "Mapa do repositório fabrica-ifc/portal", ClasseAtivo.CODIGO, TipoFonte.MAPA)
+    indice.substituir("col-1", [mapa], [[1.0, 0.0]])
+    [trecho] = indice.buscar("col-1", [1.0, 0.0], k=1)
+    assert trecho.chunk == mapa and trecho.chunk.tipo_fonte is TipoFonte.MAPA
+    assert trecho.chunk.fonte().permalink() == "https://github.com/fabrica-ifc/portal/tree/sha1"
+    assert trecho.chunk.fonte().rotulo() == "mapa do repositório"
+
+
+def test_mapa_le_so_os_chunks_do_mapa_sem_vetor(indice):
+    mapa = fakes.chunk("mapa", "Mapa do repositório fabrica-ifc/portal", ClasseAtivo.CODIGO, TipoFonte.MAPA)
+    codigo = fakes.chunk("src/app.py", "x = 1")
+    indice.substituir("col-1", [codigo, mapa], [[1.0, 0.0], [0.0, 1.0]])
+    assert indice.mapa("col-1") == [mapa]
+    indice.substituir("col-2", [codigo], [[1.0, 0.0]])
+    assert indice.mapa("col-2") == []

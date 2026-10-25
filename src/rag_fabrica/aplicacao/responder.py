@@ -125,11 +125,12 @@ class Responder:
                 registro.reescrita = busca
             registro.trechos, proximos = self._recuperar(busca, escopo, documentos, perfil)
             if registro.trechos:
+                contexto = registro.trechos + self._mapas(escopo, registro.trechos)
                 geracao = self._gerador.gerar(
                     INSTRUCOES,
                     montar_conteudo(
                         busca,
-                        registro.trechos,
+                        contexto,
                         ramos_padrao,
                         historico,
                         segredo_na_pergunta=contem_segredo(pergunta),
@@ -139,7 +140,7 @@ class Responder:
                 )
                 registro.geracoes.append(geracao)
                 resposta = _abstencao_do_modelo(geracao.texto) or _com_fontes(
-                    geracao.texto, registro.trechos, ramos_padrao
+                    geracao.texto, contexto, ramos_padrao
                 )
             else:
                 resposta = Resposta(
@@ -210,6 +211,21 @@ class Responder:
                 f"Índice gerado por outro modelo de embedding em {', '.join(outros)}: "
                 f"reingira com `rag-worker ingerir <repo> --reprocessar`."
             )
+
+    def _mapas(self, escopo: Sequence[RepositorioIndexado], trechos: Sequence[Trecho]) -> list[Trecho]:
+        """O mapa de cada repositório do escopo que a busca não trouxe (SPEC-038).
+
+        Vai de antemão para o modelo situar a estrutura; não é evidência (a
+        abstenção pelo limiar já passou) nem entra no registro da consulta, que
+        mede a busca (RF19). Sem distância: não veio da busca.
+        """
+        recuperados = {t.chunk for t in trechos}
+        return [
+            Trecho(chunk, math.nan)
+            for repositorio in escopo
+            for chunk in self._indice.mapa(repositorio.colecao)
+            if chunk not in recuperados
+        ]
 
     def _recuperar(
         self,

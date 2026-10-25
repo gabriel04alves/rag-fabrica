@@ -145,6 +145,13 @@ class IndiceVetorial(Protocol):
         """
         ...
 
+    def mapa(self, colecao: str) -> list[Chunk]:
+        """Os chunks do mapa do repositório, em ordem de linha; vazio sem mapa.
+
+        Vão para o contexto de toda resposta, fora da busca por semelhança (SPEC-038).
+        """
+        ...
+
     def configuracao(self, colecao: str) -> dict[str, Any]:
         """Parâmetros fixos do índice da collection, como o HNSW, para registro (RNF03)."""
         ...

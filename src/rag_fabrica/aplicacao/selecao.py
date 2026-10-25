@@ -66,6 +66,7 @@ CLASSE_POR_FONTE = {
     TipoFonte.PR: ClasseAtivo.RACIOCINIO,
     TipoFonte.COMMIT: ClasseAtivo.RACIOCINIO,
     TipoFonte.AUTORIA: ClasseAtivo.AUTORIA,
+    TipoFonte.MAPA: ClasseAtivo.CODIGO,  # a estrutura do repositório é "onde está"
 }
 
 

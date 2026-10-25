@@ -263,3 +263,48 @@ def test_colchete_dentro_do_diagrama_nao_vira_citacao(ambiente):
     assert resposta.texto == f"O fluxo [1].\n\n{diagrama}\n\nFim [1][1]."
     assert len(resposta.fontes) == 1
     assert resposta.fontes_citadas
+
+
+def _com_mapa(indice, distante: bool = True):
+    """Grava um mapa na collection, longe de qualquer pergunta (fora do top-k)."""
+    [colecao] = indice.colecoes
+    dimensao = len(indice.colecoes[colecao][0][1])
+    mapa = fakes.chunk("mapa", "Mapa do repositório fabrica-ifc/portal\n- src/ (2)", tipo_fonte=TipoFonte.MAPA)
+    vetor = [-1.0 / dimensao**0.5] * dimensao if distante else indice.colecoes[colecao][0][1]
+    indice.colecoes[colecao].append((mapa, vetor))
+    return mapa
+
+
+def test_mapa_entra_no_contexto_depois_dos_trechos_e_e_citavel(ambiente):
+    # O mapa vai de antemão, mesmo fora do top-k (SPEC-038).
+    _, indice, catalogo = ambiente
+    mapa = _com_mapa(indice)
+    caso, gerador, _ = _responder(ambiente, "placeholder", k=2)
+    escopo = catalogo.listar_repositorios()
+    caso(USUARIO, "Como funciona o login?", escopo)
+    conteudo = gerador.chamadas[0][1]
+    assert conteudo.count("<trecho ") == 3 and "Mapa do repositório" in _texto_do_trecho(conteudo, 3)
+
+    gerador.resposta = "A estrutura tem `src/` [3]."
+    resposta = caso(USUARIO, "Como funciona o login?", escopo)
+    assert [f.permalink() for f in resposta.fontes] == [mapa.fonte().permalink()]
+    # O registro mede a busca (RF19): só os recuperados.
+    assert all(t.chunk.tipo_fonte is not TipoFonte.MAPA for t in catalogo.consultas[-1].trechos)
+
+
+def test_mapa_recuperado_nao_se_repete(ambiente):
+    _, indice, catalogo = ambiente
+    _com_mapa(indice, distante=False)
+    caso, gerador, _ = _responder(ambiente, "ok [1]")
+    caso(USUARIO, "Como funciona o login?", catalogo.listar_repositorios())
+    assert gerador.chamadas[0][1].count("Mapa do repositório") == 1
+
+
+def test_mapa_nao_e_evidencia(ambiente):
+    # Sem trecho abaixo do limiar, abstém sem chamar o LLM, com ou sem mapa (RF14).
+    _, indice, catalogo = ambiente
+    _com_mapa(indice)
+    perfis = fakes.PerfisFalso(replace(fakes.PARAMETROS, limiar=0.0))
+    caso, gerador, _ = _responder(ambiente, "não deveria", perfis=perfis)
+    resposta = caso(USUARIO, "Como funciona o login?", catalogo.listar_repositorios())
+    assert resposta.texto == RESPOSTA_SEM_TRECHOS and gerador.chamadas == []

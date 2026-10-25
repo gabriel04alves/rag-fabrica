@@ -207,3 +207,32 @@ def test_conta_caminhos_distintos_por_classe_alem_das_versoes():
     resultado = caso(fakes.REPO)
     assert resultado.ativos_por_classe[ClasseAtivo.CODIGO] == 2  # duas versões do app.py
     assert resultado.arquivos_por_classe == {ClasseAtivo.CODIGO: 1, ClasseAtivo.DOCUMENTACAO: 1}
+
+
+def test_mapa_do_repositorio_entra_no_indice_como_a1_citavel():
+    """SPEC-038: um ativo mapa por repositório, contado no catálogo (RF15) e citável (RF12)."""
+    caso = _caso()
+    caso._coletor.arvore = ("README.md", "src/app.py", "logo.png")
+    resultado = caso(fakes.REPO)
+    assert resultado.ativos_por_tipo[TipoFonte.MAPA] == 1
+    assert resultado.ativos_por_classe[ClasseAtivo.CODIGO] == 2  # src/app.py e o mapa
+    chunks = [c for c, _ in caso._indice.colecoes[resultado.indexado.colecao]]
+    [mapa] = [c for c in chunks if c.tipo_fonte is TipoFonte.MAPA]
+    assert (mapa.classe, mapa.caminho, mapa.sha) == (ClasseAtivo.CODIGO, "mapa", "abc123")
+    assert mapa.texto.startswith("Mapa do repositório fabrica-ifc/portal")
+    assert mapa.fonte().permalink() == "https://github.com/fabrica-ifc/portal/tree/abc123"
+    assert resultado.indexado.chunks_por_classe[ClasseAtivo.CODIGO] == 1 + sum(
+        c.caminho == "src/app.py" for c in chunks
+    )
+    # o mapa não é arquivo: não conta nas versões nem nos caminhos da métrica C1
+    assert resultado.blobs_distintos == 2
+    assert resultado.arquivos_por_classe[ClasseAtivo.CODIGO] == 1
+
+
+def test_reprocessar_gera_o_mapa_de_novo_sem_rede():
+    caso = _caso()
+    caso._coletor.arvore = ("src/app.py",)
+    primeiro = caso(fakes.REPO)
+    segundo = caso(fakes.REPO, reprocessar=True)
+    assert caso._coletor.atualizacoes == [True, False]
+    assert primeiro.ativos_por_tipo[TipoFonte.MAPA] == segundo.ativos_por_tipo[TipoFonte.MAPA] == 1

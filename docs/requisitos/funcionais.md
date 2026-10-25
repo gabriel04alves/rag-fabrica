@@ -63,7 +63,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 ### RF07 — Markdown com mermaid
 
-- **Como:** o prompt só pede diagrama quando a pergunta de busca (a reescrita, quando há histórico) traz um termo de estrutura ou fluxo de uma lista fixa no código (`TERMOS_DIAGRAMA`, em português e inglês, sem acento e sem caixa), como fluxo, estrutura, arquitetura, etapas, sequência, ciclo de vida ou "como funciona". O pedido vai numa nota no conteúdo, e as instruções não mudam: fora do gatilho, o prompt é o mesmo de antes. A nota pede uma explicação didática das partes que os trechos mostram, com citação no texto, e um só bloco `mermaid` (`flowchart` ou `sequenceDiagram`), até 15 nós, rótulos entre aspas, só com elementos dos trechos e sem citação dentro do diagrama. Se os trechos mostram só parte da estrutura, o modelo desenha essa parte e diz o que falta, em vez de se abster. O domínio confere o diagrama (tipo conhecido, pares e aspas fechados, sem `click` nem `%%{init}%%`, até 60 linhas); o válido aparece com `st.mermaid_chart`, e o inválido como código, com uma legenda. Um `[n]` dentro do diagrama não é citação (RF12) (SPEC-019).
+- **Como:** o modelo decide quando um diagrama ajuda a explicar, por uma regra fixa nas `INSTRUCOES`, sem gatilho por termos (SPEC-038, que removeu o `pede_diagrama` da SPEC-019). A regra pede uma explicação didática das partes que os trechos mostram, com citação no texto, e um só bloco `mermaid` (`flowchart` ou `sequenceDiagram`), até 15 nós, rótulos entre aspas, só com elementos dos trechos e sem citação dentro do diagrama. Se os trechos mostram só parte da estrutura, o modelo desenha essa parte e diz o que falta, em vez de se abster. O domínio confere o diagrama (tipo conhecido, pares e aspas fechados, sem `click` nem `%%{init}%%`, até 60 linhas); o válido aparece com `st.mermaid_chart`, e o inválido como código, com uma legenda. Um `[n]` dentro do diagrama não é citação (RF12) (SPEC-019). Para perguntas sobre o projeto inteiro, a ingestão gera por repositório um ativo mapa (A1), com a árvore de pastas do ramo padrão até 3 níveis, os arquivos-chave e as extensões, que vai para o contexto de toda resposta com evidência, depois dos trechos recuperados, e a resposta cita com link para a árvore no SHA ingerido. O mapa não é evidência: sem trecho abaixo do limiar, o sistema se abstém (RF14), e o registro da consulta guarda só os trechos recuperados (SPEC-038).
 - **Aceite:** uma pergunta sobre um fluxo exibe o diagrama renderizado.
 
 ### RF08 — Tipos de pergunta
@@ -103,7 +103,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 ### RF15 — Classificação na taxonomia
 
-- **Como:** regra por origem e caminho: código é A1; README, docs e ADR são A2; issue, PR e mensagem de commit são A3; autoria é A5. No upload, o admin escolhe a classe, entre A2 e A4 (ADR-0022).
+- **Como:** regra por origem e caminho: código e o mapa do repositório são A1; README, docs e ADR são A2; issue, PR e mensagem de commit são A3; autoria é A5. No upload, o admin escolhe a classe, entre A2 e A4 (ADR-0022).
 - **Aceite:** uma amostra conferida à mão tem a acurácia reportada.
 
 ### RF16 — Log e painel de uso

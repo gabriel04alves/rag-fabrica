@@ -56,6 +56,8 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 ## Desvios e notas
 
+- Revisão da SPEC-038 (2026-10-24), decidido pelo humano: a configuração Base não recebe o mapa do repositório; continua sendo o LLM sem contexto. O mapa é contexto fixo só das configurações com RAG.
+
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
 
 - Roadmap de 2026-10-21: o índice avaliado usa o embedder congelado pela SPEC-033 (EmbeddingGemma 2, Harrier ou Gemini, ADR-0023). Reindexar com outro embedder depois da rodada invalida a comparação.

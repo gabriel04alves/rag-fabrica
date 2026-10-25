@@ -117,8 +117,10 @@ class ColetorFalso:
         *,
         por_ramo: dict[str, dict[str, str]] | None = None,
         ramos: list[Ramo] | None = None,
+        arvore: tuple[str, ...] = (),
     ):
         self.arquivos = arquivos or {}
+        self.arvore = arvore
         self.sha = sha
         self.por_ramo = por_ramo
         self.ramos = ramos if ramos is not None else (RAMOS if por_ramo else [])
@@ -132,7 +134,7 @@ class ColetorFalso:
         else:
             arquivos = versoes(self.por_ramo)
             sha = next(r.sha for r in self.ramos if r.padrao)
-        return Captura(repositorio=repositorio, sha=sha, arquivos=arquivos, ramos=self.ramos)
+        return Captura(repositorio=repositorio, sha=sha, arquivos=arquivos, ramos=self.ramos, arvore=self.arvore)
 
 
 class RastreadorFalso:
@@ -197,6 +199,10 @@ class IndiceFalso:
     def gravar_documento(self, colecao, documento_id, chunks, vetores) -> None:
         outros = [(c, v) for c, v in self.colecoes.get(colecao, []) if c.documento_id != documento_id]
         self.colecoes[colecao] = outros + list(zip(chunks, vetores, strict=True))
+
+    def mapa(self, colecao) -> list[Chunk]:
+        chunks = [c for c, _ in self.colecoes.get(colecao, []) if c.tipo_fonte is TipoFonte.MAPA]
+        return sorted(chunks, key=lambda c: c.linha_inicial)
 
     def buscar(self, colecao, vetor, k, documentos=None) -> list[Trecho]:
         trechos = [
