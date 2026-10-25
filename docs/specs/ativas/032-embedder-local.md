@@ -88,7 +88,7 @@ Riscos:
 
 ## Verificação
 
-2026-10-25, commit `dcf89ad`.
+2026-10-25, commit `298cdee`. Segunda rodada, depois da tarefa 10 da revisão, que só mexeu em documentação. `git diff dcf89ad..298cdee -- src tests docker pyproject.toml uv.lock` sai vazio, e por isso os passos manuais da primeira rodada continuam valendo.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ Riscos:
 | `lint-imports` e testes | comandos | Passou |
 
 ```
-================ 918 passed, 3 deselected, 5 warnings in 38.32s ================
+================ 918 passed, 3 deselected, 5 warnings in 38.06s ================
 O modelo local só no adaptador (ADR-0023, RNF01) KEPT
 Contracts: 8 kept, 0 broken.
 ```
