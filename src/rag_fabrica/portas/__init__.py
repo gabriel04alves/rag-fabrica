@@ -5,6 +5,7 @@ fakes em memória.
 """
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Protocol, runtime_checkable
 
@@ -38,10 +39,12 @@ from rag_fabrica.dominio import (
     RepositorioIndexado,
     TipoJob,
     Trecho,
+    TipoFonte,
     VersaoDocumento,
     UsuarioCadastrado,
     Visibilidade,
 )
+from rag_fabrica.dominio.agentes import Esforco
 
 Vetor = list[float]
 
@@ -144,12 +147,27 @@ class IndiceVetorial(Protocol):
         ...
 
     def buscar(
-        self, colecao: str, vetor: Vetor, k: int, documentos: Sequence[int] | None = None
+        self,
+        colecao: str,
+        vetor: Vetor,
+        k: int,
+        documentos: Sequence[int] | None = None,
+        tipos: Sequence[TipoFonte] | None = None,
     ) -> list[Trecho]:
         """Os k trechos mais próximos, em ordem crescente de distância cosseno.
 
         Com `documentos`, só os chunks desses documentos (RF04): a collection de
-        documentos é uma só, e o projeto da conversa escolhe quais valem.
+        documentos é uma só, e o projeto da conversa escolhe quais valem. Com
+        `tipos`, só os chunks desses tipos de fonte: a busca por classe de cada
+        especialista (SPEC-039).
+        """
+        ...
+
+    def por_tipo(self, colecao: str, tipo: TipoFonte) -> list[Chunk]:
+        """Todos os chunks de um tipo, em ordem de linha, fora da busca por semelhança.
+
+        Generaliza o `mapa`: o mapa e a linha do tempo inteira são ferramentas de
+        leitura do modo multiagente (SPEC-039).
         """
         ...
 
@@ -167,8 +185,35 @@ class IndiceVetorial(Protocol):
 
 @runtime_checkable
 class Gerador(Protocol):
-    def gerar(self, instrucoes: str, conteudo: str, modelo: str, temperatura: float) -> Geracao:
-        """Modelo e temperatura vêm do perfil ativo, a cada chamada (RF09, ADR-0021)."""
+    def gerar(
+        self, instrucoes: str, conteudo: str, modelo: str, temperatura: float, formato_json: bool = False
+    ) -> Geracao:
+        """Modelo e temperatura vêm do perfil ativo, a cada chamada (RF09, ADR-0021).
+
+        Com `formato_json`, o provedor é pedido a devolver um objeto JSON, como o
+        plano e o veredito do modo multiagente (SPEC-039).
+        """
+        ...
+
+
+@dataclass(frozen=True)
+class ModeloEscolhido:
+    """O gerador e o modelo de um nível de esforço (SPEC-039, ADR-0025)."""
+
+    gerador: Gerador
+    modelo: str  # o nome que vai ao provedor
+    identificador: str  # `provedor:modelo`, para o registro (RNF03)
+
+
+@runtime_checkable
+class SeletorModelos(Protocol):
+    """O modelo de cada nível de esforço, montado pela composição.
+
+    A SPEC-026 acrescenta a cadeia de fallback; no futuro, o mapa por usuário.
+    """
+
+    def para(self, esforco: Esforco) -> ModeloEscolhido | None:
+        """`None` quando o nível não foi configurado: vale o modelo do perfil."""
         ...
 
 
@@ -466,11 +511,13 @@ __all__ = [
     "Historico",
     "Identidades",
     "IndiceVetorial",
+    "ModeloEscolhido",
     "Organizacao",
     "Perfis",
     "Pseudonimizador",
     "Rastreador",
     "Relogio",
+    "SeletorModelos",
     "Usuarios",
     "Vetor",
 ]

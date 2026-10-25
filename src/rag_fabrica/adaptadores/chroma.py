@@ -90,8 +90,11 @@ class IndiceChroma:
         ]
 
     def mapa(self, colecao: str) -> list[Chunk]:
+        return self.por_tipo(colecao, TipoFonte.MAPA)
+
+    def por_tipo(self, colecao: str, tipo: TipoFonte) -> list[Chunk]:
         resultado = self._collection(colecao).get(
-            where={"tipo_fonte": TipoFonte.MAPA.value}, include=["documents", "metadatas"]
+            where={"tipo_fonte": tipo.value}, include=["documents", "metadatas"]
         )
         chunks = [_chunk(t, m) for t, m in zip(resultado["documents"], resultado["metadatas"], strict=True)]
         return sorted(chunks, key=lambda c: c.linha_inicial)
