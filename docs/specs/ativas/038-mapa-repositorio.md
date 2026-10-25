@@ -1,6 +1,6 @@
 # SPEC-038: Mapa do repositório na ingestão: estrutura do projeto como ativo A1 citável
 
-- **Status:** Em andamento (retomada em 2026-10-24 com o replanejamento; tarefas concluídas, falta `/verificar`)
+- **Status:** Em andamento (retomada em 2026-10-24 com o replanejamento)
 - **Tipo:** feat
 - **Requisitos:** RF07, RF06, RF12, RF15, RF18, RNF03
 - **CBBs:** B2, C2

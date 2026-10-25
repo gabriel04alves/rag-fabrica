@@ -1,6 +1,6 @@
 # SPEC-038: mapa do repositório
 
-Passos manuais da [SPEC-038](../specs/travadas/038-mapa-repositorio.md), no `fabricadesoftware-ifc/fabricaTransparencia`. As perguntas vão pelo mesmo `responder` do app, com histórico vazio e o usuário local (RF19), por um script fora do repositório que chama `montar_app(...).responder`.
+Passos manuais da [SPEC-038](../specs/ativas/038-mapa-repositorio.md), no `fabricadesoftware-ifc/fabricaTransparencia`. As perguntas vão pelo mesmo `responder` do app, com histórico vazio e o usuário local (RF19), por um script fora do repositório que chama `montar_app(...).responder`.
 
 ## Antes de reprocessar
 
