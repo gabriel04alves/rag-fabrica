@@ -66,3 +66,12 @@ def test_nenhum_secrets_toml_versionado():
     # O segredo do OAuth fica só no `.env` (RNF05, SPEC-014).
     assert not list(RAIZ.glob(".streamlit/secrets.toml"))
     assert not list((RAIZ / "src").rglob("secrets.toml"))
+
+
+def test_pesos_do_embedder_local_ficam_num_volume_e_o_torch_e_so_cpu():
+    # SPEC-032: os pesos baixam uma vez, fora da imagem, e o PyTorch não traz CUDA.
+    compose = (RAIZ / "docker" / "compose.yaml").read_text(encoding="utf-8")
+    assert "HF_HOME: /modelos" in compose and "- modelos:/modelos" in compose
+    pyproject = (RAIZ / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'torch = { index = "pytorch-cpu" }' in pyproject
+    assert "download.pytorch.org/whl/cpu" in pyproject
