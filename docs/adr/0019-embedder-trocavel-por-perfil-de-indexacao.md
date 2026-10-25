@@ -20,7 +20,7 @@ O que já existe ajuda:
 
 O embedder ativo passa a ser parte de um perfil de indexação versionado (provedor, modelo e dimensão), escolhido pelo admin. Trocar o perfil reindexa por job, e a troca de collection só acontece quando a nova está completa.
 
-- Provedores suportados: Gemini (`gemini-embedding-2`, o atual desde o ADR-0020), Mistral (`mistral-embed`, API com chave no `.env`) e Ollama local (`bge-m3`, multilíngue, sem cota e sem chave). Os três são chamados por HTTP; Mistral e Ollama por `urllib`, sem dependência Python nova.
+- Provedores suportados: EmbeddingGemma 2 (padrão) e Harrier-0.6b, locais em CPU (ADR-0023), e Gemini (`gemini-embedding-2`, guardado para a checagem da SPEC-033). Mistral e Ollama saíram da lista com o ADR-0023.
 - Cada collection guarda o perfil que a gerou, e a consulta usa o embedder desse perfil.
 - Não há fallback no meio de uma ingestão: se a cota acabar, o job falha com a mensagem e a collection anterior continua servindo.
 - `consultas` e as rodadas de avaliação registram a versão do perfil de indexação.

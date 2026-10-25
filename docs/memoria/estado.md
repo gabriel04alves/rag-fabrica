@@ -5,6 +5,7 @@
 ## Agora
 
 - Fase: implementação.
+- **SPEC-032** (embedder local): Aprovada em 2026-10-24, branch `feat/032-embedder-local`. ADR-0023 aceito pelo humano no `/plano` (ADR-0020 substituído). Conferido: `google/embeddinggemma-2` (rev `914f7f8`, Apache 2.0) carrega só o núcleo de texto pelo `sentence-transformers`; o Harrier fica em `microsoft/harrier-oss-v1-0.6b` (rev `f9b9dc8`). Risco de RAM: a máquina tem 7 GB.
 - **SPEC-038** (mapa do repositório na ingestão): concluída em 2026-10-24 e em [`finalizadas/`](../specs/finalizadas/038-mapa-repositorio.md). Retomada com o replanejamento pedido pelo humano: o mapa de cada repositório do escopo vai para o contexto de toda resposta com evidência (`IndiceVetorial.mapa`), sem contar como evidência nem entrar em `consultas.trechos`, e a regra do diagrama foi para as `INSTRUCOES`, sem o gatilho `pede_diagrama` da SPEC-019. Passos manuais repetidos (consultas 48 a 52): diagrama com citação ao mapa; as três de "por quê" citam as mesmas fontes A3. 884 testes, 7 contratos. O hash das `INSTRUCOES` mudou.
 - **SPEC-030** (revisão de estilo e usabilidade da interface): concluída em 2026-10-22 e em [`finalizadas/`](../specs/finalizadas/030-usabilidade-interface.md). O [PR #32](https://github.com/gabriel04alves/rag-fabrica/pull/32) está pronto para revisão. Verificada em `91128af` (880 testes, 7 contratos) e revisada: sem ajuste de código, uma pendência nova (medida de usabilidade). As tarefas 10 a 18 vieram da revisão do humano (R1 a R15) e da auditoria com a `ui-ux-pro-max` (U1 a U9).
   - Navegação na barra lateral, como nas interfaces de chat conhecidas: "Configurações" no topo, com as páginas de admin à vista (fora do chat, abaixo de "Voltar ao chat"), conversas com busca e cabeçalhos de data no meio, menu da conta (Perfil, Sair) no fim. Inventário e Repositórios numa página só; campos de edição gravam ao mudar; ícone em todo rótulo; "—" nas células vazias; fontes do chat recolhidas; tema da barra lateral com contraste testado. Capturas em `docs/capturas/030/revisao/`. Suíte: 880 testes verdes.
@@ -33,7 +34,7 @@ Roadmap revisado em 2026-10-22 (branch `docs/roadmap-2026-10-22`): ajuste na fer
 
 1. SPEC-038: [PR #34](https://github.com/gabriel04alves/rag-fabrica/pull/34) pronto para revisão; depois, `/merge`. Pendências novas: qualidade da resposta, mapa no registro da consulta e a skill no RF07.
 2. Escolher a próxima entrega pelo ambiente ([ordem de execução](../specs/README.md)).
-3. Aceitar o ADR-0023 e `/plano 032` (embedder local); depois `/plano 025` (linha do tempo) e `/plano 020` (busca híbrida, com a flag). O que não fechar até 2026-10-26 vai para depois da avaliação.
+3. SPEC-032: `/implementar`. Depois, `/plano 025` (linha do tempo) e `/plano 020` (busca híbrida, com a flag). O que não fechar até 2026-10-26 vai para depois da avaliação.
 4. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25 e escrever as perguntas do golden (SPEC-004).
 5. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6) e a do roteamento de consultas.
 6. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md). O da SPEC-008 precisa fechar antes da SPEC-012.

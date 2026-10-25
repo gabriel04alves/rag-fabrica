@@ -1,6 +1,6 @@
 # ADR-0023: Gerar os embeddings localmente, em CPU, com o EmbeddingGemma 2 e o Harrier-0.6b como alternativa
 
-- **Status:** Proposto
+- **Status:** Aceito (2026-10-24)
 - **Data:** 2026-10-21
 - **Requisitos:** RF02, RF09, RF19, RNF02, RNF03, RNF05, RNF07
 - **Origem:** `/roadmap` de 2026-10-21, a pedido do humano; entrega na [SPEC-032](../specs/backlog/032-embedder-local.md), com a checagem de não regressão na [SPEC-033](../specs/backlog/033-nao-regressao-embedder.md). Ao ser aceito, substitui o [ADR-0020](0020-embeddings-gemini-2.md) e a lista de provedores do [ADR-0019](0019-embedder-trocavel-por-perfil-de-indexacao.md).
