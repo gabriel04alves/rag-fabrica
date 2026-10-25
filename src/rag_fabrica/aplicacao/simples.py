@@ -35,6 +35,7 @@ from rag_fabrica.dominio import (
     separar_diagramas,
 )
 from rag_fabrica.dominio.agentes import Estilo, ModoResposta, PapelAgente
+from rag_fabrica.dominio.depuracao import EventoDepuracao, TipoEvento
 from rag_fabrica.portas import Embedder, IndiceVetorial, ModeloEscolhido
 
 RESPOSTA_SEM_TRECHOS = (
@@ -81,6 +82,10 @@ class Registro:
     veredito: str | None = None
     instrucoes_hash: str | None = None
 
+    def avisar(self, tipo: TipoEvento, titulo: str, papel: PapelAgente | None = None, **campos) -> None:
+        """Um passo para o modo desenvolvedor; sem observador, nada acontece (SPEC-039)."""
+        self.chamadas.avisar(EventoDepuracao(tipo, titulo, papel, **campos))
+
 
 class EstrategiaSimples:
     def __init__(self, embedder: Embedder, indice: IndiceVetorial):
@@ -93,6 +98,11 @@ class EstrategiaSimples:
         registro.trechos, registro.proximos = self.recuperar(
             pedido.busca, pedido.escopo, pedido.documentos, pedido.perfil
         )
+        registro.avisar(
+            TipoEvento.BUSCA, "Busca",
+            detalhe=f"{pedido.busca} · {abaixo_do_limiar(registro.trechos, pedido.perfil)}",
+            trechos=tuple(registro.trechos),
+        )
         if not registro.trechos:
             return Resposta(
                 RESPOSTA_SEM_TRECHOS,
@@ -102,7 +112,10 @@ class EstrategiaSimples:
                 origem_abstencao=OrigemAbstencao.LIMIAR,
             )
         # O registro fica na ordem da busca, que o MRR mede (SPEC-031).
-        contexto = em_ordem_cronologica(registro.trechos) + self.mapas(pedido.escopo, registro.trechos)
+        mapas = self.mapas(pedido.escopo, registro.trechos)
+        if mapas:
+            registro.avisar(TipoEvento.BUSCA, "Mapa do repositório", detalhe="contexto, não evidência", trechos=tuple(mapas))
+        contexto = em_ordem_cronologica(registro.trechos) + mapas
         geracao = registro.chamadas.gerar(
             PapelAgente.RESPOSTA,
             pedido.padrao,
@@ -153,6 +166,12 @@ class EstrategiaSimples:
         origens = len(escopo) + (1 if documentos else 0)
         evidencia = juntar_trechos([t for t in todos if t.distancia <= limiar], k, origens)
         return evidencia, juntar_trechos(todos, k, origens)
+
+
+def abaixo_do_limiar(trechos: Sequence[Trecho], perfil: Perfil) -> str:
+    """O resumo de uma busca para o modo desenvolvedor."""
+    parametros = perfil.parametros
+    return f"{len(trechos)} trechos abaixo do limiar {parametros.limiar} (top-k {parametros.top_k})"
 
 
 def por_colecao(documentos: Sequence[Documento]) -> dict[str, list[int]]:

@@ -44,12 +44,14 @@ from rag_fabrica.dominio import (
 )
 from rag_fabrica.dominio.agentes import Esforco, ModoResposta, PapelAgente, contar_marcas_gerais
 from rag_fabrica.dominio.autoria import SEM_CONTA
+from rag_fabrica.dominio.depuracao import TipoEvento
 from rag_fabrica.portas import (
     Catalogo,
     Embedder,
     Gerador,
     IndiceVetorial,
     ModeloEscolhido,
+    Observador,
     Perfis,
     Pseudonimizador,
     Relogio,
@@ -101,8 +103,13 @@ class Responder:
         projeto: Projeto | None = None,
         conversa_id: int | None = None,
         documentos: Sequence[Documento] = (),
+        observador: Observador | None = None,
     ) -> Resposta:
-        """`documentos` são os do projeto; os ainda não indexados ficam de fora."""
+        """`documentos` são os do projeto; os ainda não indexados ficam de fora.
+
+        Com `observador`, o modo desenvolvedor acompanha cada passo; a resposta e o
+        registro não mudam. Quem confere que só o admin o usa é o `Perguntar` (RF11).
+        """
         if not escopo:
             raise ValueError("O escopo precisa de ao menos um repositório")
         documentos = [d for d in documentos if d.indexado]
@@ -122,7 +129,9 @@ class Responder:
             projeto=projeto,
             conversa_id=conversa_id,
             # O modo simples não mede cada etapa: o relógio conta só a consulta (RNF09).
-            chamadas=Chamadas(self._relogio, self._teto) if multiagente else Chamadas(),
+            chamadas=(
+                Chamadas(self._relogio, self._teto, observador) if multiagente else Chamadas(observador=observador)
+            ),
         )
         try:
             busca = pergunta
@@ -155,10 +164,22 @@ class Responder:
         except Exception as erro:
             # A falha também é dado de uso (C4): registra e deixa a exceção seguir.
             self._registrar(usuario, escopo, perfil, inicio, registro, erro=erro)
+            if observador:
+                falhou = f"{type(erro).__name__}: {erro}"
+                registro.avisar(TipoEvento.FIM, "Fim", detalhe=f"{self._resumo(registro, inicio)} · {falhou}")
             raise
         consulta_id = self._registrar(usuario, escopo, perfil, inicio, registro, resposta)
+        if observador:
+            desfecho = "abstenção" if resposta.abstencao else f"{len(resposta.fontes)} fontes"
+            registro.avisar(TipoEvento.FIM, "Fim", detalhe=f"{self._resumo(registro, inicio)} · {desfecho}")
         # O id liga o feedback do chat a esta linha de `consultas` (RF17).
         return replace(resposta, consulta_id=consulta_id)
+
+    def _resumo(self, registro: Registro, inicio: float) -> str:
+        """O fim da pergunta no modo desenvolvedor; lê o relógio depois do registro, que não muda."""
+        latencia = round((self._relogio.segundos() - inicio) * 1000)
+        veredito = f" · veredito {registro.veredito}" if registro.veredito else ""
+        return f"{registro.modo.value} · {registro.chamadas.usadas} chamadas{veredito} · {latencia} ms"
 
     def _do_perfil(self, perfil: Perfil) -> ModeloEscolhido:
         modelo = perfil.parametros.modelo

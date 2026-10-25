@@ -11,6 +11,8 @@
 Nenhuma chamada passa do teto, e nenhum agente escolhe o repositório (B2).
 """
 
+import json
+
 from rag_fabrica.aplicacao.multiagente.compositor import compor, compor_sem_evidencia
 from rag_fabrica.aplicacao.multiagente.especialistas import Encomenda, analisar
 from rag_fabrica.aplicacao.multiagente.ferramentas import Ferramentas, Fontes
@@ -26,7 +28,7 @@ from rag_fabrica.aplicacao.multiagente.prompts import (
 from rag_fabrica.aplicacao.multiagente.verificador import verificar
 from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA, hash_instrucoes
 from rag_fabrica.aplicacao.segredos import contem_segredo
-from rag_fabrica.aplicacao.simples import EstrategiaSimples, Pedido, Registro, com_fontes
+from rag_fabrica.aplicacao.simples import EstrategiaSimples, Pedido, Registro, abaixo_do_limiar, com_fontes
 from rag_fabrica.dominio import OrigemAbstencao, Resposta, Trecho
 from rag_fabrica.dominio.agentes import (
     ESFORCO_POR_PAPEL,
@@ -39,6 +41,7 @@ from rag_fabrica.dominio.agentes import (
     TarefaAgente,
 )
 from rag_fabrica.dominio.autoria import SEM_CONTA
+from rag_fabrica.dominio.depuracao import TipoEvento
 from rag_fabrica.portas import ModeloEscolhido, SeletorModelos
 
 # Reescrita, orquestrador, quatro especialistas, compositor, verificador e uma revalidação.
@@ -73,9 +76,10 @@ class EstrategiaMultiagente:
             chamadas, escolher(PapelAgente.ORQUESTRADOR), pedido.busca, pedido.escopo, pedido.documentos
         )
         if plano is None:
-            return self._no_modo_simples(pedido, registro)
+            return self._no_modo_simples(pedido, registro, "O plano veio inválido ou vazio, ou a chamada falhou.")
         plano = _com_historico(plano, pedido.busca)
         registro.plano = plano.como_dict()
+        registro.avisar(TipoEvento.DECISAO, "Plano", PapelAgente.ORQUESTRADOR, saida=_json(registro.plano))
 
         fontes = Fontes()
         evidencias: dict[PapelAgente, list[tuple[int, Trecho]]] = {}
@@ -86,12 +90,21 @@ class EstrategiaMultiagente:
             )
             evidencias[tarefa.papel] = fontes.acrescentar(evidencia)
             proximos += achados
+            registro.avisar(
+                TipoEvento.BUSCA, f"Busca · {tarefa.papel.value}", tarefa.papel,
+                detalhe=f"{tarefa.subpergunta} · {abaixo_do_limiar(evidencia, pedido.perfil)}",
+                trechos=tuple(evidencia),
+            )
         # Só a evidência entra no registro, na ordem dos agentes; o resto é contexto (SPEC-038).
         registro.trechos = fontes.trechos
         registro.proximos = sorted(proximos, key=lambda t: t.distancia)
         temperatura = pedido.perfil.parametros.temperatura
         segredo = contem_segredo(pedido.pergunta)
         if not registro.trechos:
+            registro.avisar(
+                TipoEvento.DECISAO, "Sem evidência",
+                detalhe="Nenhum trecho abaixo do limiar: o compositor diz que não achou e ensina o geral.",
+            )
             return self._sem_evidencia(pedido, registro, escolher, OrigemAbstencao.LIMIAR)
 
         acionados = {t.papel for t in plano.tarefas}
@@ -101,6 +114,11 @@ class EstrategiaMultiagente:
             else []
         )
         linha = fontes.acrescentar(self._ferramentas.linha_do_tempo(pedido.escopo)) if plano.historico else []
+        for titulo, lidos in (("Mapa do repositório", mapa), ("Linha do tempo", linha)):
+            if lidos:
+                registro.avisar(
+                    TipoEvento.BUSCA, titulo, detalhe="contexto, não evidência", trechos=tuple(t for _, t in lidos)
+                )
         contextos = {PapelAgente.CODIGO: mapa, PapelAgente.PORQUE: linha}
         encomendas = [
             Encomenda(
@@ -115,7 +133,11 @@ class EstrategiaMultiagente:
         if not any(p.analise for p in partes):
             if all(p.situacao is SituacaoEtapa.FALHA for p in partes if p.numerados):
                 # Todos os especialistas com evidência falharam: o modo simples ainda pode responder.
-                return self._no_modo_simples(pedido, registro)
+                return self._no_modo_simples(pedido, registro, "Todos os especialistas com evidência falharam.")
+            registro.avisar(
+                TipoEvento.DECISAO, "Sem evidência",
+                detalhe="Nenhum especialista achou o que responder nos trechos.",
+            )
             return self._sem_evidencia(pedido, registro, escolher, OrigemAbstencao.MODELO)
 
         numerados = list(enumerate(fontes.trechos, start=1))
@@ -133,6 +155,7 @@ class EstrategiaMultiagente:
         )
         if not composta:
             registro.veredito = SituacaoVeredito.NAO_VERIFICADA.value
+            registro.avisar(TipoEvento.DECISAO, "Veredito", PapelAgente.VERIFICADOR, detalhe=registro.veredito)
             return com_fontes(texto, fontes.trechos, pedido.ramos_padrao)
 
         def buscar(tarefa: TarefaAgente) -> list[tuple[int, Trecho]]:
@@ -141,6 +164,11 @@ class EstrategiaMultiagente:
             )
             novos = [t for t in evidencia if t.chunk not in {r.chunk for r in registro.trechos}]
             registro.trechos = registro.trechos + novos
+            registro.avisar(
+                TipoEvento.BUSCA, f"Revalidação · {tarefa.papel.value}", tarefa.papel,
+                detalhe=f"{tarefa.subpergunta} · {abaixo_do_limiar(evidencia, pedido.perfil)}",
+                trechos=tuple(evidencia),
+            )
             return fontes.acrescentar(evidencia)
 
         verificacao = verificar(
@@ -156,6 +184,10 @@ class EstrategiaMultiagente:
             }
         if verificacao.problemas:
             registro.plano = registro.plano | {"problemas": list(verificacao.problemas)}
+        registro.avisar(
+            TipoEvento.DECISAO, "Veredito", PapelAgente.VERIFICADOR, detalhe=registro.veredito,
+            saida=_json({k: registro.plano[k] for k in ("problemas", "revalidacao") if k in registro.plano}),
+        )
         return com_fontes(verificacao.texto, fontes.trechos, pedido.ramos_padrao)
 
     def _escolhedor(self, pedido: Pedido):
@@ -166,7 +198,8 @@ class EstrategiaMultiagente:
 
         return escolher
 
-    def _no_modo_simples(self, pedido: Pedido, registro: Registro) -> Resposta:
+    def _no_modo_simples(self, pedido: Pedido, registro: Registro, motivo: str) -> Resposta:
+        registro.avisar(TipoEvento.DECISAO, "Modo simples por falha", detalhe=motivo)
         resposta = self._simples(pedido, registro)
         registro.modo = ModoResposta.SIMPLES_POR_FALHA
         return resposta
@@ -183,6 +216,10 @@ class EstrategiaMultiagente:
         )
         registro.veredito = SituacaoVeredito.SEM_VERIFICACAO.value
         return Resposta(texto, fontes=[], fontes_citadas=False, abstencao=True, origem_abstencao=origem)
+
+
+def _json(dados: dict) -> str:
+    return json.dumps(dados, ensure_ascii=False, indent=2) if dados else ""
 
 
 def _com_historico(plano: Plano, busca: str) -> Plano:
