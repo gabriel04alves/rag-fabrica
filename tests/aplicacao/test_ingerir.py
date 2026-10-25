@@ -90,6 +90,7 @@ def test_issues_prs_e_commits_entram_como_a3_na_mesma_collection():
         ("issues/12", TipoFonte.ISSUE),
         ("pull/7", TipoFonte.PR),
         ("commit/f00dbabe1234", TipoFonte.COMMIT),
+        ("linha-do-tempo/2026-03/2026-03", TipoFonte.LINHA_DO_TEMPO),
     }
     # todo chunk tem classe do Enum e o tipo de fonte certo para ela (RF15)
     for c in chunks:
@@ -119,10 +120,11 @@ def test_resultado_traz_contagens_segredos_e_indice():
     assert resultado.ativos_por_classe == {
         ClasseAtivo.DOCUMENTACAO: 1,
         ClasseAtivo.CODIGO: 2,
-        ClasseAtivo.RACIOCINIO: 3,
+        ClasseAtivo.RACIOCINIO: 4,
     }
     assert resultado.ativos_por_tipo == {
-        TipoFonte.DOC: 1, TipoFonte.CODIGO: 2, TipoFonte.ISSUE: 1, TipoFonte.PR: 1, TipoFonte.COMMIT: 1
+        TipoFonte.DOC: 1, TipoFonte.CODIGO: 2, TipoFonte.ISSUE: 1, TipoFonte.PR: 1, TipoFonte.COMMIT: 1,
+        TipoFonte.LINHA_DO_TEMPO: 1,
     }
     assert resultado.segredos_mascarados == 1
     assert resultado.discussoes_truncadas == 1
