@@ -342,6 +342,7 @@ class Trecho:
 
     chunk: Chunk
     distancia: float
+    agente: str = ""  # no modo multiagente, o especialista que o recuperou (SPEC-039)
 
 
 class OrigemAbstencao(StrEnum):
