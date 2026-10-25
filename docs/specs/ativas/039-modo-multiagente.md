@@ -288,7 +288,7 @@ Cada tarefa é um commit e, quando é código, tem teste.
 | Esforço por papel e adaptador | `test_openai_compativel.py` com HTTP falso; `uv run pytest -m integracao tests/adaptadores/test_openai_compativel.py` | Passou (1 passed, com `RAG_MODELO_*` e `GROQ_API_KEY` no `.env`) |
 | Registro (migração 018) | `tests/adaptadores/test_sqlite_consultas.py` | Passou |
 | Contrato contra frameworks | `uv run lint-imports` | Passou (9 contratos) |
-| Passo manual no app | Humano, com o roteiro | **Falhou**: "Desenhe um diagrama do projeto pra mim com base no que está rodando na dev" saiu sem evidência ("Não encontrei isso nos repositórios do escopo"), com diagrama genérico `[geral]` e a sugestão de olhar o `docker-compose.yml`, que está no repositório. Os outros itens do roteiro não foram relatados |
+| Passo manual no app | Humano, com o roteiro | **Falhou**: duas perguntas sobre o ramo `dev` do `fabricaTransparencia` ("Desenhe um diagrama do projeto com base no que está rodando na dev" e "O que já tem desenvolvido na dev do repo?") saíram como **abstenção errônea** ("Não encontrei isso nos repositórios do escopo"), com explicação genérica `[geral]`. O `dev` está ingerido (166 chunks de código e 9 de documentação o trazem em `ramos`); a recuperação não liga a pergunta ao ramo que ela nomeia. Os outros itens do roteiro não foram relatados |
 | Modo desenvolvedor | `tests/aplicacao/test_depuracao.py`, `tests/app/test_depurador.py`; passo manual do humano | Passou (humano: o painel mostra as etapas ao vivo desde o início) |
 | Testes passam | `uv run pytest` | Passou |
 
@@ -303,7 +303,7 @@ $ uv run pytest -m integracao tests/adaptadores/test_openai_compativel.py
 
 Correção para o `/implementar`:
 
-1. Pergunta de diagrama "do que está rodando na dev" cai em abstenção: investigar por que o plano e a busca por classe não recuperam o `docker-compose.yml`, o mapa e os docs de arquitetura acima do limiar (ver o rastro no painel do modo desenvolvedor e o registro da consulta). Depois, repetir o roteiro completo (histórico, "por quê", diagrama, "Quem trabalhou em X?", fora do escopo).
+1. Abstenção errônea em perguntas que nomeiam um ramo (`dev`): a falha está na recuperação, que não conhece ramo, e não na ingestão. O tratamento é a [SPEC-043](../backlog/043-ramos-principais-e-em-andamento.md). Decidir se fica como limitação conhecida da SPEC-039 ou se entra aqui; depois, repetir o roteiro completo (histórico, "por quê", diagrama, "Quem trabalhou em X?", fora do escopo).
 
 ## Revisão acadêmica
 
