@@ -97,8 +97,8 @@ def test_fonte_de_issue_mostra_o_rotulo_e_o_link_da_issue(app):
     at.chat_input[0].set_value("Por que o login trava?").run()
     assert not at.exception
     fontes = _fontes(at)
-    # O repositório sem a organização, e a classe de cada fonte (RF12).
-    assert "[portal · issue #12](https://github.com/fabrica-ifc/portal/issues/12) · Raciocínio" in fontes
+    # O repositório sem a organização, a data do A3 e a classe de cada fonte (RF12).
+    assert "[portal · issue #12, 2026-03-01](https://github.com/fabrica-ifc/portal/issues/12) · Raciocínio" in fontes
     assert "[portal · src/login.py, L1–L1](" in fontes and "· Código" in fontes
 
 

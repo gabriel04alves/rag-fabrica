@@ -84,3 +84,14 @@ def test_arquivo_de_varios_ramos_cita_o_padrao_ou_a_ponta_mais_recente():
     assert app.blob.startswith("blob-") and app.classe is ClasseAtivo.CODIGO
     # issues e PRs continuam citando a ponta do ramo padrão
     assert captura.sha == "ponta-main"
+
+
+def test_issue_pr_e_commit_levam_a_data_e_arquivo_nao():
+    issue = Discussao(TipoFonte.ISSUE, 3, "Bug", "", "open", datetime(2024, 5, 15, 23, tzinfo=UTC), [])
+    pr = Discussao(TipoFonte.PR, 8, "Feat", "", "merged", datetime(2024, 5, 16, tzinfo=UTC), [])
+    commit = MensagemCommit("f00dbabe1234", datetime.fromisoformat("2024-05-17T22:00:00-03:00"), "fix", [])
+    ativos, _ = montar_ativos(_captura({"src/app.py": "x = 1"}), [issue, pr], [commit])
+    datas = {a.caminho: a.data for a in ativos}
+    # o commit fica no dia que o git registrou, como no cabeçalho
+    assert datas == {"src/app.py": "", "issues/3": "2024-05-15", "pull/8": "2024-05-16",
+                     "commit/f00dbabe1234": "2024-05-17"}

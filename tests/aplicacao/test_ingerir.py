@@ -236,3 +236,10 @@ def test_reprocessar_gera_o_mapa_de_novo_sem_rede():
     segundo = caso(fakes.REPO, reprocessar=True)
     assert caso._coletor.atualizacoes == [True, False]
     assert primeiro.ativos_por_tipo[TipoFonte.MAPA] == segundo.ativos_por_tipo[TipoFonte.MAPA] == 1
+
+
+def test_chunks_dos_a3_levam_a_data_do_ativo():
+    indexado, indice, _ = _ingerir(discussoes=[PR], mensagens=[COMMIT])
+    datas = {c.caminho: c.data for c, _ in indice.colecoes[indexado.colecao]}
+    assert datas["pull/7"] == "2026-03-01" and datas["commit/f00dbabe1234"] == "2026-03-01"
+    assert datas["README.md"] == ""

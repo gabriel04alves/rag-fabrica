@@ -73,6 +73,22 @@ def test_mensagens_voltam_em_ordem_com_a_resposta(caminho):
     assert mensagens[0].resposta is None
 
 
+def test_fonte_reaberta_mantem_a_data_e_a_antiga_volta_sem(caminho):
+    conversas = ConversasSqlite(caminho)
+    conversa = conversas.criar("p-1", 3, "Portal", (BACK,), "a", INSTANTE)
+    fonte = Fonte(BACK, "pull/8", "abc", 1, 9, ClasseAtivo.RACIOCINIO, TipoFonte.PR, data="2024-05-15")
+    resposta = Resposta("Veio no PR [1].", [fonte])
+    conversas.acrescentar(conversa.id, [Mensagem(PapelMensagem.ASSISTENTE, resposta.texto, INSTANTE, resposta)])
+    [reaberta] = conversas.mensagens(conversa.id)
+    assert reaberta.resposta.fontes[0].rotulo() == "PR #8, 2024-05-15"
+
+    # a mensagem gravada antes da SPEC-025 não tem a chave
+    with sqlite3.connect(caminho) as banco:
+        banco.execute("UPDATE mensagens SET resposta = replace(resposta, ', \"data\": \"2024-05-15\"', '')")
+    [antiga] = conversas.mensagens(conversa.id)
+    assert antiga.resposta.fontes[0].data == ""
+
+
 def test_consulta_grava_abstencao_projeto_conversa_e_reescrita(caminho):
     CatalogoSqlite(caminho).registrar_consulta(
         Consulta(

@@ -745,6 +745,7 @@ def _resposta_json(resposta: Resposta) -> str:
                     "tipo_fonte": f.tipo_fonte.value,
                     "ramo": f.ramo,
                     "autores": list(f.autores),
+                    "data": f.data,
                 }
                 | _do_documento(f)
                 for f in resposta.fontes
@@ -767,6 +768,7 @@ def _resposta(texto: str) -> Resposta:
             tipo_fonte=TipoFonte(f["tipo_fonte"]),
             ramo=f["ramo"],
             autores=tuple(f.get("autores", ())),
+            data=f.get("data", ""),  # as mensagens de antes da SPEC-025 não têm
             documento_id=f.get("documento_id"),
             documento=f.get("documento", ""),
             parte=f.get("parte", 0),

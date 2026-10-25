@@ -143,6 +143,7 @@ def _de_discussao(discussao: Discussao, sha: str, mascara: _Mascara) -> Ativo:
         texto="\n\n".join(partes),
         cabecalho=cabecalho,
         autores=(handle(discussao.autor),) if discussao.autor else (),
+        data=f"{discussao.criada_em:%Y-%m-%d}",
     )
 
 
@@ -170,6 +171,7 @@ def _de_commit(commit: MensagemCommit, mascara: _Mascara, logins: Mapping[str, s
         texto="\n\n".join(partes),
         cabecalho=cabecalho,
         autores=autores,
+        data=f"{commit.data:%Y-%m-%d}",
     )
 
 
