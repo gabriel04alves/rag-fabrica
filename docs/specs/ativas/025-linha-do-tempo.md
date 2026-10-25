@@ -27,14 +27,14 @@ Perguntas sobre o histórico de um projeto ("como foi o desenvolvimento?", "o qu
 
 ## Pronto quando
 
-- [ ] A ingestão gera, por repositório, a linha do tempo da classe A3, montada só com regras e sem LLM: por mês, a contagem de commits, os títulos dos PRs integrados e as issues abertas e fechadas, com os títulos mascarados. É um ativo só quando cabe num chunk; em repositório grande, divide-se em ativos por período consecutivo, cada um num chunk (RF15, RF18, teste).
-- [ ] A citação da linha do tempo leva a um link clicável do GitHub, a página de commits filtrada pelo período do ativo citado (RF12, teste).
-- [ ] Todo chunk da classe A3 tem a data nos metadados do Chroma, e o rótulo da fonte mostra a data, como "PR #8, 2024-05-15"; a fonte guardada na conversa mantém a data ao reabrir (teste).
-- [ ] No prompt, os trechos da classe A3 vão em ordem cronológica, e uma regra fixa nas `INSTRUCOES` pede resumo cronológico nas perguntas de histórico; o registro da consulta mantém a ordem da busca (teste).
-- [ ] A linha do tempo é da classe A3 (`raciocinio`), e por isso o filtro de classe da ablação "sem A3" (SPEC-010) a tira junto (teste).
-- [ ] A pergunta "como foi o desenvolvimento do projeto ao longo do tempo?" sobre o `fabricaTransparencia` cobre do primeiro ao último mês com commits, citando a linha do tempo, e o link da citação abre a página de commits do período (passo manual descrito na Verificação). Limitação aceita pelo humano: na formulação curta "qual o histórico do projeto?" a busca nem sempre traz a linha do tempo (Desvios e notas).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] A ingestão gera, por repositório, a linha do tempo da classe A3, montada só com regras e sem LLM: por mês, a contagem de commits, os títulos dos PRs integrados e as issues abertas e fechadas, com os títulos mascarados. É um ativo só quando cabe num chunk; em repositório grande, divide-se em ativos por período consecutivo, cada um num chunk (RF15, RF18, teste).
+- [x] A citação da linha do tempo leva a um link clicável do GitHub, a página de commits filtrada pelo período do ativo citado (RF12, teste).
+- [x] Todo chunk da classe A3 tem a data nos metadados do Chroma, e o rótulo da fonte mostra a data, como "PR #8, 2024-05-15"; a fonte guardada na conversa mantém a data ao reabrir (teste).
+- [x] No prompt, os trechos da classe A3 vão em ordem cronológica, e uma regra fixa nas `INSTRUCOES` pede resumo cronológico nas perguntas de histórico; o registro da consulta mantém a ordem da busca (teste).
+- [x] A linha do tempo é da classe A3 (`raciocinio`), e por isso o filtro de classe da ablação "sem A3" (SPEC-010) a tira junto (teste).
+- [x] A pergunta "como foi o desenvolvimento do projeto ao longo do tempo?" sobre o `fabricaTransparencia` cobre do primeiro ao último mês com commits, citando a linha do tempo, e o link da citação abre a página de commits do período (passo manual descrito na Verificação). Limitação aceita pelo humano: na formulação curta "qual o histórico do projeto?" a busca nem sempre traz a linha do tempo (Desvios e notas).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -82,52 +82,29 @@ Por mês: commits em todos os ramos, PRs integrados e issues abertas e fechadas.
 - A `data` do ativo é o primeiro dia do período, para ordenar com os outros A3.
 - O link aponta para a página de commits no SHA do ramo padrão, que mostra só os commits desse ramo; a contagem soma todos os ramos (ADR-0017), e o texto diz isso.
 
-### Verificação de cada critério
+### Verificação
 
-| Critério | Como |
-| --- | --- |
-| Linha do tempo por regras, mascarada | `tests/aplicacao/test_linha_do_tempo.py`: commits, PRs integrados e issues por mês; o PR fechado sem integrar fica de fora; segredo plantado no título sai mascarado; a mesma entrada dá o mesmo texto; repositório grande vira mais de um ativo, cada um num chunk só (`janelas_com_cabecalho`); camada bruta sem `mergedAt` cai no mês de abertura |
-| Link do período | Teste do domínio: `permalink()` com `since` e `until`, inclusive fevereiro e dezembro |
-| Data nos metadados e no rótulo | `test_chroma.py` (ida e volta do metadado; collection antiga sem `data`), `test_ativos.py` (issue, PR e commit com data), teste do rótulo, `test_sqlite_conversas.py` (fonte reaberta com data), `test_rastreador.py` (`closedAt` e `mergedAt`) |
-| Ordem cronológica e regra fixa | `test_prompt.py` (regra nas `INSTRUCOES`, hash novo); `test_responder.py`: o contexto mandado ao gerador tem os A3 em ordem de data nas posições deles, e `consultas.trechos` fica na ordem da busca |
-| Classe A3 | Teste: todo ativo de linha do tempo tem `ClasseAtivo.RACIOCINIO`, e um filtro por classe diferente de A3 o tira |
-| Passo manual | `rag-worker ingerir fabricadesoftware-ifc/fabricaTransparencia` (coleta de novo, com as datas novas); no chat, "Qual o histórico do projeto?"; conferir o primeiro e o último mês contra `git log --remotes --no-merges --format=%as` no clone, a citação da linha do tempo e o link da página de commits. Registro em `testes-manuais/025-linha-do-tempo.md` |
-| Fronteiras e suíte | `uv run lint-imports` e `uv run pytest` |
+**Data:** 2026-10-25. **Commit verificado:** `7c130b5` (árvore limpa; o código é o de `e637f8c`, e os commits seguintes só mudam documentação).
 
-### Riscos
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Linha do tempo por regras, mascarada, em ativos que cabem num chunk | `tests/aplicacao/test_linha_do_tempo.py` (atividade por mês, segredo mascarado, mesma entrada dá o mesmo texto, teto de títulos, repositório grande em períodos de um chunk, camada bruta sem datas) | Passou |
+| Citação leva ao link do GitHub com o período | `tests/dominio/test_modelos.py` (link e rótulo por tipo de fonte) e a conferência no GitHub: `?since=2024-09-01&until=2024-10-31` lista só 2 commits | Passou |
+| Data nos metadados do Chroma, no rótulo e na fonte reaberta | `test_chroma.py::test_data_vai_e_volta_nos_metadados_e_vazia_e_omitida`, `test_sqlite_conversas.py::test_fonte_reaberta_mantem_a_data_e_a_antiga_volta_sem`, `test_ativos.py`, `test_modelos.py::test_rotulo_dos_a3_mostra_a_data`; no app, as 8 fontes da consulta 55 mantêm a data ao reabrir | Passou |
+| Ordem cronológica no prompt, regra fixa e registro na ordem da busca | `test_responder.py::test_contexto_vai_em_ordem_cronologica_e_o_registro_na_ordem_da_busca`, `test_prompt.py::test_instrucoes_fixas_do_resumo_cronologico` | Passou |
+| Linha do tempo é da classe A3 e o filtro de outra classe a tira | `test_linha_do_tempo.py::test_e_da_classe_a3_e_o_filtro_de_outra_classe_a_tira` | Passou |
+| Pergunta de histórico sobre o `fabricaTransparencia` cobre do primeiro ao último mês, cita a linha do tempo e o link abre o período | Passo manual com "Como foi o desenvolvimento do projeto ao longo do tempo?" (consulta 55), feito na sessão de `/implementar` com o app local e o índice `d388e5a`; resultado em [`testes-manuais/025-linha-do-tempo.md`](../../testes-manuais/025-linha-do-tempo.md). Cobriu 2024-03 a 2025-11, as contagens mensais batem com o `git log`, e a fonte [1] é a linha do tempo. Com "Qual o histórico do projeto?" a linha do tempo não entra na busca (limitação aceita, ver Desvios e notas) | Passou, com a formulação mais longa |
+| `uv run lint-imports` passa | Comando | Passou |
+| Testes passam | `uv run pytest` | Passou |
 
-| Risco | Mitigação |
-| --- | --- |
-| A busca não traz a linha do tempo para "qual o histórico do projeto?", como aconteceu com o mapa (20º lugar na SPEC-038) | Cabeçalho com "linha do tempo", "histórico" e "desenvolvimento" em cada chunk. Se o passo manual falhar, parar e levar ao humano: contexto fixo como o mapa, ou a limitação registrada |
-| Coletar de novo muda as discussões do `fabricaTransparencia` (issues e PRs mudam com o tempo) | Esperado; a data de coleta segue na pendência própria |
-| O GitHub ignorar `since` e `until` na página de commits | Conferir no passo manual; se falhar, registrar em `aprendizados.md` e trocar pelo histórico no SHA, com o período no rótulo |
-| Mais ativos A3 disputando o top-k com A1 e A2 | Em geral um ou dois chunks por repositório; anotar na pendência "Classes presentes em cada configuração" |
-| Prazo: o marco é 2026-10-26 | Tarefas pequenas; pela ordem de corte, o que não fechar vai para depois da avaliação |
+O passo manual não foi repetido nesta rodada: foi feito pelo agente, com o consentimento do humano ao termo da pesquisa, e não há mudança de código desde então.
 
-### Rastreio
-
-| Parte | RF | CBB | Métrica da avaliação |
-| --- | --- | --- | --- |
-| Linha do tempo e datas nos A3 | RF15, RF18 | C2 | Recall@k e fidelidade das perguntas de histórico, se o golden as tiver (pendência do RF08) |
-| Link do período e rótulo com data | RF12 | B2 | Taxa de respostas com fonte clicável |
-| Ordem cronológica e regra fixa | RF06, RF08 | B2 | Fidelidade e relevância (RAGAS) nas perguntas A3; entra no artefato avaliado como iteração da DSR, sem medida própria |
-| Classe A3 da linha do tempo | RF15, RF19 | C2, Avaliação | Configuração "RAG sem A3" |
-
-## Tarefas
-
-- [x] 1. Domínio: `TipoFonte.LINHA_DO_TEMPO` (classe A3 em `selecao.py`), `data` em `Ativo`, `Chunk` e `Fonte`, `fechada_em` e `integrada_em` em `Discussao`; rótulo com data e link do período (testes do domínio)
-- [x] 2. GitHub: `closedAt` e `mergedAt` na GraphQL e na leitura da camada bruta, com a antiga sem os campos (`test_rastreador.py`)
-- [x] 3. Datas nos ativos A3 e nos chunks: issue, PR e commit na prata, `ingerir._chunks`, metadado do Chroma e fonte em `mensagens` (testes de ativos, Chroma e SQLite)
-- [x] 4. Linha do tempo na prata: blocos por mês, períodos que cabem num chunk, títulos mascarados, classe A3 (`test_linha_do_tempo.py`)
-- [x] 5. Ordem cronológica dos trechos A3 no contexto, sem mexer no registro (`test_responder.py`)
-- [x] 6. Regra fixa de resumo cronológico nas `INSTRUCOES`, com o hash novo (`test_prompt.py`)
-- [x] 7. Documentos: `visao-geral.md` (tipo de fonte, prata, fluxo da pergunta), `requisitos/funcionais.md` (RF12 e RF15), `glossario.md` (linha do tempo), pendência "Classes presentes em cada configuração" e `testes-manuais/025-linha-do-tempo.md`
-- [x] 8. Passo manual: coletar de novo o `fabricaTransparencia` e perguntar o histórico no chat (parou no risco da busca; o humano escolheu registrar a limitação, 2026-10-25)
-- [x] 9. Refazer o passo manual com "Como foi o desenvolvimento do projeto ao longo do tempo?" e conferir meses, citação, link do período e data ao reabrir a conversa
-
-## Verificação
-
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+```
+$ uv run pytest -q
+946 passed, 3 deselected, 5 warnings in 40.09s
+$ uv run lint-imports
+Contracts: 8 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
