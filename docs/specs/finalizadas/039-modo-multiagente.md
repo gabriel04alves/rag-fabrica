@@ -1,6 +1,6 @@
 # SPEC-039: Modo multiagente: orquestrador e agentes especializados compondo a resposta
 
-- **Status:** Em andamento (2026-10-25)
+- **Status:** Concluída (2026-10-25)
 - **Tipo:** feat
 - **Requisitos:** Bônus; toca RF06, RF07, RF09, RF12, RF13, RF14, RF16, RF19, RNF01, RNF03, RNF05, RNF06 e RNF09
 - **CBBs:** B2, B4, C4
