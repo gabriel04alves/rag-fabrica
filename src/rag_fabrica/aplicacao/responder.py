@@ -26,6 +26,7 @@ from rag_fabrica.aplicacao.prompt import (
 )
 from rag_fabrica.aplicacao.segredos import contem_segredo, sem_segredos
 from rag_fabrica.dominio import (
+    ClasseAtivo,
     Consulta,
     Documento,
     Fonte,
@@ -125,7 +126,8 @@ class Responder:
                 registro.reescrita = busca
             registro.trechos, proximos = self._recuperar(busca, escopo, documentos, perfil)
             if registro.trechos:
-                contexto = registro.trechos + self._mapas(escopo, registro.trechos)
+                # O registro fica na ordem da busca, que o MRR mede (SPEC-031).
+                contexto = em_ordem_cronologica(registro.trechos) + self._mapas(escopo, registro.trechos)
                 geracao = self._gerador.gerar(
                     INSTRUCOES,
                     montar_conteudo(
@@ -251,6 +253,17 @@ class Responder:
         origens = len(escopo) + (1 if documentos else 0)
         evidencia = juntar_trechos([t for t in todos if t.distancia <= limiar], k, origens)
         return evidencia, juntar_trechos(todos, k, origens)
+
+
+def em_ordem_cronologica(trechos: Sequence[Trecho]) -> list[Trecho]:
+    """As posições dos trechos A3 recebem esses mesmos trechos em ordem de data (SPEC-025).
+
+    Os outros ficam onde a busca os pôs. O A3 sem data, de collection anterior
+    à SPEC-025, vai para o fim das posições A3.
+    """
+    a3 = [t for t in trechos if t.chunk.classe is ClasseAtivo.RACIOCINIO]
+    cronologicos = iter(sorted(a3, key=lambda t: (not t.chunk.data, t.chunk.data)))
+    return [next(cronologicos) if t.chunk.classe is ClasseAtivo.RACIOCINIO else t for t in trechos]
 
 
 def juntar_trechos(trechos: Sequence[Trecho], k: int, repositorios: int) -> list[Trecho]:
