@@ -84,6 +84,7 @@ Riscos:
 - [x] 7. Compose com o volume `modelos` e `HF_HOME`
 - [x] 8. `visao-geral.md`, `AGENTS.md` (stack e comandos) e `.env.example`
 - [x] 9. Passo manual: reindexar o `fabricaTransparencia` com os dois modelos, medir tempo e RAM, responder com fonte, registrar em `aprendizados.md`
+- [ ] 10. Revisão acadêmica: trocar `gemini-embedding-2` pelo embedder local em `AGENTS.md` (tabela de skills, `rag-implementation`) e em `.claude/skills/tcc-rag-fabrica/references/decisoes.md` (escolhas assumidas), citando o ADR-0023
 
 ## Verificação
 
@@ -116,7 +117,24 @@ Notas:
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+2026-10-25, commit `1612909`.
+
+- **CBBs:** Suporte, mais B2 (captura e indexação: o índice é refeito a partir da camada bruta, sem cota).
+- **Objetivo e DSR:** a entrega avança o objetivo da instanciação (construir o artefato). Na DSR, entra no projeto e no desenvolvimento e prepara a demonstração, porque tira a cota do caminho da ingestão dos 46 repositórios.
+- **Passaram sem ressalva:** rastreio (RF09, RF02, RNF02, RNF03, RNF05, RNF07); RAG, não agente (o `responder` não ganhou chamada ao LLM); taxonomia (o `Enum` não foi tocado; o metadado de classe nos chunks continua, e a ablação "RAG sem A3" segue possível); avaliação pelo mesmo `responder`; reprodutibilidade (nome, revisão e dimensão do embedder em `consultas` e no resultado da ingestão); escopo.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| RAM: o app e o worker carregam o modelo cada um, e o notebook de 7 GB caiu ao reindexar (RNF07, demonstração) | Registrar como pendência | `pendencias.md`, ligada à SPEC-035; o texto declara a RAM mínima |
+| A skill e o `AGENTS.md` ainda citam o `gemini-embedding-2` | Ajustar nesta entrega | Tarefa 10 |
+| O embedder do índice avaliado precisa ser congelado antes da SPEC-010 (vazamento na SPEC-033) | Já registrado | Pendência "Validação do embedder sem vazamento" |
+
+### Para o texto
+
+- **Cap. 4:** o embedder é adaptador da porta `Embedder` (ADR-0021, ADR-0023). Os motivos da escolha: pesos abertos, sem cota nem chave, e roda em CPU dentro do Compose (RNF07). O nome da collection leva o modelo, a dimensão e a revisão, o que impede misturar espaços vetoriais (ADR-0019). Com `rag-worker reindexar`, o índice é refeito a partir da camada bruta.
+- **Tabela de custo:** tempo e pico de RAM da reindexação do `fabricaTransparencia`, com o EmbeddingGemma 2 (3 min 12 s, 2,1 GB) e com o Harrier (6 min 37 s, 2,9 GB), mais o fp32 contra o bf16 em CPU. Entra como custo operacional, não como comparação de qualidade, que segue fora do escopo.
+- **Delimitação:** a RAM mínima para rodar o app e o worker juntos.
+- **Pergunta da banca:** "por que não o Gemini, e o modelo local recupera tão bem quanto?" A resposta é a checagem de não regressão da SPEC-033, sem que ela vire resultado da tese.
 
 ## Desvios e notas
 
