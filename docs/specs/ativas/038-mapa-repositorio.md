@@ -178,7 +178,7 @@ O passo manual mostrou o mapa em 20º lugar na pergunta de diagrama. O humano de
 | `--reprocessar` sem rede | `uv run rag-worker ingerir fabricadesoftware-ifc/fabricaTransparencia --reprocessar` | Passou: `fonte mapa: 1 ativos`, 361 chunks, 348 textos embeddados |
 | Mapa no contexto, sem contar como evidência nem entrar no registro | `tests/aplicacao/test_responder.py` (três testes do mapa) | Passou |
 | Diagrama sem gatilho, pelas `INSTRUCOES` | `tests/aplicacao/test_prompt.py` | Passou |
-| Passo manual do diagrama | Consulta 48, confirmada pelo humano | Passou, com ressalva: o humano achou a resposta ruim; precisa de muitos ajustes para ficar consistente e organizada (pendência "Qualidade da resposta com diagrama") |
+| Passo manual do diagrama | Consulta 48, confirmada pelo humano | Passou, com ressalva: o humano achou a resposta inteira ruim, não só o diagrama; precisa de muitos ajustes para ficar consistente e organizada (pendência "Qualidade da resposta") |
 | Passo manual das três de "por quê" | Consultas 49 a 51, confirmadas pelo humano | Passou: as mesmas fontes A3 |
 | Português do A5 | `tests/aplicacao/test_autoria_ingestao.py` | Passou |
 | `uv run lint-imports` | Comando | Passou |
@@ -191,7 +191,25 @@ Contracts: 7 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+- **Data:** 2026-10-24
+- **Commit revisado:** `67582a2`
+- **CBBs:** B2 (recuperação e uso: o mapa situa a estrutura em toda resposta com evidência) e C2 (o mapa é classificado A1 pela origem).
+- **Objetivo:** construção do artefato (RF07, RF15), etapas de projeto e demonstração da DSR. Prazo: marco Melhoria das respostas (2026-10-26).
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| A ressalva do humano vale para a resposta inteira, não só para o diagrama | Registrar | Pendência "Qualidade da resposta" e linha da Verificação |
+| O mapa vai ao LLM, mas não fica em `consultas.trechos`, e o RAGAS julgaria sem ele | Registrar como pendência | Pendência "Mapa no registro da consulta" (SPEC-010/011) |
+| A configuração Base não recebe o mapa | Decidido: sem mapa | Nota em `backlog/010-modo-avaliacao.md` |
+| A referência RF07 da skill ainda descreve o gatilho | Registrar como pendência | Pendência "Skill `tcc-rag-fabrica` desatualizada no RF07" |
+| Duas chamadas ao LLM, `Enum` da taxonomia, ablação "RAG sem A3" e RF19 | Aceito: sem mudança | — |
+
+### Para o texto
+
+- Capítulo 4: o mapa do repositório como ativo A1 derivado da árvore do ramo padrão, com os tetos fixos (3 níveis, 35 pastas, 12 arquivos-chave, 8 extensões) e o motivo de cada um; o mapa como contexto fixo de toda resposta com RAG, fora da busca e das métricas de recuperação, sem contar como evidência (RF14).
+- Capítulo 4: a troca do gatilho por termos pela decisão do modelo, motivada pelo passo manual (o mapa em 20º lugar na pergunta de diagrama), como iteração de construção da DSR.
+- Capítulo 5: a delimitação da qualidade da resposta de estrutura (consulta 48) e a configuração Base sem mapa.
+- Pergunta provável da banca: "o mapa fixo no contexto não infla o resultado?" Resposta: ele entra em todas as configurações com RAG, a Base não o recebe e o Recall@k mede só a busca.
 
 ## Desvios e notas
 
