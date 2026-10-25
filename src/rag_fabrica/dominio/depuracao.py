@@ -13,7 +13,8 @@ from rag_fabrica.dominio.modelos import Trecho
 
 
 class TipoEvento(StrEnum):
-    CHAMADA = "chamada"  # uma chamada ao LLM, com entrada e saída
+    INICIO = "inicio"  # uma chamada ao LLM começou: o papel, o modelo e a entrada, ainda sem saída
+    CHAMADA = "chamada"  # uma chamada ao LLM voltou, com entrada e saída; a etapa tem a ordem do início
     BUSCA = "busca"  # uma leitura do índice: busca por classe, mapa ou linha do tempo
     DECISAO = "decisao"  # o que o fluxo decidiu: plano, fallback, sem evidência, veredito
     FIM = "fim"  # o resumo da pergunta

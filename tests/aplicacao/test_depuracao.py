@@ -28,7 +28,7 @@ def test_cada_chamada_avisa_o_observador_com_entrada_saida_e_etapa():
 
     chamadas.gerar(PapelAgente.ORQUESTRADOR, _escolhido(fakes.GeradorFalso("{}")), "instr", "conteudo", 0.0)
 
-    [evento] = observador.eventos
+    [_, evento] = observador.eventos
     assert evento.tipo is TipoEvento.CHAMADA and evento.papel is PapelAgente.ORQUESTRADOR
     assert (evento.instrucoes, evento.entrada, evento.saida) == ("instr", "conteudo", "{}")
     assert evento.etapa == chamadas.etapas[0]
@@ -41,8 +41,8 @@ def test_entrada_e_saida_saem_com_os_segredos_mascarados():
 
     chamadas.gerar(PapelAgente.RESPOSTA, _escolhido(fakes.GeradorFalso(f"o token é {TOKEN}")), "i", TOKEN, 0.0)
 
-    [evento] = observador.eventos
-    assert TOKEN not in evento.entrada and TOKEN not in evento.saida
+    for evento in observador.eventos:
+        assert TOKEN not in evento.entrada and TOKEN not in evento.saida
 
 
 def test_falha_e_orcamento_tambem_avisam():
@@ -56,9 +56,31 @@ def test_falha_e_orcamento_tambem_avisam():
     with pytest.raises(Exception):
         chamadas.gerar(PapelAgente.COMPOSITOR, _escolhido(gerador), "i", "c", 0.0)
 
-    situacoes = [e.etapa.situacao for e in observador.eventos]
-    assert situacoes == [SituacaoEtapa.FALHA, SituacaoEtapa.ORCAMENTO]
-    assert observador.eventos[0].saida == "" and "cota" in observador.eventos[0].etapa.erro
+    fechadas = [e for e in observador.eventos if e.tipo is TipoEvento.CHAMADA]
+    assert [e.etapa.situacao for e in fechadas] == [SituacaoEtapa.FALHA, SituacaoEtapa.ORCAMENTO]
+    assert fechadas[0].saida == "" and "cota" in fechadas[0].etapa.erro
+    # Só a chamada feita teve início; a recusada pelo teto não foi chamada.
+    assert [e.etapa.ordem for e in observador.eventos if e.tipo is TipoEvento.INICIO] == [1]
+
+
+def test_o_inicio_da_chamada_vem_antes_com_papel_modelo_e_entrada():
+    observador = fakes.ObservadorFalso()
+    gerador = fakes.GeradorFalso("{}")
+    chamadas = Chamadas(fakes.RelogioFalso(), observador=observador)
+
+    def gerar(*argumentos, **nomeados):
+        # Durante a chamada, o painel já sabe o que está rodando.
+        assert [e.tipo for e in observador.eventos] == [TipoEvento.INICIO]
+        return fakes.GeradorFalso.gerar(gerador, *argumentos, **nomeados)
+
+    gerador.gerar = gerar
+    chamadas.gerar(PapelAgente.ORQUESTRADOR, _escolhido(gerador), "instr", "conteudo", 0.0)
+
+    inicio, fim = observador.eventos
+    assert inicio.tipo is TipoEvento.INICIO and inicio.papel is PapelAgente.ORQUESTRADOR
+    assert (inicio.instrucoes, inicio.entrada, inicio.saida) == ("instr", "conteudo", "")
+    assert inicio.etapa.modelo == "prov:modelo-x" and inicio.etapa.latencia_ms is None
+    assert fim.tipo is TipoEvento.CHAMADA and fim.etapa.ordem == inicio.etapa.ordem
 
 
 def test_observador_que_falha_nao_muda_a_chamada():
@@ -92,7 +114,7 @@ def test_multiagente_avisa_plano_buscas_chamadas_veredito_e_fim_na_ordem():
     caso(USUARIO, "Por que o login usa JWT?", escopo, observador=observador)
 
     eventos = observador.eventos
-    assert eventos[0].tipo is TipoEvento.CHAMADA and eventos[0].papel is PapelAgente.ORQUESTRADOR
+    assert eventos[0].tipo is TipoEvento.INICIO and eventos[0].papel is PapelAgente.ORQUESTRADOR
     [plano] = [e for e in eventos if e.titulo == "Plano"]
     assert '"codigo"' in plano.saida and '"porque"' in plano.saida
     buscas = {e.papel: e for e in eventos if e.tipo is TipoEvento.BUSCA and e.papel}

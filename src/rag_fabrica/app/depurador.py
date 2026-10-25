@@ -23,6 +23,7 @@ RASTROS = "rastros"
 MAXIMO_RASTROS = 10
 
 ICONE = {
+    TipoEvento.INICIO: ":material/smart_toy:",
     TipoEvento.CHAMADA: ":material/smart_toy:",
     TipoEvento.BUSCA: ":material/manage_search:",
     TipoEvento.DECISAO: ":material/alt_route:",
@@ -84,6 +85,8 @@ def ao_vivo(perguntar: Callable, pergunta: str, painel, conversa_id: int) -> Non
             resultado["erro"] = erro
 
     thread = threading.Thread(target=rodar, daemon=True)
+    # As chamadas em andamento, pela ordem da etapa: o passo abre no início e fecha na volta.
+    abertas: dict[int, tuple] = {}
     with painel:
         st.caption(f":material/help: {pergunta}")
         with st.status(":shimmer[Respondendo]", type="compact", expanded=True) as andamento:
@@ -94,7 +97,16 @@ def ao_vivo(perguntar: Callable, pergunta: str, painel, conversa_id: int) -> Non
                 except queue.Empty:
                     continue
                 rastro.eventos.append(evento)
-                passo(evento)
+                if evento.tipo is TipoEvento.INICIO:
+                    andamento.update(label=f":shimmer[Respondendo · {evento.titulo}]")
+                    abertas[evento.etapa.ordem] = _em_andamento(evento)
+                elif evento.tipo is TipoEvento.CHAMADA and evento.etapa.ordem in abertas:
+                    status, espaco = abertas.pop(evento.etapa.ordem)
+                    status.update(label=_rotulo(evento), state=_estado(evento))
+                    with espaco.container():
+                        _conteudo(evento)
+                else:
+                    passo(evento)
             andamento.update(label=_resumo(rastro), state="error" if "erro" in resultado else "complete")
     guardar(conversa_id, rastro)
     if "erro" in resultado:
@@ -117,33 +129,51 @@ def painel(conversa_id: int | None) -> None:
     rastro = guardados[escolhido]
     with st.status(_resumo(rastro), type="compact", expanded=True, state="complete"):
         for evento in rastro.eventos:
-            passo(evento)
+            if evento.tipo is not TipoEvento.INICIO:  # o fim da chamada já traz tudo do início
+                passo(evento)
 
 
 def passo(evento: EventoDepuracao) -> None:
     """Um passo da linha do tempo; o conteúdo bruto fica em abas, sem expander dentro de expander."""
+    with st.status(_rotulo(evento), type="step", state=_estado(evento)):
+        _conteudo(evento)
+
+
+def _em_andamento(evento: EventoDepuracao) -> tuple:
+    """O passo da chamada que começou, com um espaço que o conteúdo ocupa quando ela voltar."""
+    status = st.status(f"{ICONE[evento.tipo]} {evento.titulo} · em andamento", type="step", state="running")
+    with status:
+        espaco = st.empty()
+        espaco.caption(f"Esperando a resposta de `{evento.etapa.modelo}`.")
+    return status, espaco
+
+
+def _estado(evento: EventoDepuracao) -> str:
     etapa = evento.etapa
-    erro = etapa is not None and etapa.situacao in COM_ERRO
-    with st.status(_rotulo(evento), type="step", state="error" if erro else "complete"):
-        if evento.detalhe:
-            st.caption(evento.detalhe)
-        if etapa is not None:
-            st.caption(_metadados(etapa))
-            if etapa.erro:
-                st.error(etapa.erro, icon=":material/error:")
-        if evento.trechos:
-            st.markdown(
-                "\n".join(
-                    f"- `{t.chunk.origem}` · `{t.chunk.caminho}` · {t.chunk.tipo_fonte.value}"
-                    + ("" if t.distancia != t.distancia else f" · distância {t.distancia:.3f}")  # NaN: contexto
-                    for t in evento.trechos
-                )
+    return "error" if etapa is not None and etapa.situacao in COM_ERRO else "complete"
+
+
+def _conteudo(evento: EventoDepuracao) -> None:
+    etapa = evento.etapa
+    if evento.detalhe:
+        st.caption(evento.detalhe)
+    if etapa is not None:
+        st.caption(_metadados(etapa))
+        if etapa.erro:
+            st.error(etapa.erro, icon=":material/error:")
+    if evento.trechos:
+        st.markdown(
+            "\n".join(
+                f"- `{t.chunk.origem}` · `{t.chunk.caminho}` · {t.chunk.tipo_fonte.value}"
+                + ("" if t.distancia != t.distancia else f" · distância {t.distancia:.3f}")  # NaN: contexto
+                for t in evento.trechos
             )
-        brutos = {"Saída": evento.saida, "Entrada": evento.entrada, "Instruções": evento.instrucoes}
-        brutos = {nome: texto for nome, texto in brutos.items() if texto}
-        if brutos:
-            for aba, texto in zip(st.tabs(list(brutos)), brutos.values(), strict=True):
-                aba.code(texto, language="text", wrap_lines=True, height=320 if len(texto) > 2000 else "content")
+        )
+    brutos = {"Saída": evento.saida, "Entrada": evento.entrada, "Instruções": evento.instrucoes}
+    brutos = {nome: texto for nome, texto in brutos.items() if texto}
+    if brutos:
+        for aba, texto in zip(st.tabs(list(brutos)), brutos.values(), strict=True):
+            aba.code(texto, language="text", wrap_lines=True, height=320 if len(texto) > 2000 else "content")
 
 
 def _rotulo(evento: EventoDepuracao) -> str:
@@ -166,5 +196,5 @@ def _metadados(etapa: Etapa) -> str:
 
 def _resumo(rastro: Rastro) -> str:
     fim = next((e for e in reversed(rastro.eventos) if e.tipo is TipoEvento.FIM), None)
-    passos = f"{len(rastro.eventos)} passos"
+    passos = f"{sum(e.tipo is not TipoEvento.INICIO for e in rastro.eventos)} passos"
     return f"{passos} · {fim.detalhe}" if fim else passos

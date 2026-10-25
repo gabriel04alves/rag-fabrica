@@ -76,7 +76,15 @@ class Chamadas:
                 raise OrcamentoEsgotado(f"Teto de {self._teto} chamadas ao LLM na pergunta")
             self._usadas += 1
             # A vaga na ordem fica reservada: a etapa entra quando a chamada voltar.
-            self._etapas.append(Etapa(ordem, papel, esforco, escolhido.identificador, SituacaoEtapa.OK, None))
+            reservada = Etapa(ordem, papel, esforco, escolhido.identificador, SituacaoEtapa.OK, None, trechos=trechos)
+            self._etapas.append(reservada)
+        if self._observador is not None:
+            # O painel mostra o que está rodando antes da resposta, que pode demorar.
+            self.avisar(
+                EventoDepuracao(
+                    TipoEvento.INICIO, papel.value, papel, instrucoes=instrucoes, entrada=conteudo, etapa=reservada
+                )
+            )
         inicio = self._relogio.segundos() if self._relogio else 0.0
         # O argumento só vai quando pedido: geradores anteriores à SPEC-039 não o têm.
         extra = {"formato_json": True} if formato_json else {}

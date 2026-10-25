@@ -262,6 +262,8 @@ Cada tarefa é um commit e, quando é código, tem teste.
 - [x] 19. Depurador nas estratégias: buscas, plano, veredito e fim avisados; `Responder` e `Perguntar` com o observador, só para admin (RF11)
 - [x] 20. Interface: interruptor "Modo desenvolvedor" em Configurações e painel à direita no chat, ao vivo, com o rastro na sessão (`AppTest`)
 - [x] 21. Docs do modo desenvolvedor: `interface.md`, `visao-geral.md`, `glossario.md` e o roteiro do passo manual
+- [x] 22. Modo desenvolvedor desde o início (verificação de 2026-10-25): avisar o início de cada chamada, com o papel e o modelo, e o painel mostra o passo em andamento até a chamada voltar
+- [ ] 23. Teste de integração da Groq com um modelo que ela aceita (verificação de 2026-10-25)
 
 ## Verificação
 

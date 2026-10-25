@@ -33,7 +33,9 @@ def test_ligado_o_painel_mostra_cada_passo_da_pergunta(app):  # noqa: F811
     assert "O login está em `login` [1]." in [m.value for m in at.markdown]  # a resposta não muda
     passos = [s.label for s in at.status]
     assert any("Busca" in p for p in passos)
-    assert any("resposta" in p for p in passos)  # a chamada única do modo simples
+    # A chamada única do modo simples, num passo só: o início e o fim viram o mesmo passo.
+    assert len([p for p in passos if "resposta" in p]) == 1
+    assert not any("em andamento" in p for p in passos)
     assert any("Fim" in p for p in passos)
     codigo = " ".join(c.value for c in at.code)
     assert "O login está em `login` [1]." in codigo  # a saída bruta do modelo
