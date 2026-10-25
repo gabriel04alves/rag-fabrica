@@ -140,6 +140,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - **Período de um mês (implementação):** o cabeçalho diz "em 2024-03" e o rótulo "linha do tempo, 2024-03", em vez de "de 2024-03 a 2024-03". Mês sem commit, mas com PR ou issue, diz "sem commits".
 - **Segredo contado uma vez (implementação):** o título já é mascarado e contado no ativo da issue ou do PR; a linha do tempo mascara de novo sem somar ao total de `segredos_mascarados`.
 - **A3 sem data (implementação):** um trecho A3 de collection anterior à SPEC-025, sem `data`, vai para o fim das posições A3 no contexto.
+- **Passo manual parado (tarefa 8, 2026-10-25):** na pergunta do critério, a linha do tempo ficou em 9º lugar na busca (0,278, contra 0,277 do 8º), e a resposta (consulta 54) não a citou e começou em 2024-05, não em 2024-03. Nas perguntas "como foi o desenvolvimento…" e "o que mudou…", ela fica em 3º e 6º lugar. Pelos Riscos, a decisão volta ao humano: contexto fixo como o mapa, ou a limitação registrada. Detalhes em [`testes-manuais/025-linha-do-tempo.md`](../../testes-manuais/025-linha-do-tempo.md).
 - **Testes que contam ativos (implementação):** `test_ativos.py`, `test_ingerir.py`, `test_segredo_plantado.py` e `test_chat.py` passaram a contar a linha do tempo e a data no rótulo.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
