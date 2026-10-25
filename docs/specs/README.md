@@ -91,6 +91,7 @@ A coluna Natureza separa o ajuste na ferramenta do método de avaliação (roadm
 | 39 | [040](backlog/040-persona-usuario.md) | Persona do usuário: resposta didática para o aluno e técnica para o professor, definida pelo admin | F2 | RF09, RF11, RF06; toca RNF03, RNF04, RF19 | B2, Suporte | SPEC-039 | Bônus | Rascunho |
 | 40 | [041](backlog/041-busca-web.md) | Agente de referência externa: busca na internet com fonte marcada (`[web n]`), opt-in e desligada na avaliação | F1 | Bônus; toca RF12, RF18, RF19, RNF04, RNF05 | B2 | SPEC-039, `pendência: Provedores gratuitos e projetos restritos` | Bônus | Rascunho |
 | 41 | [042](backlog/042-modelos-por-agente.md) | Análise e otimização dos modelos por tarefa e por agente, com fallback na sobrecarga do provedor | F1 | RNF02, RNF03, RNF09; toca RF06, RF12, RF14, RF19, RNF05 | B2, C4, Suporte | SPEC-039 | Lapidação do RAG agêntico | Rascunho |
+| 42 | [043](backlog/043-ramos-principais-e-em-andamento.md) | Ramos principais sempre ingeridos, ramos em andamento limitados a 5 e expurgo automático | F1 | RF02, RF12, RF14, RF15, RNF02, RNF03; toca RF06, RF13 | C1, C2, B2 | SPEC-024, SPEC-039, ADR-0027 (Proposto) | A definir | Rascunho |
 
 Marcos:
 

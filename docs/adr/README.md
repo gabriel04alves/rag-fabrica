@@ -48,5 +48,6 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | 0024 | API FastAPI do núcleo (reservado para o `/plano` da SPEC-035) | — |
 | [0025](0025-modo-multiagente-implementacao-propria.md) | Modo multiagente com implementação própria atrás de portas (orquestrador, especialistas por classe, compositor e verificador, teto de 9 chamadas), esforço por papel e um adaptador compatível com a OpenAI (Groq, Ollama) | Proposto |
 | [0026](0026-resposta-aberta-com-atribuicao-de-origem.md) | Resposta aberta para ensinar no modo multiagente, com a origem de cada afirmação marcada (`[n]` material da Fábrica, `[geral]` conhecimento do modelo); abstenção segue marcada no registro | Proposto |
+| [0027](0027-ramos-principais-e-em-andamento.md) | Ramos principais e de integração sempre ingeridos; os demais, só os 5 mais recentes, com expurgo automático; altera em parte o 0017 | Proposto |
 
 Os ADRs 0007 a 0012 correspondem às escolhas "Assumido, confirmar" da especificação.
