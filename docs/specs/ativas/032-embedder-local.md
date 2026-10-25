@@ -75,7 +75,7 @@ Riscos:
 
 ## Tarefas
 
-- [ ] 1. Dependência `sentence-transformers` com o `torch` do índice CPU; `uv.lock`; contrato do import-linter para `torch`, `transformers` e `sentence_transformers`
+- [x] 1. Dependência `sentence-transformers` com o `torch` do índice CPU; `uv.lock`; contrato do import-linter para `torch`, `transformers` e `sentence_transformers`
 - [ ] 2. Porta `Embedder` com `revisao` e `dimensao`; `EmbedderGemini` e falsos acompanham (testes)
 - [ ] 3. `adaptadores/local.py` com `EmbedderEmbeddingGemma` e `EmbedderHarrier` (testes com fábrica falsa e testes `integracao`)
 - [ ] 4. `RAG_EMBEDDER` na composição e no `.env.example`, com os ids e as revisões só ali (testes)
@@ -101,3 +101,6 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - No `/plano`, medir a RAM com o app e o worker carregando o modelo ao mesmo tempo na máquina de desenvolvimento e no Compose.
 - O embedder do índice avaliado é congelado antes da SPEC-010; trocar depois invalida a comparação entre rodadas.
 - Reindexar resolve a pendência "Cota diária de embeddings" e a "Cota de embedding dos documentos", se o ADR-0023 for aceito.
+- **Tarefa 1 (2026-10-24):** entra também o `torchvision`, do mesmo índice CPU. O `sentence-transformers` 6.2 monta o processador de vídeo do EmbeddingGemma 2 mesmo com `vision_config` e `audio_config` nulos, e o processador exige o `torchvision` (`ImportError: EmbeddingGemma2VideoProcessor requires the Torchvision library`). Versões no lock: `sentence-transformers` 6.2.0, `transformers` 5.20.2, `torch` 2.14.1+cpu, `torchvision` 0.29.1+cpu.
+- **Tarefa 1 (2026-10-24), precisão:** os dois modelos carregam em bf16 por padrão (`dtype` do config). Em CPU, o fp32 foi mais rápido (16 chunks de cerca de 1.500 tokens: 84 s em fp32, 144 s em bf16), com pico de 3,0 GB contra 2,3 GB em lotes de 8. A precisão muda os vetores e fica fixada pela composição em fp32; entra no registro com a revisão. Não é quantização (fora do escopo): é o formato nativo dos pesos.
+

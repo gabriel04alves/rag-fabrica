@@ -9,11 +9,26 @@ dependencies = [
     "google-genai>=2.31.0",
     "pypdf>=6.21.1",
     "python-dotenv>=1.2.4",
+    "sentence-transformers>=6.2",
+    "torch>=2.14",
+    # O processador do EmbeddingGemma 2 importa o torchvision mesmo só com texto.
+    "torchvision>=0.29",
     "streamlit[auth]>=1.59",
 ]
 
 [project.scripts]
 rag-worker = "rag_fabrica.cli.worker:main"
+
+# O PyTorch vem só para CPU (ADR-0023): a wheel padrão do PyPI traz CUDA e
+# acrescenta gigabytes à imagem sem uso.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [build-system]
 requires = ["uv_build>=0.8,<0.14"]
@@ -105,4 +120,17 @@ name = "A interface pergunta por Perguntar, que confere a permissão do projeto 
 type = "forbidden"
 source_modules = ["rag_fabrica.app"]
 forbidden_modules = ["rag_fabrica.aplicacao.responder"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "O modelo local só no adaptador (ADR-0023, RNF01)"
+type = "forbidden"
+source_modules = [
+    "rag_fabrica.dominio",
+    "rag_fabrica.portas",
+    "rag_fabrica.aplicacao",
+    "rag_fabrica.app",
+    "rag_fabrica.cli",
+]
+forbidden_modules = ["torch", "transformers", "sentence_transformers"]
 allow_indirect_imports = true

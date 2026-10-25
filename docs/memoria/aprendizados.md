@@ -4,6 +4,8 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 
 ## Ambiente e dependências
 
+- **2026-10-24:** o `sentence-transformers` 6.2 carrega o EmbeddingGemma 2 (`google/embeddinggemma-2`) só com o núcleo de texto por `config_kwargs={"vision_config": None, "audio_config": None}` (271M de parâmetros, 768 dimensões), mas ainda monta o processador de vídeo e falha sem o `torchvision`. Instale o `torchvision` do índice CPU do PyTorch junto com o `torch` (SPEC-032).
+- **2026-10-24:** o EmbeddingGemma 2 e o Harrier-0.6b carregam em bf16 por padrão, e em CPU o bf16 é mais lento que o fp32 (EmbeddingGemma 2, 16 chunks de cerca de 1.500 tokens, lotes de 8, 8 núcleos: 144 s em bf16, 84 s em fp32; pico de 2,3 GB e 3,0 GB). Passe `model_kwargs={"dtype": torch.float32}`. Os prompts vêm no `config_sentence_transformers.json`: `SearchQuery` e `Document` no EmbeddingGemma 2, `web_search_query` no Harrier, que não tem prefixo de documento (SPEC-032).
 - **2026-10-04:** o ChromaDB falha no import com Python 3.14 ([issue 5996](https://github.com/chroma-core/chroma/issues/5996)). Ficar no 3.13.
 - **2026-10-04:** o Python 3.15 tem lançamento final remarcado para 2026-10-09 ([python.org](https://www.python.org/downloads/release/python-3150rc3/)).
 - **2026-10-04:** o Streamlit 1.59 renderiza mermaid no `st.markdown` e tem `st.mermaid_chart` ([notas](https://github.com/streamlit/docs/pull/1498)).
