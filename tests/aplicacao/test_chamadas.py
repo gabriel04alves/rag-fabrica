@@ -67,3 +67,24 @@ def test_sem_relogio_a_etapa_fica_sem_latencia():
     chamadas.gerar(PapelAgente.RESPOSTA, _escolhido(fakes.GeradorFalso("ok")), "i", "c", 0.0)
 
     assert chamadas.etapas[0].latencia_ms is None
+
+
+def test_modo_simples_registra_o_modo_o_hash_e_as_etapas():
+    from rag_fabrica.aplicacao.responder import Responder
+    from rag_fabrica.aplicacao.simples import HASH_SIMPLES
+    from rag_fabrica.dominio import Papel, Usuario
+    from tests.aplicacao.multiagente import mundo
+
+    embedder, indice, catalogo = fakes.EmbedderFalso(), fakes.IndiceFalso(), fakes.CatalogoFalso()
+    escopo = [mundo.indexar(indice, embedder)]
+    caso = Responder(
+        embedder, indice, fakes.GeradorFalso("ok [1]"), catalogo, fakes.RelogioFalso(),
+        fakes.PerfisFalso(), fakes.PseudonimizadorFalso(),
+    )
+
+    caso(Usuario("a@ifc.edu.br", Papel.USUARIO), "login", escopo)
+
+    consulta = catalogo.consultas[-1]
+    assert (consulta.modo, consulta.instrucoes_hash, consulta.chamadas) == ("simples", HASH_SIMPLES, 1)
+    assert [e.papel for e in consulta.etapas] == [PapelAgente.RESPOSTA]
+    assert consulta.plano is None and consulta.veredito is None and consulta.marcas_gerais == 0

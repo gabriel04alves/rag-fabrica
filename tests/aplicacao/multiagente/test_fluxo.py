@@ -326,3 +326,42 @@ def test_o_plano_nao_escolhe_repositorio(mundo_indexado):
 
     assert all(t.chunk.repositorio == fakes.REPO for t in catalogo.consultas[-1].trechos)
     assert outro.colecao not in gerador.conteudo("codigo")
+
+
+def test_registro_traz_modo_plano_veredito_chamadas_hash_marcas_e_etapas(mundo_indexado):
+    caso, _, catalogo, escopo = _responder(mundo_indexado)
+
+    caso(USUARIO, "Por que o login usa JWT?", escopo)
+
+    consulta = catalogo.consultas[-1]
+    assert consulta.modo == "multiagente"
+    assert [a["agente"] for a in consulta.plano["agentes"]] == ["codigo", "porque"]
+    assert consulta.veredito == "aprovada" and consulta.chamadas == 5
+    assert consulta.instrucoes_hash and consulta.marcas_gerais == 1
+    assert [e.papel for e in consulta.etapas][0] is PapelAgente.ORQUESTRADOR
+    assert [e.papel for e in consulta.etapas][-2:] == [PapelAgente.COMPOSITOR, PapelAgente.VERIFICADOR]
+    assert all(e.latencia_ms is not None and e.modelo == "gerador-falso" for e in consulta.etapas)
+
+
+def test_registro_do_fallback_e_da_abstencao(mundo_indexado):
+    caso, _, catalogo, escopo = _responder(mundo_indexado, {"orquestrador": "x"})
+    caso(USUARIO, "Por que o login usa JWT?", escopo)
+    assert catalogo.consultas[-1].modo == "simples-por-falha"
+    assert catalogo.consultas[-1].plano is None
+
+    caso, _, catalogo, escopo = _responder(mundo_indexado, limiar=0.0)
+    caso(USUARIO, "O que é um serializer?", escopo)
+    consulta = catalogo.consultas[-1]
+    assert consulta.resposta.abstencao and consulta.veredito == "sem-verificacao"
+    assert consulta.marcas_gerais == 1 and consulta.chamadas == 2
+
+
+def test_erro_da_etapa_sai_mascarado_no_registro(mundo_indexado):
+    caso, _, catalogo, escopo = _responder(
+        mundo_indexado, {"codigo": RuntimeError("token ghp_abcdefghijklmnopqrstuvwxyz0123456789 recusado")}
+    )
+
+    caso(USUARIO, "Por que o login usa JWT?", escopo)
+
+    [falha] = [e for e in catalogo.consultas[-1].etapas if e.erro]
+    assert "ghp_abcdefghijklmnopqrstuvwxyz0123456789" not in falha.erro

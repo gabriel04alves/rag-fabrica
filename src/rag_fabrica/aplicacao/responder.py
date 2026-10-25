@@ -42,7 +42,7 @@ from rag_fabrica.dominio import (
     Trecho,
     Usuario,
 )
-from rag_fabrica.dominio.agentes import Esforco, ModoResposta, PapelAgente
+from rag_fabrica.dominio.agentes import Esforco, ModoResposta, PapelAgente, contar_marcas_gerais
 from rag_fabrica.dominio.autoria import SEM_CONTA
 from rag_fabrica.portas import (
     Catalogo,
@@ -204,6 +204,15 @@ class Responder:
                 projeto=registro.projeto.nome if registro.projeto else None,
                 conversa_id=registro.conversa_id,
                 pergunta_reescrita=sem_segredos(registro.reescrita) if registro.reescrita else None,
+                modo=registro.modo.value,
+                plano=registro.plano,
+                veredito=registro.veredito,
+                chamadas=registro.chamadas.usadas,
+                instrucoes_hash=registro.instrucoes_hash,
+                marcas_gerais=contar_marcas_gerais(resposta.texto) if resposta else None,
+                etapas=[
+                    replace(e, erro=sem_segredos(e.erro)) if e.erro else e for e in registro.chamadas.etapas
+                ],
             )
         )
 

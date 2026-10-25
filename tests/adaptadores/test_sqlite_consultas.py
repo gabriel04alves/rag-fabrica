@@ -1,5 +1,6 @@
 """Leitura de `consultas` para o painel de uso (SPEC-013)."""
 
+import json
 import sqlite3
 from datetime import UTC, datetime, timedelta, timezone
 
@@ -16,6 +17,7 @@ from rag_fabrica.dominio import (
     Trecho,
     Voto,
 )
+from rag_fabrica.dominio.agentes import Esforco, Etapa, PapelAgente, SituacaoEtapa
 from tests import fakes
 
 INSTANTE = datetime(2026, 10, 18, 12, 0, tzinfo=UTC)
@@ -120,3 +122,44 @@ def test_grava_o_embedder_a_revisao_e_a_dimensao(catalogo, tmp_path):
             "SELECT embedder, embedder_revisao, embedder_dimensao FROM consultas ORDER BY id"
         ).fetchall()
     assert linhas == [("embeddinggemma-2-768-914f7f8", "914f7f89", 768), (None, None, None)]
+
+
+def test_registra_o_modo_o_plano_e_as_etapas(catalogo, tmp_path):
+    """Migração 018: o rastro do modo multiagente em `consultas` e `consultas_etapas` (SPEC-039)."""
+    trecho = Trecho(fakes.chunk("src/app.py", "x = 1"), 0.1, "codigo")
+    plano = {"agentes": [{"agente": "codigo", "subpergunta": "Onde?"}], "mapa": False, "historico": False, "risco": "nenhum"}
+    etapas = [
+        Etapa(1, PapelAgente.ORQUESTRADOR, Esforco.LEVE, "groq:leve", SituacaoEtapa.OK, 300, 50, 20),
+        Etapa(2, PapelAgente.CODIGO, Esforco.MEDIO, "groq:medio", SituacaoEtapa.FALHA, 90, trechos=1, erro="RuntimeError: x"),
+    ]
+    consulta_id = catalogo.registrar_consulta(_consulta(
+        "Onde?", trechos=[trecho], modo="multiagente", plano=plano, veredito="aprovada", chamadas=2,
+        instrucoes_hash="abc123", marcas_gerais=1, etapas=etapas,
+    ))
+
+    with sqlite3.connect(tmp_path / "catalogo.db") as conexao:
+        conexao.row_factory = sqlite3.Row
+        linha = conexao.execute("SELECT * FROM consultas WHERE id = ?", (consulta_id,)).fetchone()
+        gravadas = conexao.execute(
+            "SELECT * FROM consultas_etapas WHERE consulta_id = ? ORDER BY ordem", (consulta_id,)
+        ).fetchall()
+
+    assert (linha["modo"], linha["veredito"], linha["chamadas"]) == ("multiagente", "aprovada", 2)
+    assert (linha["instrucoes_hash"], linha["marcas_gerais"]) == ("abc123", 1)
+    assert json.loads(linha["plano"]) == plano
+    assert json.loads(linha["ativos"])[0]["agente"] == "codigo"
+    assert [tuple(g)[1:] for g in gravadas] == [
+        (1, "orquestrador", "leve", "groq:leve", "ok", 50, 20, 300, 0, None),
+        (2, "codigo", "medio", "groq:medio", "falha", None, None, 90, 1, "RuntimeError: x"),
+    ]
+
+
+def test_consulta_do_modo_simples_fica_sem_plano_e_sem_agente(catalogo, tmp_path):
+    consulta_id = catalogo.registrar_consulta(_consulta("Onde?", trechos=[Trecho(fakes.chunk("a.py", "x"), 0.1)]))
+
+    with sqlite3.connect(tmp_path / "catalogo.db") as conexao:
+        conexao.row_factory = sqlite3.Row
+        linha = conexao.execute("SELECT plano, modo, ativos FROM consultas WHERE id = ?", (consulta_id,)).fetchone()
+
+    assert linha["plano"] is None and linha["modo"] is None
+    assert "agente" not in linha["ativos"]
