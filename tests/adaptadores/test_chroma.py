@@ -123,6 +123,35 @@ def test_busca_filtra_pelos_documentos_do_projeto(indice):
     assert indice.buscar("docs", [1.0, 0.0], k=5, documentos=[]) == []
 
 
+def test_busca_filtra_pelos_tipos_de_fonte(indice):
+    """A busca por classe de cada especialista (SPEC-039)."""
+    codigo = fakes.chunk("a.py", "login")
+    issue = fakes.chunk("issues/1", "login", ClasseAtivo.RACIOCINIO, TipoFonte.ISSUE)
+    pr = fakes.chunk("pull/2", "login", ClasseAtivo.RACIOCINIO, TipoFonte.PR)
+    indice.substituir("col-1", [codigo, issue, pr], [[1.0, 0.0], [0.9, 0.1], [0.0, 1.0]])
+    achados = indice.buscar("col-1", [1.0, 0.0], k=5, tipos=[TipoFonte.ISSUE, TipoFonte.PR])
+    assert [t.chunk for t in achados] == [issue, pr]
+    assert [t.chunk for t in indice.buscar("col-1", [1.0, 0.0], k=5, tipos=[TipoFonte.CODIGO])] == [codigo]
+    assert indice.buscar("col-1", [1.0, 0.0], k=5, tipos=[]) == []
+
+
+def test_busca_combina_documentos_e_tipos(indice):
+    indice.gravar_documento("docs", 1, [fakes.chunk_documento(1, "um")], [[1.0, 0.0]])
+    indice.gravar_documento("docs", 2, [fakes.chunk_documento(2, "dois")], [[1.0, 0.0]])
+    achados = indice.buscar("docs", [1.0, 0.0], k=5, documentos=[2], tipos=[TipoFonte.DOCUMENTO])
+    assert [t.chunk.documento_id for t in achados] == [2]
+    assert indice.buscar("docs", [1.0, 0.0], k=5, documentos=[1, 2], tipos=[TipoFonte.CODIGO]) == []
+
+
+def test_por_tipo_le_todos_os_chunks_do_tipo_em_ordem_de_linha(indice):
+    from dataclasses import replace
+
+    linha = fakes.chunk("linha-do-tempo/2024-03/2024-08", "mar a ago", ClasseAtivo.RACIOCINIO, TipoFonte.LINHA_DO_TEMPO)
+    depois = replace(linha, caminho="linha-do-tempo/2024-09/2025-01", linha_inicial=40, linha_final=60)
+    indice.substituir("col-1", [depois, linha, fakes.chunk("a.py", "x")], [[1.0, 0.0]] * 3)
+    assert indice.por_tipo("col-1", TipoFonte.LINHA_DO_TEMPO) == [linha, depois]
+
+
 def test_remover_documento_tira_so_os_chunks_dele(indice):
     indice.gravar_documento("docs", 1, [fakes.chunk_documento(1, "um")], [[1.0, 0.0]])
     indice.gravar_documento("docs", 2, [fakes.chunk_documento(2, "dois")], [[1.0, 0.0]])
