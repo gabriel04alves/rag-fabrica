@@ -38,3 +38,18 @@ Uma frase descritiva no início do mapa não muda isso. Medida sem gravar no ín
 | — | Ano padrão 2025 | Os mesmos 8 da consulta 43, na mesma ordem (busca feita sem gerar) | Não gerada, pelo mesmo 503 |
 
 A recuperação das três não mudou: o mapa não entrou no top-8 de nenhuma delas. A diferença na consulta 45 vem da geração com os mesmos trechos, não do índice.
+
+## Depois do replanejamento: mapa no contexto e diagrama sem gatilho
+
+- **Data:** 2026-10-24
+- **Código:** `fa01711` (o mapa vai para o contexto de toda resposta com evidência; a regra do diagrama está nas `INSTRUCOES`, sem `pede_diagrama`). Mesmo índice do reprocessamento.
+
+| Consulta | Pergunta | Abstenção | Diagrama | Fontes citadas | Resultado |
+| --- | --- | --- | --- | --- | --- |
+| 48 | Desenhe um diagrama do projeto para mim | Não | Sim, `flowchart` da estrutura em Streamlit do ramo padrão | mapa do repositório, `package.json` (ramo `feature/new-version`) | Passou |
+| 49 | Por que o filtro de estado foi removido das opções de filtro? | Não | Não | issue #25, PR #26, commit ee50533 (A3) | Passou: a issue #25 da consulta 42 continua citada |
+| 50 | Por que o ano padrão do painel mudou para 2025? | Não | Não | commit a7dbd1e, PR #32 (A3) | Passou: as mesmas fontes da consulta 43 |
+| 51 | Por que a leitura dos arquivos de dados passou de ISO-8859-1 para UTF-8? | Não | Não | commit 801139c (A3) | Passou: a mesma fonte da consulta 41, e diz que falta a justificativa |
+| 52 | Quem escreveu o login? | Sim, pelo modelo | Não | — | Controle: com o mapa no contexto, a pergunta sem evidência ainda abstém, com sugestão de autores |
+
+O diagrama agora descreve a versão do ramo padrão (`core/`, `pages/`, `components/`, `assets/`), que a consulta 44 não alcançou. Nas perguntas de "por quê", o modelo não desenhou.

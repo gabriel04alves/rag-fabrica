@@ -1,6 +1,6 @@
 # SPEC-038: Mapa do repositório na ingestão: estrutura do projeto como ativo A1 citável
 
-- **Status:** Em andamento (pausada em 2026-10-22 na tarefa 7, com a pendência "Critério do diagrama na SPEC-038")
+- **Status:** Em andamento (retomada em 2026-10-24 com o replanejamento; tarefas concluídas, falta `/verificar`)
 - **Tipo:** feat
 - **Requisitos:** RF07, RF06, RF12, RF15, RF18, RNF03
 - **CBBs:** B2, C2
@@ -156,11 +156,11 @@ O passo manual mostrou o mapa em 20º lugar na pergunta de diagrama. O humano de
 4. [x] Português do A5 em `_de_autoria`: "Autoria do repositório" e "no repositório". Teste.
 5. [x] Ingestão e Chroma: teste de que o mapa chega ao índice com classe A1 e `tipo_fonte` `mapa`, conta em `ativos_por_tipo` e volta do metadado do Chroma.
 6. [x] Antes de reprocessar: fazer as três perguntas de "por quê" no `fabricaTransparencia` e registrar as fontes em `docs/testes-manuais/038-mapa-repositorio.md`.
-7. [ ] Reprocessar o `fabricaTransparencia` (`--estimar` e depois `--reprocessar`), conferir `mapa: 1` e executar os dois passos manuais.
-9. [ ] Mapa no contexto: `IndiceVetorial.mapa`, no Chroma e no índice falso; o `responder` junta os mapas do escopo depois dos trechos, só quando há evidência, sem mudar o registro. Testes.
-10. [ ] Diagrama sem gatilho: regra nas `INSTRUCOES`, `pede_diagrama` e a nota removidos; testes do prompt ajustados.
-11. [ ] Repetir os passos manuais (diagrama e as duas perguntas de "por quê" que deram 503).
-8. [ ] Docs: `requisitos/funcionais.md` (RF07 e RF15), `arquitetura/visao-geral.md` (prata e `TipoFonte`), pendências ("Português do ativo A5" fechada; "Mapa das rotas" e "Classes presentes em cada configuração" com o mapa) e memória.
+7. [x] Reprocessar o `fabricaTransparencia` (`--estimar` e depois `--reprocessar`), conferir `mapa: 1` e executar os dois passos manuais.
+9. [x] Mapa no contexto: `IndiceVetorial.mapa`, no Chroma e no índice falso; o `responder` junta os mapas do escopo depois dos trechos, só quando há evidência, sem mudar o registro. Testes.
+10. [x] Diagrama sem gatilho: regra nas `INSTRUCOES`, `pede_diagrama` e a nota removidos; testes do prompt ajustados.
+11. [x] Repetir os passos manuais (diagrama e as duas perguntas de "por quê" que deram 503).
+8. [x] Docs: `requisitos/funcionais.md` (RF07 e RF15), `arquitetura/visao-geral.md` (prata e `TipoFonte`), pendências ("Português do ativo A5" fechada; "Mapa das rotas" e "Classes presentes em cada configuração" com o mapa) e memória.
 
 ## Verificação
 
