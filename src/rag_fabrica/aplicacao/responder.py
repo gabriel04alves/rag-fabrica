@@ -211,7 +211,7 @@ class Responder:
         if outros:
             raise ValueError(
                 f"Índice gerado por outro modelo de embedding em {', '.join(outros)}: "
-                f"reingira com `rag-worker ingerir <repo> --reprocessar`."
+                f"refaça o índice com `rag-worker reindexar`."
             )
 
     def _mapas(self, escopo: Sequence[RepositorioIndexado], trechos: Sequence[Trecho]) -> list[Trecho]:

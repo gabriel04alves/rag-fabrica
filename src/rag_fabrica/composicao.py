@@ -57,6 +57,7 @@ from rag_fabrica.aplicacao.inventario import (
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
 from rag_fabrica.aplicacao.painel import PainelDeUso
+from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
 from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil, SemearPerfil, parametros_iniciais
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
@@ -215,6 +216,7 @@ class ServicosApp:
 class ServicosWorker:
     ingerir: Ingerir
     executar: ExecutarProximoJob
+    reindexar: ReindexarTudo
 
 
 def usuario_local() -> Usuario:
@@ -356,8 +358,13 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
         organizacao = github.OrganizacaoGitHub(config.github_token, url=github.URL_GRAPHQL)
         return LevantarInventario(organizacao, coletor, coletor, catalogo, relogio)(org)
 
+    documentos = _documentos(config)
+    indexar_documento = IndexarDocumento(
+        documentos, _armazem(config), ExtratorDocumentos(), embedder, indice, relogio
+    )
     return ServicosWorker(
         ingerir=ingerir,
+        reindexar=ReindexarTudo(ingerir, indexar_documento, catalogo, documentos, embedder),
         executar=ExecutarProximoJob(
             _fila(config),
             relogio,
@@ -365,10 +372,8 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
             ingerir,
             catalogo,
             RemoverRepositorio(indice, catalogo),
-            indexar_documento=IndexarDocumento(
-                _documentos(config), _armazem(config), ExtratorDocumentos(), embedder, indice, relogio
-            ),
-            remover_documento=RemoverDocumento(_documentos(config), _armazem(config), indice),
+            indexar_documento=indexar_documento,
+            remover_documento=RemoverDocumento(documentos, _armazem(config), indice),
         ),
     )
 

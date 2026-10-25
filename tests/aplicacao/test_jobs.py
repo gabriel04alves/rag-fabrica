@@ -275,3 +275,22 @@ def test_ingestao_real_termina_com_o_progresso_no_indice(fila):
     assert job.status is StatusJob.CONCLUIDO
     assert job.progresso.etapa is EtapaIngestao.INDICE
     assert job.progresso.textos_embeddados == job.resultado["textos_embeddados"]
+
+
+def test_reindexar_sem_o_modelo_falha_o_job_com_a_mensagem(fila):
+    """SPEC-032: sem troca de embedder; o job termina em erro e diz por quê (RNF02)."""
+
+    class SemModelo(fakes.EmbedderFalso):
+        def embeddar_documentos(self, textos):
+            raise RuntimeError("Não foi possível carregar o modelo de embedding m (abc1234): sem rede")
+
+    indice, catalogo = fakes.IndiceFalso(), fakes.CatalogoFalso()
+    ingerir = Ingerir(
+        fakes.ColetorFalso({"README.md": "# Oi"}, sha="abc123"),
+        SemModelo(), indice, catalogo, fakes.RelogioFalso(), **fakes.sem_a3(),
+    )
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": "fabrica-ifc/portal", "reprocessar": True},
+                    "admin-local", fakes.RelogioFalso().agora())
+    job = _executor(fila, ingerir=ingerir, indice=indice, catalogo=catalogo)()
+    assert job.status is StatusJob.ERRO and "carregar o modelo de embedding" in job.erro
+    assert catalogo.listar_repositorios() == []  # nada gravado com vetor de outro modelo

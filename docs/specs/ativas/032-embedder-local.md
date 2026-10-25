@@ -80,7 +80,7 @@ Riscos:
 - [x] 3. `adaptadores/local.py` com `EmbedderEmbeddingGemma` e `EmbedderHarrier` (testes com fábrica falsa e testes `integracao`)
 - [x] 4. `RAG_EMBEDDER` na composição e no `.env.example`, com os ids e as revisões só ali (testes)
 - [x] 5. Migração 017 e registro do embedder, da revisão e da dimensão em `consultas` e nos resultados de ingestão e de documento (testes)
-- [ ] 6. `ReindexarTudo` e `rag-worker reindexar`; mensagem da guarda do `responder` (testes)
+- [x] 6. `ReindexarTudo` e `rag-worker reindexar`; mensagem da guarda do `responder` (testes)
 - [ ] 7. Compose com o volume `modelos` e `HF_HOME`
 - [ ] 8. `visao-geral.md`, `AGENTS.md` (stack e comandos) e `.env.example`
 - [ ] 9. Passo manual: reindexar o `fabricaTransparencia` com os dois modelos, medir tempo e RAM, responder com fonte, registrar em `aprendizados.md`

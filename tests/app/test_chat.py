@@ -177,7 +177,7 @@ def test_indice_de_outro_embedder_mostra_a_orientacao(app):
     at = app(servicos)
     at.chat_input[0].set_value("Onde fica o login?").run()
     assert not at.exception
-    assert "reingira" in at.error[0].value
+    assert "rag-worker reindexar" in at.error[0].value
 
 
 def test_conversa_fica_na_barra_lateral_e_reabre_com_o_historico(app):

@@ -171,7 +171,7 @@ def test_recusa_collection_de_outro_embedder(ambiente):
         catalogo.listar_repositorios()[0],
         colecao="repo-fabrica-ifc-portal__gemini-embedding-001-768__janela-60-15",
     )
-    with pytest.raises(ValueError, match="fabrica-ifc/portal.*reingira"):
+    with pytest.raises(ValueError, match="fabrica-ifc/portal.*rag-worker reindexar"):
         caso(USUARIO, "Como rodar o portal?", [antigo])
     assert gerador.chamadas == [] and catalogo.consultas == []
 
