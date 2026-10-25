@@ -9,6 +9,7 @@ from collections.abc import Callable
 
 import streamlit as st
 
+from rag_fabrica.app import depurador
 from rag_fabrica.composicao import FUSO
 
 # Material Symbols por ação; o mesmo ícone para a mesma ação em todas as telas.
@@ -182,6 +183,7 @@ def configuracoes() -> None:
     st.caption(":material/settings: Configurações")
     for caminho, titulo, icone in PAGINAS_ADMIN:
         st.page_link(caminho, label=titulo, icon=icone)
+    depurador.interruptor()  # o modo desenvolvedor, para a sessão (SPEC-039)
 
 
 def menu_da_conta(nome: str, pode_sair: bool) -> None:
