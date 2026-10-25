@@ -114,7 +114,7 @@ Sem tabela nova nem migração: `consultas_etapas.situacao` e `modelo` já são 
 
 ## Tarefas
 
-1. [ ] `ProvedorIndisponivel` e `CadeiaModelos` em `portas/`, `SituacaoEtapa.SOBRECARGA`; os dois adaptadores levantam a exceção depois das repetições e na cota diária. Testes com HTTP e SDK falsos (503 e 429 depois das repetições, 429 de cota diária, 400 que não vira sobrecarga).
+1. [x] `ProvedorIndisponivel` e `CadeiaModelos` em `portas/`, `SituacaoEtapa.SOBRECARGA`; os dois adaptadores levantam a exceção depois das repetições e na cota diária. Testes com HTTP e SDK falsos (503 e 429 depois das repetições, 429 de cota diária, 400 que não vira sobrecarga).
 2. [ ] `Chamadas.gerar` percorre a cadeia: etapa `sobrecarga` por tentativa, uma vaga do teto cada, erro não temporário propaga; `fallback=False` usa só o principal. Testes com gerador falso.
 3. [ ] Escolha por papel no núcleo: `SeletorModelos.para(papel)`, `responder`, `fluxo` e os módulos de papel; `fallback` do `Responder`; sem fallback, a sobrecarga não aciona o modo simples por falha. Testes do fluxo multiagente nos dois modos.
 4. [ ] Composição: `RAG_MODELO_<PAPEL>` e os níveis como cadeias, papel acima do nível, validação e chave da Groq por variável, sem mostrar valor. Testes em `test_composicao.py`.

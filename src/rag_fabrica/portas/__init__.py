@@ -206,6 +206,30 @@ class ModeloEscolhido:
     identificador: str  # `provedor:modelo`, para o registro (RNF03)
 
 
+class ProvedorIndisponivel(RuntimeError):
+    """O provedor não respondeu depois das repetições: sobrecarga (5xx), 429 ou cota diária.
+
+    Os adaptadores de geração a levantam; o núcleo então tenta o próximo
+    modelo da cadeia do papel (SPEC-042, ADR-0028). A mensagem leva o provedor,
+    o status e o modelo, nunca chave nem corpo da resposta (RNF05).
+    """
+
+
+@dataclass(frozen=True)
+class CadeiaModelos:
+    """Os modelos de um papel, na ordem de tentativa (SPEC-042, ADR-0028)."""
+
+    modelos: tuple[ModeloEscolhido, ...]
+
+    def __post_init__(self):
+        if not self.modelos:
+            raise ValueError("A cadeia precisa de ao menos um modelo")
+
+    @property
+    def principal(self) -> ModeloEscolhido:
+        return self.modelos[0]
+
+
 @runtime_checkable
 class SeletorModelos(Protocol):
     """O modelo de cada nível de esforço, montado pela composição.

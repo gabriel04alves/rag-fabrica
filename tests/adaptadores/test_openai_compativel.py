@@ -189,3 +189,26 @@ def test_groq_de_verdade_em_json():
 
     assert json.loads(geracao.texto) == {"ok": True}
     assert geracao.tokens_entrada
+
+
+def test_5xx_depois_das_repeticoes_e_provedor_indisponivel(servidor):
+    """A sobrecarga vira `ProvedorIndisponivel`, que o núcleo usa para cair na cadeia (SPEC-042)."""
+    s = servidor(lambda _: (503, {}, {}))
+
+    with pytest.raises(portas.ProvedorIndisponivel, match="503"):
+        GeradorOpenAICompativel(s.url, CHAVE, "groq", espera=lambda _: None).gerar("r", "c", "m", 0.0)
+
+
+def test_cota_diaria_e_provedor_indisponivel(servidor):
+    s = servidor(lambda _: (429, {}, {"Retry-After": "3600"}))
+
+    with pytest.raises(portas.ProvedorIndisponivel):
+        GeradorOpenAICompativel(s.url, CHAVE, "groq", espera=lambda _: None).gerar("r", "c", "m", 0.0)
+
+
+def test_erro_nao_temporario_nao_e_provedor_indisponivel(servidor):
+    s = servidor(lambda _: (400, {}, {}))
+
+    with pytest.raises(ErroProvedor) as erro:
+        GeradorOpenAICompativel(s.url, CHAVE, "groq").gerar("r", "c", "m", 0.0)
+    assert not isinstance(erro.value, portas.ProvedorIndisponivel)

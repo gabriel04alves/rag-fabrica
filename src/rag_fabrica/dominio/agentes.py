@@ -218,6 +218,7 @@ class Veredito:
 
 class SituacaoEtapa(StrEnum):
     OK = "ok"
+    SOBRECARGA = "sobrecarga"  # o provedor não respondeu, e o próximo modelo da cadeia foi chamado
     SEM_EVIDENCIA = "sem-evidencia"  # o especialista não achou o que responder
     FALHA = "falha"
     INVALIDA = "invalida"  # a chamada voltou, mas o JSON não serviu
