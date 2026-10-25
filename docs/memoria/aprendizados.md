@@ -46,6 +46,9 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 
 - **2026-10-19:** a cota gratuita de geração do `gemini-3.8-flash` é de 20 chamadas por dia, por projeto e modelo (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`). Acima dela, o 429 traz um `retryDelay` de horas. Com a reescrita, uma pergunta de acompanhamento gasta 2 chamadas: uma verificação com uns 10 passos manuais já esgota o dia (verificação da SPEC-008).
 
+- **2026-10-25:** a Groq limita cada modelo por minuto e por dia, em requisições (RPM, RPD) e em tokens (TPM, TPD, com tetos separados de entrada e saída). A página pública ([Rate Limits](https://console.groq.com/docs/rate-limits)) não mostra mais os números do plano gratuito; os valores da conta ficam em Settings › Limits do console. No modo multiagente, os especialistas em paralelo somam tokens no mesmo minuto: o 429 traz `Retry-After`, que o `GeradorOpenAICompativel` respeita até 60 s. Conferir os limites da conta no passo manual da SPEC-039 e registrar aqui.
+- **2026-10-25:** o modo JSON das APIs compatíveis com a OpenAI (`response_format: {"type": "json_object"}`) pede que a palavra "JSON" apareça nas mensagens; as instruções do orquestrador e do verificador a trazem (SPEC-039).
+
 ## Processo
 
 - **2026-10-20:** `uv run pytest -q | tail -1 && git commit` faz o commit mesmo com teste falhando: o código de saída da linha é o do `tail`. Use `set -o pipefail` antes, ou rode o pytest sem pipe (SPEC-014, tarefa 2).
