@@ -54,7 +54,7 @@ O mapa papel → nível é fixo no código (`ESFORCO_POR_PAPEL`, em `dominio/age
 
 ## Modo multiagente (`MODO_MULTIAGENTE=on`)
 
-Configuração em uso desde 2026-10-25, provisória até a [SPEC-042](../specs/backlog/042-modelos-por-agente.md):
+Configuração em uso desde 2026-10-25, provisória até a [SPEC-042](../specs/ativas/042-modelos-por-agente.md):
 
 | Ordem | Etapa | Papel | Nível | Modelo em uso | Chamadas | Temperatura | Saída |
 | --- | --- | --- | --- | --- | --- | --- | --- |
