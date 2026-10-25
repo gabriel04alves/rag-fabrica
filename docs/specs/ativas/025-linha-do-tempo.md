@@ -121,7 +121,7 @@ Por mês: commits em todos os ramos, PRs integrados e issues abertas e fechadas.
 - [x] 4. Linha do tempo na prata: blocos por mês, períodos que cabem num chunk, títulos mascarados, classe A3 (`test_linha_do_tempo.py`)
 - [x] 5. Ordem cronológica dos trechos A3 no contexto, sem mexer no registro (`test_responder.py`)
 - [x] 6. Regra fixa de resumo cronológico nas `INSTRUCOES`, com o hash novo (`test_prompt.py`)
-- [ ] 7. Documentos: `visao-geral.md` (tipo de fonte, prata, fluxo da pergunta), `requisitos/funcionais.md` (RF12 e RF15), `glossario.md` (linha do tempo), pendência "Classes presentes em cada configuração" e `testes-manuais/025-linha-do-tempo.md`
+- [x] 7. Documentos: `visao-geral.md` (tipo de fonte, prata, fluxo da pergunta), `requisitos/funcionais.md` (RF12 e RF15), `glossario.md` (linha do tempo), pendência "Classes presentes em cada configuração" e `testes-manuais/025-linha-do-tempo.md`
 - [ ] 8. Passo manual: coletar de novo o `fabricaTransparencia`, perguntar o histórico no chat e conferir meses, citação e link
 
 ## Verificação
@@ -136,5 +136,10 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 - **Origem (roadmap de 2026-10-18):** a verificação da SPEC-003 mostrou que as respostas de histórico acertam, mas só cobrem os oito trechos recuperados. O humano pediu respostas de histórico mais concisas e completas. A linha do tempo segue a ideia de resumos hierárquicos da literatura (RAPTOR) sem LLM na ingestão.
 - **Efeito na avaliação:** só aparece nas métricas se o golden tiver perguntas de histórico (pendência do RF08).
+- **Título cortado (implementação, 2026-10-25):** além do teto de 5 títulos por mês e categoria, cada título é cortado em 80 caracteres ("…"), depois de mascarado. Sem o corte, um mês com títulos longos (o GitHub aceita 256 caracteres) passaria de 3.500 caracteres e não caberia num chunk.
+- **Período de um mês (implementação):** o cabeçalho diz "em 2024-03" e o rótulo "linha do tempo, 2024-03", em vez de "de 2024-03 a 2024-03". Mês sem commit, mas com PR ou issue, diz "sem commits".
+- **Segredo contado uma vez (implementação):** o título já é mascarado e contado no ativo da issue ou do PR; a linha do tempo mascara de novo sem somar ao total de `segredos_mascarados`.
+- **A3 sem data (implementação):** um trecho A3 de collection anterior à SPEC-025, sem `data`, vai para o fim das posições A3 no contexto.
+- **Testes que contam ativos (implementação):** `test_ativos.py`, `test_ingerir.py`, `test_segredo_plantado.py` e `test_chat.py` passaram a contar a linha do tempo e a data no rótulo.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.

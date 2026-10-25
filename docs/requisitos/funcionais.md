@@ -88,7 +88,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 ### RF12 — Citação com link
 
-- **Como:** link permanente do GitHub no SHA ingerido, com intervalo de linhas; link da issue ou do PR; nome e página (PDF) ou seção (DOCX e Markdown) do documento enviado, com link para a página do app que mostra o texto mascarado da parte (SPEC-016).
+- **Como:** link permanente do GitHub no SHA ingerido, com intervalo de linhas; link da issue ou do PR, com a data no rótulo da issue, do PR e do commit; link da linha do tempo para a página de commits do período, no SHA do ramo padrão (SPEC-025); nome e página (PDF) ou seção (DOCX e Markdown) do documento enviado, com link para a página do app que mostra o texto mascarado da parte (SPEC-016).
 - **Aceite:** toda resposta que não é abstenção traz ao menos uma fonte clicável.
 
 ### RF13 — Autoria
@@ -103,7 +103,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 ### RF15 — Classificação na taxonomia
 
-- **Como:** regra por origem e caminho: código e o mapa do repositório são A1; README, docs e ADR são A2; issue, PR e mensagem de commit são A3; autoria é A5. No upload, o admin escolhe a classe, entre A2 e A4 (ADR-0022).
+- **Como:** regra por origem e caminho: código e o mapa do repositório são A1; README, docs e ADR são A2; issue, PR, mensagem de commit e a linha do tempo do repositório são A3; autoria é A5. No upload, o admin escolhe a classe, entre A2 e A4 (ADR-0022).
 - **Aceite:** uma amostra conferida à mão tem a acurácia reportada.
 
 ### RF16 — Log e painel de uso
