@@ -6,7 +6,7 @@
 - **CBBs:** B2, Avaliação
 - **ADRs relacionados:** ADR-0003, ADR-0020, ADR-0023
 - **Depende de:** SPEC-004, SPEC-032, `pendência: Validação do embedder sem vazamento`
-- **Marco:** Avaliação (2026-11-01)
+- **Marco:** Avaliação (2026-11-05)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
@@ -60,3 +60,4 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - Vazamento: escolher o embedder pelo golden e avaliar no mesmo golden infla os resultados. A pendência "Validação do embedder sem vazamento" decide entre um conjunto separado (o mesmo da calibração do limiar, por exemplo) e o golden com a delimitação declarada.
 - O índice Gemini dos três projetos precisa existir. A cota de 1.000 textos por dia continua valendo para ele: reaproveitar as collections guardadas pela SPEC-032 ou indexar em lotes diários.
 - Se o tempo apertar, a checagem roda num só projeto, e a delimitação fica no relatório.
+- Roadmap de 2026-10-25 (segundo): é o primeiro corte do método. Se o prazo apertar, sai inteira, e o EmbeddingGemma 2 (ADR-0023, aceito) fica no texto como escolha justificada pela literatura, sem checagem. A recuperação conferida é a mesma função de busca nos dois modos; o `/plano` decide se basta a busca do modo simples ou se entra também a busca por classe dos especialistas.

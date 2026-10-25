@@ -2,17 +2,19 @@
 
 - **Status:** Rascunho
 - **Tipo:** feat
-- **Requisitos:** RF02, RF12, RF14, RF15, RNF02, RNF03; toca RF06, RF13
+- **Requisitos:** RF02, RF12, RF15, RNF02, RNF03; toca RF06, RF13, RF14
 - **CBBs:** C1, C2, B2
 - **ADRs relacionados:** [ADR-0027](../../adr/0027-ramos-principais-e-em-andamento.md) (Proposto), [ADR-0017](../../adr/0017-ingerir-todos-os-ramos.md), [ADR-0003](../../adr/0003-chromadb-collection-por-repositorio.md)
-- **Depende de:** SPEC-024, SPEC-039
-- **Marco:** a definir (F1: muda o índice; antes do congelamento da SPEC-010 ou depois da avaliação)
+- **Depende de:** SPEC-024, SPEC-039, [SPEC-044](044-ramo-nomeado-na-pergunta.md), `pendência: ADR-0027`
+- **Marco:** Complementos (F1: muda o índice avaliado, então vem depois da avaliação)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
 ## Objetivo
 
-O principal (`main` ou `master`) e o `dev` de cada repositório são sempre ingeridos e têm prioridade na resposta. Os outros ramos são tratados como implementação em andamento: só os 5 mais recentes entram no índice, e o resto sai sozinho. Quem pergunta por algo que só existe num ramo em andamento, ou fora do índice, é informado de onde está.
+O principal (`main` ou `master`) e o `dev` de cada repositório são sempre ingeridos e têm prioridade na resposta. Os outros ramos são tratados como implementação em andamento: só os 5 mais recentes entram no índice, e o resto sai sozinho. Os chunks de commit, PR e issue passam a guardar o ramo, para que a trajetória de um ramo se separe da dos outros.
+
+Roadmap de 2026-10-25 (segundo): o ramo nomeado na pergunta, a normalização do nome e o aviso de onde o conteúdo está foram para a [SPEC-044](044-ramo-nomeado-na-pergunta.md), que não muda o índice e entra antes do congelamento. Esta spec ficou com o que muda o índice e o ADR-0017.
 
 ## Contexto
 
@@ -38,12 +40,12 @@ Outro dado: o `FabricaAD_backend` tem 56 ramos, e os repositórios usam `dev`, `
 | "Últimos 5" | os 5 ramos em andamento de commit mais recente (`for-each-ref`) | por idade, sem teto |
 | Commits e linha do tempo (A3) | continuam de todos os ramos: são baratos e dão a trajetória; só os arquivos seguem a regra | também limitar |
 | Espaço no clone da camada bruta | medir antes; o grosso é o Chroma, e os objetos do git são compartilhados | apagar refs expurgadas |
-| Ramo nomeado na pergunta | reconhecido pelo nome, contra os ramos do catálogo, no núcleo; compara sem `origin/` e sem distinguir maiúsculas, mas devolve sempre o nome oficial | o orquestrador identifica |
 
 Se a proposta mudar a regra do ADR-0017, o humano aceita o ADR-0027 antes do `/plano`.
 
 ## Fora do escopo
 
+- Ramo nomeado na pergunta, nome oficial do ramo e aviso de onde o conteúdo está (SPEC-044). Aqui, o filtro por ramo da SPEC-044 passa a valer também para os commits.
 - Sincronização incremental e agendada (SPEC-015); aqui o expurgo roda na ingestão que já existe.
 - Escolher o ramo por usuário ou por projeto.
 - Busca híbrida (SPEC-020) e mudança de chunking.
@@ -56,13 +58,11 @@ Se a proposta mudar a regra do ADR-0017, o humano aceita o ADR-0027 antes do `/p
 - [ ] Expurgo: a ingestão seguinte remove do Chroma os chunks que só existem em ramos que saíram do conjunto e atualiza a lista de ramos dos chunks que ficam; um ramo apagado no remoto também sai (teste com Chroma real em `tmp_path`). Só o worker escreve.
 - [ ] O registro da ingestão guarda a classe de cada ramo e os que entraram ou saíram (RNF03; teste), e a página de repositórios os mostra (`AppTest`).
 - [ ] Na busca, o principal e o de integração vêm primeiro; o ramo em andamento só entra se eles não têm evidência acima do limiar, e o rótulo e o texto dizem "em andamento" com o nome do ramo (RF12; teste no `responder` simples e no multiagente).
-- [ ] Se a pergunta nomeia um ramo (ex.: "o que já tem desenvolvido na dev?"), a busca fica restrita aos chunks desse ramo (`ramos`) e aos commits dele, e a resposta descreve o que o ramo tem e, quando for o caso, o que ele tem a mais ou a menos que o principal (teste com índice falso e com o Chroma real).
-- [ ] Chunks de commit, PR e issue passam a guardar o ramo (ou os ramos) a que pertencem, para a trajetória de um ramo poder ser separada (teste e migração do metadado pela reindexação).
-- [ ] Se a pergunta nomeia um ramo e ele não tem evidência, a resposta diz em que ramo o conteúdo existe, ou que o ramo existe e não está no índice, em vez de só abster (RF14; teste).
-- [ ] Nome oficial do ramo: toda saída (rótulo, texto da resposta, registro, página de repositórios, mensagens de ausência) mostra o nome como no GitHub, sem `origin/` nem `refs/remotes/origin/`, com a caixa original (`Dev`, `feature/new-version`). A normalização fica num ponto só do núcleo, e a pergunta que digita `origin/dev` ou `DEV` é reconhecida como o mesmo ramo (teste).
+- [ ] Chunks de commit, PR e issue passam a guardar o ramo (ou os ramos) a que pertencem, e a pergunta que nomeia um ramo (SPEC-044) também filtra os commits dele (teste e migração do metadado pela reindexação).
+- [ ] Um ramo que saiu do índice, quando nomeado na pergunta, recebe o aviso de que existe e não está no índice (RF14; teste).
 - [ ] `ramo_citado` do chunk prefere principal, depois integração, depois o mais recente (teste).
 - [ ] Reindexação: `rag-worker reindexar` aplica a regra aos repositórios já ingeridos, e o `--estimar` mostra quantos textos a nova regra poupa (comando).
-- [ ] Passo manual no `fabricaTransparencia`: repetir "O que já tem desenvolvido na dev do repo?" e "Desenhe um diagrama do projeto com base no que está rodando na dev" e conferir que as respostas descrevem o conteúdo do `dev`, com citações; e perguntar pelo `feature/new-version` e conferir que vem rotulado "em andamento".
+- [ ] Passo manual: no `fabricaTransparencia`, perguntar pelo `feature/new-version` e conferir que vem rotulado "em andamento"; no `FabricaAD_backend` (56 ramos), anotar quantos ramos ficam no índice e quantos textos a regra poupa.
 - [ ] `uv run lint-imports` passa (RNF01).
 - [ ] Testes passam.
 
@@ -86,3 +86,4 @@ Preenchida pelo `/revisar`.
 
 - Altera a parte "todos os ramos" do ADR-0017 (Aceito); por isso o ADR-0027 nasce Proposto. Medir, com `rag-worker ingerir --estimar`, quanto a regra poupa de embeddings no `FabricaAD_backend` (56 ramos).
 - Sugestão fora do escopo: oferecer no admin o limite de ramos em andamento (hoje 5, fixo).
+- Roadmap de 2026-10-25 (segundo): dividida. Saíram para a SPEC-044 o ramo nomeado na pergunta, o nome oficial do ramo e o aviso de onde o conteúdo está; os critérios passaram de 13 para 10. Vai para depois da avaliação, porque muda o índice avaliado (pendência "Ramos e prazo").

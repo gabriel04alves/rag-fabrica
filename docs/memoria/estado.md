@@ -32,26 +32,36 @@
 
 ## Próximo passo
 
-**Rumo (decisão do humano, 2026-10-25):** o modo multiagente foi um sucesso. O projeto passa ao formato de RAG agêntico: lapidar a SPEC-039 e levá-la para a `dev`. A primeira entrega da lapidação é a [SPEC-042](../specs/backlog/042-modelos-por-agente.md) (modelos por agente), porque a Gemini responde sobrecarregada. Falta um `/roadmap` para reordenar as entregas e levar o enquadramento ao orientador.
+**`/plano 042`** (modelos por papel no modo agêntico), depois de integrar o roadmap de 2026-10-25 (segundo) pela branch `docs/roadmap-2026-10-25-2`. Em paralelo, com o humano, o golden (`/plano 004`).
 
-SPEC-039: concluída. Próximo passo: `/merge` do PR #38 depois da revisão no GitHub. Para o modo multiagente, o roteiro de modelos por esforço (`RAG_MODELO_*`) e a SPEC-042 seguem como lapidação.
+Roadmap revisado em 2026-10-25 (segundo) para o RAG agêntico ([`specs/README.md`](../specs/README.md)):
 
-Roadmap revisado em 2026-10-25 (branch `docs/roadmap-2026-10-25`): o modo multiagente (SPEC-039, orquestrador e agentes especializados) substitui o roteamento de consultas (SPEC-036, abandonada) no Bônus, e a SPEC-037 passa a ser a ablação dele ([`specs/README.md`](../specs/README.md)). A primeira entrega elegível do backlog é a busca híbrida: `/plano 020`. A SPEC-025 está concluída na branch `feat/025-linha-do-tempo`. A revisão de 2026-10-22 continua valendo: ferramenta (F1, F2) separada do método de avaliação (M), com o marco Melhoria das respostas (2026-10-26) antes do congelamento.
+- o modo agêntico é o artefato avaliado, e o modo simples vira a configuração RAG simples da rodada (SPEC-010, cinco configurações), comparada na SPEC-037;
+- marco novo Lapidação do RAG agêntico (2026-10-28), com a SPEC-042 e a [SPEC-044](../specs/backlog/044-ramo-nomeado-na-pergunta.md) (nova: ramo nomeado na pergunta, que trata a abstenção errônea do `dev`);
+- a SPEC-043 fica com as classes de ramo e o expurgo, depois da avaliação; a SPEC-020 voltou ao Bônus;
+- marco Avaliação proposto para **2026-11-05** (era 2026-11-01), a confirmar com o orientador;
+- a [SPEC-045](../specs/backlog/045-alinhamento-documentos-rag-agentico.md) (nova) alinha a skill e os documentos antes do Cap. 4.
 
-1. SPEC-038: [PR #34](https://github.com/gabriel04alves/rag-fabrica/pull/34) pronto para revisão; depois, `/merge`. Pendências novas: qualidade da resposta, mapa no registro da consulta e a skill no RF07.
-2. Escolher a próxima entrega pelo ambiente ([ordem de execução](../specs/README.md)).
-3. SPEC-032: [PR #35](https://github.com/gabriel04alves/rag-fabrica/pull/35) integrado à `dev`. SPEC-025: [PR #36](https://github.com/gabriel04alves/rag-fabrica/pull/36) pronto para revisão; depois, `/merge`. Em seguida, `/plano 020` (busca híbrida, com a flag), repetindo "Qual o histórico do projeto?" na verificação. O que não fechar até 2026-10-26 vai para depois da avaliação.
-4. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25 e escrever as perguntas do golden (SPEC-004).
-5. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6) e a do modo multiagente, que reabre a decisão "RAG, não agente".
-6. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md). O da SPEC-008 precisa fechar antes da SPEC-012.
-7. O método de avaliação: SPEC-033, 010 (rodada congelada), 031, 011 (RAGAS) e 012, a começar até 2026-10-27. Se não começar, rever o marco de 2026-11-01.
+Os PRs #34 a #38 (SPEC-038, 032, 025, roadmap e SPEC-039) estão integrados à `dev`.
+
+Antes do `/plano` da SPEC-010, decidir com o humano: "RAG sem A3" no modo agêntico, o mapa de modelos congelado (saída da SPEC-042), a calibração do limiar e o juiz. Levar ao orientador o enquadramento agêntico e a nova data da Avaliação.
+
+Ordem sugerida, escolhida pelo ambiente ([ordem de execução](../specs/README.md)):
+
+1. Lapidação: SPEC-042, depois a SPEC-044, até 2026-10-28.
+2. Em paralelo, com o humano: escolher os três projetos, fazer o teste do A3, fechar RF08 e Golden e escrever as perguntas e o conjunto de calibração (SPEC-004).
+3. O método: SPEC-033 (primeiro corte), 010, 031, 011, 012 e 037, até 2026-11-05.
+4. Com o orientador: o enquadramento do modo agêntico, a nova data da Avaliação, as lacunas sem o texto da pergunta (objetivo 6) e as classes A3 e A4.
+5. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md). O da SPEC-008 precisa fechar antes da SPEC-012.
+6. A SPEC-045 (documentos) em sessões com pouco recurso de máquina, antes do Cap. 4.
 
 ## Prazos conhecidos
 
 - 2026-10-21 (era 2026-10-18): marco Fatia vertical (uma pergunta de "por quê" respondida com citação; catálogo com contagem por classe).
 - 2026-10-25: data-limite para o núcleo fechar (fechado em 2026-10-20, `v0.2.0`). A busca híbrida passou para o marco Melhoria das respostas (roadmap de 2026-10-22).
 - 2026-10-26: marco Melhoria das respostas (entregas F1 antes do congelamento do índice).
-- 2026-11-01: marco Avaliação (tabela de resultados das quatro configurações).
+- 2026-10-28: marco Lapidação do RAG agêntico (SPEC-042 e 044; depois disso, índice, perfil e modelos congelam).
+- 2026-11-05 (era 2026-11-01, a confirmar com o orientador): marco Avaliação (tabela de resultados das cinco configurações e comparação entre os modos).
 - Meados de novembro de 2026: texto final com o orientador.
 
 ## Histórico
@@ -152,3 +162,4 @@ Roadmap revisado em 2026-10-25 (branch `docs/roadmap-2026-10-25`): o modo multia
 | 2026-10-25 | SPEC-039 (modo multiagente, spin-off) planejada e aprovada; ADR-0025 proposto |
 | 2026-10-25 | SPEC-039: tarefas concluídas (domínio, portas, adaptadores Groq e Ollama, estratégias, orquestrador, especialistas, compositor, verificador, registro, chat, composição, contrato, docs e skill) |
 | 2026-10-25 | SPEC-039 concluída: verificada em `bf617ad` e revisada academicamente em `29164ac`, com a limitação do ramo `dev` (SPEC-043); PR #38 pronto para revisão |
+| 2026-10-25 | Roadmap revisado para o RAG agêntico: modo agêntico como artefato avaliado (SPEC-010 com cinco configurações, 037 compara os modos), marco Lapidação (042 e 044, nova), 043 dividida, 026 reescrita, 020 ao Bônus, SPEC-045 nova e Avaliação proposta para 2026-11-05 |

@@ -5,8 +5,8 @@
 - **Requisitos:** RF08
 - **CBBs:** B2, Avaliação
 - **ADRs relacionados:** ADR-0004
-- **Depende de:** SPEC-002, SPEC-003, SPEC-024, `pendência: Golden`
-- **Marco:** Avaliação (2026-11-01)
+- **Depende de:** SPEC-002, SPEC-003, SPEC-024, `pendência: Golden`, `pendência: RF08`
+- **Marco:** Avaliação (2026-11-05)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
@@ -26,7 +26,7 @@ O golden ganha formato fixo e um validador que confere cada pergunta contra o ca
 - [ ] O golden é um JSONL versionado no repositório, uma pergunta por linha, com id, projeto, categoria, pergunta, resposta de referência e ativos de referência.
 - [ ] Os ativos de referência ficam no nível do ativo (caminho e intervalo de linhas, número da issue ou do PR, documento e página), nunca no id do chunk. Um arquivo é identificado pelo caminho: qualquer versão dele, de qualquer ramo, conta como acerto (revisão da SPEC-024).
 - [ ] Um comando de validação rejeita linha fora do esquema, categoria desconhecida e ativo de referência que não existe no catálogo, apontando a linha (teste).
-- [ ] O validador mostra a distribuição por projeto e por categoria (A1, A2, A3, A5 e abstenção).
+- [ ] O validador mostra a distribuição por projeto e por categoria (A1, A2, A3, A5 e abstenção). A categoria A3 tem 2 ou 3 perguntas de histórico, com a linha do tempo como ativo de referência, entre elas "Qual o histórico do projeto?" (pendência "Perguntas de histórico no golden").
 - [ ] O golden tem ao menos 15 perguntas validadas pelo humano.
 - [ ] Um conjunto de calibração do limiar, separado do golden e sem perguntas em comum, tem perguntas legítimas e fora do domínio em mais de um projeto; o validador recusa sobreposição com o golden (pendência "Calibração do limiar sem vazamento", revisão da SPEC-007; teste).
 - [ ] `uv run lint-imports` passa (RNF01).
@@ -58,3 +58,4 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - **Roadmap de 2026-10-18 (ADR-0017):** passa a depender da SPEC-024, porque os ativos de referência podem estar em arquivos que só existem fora do ramo padrão.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+- Roadmap de 2026-10-25 (segundo): o golden não depende do modo. As mesmas perguntas avaliam o modo agêntico e o simples (SPEC-010), e as referências ficam no nível do ativo. Por isso começa já, em paralelo com a lapidação (SPEC-042 e 044). Ganhou as perguntas de histórico no critério da distribuição.

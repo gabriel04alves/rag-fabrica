@@ -1,39 +1,39 @@
-# SPEC-026: Gestão dos modelos: provedores, Groq e ordem de fallback no Admin
+# SPEC-026: Gestão dos modelos no Admin: mapa de modelos por papel no perfil versionado
 
 - **Status:** Rascunho
 - **Tipo:** feat
-- **Requisitos:** RF09, RF11, RF19, RNF02, RNF03, RNF05
+- **Requisitos:** RF09, RF11, RF19, RNF03, RNF05
 - **CBBs:** Suporte
-- **ADRs relacionados:** ADR-0005, ADR-0018
-- **Depende de:** SPEC-002, SPEC-006, `pendência: ADR-0018`
+- **ADRs relacionados:** ADR-0005, ADR-0018, ADR-0021, [ADR-0025](../../adr/0025-modo-multiagente-implementacao-propria.md) (Proposto)
+- **Depende de:** SPEC-042, `pendência: ADR-0018`
 - **Marco:** Complementos
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
 ## Objetivo
 
-O admin escolhe, numa página, quais provedores e modelos geram as respostas e em que ordem um substitui o outro quando a cota acaba. A Groq entra como segundo provedor, depois da Gemini. O chat continua respondendo quando a cota de geração de um provedor acaba, e cada consulta registra o modelo que respondeu.
+O admin escolhe numa página o modelo de cada papel (reescrita, orquestrador, especialistas, compositor, verificador e o modo simples) e a cadeia de fallback de cada um, numa versão nova do perfil, em vez de editar o `.env`. Cada consulta registra a versão do perfil que tinha o mapa, o que fecha a lacuna de reprodutibilidade do ADR-0025 (o esforço por papel vem do `.env` e não cria versão).
+
+Reescrita no roadmap de 2026-10-25 (segundo). O adaptador da Groq já existe (`GeradorOpenAICompativel`, SPEC-039), e a cadeia de fallback na sobrecarga e o mapa por papel vêm da SPEC-042. Aqui ficam a página e o perfil versionado.
 
 ## Fora do escopo
 
-- Fallback de embeddings: trocar o modelo invalida o índice (ADR-0010), e a Groq não oferece embeddings. A cota de embeddings continua em `pendencias.md`.
+- Os adaptadores de geração e a lógica do fallback (SPEC-039 e SPEC-042).
+- Modelo e chave por usuário (BYOK), trabalho futuro do ADR-0025.
+- Fallback de embeddings: vetores de modelos diferentes não se comparam (ADR-0019, ADR-0023).
 - O juiz do RAGAS (SPEC-011).
-- Provedores além de Gemini e Groq; a porta já permite acrescentá-los depois.
 - Editar a chave de API pela tela.
-- Roteamento por custo, latência ou tipo de pergunta.
-- Escolher o gerador definitivo (`pendência: Gerador`).
 - Temperatura, top-k, limiar e política de resposta na tela (SPEC-017).
 
 ## Pronto quando
 
-- [ ] O adaptador `GeradorGroq` implementa a porta `Gerador`, e a `GROQ_API_KEY` fica só no `.env` e no `.env.example`, lida pela composição (RNF05, teste com cliente falso).
-- [ ] Um caso de uso de admin grava a cadeia ordenada de pares (provedor, modelo), com ativar e desativar, numa versão nova do perfil, e confere o papel no núcleo (RF09, RF11, teste).
-- [ ] A página Admin › Modelos mostra os provedores, se cada chave existe (nunca o valor) e a ordem, e permite reordenar, ativar, desativar e escolher o modelo (passo manual).
-- [ ] Um erro de cota ou de indisponibilidade no modelo N passa ao N+1; um erro não temporário não passa (teste com geradores falsos).
-- [ ] Se todos os modelos ativos falharem, o usuário recebe uma mensagem em português, e `consultas` ganha uma linha com o erro, sem resposta (RNF02, teste).
-- [ ] `consultas` registra o provedor e o modelo que responderam e as tentativas que falharam (RNF03, teste).
-- [ ] No modo avaliação, o `responder` usa só o primeiro modelo da cadeia, sem fallback, e a falha dele é propagada (RF19, teste).
-- [ ] Com a Gemini desativada na cadeia, uma pergunta é respondida pela Groq em português e com ao menos uma fonte clicável (RF12, RNF06, passo manual).
+- [ ] O mapa papel → cadeia ordenada de (provedor, modelo) fica no perfil versionado. Um caso de uso de admin grava uma versão nova e confere o papel no núcleo (RF09, RF11, teste).
+- [ ] A composição lê o mapa do perfil ativo. O `.env` serve só de semente para a primeira versão, e nenhum nome de modelo entra no núcleo (ADR-0021, teste).
+- [ ] A página Admin › Modelos mostra os provedores, se cada chave existe (nunca o valor), o modelo e a cadeia de cada papel, e permite trocar o modelo e a ordem (`AppTest`).
+- [ ] Um provedor sem chave no `.env` não pode ser escolhido, e a página diz que variável falta (RNF05, teste).
+- [ ] As consultas registram a versão do perfil com o mapa, além do modelo que respondeu em cada etapa (RNF03, teste).
+- [ ] No modo avaliação, o `responder` usa o mapa da versão fixada na rodada, sem fallback (RF19, teste).
+- [ ] Passo manual: trocar pela página o modelo do compositor para outro provedor e responder uma pergunta com ao menos uma fonte clicável, em português (RF12, RNF06).
 - [ ] `uv run lint-imports` passa (RNF01).
 - [ ] Testes passam.
 
@@ -45,12 +45,11 @@ Como o agente pretende implementar: módulos tocados, portas e adaptadores novos
 
 Preliminares; o `/plano` refina.
 
-- [ ] Adaptador `GeradorGroq` (decidir entre `urllib` e o SDK, conforme o ADR-0018)
-- [ ] Cadeia de modelos no perfil versionado e caso de uso de admin
-- [ ] Geração com fallback no núcleo, desligada no modo avaliação
-- [ ] Provedor, modelo e tentativas em `consultas`
+- [ ] Mapa por papel no perfil versionado e caso de uso de admin
+- [ ] Composição lendo o perfil, com o `.env` como semente
 - [ ] Página Admin › Modelos
-- [ ] `.env.example`, composição e `visao-geral.md`
+- [ ] Registro da versão nas consultas e mapa fixo na avaliação
+- [ ] `.env.example` e `visao-geral.md`
 
 ## Verificação
 
@@ -64,4 +63,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
 
-- Corte se o Núcleo apertar: a cadeia fica fixa no `.env`, sem a página (alternativa do ADR-0018).
+- Corte se o prazo apertar: o mapa fica fixo no `.env`, sem a página (alternativa do ADR-0018).
+- Roadmap de 2026-10-25 (segundo): reescrita. Saíram o `GeradorGroq` (existe desde a SPEC-039, como `GeradorOpenAICompativel`) e a cadeia de fallback (SPEC-042). Entrou o mapa por papel do modo agêntico. Vem depois da avaliação: a rodada congela o mapa pelo `.env` e o registra (SPEC-010).
