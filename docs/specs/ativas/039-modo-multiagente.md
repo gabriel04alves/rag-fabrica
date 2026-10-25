@@ -60,27 +60,26 @@ Afirmação sobre o projeto (o código, as decisões, as pessoas, a estrutura) c
 
 ## Pronto quando
 
-- [ ] O ADR-0025 (Proposto) registra a arquitetura escolhida pelo humano: implementação própria atrás de portas, sem framework; o adaptador compatível com a OpenAI; os papéis; o esforço por papel; o fluxo com a escalada única; o limite de chamadas; o impacto em latência e em cota; e a configuração por usuário (BYOK) como trabalho futuro.
-- [ ] A skill `tcc-rag-fabrica`, o `AGENTS.md` e `docs/arquitetura/visao-geral.md` refletem o modo multiagente: as decisões fechadas "RAG, não agente" e "nenhuma comparação entre RAG e agentes", a regra 1 do `SKILL.md`, o limite de duas chamadas em `references/arquitetura.md`, a regra de nome em `references/escrita.md` e as seções de escopo de `references/decisoes.md` e `references/avaliacao.md`. O humano revisa o diff (passo manual).
-- [ ] O orquestrador monta, a partir da pergunta tratada como dado, um plano com os agentes acionados, a subpergunta de cada um e as ferramentas (mapa, linha do tempo). Se o plano for inválido ou vazio, ou se a chamada falhar, a resposta segue o modo simples (teste).
-- [ ] Cada agente recupera só a sua parte, com o filtro de `tipo_fonte` nas collections existentes e nos documentos do projeto, e devolve a análise com as fontes, ou o marcador de falta de evidência. A falha de um agente não derruba os outros (teste por agente, com dublês das portas).
-- [ ] As ferramentas de leitura são executadas pelo núcleo: o mapa só quando o plano pede ou o agente de código é acionado, e a linha do tempo inteira do escopo quando o plano marca a pergunta como de histórico (teste).
-- [ ] O compositor junta as partes numa resposta com ao menos uma fonte clicável, sem fonte que nenhum agente recuperou, e o sistema se abstém quando nenhuma parte tem evidência acima do limiar (testes de RF12, RF14 e RNF06 no modo multiagente).
-- [ ] O verificador confere a resposta contra os trechos citados e remove ou ressalva a afirmação sem apoio. Uma vez por pergunta, ele pode acionar o especialista de uma classe, com uma busca dirigida, para revalidar. Se o verificador falhar, a resposta sai sem verificação, e o registro diz isso (teste).
-- [ ] O ADR-0026 (Proposto) registra a resposta aberta com atribuição de origem e o ajuste das regras fixas (RF12, RF14) no `AGENTS.md`.
-- [ ] Atribuição de origem: o compositor ensina em tom didático, marca cada afirmação com `[n]` ou `[geral]` e nunca usa `[geral]` para o projeto. O verificador trata como erro uma afirmação sobre o projeto sem `[n]` ou com `[geral]`, e marca ou remove a afirmação factual sem marca (teste).
-- [ ] Sem evidência no escopo, a resposta abre dizendo que não achou nos repositórios, pode ensinar o conceito geral só com `[geral]` e sugere quem trabalhou perto. `abstencao` e a origem continuam no registro, e o conhecimento geral não vira fonte (teste de RF14 no modo multiagente).
-- [ ] O compositor recebe um `Estilo` (só o didático nesta entrega), a interface que a SPEC-040 usa para a persona (teste).
-- [ ] No chat, `[geral]` aparece como um selo "conhecimento geral", diferente das citações clicáveis; o registro conta as marcas `[geral]` de cada resposta (teste do `AppTest` e da migração).
-- [ ] O limite de chamadas por pergunta é respeitado. Ao estourar, a resposta sai com as partes já prontas ou se abstém (teste).
-- [ ] A flag `MODO_MULTIAGENTE` (`on` por padrão, `off`), lida na composição, troca o modo sem outra mudança de código. Desligada, o `responder` se comporta como antes: a suíte atual do `responder` passa sem mudança (teste de regressão). A CLI de avaliação da SPEC-010 herda os dois modos pelo mesmo `responder` (RF19).
+- [x] O ADR-0025 (Proposto) registra a arquitetura escolhida pelo humano: implementação própria atrás de portas, sem framework; o adaptador compatível com a OpenAI; os papéis; o esforço por papel; o fluxo com a escalada única; o limite de chamadas; o impacto em latência e em cota; e a configuração por usuário (BYOK) como trabalho futuro.
+- [x] A skill `tcc-rag-fabrica`, o `AGENTS.md` e `docs/arquitetura/visao-geral.md` refletem o modo multiagente: as decisões fechadas "RAG, não agente" e "nenhuma comparação entre RAG e agentes", a regra 1 do `SKILL.md`, o limite de duas chamadas em `references/arquitetura.md`, a regra de nome em `references/escrita.md` e as seções de escopo de `references/decisoes.md` e `references/avaliacao.md`. O humano revisa o diff (passo manual).
+- [x] O orquestrador monta, a partir da pergunta tratada como dado, um plano com os agentes acionados, a subpergunta de cada um e as ferramentas (mapa, linha do tempo). Se o plano for inválido ou vazio, ou se a chamada falhar, a resposta segue o modo simples (teste).
+- [x] Cada agente recupera só a sua parte, com o filtro de `tipo_fonte` nas collections existentes e nos documentos do projeto, e devolve a análise com as fontes, ou o marcador de falta de evidência. A falha de um agente não derruba os outros (teste por agente, com dublês das portas).
+- [x] As ferramentas de leitura são executadas pelo núcleo: o mapa só quando o plano pede ou o agente de código é acionado, e a linha do tempo inteira do escopo quando o plano marca a pergunta como de histórico (teste).
+- [x] O compositor junta as partes numa resposta com ao menos uma fonte clicável, sem fonte que nenhum agente recuperou, e o sistema se abstém quando nenhuma parte tem evidência acima do limiar (testes de RF12, RF14 e RNF06 no modo multiagente).
+- [x] O verificador confere a resposta contra os trechos citados e remove ou ressalva a afirmação sem apoio. Uma vez por pergunta, ele pode acionar o especialista de uma classe, com uma busca dirigida, para revalidar. Se o verificador falhar, a resposta sai sem verificação, e o registro diz isso (teste).
+- [x] O ADR-0026 (Proposto) registra a resposta aberta com atribuição de origem e o ajuste das regras fixas (RF12, RF14) no `AGENTS.md`.
+- [x] Atribuição de origem: o compositor ensina em tom didático, marca cada afirmação com `[n]` ou `[geral]` e nunca usa `[geral]` para o projeto. O verificador trata como erro uma afirmação sobre o projeto sem `[n]` ou com `[geral]`, e marca ou remove a afirmação factual sem marca (teste).
+- [x] Sem evidência no escopo, a resposta abre dizendo que não achou nos repositórios, pode ensinar o conceito geral só com `[geral]` e sugere quem trabalhou perto. `abstencao` e a origem continuam no registro, e o conhecimento geral não vira fonte (teste de RF14 no modo multiagente).
+- [x] O compositor recebe um `Estilo` (só o didático nesta entrega), a interface que a SPEC-040 usa para a persona (teste).
+- [x] No chat, `[geral]` aparece como um selo "conhecimento geral", diferente das citações clicáveis; o registro conta as marcas `[geral]` de cada resposta (teste do `AppTest` e da migração).
+- [x] O limite de chamadas por pergunta é respeitado. Ao estourar, a resposta sai com as partes já prontas ou se abstém (teste).
+- [x] A flag `MODO_MULTIAGENTE` (`on` por padrão, `off`), lida na composição, troca o modo sem outra mudança de código. Desligada, o `responder` se comporta como antes: a suíte atual do `responder` passa sem mudança (teste de regressão). A CLI de avaliação da SPEC-010 herda os dois modos pelo mesmo `responder` (RF19).
 - [ ] O esforço de cada papel vem de `RAG_MODELO_LEVE`, `RAG_MODELO_MEDIO` e `RAG_MODELO_FORTE` (`provedor:modelo`), lidos só na composição. O `GeradorOpenAICompativel` atende Groq e Ollama, com JSON, tokens e repetição no 429 e no 5xx. As chaves ficam só no `.env`, e as mensagens de erro não mostram valores (RNF05; testes com HTTP falso e um de `integracao`).
-- [ ] O registro de cada pergunta grava o modo, o plano, o veredito do verificador, o número de chamadas, o hash das instruções e, por etapa, o papel, o modelo, os tokens, a latência e a situação. Cada trecho registrado diz que agente o recuperou (migração 018 e teste).
-- [ ] Um contrato do import-linter impede o núcleo de importar frameworks de agentes, e `uv run lint-imports` passa (RNF01).
+- [x] O registro de cada pergunta grava o modo, o plano, o veredito do verificador, o número de chamadas, o hash das instruções e, por etapa, o papel, o modelo, os tokens, a latência e a situação. Cada trecho registrado diz que agente o recuperou (migração 018 e teste).
+- [x] Um contrato do import-linter impede o núcleo de importar frameworks de agentes, e `uv run lint-imports` passa (RNF01).
 - [ ] Passo manual no app, com o modo ligado e modelos gratuitos: "Qual o histórico do projeto?", uma pergunta de "por quê", "Desenhe um diagrama do projeto para mim", "Quem trabalhou em X?" e uma pergunta fora do escopo. Conferir citações, abstenção, latência e o registro, e anotar a impressão do humano (`testes-manuais/039-modo-multiagente.md`).
 - [ ] Modo desenvolvedor: o admin liga um interruptor em Configurações (vale para a sessão), e o chat ganha um painel à direita que mostra, ao vivo e na ordem, cada etapa da pergunta: buscas com os trechos e as distâncias, o agente chamado, o modelo, as instruções, a entrada e a saída brutas, a situação, os tokens e a latência, o plano, o veredito e o resumo do fim. O núcleo recusa o observador de quem não é admin (RF11); entrada e saída saem com os segredos mascarados (RF18); a resposta e o registro são os mesmos com e sem o observador, e a falha do observador não derruba a resposta. O rastro fica só na sessão (testes do núcleo e do `AppTest`).
-- [ ] Testes passam.
-
+- [x] Testes passam.
 ## Plano
 
 ### Diagnóstico: por que a resposta atual é fraca
@@ -266,7 +265,46 @@ Cada tarefa é um commit e, quando é código, tem teste.
 
 ## Verificação
 
-Preenchida pelo `/verificar`.
+**2026-10-25, commit `c8bcda2`.** Resultado: três critérios falharam ou ficaram em parte; volta ao `/implementar`.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| ADR-0025 (Proposto) | Leitura de `docs/adr/0025-modo-multiagente-implementacao-propria.md` | Passou |
+| Skill, `AGENTS.md` e `visao-geral.md` | Leitura e revisão do diff da skill pelo humano | Passou (humano: "Revisado, ok") |
+| Plano e fallback | `tests/aplicacao/multiagente/test_orquestrador.py` | Passou |
+| Busca por classe e falha isolada | `test_ferramentas.py`, `test_especialistas.py`, `tests/adaptadores/test_chroma.py` | Passou |
+| Ferramentas de leitura | `test_fluxo.py` (mapa e linha do tempo) | Passou |
+| Compositor, RF12, RF14, RNF06 | `test_fluxo.py`, `test_compositor.py` | Passou |
+| Verificador e revalidação | `test_verificador.py` | Passou |
+| ADR-0026 e regras do `AGENTS.md` | Leitura | Passou |
+| Atribuição de origem | `test_compositor.py`, `test_verificador.py` | Passou |
+| Sem evidência ensina o geral | `test_fluxo.py` | Passou |
+| `Estilo` | `test_compositor.py` | Passou |
+| Selo "conhecimento geral" e marcas no registro | `tests/app/test_chat.py`, `test_interface.py`, `test_sqlite_consultas.py` | Passou |
+| Limite de chamadas | `test_chamadas.py`, `test_fluxo.py` | Passou |
+| Flag e regressão | `test_composicao.py`; `tests/aplicacao/test_responder*.py` sem mudança desde a base na `dev` (`git diff --stat` vazio) | Passou |
+| Esforço por papel e adaptador | `test_openai_compativel.py` com HTTP falso passou; `uv run pytest -m integracao tests/adaptadores/test_openai_compativel.py` **falhou** | **Falhou**: `ErroProvedor: groq respondeu 404 ao gerar com llama-3.1-8b-instant`. O `.env` não tem `RAG_MODELO_*`, então o teste usou o modelo padrão dele, que a Groq não aceita mais |
+| Registro (migração 018) | `tests/adaptadores/test_sqlite_consultas.py` | Passou |
+| Contrato contra frameworks | `uv run lint-imports` | Passou (9 contratos) |
+| Passo manual no app | Humano, com o roteiro | **Em parte**: qualidade boa (o humano considerou o spin-off um sucesso), mas os modelos por esforço não estavam configurados: todos os papéis rodaram na Gemini, que respondeu sobrecarregada |
+| Modo desenvolvedor | `tests/aplicacao/test_depuracao.py`, `tests/app/test_depurador.py` passaram; passo manual do humano | **Em parte**: no início da pergunta, o painel fica muito tempo só com "Respondendo", sem dizer o que está acontecendo. O primeiro passo só aparece quando a chamada do orquestrador termina, porque o evento é avisado no fim da chamada |
+| Testes passam | `uv run pytest` | Passou |
+
+```
+$ uv run pytest
+1095 passed, 4 deselected, 5 warnings in 49.58s
+$ uv run lint-imports
+Contracts: 9 kept, 0 broken.
+$ uv run pytest -m integracao tests/adaptadores/test_openai_compativel.py
+E   rag_fabrica.adaptadores.openai_compativel.ErroProvedor: groq respondeu 404 ao gerar com llama-3.1-8b-instant
+1 failed, 11 deselected in 1.10s
+```
+
+Correções para o `/implementar`:
+
+1. Modo desenvolvedor: avisar o início de cada passo (chamada em andamento, com o papel e o modelo) e fechá-lo quando a chamada volta, para o painel mostrar desde o primeiro instante o que está rodando.
+2. Teste de integração da Groq: trocar o modelo padrão por um que a Groq aceita e configurar `RAG_MODELO_*` no `.env` (passo do humano).
+3. Repetir o passo manual com os modelos por esforço configurados.
 
 ## Revisão acadêmica
 
