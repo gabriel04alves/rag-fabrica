@@ -228,7 +228,7 @@ Cada tarefa é um commit e, quando é código, tem teste.
 - [x] 2. Portas: `formato_json` no `Gerador`, `tipos` e `por_tipo` no `IndiceVetorial`, `SeletorModelos`; dublês atualizados
 - [x] 3. Adaptadores Chroma (filtro por tipo e `por_tipo`) e Gemini (`formato_json`)
 - [x] 4. Adaptador `GeradorOpenAICompativel` (Groq e Ollama) e `SeletorModelosFixo`
-- [ ] 5. Refatoração: o caminho atual vira `EstrategiaSimples`, com as etapas registradas, sem mudança de comportamento (suíte atual verde)
+- [x] 5. Refatoração: o caminho atual vira `EstrategiaSimples`, com as etapas registradas, sem mudança de comportamento (suíte atual verde)
 - [ ] 6. Orçamento de chamadas e ferramentas de leitura (busca por classe, mapa, linha do tempo, numeração global)
 - [ ] 7. Orquestrador: instruções, plano em JSON e fallback para o modo simples
 - [ ] 8. Especialistas: instruções por papel, execução em paralelo, falta de evidência e falha isolada
@@ -270,3 +270,8 @@ Preenchida pelo `/revisar`.
 - O esforço por papel vem do `.env` e não do perfil versionado. Uma consulta registra o modelo de cada etapa (RNF03), mas trocar o `.env` não cria versão do perfil. A SPEC-026 leva o mapa para o perfil.
 - Critério de corte: sem tempo ou sem ganho aparente, a spec vai para `finalizadas/` como "Abandonada (resultado do spin-off)", e o ADR-0025 registra o motivo.
 - Roadmap de 2026-10-25: o modo multiagente contraria duas decisões que a skill marca como fechadas ("RAG, não agente" e "nenhuma comparação entre RAG e agentes"). O humano aprovou a mudança e pediu que a spec inclua a atualização da skill. O enquadramento no texto (KAM, IT-CMF, objetivos específicos) segue com o orientador na pendência "Modo multiagente com o orientador".
+- `/implementar` de 2026-10-25, mudanças de plano:
+  - A porta `IndiceVetorial` ganhou `por_tipo` e manteve o `mapa`, que no Chroma passou a chamar `por_tipo`: o modo simples continua igual. O `por_tipo` do Chroma entrou na tarefa 2, porque o teste das portas confere o adaptador.
+  - A `EstrategiaSimples` e os auxiliares da busca e das fontes (`juntar_trechos`, `com_fontes`, `em_ordem_cronologica`) foram para `aplicacao/simples.py`, e o `responder.py` os reexporta. Assim o pacote `multiagente` os usa sem import circular com o `Responder`, que monta a estratégia.
+  - O teto de chamadas e o registro das etapas ficam em `aplicacao/chamadas.py` (`Chamadas`), usado pelos dois modos, no lugar de `multiagente/orcamento.py`.
+  - No modo simples, a etapa fica sem latência própria (`latencia_ms` nula): o relógio falso da suíte atual avança a cada leitura, e medir cada etapa mudaria a latência da consulta nos testes que não podem mudar. A latência da consulta continua medida.

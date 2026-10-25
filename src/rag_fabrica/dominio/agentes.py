@@ -226,10 +226,10 @@ class Etapa:
 
     ordem: int
     papel: PapelAgente
-    esforco: Esforco
+    esforco: Esforco | None  # nulo no modo simples, que usa o modelo do perfil
     modelo: str  # `provedor:modelo`, ou o modelo do perfil
     situacao: SituacaoEtapa
-    latencia_ms: int
+    latencia_ms: int | None  # nula no modo simples, que mede só a consulta inteira
     tokens_entrada: int | None = None
     tokens_saida: int | None = None
     trechos: int = 0  # quantos trechos de evidência a etapa recebeu
