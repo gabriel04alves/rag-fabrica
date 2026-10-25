@@ -1,5 +1,6 @@
 """Prompts da reescrita e da resposta. As regras fixas ficam no código, não no perfil editável."""
 
+import hashlib
 from collections.abc import Mapping, Sequence
 
 from rag_fabrica.dominio import Mensagem, PapelMensagem, Trecho
@@ -69,6 +70,11 @@ _ALERTA_SEGREDO = (
     "Nota do sistema: a pergunta parece conter um segredo. Não o repita; alerte o "
     "usuário e recomende remover a mensagem e trocar a credencial.\n"
 )
+
+def hash_instrucoes(*instrucoes: str) -> str:
+    """Um hash curto das instruções, para saber que comportamento respondeu (RNF03)."""
+    return hashlib.sha256("\n\0\n".join(instrucoes).encode()).hexdigest()[:16]
+
 
 def escapar(texto: str, tag: str) -> str:
     """Impede que o texto feche o delimitador."""

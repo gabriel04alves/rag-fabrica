@@ -5,7 +5,6 @@ abstenção, segredos, contexto como dado, português e autoria pelo handle. O
 hash de todas as instruções vai para o registro de cada consulta (RNF03).
 """
 
-import hashlib
 from collections.abc import Mapping, Sequence
 
 from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO, bloco_trecho, escapar
@@ -327,8 +326,3 @@ def montar_revalidacao(
         f"<duvida>\n{escapar(duvida, 'duvida')}\n</duvida>\n\n"
         f"<resposta>\n{escapar(resposta, 'resposta')}\n</resposta>\n"
     )
-
-
-def hash_instrucoes(*instrucoes: str) -> str:
-    """Um hash curto das instruções, para saber que comportamento respondeu (RNF03)."""
-    return hashlib.sha256("\n\0\n".join(instrucoes).encode()).hexdigest()[:16]

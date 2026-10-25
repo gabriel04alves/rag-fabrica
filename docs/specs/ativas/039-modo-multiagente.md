@@ -234,7 +234,7 @@ Cada tarefa é um commit e, quando é código, tem teste.
 - [x] 8. Especialistas: instruções por papel, execução em paralelo, falta de evidência e falha isolada
 - [x] 9. Compositor: estilo didático, atribuição de origem (`[n]` e `[geral]`), "por onde continuar", regras de organização e de diagrama, o caso sem evidência e as partes prontas quando o orçamento acaba
 - [x] 10. Verificador (com as regras das marcas) e a revalidação única pelo especialista
-- [ ] 11. `EstrategiaMultiagente`: o fluxo completo, com abstenção que ensina o geral, fontes e sugestão de autores (testes de RF12, RF14, RNF06 e do limite)
+- [x] 11. `EstrategiaMultiagente`: o fluxo completo, com abstenção que ensina o geral, fontes e sugestão de autores (testes de RF12, RF14, RNF06 e do limite)
 - [ ] 12. Registro: migração 018, `Consulta` e SQLite (modo, plano, veredito, chamadas, hash das instruções, marcas gerais, etapas, agente por trecho)
 - [ ] 13. Chat: o selo "conhecimento geral" no lugar de `[geral]` (`AppTest`)
 - [ ] 14. Composição: `MODO_MULTIAGENTE`, `RAG_MODELO_*`, `GROQ_API_KEY`, `OLLAMA_URL` e `.env.example`
@@ -275,3 +275,5 @@ Preenchida pelo `/revisar`.
   - A `EstrategiaSimples` e os auxiliares da busca e das fontes (`juntar_trechos`, `com_fontes`, `em_ordem_cronologica`) foram para `aplicacao/simples.py`, e o `responder.py` os reexporta. Assim o pacote `multiagente` os usa sem import circular com o `Responder`, que monta a estratégia.
   - O teto de chamadas e o registro das etapas ficam em `aplicacao/chamadas.py` (`Chamadas`), usado pelos dois modos, no lugar de `multiagente/orcamento.py`.
   - No modo simples, a etapa fica sem latência própria (`latencia_ms` nula): o relógio falso da suíte atual avança a cada leitura, e medir cada etapa mudaria a latência da consulta nos testes que não podem mudar. A latência da consulta continua medida.
+  - Dois casos que o Plano não previa: numa pergunta de histórico (`historico` no plano) sem o especialista do porquê, ele entra com a pergunta como subpergunta, para a linha do tempo ter quem a leia; e, se todos os especialistas com evidência falharem, a pergunta segue o modo simples, como na falha do orquestrador. O registro marca os dois casos de fallback como `simples-por-falha`.
+  - O verificador aceita uma lista de pedidos de revalidação e atende só o primeiro válido.

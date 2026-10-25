@@ -13,7 +13,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from rag_fabrica.aplicacao.chamadas import Chamadas
-from rag_fabrica.aplicacao.prompt import INSTRUCOES, MARCADOR_ABSTENCAO, montar_conteudo
+from rag_fabrica.aplicacao.prompt import (
+    INSTRUCOES,
+    INSTRUCOES_REESCRITA,
+    MARCADOR_ABSTENCAO,
+    hash_instrucoes,
+    montar_conteudo,
+)
 from rag_fabrica.aplicacao.segredos import contem_segredo
 from rag_fabrica.dominio import (
     ClasseAtivo,
@@ -34,6 +40,9 @@ from rag_fabrica.portas import Embedder, IndiceVetorial, ModeloEscolhido
 RESPOSTA_SEM_TRECHOS = (
     "Não encontrei nos repositórios do escopo evidência suficiente para responder a essa pergunta."
 )
+
+# O comportamento fixo do modo simples, para o registro de cada consulta (RNF03).
+HASH_SIMPLES = hash_instrucoes(INSTRUCOES_REESCRITA, INSTRUCOES)
 
 _CITACAO = re.compile(r"\[(\d+)\]")
 # O modelo às vezes junta citações, como "[5, 7, 8]"; vira "[5][7][8]" antes de renumerar.
@@ -80,6 +89,7 @@ class EstrategiaSimples:
 
     def __call__(self, pedido: Pedido, registro: Registro) -> Resposta:
         assert pedido.padrao is not None
+        registro.instrucoes_hash = HASH_SIMPLES
         registro.trechos, registro.proximos = self.recuperar(
             pedido.busca, pedido.escopo, pedido.documentos, pedido.perfil
         )

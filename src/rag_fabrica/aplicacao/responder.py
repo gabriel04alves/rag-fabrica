@@ -19,6 +19,8 @@ from collections.abc import Sequence
 from dataclasses import replace
 
 from rag_fabrica.aplicacao.chamadas import Chamadas
+from rag_fabrica.aplicacao.multiagente.ferramentas import Ferramentas
+from rag_fabrica.aplicacao.multiagente.fluxo import TETO_CHAMADAS, EstrategiaMultiagente
 from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA, montar_reescrita
 from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.aplicacao.simples import (
@@ -75,6 +77,7 @@ class Responder:
         pseudonimizador: Pseudonimizador,
         modo: ModoResposta = ModoResposta.SIMPLES,
         seletor: SeletorModelos | None = None,
+        teto_chamadas: int = TETO_CHAMADAS,
     ):
         self._embedder = embedder
         self._indice = indice
@@ -85,7 +88,9 @@ class Responder:
         self._pseudonimizador = pseudonimizador
         self._modo = modo
         self._seletor = seletor
+        self._teto = teto_chamadas
         self._simples = EstrategiaSimples(embedder, indice)
+        self._multiagente = EstrategiaMultiagente(Ferramentas(embedder, indice), self._simples, seletor)
 
     def __call__(
         self,
@@ -117,7 +122,7 @@ class Responder:
             projeto=projeto,
             conversa_id=conversa_id,
             # O modo simples não mede cada etapa: o relógio conta só a consulta (RNF09).
-            chamadas=Chamadas(self._relogio if multiagente else None),
+            chamadas=Chamadas(self._relogio, self._teto) if multiagente else Chamadas(),
         )
         try:
             busca = pergunta
@@ -142,7 +147,8 @@ class Responder:
                 historico=historico,
                 padrao=self._do_perfil(perfil),
             )
-            resposta = self._simples(pedido, registro)
+            estrategia = self._multiagente if multiagente else self._simples
+            resposta = estrategia(pedido, registro)
             if resposta.abstencao:
                 # Na via do limiar, os mais próximos mesmo acima dele: é onde a pergunta caiu.
                 resposta = _com_sugestao(resposta, registro.trechos or registro.proximos)
