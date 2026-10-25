@@ -14,6 +14,7 @@ import re
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from rag_fabrica.aplicacao.ativos import montar_ativos
 from rag_fabrica.aplicacao.chunking import JANELA_PADRAO, Janela, janelas_com_cabecalho
@@ -50,6 +51,11 @@ LOTE_PROGRESSO = 100
 
 def _sem_progresso(_: ProgressoIngestao) -> None:
     pass
+
+
+def identificacao(embedder: Embedder) -> dict[str, Any]:
+    """O que registra o embedder de um índice: trocar a revisão é trocar de modelo (RNF03)."""
+    return {"nome": embedder.nome, "revisao": embedder.revisao, "dimensao": embedder.dimensao}
 
 
 def nome_colecao(repositorio: Repositorio, embedder: str, chunking: str) -> str:
@@ -132,6 +138,7 @@ class Ingerir:
             textos_embeddados=len(textos),
             arquivos_por_classe=preparo.arquivos_por_classe,
             commits_sem_handle=preparo.commits_sem_handle,
+            embedder=identificacao(self._embedder),
         )
 
     def estimar(self, repositorio: Repositorio, atualizar: bool = True) -> Estimativa:

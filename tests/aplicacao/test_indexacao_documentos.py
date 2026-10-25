@@ -73,6 +73,7 @@ def test_indexa_por_pagina_com_nome_e_rotulo(amb):
     )
     assert resultado["chunks"] == 2 and resultado["partes"] == 2
     assert resultado["indice"] == {"hnsw": {"space": "cosine"}}
+    assert resultado["embedder"] == {"nome": "falso-64", "revisao": "falso", "dimensao": 64}
 
 
 def test_mascara_antes_do_embedding_e_das_partes_gravadas(amb):

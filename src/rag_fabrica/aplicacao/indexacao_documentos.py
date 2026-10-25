@@ -12,6 +12,7 @@ from dataclasses import replace
 from typing import Any
 
 from rag_fabrica.aplicacao.chunking import JANELA_PADRAO, Janela, janelas
+from rag_fabrica.aplicacao.ingerir import identificacao
 from rag_fabrica.aplicacao.segredos import mascarar
 from rag_fabrica.dominio import (
     Chunk,
@@ -97,6 +98,7 @@ class IndexarDocumento:
             "segredos_mascarados": segredos,
             "textos_embeddados": len(textos),
             "indice": self._indice.configuracao(colecao),
+            "embedder": identificacao(self._embedder),
         }
 
     def _chunks(self, documento: Documento, parte: Parte) -> list[Chunk]:

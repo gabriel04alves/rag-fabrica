@@ -185,6 +185,8 @@ class Responder:
                 usuario=self._pseudonimizador.pseudonimo(usuario.id),
                 perfil_versao=perfil.versao,
                 embedder=self._embedder.nome,
+                embedder_revisao=self._embedder.revisao,
+                embedder_dimensao=self._embedder.dimensao,
                 resposta=resposta,
                 tokens_entrada=_soma(g.tokens_entrada for g in registro.geracoes),
                 tokens_saida=_soma(g.tokens_saida for g in registro.geracoes),

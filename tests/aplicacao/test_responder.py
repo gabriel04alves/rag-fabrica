@@ -112,6 +112,7 @@ def test_registra_a_consulta_com_ativos_e_latencia(ambiente):
     assert consulta.latencia_ms == 250
     assert consulta.perfil_versao == 1
     assert consulta.embedder == "falso-64"
+    assert (consulta.embedder_revisao, consulta.embedder_dimensao) == ("falso", 64)
     assert (consulta.tokens_entrada, consulta.tokens_saida) == (100, 20)
     assert consulta.resposta.texto == "ok [1]" and consulta.resposta.fontes
     assert consulta.erro is None

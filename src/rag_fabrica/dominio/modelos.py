@@ -298,6 +298,7 @@ class ResultadoIngestao:
     arquivos_por_classe: dict[ClasseAtivo, int] = field(default_factory=dict)
     textos_embeddados: int = 0  # o custo de embedding da ingestão
     commits_sem_handle: int = 0  # autor sem conta no GitHub ligada ao e-mail (RF13)
+    embedder: dict[str, Any] = field(default_factory=dict)  # nome, revisão e dimensão (RNF03)
 
 
 @dataclass(frozen=True)
@@ -360,6 +361,8 @@ class Consulta:
     usuario: str = ""  # id pseudônimo, nunca o e-mail (RNF04)
     perfil_versao: int | None = None
     embedder: str = ""  # o modelo que gerou o índice consultado
+    embedder_revisao: str | None = None  # a revisão fixa dos pesos (SPEC-032)
+    embedder_dimensao: int | None = None
     resposta: Resposta | None = None
     tokens_entrada: int | None = None
     tokens_saida: int | None = None
