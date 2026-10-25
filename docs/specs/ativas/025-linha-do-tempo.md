@@ -123,7 +123,7 @@ Por mês: commits em todos os ramos, PRs integrados e issues abertas e fechadas.
 - [x] 6. Regra fixa de resumo cronológico nas `INSTRUCOES`, com o hash novo (`test_prompt.py`)
 - [x] 7. Documentos: `visao-geral.md` (tipo de fonte, prata, fluxo da pergunta), `requisitos/funcionais.md` (RF12 e RF15), `glossario.md` (linha do tempo), pendência "Classes presentes em cada configuração" e `testes-manuais/025-linha-do-tempo.md`
 - [x] 8. Passo manual: coletar de novo o `fabricaTransparencia` e perguntar o histórico no chat (parou no risco da busca; o humano escolheu registrar a limitação, 2026-10-25)
-- [ ] 9. Refazer o passo manual com "Como foi o desenvolvimento do projeto ao longo do tempo?" e conferir meses, citação, link do período e data ao reabrir a conversa
+- [x] 9. Refazer o passo manual com "Como foi o desenvolvimento do projeto ao longo do tempo?" e conferir meses, citação, link do período e data ao reabrir a conversa
 
 ## Verificação
 

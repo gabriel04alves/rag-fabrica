@@ -33,4 +33,19 @@ Passo manual da [SPEC-025](../specs/ativas/025-linha-do-tempo.md), no `fabricade
 | O que mudou no projeto ao longo do tempo? | 6º | 0,273 | 0,276 |
 | Mostre a linha do tempo do projeto | 1º | 0,229 | 0,299 |
 
+## Resultado (2026-10-25, segunda rodada): passou com a pergunta mais longa
+
+App local em `RAG_LOGIN=local` (só no processo), mesmo índice (SHA `d388e5a`). Pergunta: "Como foi o desenvolvimento do projeto ao longo do tempo?" (consulta 55).
+
+- **Cobertura:** a resposta vai de março de 2024 a novembro de 2025, em ordem cronológica, por período. O primeiro e o último mês batem com o `git log` (2024-03-25 e 2025-11-22).
+- **Contagem:** as contagens mensais citadas (3, 14, 37, 20, 7, 6, 3, 1, 10 em 2024; 5 e 10 em 2025) são as do `git log --remotes --no-merges` por mês.
+- **Citação:** a fonte [1] é a linha do tempo, com o rótulo "linha do tempo, 2024-03 a 2025-11". As outras fontes (issue, commit e PRs) mostram a data no rótulo.
+- **Link:** `.../commits/d388e5a…?since=2024-03-01&until=2025-11-30`. O GitHub respeita o filtro: com `since=2024-09-01&until=2024-10-31` a página lista só dois commits (2024-10-31 e 2024-09-08). O seletor de datas da página continua dizendo "All time"; é só o rótulo.
+- **Data ao reabrir:** a conversa reaberta pela barra lateral mostra as mesmas oito fontes com data.
+- **Custo:** a geração demorou cerca de 5 minutos, provavelmente espera por cota do Gemini; a busca em si foi rápida.
+
+A formulação curta "Qual o histórico do projeto?" segue com a limitação da primeira rodada.
+
+## Primeira rodada
+
 Pelos Riscos da spec, o passo parou e a decisão voltou ao humano. **Decisão (2026-10-25): a limitação fica registrada**, sem contexto fixo. O passo 3 passa a usar "Como foi o desenvolvimento do projeto ao longo do tempo?" (tarefa 9 da spec); repetir "Qual o histórico do projeto?" depois da busca híbrida (SPEC-020). O link do período e a data ao reabrir a conversa ainda não foram conferidos no navegador.
