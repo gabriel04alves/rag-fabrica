@@ -125,9 +125,13 @@ class GeradorGemini:
         self._cliente = cliente
         self._espera = espera
 
-    def gerar(self, instrucoes: str, conteudo: str, modelo: str, temperatura: float) -> Geracao:
+    def gerar(
+        self, instrucoes: str, conteudo: str, modelo: str, temperatura: float, formato_json: bool = False
+    ) -> Geracao:
         config = types.GenerateContentConfig(
-            system_instruction=instrucoes, temperature=temperatura
+            system_instruction=instrucoes,
+            temperature=temperatura,
+            response_mime_type="application/json" if formato_json else None,
         )
         resposta = _com_repeticao(
             lambda: self._cliente.models.generate_content(

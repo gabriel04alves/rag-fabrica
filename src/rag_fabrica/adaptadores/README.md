@@ -1,0 +1,16 @@
+# `adaptadores`
+
+Implementam as portas. É o único lugar com SDK externo, além da interface com o Streamlit (RNF01).
+
+| Arquivo | Porta | Tecnologia |
+| --- | --- | --- |
+| `chroma.py` | `IndiceVetorial` | ChromaDB local, uma collection por repositório e uma de documentos, com filtro por `tipo_fonte` (ADR-0003) |
+| `local.py` | `Embedder` | EmbeddingGemma 2 ou Harrier em CPU, com `sentence-transformers` (ADR-0023) |
+| `gemini.py` | `Embedder`, `Gerador` | Gemini API, com modo JSON (ADR-0020) |
+| `openai_compativel.py` | `Gerador` | Groq e Ollama pela API compatível com a OpenAI, só com `urllib`, repetição no 429 e no 5xx (ADR-0025) |
+| `modelos.py` | `SeletorModelos` | O mapa nível de esforço → gerador e `provedor:modelo`, montado pela composição |
+| `github.py` | `Organizacao`, `Rastreador`, `Identidades` | GraphQL do GitHub, com token só de leitura (ADR-0011, RNF05) |
+| `git.py` | `Coletor`, `Historico` | Clone completo na camada bruta (ADR-0009) |
+| `documentos.py` | `Extrator`, `ArmazemDocumentos` | Texto dos documentos enviados e o armazém em disco (RF04) |
+| [`sqlite/`](sqlite/README.md) | `Catalogo`, `Fila`, `Conversas`, `Perfis`, `Usuarios`, `Documentos`, `Feedbacks` | SQLite em WAL, com migrações (ADR-0008) |
+| `pseudonimo.py`, `relogio.py` | `Pseudonimizador`, `Relogio` | Id pseudônimo por HMAC (RNF04) e relógio do sistema |

@@ -10,6 +10,7 @@ from rag_fabrica.dominio.documentos import ORIGEM_DOCUMENTOS, ROTA_DOCUMENTO
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
 if TYPE_CHECKING:
+    from rag_fabrica.dominio.agentes import Etapa
     from rag_fabrica.dominio.inventario import Ramo
 
 
@@ -342,6 +343,7 @@ class Trecho:
 
     chunk: Chunk
     distancia: float
+    agente: str = ""  # no modo multiagente, o especialista que o recuperou (SPEC-039)
 
 
 class OrigemAbstencao(StrEnum):
@@ -395,3 +397,11 @@ class Consulta:
     projeto: str | None = None  # o nome na hora da consulta: projetos podem ser renomeados
     conversa_id: int | None = None
     pergunta_reescrita: str | None = None  # a pergunta autônoma que foi à busca (RF06)
+    # Desde a SPEC-039: o modo que respondeu e o rastro do modo multiagente (RNF03).
+    modo: str | None = None  # um `ModoResposta`
+    plano: dict[str, Any] | None = None
+    veredito: str | None = None  # uma `SituacaoVeredito`
+    chamadas: int | None = None
+    instrucoes_hash: str | None = None
+    marcas_gerais: int | None = None  # marcas [geral] da resposta (ADR-0026)
+    etapas: list["Etapa"] = field(default_factory=list)

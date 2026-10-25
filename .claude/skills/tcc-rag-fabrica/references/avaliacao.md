@@ -84,6 +84,7 @@ Pendente com o orientador: depende de o comitê de ética dispensar a submissão
 - **Comparação de embeddings:** responde qual representação é melhor, não a pergunta de pesquisa, e dobraria a indexação.
 - **Chunking AST × janela:** a escolha se justifica pela literatura, sem experimento próprio.
 - **Busca híbrida (BM25 + vetorial):** bônus. Só entra se o núcleo fechar até 25/10, usando FTS5 no mesmo SQLite e sem refazer os embeddings.
-- **Comparação com agentes autônomos:** descartada em definitivo.
+- **Comparação com agentes autônomos:** descartada em definitivo. A ablação do modo multiagente (SPEC-037) compara modos do mesmo sistema, com o mesmo `responder` (RF19), e não é comparação com agentes.
+- **Modo multiagente e as métricas:** a resposta aberta do modo multiagente marca o conhecimento do modelo com `[geral]` (ADR-0026). A SPEC-011 decide se essas frases saem antes do juiz da fidelidade; a taxa de abstenção continua medida pela marca `abstencao`, que vale nos dois modos.
 
 Os resultados são descritivos, não inferenciais: a amostra é pequena e o objetivo é caracterizar, não provar causalidade.

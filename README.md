@@ -28,10 +28,45 @@ flowchart LR
     adapt --> sqlite[(SQLite WAL)]
     adapt --> disco[(Disco: camada bruta)]
     adapt --> gemini[[Gemini API]]
+    adapt --> groq[[Groq e Ollama<br/>API compatível com a OpenAI]]
     adapt --> github[[GitHub API + git]]
 ```
 
 Só o worker escreve no índice; o app e a CLI só leem. Detalhes em [`docs/arquitetura/visao-geral.md`](docs/arquitetura/visao-geral.md).
+
+## Fluxo de uma pergunta
+
+Do que o usuário digita no chat até a resposta com fontes. Com `MODO_MULTIAGENTE=on`, o padrão, a resposta passa por um orquestrador, por especialistas por classe de ativo, por um compositor e por um verificador. Com `off`, uma busca e uma chamada respondem, como antes (o modo simples).
+
+```mermaid
+flowchart TB
+    u["Usuário pergunta no chat"] --> p["Perguntar: confere dono da conversa e permissão do projeto (ADR-0016)"]
+    p --> h{"Há histórico na conversa?"}
+    h -- sim --> rw["Reescrita: pergunta autônoma para a busca (leve)"]
+    h -- não --> o
+    rw --> o["Orquestrador: plano em JSON com especialistas, subperguntas, mapa e histórico (leve)"]
+    o -- "plano inválido" --> s["Modo simples: uma busca e uma chamada (modelo do perfil)"]
+    o --> b["Núcleo busca por classe no ChromaDB, com o embedder local; mapa e linha do tempo quando o plano pede"]
+    b -- "nada abaixo do limiar" --> ab["Compositor sem evidência: diz que não achou, ensina o geral com [geral] e sugere quem trabalhou perto"]
+    b --> e["Especialistas em paralelo (médio): código A1, documentação A2/A4, porquê A3, autoria A5"]
+    e --> c["Compositor (forte): resposta didática com [n] para a Fábrica e [geral] para o conhecimento do modelo"]
+    c --> v["Verificador (médio): confere cada afirmação contra os trechos; pode pedir uma revalidação"]
+    v --> f["Núcleo: renumera as citações contra o que foi recuperado, mascara segredos e monta as fontes"]
+    s --> f
+    ab --> r
+    f --> r["Registro em consultas e consultas_etapas; resposta no chat com fontes clicáveis e o selo 'conhecimento geral'"]
+```
+
+1. **Entrada:** o caso de uso `Perguntar` confere que a conversa é do usuário e que o projeto está liberado para ele. O escopo é o da conversa: os repositórios escolhidos e os documentos do projeto. Os agentes nunca escolhem o repositório.
+2. **Reescrita:** com histórico, uma chamada leve transforma a pergunta numa pergunta autônoma para a busca (RF06).
+3. **Plano:** o orquestrador lê a pergunta como dado e devolve, em JSON, que especialistas acionar e a subpergunta de cada um. Se o plano vier inválido, a pergunta segue o modo simples.
+4. **Busca:** o núcleo executa as ferramentas de leitura. É uma busca vetorial por classe, com o embedder local e k vagas por especialista. O mapa do repositório e a linha do tempo entram como contexto quando o plano pede. Sem trecho abaixo do limiar do perfil, a resposta é abstenção (RF14).
+5. **Análise:** cada especialista lê só os trechos da sua classe e devolve a sua parte com citações. A falha de um especialista não derruba os outros.
+6. **Composição:** o compositor junta as partes numa resposta didática. Cada afirmação diz de onde veio: `[n]` para o material da Fábrica e `[geral]` para o conhecimento do modelo (ADR-0026).
+7. **Verificação:** o verificador confere a resposta contra os trechos citados. Uma vez por pergunta, ele pode pedir a um especialista uma busca dirigida para revalidar.
+8. **Saída:** o núcleo renumera as citações contra o que os agentes recuperaram, o que impede fonte inventada (RF12). A autoria aparece pelo handle (RF13), e os segredos saem mascarados (RF18). A consulta é registrada com o modo, o plano, o veredito e uma linha por chamada ao LLM.
+
+O teto é de 9 chamadas ao LLM por pergunta (ADR-0025). O fluxograma detalhado, com o modelo, a ferramenta e o módulo de cada etapa, está em [`docs/arquitetura/modelos.md`](docs/arquitetura/modelos.md). Cada pacote de `src/rag_fabrica/` tem um README curto, a partir de [`src/rag_fabrica/README.md`](src/rag_fabrica/README.md). No app, o admin acompanha cada passo ao vivo pelo "Modo desenvolvedor", em Configurações.
 
 ## Stack
 

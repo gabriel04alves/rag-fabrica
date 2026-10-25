@@ -4,10 +4,12 @@ As convenções que elas seguem estão em `docs/arquitetura/interface.md`. Aqui 
 há regra de negócio: quem confere papel, permissão e dado é o núcleo (RNF01).
 """
 
+import re
 from collections.abc import Callable
 
 import streamlit as st
 
+from rag_fabrica.app import depurador
 from rag_fabrica.composicao import FUSO
 
 # Material Symbols por ação; o mesmo ícone para a mesma ação em todas as telas.
@@ -31,6 +33,16 @@ ICONES = {
     "vazio": ":material/inbox:",
     "ir": ":material/arrow_forward:",
 }
+
+# A marca de conhecimento do modelo vira um selo, diferente das citações, que são
+# números com link: não é fonte da Fábrica (ADR-0026, SPEC-039).
+SELO_GERAL = ":gray-badge[:material/school: conhecimento geral]"
+_MARCA_GERAL = re.compile(r"\[geral\]", re.IGNORECASE)
+
+
+def com_selos(texto: str) -> str:
+    return _MARCA_GERAL.sub(SELO_GERAL, texto)
+
 
 # Material Symbols por campo, no começo do rótulo: dizem do que o campo trata (SPEC-030, R8).
 CAMPOS = {
@@ -171,6 +183,7 @@ def configuracoes() -> None:
     st.caption(":material/settings: Configurações")
     for caminho, titulo, icone in PAGINAS_ADMIN:
         st.page_link(caminho, label=titulo, icon=icone)
+    depurador.interruptor()  # o modo desenvolvedor, para a sessão (SPEC-039)
 
 
 def menu_da_conta(nome: str, pode_sair: bool) -> None:

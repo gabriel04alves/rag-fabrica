@@ -222,6 +222,7 @@ class CatalogoSqlite(_Banco):
                 "autores": list(t.chunk.autores),
                 "distancia": t.distancia,
             }
+            | ({"agente": t.agente} if t.agente else {})
             | _do_documento(t.chunk)
             for t in consulta.trechos
         ]
@@ -245,8 +246,9 @@ class CatalogoSqlite(_Banco):
                      perfil_versao, embedder, resposta, fontes, fontes_citadas,
                      tokens_entrada, tokens_saida, erro, abstencao, projeto_id, projeto,
                      conversa_id, pergunta_reescrita, origem_abstencao,
-                     embedder_revisao, embedder_dimensao)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     embedder_revisao, embedder_dimensao, modo, plano, veredito, chamadas,
+                     instrucoes_hash, marcas_gerais)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     consulta.criada_em.isoformat(),
@@ -272,7 +274,29 @@ class CatalogoSqlite(_Banco):
                     resposta.origem_abstencao.value if resposta and resposta.origem_abstencao else None,
                     consulta.embedder_revisao,
                     consulta.embedder_dimensao,
+                    consulta.modo,
+                    json.dumps(consulta.plano, ensure_ascii=False) if consulta.plano is not None else None,
+                    consulta.veredito,
+                    consulta.chamadas,
+                    consulta.instrucoes_hash,
+                    consulta.marcas_gerais,
                 ),
+            )
+            conexao.executemany(
+                """
+                INSERT INTO consultas_etapas
+                    (consulta_id, ordem, papel, esforco, modelo, situacao, tokens_entrada,
+                     tokens_saida, latencia_ms, trechos, erro)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                [
+                    (
+                        cursor.lastrowid, e.ordem, e.papel.value, e.esforco.value if e.esforco else None,
+                        e.modelo, e.situacao.value, e.tokens_entrada, e.tokens_saida, e.latencia_ms,
+                        e.trechos, e.erro,
+                    )
+                    for e in consulta.etapas
+                ],
             )
         return cursor.lastrowid
 

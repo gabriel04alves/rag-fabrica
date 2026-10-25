@@ -46,6 +46,10 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 
 - **2026-10-19:** a cota gratuita de geração do `gemini-3.8-flash` é de 20 chamadas por dia, por projeto e modelo (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`). Acima dela, o 429 traz um `retryDelay` de horas. Com a reescrita, uma pergunta de acompanhamento gasta 2 chamadas: uma verificação com uns 10 passos manuais já esgota o dia (verificação da SPEC-008).
 
+- **2026-10-25:** a Groq tira modelos do ar sem aviso no código: o `llama-3.1-8b-instant` passou a responder 404. Antes de fixar um modelo em teste ou no `.env`, liste os da conta com `GET https://api.groq.com/openai/v1/models` (com a chave no cabeçalho). Em 2026-10-25, os de texto eram `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, `qwen/qwen3.8-27b` e `allam-2-7b`; o teste de integração usa o `openai/gpt-oss-20b`, que aceita o modo JSON (SPEC-039).
+- **2026-10-25:** a Groq limita cada modelo por minuto e por dia, em requisições (RPM, RPD) e em tokens (TPM, TPD, com tetos separados de entrada e saída). A página pública ([Rate Limits](https://console.groq.com/docs/rate-limits)) não mostra mais os números do plano gratuito; os valores da conta ficam em Settings › Limits do console. No modo multiagente, os especialistas em paralelo somam tokens no mesmo minuto: o 429 traz `Retry-After`, que o `GeradorOpenAICompativel` respeita até 60 s. Conferir os limites da conta no passo manual da SPEC-039 e registrar aqui.
+- **2026-10-25:** o modo JSON das APIs compatíveis com a OpenAI (`response_format: {"type": "json_object"}`) pede que a palavra "JSON" apareça nas mensagens; as instruções do orquestrador e do verificador a trazem (SPEC-039).
+
 ## Processo
 
 - **2026-10-20:** `uv run pytest -q | tail -1 && git commit` faz o commit mesmo com teste falhando: o código de saída da linha é o do `tail`. Use `set -o pipefail` antes, ou rode o pytest sem pipe (SPEC-014, tarefa 2).
@@ -55,3 +59,10 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 - **2026-10-22:** o `st.dataframe` do Streamlit 1.66 mostra "None" na célula vazia em qualquer tipo (texto, `Int64`, `datetime64`), e o `column_config` não tem opção para outro texto. Trocar o vazio por "—" numa coluna de número ou data faz o Arrow cair para texto, com um `ArrowInvalid` no log; converta a coluna de propósito, como em `interface.tabela`. O tema não tem tamanho de fonte só para a barra lateral (`theme.sidebar` aceita cores, fonte e `paddingTop`); a diretiva `:small[...]` no rótulo reduz o texto. O eixo de data do `st.bar_chart` sai em inglês; um `st.altair_chart` com `axis=altair.Axis(format="%d/%m")` evita nomes de dia e mês (SPEC-030).
 - **2026-10-22:** com `uv run streamlit run` aberto, uma mudança em `app/interface.py` só vale depois de reiniciar o app: as páginas rodam de novo, mas o módulo importado fica em memória e o `main.py` novo falha com `ImportError` de um nome que ele ainda não tem (SPEC-030).
 
+
+## Cotas gratuitas de geração (2026-10-25)
+
+- Na Gemini, a cota gratuita diária é por projeto **e por modelo**: o `gemini-3.8-flash` tem 20 requisições por dia, mas o 3.6, o 3.5 e os flash-lite têm cotas separadas. Distribuir os papéis entre versões multiplica a cota.
+- `gemini-2.5-flash` e `gemini-2.5-flash-lite` saíram da API (404).
+- Na Groq gratuita, os modelos de texto têm 1.000 requisições por dia e 8.000 tokens por minuto, cada um. Os limites vêm nos cabeçalhos `x-ratelimit-limit-requests` e `x-ratelimit-limit-tokens` de qualquer resposta. O `llama-3.1-8b-instant` não está mais na lista.
+- O `openai/gpt-oss-20b` gasta centenas de tokens de raciocínio até numa resposta curta, e isso conta nos 8.000 por minuto.

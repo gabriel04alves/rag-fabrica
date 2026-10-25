@@ -66,13 +66,24 @@ class IndiceChroma:
             pass
 
     def buscar(
-        self, colecao: str, vetor: list[float], k: int, documentos: Sequence[int] | None = None
+        self,
+        colecao: str,
+        vetor: list[float],
+        k: int,
+        documentos: Sequence[int] | None = None,
+        tipos: Sequence[TipoFonte] | None = None,
     ) -> list[Trecho]:
-        filtro = None
+        condicoes = []
         if documentos is not None:
             if not documentos:
                 return []
-            filtro = {"documento_id": {"$in": list(documentos)}}
+            condicoes.append({"documento_id": {"$in": list(documentos)}})
+        if tipos is not None:
+            if not tipos:
+                return []
+            condicoes.append({"tipo_fonte": {"$in": [t.value for t in tipos]}})
+        # O Chroma recusa `$and` com uma condição só.
+        filtro = {"$and": condicoes} if len(condicoes) > 1 else (condicoes[0] if condicoes else None)
         resultado = self._collection(colecao).query(
             query_embeddings=[vetor],
             n_results=k,
@@ -90,8 +101,11 @@ class IndiceChroma:
         ]
 
     def mapa(self, colecao: str) -> list[Chunk]:
+        return self.por_tipo(colecao, TipoFonte.MAPA)
+
+    def por_tipo(self, colecao: str, tipo: TipoFonte) -> list[Chunk]:
         resultado = self._collection(colecao).get(
-            where={"tipo_fonte": TipoFonte.MAPA.value}, include=["documents", "metadatas"]
+            where={"tipo_fonte": tipo.value}, include=["documents", "metadatas"]
         )
         chunks = [_chunk(t, m) for t, m in zip(resultado["documents"], resultado["metadatas"], strict=True)]
         return sorted(chunks, key=lambda c: c.linha_inicial)

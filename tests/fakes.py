@@ -209,14 +209,18 @@ class IndiceFalso:
         self.colecoes[colecao] = outros + list(zip(chunks, vetores, strict=True))
 
     def mapa(self, colecao) -> list[Chunk]:
-        chunks = [c for c, _ in self.colecoes.get(colecao, []) if c.tipo_fonte is TipoFonte.MAPA]
+        return self.por_tipo(colecao, TipoFonte.MAPA)
+
+    def por_tipo(self, colecao, tipo) -> list[Chunk]:
+        chunks = [c for c, _ in self.colecoes.get(colecao, []) if c.tipo_fonte is tipo]
         return sorted(chunks, key=lambda c: c.linha_inicial)
 
-    def buscar(self, colecao, vetor, k, documentos=None) -> list[Trecho]:
+    def buscar(self, colecao, vetor, k, documentos=None, tipos=None) -> list[Trecho]:
         trechos = [
             Trecho(c, 1.0 - sum(a * b for a, b in zip(v, vetor, strict=True)))
             for c, v in self.colecoes.get(colecao, [])
-            if documentos is None or c.documento_id in documentos
+            if (documentos is None or c.documento_id in documentos)
+            and (tipos is None or c.tipo_fonte in tipos)
         ]
         return sorted(trechos, key=lambda t: t.distancia)[:k]
 
@@ -226,9 +230,13 @@ class GeradorFalso:
         self.resposta = resposta
         self.erro: Exception | None = None
         self.chamadas: list[tuple[str, str, str, float]] = []
+        self.formatos_json: list[bool] = []
 
-    def gerar(self, instrucoes: str, conteudo: str, modelo: str, temperatura: float) -> Geracao:
+    def gerar(
+        self, instrucoes: str, conteudo: str, modelo: str, temperatura: float, formato_json: bool = False
+    ) -> Geracao:
         self.chamadas.append((instrucoes, conteudo, modelo, temperatura))
+        self.formatos_json.append(formato_json)
         if self.erro:
             raise self.erro
         return Geracao(self.resposta, tokens_entrada=100, tokens_saida=20)
@@ -640,3 +648,26 @@ class ExtratorFalso:
             texto = texto.removeprefix("%PDF-")
             return [Parte(n, p, pagina=n) for n, p in enumerate(texto.split("\f"), start=1)]
         return [Parte(1, texto)]
+
+
+class SeletorFalso:
+    """O mapa esforço → modelo; o nível ausente usa o modelo do perfil."""
+
+    def __init__(self, escolhas: dict | None = None):
+        self.escolhas = escolhas or {}
+
+    def para(self, esforco):
+        return self.escolhas.get(esforco)
+
+
+class ObservadorFalso:
+    """Guarda os eventos do modo desenvolvedor, na ordem em que chegam."""
+
+    def __init__(self, erro: Exception | None = None):
+        self.eventos = []
+        self.erro = erro
+
+    def __call__(self, evento) -> None:
+        self.eventos.append(evento)
+        if self.erro:
+            raise self.erro

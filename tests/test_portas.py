@@ -31,6 +31,8 @@ from tests import fakes
         (fakes.ArmazemFalso(), portas.ArmazemDocumentos),
         (fakes.ExtratorFalso(), portas.Extrator),
         (fakes.FeedbacksFalsos(fakes.CatalogoFalso()), portas.Feedbacks),
+        (fakes.SeletorFalso(), portas.SeletorModelos),
+        (fakes.ObservadorFalso(), portas.Observador),
     ],
 )
 def test_fake_cumpre_a_porta(fake, porta):
@@ -109,3 +111,22 @@ def test_catalogo_falso_lista_consultas_desde_uma_data():
     assert registrada.abstencao is True
     assert registrada.origem_abstencao is OrigemAbstencao.LIMIAR
     assert (registrada.projeto_id, registrada.projeto) == (1, "Portal")
+
+
+def test_gerador_falso_registra_o_pedido_de_json():
+    gerador = fakes.GeradorFalso("{}")
+
+    gerador.gerar("i", "c", "m", 0.0)
+    gerador.gerar("i", "c", "m", 0.0, formato_json=True)
+
+    assert gerador.formatos_json == [False, True]
+
+
+def test_indice_falso_filtra_por_tipo_de_fonte():
+    indice = fakes.IndiceFalso()
+    codigo = fakes.chunk("a.py", "login")
+    issue = fakes.chunk("issues/1", "login", fakes.ClasseAtivo.RACIOCINIO, fakes.TipoFonte.ISSUE)
+    indice.substituir("c", [codigo, issue], [[1.0], [1.0]])
+
+    assert [t.chunk for t in indice.buscar("c", [1.0], 5, tipos=[fakes.TipoFonte.ISSUE])] == [issue]
+    assert indice.por_tipo("c", fakes.TipoFonte.CODIGO) == [codigo]

@@ -349,3 +349,67 @@ def test_nome_de_modelo_de_embedding_so_nos_adaptadores_e_na_composicao():
         and any(n in arquivo.read_text().lower() for n in nomes)
     ]
     assert achados == []
+
+
+def test_modo_multiagente_ligado_por_padrao_e_desligado_por_off(tmp_path):
+    from rag_fabrica.dominio.agentes import ModoResposta
+
+    ligado = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\n"))
+    assert ligado.responder._modo is ModoResposta.MULTIAGENTE
+
+    desligado = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\nMODO_MULTIAGENTE=off\n"))
+    assert desligado.responder._modo is ModoResposta.SIMPLES
+
+
+def test_modo_multiagente_invalido_e_recusado(tmp_path):
+    with pytest.raises(composicao.ConfiguracaoInvalida, match="MODO_MULTIAGENTE aceita on ou off"):
+        _config_app(tmp_path, "MODO_MULTIAGENTE=talvez\n")
+
+
+def test_esforco_de_cada_nivel_vira_provedor_e_modelo(tmp_path):
+    from rag_fabrica.adaptadores.openai_compativel import GeradorOpenAICompativel
+    from rag_fabrica.dominio.agentes import Esforco
+
+    config = _config_app(
+        tmp_path,
+        "GEMINI_MODELO_GERADOR=m\nRAG_MODELO_LEVE=groq:llama-leve\nRAG_MODELO_MEDIO=ollama:qwen-medio\nGROQ_API_KEY=gsk_x\n"
+        "OLLAMA_URL=http://ollama:11434/v1\n",
+    )
+    seletor = composicao.montar_app(config).responder._seletor
+
+    leve, medio = seletor.para(Esforco.LEVE), seletor.para(Esforco.MEDIO)
+    assert (leve.modelo, leve.identificador) == ("llama-leve", "groq:llama-leve")
+    assert isinstance(leve.gerador, GeradorOpenAICompativel)
+    assert (medio.modelo, medio.identificador) == ("qwen-medio", "ollama:qwen-medio")
+    assert medio.gerador._url == "http://ollama:11434/v1/chat/completions"
+    assert seletor.para(Esforco.FORTE) is None  # o modelo do perfil, na Gemini
+
+
+def test_esforco_na_gemini_usa_o_mesmo_gerador(tmp_path):
+    from rag_fabrica.adaptadores.gemini import GeradorGemini
+    from rag_fabrica.dominio.agentes import Esforco
+
+    servicos = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\nRAG_MODELO_FORTE=gemini:flash-x\n"))
+
+    forte = servicos.responder._seletor.para(Esforco.FORTE)
+    assert isinstance(forte.gerador, GeradorGemini) and forte.gerador is servicos.responder._gerador
+    assert forte.identificador == "gemini:flash-x"
+
+
+@pytest.mark.parametrize("valor", ["llama", "openai:gpt", "groq:", ":x"])
+def test_modelo_mal_escrito_diz_a_variavel_sem_o_valor(tmp_path, valor):
+    with pytest.raises(composicao.ConfiguracaoInvalida) as erro:
+        _config_app(tmp_path, f"RAG_MODELO_MEDIO={valor}\n")
+    assert str(erro.value) == (
+        "RAG_MODELO_MEDIO aceita gemini:<modelo>, groq:<modelo>, ollama:<modelo> (veja o .env.example)"
+    )
+
+
+def test_groq_sem_chave_diz_o_que_falta(tmp_path):
+    with pytest.raises(composicao.ConfiguracaoInvalida, match="GROQ_API_KEY .* RAG_MODELO_LEVE"):
+        _config_app(tmp_path, "RAG_MODELO_LEVE=groq:llama\n")
+
+
+def test_chave_da_groq_nao_aparece_no_repr(tmp_path):
+    config = _config_app(tmp_path, "RAG_MODELO_LEVE=groq:llama\nGROQ_API_KEY=gsk_segredo\n")
+    assert "gsk_segredo" not in repr(config)

@@ -11,7 +11,7 @@ outro projeto. Os documentos indexados do projeto entram a cada pergunta
 from collections.abc import Sequence
 from dataclasses import replace
 
-from rag_fabrica.aplicacao.acesso import exigir_permissao
+from rag_fabrica.aplicacao.acesso import exigir_admin, exigir_permissao
 from rag_fabrica.aplicacao.responder import Responder
 from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.dominio import (
@@ -25,7 +25,7 @@ from rag_fabrica.dominio import (
     Resposta,
     Usuario,
 )
-from rag_fabrica.portas import Catalogo, Conversas, Documentos, Pseudonimizador, Relogio
+from rag_fabrica.portas import Catalogo, Conversas, Documentos, Observador, Pseudonimizador, Relogio
 
 
 def _projeto(catalogo: Catalogo, projeto_id: int) -> Projeto | None:
@@ -102,6 +102,7 @@ class Perguntar:
     """Responde dentro da conversa e grava a pergunta e a resposta.
 
     Se a resposta falha, nada vai para o histórico; a falha fica em `consultas`.
+    O observador do modo desenvolvedor é só do admin, conferido aqui (RF11, SPEC-039).
     """
 
     def __init__(
@@ -120,7 +121,11 @@ class Perguntar:
         self._pseudonimizador = pseudonimizador
         self._relogio = relogio
 
-    def __call__(self, usuario: Usuario, conversa_id: int, pergunta: str) -> Resposta:
+    def __call__(
+        self, usuario: Usuario, conversa_id: int, pergunta: str, observador: Observador | None = None
+    ) -> Resposta:
+        if observador is not None:
+            exigir_admin(usuario)
         conversa = _da_pessoa(self._conversas, self._pseudonimizador, usuario, conversa_id)
         projeto = _projeto(self._catalogo, conversa.projeto_id)
         if projeto is None:
@@ -134,7 +139,9 @@ class Perguntar:
         historico = self._conversas.mensagens(conversa.id)
         perguntada_em = self._relogio.agora()
         documentos = self._documentos.listar(projeto.id) if self._documentos else []
-        resposta = self._responder(usuario, pergunta, escopo, historico, projeto, conversa.id, documentos)
+        resposta = self._responder(
+            usuario, pergunta, escopo, historico, projeto, conversa.id, documentos, observador=observador
+        )
         gravada = replace(resposta, texto=sem_segredos(resposta.texto))
         self._conversas.acrescentar(
             conversa.id,

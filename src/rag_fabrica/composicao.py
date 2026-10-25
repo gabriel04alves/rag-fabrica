@@ -20,6 +20,8 @@ from rag_fabrica.adaptadores.documentos import ArmazemEmDisco, ExtratorDocumento
 from rag_fabrica.adaptadores.gemini import EmbedderGemini, GeradorGemini, cliente_gemini
 from rag_fabrica.adaptadores.git import ColetorGit
 from rag_fabrica.adaptadores.local import EmbedderEmbeddingGemma, EmbedderHarrier
+from rag_fabrica.adaptadores.modelos import SeletorModelosFixo
+from rag_fabrica.adaptadores.openai_compativel import URL_GROQ, URL_OLLAMA, GeradorOpenAICompativel
 from rag_fabrica.adaptadores.pseudonimo import PseudonimizadorHmac
 from rag_fabrica.adaptadores.relogio import RelogioSistema
 from rag_fabrica.adaptadores.sqlite import (
@@ -85,7 +87,8 @@ from rag_fabrica.aplicacao.usuarios import (
     SemearAdmins,
 )
 from rag_fabrica.dominio import Papel, Usuario
-from rag_fabrica.portas import Embedder
+from rag_fabrica.dominio.agentes import Esforco, ModoResposta
+from rag_fabrica.portas import Embedder, Gerador, ModeloEscolhido
 
 CHAVES = (
     "GEMINI_API_KEY",
@@ -101,7 +104,20 @@ CHAVES = (
     "RAG_URL_PUBLICA",
     "RAG_ADMINS",
     "RAG_EMBEDDER",
+    "MODO_MULTIAGENTE",
+    "RAG_MODELO_LEVE",
+    "RAG_MODELO_MEDIO",
+    "RAG_MODELO_FORTE",
+    "GROQ_API_KEY",
+    "OLLAMA_URL",
 )
+
+# O modelo de cada nível de esforço do modo multiagente, como `provedor:modelo` (ADR-0025).
+VARIAVEIS_ESFORCO = {
+    Esforco.LEVE: "RAG_MODELO_LEVE",
+    Esforco.MEDIO: "RAG_MODELO_MEDIO",
+    Esforco.FORTE: "RAG_MODELO_FORTE",
+}
 
 
 # O dia do painel de uso é o de Araquari; o banco grava em UTC (SPEC-013).
@@ -138,6 +154,14 @@ class TipoEmbedder(StrEnum):
     GEMINI = "gemini"  # o índice antigo, guardado para a SPEC-033
 
 
+class Provedor(StrEnum):
+    """Provedores de geração; os compatíveis com a OpenAI entram pelo mesmo adaptador."""
+
+    GEMINI = "gemini"
+    GROQ = "groq"
+    OLLAMA = "ollama"
+
+
 class ModoLogin(StrEnum):
     GOOGLE = "google"
     LOCAL = "local"  # sem login: todo acesso é o admin local, só nesta máquina
@@ -160,6 +184,11 @@ class Configuracao:
     url_publica: str | None = None
     admins: tuple[str, ...] = ()
     embedder: TipoEmbedder = TipoEmbedder.EMBEDDINGGEMMA
+    modo_multiagente: bool = True  # ligado por padrão na branch do spin-off (SPEC-039)
+    # `provedor:modelo` por nível; o nível ausente usa o modelo do perfil, na Gemini.
+    modelos: dict[Esforco, str] = field(default_factory=dict)
+    groq_api_key: str | None = field(default=None, repr=False)
+    ollama_url: str = URL_OLLAMA
 
 
 @dataclass(frozen=True)
@@ -239,6 +268,16 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
     except ValueError:
         opcoes = ", ".join(t.value for t in TipoEmbedder)
         raise ConfiguracaoInvalida(f"RAG_EMBEDDER aceita {opcoes} (veja o .env.example)") from None
+    modo = valores.get("MODO_MULTIAGENTE", "on").strip().lower()
+    if modo not in ("on", "off"):
+        raise ConfiguracaoInvalida("MODO_MULTIAGENTE aceita on ou off (veja o .env.example)")
+    modelos = {esforco: _modelo(valores, variavel) for esforco, variavel in VARIAVEIS_ESFORCO.items()}
+    modelos = {esforco: modelo for esforco, modelo in modelos.items() if modelo}
+    if any(m.startswith(f"{Provedor.GROQ}:") for m in modelos.values()) and "GROQ_API_KEY" not in valores:
+        usadas = [VARIAVEIS_ESFORCO[e] for e, m in modelos.items() if m.startswith(f"{Provedor.GROQ}:")]
+        raise ConfiguracaoInvalida(
+            f"Defina GROQ_API_KEY no .env para usar a Groq em {', '.join(usadas)} (veja o .env.example)"
+        )
     return Configuracao(
         gemini_api_key=valores["GEMINI_API_KEY"],
         modelo_gerador=valores.get("GEMINI_MODELO_GERADOR"),
@@ -253,7 +292,38 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
         url_publica=valores.get("RAG_URL_PUBLICA"),
         admins=tuple(e.strip() for e in valores.get("RAG_ADMINS", "").split(",") if e.strip()),
         embedder=embedder,
+        modo_multiagente=modo == "on",
+        modelos=modelos,
+        groq_api_key=valores.get("GROQ_API_KEY"),
+        ollama_url=valores.get("OLLAMA_URL", URL_OLLAMA),
     )
+
+
+def _modelo(valores: dict[str, str], variavel: str) -> str | None:
+    """`provedor:modelo` validado; a mensagem diz a variável, nunca o valor (RNF05)."""
+    valor = valores.get(variavel, "").strip()
+    if not valor:
+        return None
+    provedor, _, modelo = valor.partition(":")
+    if provedor.strip().lower() not in {p.value for p in Provedor} or not modelo.strip():
+        opcoes = ", ".join(f"{p.value}:<modelo>" for p in Provedor)
+        raise ConfiguracaoInvalida(f"{variavel} aceita {opcoes} (veja o .env.example)")
+    return f"{provedor.strip().lower()}:{modelo.strip()}"
+
+
+def _seletor(config: Configuracao, gemini: Gerador) -> SeletorModelosFixo:
+    """O mapa esforço → modelo do `.env`, com um gerador por provedor (ADR-0025)."""
+    geradores: dict[str, Gerador] = {Provedor.GEMINI: gemini}
+    escolhas: dict[Esforco, ModeloEscolhido] = {}
+    for esforco, identificador in config.modelos.items():
+        provedor, _, modelo = identificador.partition(":")
+        if provedor not in geradores:
+            if provedor == Provedor.GROQ:
+                geradores[provedor] = GeradorOpenAICompativel(URL_GROQ, config.groq_api_key, Provedor.GROQ)
+            else:
+                geradores[provedor] = GeradorOpenAICompativel(config.ollama_url, None, Provedor.OLLAMA)
+        escolhas[esforco] = ModeloEscolhido(geradores[provedor], modelo, identificador)
+    return SeletorModelosFixo(escolhas)
 
 
 def _validar_login(config: Configuracao) -> None:
@@ -415,14 +485,18 @@ def montar_app(config: Configuracao) -> ServicosApp:
     feedbacks = FeedbacksSqlite(config.dir_dados / "catalogo.db")
     documentos = _documentos(config)
     armazem = _armazem(config)
+    gemini = GeradorGemini(cliente)
     responder = Responder(
         embedder=_embedder(config),
         indice=IndiceChroma(config.dir_dados / "chroma"),
-        gerador=GeradorGemini(cliente),
+        gerador=gemini,
         catalogo=catalogo,
         relogio=relogio,
         perfis=perfis,
         pseudonimizador=pseudonimizador,
+        # A flag troca o modo sem outra mudança de código; a avaliação herda o mesmo (RF19).
+        modo=ModoResposta.MULTIAGENTE if config.modo_multiagente else ModoResposta.SIMPLES,
+        seletor=_seletor(config, gemini),
     )
     return ServicosApp(
         responder=responder,
