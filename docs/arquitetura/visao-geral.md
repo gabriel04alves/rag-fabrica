@@ -181,6 +181,10 @@ flowchart TB
 
 Teto de 9 chamadas: reescrita, orquestrador, quatro especialistas, compositor, verificador e uma revalidação. Típico sem histórico: 5. Sem evidência: 2 (orquestrador e compositor). O plano inválido e a falha de todos os especialistas levam ao modo simples (`simples-por-falha`); a falha de um especialista tira só a parte dele; a falha do verificador entrega a resposta como `nao-verificada`. No chat, `[geral]` aparece como o selo "conhecimento geral", e as citações `[n]` seguem como links.
 
+### Modo desenvolvedor
+
+O admin acompanha cada passo de uma pergunta, nos dois modos. A porta `Observador` (`portas`) recebe um `EventoDepuracao` (`dominio/depuracao.py`) por passo: cada chamada ao LLM, avisada por `Chamadas` com as instruções, a entrada, a saída e a `Etapa`; cada busca, com os trechos (busca por classe, mapa, linha do tempo e revalidação); as decisões do fluxo (plano, modo simples por falha, sem evidência e veredito); e o fim, com o modo, as chamadas, o veredito, a latência e o desfecho. Entrada, saída, detalhe e erro saem com os segredos mascarados (RF18). O `Perguntar` só aceita o observador de admin (`exigir_admin`, RF11). A falha do observador é engolida, e a resposta e o registro são os mesmos com e sem ele. O rastro não vai para o banco: a interface o guarda na sessão (`app/depurador.py`). A pergunta roda numa thread e o observador da interface só enfileira, porque os especialistas o chamam de threads sem o contexto do Streamlit; o script desenha cada evento conforme sai da fila.
+
 ## Camadas de dados
 
 | Camada | Onde | Conteúdo |

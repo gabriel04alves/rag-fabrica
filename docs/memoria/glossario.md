@@ -18,6 +18,7 @@
 | Entrega | Unidade de trabalho do roadmap: uma spec, uma branch e um PR |
 | Escopo | Projeto, repositórios e documentos de uma conversa; fixo durante a conversa |
 | Fatia vertical | Primeira entrega que atravessa todas as camadas, de ingestão a resposta |
+| Modo desenvolvedor | Interruptor do admin em Configurações, para a sessão: o chat ganha à direita o depurador, que mostra cada passo da pergunta (buscas, agentes, entradas e saídas brutas, veredito) enquanto ela é respondida; o rastro fica só na sessão (SPEC-039) |
 | Modo local | `RAG_LOGIN=local`: o app sobe sem login, e todo acesso entra como o admin local (`admin-local`); só para a própria máquina, com aviso na tela (SPEC-014) |
 | Versão do documento | Cada arquivo enviado para o mesmo documento; a atual é a indexada, e as anteriores ficam em `documentos_versoes` para reproduzir consultas antigas (SPEC-016) |
 | Parte | Pedaço do documento enviado que a citação mostra: a página do PDF ou a seção (título mais próximo) do DOCX e do Markdown (SPEC-016) |

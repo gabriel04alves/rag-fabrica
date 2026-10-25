@@ -26,6 +26,14 @@ Passo manual da [SPEC-039](../specs/ativas/039-modo-multiagente.md), no app, com
 - No banco: `SELECT id, modo, veredito, chamadas, marcas_gerais, latencia_ms, plano FROM consultas ORDER BY id DESC LIMIT 6;` e `SELECT * FROM consultas_etapas WHERE consulta_id = <id> ORDER BY ordem;`. Nenhuma pergunta passa de 9 chamadas.
 - A impressão do humano: a resposta ficou melhor que a do modo simples? O custo (latência, cota) é aceitável?
 
+## Modo desenvolvedor
+
+1. Como admin, ligar "Modo desenvolvedor" em Configurações. O chat fica largo, com o depurador à direita.
+2. Fazer as perguntas 1 e 5 acima. Conferir que os passos aparecem durante a resposta, na ordem: orquestrador, plano, buscas por classe, especialistas, compositor, verificador e veredito. Na 5, conferir "Sem evidência".
+3. Abrir as abas Saída, Entrada e Instruções de um especialista: o texto é o bruto, sem segredo.
+4. Trocar de página e voltar: o interruptor segue ligado, e o seletor do depurador mostra as perguntas feitas.
+5. Entrar como usuário comum: sem interruptor e sem depurador.
+
 ## Resultado
 
 Pendente (`/verificar`).

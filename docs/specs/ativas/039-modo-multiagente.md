@@ -262,7 +262,7 @@ Cada tarefa é um commit e, quando é código, tem teste.
 - [x] 18. Depurador no núcleo: `EventoDepuracao`, porta `Observador` e `Chamadas` avisando cada chamada com entrada e saída mascaradas
 - [x] 19. Depurador nas estratégias: buscas, plano, veredito e fim avisados; `Responder` e `Perguntar` com o observador, só para admin (RF11)
 - [x] 20. Interface: interruptor "Modo desenvolvedor" em Configurações e painel à direita no chat, ao vivo, com o rastro na sessão (`AppTest`)
-- [ ] 21. Docs do modo desenvolvedor: `interface.md`, `visao-geral.md`, `glossario.md` e o roteiro do passo manual
+- [x] 21. Docs do modo desenvolvedor: `interface.md`, `visao-geral.md`, `glossario.md` e o roteiro do passo manual
 
 ## Verificação
 
