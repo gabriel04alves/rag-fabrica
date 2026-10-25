@@ -1,6 +1,6 @@
 # SPEC-032: Embedder local: EmbeddingGemma 2 em CPU, Harrier-0.6b como alternativa e reindexação
 
-- **Status:** Aprovada (2026-10-24)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF09 (modelo como configuração), RF02 (reindexação), RNF02, RNF03, RNF05, RNF07
 - **CBBs:** Suporte, B2
@@ -8,7 +8,7 @@
 - **Depende de:** ADR-0023 (aceito em 2026-10-24)
 - **Marco:** Melhoria das respostas (2026-10-26)
 - **Branch:** `feat/032-embedder-local`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#35](https://github.com/gabriel04alves/rag-fabrica/pull/35)
 
 ## Objetivo
 
