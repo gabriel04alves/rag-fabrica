@@ -33,4 +33,4 @@ Passo manual da [SPEC-025](../specs/ativas/025-linha-do-tempo.md), no `fabricade
 | O que mudou no projeto ao longo do tempo? | 6º | 0,273 | 0,276 |
 | Mostre a linha do tempo do projeto | 1º | 0,229 | 0,299 |
 
-Pelos Riscos da spec, o passo para aqui e a decisão volta ao humano: contexto fixo como o mapa, ou a limitação registrada. O link do período e a data ao reabrir a conversa ainda não foram conferidos no navegador.
+Pelos Riscos da spec, o passo parou e a decisão voltou ao humano. **Decisão (2026-10-25): a limitação fica registrada**, sem contexto fixo. O passo 3 passa a usar "Como foi o desenvolvimento do projeto ao longo do tempo?" (tarefa 9 da spec); repetir "Qual o histórico do projeto?" depois da busca híbrida (SPEC-020). O link do período e a data ao reabrir a conversa ainda não foram conferidos no navegador.

@@ -32,7 +32,7 @@ Perguntas sobre o histórico de um projeto ("como foi o desenvolvimento?", "o qu
 - [ ] Todo chunk da classe A3 tem a data nos metadados do Chroma, e o rótulo da fonte mostra a data, como "PR #8, 2024-05-15"; a fonte guardada na conversa mantém a data ao reabrir (teste).
 - [ ] No prompt, os trechos da classe A3 vão em ordem cronológica, e uma regra fixa nas `INSTRUCOES` pede resumo cronológico nas perguntas de histórico; o registro da consulta mantém a ordem da busca (teste).
 - [ ] A linha do tempo é da classe A3 (`raciocinio`), e por isso o filtro de classe da ablação "sem A3" (SPEC-010) a tira junto (teste).
-- [ ] A pergunta "qual o histórico do projeto?" sobre o `fabricaTransparencia` cobre do primeiro ao último mês com commits, citando a linha do tempo, e o link da citação abre a página de commits do período (passo manual descrito na Verificação).
+- [ ] A pergunta "como foi o desenvolvimento do projeto ao longo do tempo?" sobre o `fabricaTransparencia` cobre do primeiro ao último mês com commits, citando a linha do tempo, e o link da citação abre a página de commits do período (passo manual descrito na Verificação). Limitação aceita pelo humano: na formulação curta "qual o histórico do projeto?" a busca nem sempre traz a linha do tempo (Desvios e notas).
 - [ ] `uv run lint-imports` passa (RNF01).
 - [ ] Testes passam.
 
@@ -122,7 +122,8 @@ Por mês: commits em todos os ramos, PRs integrados e issues abertas e fechadas.
 - [x] 5. Ordem cronológica dos trechos A3 no contexto, sem mexer no registro (`test_responder.py`)
 - [x] 6. Regra fixa de resumo cronológico nas `INSTRUCOES`, com o hash novo (`test_prompt.py`)
 - [x] 7. Documentos: `visao-geral.md` (tipo de fonte, prata, fluxo da pergunta), `requisitos/funcionais.md` (RF12 e RF15), `glossario.md` (linha do tempo), pendência "Classes presentes em cada configuração" e `testes-manuais/025-linha-do-tempo.md`
-- [ ] 8. Passo manual: coletar de novo o `fabricaTransparencia`, perguntar o histórico no chat e conferir meses, citação e link
+- [x] 8. Passo manual: coletar de novo o `fabricaTransparencia` e perguntar o histórico no chat (parou no risco da busca; o humano escolheu registrar a limitação, 2026-10-25)
+- [ ] 9. Refazer o passo manual com "Como foi o desenvolvimento do projeto ao longo do tempo?" e conferir meses, citação, link do período e data ao reabrir a conversa
 
 ## Verificação
 
@@ -141,6 +142,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - **Segredo contado uma vez (implementação):** o título já é mascarado e contado no ativo da issue ou do PR; a linha do tempo mascara de novo sem somar ao total de `segredos_mascarados`.
 - **A3 sem data (implementação):** um trecho A3 de collection anterior à SPEC-025, sem `data`, vai para o fim das posições A3 no contexto.
 - **Passo manual parado (tarefa 8, 2026-10-25):** na pergunta do critério, a linha do tempo ficou em 9º lugar na busca (0,278, contra 0,277 do 8º), e a resposta (consulta 54) não a citou e começou em 2024-05, não em 2024-03. Nas perguntas "como foi o desenvolvimento…" e "o que mudou…", ela fica em 3º e 6º lugar. Pelos Riscos, a decisão volta ao humano: contexto fixo como o mapa, ou a limitação registrada. Detalhes em [`testes-manuais/025-linha-do-tempo.md`](../../testes-manuais/025-linha-do-tempo.md).
+- **Limitação registrada (decisão do humano, 2026-10-25):** a linha do tempo não vai para o contexto fixo, como o mapa. Em "qual o histórico do projeto?" ela pode ficar fora dos 8 trechos (9º lugar, por 0,001 de distância); em formulações mais longas ela entra (3º e 6º). O critério passou a usar a formulação que a recupera, e a tarefa 9 refaz o passo manual com ela. A busca híbrida (SPEC-020) pode melhorar o ranqueamento e deve repetir esta pergunta na verificação. Vale como limite no texto do TCC.
 - **Testes que contam ativos (implementação):** `test_ativos.py`, `test_ingerir.py`, `test_segredo_plantado.py` e `test_chat.py` passaram a contar a linha do tempo e a data no rótulo.
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
