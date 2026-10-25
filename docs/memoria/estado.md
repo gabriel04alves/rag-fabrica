@@ -30,13 +30,13 @@
 
 ## Próximo passo
 
-Roadmap revisado em 2026-10-22 (branch `docs/roadmap-2026-10-22`): ajuste na ferramenta (F1, F2) separado do método de avaliação (M), com o marco novo Melhoria das respostas (2026-10-26) antes do congelamento ([`specs/README.md`](../specs/README.md)).
+Roadmap revisado em 2026-10-25 (branch `docs/roadmap-2026-10-25`): o modo multiagente (SPEC-039, orquestrador e agentes especializados) substitui o roteamento de consultas (SPEC-036, abandonada) no Bônus, e a SPEC-037 passa a ser a ablação dele ([`specs/README.md`](../specs/README.md)). A primeira entrega elegível do backlog é a busca híbrida: `/plano 020`. A SPEC-025 já está planejada na branch `feat/025-linha-do-tempo`. A revisão de 2026-10-22 continua valendo: ferramenta (F1, F2) separada do método de avaliação (M), com o marco Melhoria das respostas (2026-10-26) antes do congelamento.
 
 1. SPEC-038: [PR #34](https://github.com/gabriel04alves/rag-fabrica/pull/34) pronto para revisão; depois, `/merge`. Pendências novas: qualidade da resposta, mapa no registro da consulta e a skill no RF07.
 2. Escolher a próxima entrega pelo ambiente ([ordem de execução](../specs/README.md)).
 3. SPEC-032: [PR #35](https://github.com/gabriel04alves/rag-fabrica/pull/35) pronto para revisão; depois, `/merge`. Pendências novas: RAM do embedder local e a skill (`arquitetura.md`). Depois, `/plano 025` (linha do tempo) e `/plano 020` (busca híbrida, com a flag). O que não fechar até 2026-10-26 vai para depois da avaliação.
 4. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25 e escrever as perguntas do golden (SPEC-004).
-5. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6) e a do roteamento de consultas.
+5. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6) e a do modo multiagente, que reabre a decisão "RAG, não agente".
 6. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md). O da SPEC-008 precisa fechar antes da SPEC-012.
 7. O método de avaliação: SPEC-033, 010 (rodada congelada), 031, 011 (RAGAS) e 012, a começar até 2026-10-27. Se não começar, rever o marco de 2026-11-01.
 
@@ -140,3 +140,4 @@ Roadmap revisado em 2026-10-22 (branch `docs/roadmap-2026-10-22`): ajuste na fer
 | 2026-10-22 | SPEC-038 (mapa do repositório) planejada e aprovada |
 | 2026-10-24 | SPEC-038 concluída (mapa no contexto de toda resposta e diagrama sem gatilho) |
 | 2026-10-25 | SPEC-032 concluída: embedder local (EmbeddingGemma 2, Harrier) e `rag-worker reindexar`; verificada e revisada duas vezes |
+| 2026-10-25 | Roadmap revisado: modo multiagente (SPEC-039) no lugar do roteamento (SPEC-036, abandonada); SPEC-037 vira a ablação do modo multiagente; `fonte_esperada` sai da SPEC-004 |
