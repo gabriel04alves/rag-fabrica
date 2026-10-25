@@ -239,7 +239,7 @@ Cada tarefa é um commit e, quando é código, tem teste.
 - [x] 13. Chat: o selo "conhecimento geral" no lugar de `[geral]` (`AppTest`)
 - [x] 14. Composição: `MODO_MULTIAGENTE`, `RAG_MODELO_*`, `GROQ_API_KEY`, `OLLAMA_URL` e `.env.example`
 - [x] 15. Contrato do import-linter contra frameworks de agentes
-- [ ] 16. Docs: `visao-geral.md`, `glossario.md` (também atribuição de origem e conhecimento geral), `AGENTS.md` (regras fixas ajustadas pelo ADR-0026), `requisitos` (o RF06, o RF12 e o RF14 no modo multiagente) e o roteiro do passo manual, com uma pergunta conceitual ("o que é um serializer e como o projeto usa?")
+- [x] 16. Docs: `visao-geral.md`, `glossario.md` (também atribuição de origem e conhecimento geral), `AGENTS.md` (regras fixas ajustadas pelo ADR-0026), `requisitos` (o RF06, o RF12 e o RF14 no modo multiagente) e o roteiro do passo manual, com uma pergunta conceitual ("o que é um serializer e como o projeto usa?")
 - [ ] 17. Skill `tcc-rag-fabrica`: regra 1, decisões fechadas, limite de chamadas, regra de nome e escopo da avaliação (diff para o humano revisar)
 
 ## Verificação

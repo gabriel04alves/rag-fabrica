@@ -60,6 +60,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 - **Como:** `st.chat_message` e `st.chat_input`, com as conversas na barra lateral. A conversa tem escopo fixo, e trocar o escopo abre conversa nova. A busca junta as collections do escopo com limite por repositório.
 - **Aceite:** uma pergunta de acompanhamento, como "e no frontend?", é respondida com o contexto da anterior.
+- **Modo multiagente (SPEC-039, ADR-0025):** com `MODO_MULTIAGENTE=on`, um orquestrador planeja que especialistas acionar (código, documentação, porquê, autoria), cada um busca só na sua classe, com as próprias k vagas, um compositor junta as partes e um verificador confere antes da entrega, com teto de 9 chamadas ao LLM. O escopo continua o da conversa.
 
 ### RF07 — Markdown com mermaid
 
@@ -90,6 +91,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 - **Como:** link permanente do GitHub no SHA ingerido, com intervalo de linhas; link da issue ou do PR, com a data no rótulo da issue, do PR e do commit; link da linha do tempo para a página de commits do período, no SHA do ramo padrão (SPEC-025); nome e página (PDF) ou seção (DOCX e Markdown) do documento enviado, com link para a página do app que mostra o texto mascarado da parte (SPEC-016).
 - **Aceite:** toda resposta que não é abstenção traz ao menos uma fonte clicável.
+- **Modo multiagente (ADR-0026):** cada afirmação marca a origem. `[n]` é o material da Fábrica, obrigatório em afirmação sobre o projeto, e vira link renumerado contra os trechos que os agentes recuperaram; número fora desse conjunto não vira link. `[geral]` é o conhecimento do modelo, aparece como o selo "conhecimento geral" e nunca vira fonte; `consultas.marcas_gerais` conta as marcas.
 
 ### RF13 — Autoria
 
@@ -100,6 +102,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 - **Como:** duas vias, e `consultas.origem_abstencao` registra qual delas agiu. Pelo limiar: nenhum trecho fica abaixo do limiar de distância do perfil, e o LLM da resposta não é chamado. Pelo modelo: há trechos, mas não respondem, e o modelo abre a resposta com um marcador fixo pedido no prompt, na mesma chamada, sem chamada extra. A distância sozinha não separa a pergunta fora do escopo das legítimas (verificação da SPEC-007). Nas duas, a resposta diz que não encontrou, sem fontes, e sugere quem trabalhou na área, quando houver (SPEC-008).
 - **Aceite:** as perguntas sobre projeto inexistente recebem abstenção.
+- **Modo multiagente (ADR-0026):** sem evidência abaixo do limiar em nenhuma classe (origem `limiar`) ou com todos os especialistas sem evidência (origem `modelo`), a resposta abre com "Não encontrei isso nos repositórios do escopo.", pode ensinar o conceito geral só com `[geral]`, sem fontes, e sugere quem trabalhou na área. `abstencao` e a origem ficam no registro como no modo simples.
 
 ### RF15 — Classificação na taxonomia
 

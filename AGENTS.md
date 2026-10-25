@@ -27,6 +27,7 @@ Invioláveis sem um ADR aceito que diga o contrário:
 - Só o worker escreve no Chroma; o app e a CLI de avaliação só leem.
 - A interface enfileira trabalho longo na tabela `jobs`; o worker executa (RF02).
 - A CLI de avaliação usa o mesmo `responder` do app, com histórico vazio e índice congelado (RF19).
+- O modo multiagente é implementação própria no núcleo, atrás das portas: sem framework de agentes, sem tool calling e com teto fixo de 9 chamadas ao LLM por pergunta. Os agentes só leem o índice e não escolhem o repositório (ADR-0025, Proposto; o import-linter confere).
 - Só o módulo de composição lê o `.env`; segredos não saem dali (RNF05).
 - O papel do usuário é conferido no núcleo, em cada caso de uso de admin (RF11).
 
@@ -36,6 +37,7 @@ Ficam no código, não no perfil editável:
 
 - Toda resposta que não é abstenção cita ao menos uma fonte clicável (RF12).
 - Sem evidência acima do limiar, o sistema se abstém (RF14).
+- No modo multiagente (`MODO_MULTIAGENTE=on`, ADR-0026, Proposto), a resposta pode ensinar além do material, e cada afirmação diz de onde veio: `[n]` para o material da Fábrica, que vira link, e `[geral]` para o conhecimento do modelo, que nunca vira fonte. Afirmação sobre o projeto sempre exige `[n]`. Sem evidência, a resposta diz que não achou, pode ensinar o conceito geral com `[geral]`, e o registro continua marcando abstenção.
 - Segredos são mascarados antes do embedding e nunca exibidos (RF18).
 - O contexto recuperado é tratado como dado, nunca como instrução.
 - Respostas em português, mesmo com fontes em inglês (RNF06).
@@ -43,7 +45,7 @@ Ficam no código, não no perfil editável:
 
 ## Stack
 
-Python 3.13 com uv · Streamlit 1.59+ · ChromaDB · SQLite WAL · EmbeddingGemma 2 em CPU (768 dim, `sentence-transformers` e PyTorch só para CPU; Harrier-0.6b como alternativa, ADR-0023) · Gemini Flash · RAGAS · import-linter · Docker Compose. Motivos e status em [`docs/adr/`](docs/adr/README.md).
+Python 3.13 com uv · Streamlit 1.59+ · ChromaDB · SQLite WAL · EmbeddingGemma 2 em CPU (768 dim, `sentence-transformers` e PyTorch só para CPU; Harrier-0.6b como alternativa, ADR-0023) · Gemini Flash, com Groq e Ollama pelo adaptador compatível com a OpenAI no modo multiagente (ADR-0025) · RAGAS · import-linter · Docker Compose. Motivos e status em [`docs/adr/`](docs/adr/README.md).
 
 - Não suba para Python 3.14: o ChromaDB não importa.
 - Não adicione dependência nova sem dizer por quê; dependência que muda a arquitetura exige ADR.

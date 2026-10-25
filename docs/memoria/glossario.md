@@ -34,3 +34,13 @@
 | Revisão acadêmica | Etapa do `/revisar`: confere a entrega contra a tese (CBB → requisito → funcionalidade → métrica) com o humano |
 | Roadmap | Lista ordenada das entregas, na tabela de `docs/specs/README.md` |
 | SDD | Desenvolvimento guiado por specs (spec-driven development) |
+| Modo multiagente | Estratégia do `responder` ligada por `MODO_MULTIAGENTE=on`: orquestrador, especialistas por classe, compositor e verificador, com teto de 9 chamadas ao LLM; o oposto é o modo simples, de uma busca e uma chamada (SPEC-039, ADR-0025) |
+| Orquestrador | Papel do modo multiagente que lê a pergunta como dado e devolve o plano em JSON: agentes, subperguntas, `mapa`, `historico` e `risco`, sem repositório (SPEC-039) |
+| Agente especializado | Especialista do modo multiagente que busca só numa classe (código e mapa, documentação, porquê com a linha do tempo, autoria) e devolve a sua parte com citação (SPEC-039) |
+| Compositor | Papel do modo multiagente que junta as partes numa resposta didática, com a origem de cada afirmação marcada (SPEC-039, ADR-0026) |
+| Verificador | Papel do modo multiagente que confere a resposta contra os trechos citados e pode acionar, uma vez, o especialista de uma classe para revalidar (SPEC-039) |
+| Esforço | Nível leve, médio ou forte de cada papel do modo multiagente; a composição o liga a `provedor:modelo` por `RAG_MODELO_LEVE`, `MEDIO` e `FORTE` (ADR-0025) |
+| Ferramenta de leitura | Leitura determinística do índice escolhida no plano e executada uma vez pelo núcleo: busca por classe, mapa e linha do tempo; o modelo não chama ferramenta (ADR-0025) |
+| Atribuição de origem | Regra do modo multiagente: cada afirmação diz de onde veio, `[n]` do material da Fábrica e `[geral]` do conhecimento do modelo (ADR-0026) |
+| Conhecimento geral | O que vem do treinamento do modelo, fora dos repositórios; marcado com `[geral]`, aparece como selo e nunca vale para afirmação sobre o projeto (ADR-0026) |
+| Etapa | Uma chamada ao LLM numa pergunta, registrada em `consultas_etapas` com papel, esforço, modelo, situação, tokens e latência (SPEC-039) |
