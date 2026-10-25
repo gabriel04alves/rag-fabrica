@@ -70,7 +70,7 @@ _ALERTA_SEGREDO = (
     "usuário e recomende remover a mensagem e trocar a credencial.\n"
 )
 
-def _escapar(texto: str, tag: str) -> str:
+def escapar(texto: str, tag: str) -> str:
     """Impede que o texto feche o delimitador."""
     return texto.replace(f"</{tag}", f"<\\/{tag}")
 
@@ -79,9 +79,22 @@ def _historico(historico: Sequence[Mensagem]) -> str:
     blocos = []
     for mensagem in historico[-N_MENSAGENS:]:
         papel = "usuario" if mensagem.papel is PapelMensagem.USUARIO else "assistente"
-        texto = _escapar(_escapar(mensagem.texto, "mensagem"), "historico")
+        texto = escapar(escapar(mensagem.texto, "mensagem"), "historico")
         blocos.append(f'<mensagem papel="{papel}">\n{texto}\n</mensagem>')
     return "<historico>\n" + "\n".join(blocos) + "\n</historico>\n\n"
+
+
+def bloco_trecho(n: int, trecho: Trecho, ramos_padrao: Mapping[str, str]) -> str:
+    """Um trecho delimitado, com o número que a resposta cita e os atributos da fonte."""
+    chunk = trecho.chunk
+    fonte = chunk.fonte(ramos_padrao.get(chunk.origem, ""))
+    origem = f"{chunk.origem} · {fonte.rotulo()}"
+    ramo = f' ramo="{fonte.ramo}"' if fonte.ramo else ""
+    autores = f' autores="{", ".join(chunk.autores)}"' if chunk.autores else ""
+    return (
+        f'<trecho n="{n}" origem="{origem}" classe="{chunk.classe.value}"{ramo}{autores}>\n'
+        f"{escapar(chunk.texto, 'trecho')}\n</trecho>"
+    )
 
 
 def montar_reescrita(historico: Sequence[Mensagem], pergunta: str) -> str:
@@ -96,17 +109,7 @@ def montar_conteudo(
     segredo_na_pergunta: bool = False,
 ) -> str:
     ramos_padrao = ramos_padrao or {}
-    blocos = []
-    for n, trecho in enumerate(trechos, start=1):
-        chunk = trecho.chunk
-        fonte = chunk.fonte(ramos_padrao.get(chunk.origem, ""))
-        origem = f"{chunk.origem} · {fonte.rotulo()}"
-        ramo = f' ramo="{fonte.ramo}"' if fonte.ramo else ""
-        autores = f' autores="{", ".join(chunk.autores)}"' if chunk.autores else ""
-        blocos.append(
-            f'<trecho n="{n}" origem="{origem}" classe="{chunk.classe.value}"{ramo}{autores}>\n'
-            f"{_escapar(chunk.texto, 'trecho')}\n</trecho>"
-        )
+    blocos = [bloco_trecho(n, trecho, ramos_padrao) for n, trecho in enumerate(trechos, start=1)]
     conteudo = _historico(historico) if historico else ""
     conteudo += "<trechos>\n" + "\n".join(blocos) + "\n</trechos>\n\n"
     if segredo_na_pergunta:
