@@ -32,6 +32,8 @@
 
 ## Próximo passo
 
+**Rumo (decisão do humano, 2026-10-25):** o modo multiagente foi um sucesso. O projeto passa ao formato de RAG agêntico: lapidar a SPEC-039 e levá-la para a `dev`. A primeira entrega da lapidação é a [SPEC-042](../specs/backlog/042-modelos-por-agente.md) (modelos por agente), porque a Gemini responde sobrecarregada. Falta um `/roadmap` para reordenar as entregas e levar o enquadramento ao orientador.
+
 SPEC-039 (spin-off): `/verificar` na branch `feat/039-modo-multiagente`. Antes, configurar no `.env` os modelos por esforço (`RAG_MODELO_*`, `GROQ_API_KEY`) e rodar o passo manual com as seis perguntas e o modo desenvolvedor do [roteiro](../testes-manuais/039-modo-multiagente.md), anotando a latência, o registro e a impressão do humano. Se o ganho não aparecer no uso, a spec fecha como abandonada e o ADR-0025 registra o motivo.
 
 Roadmap revisado em 2026-10-25 (branch `docs/roadmap-2026-10-25`): o modo multiagente (SPEC-039, orquestrador e agentes especializados) substitui o roteamento de consultas (SPEC-036, abandonada) no Bônus, e a SPEC-037 passa a ser a ablação dele ([`specs/README.md`](../specs/README.md)). A primeira entrega elegível do backlog é a busca híbrida: `/plano 020`. A SPEC-025 está concluída na branch `feat/025-linha-do-tempo`. A revisão de 2026-10-22 continua valendo: ferramenta (F1, F2) separada do método de avaliação (M), com o marco Melhoria das respostas (2026-10-26) antes do congelamento.
