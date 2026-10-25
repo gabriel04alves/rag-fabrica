@@ -112,6 +112,7 @@ def test_registra_a_consulta_com_ativos_e_latencia(ambiente):
     assert consulta.latencia_ms == 250
     assert consulta.perfil_versao == 1
     assert consulta.embedder == "falso-64"
+    assert (consulta.embedder_revisao, consulta.embedder_dimensao) == ("falso", 64)
     assert (consulta.tokens_entrada, consulta.tokens_saida) == (100, 20)
     assert consulta.resposta.texto == "ok [1]" and consulta.resposta.fontes
     assert consulta.erro is None
@@ -170,7 +171,7 @@ def test_recusa_collection_de_outro_embedder(ambiente):
         catalogo.listar_repositorios()[0],
         colecao="repo-fabrica-ifc-portal__gemini-embedding-001-768__janela-60-15",
     )
-    with pytest.raises(ValueError, match="fabrica-ifc/portal.*reingira"):
+    with pytest.raises(ValueError, match="fabrica-ifc/portal.*rag-worker reindexar"):
         caso(USUARIO, "Como rodar o portal?", [antigo])
     assert gerador.chamadas == [] and catalogo.consultas == []
 
@@ -240,3 +241,113 @@ def test_sem_perfil_falha_antes_de_buscar(ambiente):
     with pytest.raises(RuntimeError, match="perfil"):
         caso(USUARIO, "login", catalogo.listar_repositorios())
     assert gerador.chamadas == [] and catalogo.consultas == []
+
+
+def test_resposta_traz_o_id_da_consulta_registrada(ambiente):
+    caso, _, catalogo = _responder(ambiente, "ok [1]")
+    primeira = caso(USUARIO, "Como funciona o login?", catalogo.listar_repositorios())
+    segunda = caso(USUARIO, "E o banco?", catalogo.listar_repositorios())
+    assert (primeira.consulta_id, segunda.consulta_id) == (1, 2)
+    # A abstenção também é resposta e recebe voto (RF17).
+    embedder, _, _ = ambiente
+    abstencao = _novo(embedder, fakes.IndiceFalso(), fakes.GeradorFalso("x"), catalogo)(
+        USUARIO, "login", catalogo.listar_repositorios()
+    )
+    assert abstencao.abstencao and abstencao.consulta_id == 3
+
+
+def test_colchete_dentro_do_diagrama_nao_vira_citacao(ambiente):
+    # Um nó mermaid `A[1]` não é citação (RF12): só o [2] do texto cita.
+    diagrama = "```mermaid\nflowchart LR\n  A[1] --> B[2]\n  C[1, 3]\n```"
+    caso, _, catalogo = _responder(ambiente, f"O fluxo [2].\n\n{diagrama}\n\nFim [2, 2].")
+    resposta = caso(USUARIO, "login banco docker", catalogo.listar_repositorios())
+    assert resposta.texto == f"O fluxo [1].\n\n{diagrama}\n\nFim [1][1]."
+    assert len(resposta.fontes) == 1
+    assert resposta.fontes_citadas
+
+
+def _com_mapa(indice, distante: bool = True):
+    """Grava um mapa na collection, longe de qualquer pergunta (fora do top-k)."""
+    [colecao] = indice.colecoes
+    dimensao = len(indice.colecoes[colecao][0][1])
+    mapa = fakes.chunk("mapa", "Mapa do repositório fabrica-ifc/portal\n- src/ (2)", tipo_fonte=TipoFonte.MAPA)
+    vetor = [-1.0 / dimensao**0.5] * dimensao if distante else indice.colecoes[colecao][0][1]
+    indice.colecoes[colecao].append((mapa, vetor))
+    return mapa
+
+
+def test_mapa_entra_no_contexto_depois_dos_trechos_e_e_citavel(ambiente):
+    # O mapa vai de antemão, mesmo fora do top-k (SPEC-038).
+    _, indice, catalogo = ambiente
+    mapa = _com_mapa(indice)
+    caso, gerador, _ = _responder(ambiente, "placeholder", k=2)
+    escopo = catalogo.listar_repositorios()
+    caso(USUARIO, "Como funciona o login?", escopo)
+    conteudo = gerador.chamadas[0][1]
+    assert conteudo.count("<trecho ") == 3 and "Mapa do repositório" in _texto_do_trecho(conteudo, 3)
+
+    gerador.resposta = "A estrutura tem `src/` [3]."
+    resposta = caso(USUARIO, "Como funciona o login?", escopo)
+    assert [f.permalink() for f in resposta.fontes] == [mapa.fonte().permalink()]
+    # O registro mede a busca (RF19): só os recuperados.
+    assert all(t.chunk.tipo_fonte is not TipoFonte.MAPA for t in catalogo.consultas[-1].trechos)
+
+
+def test_mapa_recuperado_nao_se_repete(ambiente):
+    _, indice, catalogo = ambiente
+    _com_mapa(indice, distante=False)
+    caso, gerador, _ = _responder(ambiente, "ok [1]")
+    caso(USUARIO, "Como funciona o login?", catalogo.listar_repositorios())
+    assert gerador.chamadas[0][1].count("Mapa do repositório") == 1
+
+
+def test_mapa_nao_e_evidencia(ambiente):
+    # Sem trecho abaixo do limiar, abstém sem chamar o LLM, com ou sem mapa (RF14).
+    _, indice, catalogo = ambiente
+    _com_mapa(indice)
+    perfis = fakes.PerfisFalso(replace(fakes.PARAMETROS, limiar=0.0))
+    caso, gerador, _ = _responder(ambiente, "não deveria", perfis=perfis)
+    resposta = caso(USUARIO, "Como funciona o login?", catalogo.listar_repositorios())
+    assert resposta.texto == RESPOSTA_SEM_TRECHOS and gerador.chamadas == []
+
+
+def _a3(caminho, tipo, data, distancia):
+    from rag_fabrica.dominio import Trecho
+
+    chunk = replace(fakes.chunk(caminho, f"texto de {caminho}", ClasseAtivo.RACIOCINIO, tipo), data=data)
+    return Trecho(chunk, distancia)
+
+
+def test_em_ordem_cronologica_reordena_so_as_posicoes_dos_a3():
+    from rag_fabrica.aplicacao.responder import em_ordem_cronologica
+    from rag_fabrica.dominio import Trecho
+
+    codigo = Trecho(fakes.chunk("src/login.py", "def login(): ..."), 0.1)
+    pr = _a3("pull/8", TipoFonte.PR, "2024-05-15", 0.2)
+    linha = _a3("linha-do-tempo/2024-01/2024-06", TipoFonte.LINHA_DO_TEMPO, "2024-01-01", 0.3)
+    doc = Trecho(fakes.chunk("README.md", "# Portal", ClasseAtivo.DOCUMENTACAO), 0.4)
+    antigo = _a3("issues/3", TipoFonte.ISSUE, "", 0.5)  # collection anterior à SPEC-025
+    commit = _a3("commit/abc1234", TipoFonte.COMMIT, "2023-12-02", 0.6)
+    ordenados = em_ordem_cronologica([pr, codigo, linha, doc, antigo, commit])
+    assert ordenados == [commit, codigo, linha, doc, pr, antigo]
+
+
+def test_contexto_vai_em_ordem_cronologica_e_o_registro_na_ordem_da_busca(ambiente, monkeypatch):
+    caso, gerador, catalogo = _responder(ambiente, "Começou em 2023 [1] e seguiu [3].")
+    _, indice, _ = ambiente
+    pr = _a3("pull/8", TipoFonte.PR, "2024-05-15", 0.1)
+    linha = _a3("linha-do-tempo/2023-11/2024-06", TipoFonte.LINHA_DO_TEMPO, "2023-11-01", 0.2)
+    commit = _a3("commit/abc1234", TipoFonte.COMMIT, "2024-01-10", 0.3)
+    monkeypatch.setattr(indice, "buscar", lambda colecao, vetor, k, documentos=None: [pr, linha, commit])
+
+    resposta = caso(USUARIO, "Qual o histórico do projeto?", catalogo.listar_repositorios())
+
+    conteudo = gerador.chamadas[0][1]
+    assert [_texto_do_trecho(conteudo, n).split("\n")[1] for n in (1, 2, 3)] == [
+        "texto de linha-do-tempo/2023-11/2024-06", "texto de commit/abc1234", "texto de pull/8"
+    ]
+    assert [t.chunk.caminho for t in catalogo.consultas[-1].trechos] == [
+        "pull/8", "linha-do-tempo/2023-11/2024-06", "commit/abc1234"
+    ]
+    # a numeração das citações segue o contexto: [1] é a linha do tempo, [3] o PR
+    assert [f.rotulo() for f in resposta.fontes] == ["linha do tempo, 2023-11 a 2024-06", "PR #8, 2024-05-15"]

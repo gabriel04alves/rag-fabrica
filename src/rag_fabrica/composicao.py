@@ -6,22 +6,50 @@ dos adaptadores, nunca para a interface, o log ou o banco.
 
 import os
 from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 from dotenv import dotenv_values
 
 from rag_fabrica.adaptadores import github
 from rag_fabrica.adaptadores.chroma import IndiceChroma
+from rag_fabrica.adaptadores.documentos import ArmazemEmDisco, ExtratorDocumentos
 from rag_fabrica.adaptadores.gemini import EmbedderGemini, GeradorGemini, cliente_gemini
 from rag_fabrica.adaptadores.git import ColetorGit
+from rag_fabrica.adaptadores.local import EmbedderEmbeddingGemma, EmbedderHarrier
+from rag_fabrica.adaptadores.modelos import SeletorModelosFixo
+from rag_fabrica.adaptadores.openai_compativel import URL_GROQ, URL_OLLAMA, GeradorOpenAICompativel
 from rag_fabrica.adaptadores.pseudonimo import PseudonimizadorHmac
 from rag_fabrica.adaptadores.relogio import RelogioSistema
-from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, ConversasSqlite, FilaSqlite, PerfisSqlite
+from rag_fabrica.adaptadores.sqlite import (
+    CatalogoSqlite,
+    ConversasSqlite,
+    FeedbacksSqlite,
+    DocumentosSqlite,
+    FilaSqlite,
+    PerfisSqlite,
+    UsuariosSqlite,
+)
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
 from rag_fabrica.aplicacao.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
+from rag_fabrica.aplicacao.feedback import AvaliarResposta, FeedbackDaConversa
+from rag_fabrica.aplicacao.documentos import (
+    AbrirDocumento,
+    BaixarOriginal,
+    DesvincularDocumento,
+    EditarDescricao,
+    EnviarDocumento,
+    EnviarVersao,
+    ListarDocumentos,
+    ReindexarDocumento,
+    SolicitarRemocaoDocumento,
+    VincularDocumento,
+)
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
+from rag_fabrica.aplicacao.indexacao_documentos import IndexarDocumento, RemoverDocumento
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.inventario import (
     ExportarInventarioCsv,
@@ -31,10 +59,12 @@ from rag_fabrica.aplicacao.inventario import (
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
 from rag_fabrica.aplicacao.painel import PainelDeUso
+from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
 from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil, SemearPerfil, parametros_iniciais
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
+    DefinirAcessoProjeto,
     EscopoDoProjeto,
     ListarProjetos,
     RemoverProjeto,
@@ -49,7 +79,16 @@ from rag_fabrica.aplicacao.repositorios import (
     SolicitarSincronizacao,
 )
 from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.aplicacao.usuarios import (
+    Entrar,
+    ListarUsuarios,
+    RegistrarConsentimento,
+    SalvarUsuario,
+    SemearAdmins,
+)
 from rag_fabrica.dominio import Papel, Usuario
+from rag_fabrica.dominio.agentes import Esforco, ModoResposta
+from rag_fabrica.portas import Embedder, Gerador, ModeloEscolhido
 
 CHAVES = (
     "GEMINI_API_KEY",
@@ -58,15 +97,74 @@ CHAVES = (
     "GITHUB_ORG",
     "RAG_DIR_DADOS",
     "RAG_SAL_PSEUDONIMO",
+    "RAG_LOGIN",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "RAG_COOKIE_SECRET",
+    "RAG_URL_PUBLICA",
+    "RAG_ADMINS",
+    "RAG_EMBEDDER",
+    "MODO_MULTIAGENTE",
+    "RAG_MODELO_LEVE",
+    "RAG_MODELO_MEDIO",
+    "RAG_MODELO_FORTE",
+    "GROQ_API_KEY",
+    "OLLAMA_URL",
 )
+
+# O modelo de cada nível de esforço do modo multiagente, como `provedor:modelo` (ADR-0025).
+VARIAVEIS_ESFORCO = {
+    Esforco.LEVE: "RAG_MODELO_LEVE",
+    Esforco.MEDIO: "RAG_MODELO_MEDIO",
+    Esforco.FORTE: "RAG_MODELO_FORTE",
+}
 
 
 # O dia do painel de uso é o de Araquari; o banco grava em UTC (SPEC-013).
 FUSO = ZoneInfo("America/Sao_Paulo")
 
 
+# Descoberta OIDC do Google, para o `st.login` (ADR-0002).
+GOOGLE_OIDC = "https://accounts.google.com/.well-known/openid-configuration"
+
+# O id do admin local, no modo sem login; é o mesmo de antes da SPEC-014, o que
+# mantém as conversas já gravadas.
+ID_LOCAL = "admin-local"
+
+# O cookie do login é assinado com este segredo; curto demais, é adivinhável.
+TAMANHO_MINIMO_COOKIE = 32
+
+
+# Os embedders locais (ADR-0023): id no Hugging Face, revisão dos pesos fixada
+# num commit e dimensão. Trocar a revisão é trocar de modelo, e o índice tem
+# de ser refeito (`rag-worker reindexar`).
+MODELOS_LOCAIS = {
+    EmbedderEmbeddingGemma: ("google/embeddinggemma-2", "914f7f89142e33e77833254d9c9b90c3cef7303b", 768),
+    EmbedderHarrier: ("microsoft/harrier-oss-v1-0.6b", "f9b9dc8d367d443f2479d27aa5d8d2850c0774ee", 1024),
+}
+
+
 class ConfiguracaoInvalida(Exception):
     pass
+
+
+class TipoEmbedder(StrEnum):
+    EMBEDDINGGEMMA = "embeddinggemma"  # padrão, local em CPU (ADR-0023)
+    HARRIER = "harrier"  # alternativa local
+    GEMINI = "gemini"  # o índice antigo, guardado para a SPEC-033
+
+
+class Provedor(StrEnum):
+    """Provedores de geração; os compatíveis com a OpenAI entram pelo mesmo adaptador."""
+
+    GEMINI = "gemini"
+    GROQ = "groq"
+    OLLAMA = "ollama"
+
+
+class ModoLogin(StrEnum):
+    GOOGLE = "google"
+    LOCAL = "local"  # sem login: todo acesso é o admin local, só nesta máquina
 
 
 @dataclass(frozen=True)
@@ -79,6 +177,18 @@ class Configuracao:
     dir_dados: Path
     github_org: str | None = None
     sal_pseudonimo: str | None = field(default=None, repr=False)
+    modo_login: ModoLogin = ModoLogin.GOOGLE
+    google_client_id: str | None = None
+    google_client_secret: str | None = field(default=None, repr=False)
+    cookie_secret: str | None = field(default=None, repr=False)
+    url_publica: str | None = None
+    admins: tuple[str, ...] = ()
+    embedder: TipoEmbedder = TipoEmbedder.EMBEDDINGGEMMA
+    modo_multiagente: bool = True  # ligado por padrão na branch do spin-off (SPEC-039)
+    # `provedor:modelo` por nível; o nível ausente usa o modelo do perfil, na Gemini.
+    modelos: dict[Esforco, str] = field(default_factory=dict)
+    groq_api_key: str | None = field(default=None, repr=False)
+    ollama_url: str = URL_OLLAMA
 
 
 @dataclass(frozen=True)
@@ -87,12 +197,12 @@ class ServicosApp:
 
     responder: Responder
     listar_repositorios: ListarRepositorios
-    usuario: Usuario
     org: str | None
     listar_projetos: ListarProjetos
     escopo_do_projeto: EscopoDoProjeto
     criar_projeto: CriarProjeto
     renomear_projeto: RenomearProjeto
+    definir_acesso_projeto: DefinirAcessoProjeto
     remover_projeto: RemoverProjeto
     associar_repositorios: AssociarRepositorios
     listar_inventario: ListarInventario
@@ -111,18 +221,36 @@ class ServicosApp:
     listar_conversas: ListarConversas
     abrir_conversa: AbrirConversa
     perguntar: Perguntar
+    avaliar_resposta: AvaliarResposta
+    feedback_da_conversa: FeedbackDaConversa
     painel_de_uso: PainelDeUso
+    modo_login: ModoLogin
+    entrar: Entrar
+    registrar_consentimento: RegistrarConsentimento
+    listar_usuarios: ListarUsuarios
+    salvar_usuario: SalvarUsuario
+    enviar_documento: EnviarDocumento
+    vincular_documento: VincularDocumento
+    desvincular_documento: DesvincularDocumento
+    listar_documentos: ListarDocumentos
+    reindexar_documento: ReindexarDocumento
+    abrir_documento: AbrirDocumento
+    baixar_original: BaixarOriginal
+    editar_descricao: EditarDescricao
+    enviar_versao: EnviarVersao
+    solicitar_remocao_documento: SolicitarRemocaoDocumento
 
 
 @dataclass(frozen=True)
 class ServicosWorker:
     ingerir: Ingerir
     executar: ExecutarProximoJob
+    reindexar: ReindexarTudo
 
 
 def usuario_local() -> Usuario:
-    """O único usuário até o login com Google (SPEC-014): o admin local."""
-    return Usuario("admin-local", Papel.ADMIN)
+    """O admin local do modo sem login (`RAG_LOGIN=local`)."""
+    return Usuario(ID_LOCAL, Papel.ADMIN)
 
 
 def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
@@ -131,6 +259,25 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
     valores |= {k: os.environ[k] for k in CHAVES if os.environ.get(k)}
     if "GEMINI_API_KEY" not in valores:
         raise ConfiguracaoInvalida("Defina GEMINI_API_KEY no .env (veja o .env.example)")
+    try:
+        modo_login = ModoLogin(valores.get("RAG_LOGIN", ModoLogin.GOOGLE).strip().lower())
+    except ValueError:
+        raise ConfiguracaoInvalida("RAG_LOGIN aceita google ou local (veja o .env.example)") from None
+    try:
+        embedder = TipoEmbedder(valores.get("RAG_EMBEDDER", TipoEmbedder.EMBEDDINGGEMMA).strip().lower())
+    except ValueError:
+        opcoes = ", ".join(t.value for t in TipoEmbedder)
+        raise ConfiguracaoInvalida(f"RAG_EMBEDDER aceita {opcoes} (veja o .env.example)") from None
+    modo = valores.get("MODO_MULTIAGENTE", "on").strip().lower()
+    if modo not in ("on", "off"):
+        raise ConfiguracaoInvalida("MODO_MULTIAGENTE aceita on ou off (veja o .env.example)")
+    modelos = {esforco: _modelo(valores, variavel) for esforco, variavel in VARIAVEIS_ESFORCO.items()}
+    modelos = {esforco: modelo for esforco, modelo in modelos.items() if modelo}
+    if any(m.startswith(f"{Provedor.GROQ}:") for m in modelos.values()) and "GROQ_API_KEY" not in valores:
+        usadas = [VARIAVEIS_ESFORCO[e] for e, m in modelos.items() if m.startswith(f"{Provedor.GROQ}:")]
+        raise ConfiguracaoInvalida(
+            f"Defina GROQ_API_KEY no .env para usar a Groq em {', '.join(usadas)} (veja o .env.example)"
+        )
     return Configuracao(
         gemini_api_key=valores["GEMINI_API_KEY"],
         modelo_gerador=valores.get("GEMINI_MODELO_GERADOR"),
@@ -138,7 +285,96 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
         dir_dados=Path(valores.get("RAG_DIR_DADOS", "dados")),
         github_org=valores.get("GITHUB_ORG"),
         sal_pseudonimo=valores.get("RAG_SAL_PSEUDONIMO"),
+        modo_login=modo_login,
+        google_client_id=valores.get("GOOGLE_CLIENT_ID"),
+        google_client_secret=valores.get("GOOGLE_CLIENT_SECRET"),
+        cookie_secret=valores.get("RAG_COOKIE_SECRET"),
+        url_publica=valores.get("RAG_URL_PUBLICA"),
+        admins=tuple(e.strip() for e in valores.get("RAG_ADMINS", "").split(",") if e.strip()),
+        embedder=embedder,
+        modo_multiagente=modo == "on",
+        modelos=modelos,
+        groq_api_key=valores.get("GROQ_API_KEY"),
+        ollama_url=valores.get("OLLAMA_URL", URL_OLLAMA),
     )
+
+
+def _modelo(valores: dict[str, str], variavel: str) -> str | None:
+    """`provedor:modelo` validado; a mensagem diz a variável, nunca o valor (RNF05)."""
+    valor = valores.get(variavel, "").strip()
+    if not valor:
+        return None
+    provedor, _, modelo = valor.partition(":")
+    if provedor.strip().lower() not in {p.value for p in Provedor} or not modelo.strip():
+        opcoes = ", ".join(f"{p.value}:<modelo>" for p in Provedor)
+        raise ConfiguracaoInvalida(f"{variavel} aceita {opcoes} (veja o .env.example)")
+    return f"{provedor.strip().lower()}:{modelo.strip()}"
+
+
+def _seletor(config: Configuracao, gemini: Gerador) -> SeletorModelosFixo:
+    """O mapa esforço → modelo do `.env`, com um gerador por provedor (ADR-0025)."""
+    geradores: dict[str, Gerador] = {Provedor.GEMINI: gemini}
+    escolhas: dict[Esforco, ModeloEscolhido] = {}
+    for esforco, identificador in config.modelos.items():
+        provedor, _, modelo = identificador.partition(":")
+        if provedor not in geradores:
+            if provedor == Provedor.GROQ:
+                geradores[provedor] = GeradorOpenAICompativel(URL_GROQ, config.groq_api_key, Provedor.GROQ)
+            else:
+                geradores[provedor] = GeradorOpenAICompativel(config.ollama_url, None, Provedor.OLLAMA)
+        escolhas[esforco] = ModeloEscolhido(geradores[provedor], modelo, identificador)
+    return SeletorModelosFixo(escolhas)
+
+
+def _validar_login(config: Configuracao) -> None:
+    """Confere o login com Google sem mostrar nenhum valor (RNF05)."""
+    faltam = [
+        nome
+        for nome, valor in (
+            ("GOOGLE_CLIENT_ID", config.google_client_id),
+            ("GOOGLE_CLIENT_SECRET", config.google_client_secret),
+            ("RAG_COOKIE_SECRET", config.cookie_secret),
+            ("RAG_URL_PUBLICA", config.url_publica),
+        )
+        if not valor
+    ]
+    if faltam:
+        raise ConfiguracaoInvalida(
+            f"Defina {', '.join(faltam)} no .env para o login com Google, ou RAG_LOGIN=local "
+            "para usar sem login, só nesta máquina (veja o .env.example)"
+        )
+    if len(config.cookie_secret or "") < TAMANHO_MINIMO_COOKIE:
+        raise ConfiguracaoInvalida(
+            f"RAG_COOKIE_SECRET precisa de ao menos {TAMANHO_MINIMO_COOKIE} caracteres (veja o .env.example)"
+        )
+    url = urlparse(config.url_publica or "")
+    local = url.hostname in ("localhost", "127.0.0.1")
+    if not url.hostname or (url.scheme != "https" and not (local and url.scheme == "http")):
+        raise ConfiguracaoInvalida(
+            "RAG_URL_PUBLICA precisa de HTTPS; só localhost aceita http (o Google exige, RNF10)"
+        )
+
+
+def segredos_do_login(config: Configuracao) -> dict[str, Any]:
+    """A seção `[auth]` do `st.login`, entregue ao Streamlit em memória.
+
+    Assim o segredo do OAuth não vai para um `secrets.toml` em disco e fica só
+    no `.env` (RNF05). No modo local não há login nem segredo.
+    """
+    if config.modo_login is ModoLogin.LOCAL:
+        return {}
+    _validar_login(config)
+    return {
+        "auth": {
+            "redirect_uri": f"{(config.url_publica or '').rstrip('/')}/oauth2callback",
+            "cookie_secret": config.cookie_secret,
+            "google": {
+                "client_id": config.google_client_id,
+                "client_secret": config.google_client_secret,
+                "server_metadata_url": GOOGLE_OIDC,
+            },
+        }
+    }
 
 
 def _catalogo(config: Configuracao) -> CatalogoSqlite:
@@ -149,14 +385,33 @@ def _fila(config: Configuracao) -> FilaSqlite:
     return FilaSqlite(config.dir_dados / "catalogo.db")
 
 
+def _documentos(config: Configuracao) -> DocumentosSqlite:
+    return DocumentosSqlite(config.dir_dados / "catalogo.db")
+
+
+def _armazem(config: Configuracao) -> ArmazemEmDisco:
+    # O original fica na camada bruta, ao lado dos clones (ADR-0009).
+    return ArmazemEmDisco(config.dir_dados / "bruto")
+
+
+def _embedder(config: Configuracao) -> Embedder:
+    """O mesmo embedder no app e no worker: a consulta usa o modelo do índice."""
+    if config.embedder is TipoEmbedder.GEMINI:
+        return EmbedderGemini(cliente_gemini(config.gemini_api_key))
+    classe = EmbedderHarrier if config.embedder is TipoEmbedder.HARRIER else EmbedderEmbeddingGemma
+    modelo, revisao, dimensao = MODELOS_LOCAIS[classe]
+    return classe(modelo, revisao, dimensao)
+
+
 def montar_worker(config: Configuracao) -> ServicosWorker:
     coletor = ColetorGit(config.dir_dados / "bruto", token=config.github_token)
     catalogo = _catalogo(config)
     relogio = RelogioSistema()
     indice = IndiceChroma(config.dir_dados / "chroma")
+    embedder = _embedder(config)
     ingerir = Ingerir(
         coletor=coletor,
-        embedder=EmbedderGemini(cliente_gemini(config.gemini_api_key)),
+        embedder=embedder,
         indice=indice,
         catalogo=catalogo,
         relogio=relogio,
@@ -173,10 +428,22 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
         organizacao = github.OrganizacaoGitHub(config.github_token, url=github.URL_GRAPHQL)
         return LevantarInventario(organizacao, coletor, coletor, catalogo, relogio)(org)
 
+    documentos = _documentos(config)
+    indexar_documento = IndexarDocumento(
+        documentos, _armazem(config), ExtratorDocumentos(), embedder, indice, relogio
+    )
     return ServicosWorker(
         ingerir=ingerir,
+        reindexar=ReindexarTudo(ingerir, indexar_documento, catalogo, documentos, embedder),
         executar=ExecutarProximoJob(
-            _fila(config), relogio, levantar, ingerir, catalogo, RemoverRepositorio(indice, catalogo)
+            _fila(config),
+            relogio,
+            levantar,
+            ingerir,
+            catalogo,
+            RemoverRepositorio(indice, catalogo),
+            indexar_documento=indexar_documento,
+            remover_documento=RemoverDocumento(documentos, _armazem(config), indice),
         ),
     )
 
@@ -191,6 +458,19 @@ def _perfis(config: Configuracao, relogio: RelogioSistema) -> PerfisSqlite:
     return perfis
 
 
+def _usuarios(config: Configuracao, relogio: RelogioSistema) -> UsuariosSqlite:
+    """Libera os admins do `.env` e confere que o sistema tem algum admin ativo."""
+    usuarios = UsuariosSqlite(config.dir_dados / "catalogo.db")
+    if config.modo_login is ModoLogin.LOCAL:
+        SemearAdmins(usuarios, relogio)([ID_LOCAL])
+        return usuarios
+    _validar_login(config)
+    SemearAdmins(usuarios, relogio)(config.admins)
+    if not any(u.papel is Papel.ADMIN and u.ativo for u in usuarios.listar()):
+        raise ConfiguracaoInvalida("Defina RAG_ADMINS no .env com o e-mail de ao menos um admin")
+    return usuarios
+
+
 def montar_app(config: Configuracao) -> ServicosApp:
     if not config.sal_pseudonimo:
         raise ConfiguracaoInvalida("Defina RAG_SAL_PSEUDONIMO no .env (veja o .env.example)")
@@ -199,26 +479,34 @@ def montar_app(config: Configuracao) -> ServicosApp:
     fila = _fila(config)
     relogio = RelogioSistema()
     perfis = _perfis(config, relogio)
+    usuarios = _usuarios(config, relogio)
     pseudonimizador = PseudonimizadorHmac(config.sal_pseudonimo)
     conversas = ConversasSqlite(config.dir_dados / "catalogo.db")
+    feedbacks = FeedbacksSqlite(config.dir_dados / "catalogo.db")
+    documentos = _documentos(config)
+    armazem = _armazem(config)
+    gemini = GeradorGemini(cliente)
     responder = Responder(
-        embedder=EmbedderGemini(cliente),
+        embedder=_embedder(config),
         indice=IndiceChroma(config.dir_dados / "chroma"),
-        gerador=GeradorGemini(cliente),
+        gerador=gemini,
         catalogo=catalogo,
         relogio=relogio,
         perfis=perfis,
         pseudonimizador=pseudonimizador,
+        # A flag troca o modo sem outra mudança de código; a avaliação herda o mesmo (RF19).
+        modo=ModoResposta.MULTIAGENTE if config.modo_multiagente else ModoResposta.SIMPLES,
+        seletor=_seletor(config, gemini),
     )
     return ServicosApp(
         responder=responder,
         listar_repositorios=ListarRepositorios(catalogo),
-        usuario=usuario_local(),
         org=config.github_org,
         listar_projetos=ListarProjetos(catalogo),
         escopo_do_projeto=EscopoDoProjeto(catalogo),
         criar_projeto=CriarProjeto(catalogo, relogio),
         renomear_projeto=RenomearProjeto(catalogo),
+        definir_acesso_projeto=DefinirAcessoProjeto(catalogo, usuarios),
         remover_projeto=RemoverProjeto(catalogo),
         associar_repositorios=AssociarRepositorios(catalogo),
         listar_inventario=ListarInventario(catalogo),
@@ -235,7 +523,24 @@ def montar_app(config: Configuracao) -> ServicosApp:
         criar_versao_perfil=CriarVersaoPerfil(perfis, relogio),
         iniciar_conversa=IniciarConversa(conversas, catalogo, pseudonimizador, relogio),
         listar_conversas=ListarConversas(conversas, pseudonimizador),
-        abrir_conversa=AbrirConversa(conversas, pseudonimizador),
-        perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio),
+        abrir_conversa=AbrirConversa(conversas, catalogo, pseudonimizador),
+        perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio, documentos),
+        avaliar_resposta=AvaliarResposta(feedbacks, pseudonimizador, relogio),
+        feedback_da_conversa=FeedbackDaConversa(feedbacks, conversas, pseudonimizador),
         painel_de_uso=PainelDeUso(catalogo, relogio, FUSO),
+        modo_login=config.modo_login,
+        entrar=Entrar(usuarios),
+        registrar_consentimento=RegistrarConsentimento(usuarios, relogio),
+        listar_usuarios=ListarUsuarios(usuarios),
+        salvar_usuario=SalvarUsuario(usuarios, relogio),
+        enviar_documento=EnviarDocumento(documentos, armazem, fila, catalogo, relogio),
+        vincular_documento=VincularDocumento(documentos, catalogo),
+        desvincular_documento=DesvincularDocumento(documentos),
+        listar_documentos=ListarDocumentos(documentos, fila),
+        reindexar_documento=ReindexarDocumento(documentos, fila, relogio),
+        abrir_documento=AbrirDocumento(documentos, armazem, catalogo),
+        baixar_original=BaixarOriginal(documentos, armazem),
+        editar_descricao=EditarDescricao(documentos, fila, relogio),
+        enviar_versao=EnviarVersao(documentos, armazem, fila, relogio),
+        solicitar_remocao_documento=SolicitarRemocaoDocumento(documentos, fila, relogio),
     )

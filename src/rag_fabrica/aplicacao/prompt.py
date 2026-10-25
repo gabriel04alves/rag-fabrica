@@ -1,5 +1,6 @@
 """Prompts da reescrita e da resposta. As regras fixas ficam no código, não no perfil editável."""
 
+import hashlib
 from collections.abc import Mapping, Sequence
 
 from rag_fabrica.dominio import Mensagem, PapelMensagem, Trecho
@@ -33,6 +34,22 @@ e trocar a credencial.
 - Indique o ramo quando o trecho vier de um ramo que não é o padrão.
 - Autoria só pelo handle do GitHub (como @login), como aparece nos trechos e no \
 atributo autores; nunca invente autor nem cite nome ou e-mail.
+- O trecho de origem "mapa do repositório" traz as pastas, os arquivos-chave e \
+as extensões do repositório; use-o para situar a estrutura e cite-o quando usar.
+- Em pergunta sobre o histórico, a evolução ou o que mudou num projeto, \
+responda com um resumo cronológico conciso, por período, do primeiro ao último \
+mês que os trechos mostram. Use os trechos de origem "linha do tempo" para \
+cobrir o período e os outros trechos de raciocínio (issues, PRs e commits) para \
+o detalhe, sempre com citação. Os trechos de raciocínio vêm em ordem de data.
+- Decida se um diagrama ajuda a explicar a resposta, como numa pergunta sobre \
+estrutura, fluxo, arquitetura ou etapas. Se ajudar, responda de forma didática, \
+como quem ensina: apresente as partes que os trechos mostram, o papel de cada \
+uma e como elas se ligam, com citação no texto, e acrescente um só bloco \
+```mermaid, do tipo flowchart ou sequenceDiagram, com até 15 nós e os rótulos \
+entre aspas, em português, só com elementos que aparecem nos trechos. Não ponha \
+citação dentro do diagrama. Se os trechos mostrarem só parte da estrutura, \
+desenhe e explique essa parte e diga o que falta; não use SEM_EVIDENCIA só \
+porque falta a estrutura completa. Se o diagrama não ajudar, não desenhe.
 - Responda em markdown, de forma direta.
 """
 
@@ -54,8 +71,12 @@ _ALERTA_SEGREDO = (
     "usuário e recomende remover a mensagem e trocar a credencial.\n"
 )
 
+def hash_instrucoes(*instrucoes: str) -> str:
+    """Um hash curto das instruções, para saber que comportamento respondeu (RNF03)."""
+    return hashlib.sha256("\n\0\n".join(instrucoes).encode()).hexdigest()[:16]
 
-def _escapar(texto: str, tag: str) -> str:
+
+def escapar(texto: str, tag: str) -> str:
     """Impede que o texto feche o delimitador."""
     return texto.replace(f"</{tag}", f"<\\/{tag}")
 
@@ -64,9 +85,22 @@ def _historico(historico: Sequence[Mensagem]) -> str:
     blocos = []
     for mensagem in historico[-N_MENSAGENS:]:
         papel = "usuario" if mensagem.papel is PapelMensagem.USUARIO else "assistente"
-        texto = _escapar(_escapar(mensagem.texto, "mensagem"), "historico")
+        texto = escapar(escapar(mensagem.texto, "mensagem"), "historico")
         blocos.append(f'<mensagem papel="{papel}">\n{texto}\n</mensagem>')
     return "<historico>\n" + "\n".join(blocos) + "\n</historico>\n\n"
+
+
+def bloco_trecho(n: int, trecho: Trecho, ramos_padrao: Mapping[str, str]) -> str:
+    """Um trecho delimitado, com o número que a resposta cita e os atributos da fonte."""
+    chunk = trecho.chunk
+    fonte = chunk.fonte(ramos_padrao.get(chunk.origem, ""))
+    origem = f"{chunk.origem} · {fonte.rotulo()}"
+    ramo = f' ramo="{fonte.ramo}"' if fonte.ramo else ""
+    autores = f' autores="{", ".join(chunk.autores)}"' if chunk.autores else ""
+    return (
+        f'<trecho n="{n}" origem="{origem}" classe="{chunk.classe.value}"{ramo}{autores}>\n'
+        f"{escapar(chunk.texto, 'trecho')}\n</trecho>"
+    )
 
 
 def montar_reescrita(historico: Sequence[Mensagem], pergunta: str) -> str:
@@ -81,17 +115,7 @@ def montar_conteudo(
     segredo_na_pergunta: bool = False,
 ) -> str:
     ramos_padrao = ramos_padrao or {}
-    blocos = []
-    for n, trecho in enumerate(trechos, start=1):
-        chunk = trecho.chunk
-        fonte = chunk.fonte(ramos_padrao.get(chunk.repositorio.nome_completo, ""))
-        origem = f"{chunk.repositorio.nome_completo} · {fonte.rotulo()}"
-        ramo = f' ramo="{fonte.ramo}"' if fonte.ramo else ""
-        autores = f' autores="{", ".join(chunk.autores)}"' if chunk.autores else ""
-        blocos.append(
-            f'<trecho n="{n}" origem="{origem}" classe="{chunk.classe.value}"{ramo}{autores}>\n'
-            f"{_escapar(chunk.texto, 'trecho')}\n</trecho>"
-        )
+    blocos = [bloco_trecho(n, trecho, ramos_padrao) for n, trecho in enumerate(trechos, start=1)]
     conteudo = _historico(historico) if historico else ""
     conteudo += "<trechos>\n" + "\n".join(blocos) + "\n</trechos>\n\n"
     if segredo_na_pergunta:

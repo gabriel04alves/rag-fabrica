@@ -13,17 +13,23 @@ from rag_fabrica.dominio import (
     ClasseAtivo,
     Chunk,
     Commit,
+    Consentimento,
     Consulta,
     ConsultaRegistrada,
     Conversa,
     Discussao,
     Discussoes,
+    Documento,
+    Feedback,
+    FormatoDocumento,
+    VersaoDocumento,
     Geracao,
     Job,
     LinhaInventario,
     MensagemCommit,
     MetadadosRepositorio,
     ParametrosPerfil,
+    Parte,
     Perfil,
     Projeto,
     Ramo,
@@ -32,6 +38,7 @@ from rag_fabrica.dominio import (
     StatusJob,
     TipoFonte,
     Trecho,
+    UsuarioCadastrado,
 )
 
 REPO = Repositorio("fabrica-ifc", "portal")
@@ -55,6 +62,30 @@ def chunk(
         texto=texto,
         hash_ativo="h-" + caminho,
         tipo_fonte=tipo_fonte,
+    )
+
+
+def chunk_documento(
+    documento_id: int,
+    texto: str,
+    parte: int = 1,
+    nome: str = "Manual.pdf",
+    classe: ClasseAtivo = ClasseAtivo.DOCUMENTACAO,
+) -> Chunk:
+    return Chunk(
+        repositorio=None,
+        caminho=nome,
+        classe=classe,
+        sha="",
+        linha_inicial=1,
+        linha_final=texto.count("\n") + 1,
+        texto=texto,
+        hash_ativo=f"h-doc-{documento_id}",
+        tipo_fonte=TipoFonte.DOCUMENTO,
+        documento_id=documento_id,
+        documento=nome,
+        parte=parte,
+        rotulo_parte=f"p. {parte}",
     )
 
 
@@ -86,8 +117,10 @@ class ColetorFalso:
         *,
         por_ramo: dict[str, dict[str, str]] | None = None,
         ramos: list[Ramo] | None = None,
+        arvore: tuple[str, ...] = (),
     ):
         self.arquivos = arquivos or {}
+        self.arvore = arvore
         self.sha = sha
         self.por_ramo = por_ramo
         self.ramos = ramos if ramos is not None else (RAMOS if por_ramo else [])
@@ -101,7 +134,7 @@ class ColetorFalso:
         else:
             arquivos = versoes(self.por_ramo)
             sha = next(r.sha for r in self.ramos if r.padrao)
-        return Captura(repositorio=repositorio, sha=sha, arquivos=arquivos, ramos=self.ramos)
+        return Captura(repositorio=repositorio, sha=sha, arquivos=arquivos, ramos=self.ramos, arvore=self.arvore)
 
 
 class RastreadorFalso:
@@ -131,6 +164,14 @@ class EmbedderFalso:
     def nome(self) -> str:
         return "falso-64"
 
+    @property
+    def revisao(self) -> str:
+        return "falso"
+
+    @property
+    def dimensao(self) -> int:
+        return self.DIMENSAO
+
     def _vetor(self, texto: str) -> list[float]:
         vetor = [0.0] * self.DIMENSAO
         for palavra in re.findall(r"\w+", texto.lower()):
@@ -159,10 +200,27 @@ class IndiceFalso:
     def remover(self, colecao) -> None:
         self.colecoes.pop(colecao, None)
 
-    def buscar(self, colecao, vetor, k) -> list[Trecho]:
+    def remover_documento(self, colecao, documento_id) -> None:
+        if colecao in self.colecoes:
+            self.colecoes[colecao] = [(c, v) for c, v in self.colecoes[colecao] if c.documento_id != documento_id]
+
+    def gravar_documento(self, colecao, documento_id, chunks, vetores) -> None:
+        outros = [(c, v) for c, v in self.colecoes.get(colecao, []) if c.documento_id != documento_id]
+        self.colecoes[colecao] = outros + list(zip(chunks, vetores, strict=True))
+
+    def mapa(self, colecao) -> list[Chunk]:
+        return self.por_tipo(colecao, TipoFonte.MAPA)
+
+    def por_tipo(self, colecao, tipo) -> list[Chunk]:
+        chunks = [c for c, _ in self.colecoes.get(colecao, []) if c.tipo_fonte is tipo]
+        return sorted(chunks, key=lambda c: c.linha_inicial)
+
+    def buscar(self, colecao, vetor, k, documentos=None, tipos=None) -> list[Trecho]:
         trechos = [
             Trecho(c, 1.0 - sum(a * b for a, b in zip(v, vetor, strict=True)))
             for c, v in self.colecoes.get(colecao, [])
+            if (documentos is None or c.documento_id in documentos)
+            and (tipos is None or c.tipo_fonte in tipos)
         ]
         return sorted(trechos, key=lambda t: t.distancia)[:k]
 
@@ -172,9 +230,13 @@ class GeradorFalso:
         self.resposta = resposta
         self.erro: Exception | None = None
         self.chamadas: list[tuple[str, str, str, float]] = []
+        self.formatos_json: list[bool] = []
 
-    def gerar(self, instrucoes: str, conteudo: str, modelo: str, temperatura: float) -> Geracao:
+    def gerar(
+        self, instrucoes: str, conteudo: str, modelo: str, temperatura: float, formato_json: bool = False
+    ) -> Geracao:
         self.chamadas.append((instrucoes, conteudo, modelo, temperatura))
+        self.formatos_json.append(formato_json)
         if self.erro:
             raise self.erro
         return Geracao(self.resposta, tokens_entrada=100, tokens_saida=20)
@@ -184,6 +246,7 @@ class CatalogoFalso:
     def __init__(self):
         self.repositorios: dict[str, RepositorioIndexado] = {}
         self.consultas: list[Consulta] = []
+        self.feedback: dict[int, Feedback] = {}  # a tabela `feedback`, pelo id da consulta
         self.inventario: list[LinhaInventario] = []
         self.projetos: dict[int, Projeto] = {}
         self._pausados: set[Repositorio] = set()
@@ -207,12 +270,15 @@ class CatalogoFalso:
         indexado = self.repositorios.pop(repositorio.nome_completo, None)
         return indexado.colecao if indexado else None
 
-    def registrar_consulta(self, consulta: Consulta) -> None:
+    def registrar_consulta(self, consulta: Consulta) -> int:
         self.consultas.append(consulta)
+        return len(self.consultas)
 
     def listar_consultas(self, desde: datetime | None) -> list[ConsultaRegistrada]:
         return [
-            registrada(c) for c in self.consultas if desde is None or c.criada_em >= desde
+            registrada(c, self.feedback.get(i))
+            for i, c in enumerate(self.consultas, start=1)
+            if desde is None or c.criada_em >= desde
         ]
 
     def salvar_inventario(self, linhas) -> None:
@@ -239,11 +305,16 @@ class CatalogoFalso:
     def remover_projeto(self, projeto_id: int) -> None:
         self.projetos.pop(projeto_id, None)
 
+    def definir_acesso(self, projeto_id: int, visibilidade, membros) -> None:
+        self.projetos[projeto_id] = replace(
+            self.projetos[projeto_id], visibilidade=visibilidade, membros=frozenset(membros)
+        )
+
     def listar_projetos(self) -> list[Projeto]:
         return sorted(self.projetos.values(), key=lambda p: p.nome)
 
 
-def registrada(consulta: Consulta) -> ConsultaRegistrada:
+def registrada(consulta: Consulta, feedback: Feedback | None = None) -> ConsultaRegistrada:
     """O que o `CatalogoSqlite` devolveria da linha gravada por `registrar_consulta`."""
     resposta = consulta.resposta
     return ConsultaRegistrada(
@@ -258,6 +329,8 @@ def registrada(consulta: Consulta) -> ConsultaRegistrada:
         erro=consulta.erro is not None,
         tokens_entrada=consulta.tokens_entrada,
         tokens_saida=consulta.tokens_saida,
+        voto=feedback.voto if feedback else None,
+        comentada=bool(feedback and feedback.comentario),
     )
 
 
@@ -342,6 +415,13 @@ class FilaFalsa:
                 ultimos[job.parametros["repositorio"]] = job
         return ultimos
 
+    def ultimos_por_documento(self) -> dict[int, Job]:
+        ultimos: dict[int, Job] = {}
+        for job in sorted(self.jobs.values(), key=lambda j: j.id):
+            if "documento_id" in job.parametros:
+                ultimos[job.parametros["documento_id"]] = job
+        return ultimos
+
 
 class RelogioFalso:
     def __init__(self, passo: float = 0.25):
@@ -406,6 +486,36 @@ class ConversasFalsas:
         return list(self.por_conversa[conversa_id])
 
 
+class FeedbacksFalsos:
+    """Lê o dono e a conversa das consultas do `CatalogoFalso`, como o SQLite lê de `consultas`."""
+
+    def __init__(self, catalogo: CatalogoFalso):
+        self.catalogo = catalogo
+        self.por_consulta = catalogo.feedback  # a mesma tabela que o catálogo lê no painel
+
+    def _consulta(self, consulta_id: int) -> Consulta | None:
+        if 1 <= consulta_id <= len(self.catalogo.consultas):
+            return self.catalogo.consultas[consulta_id - 1]
+        return None
+
+    def dono(self, consulta_id: int) -> str | None:
+        consulta = self._consulta(consulta_id)
+        return consulta.usuario if consulta else None
+
+    def gravar(self, feedback: Feedback) -> None:
+        self.por_consulta[feedback.consulta_id] = feedback
+
+    def retirar(self, consulta_id: int) -> None:
+        self.por_consulta.pop(consulta_id, None)
+
+    def da_conversa(self, conversa_id: int) -> dict[int, Feedback]:
+        return {
+            i: f
+            for i, f in self.por_consulta.items()
+            if (c := self._consulta(i)) and c.conversa_id == conversa_id
+        }
+
+
 class IdentidadesFalsas:
     """Login por SHA; registra os pedidos para conferir um representante por autor."""
 
@@ -416,3 +526,148 @@ class IdentidadesFalsas:
     def logins(self, repositorio, shas, atualizar=True) -> dict[str, str | None]:
         self.pedidos.append((list(shas), atualizar))
         return {sha: self.por_sha.get(sha) for sha in shas}
+
+
+class UsuariosFalsos:
+    def __init__(self, *usuarios: UsuarioCadastrado):
+        self.por_email = {u.email: u for u in usuarios}
+
+    def obter(self, email) -> UsuarioCadastrado | None:
+        return self.por_email.get(email)
+
+    def listar(self) -> list[UsuarioCadastrado]:
+        return [self.por_email[e] for e in sorted(self.por_email)]
+
+    def salvar(self, email, papel, ativo, em) -> UsuarioCadastrado:
+        atual = self.por_email.get(email)
+        if atual:
+            novo = replace(atual, papel=papel, ativo=ativo)
+        else:
+            novo = UsuarioCadastrado(email, papel, ativo, em)
+        self.por_email[email] = novo
+        return novo
+
+    def registrar_consentimento(self, email, versao, em) -> None:
+        self.por_email[email] = replace(self.por_email[email], consentimento=Consentimento(versao, em))
+
+
+class DocumentosFalsos:
+    def __init__(self):
+        self.documentos: dict[int, Documento] = {}
+        self._versoes: dict[int, list[VersaoDocumento]] = {}
+        self._proximo = 1
+
+    def registrar(self, nome, formato, classe, hash, tamanho, enviado_em, descricao="") -> Documento:
+        if self.por_hash(hash):
+            raise ValueError(f"Já existe documento com o hash {hash}")
+        documento = Documento(
+            self._proximo, nome, formato, classe, hash, tamanho, enviado_em, descricao=descricao
+        )
+        self._proximo += 1
+        self.documentos[documento.id] = documento
+        self._versoes[documento.id] = [VersaoDocumento(1, hash, formato, tamanho, enviado_em)]
+        return documento
+
+    def registrar_versao(self, documento_id, formato, hash, tamanho, enviada_em) -> Documento:
+        if (outro := self.por_hash(hash)) and outro.id != documento_id:
+            raise ValueError(f"Já existe documento com o hash {hash}")
+        documento = self.documentos[documento_id]
+        novo = replace(
+            documento, hash=hash, formato=formato, tamanho=tamanho, enviado_em=enviada_em, versao=documento.versao + 1
+        )
+        self.documentos[documento_id] = novo
+        self._versoes[documento_id].append(VersaoDocumento(novo.versao, hash, formato, tamanho, enviada_em))
+        return novo
+
+    def versoes(self, documento_id) -> list[VersaoDocumento]:
+        return list(self._versoes.get(documento_id, []))
+
+    def atualizar_descricao(self, documento_id, descricao) -> None:
+        self.documentos[documento_id] = replace(self.documentos[documento_id], descricao=descricao)
+
+    def remover(self, documento_id) -> None:
+        self.documentos.pop(documento_id, None)
+        self._versoes.pop(documento_id, None)
+
+    def obter(self, documento_id) -> Documento | None:
+        return self.documentos.get(documento_id)
+
+    def por_hash(self, hash) -> Documento | None:
+        return next((d for d in self.documentos.values() if d.hash == hash), None)
+
+    def listar(self, projeto_id=None) -> list[Documento]:
+        return sorted(
+            (d for d in self.documentos.values() if projeto_id is None or projeto_id in d.projetos),
+            key=lambda d: d.nome,
+        )
+
+    def vincular(self, documento_id, projeto_id) -> None:
+        documento = self.documentos[documento_id]
+        if projeto_id not in documento.projetos:
+            self.documentos[documento_id] = replace(documento, projetos=(*documento.projetos, projeto_id))
+
+    def desvincular(self, documento_id, projeto_id) -> None:
+        documento = self.documentos[documento_id]
+        projetos = tuple(p for p in documento.projetos if p != projeto_id)
+        self.documentos[documento_id] = replace(documento, projetos=projetos)
+
+    def registrar_indexacao(self, documento_id, colecao, partes, chunks, em) -> None:
+        self.documentos[documento_id] = replace(
+            self.documentos[documento_id], colecao=colecao, partes=partes, chunks=chunks, indexado_em=em
+        )
+
+
+class ArmazemFalso:
+    def __init__(self):
+        self.originais: dict[tuple[str, FormatoDocumento], bytes] = {}
+        self.partes: dict[str, list[Parte]] = {}
+
+    def guardar_original(self, hash, formato, conteudo) -> None:
+        self.originais[(hash, formato)] = bytes(conteudo)
+
+    def ler_original(self, hash, formato) -> bytes:
+        return self.originais[(hash, formato)]
+
+    def guardar_partes(self, hash, partes) -> None:
+        self.partes[hash] = list(partes)
+
+    def ler_partes(self, hash) -> list[Parte]:
+        return list(self.partes.get(hash, []))
+
+    def apagar(self, hash, formato) -> None:
+        self.originais.pop((hash, formato), None)
+        self.partes.pop(hash, None)
+
+
+class ExtratorFalso:
+    """Texto UTF-8; no PDF, cada página separada por `\f`, como o `pdftotext`."""
+
+    def extrair(self, formato, conteudo) -> list[Parte]:
+        texto = conteudo.decode("utf-8")
+        if formato is FormatoDocumento.PDF:
+            texto = texto.removeprefix("%PDF-")
+            return [Parte(n, p, pagina=n) for n, p in enumerate(texto.split("\f"), start=1)]
+        return [Parte(1, texto)]
+
+
+class SeletorFalso:
+    """O mapa esforço → modelo; o nível ausente usa o modelo do perfil."""
+
+    def __init__(self, escolhas: dict | None = None):
+        self.escolhas = escolhas or {}
+
+    def para(self, esforco):
+        return self.escolhas.get(esforco)
+
+
+class ObservadorFalso:
+    """Guarda os eventos do modo desenvolvedor, na ordem em que chegam."""
+
+    def __init__(self, erro: Exception | None = None):
+        self.eventos = []
+        self.erro = erro
+
+    def __call__(self, evento) -> None:
+        self.eventos.append(evento)
+        if self.erro:
+            raise self.erro

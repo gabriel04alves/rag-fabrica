@@ -53,3 +53,25 @@ def test_compose_monta_o_env_em_vez_de_virar_variavel_do_conteiner():
     assert "env_file" not in compose
     assert "source: ../.env" in compose and "target: /app/.env" in compose
     assert "read_only: true" in compose and "create_host_path: false" in compose
+
+
+def test_compose_sobe_o_app_pelo_lancador_do_login():
+    # O `servidor.py` entrega a seção `[auth]` ao Streamlit em memória (SPEC-014).
+    compose = (RAIZ / "docker" / "compose.yaml").read_text(encoding="utf-8")
+    assert "src/rag_fabrica/app/servidor.py" in compose
+    assert "src/rag_fabrica/app/main.py" not in compose
+
+
+def test_nenhum_secrets_toml_versionado():
+    # O segredo do OAuth fica só no `.env` (RNF05, SPEC-014).
+    assert not list(RAIZ.glob(".streamlit/secrets.toml"))
+    assert not list((RAIZ / "src").rglob("secrets.toml"))
+
+
+def test_pesos_do_embedder_local_ficam_num_volume_e_o_torch_e_so_cpu():
+    # SPEC-032: os pesos baixam uma vez, fora da imagem, e o PyTorch não traz CUDA.
+    compose = (RAIZ / "docker" / "compose.yaml").read_text(encoding="utf-8")
+    assert "HF_HOME: /modelos" in compose and "- modelos:/modelos" in compose
+    pyproject = (RAIZ / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'torch = { index = "pytorch-cpu" }' in pyproject
+    assert "download.pytorch.org/whl/cpu" in pyproject

@@ -42,9 +42,9 @@ Obras citadas no trabalho sem chave registrada aqui: Es et al. (2024), RAGAS; Ga
 
 - Comece pelo método: a tabela CBB → requisito → funcionalidade → métrica. A rastreabilidade está em `requisitos.md`.
 - Descreva a arquitetura no nível de contêiner do modelo C4 e pelo padrão de portas e adaptadores. A separação entre núcleo e entradas justifica avaliar exatamente o caminho que o usuário usa.
-- Dê o motivo de cada decisão técnica: collection por repositório, ingestão em camadas, duas chamadas ao LLM, perfil versionado, índice congelado na avaliação.
+- Dê o motivo de cada decisão técnica: collection por repositório, ingestão em camadas, duas chamadas ao LLM no modo simples e o teto de 9 no multiagente, perfil versionado, índice congelado na avaliação.
 - Escreva as delimitações como decisões justificadas, não como omissões: classe A4, CBBs B1 e C3, livros, webhook.
-- Chame o sistema de solução ou sistema baseado em RAG, nunca de agente.
+- Chame o sistema de solução ou sistema baseado em RAG, nunca de agente. O modo multiagente se descreve como RAG com orquestração de agentes especializados num pipeline planejado (ADR-0025), não como agente autônomo; o termo exato no texto fica com o orientador.
 
 ## Cuidados com a rubrica
 

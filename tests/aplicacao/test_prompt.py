@@ -91,3 +91,42 @@ def test_trecho_com_autores_leva_o_atributo_e_a_regra_de_autoria():
     assert 'autores="@ana, @beto"' in conteudo
     assert "handle" in INSTRUCOES and "e-mail" in INSTRUCOES
     assert "autores=" not in montar_conteudo("Quem?", [Trecho(fakes.chunk("a.py", "x"), 0.1)])
+
+
+import hashlib  # noqa: E402
+
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize("pergunta", ["Qual o fluxo de login?", "Quem escreveu o login?"])
+def test_diagrama_e_decisao_do_modelo_sem_nota_por_pergunta(pergunta):
+    # Sem gatilho (SPEC-038): o conteúdo é o mesmo para toda pergunta.
+    assert "mermaid" not in montar_conteudo(pergunta, [])
+
+
+def test_sem_diagrama_o_conteudo_fica_igual_ao_de_antes():
+    conteudo = montar_conteudo("Quem escreveu o login?", [Trecho(fakes.chunk("src/app.py", "x = 1"), 0.1)])
+    assert conteudo == (
+        '<trechos>\n<trecho n="1" origem="fabrica-ifc/portal · src/app.py, L1–L1" classe="codigo">\n'
+        "x = 1\n</trecho>\n</trechos>\n\nPergunta: Quem escreveu o login?\n"
+    )
+
+
+def test_instrucoes_fixas_do_diagrama_e_do_mapa():
+    for regra in (
+        "Decida se um diagrama ajuda", "didática", "como elas se ligam", "um só bloco", "```mermaid",
+        "flowchart", "sequenceDiagram", "15 nós", "aspas", "parte da estrutura", "o que falta",
+        "SEM_EVIDENCIA", "não desenhe", "mapa do repositório",
+    ):
+        assert regra in INSTRUCOES
+    assert hashlib.sha256(INSTRUCOES.encode()).hexdigest() == (
+        "7fc7556c74f7c30be4e74c050df825528fa76532fde531003631d8e11953aee0"
+    )
+
+
+def test_instrucoes_fixas_do_resumo_cronologico():
+    for regra in (
+        "histórico", "evolução", "o que mudou", "resumo cronológico conciso", "por período",
+        "do primeiro ao último mês", '"linha do tempo"', "em ordem de data",
+    ):
+        assert regra in INSTRUCOES

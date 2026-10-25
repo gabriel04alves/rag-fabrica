@@ -67,7 +67,7 @@ def test_token_plantado_nao_chega_ao_indice_nem_ao_sqlite(tmp_path):
         indexado.colecao, embedding_function=None
     )
     tudo = colecao.get(include=["documents", "metadatas"])
-    assert {m["tipo_fonte"] for m in tudo["metadatas"]} == {"doc", "codigo", "issue", "commit"}
+    assert {m["tipo_fonte"] for m in tudo["metadatas"]} == {"doc", "codigo", "issue", "commit", "linha-do-tempo"}
     assert all(TOKEN not in d for d in tudo["documents"])
     assert all(TOKEN not in str(m) for m in tudo["metadatas"])
     deploy = [m for m in tudo["metadatas"] if m["caminho"] == "src/deploy.py"]

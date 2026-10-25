@@ -1,47 +1,29 @@
 # Estado do projeto
 
-**Atualizado em:** 2026-10-20
+**Atualizado em:** 2026-10-25
 
 ## Agora
 
 - Fase: implementação.
-- **SPEC-009** (entrega com Docker Compose) foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/009-docker-compose.md). O [PR #22](https://github.com/gabriel04alves/rag-fabrica/pull/22) está pronto para revisão. Fecha o marco Núcleo.
-  - Arquivos em `docker/`: imagem única para app e worker (base fixada por digest, `uv sync --locked --no-dev`, `git`, `PYTHONUNBUFFERED=1`), `.env` montado só para leitura em `/app/.env` e volume nomeado `dados`. Sobe com `docker compose -f docker/compose.yaml up --build -d`; o app fica em `127.0.0.1`, porta configurável com `RAG_PORTA`.
-  - Verificada em `64af8f5`, com todos os critérios. As tarefas 8 e 9 da revisão vieram depois; por decisão do humano, o encerramento foi feito sem novo `/verificar` completo (no `b6f48da`: 516 testes, 6 contratos, CI verde, health e `docker inspect` sem chaves).
-  - Revisada em duas rodadas; a skill `tcc-rag-fabrica` foi atualizada (seção 9 da arquitetura).
-  - O volume `rag-fabrica_dados` desta máquina tem o inventário real e três projetos de teste (`verificacao-009`, `-009b` e `-009c`).
-- **SPEC-013** (painel de uso) foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/013-painel-uso.md). O [PR #20](https://github.com/gabriel04alves/rag-fabrica/pull/20) está pronto para revisão. Página Admin › Painel com números do período, gráficos por dia, projeto e classe recuperada, e as consultas sem resposta sem o texto da pergunta.
-  - Verificada duas vezes: a segunda, em `55aaf7d`, depois de tirar o texto da pergunta a pedido do humano. 510 testes e 6 contratos passam.
-  - Revisada sem ajustes; três pendências novas: lacunas sem o texto (com o orientador), trechos da abstenção pelo limiar e RF16 na skill.
-- **SPEC-029** (acompanhamento da indexação em tempo real) foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/029-progresso-indexacao.md). O [PR #19](https://github.com/gabriel04alves/rag-fabrica/pull/19) está pronto para revisão. O worker grava a etapa e os textos embeddados em `jobs` (migração 11); a página Admin › Repositórios mostra a coluna e a barra, e o `rag-worker ingerir` imprime o progresso no stderr.
-  - Encerrada por decisão do humano com três critérios desmarcados. Revisada sem ajustes, com quatro pontos: pendências da suíte em `/mnt/c`, dos passos manuais e do checkpoint na skill, e a ordem de execução registrada no roadmap.
-  - Verificação: 492 de 493 testes em `/mnt/c` (um `AppTest` estourou o tempo-limite) e 493 de 493 em 21 s em disco Linux, no mesmo commit; 6 contratos. Os passos manuais foram adiados para [`testes-manuais/`](../testes-manuais/README.md), pasta nova para os testes manuais pendentes.
-- **SPEC-008** (autoria na resposta e "quem sabe sobre X") foi concluída em 2026-10-20 e está em [`finalizadas/`](../specs/finalizadas/008-autoria.md). O [PR #18](https://github.com/gabriel04alves/rag-fabrica/pull/18) está pronto para revisão.
-  - Verificada: 461 testes, 6 contratos e o `fabricaTransparencia` real (30 ativos A5; 39 de 121 commits sem conta no GitHub). Encerrada por decisão do humano com o passo manual "quem trabalhou em X?" pendente.
-  - Revisada sem ajustes: e-mail no texto ingerido e sugestão fora do domínio aceitos como delimitação; pendências novas para a SPEC-010 (classes em cada configuração), a skill (tabela `autoria`) e o português do ativo A5.
-  - Os dados locais desta cópia estão desatualizados (catálogo antes da migração 9, só o `fabricaNeeds_backEnd` indexado).
-- **SPEC-007** (chat conversacional com escopo e abstenção) foi concluída em 2026-10-19 e está em [`finalizadas/`](../specs/finalizadas/007-chat-conversacional.md). O [PR #16](https://github.com/gabriel04alves/rag-fabrica/pull/16) está pronto para revisão.
-  - Verificada em três rodadas. A primeira falhou na abstenção real: a distância cosseno não separa a pergunta sobre projeto inexistente (0,365) das legítimas (até 0,371). A correção pôs duas vias, o limiar 0,40 e o marcador `SEM_EVIDENCIA` do modelo, com a origem em `consultas.origem_abstencao`. 429 testes e 6 contratos passam.
-  - Revisada duas vezes: citação em lista corrigida, e três pendências novas (calibração do limiar sem vazamento para o golden, registro do comportamento fixo do prompt e o RF14 desatualizado na skill).
-  - O banco local está na migração 10 e no perfil v2 (limiar 0,40).
-- **SPEC-006** (perfil versionado e registro de consultas) foi concluída em 2026-10-19 e está em [`finalizadas/`](../specs/finalizadas/006-perfil-consultas.md). O [PR #15](https://github.com/gabriel04alves/rag-fabrica/pull/15) está pronto para revisão.
-  - Verificada: 374 testes, 6 contratos e o passo manual de Sincronizar e Reindexar herdado da SPEC-005, com o `fabricaNeeds_backEnd`. Uma consulta real gravou perfil, modelo, embedder, tokens (2.084 e 316), 15,1 s e o usuário pseudônimo.
-  - Revisada sem ajustes; quatro pendências novas: perfil fixo na avaliação (SPEC-010), campos que faltam em `consultas` (SPEC-007, 010 e 013), segredo na pergunta e no erro (SPEC-007 ou 014) e id cru em `jobs` (SPEC-014).
-  - O app agora exige `RAG_SAL_PSEUDONIMO` no `.env`.
-- **SPEC-005** (gestão dos repositórios: estado e ações por `jobs`) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/005-gestao-repositorios.md). O [PR #12](https://github.com/gabriel04alves/rag-fabrica/pull/12) está pronto para revisão.
-  - Encerrada por decisão do humano com dois critérios sem o passo manual (Reindexar e Sincronizar), que parou na cota diária de embedding. 321 testes e 6 contratos passam. O passo manual ficou como pendência herdada na SPEC-006.
-  - Revisada: pausa insuficiente para congelar o índice da avaliação (pendência da SPEC-010) e a tela de progresso da indexação (virou a SPEC-029).
-- **SPEC-028** (gestão dos projetos: renomear, editar repositórios e remover) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/028-gestao-projetos.md). O [PR #14](https://github.com/gabriel04alves/rag-fabrica/pull/14) está pronto para revisão.
-  - Verificada: 286 testes, 6 contratos e o passo manual no app.
-  - Revisada sem ajustes; a pendência "Escopo do golden e da rodada" vai para as SPEC-004 e 010.
-- **SPEC-024** (arquivos de todos os ramos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/024-todos-os-ramos.md). O [PR #10](https://github.com/gabriel04alves/rag-fabrica/pull/10) está pronto para revisão.
-  - Verificada em três rodadas. A primeira parou na cota diária do `gemini-embedding-001`, o que levou à troca para o `gemini-embedding-2` (ADRs 0020 e 0021, aceitos). A segunda e a terceira passaram em todos os critérios: 274 testes, 6 contratos e o `FabricaAD_backend` real com 281 chunks de código, nenhum no `main`.
-  - Revisada duas vezes. A primeira deixou a tarefa 13 (arquivos distintos para a métrica C1); as demais decisões viraram pendências para a SPEC-007 e critérios nas SPEC-004, 006 e 012.
-- A `v0.1.0` foi publicada na `main` (PR #9), com o marco Fatia vertical.
-- **SPEC-003** (ingestão completa: classe A3, classificação e segredos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/003-ingestao-completa.md). O [PR #7](https://github.com/gabriel04alves/rag-fabrica/pull/7) está pronto para revisão.
-  - Verificada em três rodadas. A terceira passou em todos os critérios: 251 testes, 6 contratos e o `fabricaTransparencia` real com 195 chunks, 155 deles da classe A3. A pergunta de "por quê" foi respondida citando commit, issue e PR.
-  - Revisada sem ajustes. As decisões abriram pendências (data de coleta e cota diária de embeddings), uma lacuna na skill e o dado da classe A3 para o orientador.
-- O roadmap revisado (PR #8, SPEC-025 nova) foi integrado à `dev`.
+- **SPEC-039** (modo multiagente, spin-off): **concluída** em 2026-10-25, em [`finalizadas/`](../specs/finalizadas/039-modo-multiagente.md), branch `feat/039-modo-multiagente`, [PR #38](https://github.com/gabriel04alves/rag-fabrica/pull/38) pronto para revisão. Implementação própria no núcleo (`aplicacao/multiagente/`): orquestrador (plano em JSON), quatro especialistas por classe em paralelo com busca filtrada por `tipo_fonte`, compositor com `[n]` e `[geral]` e estilo didático, verificador com uma revalidação; teto de 9 chamadas (`aplicacao/chamadas.py`); modo simples em `aplicacao/simples.py`, sem mudança de comportamento. `GeradorOpenAICompativel` (Groq, Ollama) e `RAG_MODELO_LEVE`, `MEDIO`, `FORTE`; flag `MODO_MULTIAGENTE` ligada por padrão. Migração 018. Selo "conhecimento geral" no chat. Modo desenvolvedor: interruptor do admin e depurador ao vivo no chat. Verificada em `bf617ad` (1.096 testes, 9 contratos, integração da Groq ok) e revisada academicamente em `29164ac`, sem ajuste de código. Passo manual feito, com uma limitação: perguntas que nomeiam o ramo `dev` saem como abstenção errônea (tratada na [SPEC-043](../specs/backlog/043-ramos-principais-e-em-andamento.md)). [ADR-0025](../adr/0025-modo-multiagente-implementacao-propria.md) e [ADR-0026](../adr/0026-resposta-aberta-com-atribuicao-de-origem.md) seguem Propostos.
+- **SPEC-025** (linha do tempo e perguntas de histórico): concluída em 2026-10-25 e em [`finalizadas/`](../specs/finalizadas/025-linha-do-tempo.md), [PR #36](https://github.com/gabriel04alves/rag-fabrica/pull/36) pronto para revisão. `TipoFonte.LINHA_DO_TEMPO` (A3, por regras e sem LLM, em períodos que cabem num chunk), `data` nos ativos A3, no Chroma e na fonte salva, `closedAt` e `mergedAt` na GraphQL, trechos A3 em ordem de data só no contexto e regra fixa nas `INSTRUCOES` (hash novo). 946 testes, 8 contratos. Passo manual (consulta 55): cobre 2024-03 a 2025-11, cita a linha do tempo, o link do período filtra no GitHub. Limitação aceita pelo humano: em "Qual o histórico do projeto?" a busca não a traz (9º lugar, por 0,001); sem contexto fixo ([passo manual](../testes-manuais/025-linha-do-tempo.md)). A revisão abriu três pendências: contagem em todos os ramos contra o link do ramo padrão, a linha do tempo na A3 e na ablação, e perguntas de histórico no golden.
+- **SPEC-032** (embedder local): concluída em 2026-10-25 e em [`finalizadas/`](../specs/finalizadas/032-embedder-local.md), [PR #35](https://github.com/gabriel04alves/rag-fabrica/pull/35) pronto para revisão. EmbeddingGemma 2 (padrão) e Harrier-0.6b em CPU e fp32, escolhidos por `RAG_EMBEDDER`; revisão dos pesos no nome da collection e em `consultas` (migração 017); `rag-worker reindexar` refaz tudo da camada bruta. Entrou o `torchvision` (o processador do EmbeddingGemma 2 o exige). Passo manual feito: `fabricaTransparencia` em 3 min 12 s (EmbeddingGemma 2) e 6 min 37 s (Harrier), resposta com fontes, também no Compose. 918 testes (mais 3 de `integracao`), 8 contratos. As collections do Gemini ficaram para a SPEC-033. Verificada e revisada em 2026-10-25; a tarefa 10 da revisão (embedder local no `AGENTS.md` e na skill) foi concluída. Próximo: `/verificar` e `/revisar` de novo.
+- **SPEC-038** (mapa do repositório na ingestão): concluída em 2026-10-24 e em [`finalizadas/`](../specs/finalizadas/038-mapa-repositorio.md). Retomada com o replanejamento pedido pelo humano: o mapa de cada repositório do escopo vai para o contexto de toda resposta com evidência (`IndiceVetorial.mapa`), sem contar como evidência nem entrar em `consultas.trechos`, e a regra do diagrama foi para as `INSTRUCOES`, sem o gatilho `pede_diagrama` da SPEC-019. Passos manuais repetidos (consultas 48 a 52): diagrama com citação ao mapa; as três de "por quê" citam as mesmas fontes A3. 884 testes, 7 contratos. O hash das `INSTRUCOES` mudou.
+- **SPEC-030** (revisão de estilo e usabilidade da interface): concluída em 2026-10-22 e em [`finalizadas/`](../specs/finalizadas/030-usabilidade-interface.md). O [PR #32](https://github.com/gabriel04alves/rag-fabrica/pull/32) está pronto para revisão. Verificada em `91128af` (880 testes, 7 contratos) e revisada: sem ajuste de código, uma pendência nova (medida de usabilidade). As tarefas 10 a 18 vieram da revisão do humano (R1 a R15) e da auditoria com a `ui-ux-pro-max` (U1 a U9).
+  - Navegação na barra lateral, como nas interfaces de chat conhecidas: "Configurações" no topo, com as páginas de admin à vista (fora do chat, abaixo de "Voltar ao chat"), conversas com busca e cabeçalhos de data no meio, menu da conta (Perfil, Sair) no fim. Inventário e Repositórios numa página só; campos de edição gravam ao mudar; ícone em todo rótulo; "—" nas células vazias; fontes do chat recolhidas; tema da barra lateral com contraste testado. Capturas em `docs/capturas/030/revisao/`. Suíte: 880 testes verdes.
+  - Doze telas, não cinco: a auditoria com as skills `developing-with-streamlit` e `ui-ux-pro-max` decide a disposição, a ordem, a largura e o agrupamento dos elementos, e as convenções vão para `docs/arquitetura/interface.md`.
+  - Tema em `src/rag_fabrica/app/.streamlit/config.toml`, ao lado do script principal, para entrar na imagem; contraste testado a partir do arquivo nos modos claro e escuro. Sem ADR nem dependência nova.
+  - A confirmação por `st.dialog` foi descartada: o `AppTest` não alcança o botão do diálogo depois do rerun.
+- **SPEC-022** (permissão por projeto, ADR-0016) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/022-permissao-projeto.md). O [PR #31](https://github.com/gabriel04alves/rag-fabrica/pull/31) está pronto para revisão.
+  - Verificada em `33a906e` (823 testes, 7 contratos e os passos manuais de Admin › Projetos e de dois usuários) e revisada: sem ajuste de código; a pendência da skill sobre a permissão por projeto segue aberta.
+  - Projeto aberto ou restrito, com `projetos_usuarios` (migração 16) editada só pelo admin. A conferência fica em `IniciarConversa`, `AbrirConversa`, `Perguntar` e `AbrirDocumento`, a cada chamada; o `responder` não mudou (RF19), e um contrato impede o app de importá-lo.
+- **SPEC-019** (diagramas mermaid nas respostas) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/019-mermaid.md). O [PR #29](https://github.com/gabriel04alves/rag-fabrica/pull/29) está pronto para revisão.
+  - Verificada em `1b50422` (797 testes, 6 contratos e o passo manual do diagrama no app) e revisada: sem ajuste de código, três pendências novas (nota do diagrama e fidelidade, diagrama no golden e nas métricas, mapa do repositório).
+  - Gatilho fixo por termos de estrutura ou fluxo (`pede_diagrama`), nota didática no conteúdo do prompt (as `INSTRUCOES` não mudam), conferência do diagrama em `dominio/diagramas.py`, citações só fora dos blocos mermaid e `st.mermaid_chart` no chat, com o inválido como código.
+- **SPEC-018** (feedback nas respostas) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/018-feedback.md). O [PR #26](https://github.com/gabriel04alves/rag-fabrica/pull/26) está pronto para revisão.
+  - Verificada em `dd4e2d9` (747 testes, 6 contratos e o passo manual de votar, comentar, trocar, desmarcar e reabrir) e revisada duas vezes.
+  - Cada resposta do chat, inclusive a abstenção, tem o polegar e um comentário opcional. O voto fica na tabela `feedback` (migração 15), ligado à consulta, com o id pseudônimo; o núcleo confere o dono e mascara o comentário. O termo de consentimento está na versão 2, e todos aceitam de novo.
+  - A revisão acadêmica pediu a tarefa 7: o Admin › Painel mostra as respostas avaliadas, a taxa de votos positivos e quantas têm comentário, sem o texto do comentário nem quem votou. O comentário livre, só com segredos mascarados, foi aceito como delimitação.
 - **SPEC-002** (inventário da organização e projetos) foi concluída em 2026-10-18 e está em [`finalizadas/`](../specs/finalizadas/002-inventario-projetos.md). O [PR #5](https://github.com/gabriel04alves/rag-fabrica/pull/5) está pronto para revisão.
   - Verificada: 179 testes, 6 contratos do import-linter e o inventário real dos 46 repositórios da `fabricadesoftware-ifc`, com as pontas de 576 ramos.
   - Revisada três vezes; as decisões abriram pendências para o orientador (classe A3 fraca), para o ADR-0017 (todos os ramos) e para o acesso do token aos privados.
@@ -50,20 +32,36 @@
 
 ## Próximo passo
 
-A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no fim ([`specs/README.md`](../specs/README.md), "Ordem de execução").
+**`/plano 042`** (modelos por papel no modo agêntico), depois de integrar o roadmap de 2026-10-25 (segundo) pela branch `docs/roadmap-2026-10-25-2`. Em paralelo, com o humano, o golden (`/plano 004`).
 
-1. Revisar e fazer o merge do PR #22 (SPEC-009) com `/merge`.
-2. `/plano 030` (revisão de estilo e usabilidade), pedido do humano. Cede a vez se a avaliação não puder começar até 2026-10-27.
-3. Levar ao orientador a pendência das lacunas sem o texto da pergunta (objetivo 6).
-4. Em paralelo, com o humano e o orientador: escolher os três projetos, fechar Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca até cerca de 2026-10-25, e começar a escrever as perguntas do golden.
-5. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md), quando o ambiente permitir. O da SPEC-008 precisa fechar antes da SPEC-012.
-6. O fluxo de avaliação: SPEC-004 (golden), 010 (rodada congelada), 031 (métricas sem juiz), 011 e 012, a começar até 2026-10-27. Se não começar, rever o marco de 2026-11-01.
+Roadmap revisado em 2026-10-25 (segundo) para o RAG agêntico ([`specs/README.md`](../specs/README.md)):
+
+- o modo agêntico é o artefato avaliado, e o modo simples vira a configuração RAG simples da rodada (SPEC-010, cinco configurações), comparada na SPEC-037;
+- marco novo Lapidação do RAG agêntico (2026-10-28), com a SPEC-042 e a [SPEC-044](../specs/backlog/044-ramo-nomeado-na-pergunta.md) (nova: ramo nomeado na pergunta, que trata a abstenção errônea do `dev`);
+- a SPEC-043 fica com as classes de ramo e o expurgo, depois da avaliação; a SPEC-020 voltou ao Bônus;
+- marco Avaliação proposto para **2026-11-05** (era 2026-11-01), a confirmar com o orientador;
+- a [SPEC-045](../specs/backlog/045-alinhamento-documentos-rag-agentico.md) (nova) alinha a skill e os documentos antes do Cap. 4.
+
+Os PRs #34 a #38 (SPEC-038, 032, 025, roadmap e SPEC-039) estão integrados à `dev`.
+
+Antes do `/plano` da SPEC-010, decidir com o humano: "RAG sem A3" no modo agêntico, o mapa de modelos congelado (saída da SPEC-042), a calibração do limiar e o juiz. Levar ao orientador o enquadramento agêntico e a nova data da Avaliação.
+
+Ordem sugerida, escolhida pelo ambiente ([ordem de execução](../specs/README.md)):
+
+1. Lapidação: SPEC-042, depois a SPEC-044, até 2026-10-28.
+2. Em paralelo, com o humano: escolher os três projetos, fazer o teste do A3, fechar RF08 e Golden e escrever as perguntas e o conjunto de calibração (SPEC-004).
+3. O método: SPEC-033 (primeiro corte), 010, 031, 011, 012 e 037, até 2026-11-05.
+4. Com o orientador: o enquadramento do modo agêntico, a nova data da Avaliação, as lacunas sem o texto da pergunta (objetivo 6) e as classes A3 e A4.
+5. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md). O da SPEC-008 precisa fechar antes da SPEC-012.
+6. A SPEC-045 (documentos) em sessões com pouco recurso de máquina, antes do Cap. 4.
 
 ## Prazos conhecidos
 
 - 2026-10-21 (era 2026-10-18): marco Fatia vertical (uma pergunta de "por quê" respondida com citação; catálogo com contagem por classe).
-- 2026-10-25: data-limite para o núcleo fechar e a busca híbrida entrar como bônus.
-- 2026-11-01: marco Avaliação (tabela de resultados das quatro configurações).
+- 2026-10-25: data-limite para o núcleo fechar (fechado em 2026-10-20, `v0.2.0`). A busca híbrida passou para o marco Melhoria das respostas (roadmap de 2026-10-22).
+- 2026-10-26: marco Melhoria das respostas (entregas F1 antes do congelamento do índice).
+- 2026-10-28: marco Lapidação do RAG agêntico (SPEC-042 e 044; depois disso, índice, perfil e modelos congelam).
+- 2026-11-05 (era 2026-11-01, a confirmar com o orientador): marco Avaliação (tabela de resultados das cinco configurações e comparação entre os modos).
 - Meados de novembro de 2026: texto final com o orientador.
 
 ## Histórico
@@ -128,3 +126,40 @@ A ordem de execução segue o ambiente e a aplicabilidade, com a avaliação no 
 | 2026-10-20 | SPEC-013 concluída: verificada duas vezes (a segunda sem o texto da pergunta no painel), revisada sem ajustes e com a decisão do objetivo 6 levada ao orientador |
 | 2026-10-20 | Roadmap revisado: SPEC-030 (revisão de estilo e usabilidade) nova; SPEC-010 dividida, com a SPEC-031 (métricas sem juiz); SPEC-004 para Avaliação; SPEC-026 e 027 para Complementos |
 | 2026-10-20 | SPEC-009 concluída: entrega com Docker Compose; marco Núcleo fechado |
+| 2026-10-20 | Tag `v0.2.0` na `main` (PR #23): marco Núcleo |
+| 2026-10-20 | SPEC-014 (login Google, papéis e consentimento) planejada e aprovada, sem depender da pendência do CEP |
+| 2026-10-20 | SPEC-014: tarefas concluídas (domínio, `usuarios`, `Entrar`, segredos mascarados, composição, lançador `st.App`, sessão, Usuários, Minha conta, Compose e docs) |
+| 2026-10-21 | SPEC-014 concluída |
+| 2026-10-21 | SPEC-016 (documentos por upload) planejada e aprovada; pendência do RF04 fechada com as classes A2 e A4 (ADR-0022 proposto) |
+| 2026-10-21 | SPEC-016: tarefas concluídas (domínio, portas, SQLite, extrator, Chroma, casos de uso, worker, `responder`, composição, interface e docs) |
+| 2026-10-21 | SPEC-016: mudanças do humano concluídas (vários documentos, descrição, versão nova, Admin › Documentos e remoção) |
+| 2026-10-21 | SPEC-016 verificada duas vezes e revisada; pendências novas (congelamento, permissão e cota) e a classe A4 levada ao orientador |
+| 2026-10-21 | SPEC-016 concluída |
+| 2026-10-21 | SPEC-018 (feedback nas respostas) planejada e aprovada; termo de consentimento na versão 2 por decisão do humano |
+| 2026-10-21 | Roadmap revisado: SPEC-032 (embedder local), 033 (não regressão), 034 (revisão da arquitetura) e 035 (FastAPI) novas; SPEC-027 reescrita; ADR-0023 proposto |
+| 2026-10-21 | SPEC-018: tarefas concluídas (domínio, SQLite, casos de uso, chat, termo na versão 2 e docs) |
+| 2026-10-21 | SPEC-018 verificada e revisada duas vezes; o painel passou a mostrar as avaliações (tarefa 7) |
+| 2026-10-21 | SPEC-018 concluída |
+| 2026-10-21 | Roadmap revisado: SPEC-036 (roteamento de consultas) e 037 (ablação) novas no Bônus, de prioridade baixa e primeiras no corte; coluna `fonte_esperada` na SPEC-004 |
+| 2026-10-21 | SPEC-019 (diagramas mermaid nas respostas) planejada e aprovada |
+| 2026-10-21 | SPEC-019: tarefas concluídas (domínio, gatilho do prompt, citações, chat e docs) |
+| 2026-10-21 | SPEC-019: tarefa 6 (nota do diagrama didática, com estrutura parcial), pedida pelo humano |
+| 2026-10-21 | SPEC-019 verificada e revisada; três pendências novas |
+| 2026-10-21 | SPEC-019 concluída |
+| 2026-10-21 | Roadmap revisado: SPEC-038 (mapa do repositório) nova, no marco Avaliação, antes da SPEC-010 |
+| 2026-10-21 | SPEC-022 (permissão por projeto) planejada e aprovada |
+| 2026-10-21 | SPEC-022: tarefas concluídas (domínio, migração 16, casos de uso, conferência, contrato, interface, docs) |
+| 2026-10-21 | SPEC-022 verificada e revisada |
+| 2026-10-21 | SPEC-022 concluída |
+| 2026-10-22 | SPEC-030 concluída: tema, navegação na barra lateral, Repositórios com o inventário, gravar ao mudar |
+| 2026-10-22 | Roadmap revisado: ferramenta (F1, F2) separada do método de avaliação (M); marco Melhoria das respostas (2026-10-26) com as SPEC-038, 032, 025 e 020 (flag `BUSCA_HIBRIDA`); golden em paralelo |
+| 2026-10-22 | SPEC-038 (mapa do repositório) planejada e aprovada |
+| 2026-10-24 | SPEC-038 concluída (mapa no contexto de toda resposta e diagrama sem gatilho) |
+| 2026-10-25 | SPEC-032 concluída: embedder local (EmbeddingGemma 2, Harrier) e `rag-worker reindexar`; verificada e revisada duas vezes |
+| 2026-10-25 | SPEC-025 (linha do tempo e perguntas de histórico) planejada e aprovada |
+| 2026-10-25 | SPEC-025 concluída: linha do tempo por regras (A3), datas nos trechos A3 e resumo cronológico; verificada, revisada, com a limitação da busca aceita e três pendências |
+| 2026-10-25 | Roadmap revisado: modo multiagente (SPEC-039) no lugar do roteamento (SPEC-036, abandonada); SPEC-037 vira a ablação do modo multiagente; `fonte_esperada` sai da SPEC-004 |
+| 2026-10-25 | SPEC-039 (modo multiagente, spin-off) planejada e aprovada; ADR-0025 proposto |
+| 2026-10-25 | SPEC-039: tarefas concluídas (domínio, portas, adaptadores Groq e Ollama, estratégias, orquestrador, especialistas, compositor, verificador, registro, chat, composição, contrato, docs e skill) |
+| 2026-10-25 | SPEC-039 concluída: verificada em `bf617ad` e revisada academicamente em `29164ac`, com a limitação do ramo `dev` (SPEC-043); PR #38 pronto para revisão |
+| 2026-10-25 | Roadmap revisado para o RAG agêntico: modo agêntico como artefato avaliado (SPEC-010 com cinco configurações, 037 compara os modos), marco Lapidação (042 e 044, nova), 043 dividida, 026 reescrita, 020 ao Bônus, SPEC-045 nova e Avaliação proposta para 2026-11-05 |

@@ -1,13 +1,16 @@
 """Entidades do domínio."""
 
+import calendar
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
+from rag_fabrica.dominio.documentos import ORIGEM_DOCUMENTOS, ROTA_DOCUMENTO
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
 if TYPE_CHECKING:
+    from rag_fabrica.dominio.agentes import Etapa
     from rag_fabrica.dominio.inventario import Ramo
 
 
@@ -20,6 +23,9 @@ class TipoFonte(StrEnum):
     PR = "pr"
     COMMIT = "commit"
     AUTORIA = "autoria"  # resumo de quem trabalhou no repositório ou num diretório (A5)
+    DOCUMENTO = "documento"  # enviado pelo admin, fora do GitHub (RF04)
+    MAPA = "mapa"  # estrutura do repositório no ramo padrão: pastas, arquivos-chave, extensões (A1)
+    LINHA_DO_TEMPO = "linha-do-tempo"  # atividade por mês num período, montada por regras (A3)
 
     @property
     def e_arquivo(self) -> bool:
@@ -65,13 +71,16 @@ class Arquivo:
 class Captura:
     """Estado de um repositório na camada bruta: os ramos e as versões de arquivo.
 
-    O `sha` é a ponta do ramo padrão, que issues e PRs citam.
+    O `sha` é a ponta do ramo padrão, que issues e PRs citam. A `arvore` tem
+    os caminhos de todos os arquivos do ramo padrão, binários incluídos, para
+    o mapa do repositório; vazia, não há mapa.
     """
 
     repositorio: Repositorio
     sha: str
     arquivos: list[Arquivo]
     ramos: list["Ramo"] = field(default_factory=list)
+    arvore: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -98,6 +107,9 @@ class Discussao:
     # Falso quando a API tinha mais comentários do que a consulta trouxe.
     completa: bool = True
     autor: str | None = None  # login do GitHub
+    # Nulas quando a camada bruta é anterior à SPEC-025 ou a discussão segue aberta.
+    fechada_em: datetime | None = None
+    integrada_em: datetime | None = None  # só de PR
 
     def __post_init__(self) -> None:
         if self.tipo not in (TipoFonte.ISSUE, TipoFonte.PR):
@@ -140,6 +152,7 @@ class Ativo:
     ramos: tuple[str, ...] = ()
     ramo: str = ""
     autores: tuple[str, ...] = ()  # de arquivo e de commit, pelo handle (RF13)
+    data: str = ""  # `AAAA-MM-DD`, só dos A3: abertura da discussão, data do commit, início do período
 
 
 @dataclass(frozen=True)
@@ -156,9 +169,13 @@ class RepositorioIndexado:
 
 @dataclass(frozen=True)
 class Fonte:
-    """Ativo citado numa resposta, com link permanente (RF12)."""
+    """Ativo citado numa resposta, com link permanente (RF12).
 
-    repositorio: Repositorio
+    O documento enviado não tem repositório: o link leva à página do app que
+    mostra a parte citada.
+    """
+
+    repositorio: Repositorio | None
     caminho: str
     sha: str
     linha_inicial: int
@@ -167,12 +184,33 @@ class Fonte:
     tipo_fonte: TipoFonte
     ramo: str = ""  # só quando não é o padrão: código de outro ramo não parece o atual
     autores: tuple[str, ...] = ()  # handles do GitHub (RF13)
+    data: str = ""  # `AAAA-MM-DD`, só dos A3
+    # Só de documento: o id, o nome, o número da parte e o rótulo dela.
+    documento_id: int | None = None
+    documento: str = ""
+    parte: int = 0
+    rotulo_parte: str = ""
+
+    @property
+    def origem(self) -> str:
+        return self.repositorio.nome_completo if self.repositorio else ORIGEM_DOCUMENTOS
 
     def permalink(self) -> str:
+        if self.tipo_fonte is TipoFonte.DOCUMENTO:
+            return f"{ROTA_DOCUMENTO}?id={self.documento_id}&parte={self.parte}"
+        assert self.repositorio is not None
         if self.tipo_fonte is TipoFonte.AUTORIA:
             # O histórico do diretório no SHA ingerido; sem diretório, o do repositório.
             diretorio = self.caminho.removeprefix("autoria").strip("/")
             return f"{self.repositorio.url}/commits/{self.sha}" + (f"/{diretorio}" if diretorio else "")
+        if self.tipo_fonte is TipoFonte.MAPA:
+            return f"{self.repositorio.url}/tree/{self.sha}"
+        if self.tipo_fonte is TipoFonte.LINHA_DO_TEMPO:
+            # Os commits do ramo padrão no período; o texto conta os de todos os ramos.
+            inicio, fim = self._periodo()
+            ano, mes = (int(p) for p in fim.split("-"))
+            ultimo = calendar.monthrange(ano, mes)[1]
+            return f"{self.repositorio.url}/commits/{self.sha}?since={inicio}-01&until={fim}-{ultimo:02d}"
         if not self.tipo_fonte.e_arquivo:
             # O caminho de issue, PR e commit já é o caminho no GitHub.
             return f"{self.repositorio.url}/{self.caminho}"
@@ -184,23 +222,38 @@ class Fonte:
     def rotulo(self) -> str:
         """Texto curto do link, sem o repositório."""
         numero = self.caminho.rsplit("/", 1)[-1]
+        data = f", {self.data}" if self.data else ""
         match self.tipo_fonte:
             case TipoFonte.ISSUE:
-                return f"issue #{numero}"
+                return f"issue #{numero}{data}"
             case TipoFonte.PR:
-                return f"PR #{numero}"
+                return f"PR #{numero}{data}"
             case TipoFonte.COMMIT:
-                return f"commit {numero[:7]}"
+                return f"commit {numero[:7]}{data}"
+            case TipoFonte.LINHA_DO_TEMPO:
+                inicio, fim = self._periodo()
+                return f"linha do tempo, {inicio}" + (f" a {fim}" if fim != inicio else "")
             case TipoFonte.AUTORIA:
                 diretorio = self.caminho.removeprefix("autoria").strip("/")
                 return f"autoria de {diretorio}/" if diretorio else "autoria do repositório"
+            case TipoFonte.MAPA:
+                return "mapa do repositório"
+            case TipoFonte.DOCUMENTO:
+                return f"{self.documento}, {self.rotulo_parte}" if self.rotulo_parte else self.documento
         rotulo = f"{self.caminho}, L{self.linha_inicial}–L{self.linha_final}"
         return f"{rotulo} (ramo {self.ramo})" if self.ramo else rotulo
+
+    def _periodo(self) -> tuple[str, str]:
+        """Primeiro e último mês (`AAAA-MM`) do caminho `linha-do-tempo/<início>/<fim>`."""
+        _, inicio, fim = self.caminho.split("/")
+        return inicio, fim
 
 
 @dataclass(frozen=True)
 class Chunk:
-    repositorio: Repositorio
+    """Trecho indexado. O de documento não tem repositório nem SHA (RF04)."""
+
+    repositorio: Repositorio | None
     caminho: str
     classe: ClasseAtivo
     sha: str
@@ -213,10 +266,24 @@ class Chunk:
     ramos: tuple[str, ...] = ()
     ramo: str = ""
     autores: tuple[str, ...] = ()  # handles de quem mais mexeu no caminho (A5)
+    data: str = ""  # `AAAA-MM-DD`, só dos A3, para o rótulo e a ordem cronológica
+    # Só de documento; as linhas contam dentro da parte.
+    documento_id: int | None = None
+    documento: str = ""
+    parte: int = 0
+    rotulo_parte: str = ""
+    documento_versao: int = 0  # a versão indexada, para o registro da consulta (RNF03)
+
+    @property
+    def origem(self) -> str:
+        """O repositório ou, para todos os documentos, uma origem só (junção do RF06)."""
+        return self.repositorio.nome_completo if self.repositorio else ORIGEM_DOCUMENTOS
 
     @property
     def id(self) -> str:
         """O blob entra no id: o mesmo caminho pode ter outra versão noutro ramo."""
+        if self.documento_id is not None:
+            return f"doc-{self.documento_id}:{self.parte}:{self.linha_inicial}-{self.linha_final}"
         versao = f"@{self.blob[:12]}" if self.blob else ""
         return f"{self.caminho}{versao}:{self.linha_inicial}-{self.linha_final}"
 
@@ -233,6 +300,11 @@ class Chunk:
             tipo_fonte=self.tipo_fonte,
             ramo=self.ramo if fora_do_padrao else "",
             autores=self.autores,
+            data=self.data,
+            documento_id=self.documento_id,
+            documento=self.documento,
+            parte=self.parte,
+            rotulo_parte=self.rotulo_parte,
         )
 
 
@@ -251,6 +323,7 @@ class ResultadoIngestao:
     arquivos_por_classe: dict[ClasseAtivo, int] = field(default_factory=dict)
     textos_embeddados: int = 0  # o custo de embedding da ingestão
     commits_sem_handle: int = 0  # autor sem conta no GitHub ligada ao e-mail (RF13)
+    embedder: dict[str, Any] = field(default_factory=dict)  # nome, revisão e dimensão (RNF03)
 
 
 @dataclass(frozen=True)
@@ -270,6 +343,7 @@ class Trecho:
 
     chunk: Chunk
     distancia: float
+    agente: str = ""  # no modo multiagente, o especialista que o recuperou (SPEC-039)
 
 
 class OrigemAbstencao(StrEnum):
@@ -288,6 +362,7 @@ class Resposta:
     abstencao: bool = False  # sem evidência que responda (RF14)
     origem_abstencao: OrigemAbstencao | None = None
     autores_sugeridos: tuple[str, ...] = ()  # na abstenção, quem trabalhou na área (RF14)
+    consulta_id: int | None = None  # a linha de `consultas`, para o feedback (RF17)
 
 
 @dataclass(frozen=True)
@@ -312,6 +387,8 @@ class Consulta:
     usuario: str = ""  # id pseudônimo, nunca o e-mail (RNF04)
     perfil_versao: int | None = None
     embedder: str = ""  # o modelo que gerou o índice consultado
+    embedder_revisao: str | None = None  # a revisão fixa dos pesos (SPEC-032)
+    embedder_dimensao: int | None = None
     resposta: Resposta | None = None
     tokens_entrada: int | None = None
     tokens_saida: int | None = None
@@ -320,3 +397,11 @@ class Consulta:
     projeto: str | None = None  # o nome na hora da consulta: projetos podem ser renomeados
     conversa_id: int | None = None
     pergunta_reescrita: str | None = None  # a pergunta autônoma que foi à busca (RF06)
+    # Desde a SPEC-039: o modo que respondeu e o rastro do modo multiagente (RNF03).
+    modo: str | None = None  # um `ModoResposta`
+    plano: dict[str, Any] | None = None
+    veredito: str | None = None  # uma `SituacaoVeredito`
+    chamadas: int | None = None
+    instrucoes_hash: str | None = None
+    marcas_gerais: int | None = None  # marcas [geral] da resposta (ADR-0026)
+    etapas: list["Etapa"] = field(default_factory=list)

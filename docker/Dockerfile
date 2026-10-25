@@ -1,4 +1,5 @@
 # Imagem única do app e do worker (SPEC-009): mesmo uv.lock e Python 3.13 (RNF08).
+# O PyTorch vem do índice CPU (pyproject.toml): o embedder local roda em CPU (ADR-0023).
 # Sem .env: as chaves chegam em tempo de execução pelo compose.yaml (RNF05).
 # Construída da raiz do repositório: docker build -f docker/Dockerfile .
 # Fixada por digest (lista de manifestos multiplataforma): a tag muda com o tempo.
@@ -31,8 +32,8 @@ RUN uv sync --locked --no-dev
 
 # Usuário sem privilégio, dono de /dados, para o volume nascer com o dono certo.
 RUN useradd --create-home --uid 1000 rag \
-    && mkdir /dados \
-    && chown rag:rag /dados
+    && mkdir /dados /modelos \
+    && chown rag:rag /dados /modelos
 USER rag
 
-VOLUME ["/dados"]
+VOLUME ["/dados", "/modelos"]

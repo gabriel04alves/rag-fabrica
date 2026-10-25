@@ -18,7 +18,7 @@ Fonte: [especificação de 2026-10-04](../contexto/2026-10-04-especificacao-arte
 | RF08 | O sistema responde aos tipos de pergunta da taxonomia | Autor, a confirmar | Pendente | B2 |
 | RF09 | O admin ajusta o modelo em perfis versionados; a chave fica no `.env` | Autor, reformulado | Should | Suporte |
 | RF10 | O admin escreve a política de resposta; as regras fixas ficam no código | Autor, reformulado | Should | Suporte |
-| RF11 | Login pelo Google e dois papéis, admin e usuário | Autor, reformulado | Pendente | Suporte |
+| RF11 | Login pelo Google e dois papéis, admin e usuário | Autor, reformulado | Must | Suporte |
 | RF12 | Toda resposta cita as fontes com link | Análise | Must | B2 |
 | RF13 | A resposta mostra a autoria e o sistema responde "quem sabe sobre X" | Análise | Must | B4 |
 | RF14 | Sem evidência, o sistema se abstém | Análise | Must | B2 |
@@ -28,7 +28,7 @@ Fonte: [especificação de 2026-10-04](../contexto/2026-10-04-especificacao-arte
 | RF18 | Segredos são filtrados na ingestão | Análise | Must | Suporte |
 | RF19 | A avaliação roda com índice e perfil congelados | Análise | Must | Avaliação |
 
-RF08 e RF11 ficam sem prioridade até as respostas pendentes; o RF11 vira Must se os bolsistas usarem o sistema.
+RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-20: o login entra mesmo sem a avaliação com bolsistas, porque o sistema terá mais de um usuário (decisão do humano, SPEC-014).
 
 ## Detalhe
 
@@ -49,7 +49,7 @@ RF08 e RF11 ficam sem prioridade até as respostas pendentes; o RF11 vira Must s
 
 ### RF04 — Documentação técnica
 
-- **Como:** `st.file_uploader` na página do projeto, aceitando PDF com texto, DOCX e Markdown. O original vai para o disco, e o texto vira ativo A2, guardado uma vez e vinculado a vários projetos.
+- **Como:** `st.file_uploader` em Admin › Projetos, aceitando PDF com camada de texto, DOCX e Markdown, até 20 MB; o núcleo recusa os demais com mensagem em português. O app grava o original na camada bruta (`bruto/documentos/<hash>`) e enfileira um job `documento`; o worker extrai o texto (página do PDF, seção do DOCX e do Markdown), mascara os segredos e indexa na collection de documentos. O admin escolhe a classe: A2 (documentação) ou A4 (atas e planos, [ADR-0022](../adr/0022-classe-a4-pelo-upload.md)). O documento é guardado uma vez, pelo hash, e vinculado a vários projetos; a busca filtra pelos documentos do projeto da conversa. O envio aceita vários arquivos e uma descrição opcional, que vai no cabeçalho dos chunks. Em Admin › Documentos, o admin edita a descrição, envia versão nova (os vínculos ficam, e as versões anteriores ficam registradas) e remove o documento por um job do worker (SPEC-016).
 - **Aceite:** uma pergunta no escopo do projeto cita o documento enviado.
 
 ### RF05 — Base técnica externa
@@ -60,10 +60,11 @@ RF08 e RF11 ficam sem prioridade até as respostas pendentes; o RF11 vira Must s
 
 - **Como:** `st.chat_message` e `st.chat_input`, com as conversas na barra lateral. A conversa tem escopo fixo, e trocar o escopo abre conversa nova. A busca junta as collections do escopo com limite por repositório.
 - **Aceite:** uma pergunta de acompanhamento, como "e no frontend?", é respondida com o contexto da anterior.
+- **Modo multiagente (SPEC-039, ADR-0025):** com `MODO_MULTIAGENTE=on`, um orquestrador planeja que especialistas acionar (código, documentação, porquê, autoria), cada um busca só na sua classe, com as próprias k vagas, um compositor junta as partes e um verificador confere antes da entrega, com teto de 9 chamadas ao LLM. O escopo continua o da conversa.
 
 ### RF07 — Markdown com mermaid
 
-- **Como:** o `st.markdown` renderiza mermaid desde a 1.59. Se o diagrama vier com erro, o app mostra o código. O prompt só pede diagrama quando a pergunta é sobre estrutura ou fluxo.
+- **Como:** o modelo decide quando um diagrama ajuda a explicar, por uma regra fixa nas `INSTRUCOES`, sem gatilho por termos (SPEC-038, que removeu o `pede_diagrama` da SPEC-019). A regra pede uma explicação didática das partes que os trechos mostram, com citação no texto, e um só bloco `mermaid` (`flowchart` ou `sequenceDiagram`), até 15 nós, rótulos entre aspas, só com elementos dos trechos e sem citação dentro do diagrama. Se os trechos mostram só parte da estrutura, o modelo desenha essa parte e diz o que falta, em vez de se abster. O domínio confere o diagrama (tipo conhecido, pares e aspas fechados, sem `click` nem `%%{init}%%`, até 60 linhas); o válido aparece com `st.mermaid_chart`, e o inválido como código, com uma legenda. Um `[n]` dentro do diagrama não é citação (RF12) (SPEC-019). Para perguntas sobre o projeto inteiro, a ingestão gera por repositório um ativo mapa (A1), com a árvore de pastas do ramo padrão até 3 níveis, os arquivos-chave e as extensões, que vai para o contexto de toda resposta com evidência, depois dos trechos recuperados, e a resposta cita com link para a árvore no SHA ingerido. O mapa não é evidência: sem trecho abaixo do limiar, o sistema se abstém (RF14), e o registro da consulta guarda só os trechos recuperados (SPEC-038).
 - **Aceite:** uma pergunta sobre um fluxo exibe o diagrama renderizado.
 
 ### RF08 — Tipos de pergunta
@@ -83,13 +84,14 @@ RF08 e RF11 ficam sem prioridade até as respostas pendentes; o RF11 vira Must s
 
 ### RF11 — Usuários e papéis
 
-- **Como:** `st.login` com Google e a tabela `usuarios` (e-mail, papel, ativo), editada pelo admin. O `st.navigation` mostra as páginas por papel, e o núcleo confere o papel em cada caso de uso de admin. Cada projeto é aberto ou restrito, e o admin liga usuários aos projetos restritos; o núcleo confere a permissão ao montar o escopo ([ADR-0016](../adr/0016-permissao-por-projeto.md)).
+- **Como:** `st.login` com Google e a tabela `usuarios` (e-mail, papel, ativo, consentimento), editada pelo admin em Admin › Usuários. O `st.navigation` mostra as páginas por papel, e o núcleo confere o papel em cada caso de uso de admin. A entrada também é conferida no núcleo a cada interação (`Entrar`): e-mail verificado pelo Google, conta liberada e ativa e o termo de consentimento aceito; desativar uma conta vale na próxima ação dela. O sistema nunca fica sem admin ativo. O segredo do OAuth fica só no `.env` e chega ao Streamlit em memória, pelo lançador `app/servidor.py` (SPEC-014). Cada projeto é aberto ou restrito, e o admin liga usuários aos projetos restritos; o núcleo confere a permissão ao montar o escopo ([ADR-0016](../adr/0016-permissao-por-projeto.md)).
 - **Aceite:** quem não é admin não vê nem executa as páginas de admin.
 
 ### RF12 — Citação com link
 
-- **Como:** link permanente do GitHub no SHA ingerido, com intervalo de linhas; link da issue ou do PR; nome e página do documento.
+- **Como:** link permanente do GitHub no SHA ingerido, com intervalo de linhas; link da issue ou do PR, com a data no rótulo da issue, do PR e do commit; link da linha do tempo para a página de commits do período, no SHA do ramo padrão (SPEC-025); nome e página (PDF) ou seção (DOCX e Markdown) do documento enviado, com link para a página do app que mostra o texto mascarado da parte (SPEC-016).
 - **Aceite:** toda resposta que não é abstenção traz ao menos uma fonte clicável.
+- **Modo multiagente (ADR-0026):** cada afirmação marca a origem. `[n]` é o material da Fábrica, obrigatório em afirmação sobre o projeto, e vira link renumerado contra os trechos que os agentes recuperaram; número fora desse conjunto não vira link. `[geral]` é o conhecimento do modelo, aparece como o selo "conhecimento geral" e nunca vira fonte; `consultas.marcas_gerais` conta as marcas.
 
 ### RF13 — Autoria
 
@@ -100,10 +102,11 @@ RF08 e RF11 ficam sem prioridade até as respostas pendentes; o RF11 vira Must s
 
 - **Como:** duas vias, e `consultas.origem_abstencao` registra qual delas agiu. Pelo limiar: nenhum trecho fica abaixo do limiar de distância do perfil, e o LLM da resposta não é chamado. Pelo modelo: há trechos, mas não respondem, e o modelo abre a resposta com um marcador fixo pedido no prompt, na mesma chamada, sem chamada extra. A distância sozinha não separa a pergunta fora do escopo das legítimas (verificação da SPEC-007). Nas duas, a resposta diz que não encontrou, sem fontes, e sugere quem trabalhou na área, quando houver (SPEC-008).
 - **Aceite:** as perguntas sobre projeto inexistente recebem abstenção.
+- **Modo multiagente (ADR-0026):** sem evidência abaixo do limiar em nenhuma classe (origem `limiar`) ou com todos os especialistas sem evidência (origem `modelo`), a resposta abre com "Não encontrei isso nos repositórios do escopo.", pode ensinar o conceito geral só com `[geral]`, sem fontes, e sugere quem trabalhou na área. `abstencao` e a origem ficam no registro como no modo simples.
 
 ### RF15 — Classificação na taxonomia
 
-- **Como:** regra por origem e caminho: código é A1; README, docs e ADR são A2; issue, PR e mensagem de commit são A3; autoria é A5. No upload, o admin escolhe a classe.
+- **Como:** regra por origem e caminho: código e o mapa do repositório são A1; README, docs e ADR são A2; issue, PR, mensagem de commit e a linha do tempo do repositório são A3; autoria é A5. No upload, o admin escolhe a classe, entre A2 e A4 (ADR-0022).
 - **Aceite:** uma amostra conferida à mão tem a acurácia reportada.
 
 ### RF16 — Log e painel de uso
@@ -113,8 +116,9 @@ RF08 e RF11 ficam sem prioridade até as respostas pendentes; o RF11 vira Must s
 
 ### RF17 — Feedback
 
-- **Como:** `st.feedback` em cada resposta, com comentário opcional.
-- **Aceite:** o voto fica gravado e ligado à consulta.
+- **Como:** `st.feedback` de polegar (voto 0 ou 1) em cada resposta, inclusive na abstenção, com comentário opcional depois do voto. Votar de novo troca o voto; desmarcar o retira, com o comentário. Só quem fez a pergunta avalia, conferido no núcleo, e o comentário tem os segredos mascarados (RF18). As respostas de antes da SPEC-018 ficam sem voto.
+- **Leitura:** Admin › Painel mostra, no período, as respostas avaliadas, a taxa de votos positivos e quantas têm comentário, sem o texto do comentário nem quem votou (revisão acadêmica da SPEC-018).
+- **Aceite:** o voto fica gravado na tabela `feedback`, ligado à linha de `consultas`, com o id pseudônimo (RNF04).
 
 ### RF18 — Filtro de segredos
 

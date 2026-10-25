@@ -7,12 +7,28 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "chromadb>=1.5.9",
     "google-genai>=2.31.0",
+    "pypdf>=6.21.1",
     "python-dotenv>=1.2.4",
-    "streamlit>=1.59",
+    "sentence-transformers>=6.2",
+    "torch>=2.14",
+    # O processador do EmbeddingGemma 2 importa o torchvision mesmo só com texto.
+    "torchvision>=0.29",
+    "streamlit[auth]>=1.59",
 ]
 
 [project.scripts]
 rag-worker = "rag_fabrica.cli.worker:main"
+
+# O PyTorch vem só para CPU (ADR-0023): a wheel padrão do PyPI traz CUDA e
+# acrescenta gigabytes à imagem sem uso.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [build-system]
 requires = ["uv_build>=0.8,<0.14"]
@@ -49,13 +65,13 @@ layers = [
 name = "O núcleo não importa SDK externo (RNF01)"
 type = "forbidden"
 source_modules = ["rag_fabrica.dominio", "rag_fabrica.portas", "rag_fabrica.aplicacao"]
-forbidden_modules = ["streamlit", "chromadb", "google", "sqlite3", "dotenv"]
+forbidden_modules = ["streamlit", "chromadb", "google", "sqlite3", "dotenv", "pypdf"]
 
 [[tool.importlinter.contracts]]
 name = "Interface e CLIs só chamam casos de uso, sem adaptadores (RNF01)"
 type = "forbidden"
 source_modules = ["rag_fabrica.app", "rag_fabrica.cli"]
-forbidden_modules = ["rag_fabrica.adaptadores", "chromadb", "google", "sqlite3"]
+forbidden_modules = ["rag_fabrica.adaptadores", "chromadb", "google", "sqlite3", "pypdf"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
@@ -95,5 +111,51 @@ forbidden_modules = [
     "rag_fabrica.aplicacao.levantamento",
     "rag_fabrica.aplicacao.execucao",
     "rag_fabrica.aplicacao.remocao",
+    "rag_fabrica.aplicacao.indexacao_documentos",
+    "rag_fabrica.aplicacao.reindexacao",
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "A interface pergunta por Perguntar, que confere a permissão do projeto (ADR-0016)"
+type = "forbidden"
+source_modules = ["rag_fabrica.app"]
+forbidden_modules = ["rag_fabrica.aplicacao.responder"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "O modelo local só no adaptador (ADR-0023, RNF01)"
+type = "forbidden"
+source_modules = [
+    "rag_fabrica.dominio",
+    "rag_fabrica.portas",
+    "rag_fabrica.aplicacao",
+    "rag_fabrica.app",
+    "rag_fabrica.cli",
+]
+forbidden_modules = ["torch", "transformers", "sentence_transformers"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Modo multiagente sem framework de agentes (ADR-0025, RNF01)"
+type = "forbidden"
+source_modules = [
+    "rag_fabrica.dominio",
+    "rag_fabrica.portas",
+    "rag_fabrica.aplicacao",
+    "rag_fabrica.app",
+    "rag_fabrica.cli",
+]
+forbidden_modules = [
+    "langgraph",
+    "langchain",
+    "langchain_core",
+    "llama_index",
+    "haystack",
+    "crewai",
+    "semantic_router",
+    # O Google ADK fica de fora pelo `google` inteiro, já proibido nos contratos acima.
+    "openai",
+    "groq",
 ]
 allow_indirect_imports = true

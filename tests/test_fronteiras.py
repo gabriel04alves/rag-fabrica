@@ -1,10 +1,13 @@
 """Fronteiras da arquitetura checadas pelo import-linter (RNF01)."""
 
 import os
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 LINT_IMPORTS = Path(sys.executable).with_name("lint-imports")
@@ -53,6 +56,43 @@ def test_pagina_executando_trabalho_do_worker_quebra_o_contrato(tmp_path):
     assert "rag_fabrica.app.app_pages.infratora -> rag_fabrica.aplicacao.ingerir" in resultado.stdout
 
 
+def test_pagina_importando_o_responder_quebra_o_contrato(tmp_path):
+    """ADR-0016: a interface pergunta por `Perguntar`, que confere a permissão."""
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    (tmp_path / "rag_fabrica" / "app" / "app_pages" / "infratora.py").write_text(
+        "from rag_fabrica.aplicacao.responder import Responder\n"
+    )
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "rag_fabrica.app.app_pages.infratora -> rag_fabrica.aplicacao.responder" in resultado.stdout
+
+
+@pytest.mark.parametrize("modulo", ["langgraph.graph", "crewai", "llama_index.core", "openai"])
+def test_framework_de_agentes_no_nucleo_quebra_o_contrato(tmp_path, modulo):
+    """ADR-0025: o modo multiagente é implementação própria, só com portas."""
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    (tmp_path / "rag_fabrica" / "aplicacao" / "multiagente" / "infrator.py").write_text(f"import {modulo}\n")
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "Modo multiagente sem framework de agentes" in resultado.stdout
+    assert "BROKEN" in resultado.stdout
+
+
+def test_nenhum_nome_de_modelo_ou_provedor_no_nucleo():
+    """ADR-0021: provedor é adaptador, e modelo é configuração."""
+    nucleo = [RAIZ / "src" / "rag_fabrica" / pasta for pasta in ("dominio", "portas", "aplicacao")]
+    nomes = re.compile(r"\b(groq|ollama|llama|gemini-\d|gpt-|qwen|mistral)", re.IGNORECASE)
+    achados = [p.name for pasta in nucleo for p in pasta.rglob("*.py") if nomes.search(p.read_text())]
+    assert achados == []
+
+
+def test_interface_nao_chama_o_responder_dos_servicos():
+    """O campo `responder` dos serviços é da CLI de avaliação (RF19), não das páginas."""
+    app = RAIZ / "src" / "rag_fabrica" / "app"
+    chamam = [p.name for p in app.rglob("*.py") if re.search(r"\.responder\b", p.read_text())]
+    assert chamam == []
+
+
 def test_so_o_worker_escreve_o_progresso_do_job():
     """SPEC-029: fora da porta e do adaptador, só a execução do worker grava o progresso."""
     pacote = RAIZ / "src" / "rag_fabrica"
@@ -63,3 +103,16 @@ def test_so_o_worker_escreve_o_progresso_do_job():
         if caminho not in definem and "registrar_progresso" in caminho.read_text(encoding="utf-8")
     }
     assert chamam == {"aplicacao/execucao.py"}
+
+
+def test_so_o_worker_grava_documento_no_indice():
+    """SPEC-016: fora da porta, dos adaptadores e do fake, só a indexação do worker grava documento."""
+    pacote = RAIZ / "src" / "rag_fabrica"
+    definem = {pacote / "portas" / "__init__.py", pacote / "adaptadores" / "chroma.py"}
+    chamam = {
+        caminho.relative_to(pacote).as_posix()
+        for caminho in pacote.rglob("*.py")
+        if caminho not in definem
+        and re.search(r"\.(gravar|remover)_documento\(", caminho.read_text(encoding="utf-8"))
+    }
+    assert chamam == {"aplicacao/indexacao_documentos.py"}

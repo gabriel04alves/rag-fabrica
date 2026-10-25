@@ -53,3 +53,11 @@ def mascarar(texto: str) -> tuple[str, int]:
 def contem_segredo(texto: str) -> bool:
     """Se o texto tem algo com cara de segredo, sem mascarar (decisão da SPEC-007)."""
     return mascarar(texto)[1] > 0
+
+
+def sem_segredos(texto: str) -> str:
+    """O texto que pode ser gravado: pergunta, resposta e erro do chat (RF18, SPEC-014).
+
+    O modelo recebe a pergunta como veio; só o que fica no banco é mascarado.
+    """
+    return mascarar(texto)[0]

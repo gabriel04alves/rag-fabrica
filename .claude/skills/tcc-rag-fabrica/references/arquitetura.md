@@ -81,9 +81,11 @@ As dependências apontam para dentro. Transforme estas regras em contratos do im
 4. Os resultados são juntados com um limite por repositório, para que um não domine. Se nenhum passa do limiar do perfil, o sistema se abstém e sugere quem trabalhou na área (RF14, RF13).
 5. Segunda chamada ao LLM: gera a resposta a partir do contexto, citando as fontes (RF12).
 6. O núcleo anexa a autoria dos arquivos citados e registra a consulta com ativos, classes, versão do perfil, latência e tokens (RF13, RF16).
-7. O app renderiza o markdown, com mermaid quando houver (RF07).
+7. O app renderiza o markdown; o diagrama mermaid que passa na conferência do domínio aparece com `st.mermaid_chart`, e o que não passa aparece como código (RF07).
 
-São no máximo duas chamadas ao LLM: a reescrita pode ser pulada quando não há histórico, e a abstenção pode ser uma resposta fixa, sem geração. Não acrescente uma terceira (classificador de intenção, verificador, reranking por LLM) sem decisão registrada: muda custo, latência e o enquadramento de RAG, não agente.
+No modo simples são no máximo duas chamadas ao LLM: a reescrita pode ser pulada quando não há histórico, e a abstenção pode ser uma resposta fixa, sem geração.
+
+No modo multiagente (`MODO_MULTIAGENTE=on`, SPEC-039, ADR-0025), o teto é de 9 chamadas: reescrita, orquestrador, até quatro especialistas (código e mapa, documentação, porquê com a linha do tempo, autoria), compositor, verificador e uma revalidação. Cada especialista busca só na sua classe, com as próprias k vagas; o mapa e a linha do tempo são ferramentas de leitura, fora da evidência. Sem evidência, a resposta diz que não achou e pode ensinar o conceito geral marcado com `[geral]`, e o registro marca abstenção (ADR-0026). Cada papel usa um nível de esforço (leve, médio, forte) mapeado para `provedor:modelo` na composição (Gemini, Groq, Ollama). Não acrescente chamada, papel ou ferramenta além disso sem decisão registrada: muda custo, latência e o enquadramento.
 
 O Chroma devolve distância, não similaridade. Com espaço cosseno, similaridade = 1 − distância; defina o limiar do perfil num dos dois e documente qual.
 

@@ -1,7 +1,8 @@
-# Segredos (RNF05)
+# Segredos (RNF05). O login não usa secrets.toml: o segredo do OAuth fica no .env.
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 
 # Python
 .venv/

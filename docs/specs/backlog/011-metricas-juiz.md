@@ -5,8 +5,8 @@
 - **Requisitos:** RF19, RNF03
 - **CBBs:** B2, Avaliação
 - **ADRs relacionados:** ADR-0004
-- **Depende de:** SPEC-010, `pendência: Juiz do RAGAS`
-- **Marco:** Avaliação (2026-11-01)
+- **Depende de:** SPEC-010, `pendência: Juiz do RAGAS`, `pendência: Conhecimento geral na avaliação`, `pendência: Diagrama no golden e nas métricas`
+- **Marco:** Avaliação (2026-11-05)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
@@ -22,8 +22,10 @@ As respostas guardadas pela SPEC-010 são julgadas com RAGAS em versão fixada, 
 ## Pronto quando
 
 - [ ] O RAGAS está fixado no lock do uv, e o relatório registra a versão (ADR-0004).
-- [ ] O juiz é um modelo diferente do gerador, com modelo, prompt e temperatura congelados e registrados no relatório (teste que recusa juiz igual ao gerador).
-- [ ] O relatório traz faithfulness e relevância da resposta para as configurações com contexto, e correção factual para as quatro, com média e desvio das 3 rodadas.
+- [ ] O juiz é um modelo diferente de todos os modelos dos papéis da rodada, com modelo, prompt e temperatura congelados e registrados no relatório (teste que recusa juiz igual a algum deles).
+- [ ] O relatório traz faithfulness, relevância da resposta, context precision e context recall para as configurações com contexto, e correção factual para as cinco, com média e desvio das 3 rodadas.
+- [ ] Os contextos dados ao juiz são os trechos recuperados por todos os agentes, mais o mapa e a linha do tempo quando entraram como contexto fixo, e o relatório declara isso (pendência "Mapa no registro da consulta"; teste).
+- [ ] As frases com `[geral]` e o bloco mermaid recebem, antes do juiz da fidelidade, o tratamento decidido nas pendências. O relatório declara a regra e quanto de cada resposta saiu (`marcas_gerais`) (teste).
 - [ ] Os julgamentos ficam em cache por pergunta, resposta, contexto e versão do juiz; recalcular o relatório não chama o LLM de novo (teste).
 - [ ] O relatório sai também por categoria do golden (RF08).
 - [ ] `uv run lint-imports` passa (RNF01).
@@ -52,3 +54,4 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 ## Desvios e notas
 
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+- Roadmap de 2026-10-25 (segundo): são cinco configurações (SPEC-010). Entraram context precision e context recall, que estavam na SPEC-037, o contexto fixo dado ao juiz e o tratamento das marcas `[geral]` e do bloco mermaid antes da fidelidade. O juiz precisa ser diferente de todos os modelos dos papéis, não só do gerador.

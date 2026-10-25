@@ -1,6 +1,6 @@
 # Decisões
 
-Consolidado em 14/10/2026. Quando uma pendência for resolvida, mova-a para a seção certa, registre a data e espelhe no `DECISOES.md` do repositório.
+Consolidado em 21/10/2026. Quando uma pendência for resolvida, mova-a para a seção certa, registre a data e espelhe no `DECISOES.md` do repositório.
 
 ## Sumário
 
@@ -16,8 +16,8 @@ Consolidado em 14/10/2026. Quando uma pendência for resolvida, mova-a para a se
 
 | Decisão | Motivo |
 |---|---|
-| O sistema é RAG, não agente: duas chamadas ao LLM, nenhuma ferramenta, nenhum laço | Enquadrá-lo como agente exporia o trabalho a perguntas da banca sem resposta, invalidaria o desenho da avaliação com RAGAS e desmontaria a âncora no KAM e no IT-CMF |
-| Nenhuma comparação entre RAG e agentes, em nenhuma parte do texto ou do código | Descartada explicitamente |
+| O sistema é RAG, não agente autônomo: nenhum tool calling nativo, nenhum laço decidido pelo modelo, nenhuma ferramenta que escreve ou acessa a rede | Enquadrá-lo como agente exporia o trabalho a perguntas da banca sem resposta, invalidaria o desenho da avaliação com RAGAS e desmontaria a âncora no KAM e no IT-CMF. **Reaberta em 2026-10-25 pelo humano:** o modo multiagente (SPEC-039, ADR-0025) acrescenta orquestrador, especialistas por classe, compositor e verificador, num pipeline planejado com teto de 9 chamadas, atrás da flag `MODO_MULTIAGENTE`. O modo simples, de duas chamadas, continua disponível. O enquadramento segue com o orientador |
+| Nenhuma comparação entre RAG e agentes autônomos, em nenhuma parte do texto ou do código | Descartada explicitamente. **Ajuste de 2026-10-25:** comparar o modo simples com o multiagente do mesmo sistema (ablação, SPEC-037) é permitido; a comparação com agentes autônomos continua descartada |
 | O sistema pode vir a ser componente do harness de um agente, mas não é um agente | A distinção está fechada |
 | CBBs implementados: B2, B3, B4, C1, C2, C4; diagnosticados: A1, A2, A3; fora: B1, C3 | Recorte fechado em agosto de 2026 |
 | A classe A3 é o diferencial da taxonomia | Registra o porquê das decisões, que agentes de código não acessam |
@@ -33,7 +33,7 @@ Foram propostas na especificação e aceitas sem objeção. Siga-as; se uma tare
 
 - Python 3.13 com uv; Streamlit 1.59 ou superior.
 - SQLite em modo WAL para catálogo, conversas e log; disco para a camada bruta.
-- `gemini-embedding-2` a 768 dimensões, com a tarefa em prefixo no texto (ADR-0020, 2026-10-18; substituiu o `gemini-embedding-001` quando a cota diária gratuita acabou). O embedder do índice avaliado é congelado antes da avaliação.
+- EmbeddingGemma 2 local em CPU, só o núcleo de texto, a 768 dimensões, com o Harrier-0.6b como alternativa configurada (ADR-0023, aceito em 2026-10-24; substituiu o `gemini-embedding-2` do ADR-0020 para tirar a cota diária da ingestão). A revisão dos pesos fica fixada e entra no nome da collection. O embedder do índice avaliado é congelado antes da avaliação.
 - Docker Compose como forma de entrega, rodando localmente.
 - Núcleo novo, usando a POC antiga (`gabriel04alves/poc_tcc`) só como referência de conhecimento, não como base de código.
 - O projeto é a unidade de escopo da conversa; projetos nunca se misturam.
@@ -58,7 +58,7 @@ Enquanto uma pendência estiver aberta, siga a recomendação registrada, marque
 
 ## 4. Pendentes com o orientador
 
-- [ ] **Avaliação com bolsistas:** entra? É dispensada de CEP? Define a prioridade do RF11, o RNF10 e o objetivo específico 5.
+- [ ] **Avaliação com bolsistas:** entra? É dispensada de CEP? Define o RNF10, o objetivo específico 5 e o texto do termo de consentimento. O RF11 já não depende dela: o login entra de qualquer forma (decisão de 2026-10-20, SPEC-014).
 - [ ] **Precedente:** o laboratório de Moura et al. (2021) é a própria Fábrica? Se for, o trabalho tem baseline institucional publicada.
 - [ ] **IT-CMF:** qual revisão adotar.
 - [ ] **Estrutura:** Cap. 4 separado ou fundido ao Cap. 3.
@@ -83,7 +83,7 @@ Cada item fica escrito como delimitação justificada, não como omissão.
 | Permissão por projeto | Desnecessária enquanto valer a regra de ingerir só o que todos veem |
 | Ajuste fino de modelos | Fora do método e do prazo |
 | Infraestrutura de nuvem própria (tept, AWS) | Removida |
-| Comparação com agentes autônomos | Descartada em definitivo |
+| Comparação com agentes autônomos | Descartada em definitivo (a ablação entre o modo simples e o multiagente do próprio sistema é outra coisa e fica na SPEC-037) |
 
 ## 6. Bônus
 

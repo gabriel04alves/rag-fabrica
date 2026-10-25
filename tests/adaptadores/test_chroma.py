@@ -97,3 +97,103 @@ def test_autores_vao_e_voltam_nos_metadados_e_lista_vazia_e_omitida(indice):
     indice.substituir("repo-y__e__j", [com, sem], [[1.0, 0.0], [0.0, 1.0]])
     trechos = indice.buscar("repo-y__e__j", [1.0, 0.0], k=2)
     assert [t.chunk.autores for t in trechos] == [("@ana", "@beto"), ()]
+
+
+def test_documento_volta_sem_repositorio_e_com_a_parte(indice):
+    documento = fakes.chunk_documento(7, "Ata da reunião", parte=3, classe=ClasseAtivo.REUNIOES)
+    indice.gravar_documento("documentos__e__j", 7, [documento], [[1.0, 0.0]])
+    [trecho] = indice.buscar("documentos__e__j", [1.0, 0.0], k=1)
+    assert trecho.chunk == documento
+    assert trecho.chunk.fonte().permalink() == "documento?id=7&parte=3"
+
+
+def test_gravar_documento_troca_so_os_chunks_dele(indice):
+    indice.gravar_documento("docs", 1, [fakes.chunk_documento(1, "velho")], [[1.0, 0.0]])
+    indice.gravar_documento("docs", 2, [fakes.chunk_documento(2, "outro")], [[0.0, 1.0]])
+    indice.gravar_documento("docs", 1, [fakes.chunk_documento(1, "novo")], [[1.0, 0.0]])
+    textos = sorted(t.chunk.texto for t in indice.buscar("docs", [1.0, 0.0], k=10))
+    assert textos == ["novo", "outro"]
+    assert indice.configuracao("docs")["hnsw"]["space"] == "cosine"
+
+
+def test_busca_filtra_pelos_documentos_do_projeto(indice):
+    indice.gravar_documento("docs", 1, [fakes.chunk_documento(1, "um")], [[1.0, 0.0]])
+    indice.gravar_documento("docs", 2, [fakes.chunk_documento(2, "dois")], [[1.0, 0.0]])
+    assert [t.chunk.documento_id for t in indice.buscar("docs", [1.0, 0.0], k=5, documentos=[2])] == [2]
+    assert indice.buscar("docs", [1.0, 0.0], k=5, documentos=[]) == []
+
+
+def test_busca_filtra_pelos_tipos_de_fonte(indice):
+    """A busca por classe de cada especialista (SPEC-039)."""
+    codigo = fakes.chunk("a.py", "login")
+    issue = fakes.chunk("issues/1", "login", ClasseAtivo.RACIOCINIO, TipoFonte.ISSUE)
+    pr = fakes.chunk("pull/2", "login", ClasseAtivo.RACIOCINIO, TipoFonte.PR)
+    indice.substituir("col-1", [codigo, issue, pr], [[1.0, 0.0], [0.9, 0.1], [0.0, 1.0]])
+    achados = indice.buscar("col-1", [1.0, 0.0], k=5, tipos=[TipoFonte.ISSUE, TipoFonte.PR])
+    assert [t.chunk for t in achados] == [issue, pr]
+    assert [t.chunk for t in indice.buscar("col-1", [1.0, 0.0], k=5, tipos=[TipoFonte.CODIGO])] == [codigo]
+    assert indice.buscar("col-1", [1.0, 0.0], k=5, tipos=[]) == []
+
+
+def test_busca_combina_documentos_e_tipos(indice):
+    indice.gravar_documento("docs", 1, [fakes.chunk_documento(1, "um")], [[1.0, 0.0]])
+    indice.gravar_documento("docs", 2, [fakes.chunk_documento(2, "dois")], [[1.0, 0.0]])
+    achados = indice.buscar("docs", [1.0, 0.0], k=5, documentos=[2], tipos=[TipoFonte.DOCUMENTO])
+    assert [t.chunk.documento_id for t in achados] == [2]
+    assert indice.buscar("docs", [1.0, 0.0], k=5, documentos=[1, 2], tipos=[TipoFonte.CODIGO]) == []
+
+
+def test_por_tipo_le_todos_os_chunks_do_tipo_em_ordem_de_linha(indice):
+    from dataclasses import replace
+
+    linha = fakes.chunk("linha-do-tempo/2024-03/2024-08", "mar a ago", ClasseAtivo.RACIOCINIO, TipoFonte.LINHA_DO_TEMPO)
+    depois = replace(linha, caminho="linha-do-tempo/2024-09/2025-01", linha_inicial=40, linha_final=60)
+    indice.substituir("col-1", [depois, linha, fakes.chunk("a.py", "x")], [[1.0, 0.0]] * 3)
+    assert indice.por_tipo("col-1", TipoFonte.LINHA_DO_TEMPO) == [linha, depois]
+
+
+def test_remover_documento_tira_so_os_chunks_dele(indice):
+    indice.gravar_documento("docs", 1, [fakes.chunk_documento(1, "um")], [[1.0, 0.0]])
+    indice.gravar_documento("docs", 2, [fakes.chunk_documento(2, "dois")], [[1.0, 0.0]])
+    indice.remover_documento("docs", 1)
+    assert [t.chunk.documento_id for t in indice.buscar("docs", [1.0, 0.0], k=5)] == [2]
+    indice.remover_documento("nao-existe", 1)  # sem collection, nada a remover
+
+
+def test_versao_do_documento_volta_no_chunk(indice):
+    from dataclasses import replace
+
+    documento = replace(fakes.chunk_documento(1, "um"), documento_versao=2)
+    indice.gravar_documento("docs", 1, [documento], [[1.0, 0.0]])
+    assert indice.buscar("docs", [1.0, 0.0], k=1)[0].chunk == documento
+
+
+def test_mapa_volta_do_metadado_com_o_link_da_arvore(indice):
+    mapa = fakes.chunk("mapa", "Mapa do repositório fabrica-ifc/portal", ClasseAtivo.CODIGO, TipoFonte.MAPA)
+    indice.substituir("col-1", [mapa], [[1.0, 0.0]])
+    [trecho] = indice.buscar("col-1", [1.0, 0.0], k=1)
+    assert trecho.chunk == mapa and trecho.chunk.tipo_fonte is TipoFonte.MAPA
+    assert trecho.chunk.fonte().permalink() == "https://github.com/fabrica-ifc/portal/tree/sha1"
+    assert trecho.chunk.fonte().rotulo() == "mapa do repositório"
+
+
+def test_mapa_le_so_os_chunks_do_mapa_sem_vetor(indice):
+    mapa = fakes.chunk("mapa", "Mapa do repositório fabrica-ifc/portal", ClasseAtivo.CODIGO, TipoFonte.MAPA)
+    codigo = fakes.chunk("src/app.py", "x = 1")
+    indice.substituir("col-1", [codigo, mapa], [[1.0, 0.0], [0.0, 1.0]])
+    assert indice.mapa("col-1") == [mapa]
+    indice.substituir("col-2", [codigo], [[1.0, 0.0]])
+    assert indice.mapa("col-2") == []
+
+
+def test_data_vai_e_volta_nos_metadados_e_vazia_e_omitida(indice):
+    from dataclasses import replace
+
+    pr = replace(fakes.chunk("pull/8", "PR #8", ClasseAtivo.RACIOCINIO, TipoFonte.PR), data="2024-05-15")
+    arquivo = fakes.chunk("b.py", "y = 2")
+    indice.substituir("repo-d__e__j", [pr, arquivo], [[1.0, 0.0], [0.0, 1.0]])
+    trechos = indice.buscar("repo-d__e__j", [1.0, 0.0], k=2)
+    assert [t.chunk.data for t in trechos] == ["2024-05-15", ""]
+    assert trechos[0].chunk.fonte().rotulo() == "PR #8, 2024-05-15"
+    metadados = indice._cliente.get_collection("repo-d__e__j").get(include=["metadatas"])["metadatas"]
+    assert sorted("data" in m for m in metadados) == [False, True]

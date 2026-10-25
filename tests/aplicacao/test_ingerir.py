@@ -90,6 +90,7 @@ def test_issues_prs_e_commits_entram_como_a3_na_mesma_collection():
         ("issues/12", TipoFonte.ISSUE),
         ("pull/7", TipoFonte.PR),
         ("commit/f00dbabe1234", TipoFonte.COMMIT),
+        ("linha-do-tempo/2026-03/2026-03", TipoFonte.LINHA_DO_TEMPO),
     }
     # todo chunk tem classe do Enum e o tipo de fonte certo para ela (RF15)
     for c in chunks:
@@ -119,10 +120,11 @@ def test_resultado_traz_contagens_segredos_e_indice():
     assert resultado.ativos_por_classe == {
         ClasseAtivo.DOCUMENTACAO: 1,
         ClasseAtivo.CODIGO: 2,
-        ClasseAtivo.RACIOCINIO: 3,
+        ClasseAtivo.RACIOCINIO: 4,
     }
     assert resultado.ativos_por_tipo == {
-        TipoFonte.DOC: 1, TipoFonte.CODIGO: 2, TipoFonte.ISSUE: 1, TipoFonte.PR: 1, TipoFonte.COMMIT: 1
+        TipoFonte.DOC: 1, TipoFonte.CODIGO: 2, TipoFonte.ISSUE: 1, TipoFonte.PR: 1, TipoFonte.COMMIT: 1,
+        TipoFonte.LINHA_DO_TEMPO: 1,
     }
     assert resultado.segredos_mascarados == 1
     assert resultado.discussoes_truncadas == 1
@@ -207,3 +209,39 @@ def test_conta_caminhos_distintos_por_classe_alem_das_versoes():
     resultado = caso(fakes.REPO)
     assert resultado.ativos_por_classe[ClasseAtivo.CODIGO] == 2  # duas versões do app.py
     assert resultado.arquivos_por_classe == {ClasseAtivo.CODIGO: 1, ClasseAtivo.DOCUMENTACAO: 1}
+
+
+def test_mapa_do_repositorio_entra_no_indice_como_a1_citavel():
+    """SPEC-038: um ativo mapa por repositório, contado no catálogo (RF15) e citável (RF12)."""
+    caso = _caso()
+    caso._coletor.arvore = ("README.md", "src/app.py", "logo.png")
+    resultado = caso(fakes.REPO)
+    assert resultado.ativos_por_tipo[TipoFonte.MAPA] == 1
+    assert resultado.ativos_por_classe[ClasseAtivo.CODIGO] == 2  # src/app.py e o mapa
+    chunks = [c for c, _ in caso._indice.colecoes[resultado.indexado.colecao]]
+    [mapa] = [c for c in chunks if c.tipo_fonte is TipoFonte.MAPA]
+    assert (mapa.classe, mapa.caminho, mapa.sha) == (ClasseAtivo.CODIGO, "mapa", "abc123")
+    assert mapa.texto.startswith("Mapa do repositório fabrica-ifc/portal")
+    assert mapa.fonte().permalink() == "https://github.com/fabrica-ifc/portal/tree/abc123"
+    assert resultado.indexado.chunks_por_classe[ClasseAtivo.CODIGO] == 1 + sum(
+        c.caminho == "src/app.py" for c in chunks
+    )
+    # o mapa não é arquivo: não conta nas versões nem nos caminhos da métrica C1
+    assert resultado.blobs_distintos == 2
+    assert resultado.arquivos_por_classe[ClasseAtivo.CODIGO] == 1
+
+
+def test_reprocessar_gera_o_mapa_de_novo_sem_rede():
+    caso = _caso()
+    caso._coletor.arvore = ("src/app.py",)
+    primeiro = caso(fakes.REPO)
+    segundo = caso(fakes.REPO, reprocessar=True)
+    assert caso._coletor.atualizacoes == [True, False]
+    assert primeiro.ativos_por_tipo[TipoFonte.MAPA] == segundo.ativos_por_tipo[TipoFonte.MAPA] == 1
+
+
+def test_chunks_dos_a3_levam_a_data_do_ativo():
+    indexado, indice, _ = _ingerir(discussoes=[PR], mensagens=[COMMIT])
+    datas = {c.caminho: c.data for c, _ in indice.colecoes[indexado.colecao]}
+    assert datas["pull/7"] == "2026-03-01" and datas["commit/f00dbabe1234"] == "2026-03-01"
+    assert datas["README.md"] == ""

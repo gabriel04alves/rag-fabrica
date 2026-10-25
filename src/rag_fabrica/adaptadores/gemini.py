@@ -83,6 +83,14 @@ class EmbedderGemini:
     def nome(self) -> str:
         return f"{MODELO_EMBEDDING}-{DIMENSAO}"
 
+    @property
+    def revisao(self) -> str:
+        return MODELO_EMBEDDING  # a API não expõe a versão dos pesos
+
+    @property
+    def dimensao(self) -> int:
+        return DIMENSAO
+
     def embeddar_documentos(self, textos: Sequence[str]) -> list[list[float]]:
         vetores = []
         for i in range(0, len(textos), self._lote):
@@ -117,9 +125,13 @@ class GeradorGemini:
         self._cliente = cliente
         self._espera = espera
 
-    def gerar(self, instrucoes: str, conteudo: str, modelo: str, temperatura: float) -> Geracao:
+    def gerar(
+        self, instrucoes: str, conteudo: str, modelo: str, temperatura: float, formato_json: bool = False
+    ) -> Geracao:
         config = types.GenerateContentConfig(
-            system_instruction=instrucoes, temperature=temperatura
+            system_instruction=instrucoes,
+            temperature=temperatura,
+            response_mime_type="application/json" if formato_json else None,
         )
         resposta = _com_repeticao(
             lambda: self._cliente.models.generate_content(

@@ -2,7 +2,8 @@
 
 Só o worker chama este módulo, porque a ingestão escreve no índice. Toda
 execução termina com status, resultado ou erro gravados em `jobs`. Durante a
-ingestão, o último progresso também fica lá (SPEC-029).
+ingestão, o último progresso também fica lá (SPEC-029). O job `documento`
+indexa um documento enviado pelo admin (SPEC-016).
 """
 
 from collections.abc import Callable
@@ -29,6 +30,9 @@ class ExecutarProximoJob:
         ingerir: Callable[[Repositorio, bool, Callable[[ProgressoIngestao], None]], ResultadoIngestao],
         catalogo: Catalogo,
         remover: Callable[[Repositorio], dict[str, Any]],
+        *,
+        indexar_documento: Callable[[int], dict[str, Any]] | None = None,
+        remover_documento: Callable[[int], dict[str, Any]] | None = None,
     ):
         self._fila = fila
         self._relogio = relogio
@@ -36,6 +40,8 @@ class ExecutarProximoJob:
         self._ingerir = ingerir
         self._catalogo = catalogo
         self._remover = remover
+        self._indexar_documento = indexar_documento
+        self._remover_documento = remover_documento
 
     def recuperar_interrompidos(self) -> int:
         """Chamado ao iniciar o worker: nenhum job fica em execução para sempre."""
@@ -68,6 +74,14 @@ class ExecutarProximoJob:
                 return resultado_da_ingestao(resultado) | {"reprocessado": reprocessar}
             case TipoJob.REMOCAO:
                 return self._remover(Repositorio.de_nome_completo(job.parametros["repositorio"]))
+            case TipoJob.DOCUMENTO:
+                if self._indexar_documento is None:
+                    raise RuntimeError("Este worker não foi montado com a indexação de documentos")
+                return self._indexar_documento(int(job.parametros["documento_id"]))
+            case TipoJob.REMOCAO_DOCUMENTO:
+                if self._remover_documento is None:
+                    raise RuntimeError("Este worker não foi montado com a remoção de documentos")
+                return self._remover_documento(int(job.parametros["documento_id"]))
 
     def _gravar_progresso(self, job: Job) -> Callable[[ProgressoIngestao], None]:
         """O único caminho que escreve o progresso em `jobs`: só o worker (SPEC-029)."""
@@ -98,4 +112,5 @@ def resultado_da_ingestao(resultado: ResultadoIngestao) -> dict[str, Any]:
         "arquivos_por_classe": {c.value: n for c, n in resultado.arquivos_por_classe.items()},
         "chunks": sum(indexado.chunks_por_classe.values()),
         "textos_embeddados": resultado.textos_embeddados,
+        "embedder": resultado.embedder,
     }

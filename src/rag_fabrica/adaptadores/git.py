@@ -53,7 +53,8 @@ class ColetorGit:
         """Clona ou atualiza o repositório; sem `atualizar`, só lê o clone (ADR-0009).
 
         Os arquivos são as versões de todos os ramos do remoto, cada par
-        caminho e blob uma vez, com os ramos que o contêm.
+        caminho e blob uma vez, com os ramos que o contêm. A árvore são os
+        caminhos do ramo padrão, binários incluídos (SPEC-038).
         """
         destino = self._destino(repositorio)
         if not atualizar:
@@ -68,11 +69,13 @@ class ColetorGit:
             self._exigir_commits(destino)
         ramos = self._ramos(destino)
         padrao = next(r for r in ramos if r.padrao)
+        arquivos, arvore = self._versoes(destino, ramos)
         return Captura(
             repositorio=repositorio,
             sha=padrao.sha,
-            arquivos=self._versoes(destino, ramos),
+            arquivos=arquivos,
             ramos=ramos,
+            arvore=arvore,
         )
 
     def _clone(self, repositorio: Repositorio) -> Path:
@@ -151,9 +154,10 @@ class ColetorGit:
         if not self._git(destino, "for-each-ref", "--count=1", "refs/remotes/origin").strip():
             raise RuntimeError("repositório vazio, sem commits")
 
-    def _versoes(self, raiz: Path, ramos: list[Ramo]) -> list[Arquivo]:
-        """Os pares caminho e blob de todos os ramos, lidos sem checkout."""
+    def _versoes(self, raiz: Path, ramos: list[Ramo]) -> tuple[list[Arquivo], tuple[str, ...]]:
+        """Os pares caminho e blob de todos os ramos, lidos sem checkout, e a árvore do padrão."""
         ramos_da_versao: dict[tuple[str, str], list[str]] = {}
+        do_padrao: list[str] = []
         for ramo in sorted(ramos, key=lambda r: r.nome):
             arvore = self._git(raiz, "ls-tree", "-r", "-z", f"refs/remotes/origin/{ramo.nome}")
             for entrada in filter(None, arvore.split("\0")):
@@ -162,6 +166,8 @@ class ColetorGit:
                 # link simbólico e submódulo não são arquivos do repositório
                 if tipo == "blob" and modo != MODO_LINK:
                     ramos_da_versao.setdefault((caminho, blob), []).append(ramo.nome)
+                    if ramo.padrao:
+                        do_padrao.append(caminho)
         conteudos = self._blobs(raiz, {blob for _, blob in ramos_da_versao})
         versoes = []
         for (caminho, blob), nomes in sorted(ramos_da_versao.items()):
@@ -170,7 +176,7 @@ class ColetorGit:
             except UnicodeDecodeError:
                 continue  # binário
             versoes.append(Arquivo(caminho, conteudo, blob, tuple(nomes)))
-        return versoes
+        return versoes, tuple(sorted(do_padrao))
 
     def _blobs(self, raiz: Path, blobs: set[str]) -> dict[str, bytes]:
         """Lê todos os blobs num só processo, com `git cat-file --batch`."""

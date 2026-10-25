@@ -14,8 +14,12 @@ x-rag: &rag
   environment:
     # Sobrepõe o `dados` relativo do .env do desenvolvimento.
     RAG_DIR_DADOS: /dados
+    # Os pesos do embedder local (ADR-0023) baixam uma vez para o volume
+    # `modelos`, que o app e o worker dividem; a revisão fica fixada na composição.
+    HF_HOME: /modelos
   volumes:
     - dados:/dados
+    - modelos:/modelos
     # As chaves chegam em tempo de execução, como arquivo só de leitura que a
     # composição lê; nem a imagem nem o `docker inspect` as mostram (RNF05).
     # Sem o .env, o up falha em vez de criar uma pasta `.env` no lugar do arquivo.
@@ -33,13 +37,15 @@ services:
     command:
       - streamlit
       - run
-      - src/rag_fabrica/app/main.py
+      # O lançador entrega o login ao Streamlit em memória, a partir do .env (SPEC-014).
+      - src/rag_fabrica/app/servidor.py
       - --server.address=0.0.0.0
       - --server.port=8501
       - --server.headless=true
       - --server.fileWatcherType=none
       - --browser.gatherUsageStats=false
-    # Só na máquina local: até o login da SPEC-014, todo acesso é o admin local.
+    # Só na máquina local. Para o endereço público, um proxy com HTTPS na frente
+    # (RNF10): veja docs/testes-manuais/014-acesso-bolsistas.md.
     ports:
       - "127.0.0.1:${RAG_PORTA:-8501}:8501"
     healthcheck:
@@ -56,3 +62,5 @@ services:
 # Camada bruta (bruto/), Chroma (chroma/) e catálogo SQLite (catalogo.db).
 volumes:
   dados:
+  # Pesos do Hugging Face (cerca de 1 GB por modelo). `down -v` também os apaga.
+  modelos:

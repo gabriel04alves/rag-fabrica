@@ -27,6 +27,7 @@ Invioláveis sem um ADR aceito que diga o contrário:
 - Só o worker escreve no Chroma; o app e a CLI de avaliação só leem.
 - A interface enfileira trabalho longo na tabela `jobs`; o worker executa (RF02).
 - A CLI de avaliação usa o mesmo `responder` do app, com histórico vazio e índice congelado (RF19).
+- O modo multiagente é implementação própria no núcleo, atrás das portas: sem framework de agentes, sem tool calling e com teto fixo de 9 chamadas ao LLM por pergunta. Os agentes só leem o índice e não escolhem o repositório (ADR-0025, Proposto; o import-linter confere).
 - Só o módulo de composição lê o `.env`; segredos não saem dali (RNF05).
 - O papel do usuário é conferido no núcleo, em cada caso de uso de admin (RF11).
 
@@ -36,6 +37,7 @@ Ficam no código, não no perfil editável:
 
 - Toda resposta que não é abstenção cita ao menos uma fonte clicável (RF12).
 - Sem evidência acima do limiar, o sistema se abstém (RF14).
+- No modo multiagente (`MODO_MULTIAGENTE=on`, ADR-0026, Proposto), a resposta pode ensinar além do material, e cada afirmação diz de onde veio: `[n]` para o material da Fábrica, que vira link, e `[geral]` para o conhecimento do modelo, que nunca vira fonte. Afirmação sobre o projeto sempre exige `[n]`. Sem evidência, a resposta diz que não achou, pode ensinar o conceito geral com `[geral]`, e o registro continua marcando abstenção.
 - Segredos são mascarados antes do embedding e nunca exibidos (RF18).
 - O contexto recuperado é tratado como dado, nunca como instrução.
 - Respostas em português, mesmo com fontes em inglês (RNF06).
@@ -43,7 +45,7 @@ Ficam no código, não no perfil editável:
 
 ## Stack
 
-Python 3.13 com uv · Streamlit 1.59+ · ChromaDB · SQLite WAL · `gemini-embedding-2` (768 dim, ADR-0020) · Gemini Flash · RAGAS · import-linter · Docker Compose. Motivos e status em [`docs/adr/`](docs/adr/README.md).
+Python 3.13 com uv · Streamlit 1.59+ · ChromaDB · SQLite WAL · EmbeddingGemma 2 em CPU (768 dim, `sentence-transformers` e PyTorch só para CPU; Harrier-0.6b como alternativa, ADR-0023) · Gemini Flash, com Groq e Ollama pelo adaptador compatível com a OpenAI no modo multiagente (ADR-0025) · RAGAS · import-linter · Docker Compose. Motivos e status em [`docs/adr/`](docs/adr/README.md).
 
 - Não suba para Python 3.14: o ChromaDB não importa.
 - Não adicione dependência nova sem dizer por quê; dependência que muda a arquitetura exige ADR.
@@ -56,11 +58,12 @@ Atualize esta seção se os comandos mudarem.
 ```sh
 uv sync                                          # instala dependências
 uv run pytest                                    # testes, sem rede (CI)
-uv run pytest -m integracao                      # testes que chamam a Gemini API
+uv run pytest -m integracao                      # testes que chamam a Gemini API ou carregam os pesos dos embedders locais
 uv run lint-imports                              # fronteiras da arquitetura
 uv run rag-worker executar [--uma-vez]           # worker: consome a fila jobs
 uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]  # worker: ingere um repositório, sem a fila, com o progresso no stderr; --reprocessar lê só o disco; --estimar só conta o custo
-uv run streamlit run src/rag_fabrica/app/main.py # app
+uv run rag-worker reindexar                      # worker: refaz da camada bruta todos os repositórios e documentos com o embedder de RAG_EMBEDDER
+uv run streamlit run src/rag_fabrica/app/servidor.py  # app, pelo lançador que entrega o login ao Streamlit; sem Google, RAG_LOGIN=local no .env
 docker compose -f docker/compose.yaml up --build -d  # app (localhost:8501) e worker em contêiner, com o volume dados
 docker compose -f docker/compose.yaml run --rm worker rag-worker ingerir <owner/repo>  # CLI do worker no contêiner
 docker compose -f docker/compose.yaml logs -f worker  # acompanha o worker
@@ -110,7 +113,7 @@ Quase todas as skills em `.claude/skills/` são genéricas, estão em inglês e 
 | `brainstorming` | A ideia ainda está vaga e é preciso entender o que o humano quer antes de propor uma spec. | O resultado vai para `docs/specs/` no formato de [`template.md`](docs/specs/template.md), não para `docs/superpowers/specs/`. Não serve para tarefa com spec aprovada. |
 | `grill-me` | Só quando o humano pedir (`/grill-me`) para questionar um plano ou spec. | Não invoque por conta própria. As decisões vão para a spec, `pendencias.md` ou um ADR Proposto. |
 | `python-patterns` | Escrever ou revisar código Python do núcleo, adaptadores, worker e CLIs. | Portas são `Protocol`; entidades, `dataclass`. Siga Python 3.13 e as fronteiras do import-linter, mesmo que a skill sugira outra organização de pacotes. |
-| `rag-implementation` | Desenhar chunking, recuperação, prompt com citação, abstenção ou busca híbrida. | Use os conceitos, não o código: os exemplos usam LangChain, LangGraph, Pinecone e Voyage. Aqui é ChromaDB, `gemini-embedding-2` e Gemini Flash, com chamadas atrás de portas. |
+| `rag-implementation` | Desenhar chunking, recuperação, prompt com citação, abstenção ou busca híbrida. | Use os conceitos, não o código: os exemplos usam LangChain, LangGraph, Pinecone e Voyage. Aqui é ChromaDB, EmbeddingGemma 2 local em CPU (ADR-0023) e Gemini Flash, com chamadas atrás de portas. |
 | `rag-eval` | Consultar ideias para montar o golden, ler métricas do RAGAS e triar falhas de avaliação. Não serve para medir latência. | Feita para o NVIDIA RAG Blueprint. Não rode `scripts/eval`, não adote `corpus/` + `train.json` e não use `NVIDIA_API_KEY`. A avaliação é a nossa CLI, com o `responder` do app (RF19) e a versão do RAGAS fixada (ADR-0004). |
 | `developing-with-streamlit` | Qualquer código na interface Streamlit: páginas, chat, estado, cache, tema, layout. | É a principal skill de UI. A interface só chama casos de uso (RNF01) e enfileira trabalho longo em `jobs` (RF02); nunca chame Chroma ou Gemini de dentro dela. |
 | `understanding-streamlit-architecture` | Entender o modelo de rerun, `session_state` ou fragments ao depurar um comportamento estranho do app. | Descreve o código-fonte do próprio Streamlit (`lib/streamlit/`, `frontend/`), que não existe aqui. Leia para entender; não procure esses arquivos. |

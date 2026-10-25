@@ -10,11 +10,13 @@ from rag_fabrica.dominio import (
     ClasseAtivo,
     Consulta,
     ConsultaRegistrada,
+    Feedback,
     OrigemAbstencao,
     Papel,
     Resposta,
     Trecho,
     Usuario,
+    Voto,
 )
 from tests import fakes
 
@@ -40,10 +42,13 @@ def _consulta(pergunta="p", criada_em=AGORA, classes=(), abstencao=None, **campo
     )
 
 
-def _painel(*consultas, dias=None):
+def _painel(*consultas, dias=None, votos=None):
+    """`votos`: {id da consulta, a partir de 1: (voto, comentário)}."""
     catalogo = fakes.CatalogoFalso()
     for consulta in consultas:
         catalogo.registrar_consulta(consulta)
+    for consulta_id, (voto, comentario) in (votos or {}).items():
+        catalogo.feedback[consulta_id] = Feedback(consulta_id, "p-1", voto, AGORA, comentario)
     return PainelDeUso(catalogo, fakes.RelogioFalso(), FUSO)(ADMIN, dias)
 
 
@@ -152,3 +157,38 @@ def test_o_painel_nao_carrega_o_texto_da_pergunta():
 
     assert "pergunta" not in {f.name for f in fields(ConsultaRegistrada)}
     assert "fulano" not in repr(painel) and token not in repr(painel)
+
+
+def test_avaliacoes_do_periodo():
+    painel = _painel(
+        _consulta(abstencao=False),
+        _consulta(abstencao=False),
+        _consulta(abstencao=True),
+        _consulta(abstencao=False),
+        _consulta(abstencao=False, criada_em=AGORA - timedelta(days=40)),
+        dias=30,
+        votos={
+            1: (Voto.POSITIVO, "Ajudou muito"),
+            2: (Voto.POSITIVO, ""),
+            3: (Voto.NEGATIVO, "Faltou a issue"),
+            5: (Voto.NEGATIVO, "Fora do período"),
+        },
+    )
+
+    assert (painel.avaliadas, painel.comentadas) == (3, 2)
+    assert painel.taxa_positiva == pytest.approx(2 / 3)
+
+
+def test_sem_avaliacoes_a_taxa_fica_vazia():
+    painel = _painel(_consulta(abstencao=False))
+
+    assert (painel.avaliadas, painel.comentadas, painel.taxa_positiva) == (0, 0, None)
+
+
+def test_o_painel_nao_carrega_o_comentario_nem_quem_votou():
+    """O admin vê os números do feedback, não o texto do comentário nem o pseudônimo (RNF04)."""
+    painel = _painel(_consulta(abstencao=False), votos={1: (Voto.NEGATIVO, "O fulano errou o deploy")})
+
+    nomes = {f.name for f in fields(ConsultaRegistrada)}
+    assert "comentario" not in nomes and "usuario" not in nomes
+    assert "fulano" not in repr(painel) and "p-1" not in repr(painel)

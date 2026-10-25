@@ -1,8 +1,23 @@
 """Monta os serviços do app com fakes, para os testes de interface."""
 
+from datetime import UTC, datetime
+
 from rag_fabrica import composicao
 from rag_fabrica.aplicacao.catalogo import ListarRepositorios
 from rag_fabrica.aplicacao.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
+from rag_fabrica.aplicacao.feedback import AvaliarResposta, FeedbackDaConversa
+from rag_fabrica.aplicacao.documentos import (
+    AbrirDocumento,
+    BaixarOriginal,
+    DesvincularDocumento,
+    EditarDescricao,
+    EnviarDocumento,
+    EnviarVersao,
+    ListarDocumentos,
+    ReindexarDocumento,
+    SolicitarRemocaoDocumento,
+    VincularDocumento,
+)
 from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.painel import PainelDeUso
@@ -10,6 +25,7 @@ from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
+    DefinirAcessoProjeto,
     EscopoDoProjeto,
     ListarProjetos,
     RemoverProjeto,
@@ -23,7 +39,14 @@ from rag_fabrica.aplicacao.repositorios import (
     SolicitarSincronizacao,
 )
 from rag_fabrica.aplicacao.responder import Responder
-from rag_fabrica.dominio import Usuario
+from rag_fabrica.aplicacao.usuarios import (
+    Entrar,
+    ListarUsuarios,
+    RegistrarConsentimento,
+    SalvarUsuario,
+)
+from rag_fabrica.dominio import Consentimento, Papel, UsuarioCadastrado
+from rag_fabrica.dominio.consentimento import VERSAO_TERMO
 from tests import fakes
 
 
@@ -37,8 +60,13 @@ def servicos_falsos(
     gerador=None,
     perfis=None,
     conversas=None,
-    usuario: Usuario | None = None,
+    papel: Papel = Papel.ADMIN,
     org: str | None = "fabrica-ifc",
+    usuarios=None,
+    modo_login: composicao.ModoLogin = composicao.ModoLogin.LOCAL,
+    documentos=None,
+    armazem=None,
+    feedbacks=None,
 ) -> composicao.ServicosApp:
     embedder = embedder or fakes.EmbedderFalso()
     indice = indice or fakes.IndiceFalso()
@@ -48,6 +76,15 @@ def servicos_falsos(
     perfis = perfis or fakes.PerfisFalso()
     conversas = conversas or fakes.ConversasFalsas()
     pseudonimizador = fakes.PseudonimizadorFalso()
+    documentos = documentos or fakes.DocumentosFalsos()
+    armazem = armazem or fakes.ArmazemFalso()
+    feedbacks = feedbacks or fakes.FeedbacksFalsos(catalogo)
+    usuarios = usuarios if usuarios is not None else fakes.UsuariosFalsos(
+        UsuarioCadastrado(
+            composicao.ID_LOCAL, papel, True, datetime(2026, 10, 1, tzinfo=UTC),
+            Consentimento(VERSAO_TERMO, datetime(2026, 10, 1, tzinfo=UTC)),
+        )
+    )
     responder = Responder(
         embedder, indice, gerador or fakes.GeradorFalso(resposta), catalogo, relogio,
         perfis, pseudonimizador,
@@ -55,12 +92,12 @@ def servicos_falsos(
     return composicao.ServicosApp(
         responder=responder,
         listar_repositorios=ListarRepositorios(catalogo),
-        usuario=usuario or composicao.usuario_local(),
         org=org,
         listar_projetos=ListarProjetos(catalogo),
         escopo_do_projeto=EscopoDoProjeto(catalogo),
         criar_projeto=CriarProjeto(catalogo, relogio),
         renomear_projeto=RenomearProjeto(catalogo),
+        definir_acesso_projeto=DefinirAcessoProjeto(catalogo, usuarios),
         remover_projeto=RemoverProjeto(catalogo),
         associar_repositorios=AssociarRepositorios(catalogo),
         listar_inventario=ListarInventario(catalogo),
@@ -77,7 +114,24 @@ def servicos_falsos(
         criar_versao_perfil=CriarVersaoPerfil(perfis, relogio),
         iniciar_conversa=IniciarConversa(conversas, catalogo, pseudonimizador, relogio),
         listar_conversas=ListarConversas(conversas, pseudonimizador),
-        abrir_conversa=AbrirConversa(conversas, pseudonimizador),
-        perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio),
+        abrir_conversa=AbrirConversa(conversas, catalogo, pseudonimizador),
+        perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio, documentos),
+        avaliar_resposta=AvaliarResposta(feedbacks, pseudonimizador, relogio),
+        feedback_da_conversa=FeedbackDaConversa(feedbacks, conversas, pseudonimizador),
         painel_de_uso=PainelDeUso(catalogo, relogio, composicao.FUSO),
+        modo_login=modo_login,
+        entrar=Entrar(usuarios),
+        registrar_consentimento=RegistrarConsentimento(usuarios, relogio),
+        listar_usuarios=ListarUsuarios(usuarios),
+        salvar_usuario=SalvarUsuario(usuarios, relogio),
+        enviar_documento=EnviarDocumento(documentos, armazem, fila, catalogo, relogio),
+        vincular_documento=VincularDocumento(documentos, catalogo),
+        desvincular_documento=DesvincularDocumento(documentos),
+        listar_documentos=ListarDocumentos(documentos, fila),
+        reindexar_documento=ReindexarDocumento(documentos, fila, relogio),
+        abrir_documento=AbrirDocumento(documentos, armazem, catalogo),
+        baixar_original=BaixarOriginal(documentos, armazem),
+        editar_descricao=EditarDescricao(documentos, fila, relogio),
+        enviar_versao=EnviarVersao(documentos, armazem, fila, relogio),
+        solicitar_remocao_documento=SolicitarRemocaoDocumento(documentos, fila, relogio),
     )

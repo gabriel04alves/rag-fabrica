@@ -1,68 +1,54 @@
-"""Admin › Repositórios: estado de cada repositório e as ações por `jobs` (RF02, C1).
+"""Admin › Repositórios: a organização, o índice e os pedidos ao worker (RF02, RF16, C1).
 
-As ações rodam em callbacks, antes do script, para que a página já mostre o
-estado depois do pedido. O worker executa; a tabela se atualiza a cada 5 s,
-com o progresso que o worker grava em `jobs` (SPEC-029). A página só lê.
+Desde a SPEC-030, o inventário fica aqui: uma tabela com todos os repositórios
+da organização e a situação de cada um no índice. Ingerir e reingerir são as
+ações principais. As ações rodam em callbacks, antes do script, para que a
+página já mostre o estado depois do pedido. O worker executa; a tabela e os
+pedidos se atualizam a cada 5 s, com o progresso que o worker grava em `jobs`
+(SPEC-029). A página só lê.
 """
 
 from collections.abc import Callable
 
 import streamlit as st
 
+from rag_fabrica.app import sessao
+from rag_fabrica.app.interface import (
+    ESCOLHA, ESCOLHAS, ICONES, confirmar_remocao, estado_vazio, rotulo, tabela,
+)
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import tabela_ramos, tabela_repositorios
+from rag_fabrica.app.tabelas import acao_do_job, resumo_do_erro, tabela_da_organizacao, tabela_jobs, tabela_ramos
 from rag_fabrica.dominio import (
     AcessoNegado,
+    EstadoRepositorio,
     Repositorio,
     RepositorioOcupado,
     RepositorioPausado,
     StatusJob,
 )
 
+st.set_page_config(layout="wide")
+
 casos = servicos()
-usuario = casos.usuario
+usuario = sessao.usuario_atual()
 
 st.title("Repositórios")
 
 try:
+    inventario = casos.listar_inventario(usuario)
     estados = casos.estado_dos_repositorios(usuario)
 except AcessoNegado as erro:
     st.error(str(erro), title="Acesso negado")
     st.stop()
 
-st.caption(
-    "Sincronizar busca o remoto e refaz a ingestão; reindexar refaz o índice só com o que já "
-    "está em disco. O worker executa os pedidos (`uv run rag-worker executar`)."
-)
-
-
-@st.fragment(run_every="5s")
-def painel_estado() -> None:
-    atuais = casos.estado_dos_repositorios(usuario)
-    if atuais:
-        st.dataframe(
-            tabela_repositorios(atuais),
-            hide_index=True,
-            alt="Repositórios com a situação, os ramos, a contagem por classe e o último job",
-        )
-    for e in atuais:
-        job = e.ultimo_job
-        if job and job.status is StatusJob.EXECUTANDO and job.progresso:
-            hora = job.progresso_em.astimezone().strftime("%H:%M:%S") if job.progresso_em else "?"
-            st.progress(
-                job.progresso.fracao or 0.0,
-                text=f"{e.repositorio.nome_completo}: {job.progresso.descricao} (atualizado às {hora})",
-            )
-
-
-if not estados:
-    st.info(
-        "Nenhum repositório no índice. Peça a ingestão em Admin › Inventário.",
-        title="Nada para gerenciar",
+if casos.org:
+    st.caption(
+        f"Os repositórios da organização `{casos.org}` e a situação de cada um no índice. Reingerir busca o "
+        "remoto e refaz a ingestão; reindexar refaz o índice só com o que está em disco. O worker executa "
+        "os pedidos (`uv run rag-worker executar`)."
     )
-    st.stop()
-
-painel_estado()
+else:
+    st.warning("Defina GITHUB_ORG no .env para levantar o inventário.", title="Organização ausente")
 
 
 def _pedir(acao: Callable[[], object], mensagem: str) -> None:
@@ -77,62 +63,181 @@ def _pedir(acao: Callable[[], object], mensagem: str) -> None:
         st.session_state.aviso_repositorio = ("toast", mensagem)
 
 
+def _ingerir(nomes: list[str]) -> None:
+    jobs = casos.solicitar_ingestao(usuario, [Repositorio.de_nome_completo(n) for n in nomes])
+    pulados = len(nomes) - len(jobs)
+    aviso = f"; {pulados} ignorado(s): pausados ou já na fila" if pulados else ""
+    st.session_state.aviso_repositorio = ("toast", f"{len(jobs)} pedido(s) de ingestão gravado(s){aviso}.")
+    st.session_state["ingerir"] = []
+
+
 def _remover(repositorio: Repositorio) -> None:
-    _pedir(lambda: casos.solicitar_remocao(usuario, repositorio), f"Remoção de {repositorio.nome} pedida.")
-    st.session_state["confirmar-remocao"] = False
+    _pedir(lambda: casos.solicitar_remocao(usuario, repositorio), f"Remoção de {repositorio.nome} na fila do worker.")
+    st.session_state["confirmar-repositorio"] = False
 
 
-por_nome = {e.repositorio.nome_completo: e for e in estados}
-nome = st.selectbox("Repositório", list(por_nome), key="repositorio")
-estado = por_nome[nome]
-repositorio = estado.repositorio
+# As ações da página: levantar a organização e baixar o levantamento.
+with st.container(horizontal=True, vertical_alignment="bottom"):
+    if st.button("Atualizar inventário", icon=ICONES["reindexar"], key="atualizar", disabled=not casos.org):
+        casos.solicitar_inventario(usuario)
+        st.toast("Pedido gravado. O worker atualiza o inventário em segundo plano.", icon=ICONES["na_fila"])
+    st.download_button(
+        "Baixar CSV",
+        data=casos.exportar_inventario_csv(usuario),
+        file_name="inventario.csv",
+        mime="text/csv",
+        icon=ICONES["baixar"],
+        disabled=not inventario,
+        help="O levantamento completo, com as issues e os PRs discutidos e a atividade por semestre e por ano.",
+    )
+    st.download_button(
+        "Baixar CSV dos ramos",
+        data=casos.exportar_ramos_csv(usuario),
+        file_name="inventario_ramos.csv",
+        mime="text/csv",
+        icon=":material/account_tree:",
+        disabled=not inventario,
+        help="A ponta de cada ramo no levantamento, para refazer as contagens de commits.",
+    )
 
-with st.container(border=True):
-    if estado.indexado:
+
+@st.fragment(run_every="5s")
+def painel_jobs() -> None:
+    st.subheader("Pedidos ao worker", anchor=False)
+    jobs = casos.listar_jobs(usuario, limite=10)
+    if jobs:
         st.dataframe(
-            tabela_ramos(estado.indexado.ramos),
-            hide_index=True,
-            alt=f"Ramos de {nome} com o SHA da ponta na última ingestão",
+            **tabela(tabela_jobs(jobs), "Criado em", "Concluído em"),
+            alt="Pedidos recentes ao worker e seus status",
         )
     else:
-        st.caption("Ainda não está no índice.")
+        st.caption("Nenhum pedido ainda.")
 
-    with st.container(horizontal=True, vertical_alignment="bottom"):
-        bloqueado = estado.pausado or estado.ocupado
-        st.button(
-            "Sincronizar", icon=":material/sync:", key="sincronizar", disabled=bloqueado,
-            on_click=_pedir,
-            args=(lambda: casos.solicitar_sincronizacao(usuario, repositorio), f"Sincronização de {repositorio.nome} pedida."),
+
+if not inventario and not estados:
+    estado_vazio(
+        "Nada levantado",
+        "O inventário da organização ainda não foi levantado. Clique em Atualizar inventário com o worker "
+        "rodando (`uv run rag-worker executar`).",
+    )
+    painel_jobs()
+    st.stop()
+
+# Ingerir e reingerir em destaque, antes da tabela: é o que o admin mais faz aqui.
+with st.container(horizontal=True, vertical_alignment="bottom"):
+    para_ingerir = st.multiselect(
+        rotulo("repositorio", "Repositórios para ingerir"),
+        [l.repositorio.nome_completo for l in inventario if not l.erro],
+        key="ingerir",
+        placeholder=ESCOLHAS,
+        help="Os que já estão no índice são reingeridos: o worker busca o remoto e refaz a ingestão.",
+    )
+    st.button(
+        "Ingerir selecionados", type="primary", icon=ICONES["ingerir"], key="pedir_ingestao",
+        disabled=not para_ingerir, on_click=_ingerir, args=(para_ingerir,),
+    )
+
+
+@st.fragment(run_every="5s")
+def painel_estado() -> None:
+    atuais = casos.estado_dos_repositorios(usuario)
+    st.dataframe(
+        **tabela(tabela_da_organizacao(inventario, atuais), "Ingerido em"),
+        alt="Repositórios da organização com a situação no índice, o tamanho, a contagem por classe e o último job",
+    )
+    for e in atuais:
+        job = e.ultimo_job
+        if job and job.status is StatusJob.EXECUTANDO and job.progresso:
+            hora = job.progresso_em.astimezone().strftime("%H:%M:%S") if job.progresso_em else "?"
+            st.progress(
+                job.progresso.fracao or 0.0,
+                text=f"{e.repositorio.nome_completo}: {job.progresso.descricao} (atualizado às {hora})",
+            )
+
+
+painel_estado()
+
+por_nome = {e.repositorio.nome_completo: e for e in estados}
+levantamento = {l.repositorio.nome_completo: l for l in inventario}
+nomes = [linha["Repositório"] for linha in tabela_da_organizacao(inventario, estados)]
+nome = st.selectbox(rotulo("repositorio", "Repositório"), nomes, key="repositorio", placeholder=ESCOLHA)
+repositorio = Repositorio.de_nome_completo(nome)
+estado = por_nome.get(nome) or EstadoRepositorio(repositorio)
+job = estado.ultimo_job
+
+with st.container(border=True):
+    st.subheader(nome, anchor=False)
+    # O motivo do bloqueio vem antes dos botões desabilitados.
+    erro_levantamento = levantamento[nome].erro if nome in levantamento else None
+    if estado.pausado:
+        st.badge("Pausado", icon=ICONES["pausar"], color="orange")
+        st.caption("Pausado, o worker não reingere nem reindexa este repositório. Retome para pedir de novo.")
+    elif estado.ocupado and job:
+        st.caption(
+            f"Há um pedido em andamento ({acao_do_job(job)}, {job.status.value}). "
+            "As ações voltam quando o worker terminar."
         )
+    elif not estado.indexado and erro_levantamento:
+        st.caption(f"O levantamento não conseguiu ler este repositório: {resumo_do_erro(erro_levantamento)}")
+
+    bloqueado = estado.pausado or estado.ocupado
+    if not estado.indexado:
+        st.caption("Fora do índice: o chat ainda não consulta este repositório.")
         st.button(
-            "Reindexar", icon=":material/refresh:", key="reindexar", disabled=bloqueado,
-            help="Refaz o índice a partir da camada bruta, sem chamar o GitHub.",
-            on_click=_pedir,
-            args=(lambda: casos.solicitar_reindexacao(usuario, repositorio), f"Reindexação de {repositorio.nome} pedida."),
+            "Ingerir", type="primary", icon=ICONES["ingerir"], key="ingerir-um",
+            disabled=bloqueado or bool(erro_levantamento),
+            help="Coleta o repositório no GitHub e o põe no índice.",
+            on_click=_ingerir, args=([nome],),
         )
-        st.button(
-            "Retomar" if estado.pausado else "Pausar",
-            icon=":material/play_arrow:" if estado.pausado else ":material/pause:",
-            key="pausar",
-            help="Pausado, o worker não sincroniza nem reindexa o repositório.",
-            on_click=_pedir,
-            args=(
-                lambda: casos.pausar_repositorio(usuario, repositorio, not estado.pausado),
-                f"{repositorio.nome} {'retomado' if estado.pausado else 'pausado'}.",
-            ),
-        )
-        confirmado = st.checkbox("Confirmo a remoção", key="confirmar-remocao")
-        st.button(
-            "Remover", icon=":material/delete:", key="remover", type="primary", disabled=not confirmado,
-            help="Apaga a collection e tira o repositório dos projetos. O clone e as discussões ficam em disco.",
-            on_click=_remover, args=(repositorio,),
+    else:
+        with st.container(horizontal=True, vertical_alignment="bottom"):
+            st.button(
+                "Reingerir", type="primary", icon=ICONES["reingerir"], key="sincronizar", disabled=bloqueado,
+                help="Busca o remoto no GitHub e refaz a ingestão.",
+                on_click=_pedir,
+                args=(lambda: casos.solicitar_sincronizacao(usuario, repositorio), f"Reingestão de {repositorio.nome} na fila do worker."),
+            )
+            st.button(
+                "Reindexar", icon=ICONES["reindexar"], key="reindexar", disabled=bloqueado,
+                help="Refaz o índice a partir da camada bruta, sem chamar o GitHub.",
+                on_click=_pedir,
+                args=(lambda: casos.solicitar_reindexacao(usuario, repositorio), f"Reindexação de {repositorio.nome} na fila do worker."),
+            )
+            st.button(
+                "Retomar" if estado.pausado else "Pausar",
+                icon=ICONES["retomar"] if estado.pausado else ICONES["pausar"],
+                key="pausar",
+                help="Pausado, o worker não reingere nem reindexa o repositório.",
+                on_click=_pedir,
+                args=(
+                    lambda: casos.pausar_repositorio(usuario, repositorio, not estado.pausado),
+                    f"{repositorio.nome} {'retomado' if estado.pausado else 'pausado'}.",
+                ),
+            )
+
+        ramos = estado.indexado.ramos
+        with st.expander(f"Ramos ({len(ramos)})", icon=":material/account_tree:"):
+            st.dataframe(
+                **tabela(tabela_ramos(ramos), "Último commit"),
+                alt=f"Ramos de {nome} com o SHA da ponta na última ingestão",
+            )
+
+        confirmar_remocao(
+            "repositório",
+            repositorio.nome,
+            "Apaga a collection e tira o repositório dos projetos. O clone e as discussões ficam em disco.",
+            "repositorio",
+            on_click=_remover,
+            args=(repositorio,),
         )
 
 if aviso := st.session_state.pop("aviso_repositorio", None):
     tipo, texto = aviso
     if tipo == "toast":
-        st.toast(texto, icon=":material/schedule:")
+        st.toast(texto, icon=ICONES["na_fila"])
     elif tipo == "warning":
         st.warning(texto, title="Pedido recusado")
     else:
         st.error(texto, title="Acesso negado")
+
+painel_jobs()

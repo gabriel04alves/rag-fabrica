@@ -1,4 +1,8 @@
-"""Índice vetorial no ChromaDB local, uma collection por repositório (ADR-0003)."""
+"""Índice vetorial no ChromaDB local, uma collection por repositório (ADR-0003).
+
+Os documentos enviados ficam numa collection só, com o `documento_id` no
+metadado; a busca filtra pelos documentos do projeto (RF04).
+"""
 
 from collections.abc import Sequence
 from pathlib import Path
@@ -25,6 +29,9 @@ class IndiceChroma:
         collection = self._cliente.create_collection(
             colecao, configuration={"hnsw": HNSW}, embedding_function=None
         )
+        self._acrescentar(collection, chunks, vetores)
+
+    def _acrescentar(self, collection, chunks: Sequence[Chunk], vetores: Sequence[list[float]]) -> None:
         lote = self._cliente.get_max_batch_size()
         for i in range(0, len(chunks), lote):
             parte = chunks[i : i + lote]
@@ -35,6 +42,22 @@ class IndiceChroma:
                 metadatas=[_metadados(c) for c in parte],
             )
 
+    def gravar_documento(
+        self, colecao: str, documento_id: int, chunks: Sequence[Chunk], vetores: Sequence[list[float]]
+    ) -> None:
+        collection = self._cliente.get_or_create_collection(
+            colecao, configuration={"hnsw": HNSW}, embedding_function=None
+        )
+        collection.delete(where={"documento_id": documento_id})
+        self._acrescentar(collection, chunks, vetores)
+
+    def remover_documento(self, colecao: str, documento_id: int) -> None:
+        try:
+            collection = self._cliente.get_collection(colecao, embedding_function=None)
+        except NotFoundError:
+            return
+        collection.delete(where={"documento_id": documento_id})
+
     def remover(self, colecao: str) -> None:
         """Apaga a collection; a que não existe já está removida."""
         try:
@@ -42,10 +65,29 @@ class IndiceChroma:
         except NotFoundError:
             pass
 
-    def buscar(self, colecao: str, vetor: list[float], k: int) -> list[Trecho]:
+    def buscar(
+        self,
+        colecao: str,
+        vetor: list[float],
+        k: int,
+        documentos: Sequence[int] | None = None,
+        tipos: Sequence[TipoFonte] | None = None,
+    ) -> list[Trecho]:
+        condicoes = []
+        if documentos is not None:
+            if not documentos:
+                return []
+            condicoes.append({"documento_id": {"$in": list(documentos)}})
+        if tipos is not None:
+            if not tipos:
+                return []
+            condicoes.append({"tipo_fonte": {"$in": [t.value for t in tipos]}})
+        # O Chroma recusa `$and` com uma condição só.
+        filtro = {"$and": condicoes} if len(condicoes) > 1 else (condicoes[0] if condicoes else None)
         resultado = self._collection(colecao).query(
             query_embeddings=[vetor],
             n_results=k,
+            where=filtro,
             include=["documents", "metadatas", "distances"],
         )
         return [
@@ -57,6 +99,16 @@ class IndiceChroma:
                 strict=True,
             )
         ]
+
+    def mapa(self, colecao: str) -> list[Chunk]:
+        return self.por_tipo(colecao, TipoFonte.MAPA)
+
+    def por_tipo(self, colecao: str, tipo: TipoFonte) -> list[Chunk]:
+        resultado = self._collection(colecao).get(
+            where={"tipo_fonte": tipo.value}, include=["documents", "metadatas"]
+        )
+        chunks = [_chunk(t, m) for t, m in zip(resultado["documents"], resultado["metadatas"], strict=True)]
+        return sorted(chunks, key=lambda c: c.linha_inicial)
 
     def configuracao(self, colecao: str) -> dict:
         """O HNSW gravado na collection, para o registro da ingestão (RNF03)."""
@@ -70,9 +122,18 @@ class IndiceChroma:
 
 
 def _metadados(chunk: Chunk) -> dict:
-    metadados = {
-        "owner": chunk.repositorio.owner,
-        "repositorio": chunk.repositorio.nome,
+    metadados: dict = {}
+    if chunk.repositorio:
+        metadados |= {"owner": chunk.repositorio.owner, "repositorio": chunk.repositorio.nome}
+    if chunk.documento_id is not None:
+        metadados |= {
+            "documento_id": chunk.documento_id,
+            "documento": chunk.documento,
+            "parte": chunk.parte,
+            "rotulo_parte": chunk.rotulo_parte,
+            "documento_versao": chunk.documento_versao,
+        }
+    metadados |= {
         "caminho": chunk.caminho,
         "classe": chunk.classe.value,
         "tipo_fonte": chunk.tipo_fonte.value,
@@ -88,12 +149,14 @@ def _metadados(chunk: Chunk) -> dict:
         metadados["ramos"] = list(chunk.ramos)
     if chunk.autores:
         metadados["autores"] = list(chunk.autores)
+    if chunk.data:
+        metadados["data"] = chunk.data
     return metadados
 
 
 def _chunk(texto: str, meta: dict) -> Chunk:
     return Chunk(
-        repositorio=Repositorio(meta["owner"], meta["repositorio"]),
+        repositorio=Repositorio(meta["owner"], meta["repositorio"]) if "owner" in meta else None,
         caminho=meta["caminho"],
         classe=ClasseAtivo(meta["classe"]),
         sha=meta["sha"],
@@ -107,4 +170,10 @@ def _chunk(texto: str, meta: dict) -> Chunk:
         ramos=tuple(meta.get("ramos", ())),
         ramo=meta.get("ramo_citado", ""),
         autores=tuple(meta.get("autores", ())),  # anteriores à SPEC-008 vêm sem
+        data=meta.get("data", ""),  # anteriores à SPEC-025 vêm sem
+        documento_id=meta.get("documento_id"),
+        documento=meta.get("documento", ""),
+        parte=meta.get("parte", 0),
+        rotulo_parte=meta.get("rotulo_parte", ""),
+        documento_versao=meta.get("documento_versao", 0),
     )

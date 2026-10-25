@@ -24,7 +24,7 @@ Prioridade (MoSCoW): **Must** = sem ele não há avaliação; **Should** = entra
 | RF08 | O sistema responde aos tipos de pergunta da taxonomia | Gabriel, a confirmar | Pendente | B2 |
 | RF09 | O admin ajusta o modelo em perfis versionados; a chave fica no `.env` | Gabriel, reformulado | Should | Suporte |
 | RF10 | O admin escreve a política de resposta; as regras fixas ficam no código | Gabriel, reformulado | Should | Suporte |
-| RF11 | Login pelo Google e dois papéis, admin e usuário | Gabriel, reformulado | Pendente (Must se bolsistas usarem) | Suporte |
+| RF11 | Login pelo Google e dois papéis, admin e usuário | Gabriel, reformulado | Must (decisão de 2026-10-20: o sistema terá mais de um usuário) | Suporte |
 | RF12 | Toda resposta cita as fontes com link | Análise | Must | B2 |
 | RF13 | A resposta mostra a autoria e o sistema responde "quem sabe sobre X" | Análise | Must | B4 |
 | RF14 | Sem evidência, o sistema se abstém | Análise | Must | B2 |
@@ -71,7 +71,7 @@ Dez são Must, quase todos no caminho de ingestão, resposta e avaliação.
 
 ### RF07 — Markdown com mermaid
 
-- **Como:** o `st.markdown` renderiza mermaid desde a versão 1.59. Se o diagrama vier com erro, o app mostra o código. O prompt só pede diagrama quando a pergunta é sobre estrutura ou fluxo, para não poluir a avaliação.
+- **Como:** o prompt só pede diagrama quando a pergunta de busca traz um termo de estrutura ou fluxo de uma lista fixa no código (`TERMOS_DIAGRAMA`), por uma nota no conteúdo; as instruções não mudam, para não poluir a avaliação. O domínio confere o diagrama (`dominio/diagramas.py`): o válido aparece com `st.mermaid_chart`, e o inválido como código, porque o Streamlit 1.66 mostra só "Mermaid diagram error". Um `[n]` dentro do diagrama não é citação (RF12) (SPEC-019).
 - **Aceite:** uma pergunta sobre um fluxo exibe o diagrama renderizado.
 
 ### RF08 — Tipos de pergunta
@@ -94,6 +94,7 @@ Dez são Must, quase todos no caminho de ingestão, resposta e avaliação.
 
 - **Como:** `st.login` com Google e a tabela `usuarios` (e-mail, papel, ativo), editada pelo admin. O `st.navigation` mostra as páginas por papel, e o núcleo confere o papel em cada caso de uso de admin. Sem senha própria, convite ou permissão por projeto. O log de uso guarda id pseudônimo, nunca o e-mail.
 - **Aceite:** quem não é admin não vê nem executa as páginas de admin.
+- **Status:** entra independentemente da avaliação com bolsistas (decisão do Gabriel, 2026-10-20; SPEC-014). O CEP só define a avaliação com bolsistas e o texto do termo de consentimento.
 
 ### RF12 — Citação com link
 
