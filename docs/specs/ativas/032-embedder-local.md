@@ -77,7 +77,7 @@ Riscos:
 
 - [x] 1. Dependência `sentence-transformers` com o `torch` do índice CPU; `uv.lock`; contrato do import-linter para `torch`, `transformers` e `sentence_transformers`
 - [x] 2. Porta `Embedder` com `revisao` e `dimensao`; `EmbedderGemini` e falsos acompanham (testes)
-- [ ] 3. `adaptadores/local.py` com `EmbedderEmbeddingGemma` e `EmbedderHarrier` (testes com fábrica falsa e testes `integracao`)
+- [x] 3. `adaptadores/local.py` com `EmbedderEmbeddingGemma` e `EmbedderHarrier` (testes com fábrica falsa e testes `integracao`)
 - [ ] 4. `RAG_EMBEDDER` na composição e no `.env.example`, com os ids e as revisões só ali (testes)
 - [ ] 5. Migração 017 e registro do embedder, da revisão e da dimensão em `consultas` e nos resultados de ingestão e de documento (testes)
 - [ ] 6. `ReindexarTudo` e `rag-worker reindexar`; mensagem da guarda do `responder` (testes)
