@@ -9,7 +9,7 @@ import pytest
 from rag_fabrica import portas
 from rag_fabrica.adaptadores.modelos import SeletorModelosFixo
 from rag_fabrica.adaptadores.openai_compativel import ErroProvedor, GeradorOpenAICompativel
-from rag_fabrica.dominio.agentes import Esforco, PapelAgente
+from rag_fabrica.dominio.agentes import PapelAgente
 
 CHAVE = "gsk_chaveDeTesteQueNaoPodeVazar"
 
@@ -181,7 +181,7 @@ def test_groq_de_verdade_em_json():
     config = carregar_configuracao()
     if not config.groq_api_key:
         pytest.skip("sem GROQ_API_KEY no .env")
-    leve = config.modelos.get(Esforco.LEVE)
+    leve = next(iter(config.modelos.get(PapelAgente.ORQUESTRADOR, ())), None)
     modelo = leve.split(":", 1)[1] if leve and leve.startswith("groq:") else "openai/gpt-oss-20b"
     gerador = GeradorOpenAICompativel(URL_GROQ, config.groq_api_key, "groq")
 

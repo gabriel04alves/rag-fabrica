@@ -117,7 +117,7 @@ Sem tabela nova nem migração: `consultas_etapas.situacao` e `modelo` já são 
 1. [x] `ProvedorIndisponivel` e `CadeiaModelos` em `portas/`, `SituacaoEtapa.SOBRECARGA`; os dois adaptadores levantam a exceção depois das repetições e na cota diária. Testes com HTTP e SDK falsos (503 e 429 depois das repetições, 429 de cota diária, 400 que não vira sobrecarga).
 2. [x] `Chamadas.gerar` percorre a cadeia: etapa `sobrecarga` por tentativa, uma vaga do teto cada, erro não temporário propaga; `fallback=False` usa só o principal. Testes com gerador falso.
 3. [x] Escolha por papel no núcleo: `SeletorModelos.para(papel)`, `responder`, `fluxo` e os módulos de papel; `fallback` do `Responder`; sem fallback, a sobrecarga não aciona o modo simples por falha. Testes do fluxo multiagente nos dois modos.
-4. [ ] Composição: `RAG_MODELO_<PAPEL>` e os níveis como cadeias, papel acima do nível, validação e chave da Groq por variável, sem mostrar valor. Testes em `test_composicao.py`.
+4. [x] Composição: `RAG_MODELO_<PAPEL>` e os níveis como cadeias, papel acima do nível, validação e chave da Groq por variável, sem mostrar valor. Testes em `test_composicao.py`.
 5. [ ] Interface (subagente Sonnet, esforço médio): o depurador mostra a etapa `sobrecarga` e o modelo que assumiu. Teste da formatação; captura em `docs/capturas/042/`.
 6. [ ] Medida: rodar as 8 perguntas com os mapas candidatos e escrever `docs/arquitetura/analise-modelos.md`, com as consultas SQL, a tabela por papel, a estimativa da rodada e a recomendação. Commit `docs:`.
 7. [ ] `.env.example`, `docs/arquitetura/modelos.md` e `visao-geral.md` com a configuração recomendada e a cadeia; `aprendizados.md` se aparecer armadilha de provedor. Commit `docs:`.

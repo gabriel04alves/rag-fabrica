@@ -87,8 +87,8 @@ from rag_fabrica.aplicacao.usuarios import (
     SemearAdmins,
 )
 from rag_fabrica.dominio import Papel, Usuario
-from rag_fabrica.dominio.agentes import Esforco, ModoResposta
-from rag_fabrica.portas import Embedder, Gerador, ModeloEscolhido
+from rag_fabrica.dominio.agentes import ESFORCO_POR_PAPEL, Esforco, ModoResposta, PapelAgente
+from rag_fabrica.portas import CadeiaModelos, Embedder, Gerador, ModeloEscolhido
 
 CHAVES = (
     "GEMINI_API_KEY",
@@ -108,6 +108,15 @@ CHAVES = (
     "RAG_MODELO_LEVE",
     "RAG_MODELO_MEDIO",
     "RAG_MODELO_FORTE",
+    "RAG_MODELO_REESCRITA",
+    "RAG_MODELO_ORQUESTRADOR",
+    "RAG_MODELO_CODIGO",
+    "RAG_MODELO_DOCUMENTACAO",
+    "RAG_MODELO_PORQUE",
+    "RAG_MODELO_AUTORIA",
+    "RAG_MODELO_COMPOSITOR",
+    "RAG_MODELO_VERIFICADOR",
+    "RAG_MODELO_REVALIDACAO",
     "GROQ_API_KEY",
     "OLLAMA_URL",
 )
@@ -118,6 +127,9 @@ VARIAVEIS_ESFORCO = {
     Esforco.MEDIO: "RAG_MODELO_MEDIO",
     Esforco.FORTE: "RAG_MODELO_FORTE",
 }
+
+# A cadeia de cada papel, acima da do nível (SPEC-042, ADR-0028).
+VARIAVEIS_PAPEL = {papel: f"RAG_MODELO_{papel.name}" for papel in ESFORCO_POR_PAPEL}
 
 
 # O dia do painel de uso é o de Araquari; o banco grava em UTC (SPEC-013).
@@ -185,8 +197,9 @@ class Configuracao:
     admins: tuple[str, ...] = ()
     embedder: TipoEmbedder = TipoEmbedder.EMBEDDINGGEMMA
     modo_multiagente: bool = True  # ligado por padrão na branch do spin-off (SPEC-039)
-    # `provedor:modelo` por nível; o nível ausente usa o modelo do perfil, na Gemini.
-    modelos: dict[Esforco, str] = field(default_factory=dict)
+    # A cadeia `provedor:modelo` de cada papel, já resolvida (papel acima do nível);
+    # o papel ausente usa o modelo do perfil, na Gemini.
+    modelos: dict[PapelAgente, tuple[str, ...]] = field(default_factory=dict)
     groq_api_key: str | None = field(default=None, repr=False)
     ollama_url: str = URL_OLLAMA
 
@@ -271,13 +284,20 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
     modo = valores.get("MODO_MULTIAGENTE", "on").strip().lower()
     if modo not in ("on", "off"):
         raise ConfiguracaoInvalida("MODO_MULTIAGENTE aceita on ou off (veja o .env.example)")
-    modelos = {esforco: _modelo(valores, variavel) for esforco, variavel in VARIAVEIS_ESFORCO.items()}
-    modelos = {esforco: modelo for esforco, modelo in modelos.items() if modelo}
-    if any(m.startswith(f"{Provedor.GROQ}:") for m in modelos.values()) and "GROQ_API_KEY" not in valores:
-        usadas = [VARIAVEIS_ESFORCO[e] for e, m in modelos.items() if m.startswith(f"{Provedor.GROQ}:")]
+    cadeias = {
+        variavel: _cadeia(valores, variavel)
+        for variavel in (*VARIAVEIS_ESFORCO.values(), *VARIAVEIS_PAPEL.values())
+    }
+    com_groq = [v for v, c in cadeias.items() if any(m.startswith(f"{Provedor.GROQ}:") for m in c)]
+    if com_groq and "GROQ_API_KEY" not in valores:
         raise ConfiguracaoInvalida(
-            f"Defina GROQ_API_KEY no .env para usar a Groq em {', '.join(usadas)} (veja o .env.example)"
+            f"Defina GROQ_API_KEY no .env para usar a Groq em {', '.join(com_groq)} (veja o .env.example)"
         )
+    modelos = {
+        papel: cadeia
+        for papel, esforco in ESFORCO_POR_PAPEL.items()
+        if (cadeia := cadeias[VARIAVEIS_PAPEL[papel]] or cadeias[VARIAVEIS_ESFORCO[esforco]])
+    }
     return Configuracao(
         gemini_api_key=valores["GEMINI_API_KEY"],
         modelo_gerador=valores.get("GEMINI_MODELO_GERADOR"),
@@ -299,31 +319,39 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
     )
 
 
-def _modelo(valores: dict[str, str], variavel: str) -> str | None:
-    """`provedor:modelo` validado; a mensagem diz a variável, nunca o valor (RNF05)."""
+def _cadeia(valores: dict[str, str], variavel: str) -> tuple[str, ...]:
+    """A cadeia `provedor:modelo[,...]` validada; a mensagem diz a variável, nunca o valor (RNF05)."""
     valor = valores.get(variavel, "").strip()
     if not valor:
-        return None
-    provedor, _, modelo = valor.partition(":")
-    if provedor.strip().lower() not in {p.value for p in Provedor} or not modelo.strip():
-        opcoes = ", ".join(f"{p.value}:<modelo>" for p in Provedor)
-        raise ConfiguracaoInvalida(f"{variavel} aceita {opcoes} (veja o .env.example)")
-    return f"{provedor.strip().lower()}:{modelo.strip()}"
+        return ()
+    cadeia = []
+    for item in valor.split(","):
+        provedor, _, modelo = item.strip().partition(":")
+        if provedor.strip().lower() not in {p.value for p in Provedor} or not modelo.strip():
+            opcoes = ", ".join(f"{p.value}:<modelo>" for p in Provedor)
+            raise ConfiguracaoInvalida(
+                f"{variavel} aceita {opcoes}, separados por vírgula na ordem de tentativa (veja o .env.example)"
+            )
+        cadeia.append(f"{provedor.strip().lower()}:{modelo.strip()}")
+    return tuple(cadeia)
 
 
 def _seletor(config: Configuracao, gemini: Gerador) -> SeletorModelosFixo:
-    """O mapa esforço → modelo do `.env`, com um gerador por provedor (ADR-0025)."""
+    """O mapa papel → cadeia do `.env`, com um gerador por provedor (ADR-0025, ADR-0028)."""
     geradores: dict[str, Gerador] = {Provedor.GEMINI: gemini}
-    escolhas: dict[Esforco, ModeloEscolhido] = {}
-    for esforco, identificador in config.modelos.items():
+
+    def escolhido(identificador: str) -> ModeloEscolhido:
         provedor, _, modelo = identificador.partition(":")
         if provedor not in geradores:
             if provedor == Provedor.GROQ:
                 geradores[provedor] = GeradorOpenAICompativel(URL_GROQ, config.groq_api_key, Provedor.GROQ)
             else:
                 geradores[provedor] = GeradorOpenAICompativel(config.ollama_url, None, Provedor.OLLAMA)
-        escolhas[esforco] = ModeloEscolhido(geradores[provedor], modelo, identificador)
-    return SeletorModelosFixo(escolhas)
+        return ModeloEscolhido(geradores[provedor], modelo, identificador)
+
+    return SeletorModelosFixo(
+        {papel: CadeiaModelos(tuple(escolhido(i) for i in cadeia)) for papel, cadeia in config.modelos.items()}
+    )
 
 
 def _validar_login(config: Configuracao) -> None:

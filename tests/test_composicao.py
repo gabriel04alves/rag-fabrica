@@ -366,9 +366,9 @@ def test_modo_multiagente_invalido_e_recusado(tmp_path):
         _config_app(tmp_path, "MODO_MULTIAGENTE=talvez\n")
 
 
-def test_esforco_de_cada_nivel_vira_provedor_e_modelo(tmp_path):
+def test_nivel_vale_para_os_papeis_dele_e_o_papel_ausente_usa_o_perfil(tmp_path):
     from rag_fabrica.adaptadores.openai_compativel import GeradorOpenAICompativel
-    from rag_fabrica.dominio.agentes import Esforco
+    from rag_fabrica.dominio.agentes import PapelAgente
 
     config = _config_app(
         tmp_path,
@@ -377,23 +377,58 @@ def test_esforco_de_cada_nivel_vira_provedor_e_modelo(tmp_path):
     )
     seletor = composicao.montar_app(config).responder._seletor
 
-    leve, medio = seletor.para(Esforco.LEVE), seletor.para(Esforco.MEDIO)
+    [leve] = seletor.para(PapelAgente.ORQUESTRADOR).modelos
+    assert seletor.para(PapelAgente.REESCRITA).modelos == (leve,)
     assert (leve.modelo, leve.identificador) == ("llama-leve", "groq:llama-leve")
     assert isinstance(leve.gerador, GeradorOpenAICompativel)
+    [medio] = seletor.para(PapelAgente.VERIFICADOR).modelos
     assert (medio.modelo, medio.identificador) == ("qwen-medio", "ollama:qwen-medio")
     assert medio.gerador._url == "http://ollama:11434/v1/chat/completions"
-    assert seletor.para(Esforco.FORTE) is None  # o modelo do perfil, na Gemini
+    assert seletor.para(PapelAgente.COMPOSITOR) is None  # o modelo do perfil, na Gemini
 
 
-def test_esforco_na_gemini_usa_o_mesmo_gerador(tmp_path):
+def test_papel_vale_acima_do_nivel_e_aceita_cadeia(tmp_path):
+    """SPEC-042: `RAG_MODELO_<PAPEL>` com vírgulas dá a ordem de tentativa."""
+    from rag_fabrica.dominio.agentes import PapelAgente
+
+    config = _config_app(
+        tmp_path,
+        "GEMINI_MODELO_GERADOR=m\nRAG_MODELO_MEDIO=gemini:lite\nGROQ_API_KEY=gsk_x\n"
+        "RAG_MODELO_CODIGO= groq:qwen , gemini:lite \nRAG_MODELO_FORTE=gemini:flash,groq:oss\n",
+    )
+    seletor = composicao.montar_app(config).responder._seletor
+
+    codigo = seletor.para(PapelAgente.CODIGO).modelos
+    assert [m.identificador for m in codigo] == ["groq:qwen", "gemini:lite"]
+    assert [m.identificador for m in seletor.para(PapelAgente.PORQUE).modelos] == ["gemini:lite"]
+    assert [m.identificador for m in seletor.para(PapelAgente.COMPOSITOR).modelos] == ["gemini:flash", "groq:oss"]
+    # um gerador por provedor, compartilhado entre os papéis
+    groq = codigo[0].gerador
+    assert seletor.para(PapelAgente.COMPOSITOR).modelos[1].gerador is groq
+
+
+def test_modelo_na_gemini_usa_o_mesmo_gerador(tmp_path):
     from rag_fabrica.adaptadores.gemini import GeradorGemini
-    from rag_fabrica.dominio.agentes import Esforco
+    from rag_fabrica.dominio.agentes import PapelAgente
 
     servicos = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\nRAG_MODELO_FORTE=gemini:flash-x\n"))
 
-    forte = servicos.responder._seletor.para(Esforco.FORTE)
+    [forte] = servicos.responder._seletor.para(PapelAgente.COMPOSITOR).modelos
     assert isinstance(forte.gerador, GeradorGemini) and forte.gerador is servicos.responder._gerador
     assert forte.identificador == "gemini:flash-x"
+
+
+@pytest.mark.parametrize("valor", ["groq:a,,gemini:b", "gemini:b,openai:x"])
+def test_cadeia_mal_escrita_diz_a_variavel_sem_o_valor(tmp_path, valor):
+    with pytest.raises(composicao.ConfiguracaoInvalida) as erro:
+        _config_app(tmp_path, f"RAG_MODELO_VERIFICADOR={valor}\nGROQ_API_KEY=gsk_x\n")
+    assert "RAG_MODELO_VERIFICADOR aceita" in str(erro.value)
+    assert "openai:x" not in str(erro.value)
+
+
+def test_groq_sem_chave_num_papel_diz_a_variavel(tmp_path):
+    with pytest.raises(composicao.ConfiguracaoInvalida, match="GROQ_API_KEY .* RAG_MODELO_COMPOSITOR"):
+        _config_app(tmp_path, "RAG_MODELO_COMPOSITOR=gemini:f,groq:llama\n")
 
 
 @pytest.mark.parametrize("valor", ["llama", "openai:gpt", "groq:", ":x"])
@@ -401,7 +436,8 @@ def test_modelo_mal_escrito_diz_a_variavel_sem_o_valor(tmp_path, valor):
     with pytest.raises(composicao.ConfiguracaoInvalida) as erro:
         _config_app(tmp_path, f"RAG_MODELO_MEDIO={valor}\n")
     assert str(erro.value) == (
-        "RAG_MODELO_MEDIO aceita gemini:<modelo>, groq:<modelo>, ollama:<modelo> (veja o .env.example)"
+        "RAG_MODELO_MEDIO aceita gemini:<modelo>, groq:<modelo>, ollama:<modelo>, separados por vírgula"
+        " na ordem de tentativa (veja o .env.example)"
     )
 
 
