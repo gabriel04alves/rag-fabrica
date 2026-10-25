@@ -108,7 +108,25 @@ Contracts: 8 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**Data:** 2026-10-25. **Commit revisado:** `77c27e0`.
+
+**CBBs e objetivos:** C2 (a linha do tempo e as datas são da classe A3, por regras e sem LLM) e B2 (resumo cronológico com citação clicável). Avança o objetivo específico 4 (recuperação em linguagem natural com citação de fontes) e, em parte, o 3 (classificação dos ativos). Etapa da DSR: projeto e desenvolvimento, com demonstração no passo manual das consultas 54 e 55.
+
+Sem ressalva: rastreio (RF12, RF15, C2, B2), RAG e não agente (no máximo duas chamadas; a reordenação por data é determinística), avaliação honesta (o mesmo `responder`; `consultas.trechos` fica na ordem da busca, que o MRR usa), escopo, prazo (fecha antes do marco de 2026-10-26) e divergências (só a conhecida dos commits em inglês).
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| A contagem de commits da linha do tempo (todos os ramos) não bate com a página do link (ramo padrão): setembro de 2024 tem 3 no texto e 1 na página | Registrar como pendência | `pendencias.md`, "Contagem de commits e link da linha do tempo" |
+| A linha do tempo é A3 sem registrar decisão, e a ablação "RAG sem A3" a remove | Registrar como pendência | `pendencias.md`, "Linha do tempo na classe A3 e a ablação" |
+| O golden não tem perguntas de histórico, então nada mede a entrega | Registrar como pendência | `pendencias.md`, "Perguntas de histórico no golden" |
+| A busca não traz a linha do tempo para "Qual o histórico do projeto?" | Aceito pelo humano na tarefa 8 (2026-10-25), sem contexto fixo | Desvios e notas; repetir a pergunta depois da SPEC-020 |
+
+**Para o texto:**
+- **Cap. 4, decisão de projeto:** a linha do tempo é um resumo hierárquico, no espírito do RAPTOR, mas por regras e sem LLM na ingestão, para a ingestão ser reprodutível (RNF03). Cada período cabe num chunk; o link do período filtra a página de commits no GitHub (conferido).
+- **Cap. 4, decisão de projeto:** os trechos A3 vão ao modelo em ordem de data, e o registro da consulta mantém a ordem da busca, para o MRR não mudar.
+- **Cap. 5, número:** posição da linha do tempo na busca por formulação (9º, 3º, 6º e 1º) e a diferença de 0,001 que a deixou fora dos 8 trechos. Serve de exemplo da sensibilidade da recuperação à formulação.
+- **Cap. 5, validade:** a contagem em todos os ramos contra o link do ramo padrão, e a linha do tempo dentro da A3 na ablação (pendências acima).
+- **Pergunta da banca que abre:** por que um resumo derivado de atividade é A3, e se isso não infla o resultado central.
 
 ## Desvios e notas
 
