@@ -114,3 +114,12 @@ def test_tabela_troca_o_vazio_por_travessao_e_formata_a_data_com_vazio():
     assert (linhas[0]["Indexado em"], linhas[1]["Indexado em"]) == ("21/10/2026 12:30", "—")
     assert linhas[1]["Criado em"] == quando
     assert set(args["column_config"]) == {"Criado em", "Partes"}
+
+
+def test_marca_geral_vira_selo_e_numero_continua_citacao():
+    texto = "O projeto usa JWT [1]. Um JWT é um token assinado [geral]. Outro [Geral]."
+
+    convertido = interface.com_selos(texto)
+
+    assert convertido.count(interface.SELO_GERAL) == 2
+    assert "[geral]" not in convertido.lower() and "[1]" in convertido

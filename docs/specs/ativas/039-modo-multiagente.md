@@ -236,7 +236,7 @@ Cada tarefa é um commit e, quando é código, tem teste.
 - [x] 10. Verificador (com as regras das marcas) e a revalidação única pelo especialista
 - [x] 11. `EstrategiaMultiagente`: o fluxo completo, com abstenção que ensina o geral, fontes e sugestão de autores (testes de RF12, RF14, RNF06 e do limite)
 - [x] 12. Registro: migração 018, `Consulta` e SQLite (modo, plano, veredito, chamadas, hash das instruções, marcas gerais, etapas, agente por trecho)
-- [ ] 13. Chat: o selo "conhecimento geral" no lugar de `[geral]` (`AppTest`)
+- [x] 13. Chat: o selo "conhecimento geral" no lugar de `[geral]` (`AppTest`)
 - [ ] 14. Composição: `MODO_MULTIAGENTE`, `RAG_MODELO_*`, `GROQ_API_KEY`, `OLLAMA_URL` e `.env.example`
 - [ ] 15. Contrato do import-linter contra frameworks de agentes
 - [ ] 16. Docs: `visao-geral.md`, `glossario.md` (também atribuição de origem e conhecimento geral), `AGENTS.md` (regras fixas ajustadas pelo ADR-0026), `requisitos` (o RF06, o RF12 e o RF14 no modo multiagente) e o roteiro do passo manual, com uma pergunta conceitual ("o que é um serializer e como o projeto usa?")

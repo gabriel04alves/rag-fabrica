@@ -345,6 +345,24 @@ def test_mensagem_antiga_sem_consulta_fica_sem_feedback(app):
 DIAGRAMA = 'flowchart LR\n  A["Login"] --> B["Token"]\n'
 
 
+def test_conhecimento_geral_aparece_como_selo_e_nao_como_link(app):
+    """ADR-0026: `[geral]` é conhecimento do modelo, não fonte da Fábrica (SPEC-039)."""
+    at = app(_servicos("O login está em `login` [1]. Um JWT é um token assinado [geral]."))
+    at.chat_input[0].set_value("O que é JWT e onde o login está?").run()
+    assert not at.exception
+    [texto] = [m.value for m in at.markdown if "JWT é um token" in m.value]
+    assert ":gray-badge[:material/school: conhecimento geral]" in texto and "[geral]" not in texto
+    assert "conhecimento geral" not in _fontes(at)
+
+
+def test_abstencao_que_ensina_mostra_o_selo():
+    from rag_fabrica.app.interface import SELO_GERAL, com_selos
+
+    assert com_selos("Não encontrei isso nos repositórios do escopo.\n\nUm serializer [geral].").endswith(
+        f"Um serializer {SELO_GERAL}."
+    )
+
+
 def test_diagrama_valido_aparece_desenhado_sem_codigo(app):
     at = app(_servicos(f"O fluxo do login [1].\n\n```mermaid\n{DIAGRAMA}```\n\nDepois, o token."))
     at.chat_input[0].set_value("Qual o fluxo do login?").run()

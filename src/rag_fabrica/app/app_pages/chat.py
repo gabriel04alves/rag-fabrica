@@ -5,7 +5,17 @@ from datetime import datetime
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ESCOLHA, ESCOLHAS, ICONES, configuracoes, estado_vazio, falha, rotulo, menu_da_conta
+from rag_fabrica.app.interface import (
+    ESCOLHA,
+    ESCOLHAS,
+    ICONES,
+    com_selos,
+    configuracoes,
+    estado_vazio,
+    falha,
+    menu_da_conta,
+    rotulo,
+)
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import NOME_CLASSE, faixa_de_data, filtrar_conversas
 from rag_fabrica.composicao import FUSO, ModoLogin
@@ -86,7 +96,7 @@ def texto_com_diagramas(texto: str) -> None:
     for segmento in separar_diagramas(texto):
         if not segmento.diagrama:
             if segmento.texto.strip():
-                st.markdown(segmento.texto)
+                st.markdown(com_selos(segmento.texto))
         elif segmento.valido:
             st.mermaid_chart(segmento.texto, alt="Diagrama da resposta")
         else:
@@ -104,7 +114,8 @@ def mostrar(
     with st.chat_message(papel, avatar=AVATAR[papel]):
         if resposta and resposta.abstencao:
             # A abstenção não é resposta: aviso próprio, sem fontes (RF14).
-            st.info(texto, icon=":material/search_off:")
+            # No modo multiagente, ela pode ensinar o conceito geral, com o selo (ADR-0026).
+            st.info(com_selos(texto), icon=":material/search_off:")
         else:
             texto_com_diagramas(texto)
             if resposta and resposta.fontes:
