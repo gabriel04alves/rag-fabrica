@@ -244,8 +244,9 @@ class CatalogoSqlite(_Banco):
                     (criada_em, pergunta, escopo, ativos, modelo, latencia_ms, usuario,
                      perfil_versao, embedder, resposta, fontes, fontes_citadas,
                      tokens_entrada, tokens_saida, erro, abstencao, projeto_id, projeto,
-                     conversa_id, pergunta_reescrita, origem_abstencao)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     conversa_id, pergunta_reescrita, origem_abstencao,
+                     embedder_revisao, embedder_dimensao)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     consulta.criada_em.isoformat(),
@@ -269,6 +270,8 @@ class CatalogoSqlite(_Banco):
                     consulta.conversa_id,
                     consulta.pergunta_reescrita,
                     resposta.origem_abstencao.value if resposta and resposta.origem_abstencao else None,
+                    consulta.embedder_revisao,
+                    consulta.embedder_dimensao,
                 ),
             )
         return cursor.lastrowid

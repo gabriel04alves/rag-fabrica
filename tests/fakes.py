@@ -164,6 +164,14 @@ class EmbedderFalso:
     def nome(self) -> str:
         return "falso-64"
 
+    @property
+    def revisao(self) -> str:
+        return "falso"
+
+    @property
+    def dimensao(self) -> int:
+        return self.DIMENSAO
+
     def _vetor(self, texto: str) -> list[float]:
         vetor = [0.0] * self.DIMENSAO
         for palavra in re.findall(r"\w+", texto.lower()):

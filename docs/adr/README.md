@@ -41,9 +41,9 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | [0017](0017-ingerir-todos-os-ramos.md) | Ingerir todos os ramos e todos os commits de cada repositório | Aceito |
 | [0018](0018-geracao-com-fallback-entre-provedores.md) | Geração por cadeia de modelos configurável no admin, com a Groq como segundo provedor | Proposto |
 | [0019](0019-embedder-trocavel-por-perfil-de-indexacao.md) | Embedder trocável por perfil de indexação (Gemini, Mistral, Ollama), sem fallback automático; substitui o 0010 ao ser aceito | Proposto |
-| [0020](0020-embeddings-gemini-2.md) | `gemini-embedding-2` a 768 dimensões, com a tarefa em prefixo no texto; substitui o 0010 | Aceito |
+| [0020](0020-embeddings-gemini-2.md) | `gemini-embedding-2` a 768 dimensões, com a tarefa em prefixo no texto; substitui o 0010 | Substituído por 0023 |
 | [0021](0021-sem-acoplamento-a-modelo-ou-provedor.md) | A aplicação não se acopla a um modelo nem a um provedor de embedding ou geração; a troca é por interface | Aceito |
 | [0022](0022-classe-a4-pelo-upload.md) | Classe A4 (atas e planos) aceita no upload de documentos, só pelo envio do admin | Proposto |
-| [0023](0023-embedder-local-embeddinggemma-2.md) | Embeddings locais em CPU com o EmbeddingGemma 2 (só texto, 768), Harrier-0.6b como alternativa e checagem de não regressão contra o Gemini; substitui o 0020 ao ser aceito | Proposto |
+| [0023](0023-embedder-local-embeddinggemma-2.md) | Embeddings locais em CPU com o EmbeddingGemma 2 (só texto, 768), Harrier-0.6b como alternativa e checagem de não regressão contra o Gemini; substitui o 0020 | Aceito |
 
 Os ADRs 0007 a 0012 correspondem às escolhas "Assumido, confirmar" da especificação.

@@ -2,13 +2,18 @@
 
     uv run rag-worker executar [--uma-vez] [--intervalo 5]
     uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]
+    uv run rag-worker reindexar
 
 `executar` consome a fila `jobs` que a interface preenche (RF02); `ingerir`
 roda uma ingestão direto, sem passar pela fila. `--reprocessar` refaz o índice
 só a partir da camada bruta, sem chamar o GitHub (ADR-0009). `--estimar` conta
 ramos, blobs, chunks e textos a embeddar sem chamar o embedding nem gravar.
 
-`ingerir` imprime o progresso no stderr e o resumo no stdout (SPEC-029).
+`reindexar` refaz da camada bruta todos os repositórios indexados, menos os
+pausados, e todos os documentos, com o embedder da configuração; serve depois
+de trocar `RAG_EMBEDDER` (SPEC-032). As collections antigas ficam.
+
+`ingerir` e `reindexar` imprimem o progresso no stderr e o resumo no stdout (SPEC-029).
 """
 
 import argparse
@@ -31,10 +36,15 @@ def main(argv: list[str] | None = None) -> int:
     ingerir.add_argument(
         "--estimar", action="store_true", help="Só conta o custo, sem embedding nem índice"
     )
+    comandos.add_parser(
+        "reindexar", help="Refaz da camada bruta todos os repositórios e documentos, sem rede"
+    )
     args = parser.parse_args(argv)
 
     if args.comando == "executar":
         return _executar(args.uma_vez, args.intervalo)
+    if args.comando == "reindexar":
+        return _reindexar()
     if args.estimar:
         return _estimar(args.repositorio, args.reprocessar)
     return _ingerir(args.repositorio, args.reprocessar)
@@ -90,6 +100,26 @@ def _ingerir(nome_completo: str, reprocessar: bool) -> int:
     if resultado.discussoes_truncadas:
         print(f"discussões truncadas pela API: {resultado.discussoes_truncadas}")
     return 0
+
+
+def _reindexar() -> int:
+    try:
+        resultado = montar_worker(carregar_configuracao()).reindexar(_imprimir_progresso)
+    except Exception as erro:  # nenhuma falha silenciosa (RNF02)
+        print(f"Falha ao reindexar: {erro}", file=sys.stderr)
+        return 1
+
+    for nome in resultado.repositorios:
+        print(f"reindexado: {nome}")
+    for nome in resultado.pausados:
+        print(f"pausado, fora da reindexação: {nome}")
+    for item, mensagem in resultado.falhas.items():
+        print(f"falha: {item}: {mensagem}", file=sys.stderr)
+    print(
+        f"{len(resultado.repositorios)} repositórios, {len(resultado.documentos)} documentos, "
+        f"{len(resultado.falhas)} falhas"
+    )
+    return 1 if resultado.falhas else 0
 
 
 def _imprimir_progresso(progresso: ProgressoIngestao) -> None:

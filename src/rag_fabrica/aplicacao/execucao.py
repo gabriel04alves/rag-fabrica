@@ -112,4 +112,5 @@ def resultado_da_ingestao(resultado: ResultadoIngestao) -> dict[str, Any]:
         "arquivos_por_classe": {c.value: n for c, n in resultado.arquivos_por_classe.items()},
         "chunks": sum(indexado.chunks_por_classe.values()),
         "textos_embeddados": resultado.textos_embeddados,
+        "embedder": resultado.embedder,
     }

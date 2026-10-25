@@ -37,6 +37,23 @@ def test_fake_cumpre_a_porta(fake, porta):
     assert isinstance(fake, porta)
 
 
+def test_embedder_gemini_cumpre_a_porta():
+    from rag_fabrica.adaptadores.gemini import EmbedderGemini
+
+    assert isinstance(EmbedderGemini(object()), portas.Embedder)
+
+
+def test_porta_embedder_exige_revisao_e_dimensao():
+    class SoNome:
+        nome = "x"
+
+        def embeddar_documentos(self, textos): ...
+
+        def embeddar_consulta(self, texto): ...
+
+    assert not isinstance(SoNome(), portas.Embedder)
+
+
 def test_adaptadores_sqlite_cumprem_as_portas(tmp_path):
     assert isinstance(CatalogoSqlite(tmp_path / "c.db"), portas.Catalogo)
     assert isinstance(FilaSqlite(tmp_path / "c.db"), portas.Fila)

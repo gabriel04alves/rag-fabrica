@@ -3,6 +3,7 @@ from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
 from rag_fabrica.aplicacao.remocao import RemoverRepositorio
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.jobs import SolicitarIngestao, SolicitarInventario
+from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
 from rag_fabrica.cli import worker
 from rag_fabrica.dominio import StatusJob
 from tests import fakes
@@ -19,7 +20,7 @@ def _ingerir(arquivos):
     )
 
 
-def _servicos(arquivos, fila=None, levantar=None):
+def _servicos(arquivos, fila=None, levantar=None, documentos=None, embedder=None):
     ingerir = _ingerir(arquivos)
     fila = fila or fakes.FilaFalsa()
 
@@ -31,7 +32,13 @@ def _servicos(arquivos, fila=None, levantar=None):
         fila, fakes.RelogioFalso(), levantar or falha, ingerir, catalogo,
         RemoverRepositorio(fakes.IndiceFalso(), catalogo),
     )
-    return composicao.ServicosWorker(ingerir=ingerir, executar=executar)
+    documentos = documentos or fakes.DocumentosFalsos()
+
+    def indexar(documento_id):
+        raise ValueError(f"Documento {documento_id} sem partes na camada bruta")
+
+    reindexar = ReindexarTudo(ingerir, indexar, ingerir._catalogo, documentos, embedder or fakes.EmbedderFalso())
+    return composicao.ServicosWorker(ingerir=ingerir, executar=executar, reindexar=reindexar)
 
 
 def test_ingerir_imprime_sha_collection_e_contagem(monkeypatch, capsys):
@@ -124,3 +131,41 @@ def test_ingerir_imprime_o_progresso_no_stderr(monkeypatch, capsys):
     assert "[progresso] embedding 2/2 textos · 0 ramos" in linhas
     assert linhas[-1] == "[progresso] gravando no índice 2/2 textos · 0 ramos"
     assert "[progresso]" not in capturado.out
+
+
+def test_reindexar_refaz_os_repositorios_e_resume(monkeypatch, capsys):
+    servicos = _servicos({"README.md": "# Oi"})
+    servicos.ingerir(fakes.REPO)
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: servicos)
+    assert worker.main(["reindexar"]) == 0
+    saida = capsys.readouterr()
+    assert f"reindexado: {fakes.REPO.nome_completo}" in saida.out
+    assert "1 repositórios, 0 documentos, 0 falhas" in saida.out
+    assert "[progresso]" in saida.err
+
+
+def test_reindexar_com_falha_sai_com_codigo_1_e_diz_o_item(monkeypatch, capsys):
+    from datetime import UTC, datetime
+
+    from rag_fabrica.dominio import ClasseAtivo, Documento, FormatoDocumento
+
+    documentos = fakes.DocumentosFalsos()
+    documentos.documentos[7] = Documento(
+        7, "Guia.md", FormatoDocumento.MARKDOWN, ClasseAtivo.DOCUMENTACAO, "h", 1, datetime(2026, 10, 1, tzinfo=UTC)
+    )
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({}, documentos=documentos))
+    assert worker.main(["reindexar"]) == 1
+    assert "falha: documento 7: Documento 7 sem partes" in capsys.readouterr().err
+
+
+def test_reindexar_sem_modelo_falha_com_a_mensagem(monkeypatch, capsys):
+    class SemModelo(fakes.EmbedderFalso):
+        def embeddar_consulta(self, texto):
+            raise RuntimeError("Não foi possível carregar o modelo de embedding m (abc1234): sem rede")
+
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({}, embedder=SemModelo()))
+    assert worker.main(["reindexar"]) == 1
+    assert "Falha ao reindexar: Não foi possível carregar o modelo" in capsys.readouterr().err

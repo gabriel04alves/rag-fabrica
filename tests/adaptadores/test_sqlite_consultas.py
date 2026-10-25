@@ -107,3 +107,16 @@ def test_le_o_voto_e_se_ha_comentario_sem_o_texto(catalogo, tmp_path):
 
     assert [(c.voto, c.comentada) for c in lidas] == [(Voto.POSITIVO, True), (Voto.NEGATIVO, False), (None, False)]
     assert "Ajudou" not in repr(lidas)
+
+
+def test_grava_o_embedder_a_revisao_e_a_dimensao(catalogo, tmp_path):
+    """RNF03: a consulta diz que pesos geraram o vetor da pergunta (SPEC-032)."""
+    catalogo.registrar_consulta(
+        _consulta("a", embedder="embeddinggemma-2-768-914f7f8", embedder_revisao="914f7f89", embedder_dimensao=768)
+    )
+    catalogo.registrar_consulta(_consulta("b"))
+    with sqlite3.connect(tmp_path / "catalogo.db") as conexao:
+        linhas = conexao.execute(
+            "SELECT embedder, embedder_revisao, embedder_dimensao FROM consultas ORDER BY id"
+        ).fetchall()
+    assert linhas == [("embeddinggemma-2-768-914f7f8", "914f7f89", 768), (None, None, None)]

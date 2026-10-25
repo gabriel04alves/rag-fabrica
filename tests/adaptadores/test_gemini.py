@@ -39,6 +39,11 @@ def test_nome_traz_modelo_e_dimensao():
     assert EmbedderGemini(_cliente(ModelosFalsos())).nome == "gemini-embedding-2-768"
 
 
+def test_revisao_de_modelo_de_api_e_o_proprio_modelo_e_dimensao_768():
+    embedder = EmbedderGemini(_cliente(ModelosFalsos()))
+    assert (embedder.revisao, embedder.dimensao) == ("gemini-embedding-2", 768)
+
+
 def test_documentos_em_lotes_com_prefixo_de_documento_e_dimensao():
     """O `gemini-embedding-2` ignora o `task_type`: a tarefa vai no texto (ADR-0020)."""
     modelos = ModelosFalsos()

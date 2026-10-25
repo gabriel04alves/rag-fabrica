@@ -19,6 +19,7 @@ from rag_fabrica.adaptadores.chroma import IndiceChroma
 from rag_fabrica.adaptadores.documentos import ArmazemEmDisco, ExtratorDocumentos
 from rag_fabrica.adaptadores.gemini import EmbedderGemini, GeradorGemini, cliente_gemini
 from rag_fabrica.adaptadores.git import ColetorGit
+from rag_fabrica.adaptadores.local import EmbedderEmbeddingGemma, EmbedderHarrier
 from rag_fabrica.adaptadores.pseudonimo import PseudonimizadorHmac
 from rag_fabrica.adaptadores.relogio import RelogioSistema
 from rag_fabrica.adaptadores.sqlite import (
@@ -56,6 +57,7 @@ from rag_fabrica.aplicacao.inventario import (
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
 from rag_fabrica.aplicacao.painel import PainelDeUso
+from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
 from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil, SemearPerfil, parametros_iniciais
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
@@ -83,6 +85,7 @@ from rag_fabrica.aplicacao.usuarios import (
     SemearAdmins,
 )
 from rag_fabrica.dominio import Papel, Usuario
+from rag_fabrica.portas import Embedder
 
 CHAVES = (
     "GEMINI_API_KEY",
@@ -97,6 +100,7 @@ CHAVES = (
     "RAG_COOKIE_SECRET",
     "RAG_URL_PUBLICA",
     "RAG_ADMINS",
+    "RAG_EMBEDDER",
 )
 
 
@@ -115,8 +119,23 @@ ID_LOCAL = "admin-local"
 TAMANHO_MINIMO_COOKIE = 32
 
 
+# Os embedders locais (ADR-0023): id no Hugging Face, revisão dos pesos fixada
+# num commit e dimensão. Trocar a revisão é trocar de modelo, e o índice tem
+# de ser refeito (`rag-worker reindexar`).
+MODELOS_LOCAIS = {
+    EmbedderEmbeddingGemma: ("google/embeddinggemma-2", "914f7f89142e33e77833254d9c9b90c3cef7303b", 768),
+    EmbedderHarrier: ("microsoft/harrier-oss-v1-0.6b", "f9b9dc8d367d443f2479d27aa5d8d2850c0774ee", 1024),
+}
+
+
 class ConfiguracaoInvalida(Exception):
     pass
+
+
+class TipoEmbedder(StrEnum):
+    EMBEDDINGGEMMA = "embeddinggemma"  # padrão, local em CPU (ADR-0023)
+    HARRIER = "harrier"  # alternativa local
+    GEMINI = "gemini"  # o índice antigo, guardado para a SPEC-033
 
 
 class ModoLogin(StrEnum):
@@ -140,6 +159,7 @@ class Configuracao:
     cookie_secret: str | None = field(default=None, repr=False)
     url_publica: str | None = None
     admins: tuple[str, ...] = ()
+    embedder: TipoEmbedder = TipoEmbedder.EMBEDDINGGEMMA
 
 
 @dataclass(frozen=True)
@@ -196,6 +216,7 @@ class ServicosApp:
 class ServicosWorker:
     ingerir: Ingerir
     executar: ExecutarProximoJob
+    reindexar: ReindexarTudo
 
 
 def usuario_local() -> Usuario:
@@ -213,6 +234,11 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
         modo_login = ModoLogin(valores.get("RAG_LOGIN", ModoLogin.GOOGLE).strip().lower())
     except ValueError:
         raise ConfiguracaoInvalida("RAG_LOGIN aceita google ou local (veja o .env.example)") from None
+    try:
+        embedder = TipoEmbedder(valores.get("RAG_EMBEDDER", TipoEmbedder.EMBEDDINGGEMMA).strip().lower())
+    except ValueError:
+        opcoes = ", ".join(t.value for t in TipoEmbedder)
+        raise ConfiguracaoInvalida(f"RAG_EMBEDDER aceita {opcoes} (veja o .env.example)") from None
     return Configuracao(
         gemini_api_key=valores["GEMINI_API_KEY"],
         modelo_gerador=valores.get("GEMINI_MODELO_GERADOR"),
@@ -226,6 +252,7 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
         cookie_secret=valores.get("RAG_COOKIE_SECRET"),
         url_publica=valores.get("RAG_URL_PUBLICA"),
         admins=tuple(e.strip() for e in valores.get("RAG_ADMINS", "").split(",") if e.strip()),
+        embedder=embedder,
     )
 
 
@@ -297,12 +324,21 @@ def _armazem(config: Configuracao) -> ArmazemEmDisco:
     return ArmazemEmDisco(config.dir_dados / "bruto")
 
 
+def _embedder(config: Configuracao) -> Embedder:
+    """O mesmo embedder no app e no worker: a consulta usa o modelo do índice."""
+    if config.embedder is TipoEmbedder.GEMINI:
+        return EmbedderGemini(cliente_gemini(config.gemini_api_key))
+    classe = EmbedderHarrier if config.embedder is TipoEmbedder.HARRIER else EmbedderEmbeddingGemma
+    modelo, revisao, dimensao = MODELOS_LOCAIS[classe]
+    return classe(modelo, revisao, dimensao)
+
+
 def montar_worker(config: Configuracao) -> ServicosWorker:
     coletor = ColetorGit(config.dir_dados / "bruto", token=config.github_token)
     catalogo = _catalogo(config)
     relogio = RelogioSistema()
     indice = IndiceChroma(config.dir_dados / "chroma")
-    embedder = EmbedderGemini(cliente_gemini(config.gemini_api_key))
+    embedder = _embedder(config)
     ingerir = Ingerir(
         coletor=coletor,
         embedder=embedder,
@@ -322,8 +358,13 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
         organizacao = github.OrganizacaoGitHub(config.github_token, url=github.URL_GRAPHQL)
         return LevantarInventario(organizacao, coletor, coletor, catalogo, relogio)(org)
 
+    documentos = _documentos(config)
+    indexar_documento = IndexarDocumento(
+        documentos, _armazem(config), ExtratorDocumentos(), embedder, indice, relogio
+    )
     return ServicosWorker(
         ingerir=ingerir,
+        reindexar=ReindexarTudo(ingerir, indexar_documento, catalogo, documentos, embedder),
         executar=ExecutarProximoJob(
             _fila(config),
             relogio,
@@ -331,10 +372,8 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
             ingerir,
             catalogo,
             RemoverRepositorio(indice, catalogo),
-            indexar_documento=IndexarDocumento(
-                _documentos(config), _armazem(config), ExtratorDocumentos(), embedder, indice, relogio
-            ),
-            remover_documento=RemoverDocumento(_documentos(config), _armazem(config), indice),
+            indexar_documento=indexar_documento,
+            remover_documento=RemoverDocumento(documentos, _armazem(config), indice),
         ),
     )
 
@@ -377,7 +416,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
     documentos = _documentos(config)
     armazem = _armazem(config)
     responder = Responder(
-        embedder=EmbedderGemini(cliente),
+        embedder=_embedder(config),
         indice=IndiceChroma(config.dir_dados / "chroma"),
         gerador=GeradorGemini(cliente),
         catalogo=catalogo,

@@ -83,6 +83,14 @@ class EmbedderGemini:
     def nome(self) -> str:
         return f"{MODELO_EMBEDDING}-{DIMENSAO}"
 
+    @property
+    def revisao(self) -> str:
+        return MODELO_EMBEDDING  # a API não expõe a versão dos pesos
+
+    @property
+    def dimensao(self) -> int:
+        return DIMENSAO
+
     def embeddar_documentos(self, textos: Sequence[str]) -> list[list[float]]:
         vetores = []
         for i in range(0, len(textos), self._lote):

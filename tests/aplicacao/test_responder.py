@@ -112,6 +112,7 @@ def test_registra_a_consulta_com_ativos_e_latencia(ambiente):
     assert consulta.latencia_ms == 250
     assert consulta.perfil_versao == 1
     assert consulta.embedder == "falso-64"
+    assert (consulta.embedder_revisao, consulta.embedder_dimensao) == ("falso", 64)
     assert (consulta.tokens_entrada, consulta.tokens_saida) == (100, 20)
     assert consulta.resposta.texto == "ok [1]" and consulta.resposta.fontes
     assert consulta.erro is None
@@ -170,7 +171,7 @@ def test_recusa_collection_de_outro_embedder(ambiente):
         catalogo.listar_repositorios()[0],
         colecao="repo-fabrica-ifc-portal__gemini-embedding-001-768__janela-60-15",
     )
-    with pytest.raises(ValueError, match="fabrica-ifc/portal.*reingira"):
+    with pytest.raises(ValueError, match="fabrica-ifc/portal.*rag-worker reindexar"):
         caso(USUARIO, "Como rodar o portal?", [antigo])
     assert gerador.chamadas == [] and catalogo.consultas == []
 
