@@ -83,7 +83,7 @@ Riscos:
 - [x] 6. `ReindexarTudo` e `rag-worker reindexar`; mensagem da guarda do `responder` (testes)
 - [x] 7. Compose com o volume `modelos` e `HF_HOME`
 - [x] 8. `visao-geral.md`, `AGENTS.md` (stack e comandos) e `.env.example`
-- [ ] 9. Passo manual: reindexar o `fabricaTransparencia` com os dois modelos, medir tempo e RAM, responder com fonte, registrar em `aprendizados.md`
+- [x] 9. Passo manual: reindexar o `fabricaTransparencia` com os dois modelos, medir tempo e RAM, responder com fonte, registrar em `aprendizados.md`
 
 ## Verificação
 
@@ -103,4 +103,6 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - Reindexar resolve a pendência "Cota diária de embeddings" e a "Cota de embedding dos documentos", se o ADR-0023 for aceito.
 - **Tarefa 1 (2026-10-24):** entra também o `torchvision`, do mesmo índice CPU. O `sentence-transformers` 6.2 monta o processador de vídeo do EmbeddingGemma 2 mesmo com `vision_config` e `audio_config` nulos, e o processador exige o `torchvision` (`ImportError: EmbeddingGemma2VideoProcessor requires the Torchvision library`). Versões no lock: `sentence-transformers` 6.2.0, `transformers` 5.20.2, `torch` 2.14.1+cpu, `torchvision` 0.29.1+cpu.
 - **Tarefa 1 (2026-10-24), precisão:** os dois modelos carregam em bf16 por padrão (`dtype` do config). Em CPU, o fp32 foi mais rápido (16 chunks de cerca de 1.500 tokens: 84 s em fp32, 144 s em bf16), com pico de 3,0 GB contra 2,3 GB em lotes de 8. A precisão muda os vetores e fica fixada pela composição em fp32; entra no registro com a revisão. Não é quantização (fora do escopo): é o formato nativo dos pesos.
+- **Tarefa 9 (2026-10-24), passo manual:** `rag-worker ingerir fabricadesoftware-ifc/fabricaTransparencia --reprocessar` com `RAG_EMBEDDER=embeddinggemma` (3 min 12 s, 2,1 GB) e `harrier` (6 min 37 s, 2,9 GB), e de novo com `embeddinggemma`, o padrão. A pergunta "Como o projeto desenha os gráficos?", pelo `responder`, respondeu sem abstenção com 7 fontes clicáveis (PR #6, commits e o mapa); a consulta 53 registrou `embeddinggemma-2-768-914f7f8`, a revisão inteira e 768. No Compose: `rag-worker reindexar` reindexou 1 repositório e 4 documentos, sem falhas, e a mesma pergunta pelo contêiner do app citou as mesmas fontes. Medidas em `aprendizados.md`.
+- **Sugestão (fora do escopo):** com app e worker carregando o Harrier, a RAM passa de 5 GB. Se o Harrier virar o padrão, vale servir o modelo num processo só (SPEC-035) ou usar meia precisão, que muda os vetores e pede revisão nova no nome da collection.
 
