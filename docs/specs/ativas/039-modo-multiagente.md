@@ -305,7 +305,21 @@ Limitação conhecida (sem correção nesta spec): abstenção errônea em pergu
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`.
+**2026-10-25, commit `29164ac`.** CBBs: B2 (recuperação e resposta com citação, agora por classe) e B4 (autoria, pelo agente da A5), com C4 no registro por etapa. Objetivo: o de recuperação e resposta (B2) e o de demonstração da DSR; entra como Bônus, por pedido do humano. Resultado: sem ajuste de código.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| Rastreio, taxonomia, avaliação honesta, reprodutibilidade, segredos e divergências | Sem ressalva | Aceito |
+| Reabre a regra "RAG, não agente" (até 9 chamadas, pipeline planejado, sem tool calling) | Aceitar como está; o enquadramento segue na pendência "Modo multiagente com o orientador" | Aceito |
+| "RAG sem A3" no multiagente: não há exclusão de classe e o plano pode acionar A3 | Registrar como pendência para a SPEC-010 e a 037 | `pendencias.md` |
+| Abstenção errônea ao nomear um ramo; prazo do multiagente frente ao caminho crítico | Registrar como pendência | `pendencias.md`, SPEC-043 |
+| `[geral]` e a fidelidade do RAGAS | Já pendente (ADR-0026) | `pendencias.md` |
+
+**Para o texto**
+- Cap. 4: o fluxo do modo multiagente (orquestrador, quatro especialistas por classe, compositor e verificador) e a tabela de papéis, esforço e teto de 9 chamadas; o motivo de implementação própria, sem framework nem tool calling (ADR-0025), e da atribuição de origem `[n]` e `[geral]` (ADR-0026).
+- Cap. 5: o registro por etapa (`consultas_etapas`) dá latência, tokens e chamadas por papel; a ablação entre os modos (SPEC-037) é a comparação válida, nunca com agentes autônomos.
+- Pergunta provável da banca: "isso não é um agente?" A resposta: pipeline planejado, ferramentas só de leitura do índice, teto fixo, sem laço do modelo.
+- Limitação para o texto: a recuperação não conhece o ramo que a pergunta nomeia (SPEC-043).
 
 ## Desvios e notas
 
