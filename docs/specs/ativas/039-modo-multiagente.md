@@ -233,7 +233,7 @@ Cada tarefa é um commit e, quando é código, tem teste.
 - [x] 7. Orquestrador: instruções, plano em JSON e fallback para o modo simples
 - [x] 8. Especialistas: instruções por papel, execução em paralelo, falta de evidência e falha isolada
 - [x] 9. Compositor: estilo didático, atribuição de origem (`[n]` e `[geral]`), "por onde continuar", regras de organização e de diagrama, o caso sem evidência e as partes prontas quando o orçamento acaba
-- [ ] 10. Verificador (com as regras das marcas) e a revalidação única pelo especialista
+- [x] 10. Verificador (com as regras das marcas) e a revalidação única pelo especialista
 - [ ] 11. `EstrategiaMultiagente`: o fluxo completo, com abstenção que ensina o geral, fontes e sugestão de autores (testes de RF12, RF14, RNF06 e do limite)
 - [ ] 12. Registro: migração 018, `Consulta` e SQLite (modo, plano, veredito, chamadas, hash das instruções, marcas gerais, etapas, agente por trecho)
 - [ ] 13. Chat: o selo "conhecimento geral" no lugar de `[geral]` (`AppTest`)

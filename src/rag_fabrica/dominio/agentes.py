@@ -197,13 +197,17 @@ class Veredito:
         if not resposta:
             raise VereditoInvalido("O veredito veio sem a resposta")
         problemas = bruto.get("problemas") or []
+        # Uma revalidação por pergunta: de uma lista de pedidos, vale o primeiro válido.
         revalidar = None
-        pedido = bruto.get("revalidar")
-        if isinstance(pedido, dict):
+        pedidos = bruto.get("revalidar")
+        for pedido in pedidos if isinstance(pedidos, list) else [pedidos]:
+            if not isinstance(pedido, dict):
+                continue
             papel = _especialista(pedido.get("agente"))
             subpergunta = " ".join(str(pedido.get("subpergunta") or "").split())
             if papel and subpergunta:
                 revalidar = TarefaAgente(papel, subpergunta)
+                break
         return cls(
             situacao=situacao,
             resposta=resposta,
