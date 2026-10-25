@@ -1,6 +1,6 @@
 # SPEC-032: Embedder local: EmbeddingGemma 2 em CPU, Harrier-0.6b como alternativa e reindexação
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-25)
 - **Tipo:** feat
 - **Requisitos:** RF09 (modelo como configuração), RF02 (reindexação), RNF02, RNF03, RNF05, RNF07
 - **CBBs:** Suporte, B2
