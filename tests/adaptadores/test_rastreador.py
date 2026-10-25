@@ -149,3 +149,27 @@ def test_bruto_antigo_sem_autor_continua_legivel(tmp_path):
     arquivo.write_text(json.dumps({"issues": [antigo], "pullRequests": []}))
     [issue] = RastreadorGitHub("", tmp_path).discussoes(REPO, atualizar=False)
     assert issue.autor is None and issue.comentarios[0].autor is None
+
+
+def test_le_as_datas_de_fechamento_e_de_integracao(servidor, tmp_path):
+    issue = ISSUE | {"closedAt": "2026-03-04T09:00:00Z"}
+    pr = PR | {"closedAt": "2026-03-06T10:00:00Z", "mergedAt": "2026-03-06T10:00:00Z"}
+    aberta = ISSUE | {"number": 13, "state": "OPEN", "closedAt": None}
+    s = servidor(_respostas(issues=(issue, aberta), prs=(pr,)))
+    fechada, ainda_aberta, integrado = RastreadorGitHub(TOKEN, tmp_path, url=s.url).discussoes(REPO)
+
+    assert fechada.fechada_em == _data("2026-03-04T09:00:00Z") and fechada.integrada_em is None
+    assert ainda_aberta.fechada_em is None
+    assert integrado.integrada_em == _data("2026-03-06T10:00:00Z")
+    assert integrado.fechada_em == _data("2026-03-06T10:00:00Z")
+    consultas = [corpo["query"] for _, corpo in s.pedidos]
+    assert all("closedAt" in q for q in consultas)
+    assert any("mergedAt" in q for q in consultas)
+
+
+def test_bruto_antigo_sem_datas_de_fechamento_continua_legivel(tmp_path):
+    arquivo = tmp_path / "fabrica-ifc" / "portal.discussoes.json"
+    arquivo.parent.mkdir(parents=True)
+    arquivo.write_text(json.dumps({"issues": [ISSUE], "pullRequests": [PR]}))
+    issue, pr = RastreadorGitHub("", tmp_path).discussoes(REPO, atualizar=False)
+    assert issue.fechada_em is None and pr.integrada_em is None and pr.fechada_em is None
