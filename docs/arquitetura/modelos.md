@@ -21,12 +21,12 @@ flowchart TB
     pv -- não --> ms["Modo simples por falha<br/>busca única e resposta com o modelo do perfil<br/>gemini-3.8-flash · aplicacao/simples.py"]:::llm
     pv -- sim --> bu["Ferramentas de leitura · sem LLM<br/>EmbeddingGemma 2 em CPU vetoriza cada subpergunta<br/>ChromaDB: busca por tipo_fonte, k vagas por especialista, limiar do perfil<br/>mapa e linha do tempo como contexto<br/>multiagente/ferramentas.py · adaptadores/chroma.py"]:::nucleo
     bu --> ev{"Algum trecho abaixo do limiar?"}
-    ev -- não --> se["Compositor sem evidência · nível forte<br/>gemini:gemini-3.6-flash<br/>diz que não achou e ensina o geral com a marca geral<br/>o registro marca abstenção"]:::llm
+    ev -- não --> se["Compositor sem evidência · nível forte<br/>groq:openai/gpt-oss-120b<br/>diz que não achou e ensina o geral com a marca geral<br/>o registro marca abstenção"]:::llm
     ev -- sim --> es["Especialistas em paralelo · nível médio<br/>gemini:gemini-3.5-flash-lite · temperatura do perfil<br/>código A1 · documentação A2/A4 · porquê A3 · autoria A5<br/>cada um lê só a sua classe e cita os trechos<br/>multiagente/especialistas.py · ThreadPoolExecutor"]:::llm
     es --> pa{"Alguma parte com análise?"}
     pa -- "todos falharam" --> ms
     pa -- "nenhuma achou" --> se
-    pa -- sim --> co["Compositor · nível forte<br/>gemini:gemini-3.6-flash · temperatura do perfil<br/>resposta didática, com citação e marca geral<br/>multiagente/compositor.py"]:::llm
+    pa -- sim --> co["Compositor · nível forte<br/>groq:openai/gpt-oss-120b · temperatura do perfil<br/>resposta didática, com citação e marca geral<br/>multiagente/compositor.py"]:::llm
     co --> ve["Verificador · nível médio<br/>gemini:gemini-3.5-flash-lite · temperatura 0 · JSON<br/>confere cada afirmação contra os trechos citados<br/>multiagente/verificador.py"]:::llm
     ve --> rv{"Pediu revalidação?"}
     rv -- "sim, uma vez" --> re["Revalidação · nível médio<br/>gemini:gemini-3.5-flash-lite<br/>busca dirigida e o especialista ajusta a resposta"]:::llm
@@ -55,7 +55,7 @@ O mapa papel → nível padrão é fixo no código (`ESFORCO_POR_PAPEL`, em `dom
 
 ## Modo multiagente (`MODO_MULTIAGENTE=on`)
 
-Configuração recomendada pela [análise da SPEC-042](analise-modelos.md) (mapa G com cadeias). A tabela mostra o primário de cada nível, o único que responde no modo avaliação:
+Configuração recomendada pela [análise da SPEC-042](analise-modelos.md) (mapa G com o compositor na Groq e cadeias). A tabela mostra o primário de cada nível, o único que responde no modo avaliação:
 
 | Ordem | Etapa | Papel | Nível | Modelo em uso | Chamadas | Temperatura | Saída |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -63,11 +63,11 @@ Configuração recomendada pela [análise da SPEC-042](analise-modelos.md) (mapa
 | 2 | Plano: que especialistas, que subperguntas, mapa e histórico | `orquestrador` | leve | `groq:qwen/qwen3.8-27b` | 1 | 0 | JSON |
 | 3 | Busca por classe, mapa e linha do tempo | (núcleo, sem LLM) | — | EmbeddingGemma 2, local | 0 | — | Trechos |
 | 4 | Análise da sua classe, em paralelo | `codigo` (A1), `documentacao` (A2/A4), `porque` (A3), `autoria` (A5) | médio | `gemini:gemini-3.5-flash-lite` | 1 a 4 | a do perfil (0,2) | Texto com `[n]` |
-| 5 | Resposta final, didática, com `[n]` e `[geral]` | `compositor` | forte | `gemini:gemini-3.6-flash` | 1 | a do perfil (0,2) | Texto |
+| 5 | Resposta final, didática, com `[n]` e `[geral]` | `compositor` | forte | `groq:openai/gpt-oss-120b` | 1 | a do perfil (0,2) | Texto |
 | 6 | Conferência das afirmações contra os trechos | `verificador` | médio | `gemini:gemini-3.5-flash-lite` | 1 | 0 | JSON |
 | 7 | Revalidação dirigida, se o verificador pedir | `revalidacao` | médio | `gemini:gemini-3.5-flash-lite` | 0 ou 1 | 0 | Texto |
 
-Reservas, só no chat: o leve cai para `gemini:gemini-3.5-flash-lite`, o médio para `groq:openai/gpt-oss-20b` e o forte para `groq:openai/gpt-oss-120b`. A tentativa que caiu aparece como etapa `sobrecarga` no registro e no depurador.
+Reservas, só no chat: o leve cai para `gemini:gemini-3.5-flash-lite`, o médio para `groq:openai/gpt-oss-20b` e o forte para `gemini:gemini-3.6-flash`. A tentativa que caiu aparece como etapa `sobrecarga` no registro e no depurador.
 
 O teto é de 9 chamadas por pergunta. Uma pergunta típica, sem histórico, faz 5: orquestrador, dois especialistas, compositor e verificador. Sem evidência no escopo, faz 2: o orquestrador e o compositor, que diz que não achou e ensina o conceito geral.
 
@@ -76,7 +76,7 @@ Por que essa divisão (medida de 2026-10-25, na SPEC-042):
 - O `gemini-3.8-flash` do perfil tem cota gratuita de 20 requisições por dia, e uma pergunta multiagente gasta até 9.
 - A Groq responde em menos de 1 s, mas limita a 8.000 tokens por minuto por modelo. Quatro especialistas em paralelo não cabem nesse limite, por isso a Groq fica com as chamadas pequenas do nível leve.
 - O nível médio, com até 6 chamadas por pergunta, vai para o `gemini-3.5-flash-lite`, que respondeu JSON válido em 0,9 s.
-- O compositor, uma chamada só, vai para o `gemini-3.6-flash`, que tem cota própria.
+- O compositor, uma chamada só, vai para o `groq:openai/gpt-oss-120b` (1.000 por dia): o `gemini-3.6-flash` tem cerca de 20 por dia e fica de reserva (SPEC-042).
 
 ## Modo simples (`MODO_MULTIAGENTE=off`) e modo simples por falha
 

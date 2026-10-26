@@ -30,6 +30,7 @@ Medida de 2026-10-25, para escolher o mapa papel → modelo do modo multiagente 
 
 - **Execução:** o agente rodou as perguntas no chat do app em Docker Compose, com o código da branch `feat/042-modelos-por-agente`. O mapa G deu as consultas 33 a 40 e o mapa M, as 41 a 48 (banco do volume `dados`). No mapa M, a pergunta 6 caiu, por erro de clique, na conversa das perguntas 4 e 5 e ganhou uma reescrita.
 - **Impressão do humano:** leu as 16 respostas no app e julgou o mapa G melhor.
+- **Mapa L (correção da verificação):** o G com o nível leve em `gemini:gemini-3.5-flash-lite`, para que o orquestrador e a reescrita também tenham dois provedores. Perguntas 1, 4, 5 e 8, consultas 49 a 52. Na 8, o nível forte ganhou a cadeia `gemini:gemini-3.6-flash,groq:openai/gpt-oss-120b` (abaixo).
 
 ## Consultas usadas
 
@@ -66,7 +67,9 @@ GROUP BY papel, modelo;
 | --- | --- | --- | --- | --- | --- | --- |
 | Orquestrador | `groq:qwen/qwen3.8-27b` (G) | 8 | 0,9 s | 3.825 / 642 | 0 | 0 / 0 |
 | Orquestrador | `groq:qwen/qwen3.8-27b` (M) | 8 | 0,5 s | 3.327 / 452 | 0 | 0 / 1 (429) |
+| Orquestrador | `gemini:gemini-3.5-flash-lite` (L) | 4 | 1,1 s | 1.885 / 281 | 0 | 0 / 0 |
 | Reescrita | `groq:qwen/qwen3.8-27b` | 3 | 0,8 a 5,5 s | 1.577 / 67 | — | 0 / 0 |
+| Reescrita | `gemini:gemini-3.5-flash-lite` (L) | 1 | 1,0 s | 416 / 39 | — | 0 / 0 |
 | Código | `gemini:gemini-3.5-flash-lite` | 5 | 2,5 s | 17.509 / 1.154 | — | 0 / 0 |
 | Código | `groq:openai/gpt-oss-120b` | 3 | 1,5 s | 8.774 / 1.959 | — | 0 / 0 |
 | Documentação | `gemini:gemini-3.5-flash-lite` | 4 | 3,2 s | 6.025 / 446 | — | 0 / 0 |
@@ -86,7 +89,9 @@ GROUP BY papel, modelo;
 - **Limite por minuto da Groq:** com o `gpt-oss-120b` em três papéis, uma pergunta passa dos 8.000 tokens por minuto do modelo. O adaptador espera o `Retry-After`, e o verificador chegou a 43 s. Os modelos `gpt-oss` gastam tokens de raciocínio, que contam na saída e no limite.
 - **Papel sem cadeia:** o único 429 que derrubou uma etapa foi no orquestrador, o único papel do mapa M sem reserva. A pergunta caiu no modo simples, com o `gemini-3.8-flash` do perfil, e levou 85,6 s. Todo papel precisa de cadeia.
 - **Compositor:** é a maior parte da latência no mapa G (16,9 s de 33,4 s). A Groq compõe em 3,4 s, mas o humano julgou as respostas do mapa G melhores.
-- **Fallback:** nenhuma etapa entrou em `sobrecarga` nas 16 perguntas, porque nenhum primário de cadeia caiu. O caminho da cadeia está coberto pelos testes com HTTP e gerador falsos.
+- **Orquestrador e reescrita na Gemini:** o `gemini-3.5-flash-lite` devolveu JSON válido nas 4 perguntas, em cerca de 1 s, e reescreveu o acompanhamento. Serve de reserva do nível leve, e a Groq continua mais rápida (0,5 a 0,9 s).
+- **Cota diária do `gemini-3.6-flash`:** na pergunta 5 do mapa L, o compositor levou 429 em 0,3 s, cota diária esgotada, depois de 15 respostas nas 24 horas anteriores. O limite gratuito desse modelo fica na casa de 20 por dia, como o do `gemini-3.8-flash`. Sem cadeia no nível forte, a resposta saiu com as partes prontas.
+- **Fallback real:** na pergunta 8 do mapa L, com a cadeia no nível forte, a etapa 3 ficou `sobrecarga` (`gemini:gemini-3.6-flash`, 429) e a etapa 4 respondeu com `groq:openai/gpt-oss-120b` em 1,9 s (consulta 52). É o caminho que os testes cobrem, agora visto com provedores reais.
 - **Defeito visto, fora do escopo:** na pergunta 1 do mapa G, um exemplo de código com `[120, 200, 150]` saiu como `[120][200][150]`. A renumeração das citações trata números entre colchetes dentro de bloco de código como citação. Registrado em `pendencias.md`.
 
 ## Estimativa da rodada da SPEC-010
@@ -103,27 +108,28 @@ A rodada tem 50 perguntas, cinco configurações e 3 rodadas, ou seja, 150 pergu
 | --- | --- | --- | --- | --- |
 | `groq:qwen/qwen3.8-27b` | orquestrador | 450 | 1.000 por dia; 8.000 tokens por minuto | 1 |
 | `gemini:gemini-3.5-flash-lite` | especialistas, verificador | cerca de 1.130 | por modelo, não medida | a medir |
-| `gemini:gemini-3.6-flash` | compositor | 450 | por modelo, não medida | a medir |
+| `gemini:gemini-3.6-flash` | compositor, no mapa G | 450 | cerca de 20 por dia (medida em 2026-10-25) | **23** |
+| `groq:openai/gpt-oss-120b` | compositor, na recomendação | 450 | 1.000 por dia; 8.000 tokens por minuto | 1 |
 | `gemini-3.8-flash` (perfil) | Base e RAG simples | 300 | 20 por dia | **15** |
 
 Consequências:
 
 - **O modelo do perfil não aguenta a rodada:** Base e RAG simples usam o modelo do perfil, e 300 chamadas a 20 por dia levam 15 dias. Antes da SPEC-010, o perfil precisa de um modelo com cota maior, por exemplo o mesmo `gemini-3.6-flash` do compositor, o que também deixa a comparação mais limpa (mesmo gerador final em todas as configurações). Decisão do humano, na pendência "Gerador".
-- **As cotas diárias da Gemini usadas no mapa não foram medidas:** a SPEC-010 lê a cota no primeiro 429 (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`) e divide a rodada em dias. A rodada retomável já está prevista.
+- **O `gemini-3.6-flash` não aguenta o compositor da rodada:** com cerca de 20 por dia, as 450 composições levariam 23 dias. Por isso a recomendação põe a Groq na frente do nível forte.
+- **A cota diária do `gemini-3.5-flash-lite` não foi medida:** a SPEC-010 lê a cota no primeiro 429 (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`) e divide a rodada em dias. A rodada retomável já está prevista.
 - **Na avaliação não há fallback** (`fallback=False`): a sobrecarga deixa a pergunta pendente, e a rodada a refaz com os mesmos modelos. As reservas das cadeias valem só no chat.
 
-## Recomendação: mapa G com cadeias
+## Recomendação: mapa G, com o compositor na Groq e cadeias
 
 | Variável | Cadeia | Primário na avaliação |
 | --- | --- | --- |
 | `RAG_MODELO_LEVE` | `groq:qwen/qwen3.8-27b,gemini:gemini-3.5-flash-lite` | `groq:qwen/qwen3.8-27b` |
 | `RAG_MODELO_MEDIO` | `gemini:gemini-3.5-flash-lite,groq:openai/gpt-oss-20b` | `gemini:gemini-3.5-flash-lite` |
-| `RAG_MODELO_FORTE` | `gemini:gemini-3.6-flash,groq:openai/gpt-oss-120b` | `gemini:gemini-3.6-flash` |
+| `RAG_MODELO_FORTE` | `groq:openai/gpt-oss-120b,gemini:gemini-3.6-flash` | `groq:openai/gpt-oss-120b` |
 
 Por quê:
 
-- **Qualidade:** o humano julgou o mapa G melhor.
-- **Latência:** a mediana fica em cerca de 33 s, sem as esperas do limite por minuto da Groq.
-- **Reservas:** cada nível cai para outro provedor. Os modelos de reserva são diferentes entre os níveis, para não concentrar tokens num modelo da Groq.
-
-Nenhuma variável por papel é necessária neste mapa; os níveis bastam. As variáveis por papel ficam para ajuste fino, por exemplo levar só o compositor para a Groq se a latência pesar mais que a qualidade.
+- **Especialistas e verificador na Gemini:** o humano julgou o mapa G melhor. Com eles na Gemini, a Groq não concentra tokens num modelo só, o que no mapa M fez o verificador esperar até 43 s.
+- **Compositor na Groq, decidido pelo humano em 2026-10-25:** o `gemini-3.6-flash` tem cerca de 20 chamadas por dia e não aguenta a rodada. O `gpt-oss-120b` tem 1.000 por dia e compôs em 3,4 s de mediana. Ficam com ele só o compositor e a reserva do nível forte, cerca de 2.500 tokens por pergunta, abaixo do limite por minuto.
+- **Risco:** a qualidade do compositor na Groq foi julgada só dentro do mapa M, em que os especialistas e o verificador também mudaram. A SPEC-037 e o RAGAS medem isso na rodada.
+- **Reservas:** cada nível cai para outro provedor. Os níveis bastam, e as variáveis por papel ficam para ajuste fino.

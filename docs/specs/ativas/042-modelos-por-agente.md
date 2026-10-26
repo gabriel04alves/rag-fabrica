@@ -121,6 +121,7 @@ Sem tabela nova nem migração: `consultas_etapas.situacao` e `modelo` já são 
 5. [x] Interface (subagente Sonnet, esforço médio): o depurador mostra a etapa `sobrecarga` e o modelo que assumiu. Teste da formatação; captura em `docs/capturas/042/`.
 6. [x] Medida: rodar as 8 perguntas com os mapas candidatos e escrever `docs/arquitetura/analise-modelos.md`, com as consultas SQL, a tabela por papel, a estimativa da rodada e a recomendação. Commit `docs:`.
 7. [x] `.env.example`, `docs/arquitetura/modelos.md` e `visao-geral.md` com a configuração recomendada e a cadeia; `aprendizados.md` se aparecer armadilha de provedor. Commit `docs:`.
+8. [x] Correção da verificação: medir o orquestrador e a reescrita também na Gemini (mapa L: o G com o nível leve em `gemini:gemini-3.5-flash-lite`, perguntas 1, 4, 5 e 8), acrescentar ao relatório e atualizar o `aplicacao/multiagente/README.md`. Commit `docs:`.
 
 ## Verificação
 
@@ -173,3 +174,4 @@ Preenchida pelo `/revisar`.
 - `/plano` de 2026-10-25: o ADR-0028 (Proposto) registra as decisões do Plano. A pedido do humano, a tarefa de interface (5) é delegada a um subagente com o Sonnet em esforço médio, para economizar tokens; as demais seguem no modelo da sessão.
 - `/implementar` de 2026-10-25: tarefas 1 a 5 feitas. A captura do depurador (`docs/capturas/042/`) fica para a tarefa 6, com a sobrecarga real. O subagente da tarefa 5 não marcou o passo ao lado; a verificação foi refeita na sessão principal (1.119 testes, 9 contratos). A tarefa 6 depende do humano: rodar as 8 perguntas no chat e dar a impressão das respostas.
 - Tarefa 6 (2026-10-25): o agente rodou as 16 perguntas pelo navegador, a pedido do humano, no app em Docker Compose reconstruído a partir da branch; o `.env` foi restaurado depois. O humano julgou o mapa G melhor e escolheu recomendar o mapa G com cadeias. Nenhuma etapa entrou em `sobrecarga` na medida; o 429 do orquestrador no mapa M, sem cadeia, confirmou que todo papel precisa de reserva.
+- Tarefa 8 (2026-10-25): mapa L (orquestrador e reescrita na Gemini) nas perguntas 1, 4, 5 e 8. A medida achou a cota diária do `gemini-3.6-flash` (cerca de 20) e viu o fallback com provedores reais (consulta 52). O humano trocou a recomendação do nível forte para `groq:openai/gpt-oss-120b`, com o `gemini-3.6-flash` de reserva. O `.env` foi restaurado.
