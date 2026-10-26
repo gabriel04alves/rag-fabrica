@@ -152,7 +152,24 @@ A captura do depurador em `docs/capturas/042/` não foi feita: não é critério
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`.
+2026-10-25, commit `abb539c`.
+
+- **CBBs:** B2 (recuperação que responde mesmo com o provedor sobrecarregado), C4 (uso por modelo em `consultas_etapas`) e Suporte (o mapa de modelos da avaliação).
+- **Objetivo:** viabiliza a avaliação do artefato (etapa de avaliação da DSR). Sem um mapa que caiba na cota gratuita, a rodada da SPEC-010 não roda.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| Gerador final diferente entre as configurações (Base e RAG simples na Gemini, agêntico na Groq) | Pendência para a SPEC-010 | `pendencias.md`, "Gerador final igual entre as configurações" |
+| Mapa de modelos não gravado na rodada | Pendência para a SPEC-010 | `pendencias.md`, "Mapa de modelos na rodada" |
+| Medida pequena: 8 perguntas, 1 projeto, impressão de uma leitura | Registrar o desvio e delimitar no texto | "Desvios e notas" desta spec |
+| Cota do `gemini-3.6-flash` inferida pela contagem | Aceito como estimativa datada | `analise-modelos.md` |
+| Sem laço nem ferramentas, teto mantido, segredos, escopo, taxonomia | Passaram sem ressalva | — |
+
+**Para o texto:**
+
+- **Cap. 4 (artefato):** a cadeia de modelos por papel com fallback só na sobrecarga e nunca na avaliação, ilustra como o desenho atrás de portas (ADR-0021) isola a escolha do provedor. Cada tentativa fica registrada e conta no teto. O mapa recomendado é uma tabela, com o motivo de cada escolha (cota diária e limite por minuto).
+- **Cap. 5 (avaliação):** a estimativa de chamadas da rodada contra as cotas gratuitas justifica dividir a rodada em dias e congelar o mapa. Delimitações: a medida de modelos é operacional, e o gerador final difere entre as configurações (se a pendência não for resolvida).
+- **Pergunta provável da banca:** "a diferença entre o RAG simples e o agêntico vem da arquitetura ou do modelo?". A resposta depende da pendência do gerador final.
 
 ## Desvios e notas
 
@@ -175,3 +192,4 @@ Preenchida pelo `/revisar`.
 - `/implementar` de 2026-10-25: tarefas 1 a 5 feitas. A captura do depurador (`docs/capturas/042/`) fica para a tarefa 6, com a sobrecarga real. O subagente da tarefa 5 não marcou o passo ao lado; a verificação foi refeita na sessão principal (1.119 testes, 9 contratos). A tarefa 6 depende do humano: rodar as 8 perguntas no chat e dar a impressão das respostas.
 - Tarefa 6 (2026-10-25): o agente rodou as 16 perguntas pelo navegador, a pedido do humano, no app em Docker Compose reconstruído a partir da branch; o `.env` foi restaurado depois. O humano julgou o mapa G melhor e escolheu recomendar o mapa G com cadeias. Nenhuma etapa entrou em `sobrecarga` na medida; o 429 do orquestrador no mapa M, sem cadeia, confirmou que todo papel precisa de reserva.
 - Tarefa 8 (2026-10-25): mapa L (orquestrador e reescrita na Gemini) nas perguntas 1, 4, 5 e 8. A medida achou a cota diária do `gemini-3.6-flash` (cerca de 20) e viu o fallback com provedores reais (consulta 52). O humano trocou a recomendação do nível forte para `groq:openai/gpt-oss-120b`, com o `gemini-3.6-flash` de reserva. O `.env` foi restaurado.
+- Desvio (revisão de 2026-10-25): o Plano previa 8 perguntas em dois projetos; a medida usou um só, o Fábrica Transparência, o único indexado. As perguntas foram rodadas pelo agente, e a impressão do humano vem de uma leitura das respostas. A escolha do mapa é operacional (cota e latência); a qualidade por configuração fica para a SPEC-037.
