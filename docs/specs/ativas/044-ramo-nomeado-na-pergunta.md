@@ -32,7 +32,7 @@ Veio da divisão da SPEC-043 no roadmap de 2026-10-25 (segundo). Corrige a limit
 - [x] Se a pergunta nomeia um ramo que nenhum repositório do escopo tem ("ramo X", "branch X" ou um nome de integração conhecido, como `develop`), a resposta abre dizendo que o ramo não existe e lista os ramos do repositório, e a busca segue sem o filtro (teste).
 - [x] A pergunta reescrita com o histórico ("e na dev?") também reconhece o ramo (teste).
 - [x] A consulta registra o ramo reconhecido e a situação (no ramo, em outro ramo, sem conteúdo, inexistente) (RNF03; teste e migração).
-- [ ] Passo manual no `fabricaTransparencia`: "O que já tem desenvolvido na dev do repo?" e "Desenhe um diagrama do projeto com base no que está rodando na dev" descrevem o conteúdo do `dev`, com citações; uma pergunta sobre um ramo inexistente recebe o aviso.
+- [x] Passo manual no `fabricaTransparencia`: "O que já tem desenvolvido na dev do repo?" e "Desenhe um diagrama do projeto com base no que está rodando na dev" descrevem o conteúdo do `dev`, com citações; uma pergunta sobre um ramo inexistente recebe o aviso.
 - [x] `uv run lint-imports` passa (RNF01).
 - [x] Testes passam.
 
@@ -99,27 +99,36 @@ Cada tarefa é um commit e tem teste.
 
 ## Verificação
 
-**2026-10-26, commit `189af25`.** No Windows, com `PYTHONUTF8=1`: sem ele, 3 testes de fronteira falham por ler arquivos em cp1252, também na base.
+**2026-10-26, commit `c0e5b76`** (segunda rodada, depois da tarefa 8). No Windows, com `PYTHONUTF8=1`: sem ele, 3 testes de fronteira falham por ler arquivos em cp1252, também na base.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
-| Normalização do nome | `tests/dominio/test_ramo_nomeado.py` (29 testes) | Passou |
-| Filtro nos dois modos | `test_chroma.py -k ramo` (Chroma em `tmp_path` e `IndiceFalso`, 5), `test_ramo_recuperacao.py` (6), `test_ramo_responder.py` (simples e multiagente) | Passou |
+| Normalização do nome | `tests/dominio/test_ramo_nomeado.py` | Passou |
+| Filtro nos dois modos | `test_chroma.py -k ramo` (Chroma em `tmp_path` e `IndiceFalso`), `test_ramo_recuperacao.py`, `test_ramo_responder.py` (simples e multiagente) | Passou |
 | Citação rotulada pelo ramo | `test_arquivo_achado_no_filtro_cita_o_ramo_pedido_e_a_ponta_dele`, `test_simples_busca_no_ramo_da_pergunta_e_avisa_o_modelo` | Passou |
 | Aviso sem evidência, abstenção mantida | `test_conteudo_so_em_outro_ramo_diz_onde_ele_esta`, `test_ramo_sem_o_conteudo_diz_que_o_ramo_existe`, `test_multiagente_sem_evidencia_no_ramo_tambem_avisa` | Passou |
 | Ramo inexistente | `test_ramo_inexistente_abre_com_o_aviso_e_busca_sem_filtro`, `test_escopo_com_repositorio_sem_o_ramo_avisa_quais` | Passou |
 | Reescrita com histórico | `test_reescrita_com_historico_tambem_reconhece_o_ramo` | Passou |
-| Registro (migração 019) | `test_registra_o_ramo_pedido_e_a_situacao`, `test_registro_guarda_o_ramo_e_a_situacao` (4 situações), `user_version` 19 em `test_sqlite.py` | Passou |
-| Passo manual no `fabricaTransparencia` | humano, no app, nos dois modos ([roteiro](../../testes-manuais/044-ramo-nomeado.md)) | **Falhou** em parte: "só nas perguntas sobre dev o modelo confunde com dev container; de resto deu certo". O aviso da `develop` e o restante passaram |
+| Registro (migração 019) | `test_registra_o_ramo_pedido_e_a_situacao`, `test_registro_guarda_o_ramo_e_a_situacao` (4 situações), `user_version` 19 | Passou |
+| Passo manual no `fabricaTransparencia` | humano, no app do Compose com a imagem refeita em `c0e5b76`, nos dois modos ([roteiro](../../testes-manuais/044-ramo-nomeado.md)) | Passou. Na primeira rodada (`189af25`), as perguntas sobre o `dev` respondiam pelo `.devcontainer`; corrigido na tarefa 8 |
 | `uv run lint-imports` | comando | Passou: 9 contratos |
-| Testes | `uv run pytest` | Passou: 1.170; as 5 falhas são de ambiente do Windows e também falham na base `94e0b20` (2 de link simbólico em `test_git.py`, 3 do lançador em `test_servidor.py`) |
+| Testes | `uv run pytest` | Passou: 1.179; as 5 falhas são de ambiente do Windows e também falham na base `94e0b20` (2 de link simbólico em `test_git.py`, 3 do lançador em `test_servidor.py`) |
 
 ```text
-5 failed, 1170 passed, 4 deselected, 8 warnings in 286.01s (0:04:46)
+5 failed, 1179 passed, 4 deselected, 8 warnings in 243.75s (0:04:03)
 Contracts: 9 kept, 0 broken.
 ```
 
-Pista para o `/implementar`, não conferida: a busca ainda leva o nome do ramo no texto ("na dev"), e o embedding pode puxar arquivos de `.devcontainer` dentro do próprio ramo. Uma correção possível é tirar o nome do ramo do texto que vai ao embedding quando o filtro já está ativo.
+Conferência no índice real do Compose, só busca, sem LLM (ramo `dev`):
+
+```text
+codigo · O que já foi desenvolvido na dev do repo?
+  core/dataframe_manager.py 0.335 · components/widgets/select_if.py 0.339 · core/dataframe_manager.py 0.344 · home.py 0.351
+codigo · Quais arquivos e funcionalidades existem no ramo dev?
+  core/dataframe_manager.py 0.304 · core/utils.py 0.311 · core/utils.py 0.313 · .devcontainer/devcontainer.json 0.315
+```
+
+Observação para o `/revisar`: no modo simples, as mesmas perguntas não trazem arquivo no top-k, só PRs e commits (distância perto de 0,2), porque o k é dividido entre todos os tipos e o filtro de ramo não age sobre eles. A resposta fala do `dev` pelos PRs; o humano julgou o passo manual aprovado nos dois modos.
 
 ## Revisão acadêmica
 
