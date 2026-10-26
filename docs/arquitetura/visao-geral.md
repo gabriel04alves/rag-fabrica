@@ -174,10 +174,10 @@ flowchart TB
 | Peça | Módulo | O que faz |
 | --- | --- | --- |
 | Domínio | `dominio/agentes.py` | Papéis, especialidades (papel → tipos de fonte), esforço por papel, `Plano` e `Veredito` com leitura tolerante do JSON, `Etapa`, `ModoResposta`, `Estilo` e a contagem das marcas `[geral]` |
-| Chamadas | `aplicacao/chamadas.py` | Cada chamada ao LLM vira uma etapa (papel, esforço, modelo, situação, tokens, latência); com teto, a vaga é reservada sob trava, também entre threads |
+| Chamadas | `aplicacao/chamadas.py` | Cada chamada ao LLM vira uma etapa (papel, esforço, modelo, situação, tokens, latência); com teto, a vaga é reservada sob trava, também entre threads. Com uma cadeia, `ProvedorIndisponivel` passa ao próximo modelo, e a tentativa que caiu fica como etapa `sobrecarga`, com vaga no teto; sem fallback (modo avaliação), só o primeiro responde e a sobrecarga propaga (SPEC-042, ADR-0028) |
 | Ferramentas | `multiagente/ferramentas.py` | Busca por classe com `IndiceVetorial.buscar(..., tipos=...)`, k vagas por especialista; mapa e linha do tempo inteiros por `por_tipo`, como contexto, fora da evidência; numeração global sem repetir chunk (`Fontes`) |
 | Papéis | `orquestrador.py`, `especialistas.py`, `compositor.py`, `verificador.py`, `prompts.py` | O plano escolhe agentes, subperguntas, `mapa`, `historico` e `risco`, sem repositório; especialistas em paralelo com `concurrent.futures`; compositor com as partes prontas como saída quando o teto acaba; verificador com uma revalidação |
-| Modelos | `portas.SeletorModelos`, `adaptadores/modelos.py`, `adaptadores/openai_compativel.py` | `RAG_MODELO_LEVE`, `MEDIO` e `FORTE` (`gemini:`, `groq:` ou `ollama:`) viram um `ModeloEscolhido` na composição; o nível vazio usa o modelo do perfil, na Gemini. O `GeradorOpenAICompativel` usa só `urllib`, com modo JSON e repetição no 429 e no 5xx |
+| Modelos | `portas.SeletorModelos`, `portas.CadeiaModelos`, `adaptadores/modelos.py`, `adaptadores/openai_compativel.py` | `RAG_MODELO_<PAPEL>` e, abaixo dele, `RAG_MODELO_LEVE`, `MEDIO` e `FORTE` (`gemini:`, `groq:` ou `ollama:`, separados por vírgula na ordem de tentativa) viram a `CadeiaModelos` de cada papel na composição; o papel sem cadeia usa o modelo do perfil, na Gemini. Os dois adaptadores de geração levantam `ProvedorIndisponivel` no 429, no 5xx depois das repetições e na cota diária. O `GeradorOpenAICompativel` usa só `urllib`, com modo JSON (SPEC-042, ADR-0028) |
 
 Os modelos de cada etapa, com a configuração em uso, estão em [`modelos.md`](modelos.md).
 

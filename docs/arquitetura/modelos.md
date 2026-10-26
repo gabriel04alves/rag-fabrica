@@ -1,6 +1,6 @@
 # Modelos por etapa
 
-Que modelo atende cada etapa de uma pergunta e de onde vem a escolha. O núcleo não conhece nome de modelo nem de provedor: conhece papéis e níveis de esforço, e a composição liga cada nível a `provedor:modelo` (ADR-0021, ADR-0025). Trocar um modelo é configuração no `.env` e não muda código.
+Que modelo atende cada etapa de uma pergunta e de onde vem a escolha. O núcleo não conhece nome de modelo nem de provedor: conhece papéis e níveis de esforço, e a composição liga cada papel a uma cadeia de `provedor:modelo` (ADR-0021, ADR-0025, ADR-0028). Trocar um modelo é configuração no `.env` e não muda código. A análise que escolheu o mapa está em [`analise-modelos.md`](analise-modelos.md).
 
 ## Fluxograma: do chat à resposta
 
@@ -44,17 +44,18 @@ Teto de 9 chamadas ao LLM por pergunta (`aplicacao/chamadas.py`). Se o teto acab
 
 | Fonte | Variável ou lugar | Vale para |
 | --- | --- | --- |
+| Papel | `RAG_MODELO_<PAPEL>` (`REESCRITA`, `ORQUESTRADOR`, `CODIGO`, `DOCUMENTACAO`, `PORQUE`, `AUTORIA`, `COMPOSITOR`, `VERIFICADOR`, `REVALIDACAO`) | O papel, acima do nível; vazio, vale o nível |
 | Nível leve | `RAG_MODELO_LEVE` | Reescrita e orquestrador, no modo multiagente |
 | Nível médio | `RAG_MODELO_MEDIO` | Especialistas, verificador e revalidação |
 | Nível forte | `RAG_MODELO_FORTE` | Compositor |
 | Perfil ativo | Tabela `perfis` (semeada com `GEMINI_MODELO_GERADOR`, SPEC-006) | Todo o modo simples, o modo simples por falha e qualquer nível sem variável |
 | Embedder | `RAG_EMBEDDER` (padrão `embeddinggemma`) | Busca: vetor da pergunta e de cada subpergunta, local em CPU (ADR-0023) |
 
-O mapa papel → nível é fixo no código (`ESFORCO_POR_PAPEL`, em `dominio/agentes.py`). O formato do nível é `gemini:<modelo>`, `groq:<modelo>` ou `ollama:<modelo>`. A Groq e o Ollama entram pelo `GeradorOpenAICompativel`, e a Gemini pelo adaptador próprio.
+O mapa papel → nível padrão é fixo no código (`ESFORCO_POR_PAPEL`, em `dominio/agentes.py`). Cada variável aceita `gemini:<modelo>`, `groq:<modelo>` ou `ollama:<modelo>`, ou vários deles separados por vírgula, na ordem de tentativa. A Groq e o Ollama entram pelo `GeradorOpenAICompativel`, e a Gemini pelo adaptador próprio.
 
 ## Modo multiagente (`MODO_MULTIAGENTE=on`)
 
-Configuração em uso desde 2026-10-25, provisória até a [SPEC-042](../specs/ativas/042-modelos-por-agente.md):
+Configuração recomendada pela [análise da SPEC-042](analise-modelos.md) (mapa G com cadeias). A tabela mostra o primário de cada nível, o único que responde no modo avaliação:
 
 | Ordem | Etapa | Papel | Nível | Modelo em uso | Chamadas | Temperatura | Saída |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -65,6 +66,8 @@ Configuração em uso desde 2026-10-25, provisória até a [SPEC-042](../specs/a
 | 5 | Resposta final, didática, com `[n]` e `[geral]` | `compositor` | forte | `gemini:gemini-3.6-flash` | 1 | a do perfil (0,2) | Texto |
 | 6 | Conferência das afirmações contra os trechos | `verificador` | médio | `gemini:gemini-3.5-flash-lite` | 1 | 0 | JSON |
 | 7 | Revalidação dirigida, se o verificador pedir | `revalidacao` | médio | `gemini:gemini-3.5-flash-lite` | 0 ou 1 | 0 | Texto |
+
+Reservas, só no chat: o leve cai para `gemini:gemini-3.5-flash-lite`, o médio para `groq:openai/gpt-oss-20b` e o forte para `groq:openai/gpt-oss-120b`. A tentativa que caiu aparece como etapa `sobrecarga` no registro e no depurador.
 
 O teto é de 9 chamadas por pergunta. Uma pergunta típica, sem histórico, faz 5: orquestrador, dois especialistas, compositor e verificador. Sem evidência no escopo, faz 2: o orquestrador e o compositor, que diz que não achou e ensina o conceito geral.
 

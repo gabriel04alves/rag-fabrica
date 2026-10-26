@@ -120,7 +120,7 @@ Sem tabela nova nem migração: `consultas_etapas.situacao` e `modelo` já são 
 4. [x] Composição: `RAG_MODELO_<PAPEL>` e os níveis como cadeias, papel acima do nível, validação e chave da Groq por variável, sem mostrar valor. Testes em `test_composicao.py`.
 5. [x] Interface (subagente Sonnet, esforço médio): o depurador mostra a etapa `sobrecarga` e o modelo que assumiu. Teste da formatação; captura em `docs/capturas/042/`.
 6. [x] Medida: rodar as 8 perguntas com os mapas candidatos e escrever `docs/arquitetura/analise-modelos.md`, com as consultas SQL, a tabela por papel, a estimativa da rodada e a recomendação. Commit `docs:`.
-7. [ ] `.env.example`, `docs/arquitetura/modelos.md` e `visao-geral.md` com a configuração recomendada e a cadeia; `aprendizados.md` se aparecer armadilha de provedor. Commit `docs:`.
+7. [x] `.env.example`, `docs/arquitetura/modelos.md` e `visao-geral.md` com a configuração recomendada e a cadeia; `aprendizados.md` se aparecer armadilha de provedor. Commit `docs:`.
 
 ## Verificação
 
