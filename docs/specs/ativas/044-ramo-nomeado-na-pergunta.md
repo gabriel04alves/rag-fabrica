@@ -91,7 +91,7 @@ Cada tarefa é um commit e tem teste.
 - [x] 1. Domínio: `dominio/ramos.py` (normalizar, reconhecer com a pista, nomes de integração) e `TipoFonte.tem_ramos`.
 - [x] 2. Porta e adaptadores: `IndiceVetorial.buscar(..., ramo=None)`, `IndiceChroma` com `$or` entre `ramos $contains` e os tipos sem ramos, `IndiceFalso`; teste do Chroma em `tmp_path`.
 - [x] 3. Recuperação nos dois modos: ramo no `Pedido`, `recuperar` e `Ferramentas.buscar` filtram, o trecho de arquivo passa a citar o ramo pedido e a ponta dele, e o mapa sai com o ramo pedido fora do padrão.
-- [ ] 4. Reconhecimento no `Responder` (pergunta e reescrita), regra na `INSTRUCOES_REESCRITA` e nota no conteúdo do prompt simples e do multiagente.
+- [x] 4. Reconhecimento no `Responder` (pergunta e reescrita), regra na `INSTRUCOES_REESCRITA` e nota no conteúdo do prompt simples e do multiagente.
 - [ ] 5. Aviso: onde o conteúdo está, ramo sem conteúdo e ramo inexistente, montado no núcleo; abstenção mantida no registro.
 - [ ] 6. Registro: migração 019, `Consulta.ramo` e `ramo_situacao`, SQLite e evento "Ramo" no modo desenvolvedor.
 - [ ] 7. Docs: `visao-geral.md`, `requisitos/funcionais.md` (RF06, RF14), `aprendizados.md` se o Chroma surpreender, e o roteiro do passo manual em `docs/testes-manuais/`.
@@ -117,3 +117,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - Tarefa 1 (2026-10-26): o ramo fora do catálogo só é reconhecido depois de `ramo` ou `branch` quando o nome está entre crases, tem `/`, `-`, `_` ou dígito, ou é um nome de integração; com `origin/` em qualquer lugar; ou como nome de integração com pista (`na develop`). Uma palavra qualquer depois de `ramo` ("qual o ramo padrão?", "qual ramo tem o login?") não vira ramo inexistente.
 - Tarefa 2 (2026-10-26): no Chroma 1.5.9, o filtro `{"$or": [{"ramos": {"$contains": ramo}}, {"tipo_fonte": {"$nin": ["codigo", "doc"]}}]}` funciona dentro do `$and` com `tipo_fonte` e `documento_id`; o mesmo teste roda contra o `IndiceChroma` em `tmp_path` e o `IndiceFalso`.
 - Tarefa 3 (2026-10-26): o mapa que a própria busca traz (o especialista de código busca `codigo` e `mapa`) continua passando pelo filtro, como o Plano diz para os tipos sem ramos; só o mapa de contexto sai com o ramo pedido fora do padrão.
+- Tarefa 4 (2026-10-26): o mapa que a busca traz também sai quando o ramo pedido não é o padrão do repositório (`no_ramo`), não só o mapa de contexto: os dois são do ramo padrão, e o diagrama misturaria ramos. Revê a nota da tarefa 3.
+- Tarefa 4 (2026-10-26): o reconhecimento fica em `aplicacao/ramos.py` (`reconhecer`), que o `Responder` chama com a pergunta e a reescrita; o ramo do catálogo na pergunta vem antes do da reescrita. A nota do ramo (`nota_do_ramo`) entra no conteúdo do modo simples, dos especialistas e do compositor; as `INSTRUCOES` não mudam, a `INSTRUCOES_REESCRITA` ganhou a regra de manter o ramo (hash novo nos dois modos).

@@ -125,6 +125,7 @@ class EstrategiaMultiagente:
                 tuple(evidencias[tarefa.papel]),
                 tuple(par for par in contextos.get(tarefa.papel, []) if par not in evidencias[tarefa.papel]),
                 _autores_de_outros(evidencias, tarefa.papel) if tarefa.papel is PapelAgente.AUTORIA else (),
+                pedido.ramo,
             )
             for tarefa in plano.tarefas
         ]
@@ -151,6 +152,7 @@ class EstrategiaMultiagente:
             temperatura,
             mapa=mapa if plano.mapa else (),
             segredo_na_pergunta=segredo,
+            ramo=pedido.ramo,
         )
         if not composta:
             registro.veredito = SituacaoVeredito.NAO_VERIFICADA.value

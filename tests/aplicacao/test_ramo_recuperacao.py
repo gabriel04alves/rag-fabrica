@@ -84,7 +84,7 @@ def test_multiagente_busca_so_os_arquivos_do_ramo(ambiente):
     embedder, indice, escopo = ambiente
     ferramentas = Ferramentas(embedder, indice)
     evidencia, proximos = ferramentas.buscar(PapelAgente.CODIGO, PERGUNTA, escopo, [], _perfil(), ramo="dev")
-    assert {t.chunk.caminho for t in evidencia} == {"src/login.py", "mapa"}
+    assert {t.chunk.caminho for t in evidencia} == {"src/login.py"}  # o mapa é do main
     login = next(t.chunk for t in evidencia if t.chunk.caminho == "src/login.py")
     assert (login.ramo, login.sha) == ("dev", "ponta-dev")
     assert "src/antigo.py" not in {t.chunk.caminho for t in proximos}

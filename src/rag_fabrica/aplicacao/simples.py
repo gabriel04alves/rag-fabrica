@@ -31,6 +31,7 @@ from rag_fabrica.dominio import (
     Projeto,
     RepositorioIndexado,
     Resposta,
+    TipoFonte,
     Trecho,
     separar_diagramas,
 )
@@ -128,6 +129,7 @@ class EstrategiaSimples:
                 pedido.ramos_padrao,
                 pedido.historico,
                 segredo_na_pergunta=contem_segredo(pedido.pergunta),
+                ramo=pedido.ramo,
             ),
             pedido.perfil.parametros.temperatura,
             trechos=len(registro.trechos),
@@ -186,12 +188,17 @@ def no_ramo(trechos: Sequence[Trecho], ramo: str, escopo: Sequence[RepositorioIn
     """O arquivo achado com o filtro cita o ramo pedido, na ponta dele (RF12, SPEC-044).
 
     A versão está nesse ramo (o filtro conferiu `ramos`), com as mesmas linhas.
-    Sem a ponta conhecida, o trecho fica com o ramo que já citava.
+    Sem a ponta conhecida, o trecho fica com o ramo que já citava. O mapa é do
+    ramo padrão: onde o ramo pedido não é o padrão, sai, para o diagrama não
+    misturar ramos.
     """
     pontas = {r.repositorio.nome_completo: {x.nome: x.sha for x in r.ramos} for r in escopo}
+    com_o_mapa = {r.repositorio.nome_completo for r in com_mapa(escopo, ramo)}
     citados = []
     for trecho in trechos:
         chunk = trecho.chunk
+        if chunk.tipo_fonte is TipoFonte.MAPA and chunk.origem not in com_o_mapa:
+            continue
         sha = pontas.get(chunk.origem, {}).get(ramo)
         if chunk.tipo_fonte.e_arquivo and ramo in chunk.ramos and sha:
             trecho = replace(trecho, chunk=replace(chunk, ramo=ramo, sha=sha))

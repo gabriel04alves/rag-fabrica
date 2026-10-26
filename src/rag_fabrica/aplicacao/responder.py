@@ -22,6 +22,7 @@ from rag_fabrica.aplicacao.chamadas import Chamadas
 from rag_fabrica.aplicacao.multiagente.ferramentas import Ferramentas
 from rag_fabrica.aplicacao.multiagente.fluxo import TETO_CHAMADAS, EstrategiaMultiagente
 from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA, montar_reescrita
+from rag_fabrica.aplicacao.ramos import reconhecer
 from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.aplicacao.simples import (
     RESPOSTA_SEM_TRECHOS,
@@ -151,6 +152,7 @@ class Responder:
                 )
                 busca = " ".join(geracao.texto.split()) or pergunta
                 registro.reescrita = busca
+            reconhecido = reconhecer(pergunta, registro.reescrita, escopo)
             pedido = Pedido(
                 pergunta=pergunta,
                 busca=busca,
@@ -160,6 +162,7 @@ class Responder:
                 ramos_padrao=ramos_padrao,
                 historico=historico,
                 padrao=self._do_perfil(perfil),
+                ramo=reconhecido.nome if reconhecido and reconhecido.no_catalogo else None,
             )
             estrategia = self._multiagente if multiagente else self._simples
             resposta = estrategia(pedido, registro)

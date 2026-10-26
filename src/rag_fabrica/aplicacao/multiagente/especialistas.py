@@ -38,6 +38,7 @@ class Encomenda:
     evidencia: tuple[tuple[int, Trecho], ...]
     contexto: tuple[tuple[int, Trecho], ...] = ()  # mapa ou linha do tempo, que não são evidência
     autores_de_outros: tuple[str, ...] = ()
+    ramo: str | None = None  # o ramo que a pergunta nomeia (SPEC-044)
 
 
 def analisar(
@@ -78,7 +79,9 @@ def _analisar(
             tarefa.papel,
             escolhido,
             INSTRUCOES_ESPECIALISTA[tarefa.papel],
-            montar_especialista(tarefa.subpergunta, numerados, ramos_padrao, risco, encomenda.autores_de_outros),
+            montar_especialista(
+                tarefa.subpergunta, numerados, ramos_padrao, risco, encomenda.autores_de_outros, encomenda.ramo
+            ),
             temperatura,
             esforco=ESFORCO_POR_PAPEL[tarefa.papel],
             trechos=len(encomenda.evidencia),
