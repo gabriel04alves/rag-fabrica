@@ -119,7 +119,7 @@ Sem tabela nova nem migração: `consultas_etapas.situacao` e `modelo` já são 
 3. [x] Escolha por papel no núcleo: `SeletorModelos.para(papel)`, `responder`, `fluxo` e os módulos de papel; `fallback` do `Responder`; sem fallback, a sobrecarga não aciona o modo simples por falha. Testes do fluxo multiagente nos dois modos.
 4. [x] Composição: `RAG_MODELO_<PAPEL>` e os níveis como cadeias, papel acima do nível, validação e chave da Groq por variável, sem mostrar valor. Testes em `test_composicao.py`.
 5. [x] Interface (subagente Sonnet, esforço médio): o depurador mostra a etapa `sobrecarga` e o modelo que assumiu. Teste da formatação; captura em `docs/capturas/042/`.
-6. [ ] Medida: rodar as 8 perguntas com os mapas candidatos e escrever `docs/arquitetura/analise-modelos.md`, com as consultas SQL, a tabela por papel, a estimativa da rodada e a recomendação. Commit `docs:`.
+6. [x] Medida: rodar as 8 perguntas com os mapas candidatos e escrever `docs/arquitetura/analise-modelos.md`, com as consultas SQL, a tabela por papel, a estimativa da rodada e a recomendação. Commit `docs:`.
 7. [ ] `.env.example`, `docs/arquitetura/modelos.md` e `visao-geral.md` com a configuração recomendada e a cadeia; `aprendizados.md` se aparecer armadilha de provedor. Commit `docs:`.
 
 ## Verificação
@@ -149,3 +149,4 @@ Preenchida pelo `/revisar`.
 - Roadmap de 2026-10-25 (segundo): passa ao caminho crítico, antes do congelamento da SPEC-010. Sem modelos que aguentem a rodada, a avaliação do modo agêntico não roda. Ganhou dois critérios: sem fallback no modo avaliação e a estimativa da rodada contra as cotas.
 - `/plano` de 2026-10-25: o ADR-0028 (Proposto) registra as decisões do Plano. A pedido do humano, a tarefa de interface (5) é delegada a um subagente com o Sonnet em esforço médio, para economizar tokens; as demais seguem no modelo da sessão.
 - `/implementar` de 2026-10-25: tarefas 1 a 5 feitas. A captura do depurador (`docs/capturas/042/`) fica para a tarefa 6, com a sobrecarga real. O subagente da tarefa 5 não marcou o passo ao lado; a verificação foi refeita na sessão principal (1.119 testes, 9 contratos). A tarefa 6 depende do humano: rodar as 8 perguntas no chat e dar a impressão das respostas.
+- Tarefa 6 (2026-10-25): o agente rodou as 16 perguntas pelo navegador, a pedido do humano, no app em Docker Compose reconstruído a partir da branch; o `.env` foi restaurado depois. O humano julgou o mapa G melhor e escolheu recomendar o mapa G com cadeias. Nenhuma etapa entrou em `sobrecarga` na medida; o 429 do orquestrador no mapa M, sem cadeia, confirmou que todo papel precisa de reserva.
