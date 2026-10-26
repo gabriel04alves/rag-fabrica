@@ -98,7 +98,7 @@ Cada tarefa é um commit e tem teste.
 
 ## Verificação
 
-**2026-10-26, commit `189af25`.** No Windows, com `PYTHONUTF8=1` (ver `aprendizados` e a memória do ambiente).
+**2026-10-26, commit `189af25`.** No Windows, com `PYTHONUTF8=1`: sem ele, 3 testes de fronteira falham por ler arquivos em cp1252, também na base.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
