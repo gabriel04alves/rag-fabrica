@@ -1,6 +1,6 @@
 # SPEC-044: Ramo nomeado na pergunta: busca restrita ao ramo e aviso de onde o conteúdo está
 
-- **Status:** Aprovada (2026-10-26)
+- **Status:** Em andamento (2026-10-26)
 - **Tipo:** feat
 - **Requisitos:** RF06, RF12, RF14, RNF03; toca RF07
 - **CBBs:** B2, C1
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-024, SPEC-039
 - **Marco:** Lapidação do RAG agêntico (2026-10-28)
 - **Branch:** `feat/044-ramo-nomeado-na-pergunta`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** pendente: não havia PR em rascunho para a branch no `/implementar` (2026-10-26)
 
 ## Objetivo
 
