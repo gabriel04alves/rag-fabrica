@@ -84,6 +84,8 @@ class Registro:
     plano: dict | None = None
     veredito: str | None = None
     instrucoes_hash: str | None = None
+    ramo: str | None = None  # o ramo que a pergunta nomeia (SPEC-044)
+    ramo_situacao: str | None = None  # uma `SituacaoRamo`
 
     def avisar(self, tipo: TipoEvento, titulo: str, papel: PapelAgente | None = None, **campos) -> None:
         """Um passo para o modo desenvolvedor; sem observador, nada acontece (SPEC-039)."""

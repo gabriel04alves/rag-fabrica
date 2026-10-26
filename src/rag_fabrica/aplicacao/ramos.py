@@ -6,8 +6,11 @@ O reconhecimento fica no núcleo, como o escopo: nenhum agente escolhe o ramo
 
 from collections.abc import Sequence
 
-from rag_fabrica.dominio import RepositorioIndexado
+from rag_fabrica.dominio import RepositorioIndexado, Trecho
 from rag_fabrica.dominio.ramos import RamoReconhecido, reconhecer_ramo
+
+# Quantos ramos o aviso lista por repositório, para não virar inventário.
+MAXIMO_RAMOS_NO_AVISO = 8
 
 
 def catalogo_de_ramos(escopo: Sequence[RepositorioIndexado]) -> list[str]:
@@ -27,3 +30,44 @@ def reconhecer(
     if na_reescrita and (na_reescrita.no_catalogo or not na_pergunta):
         return na_reescrita
     return na_pergunta
+
+
+def sem_o_ramo(ramo: str, escopo: Sequence[RepositorioIndexado]) -> list[str]:
+    """Os repositórios do escopo que não têm o ramo do catálogo."""
+    return [r.repositorio.nome_completo for r in escopo if all(x.nome != ramo for x in r.ramos)]
+
+
+def ramos_com_conteudo(trechos: Sequence[Trecho], ramo: str, catalogo: Sequence[str]) -> list[str]:
+    """Os outros ramos onde os arquivos achados estão, na ordem do catálogo."""
+    achados = {nome for t in trechos if t.chunk.tipo_fonte.e_arquivo for nome in t.chunk.ramos} - {ramo}
+    return [nome for nome in catalogo if nome in achados] + sorted(achados - set(catalogo))
+
+
+def aviso_inexistente(nome: str, escopo: Sequence[RepositorioIndexado]) -> str:
+    """O ramo que nenhum repositório do escopo tem, com os ramos de cada um (RF14)."""
+    linhas = []
+    for repositorio in escopo:
+        nomes = [r.nome for r in repositorio.ramos]
+        mais = len(nomes) - MAXIMO_RAMOS_NO_AVISO
+        lista = ", ".join(nomes[:MAXIMO_RAMOS_NO_AVISO]) + (f" e mais {mais}" if mais > 0 else "")
+        linhas.append(f"- {repositorio.repositorio.nome_completo}: {lista or 'nenhum ramo ingerido'}")
+    return (
+        f"O ramo {nome} não existe nos repositórios do escopo. A resposta abaixo busca em todos os ramos. "
+        "Ramos de cada repositório:\n" + "\n".join(linhas)
+    )
+
+
+def aviso_falta_em(ramo: str, repositorios: Sequence[str]) -> str:
+    return (
+        f"O ramo {ramo} não existe em {', '.join(repositorios)}: a busca nesses repositórios ficou "
+        "sem código e documentação."
+    )
+
+
+def aviso_em_outros(ramo: str, outros: Sequence[str]) -> str:
+    rotulo = "no ramo" if len(outros) == 1 else "nos ramos"
+    return f"No ramo {ramo}, não encontrei esse conteúdo. Ele aparece {rotulo} {', '.join(outros)}."
+
+
+def aviso_sem_conteudo(ramo: str) -> str:
+    return f"O ramo {ramo} existe, mas não encontrei esse conteúdo nele nem nos outros ramos."

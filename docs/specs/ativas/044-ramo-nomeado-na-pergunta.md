@@ -92,7 +92,7 @@ Cada tarefa é um commit e tem teste.
 - [x] 2. Porta e adaptadores: `IndiceVetorial.buscar(..., ramo=None)`, `IndiceChroma` com `$or` entre `ramos $contains` e os tipos sem ramos, `IndiceFalso`; teste do Chroma em `tmp_path`.
 - [x] 3. Recuperação nos dois modos: ramo no `Pedido`, `recuperar` e `Ferramentas.buscar` filtram, o trecho de arquivo passa a citar o ramo pedido e a ponta dele, e o mapa sai com o ramo pedido fora do padrão.
 - [x] 4. Reconhecimento no `Responder` (pergunta e reescrita), regra na `INSTRUCOES_REESCRITA` e nota no conteúdo do prompt simples e do multiagente.
-- [ ] 5. Aviso: onde o conteúdo está, ramo sem conteúdo e ramo inexistente, montado no núcleo; abstenção mantida no registro.
+- [x] 5. Aviso: onde o conteúdo está, ramo sem conteúdo e ramo inexistente, montado no núcleo; abstenção mantida no registro.
 - [ ] 6. Registro: migração 019, `Consulta.ramo` e `ramo_situacao`, SQLite e evento "Ramo" no modo desenvolvedor.
 - [ ] 7. Docs: `visao-geral.md`, `requisitos/funcionais.md` (RF06, RF14), `aprendizados.md` se o Chroma surpreender, e o roteiro do passo manual em `docs/testes-manuais/`.
 
@@ -119,3 +119,4 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - Tarefa 3 (2026-10-26): o mapa que a própria busca traz (o especialista de código busca `codigo` e `mapa`) continua passando pelo filtro, como o Plano diz para os tipos sem ramos; só o mapa de contexto sai com o ramo pedido fora do padrão.
 - Tarefa 4 (2026-10-26): o mapa que a busca traz também sai quando o ramo pedido não é o padrão do repositório (`no_ramo`), não só o mapa de contexto: os dois são do ramo padrão, e o diagrama misturaria ramos. Revê a nota da tarefa 3.
 - Tarefa 4 (2026-10-26): o reconhecimento fica em `aplicacao/ramos.py` (`reconhecer`), que o `Responder` chama com a pergunta e a reescrita; o ramo do catálogo na pergunta vem antes do da reescrita. A nota do ramo (`nota_do_ramo`) entra no conteúdo do modo simples, dos especialistas e do compositor; as `INSTRUCOES` não mudam, a `INSTRUCOES_REESCRITA` ganhou a regra de manter o ramo (hash novo nos dois modos).
+- Tarefa 5 (2026-10-26): o aviso vai depois do texto da abstenção e antes de "Quem trabalhou na área"; o do ramo inexistente e o dos repositórios sem o ramo abrem a resposta. A busca sem filtro da abstenção é a do modo simples (`recuperar`), também no modo agêntico, e não entra em `consultas.trechos`. Os ramos listados no aviso de inexistente vão até 8 por repositório.
