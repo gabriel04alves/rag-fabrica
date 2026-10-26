@@ -1,0 +1,115 @@
+# SPEC-044: Ramo nomeado na pergunta: busca restrita ao ramo e aviso de onde o conteúdo está
+
+- **Status:** Aprovada (2026-10-26)
+- **Tipo:** feat
+- **Requisitos:** RF06, RF12, RF14, RNF03; toca RF07
+- **CBBs:** B2, C1
+- **ADRs relacionados:** [ADR-0017](../../adr/0017-ingerir-todos-os-ramos.md), [ADR-0025](../../adr/0025-modo-multiagente-implementacao-propria.md) (Proposto)
+- **Depende de:** SPEC-024, SPEC-039
+- **Marco:** Lapidação do RAG agêntico (2026-10-28)
+- **Branch:** `feat/044-ramo-nomeado-na-pergunta`
+- **PR:** preenchido pelo `/implementar`
+
+## Objetivo
+
+Quem pergunta por um ramo ("o que já tem desenvolvido na dev?") recebe a resposta sobre o conteúdo desse ramo, com citações, em vez de uma abstenção. Se o ramo não tem a evidência, a resposta diz onde ela está. A entrega mexe só na recuperação e não muda o índice: os chunks de código e de documentação já guardam a lista `ramos`.
+
+Veio da divisão da SPEC-043 no roadmap de 2026-10-25 (segundo). Corrige a limitação do passo manual da SPEC-039, em que duas perguntas sobre o `dev` do `fabricaTransparencia` saíram como abstenção errônea.
+
+## Fora do escopo
+
+- Classes de ramo (principal, integração, em andamento), o limite de 5 ramos em andamento, o expurgo e a prioridade do principal na busca: ficam na SPEC-043, com o ADR-0027.
+- Guardar o ramo nos chunks de commit, PR e issue, e filtrar a trajetória (A3) de um ramo: SPEC-043, porque muda o índice.
+- Reindexar ou mudar a ingestão.
+- O orquestrador escolher o ramo: o reconhecimento fica no núcleo, como o escopo (os agentes não escolhem o repositório, ADR-0025).
+
+## Pronto quando
+
+- [ ] O nome oficial do ramo é normalizado num ponto só do núcleo: `origin/dev`, `DEV` e `dev` são reconhecidos como o mesmo ramo, e toda saída (rótulo, texto, registro, mensagem de ausência) mostra o nome como no GitHub, com a caixa original (teste).
+- [ ] Se a pergunta nomeia um ramo do catálogo do escopo, a busca de código e de documentação fica restrita aos chunks que trazem esse ramo em `ramos`, no modo simples e no agêntico (teste com o índice falso e com o Chroma real em `tmp_path`).
+- [ ] A resposta descreve o que o ramo tem, com as citações rotuladas pelo ramo quando ele não é o padrão (RF12; teste).
+- [ ] Se o ramo nomeado não tem evidência abaixo do limiar, a resposta diz em que ramo o conteúdo existe, ou que o ramo existe e não tem o conteúdo, em vez de só se abster. O registro continua marcando abstenção quando não há evidência no ramo (RF14; teste).
+- [ ] Se a pergunta nomeia um ramo que nenhum repositório do escopo tem ("ramo X", "branch X" ou um nome de integração conhecido, como `develop`), a resposta abre dizendo que o ramo não existe e lista os ramos do repositório, e a busca segue sem o filtro (teste).
+- [ ] A pergunta reescrita com o histórico ("e na dev?") também reconhece o ramo (teste).
+- [ ] A consulta registra o ramo reconhecido e a situação (no ramo, em outro ramo, sem conteúdo, inexistente) (RNF03; teste e migração).
+- [ ] Passo manual no `fabricaTransparencia`: "O que já tem desenvolvido na dev do repo?" e "Desenhe um diagrama do projeto com base no que está rodando na dev" descrevem o conteúdo do `dev`, com citações; uma pergunta sobre um ramo inexistente recebe o aviso.
+- [ ] `uv run lint-imports` passa (RNF01).
+- [ ] Testes passam.
+
+## Plano
+
+Sem dependência nova e sem ADR: muda a recuperação dentro das portas que já existem. O índice não muda; só os chunks de arquivo (`codigo`, `doc`) têm a lista `ramos` (`aplicacao/ativos.py`), e é sobre eles que o filtro age.
+
+### Onde fica cada parte
+
+| Parte | Módulo | Serve |
+| --- | --- | --- |
+| Nome do ramo: `normalizar_ramo` (tira `origin/` e `refs/heads/`, compara sem caixa) e `reconhecer_ramo(texto, ramos)`, que devolve o nome oficial do catálogo, como no GitHub | `dominio/ramos.py` (novo) | RF06, RF12 |
+| Nomes de integração conhecidos (`dev`, `develop`, `development`, `homolog`, `staging`, `main`, `master`), para reconhecer o ramo que o repositório não tem | `dominio/ramos.py` | RF14 |
+| `TipoFonte.tem_ramos` (`codigo`, `doc`): os tipos que o filtro restringe | `dominio/modelos.py` | RF06 |
+| `IndiceVetorial.buscar(..., ramo=None)`: com ramo, os chunks de arquivo precisam trazê-lo em `ramos`; issue, PR, commit, autoria, mapa e linha do tempo passam (a SPEC-043 cuida deles) | `portas/__init__.py`, `adaptadores/chroma.py`, `tests/fakes.py` | RF06 |
+| Pedido e Registro levam o ramo; `EstrategiaSimples.recuperar` e `Ferramentas.buscar` passam o ramo ao índice; o trecho de arquivo achado no filtro passa a citar o ramo pedido, com a ponta dele (`RepositorioIndexado.ramos`) | `aplicacao/simples.py`, `aplicacao/multiagente/ferramentas.py`, `fluxo.py` | RF12, B2 |
+| Reconhecimento no `Responder`, na pergunta e, com histórico, na reescrita; a regra da reescrita manda manter o nome do ramo | `aplicacao/responder.py`, `aplicacao/prompt.py` (`INSTRUCOES_REESCRITA`, hash novo) | RF06 |
+| Nota no conteúdo do prompt quando há ramo pedido ("a pergunta é sobre o ramo X; os trechos de código e documentação são desse ramo"), sem mudar as `INSTRUCOES` | `aplicacao/prompt.py` (`montar_conteudo`), `multiagente/prompts.py` | RF07, RF12 |
+| Mapa do repositório: com um ramo pedido que não é o padrão, o mapa (que é do ramo padrão) não entra no contexto, para o diagrama não misturar ramos | `simples.py` (`mapas`), `fluxo.py` | RF07 |
+| Aviso de onde o conteúdo está, montado pelo núcleo, sem chamada ao LLM: na abstenção, uma busca sem o filtro (só embedding e Chroma) diz em que ramos o conteúdo aparece; sem nada abaixo do limiar, diz que o ramo existe e não tem o conteúdo. Ramo inexistente: aviso no início, com os ramos do repositório, e busca sem filtro | `aplicacao/responder.py`, texto em `aplicacao/ramos.py` (novo) | RF14 |
+| `consultas.ramo` e `consultas.ramo_situacao` (`no_ramo`, `em_outro_ramo`, `sem_conteudo`, `inexistente`) | migração `019_ramo_consultas.sql`, `dominio` (`Consulta`), `adaptadores/sqlite` | RNF03 |
+| Modo desenvolvedor: evento "Ramo" com o nome reconhecido e a situação | `responder.py` | apoio |
+
+### Regras do reconhecimento
+
+- O catálogo é a lista de ramos de cada repositório do escopo na última ingestão (`RepositorioIndexado.ramos`), não o GitHub.
+- O nome casa como palavra inteira, com ou sem `origin/`, sem caixa. Nome sem `/`, `-`, `_` nem dígito (como `dev`, `main`, `docs`) só conta com uma pista antes: `ramo`, `branch`, `na`, `no`, `da`, `do`, `em`, `origin/` ou crase. Assim "o que tem na dev" reconhece, e "docs do projeto" não.
+- Mais de um ramo casado: fica o nome mais longo; empate, o primeiro na pergunta. Ramos comparados (dois ramos na mesma pergunta) ficam fora do escopo.
+- Escopo com vários repositórios: o filtro vale em todos; no que não tem o ramo, os arquivos somem da busca e o aviso diz em quais repositórios o ramo não existe. Só é `inexistente` se nenhum repositório do escopo o tem.
+
+### Verificação de cada critério
+
+| Critério | Como |
+| --- | --- |
+| Normalização | testes de `dominio/ramos.py`: `origin/dev`, `DEV`, `dev`, `refs/heads/dev` → `dev`; o nome do catálogo `Dev` sai como `Dev` |
+| Filtro nos dois modos | testes com o `IndiceFalso` no simples e no multiagente, e um teste do `IndiceChroma` em `tmp_path` com `$contains` na lista `ramos`, junto do filtro de tipo e de documentos |
+| Citação rotulada | teste do `com_fontes`: trecho em `main` e `dev` achado com o filtro `dev` cita `dev` e a ponta dele, com "(ramo dev)" quando o padrão é `main` |
+| Aviso sem evidência | testes do `Responder`: conteúdo só em outro ramo, ramo sem o conteúdo; `abstencao` continua verdadeira |
+| Ramo inexistente | teste: "na develop" com o repositório só com `dev` |
+| Reescrita | teste com histórico e a reescrita falsa "... no ramo dev" |
+| Registro | teste do SQLite com a migração 019 |
+| Passo manual | `docs/testes-manuais/044-ramo-nomeado.md`, no `fabricaTransparencia`, nos dois modos |
+| Fronteiras e suíte | `uv run lint-imports`, `uv run pytest` |
+
+### Riscos
+
+- **Falso positivo do nome:** um ramo chamado como uma palavra comum (`teste`, `docs`) filtraria sem querer. A pista obrigatória para nomes simples reduz isso; o evento "Ramo" no modo desenvolvedor mostra quando acontece.
+- **Busca a mais na abstenção:** o aviso faz uma segunda busca sem filtro, só quando há ramo e abstenção. Custa embedding local e Chroma, não cota de LLM; o teto de 9 chamadas não muda.
+- **Avaliação:** muda as respostas das perguntas que nomeiam um ramo e o hash da reescrita. Entra antes do congelamento da SPEC-010 (F1). O golden (SPEC-004) pode ter uma pergunta que nomeia o `dev`; anotar como sugestão lá.
+- **Filtro `$contains` em lista no Chroma 1.5.9:** conferido no `/plano` com um teste em diretório temporário (resultado em "Desvios e notas").
+
+## Tarefas
+
+Cada tarefa é um commit e tem teste.
+
+- [ ] 1. Domínio: `dominio/ramos.py` (normalizar, reconhecer com a pista, nomes de integração) e `TipoFonte.tem_ramos`.
+- [ ] 2. Porta e adaptadores: `IndiceVetorial.buscar(..., ramo=None)`, `IndiceChroma` com `$or` entre `ramos $contains` e os tipos sem ramos, `IndiceFalso`; teste do Chroma em `tmp_path`.
+- [ ] 3. Recuperação nos dois modos: ramo no `Pedido`, `recuperar` e `Ferramentas.buscar` filtram, o trecho de arquivo passa a citar o ramo pedido e a ponta dele, e o mapa sai com o ramo pedido fora do padrão.
+- [ ] 4. Reconhecimento no `Responder` (pergunta e reescrita), regra na `INSTRUCOES_REESCRITA` e nota no conteúdo do prompt simples e do multiagente.
+- [ ] 5. Aviso: onde o conteúdo está, ramo sem conteúdo e ramo inexistente, montado no núcleo; abstenção mantida no registro.
+- [ ] 6. Registro: migração 019, `Consulta.ramo` e `ramo_situacao`, SQLite e evento "Ramo" no modo desenvolvedor.
+- [ ] 7. Docs: `visao-geral.md`, `requisitos/funcionais.md` (RF06, RF14), `aprendizados.md` se o Chroma surpreender, e o roteiro do passo manual em `docs/testes-manuais/`.
+
+## Verificação
+
+Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+
+## Revisão acadêmica
+
+Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+
+## Desvios e notas
+
+- Pontos para o `/plano`, herdados da SPEC-043:
+  - o Chroma aceita filtro por lista (`$contains` no metadado `ramos`) ou é preciso outro formato;
+  - a pergunta reescrita com histórico ("e na dev?") também precisa reconhecer o ramo;
+  - nomes de integração variam (`dev`, `Dev`, `develop`, `development`), e a pergunta pode usar um nome que o repositório não tem.
+- `/plano` (2026-10-26): no Chroma 1.5.9, `{"ramos": {"$contains": "dev"}}` filtra a lista `ramos`, também dentro de `$and` com `tipo_fonte`; o chunk sem `ramos` não casa. Conferido num `PersistentClient` em diretório temporário. O `$or` com os tipos sem ramos fica conferido no teste da tarefa 2.
+- `/plano` (2026-10-26): critérios novos para o ramo inexistente e a reescrita com histórico, que eram pontos herdados da SPEC-043; a situação do ramo entrou no critério do registro.
+- Entra antes do congelamento da SPEC-010 porque muda as respostas avaliadas (F1). Se não fechar até 2026-10-28, vai para depois da avaliação, e a abstenção errônea em perguntas que nomeiam um ramo fica como limitação no texto (ordem de corte).
