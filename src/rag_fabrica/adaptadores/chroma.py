@@ -72,6 +72,7 @@ class IndiceChroma:
         k: int,
         documentos: Sequence[int] | None = None,
         tipos: Sequence[TipoFonte] | None = None,
+        ramo: str | None = None,
     ) -> list[Trecho]:
         condicoes = []
         if documentos is not None:
@@ -82,6 +83,10 @@ class IndiceChroma:
             if not tipos:
                 return []
             condicoes.append({"tipo_fonte": {"$in": [t.value for t in tipos]}})
+        if ramo is not None:
+            # Só os arquivos têm `ramos`; issue, PR, commit, mapa e documento passam.
+            arquivos = [t.value for t in TipoFonte if t.e_arquivo]
+            condicoes.append({"$or": [{"ramos": {"$contains": ramo}}, {"tipo_fonte": {"$nin": arquivos}}]})
         # O Chroma recusa `$and` com uma condição só.
         filtro = {"$and": condicoes} if len(condicoes) > 1 else (condicoes[0] if condicoes else None)
         resultado = self._collection(colecao).query(
