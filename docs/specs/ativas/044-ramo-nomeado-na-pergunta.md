@@ -94,7 +94,7 @@ Cada tarefa é um commit e tem teste.
 - [x] 4. Reconhecimento no `Responder` (pergunta e reescrita), regra na `INSTRUCOES_REESCRITA` e nota no conteúdo do prompt simples e do multiagente.
 - [x] 5. Aviso: onde o conteúdo está, ramo sem conteúdo e ramo inexistente, montado no núcleo; abstenção mantida no registro.
 - [x] 6. Registro: migração 019, `Consulta.ramo` e `ramo_situacao`, SQLite e evento "Ramo" no modo desenvolvedor.
-- [ ] 7. Docs: `visao-geral.md`, `requisitos/funcionais.md` (RF06, RF14), `aprendizados.md` se o Chroma surpreender, e o roteiro do passo manual em `docs/testes-manuais/`.
+- [x] 7. Docs: `visao-geral.md`, `requisitos/funcionais.md` (RF06, RF14), `aprendizados.md` se o Chroma surpreender, e o roteiro do passo manual em `docs/testes-manuais/`.
 
 ## Verificação
 
@@ -120,3 +120,4 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - Tarefa 4 (2026-10-26): o mapa que a busca traz também sai quando o ramo pedido não é o padrão do repositório (`no_ramo`), não só o mapa de contexto: os dois são do ramo padrão, e o diagrama misturaria ramos. Revê a nota da tarefa 3.
 - Tarefa 4 (2026-10-26): o reconhecimento fica em `aplicacao/ramos.py` (`reconhecer`), que o `Responder` chama com a pergunta e a reescrita; o ramo do catálogo na pergunta vem antes do da reescrita. A nota do ramo (`nota_do_ramo`) entra no conteúdo do modo simples, dos especialistas e do compositor; as `INSTRUCOES` não mudam, a `INSTRUCOES_REESCRITA` ganhou a regra de manter o ramo (hash novo nos dois modos).
 - Tarefa 5 (2026-10-26): o aviso vai depois do texto da abstenção e antes de "Quem trabalhou na área"; o do ramo inexistente e o dos repositórios sem o ramo abrem a resposta. A busca sem filtro da abstenção é a do modo simples (`recuperar`), também no modo agêntico, e não entra em `consultas.trechos`. Os ramos listados no aviso de inexistente vão até 8 por repositório.
+- Tarefa 7 (2026-10-26): o Chroma não surpreendeu (o `$or` com `$nin` funcionou de primeira), então `aprendizados.md` não mudou. Sugestão para a SPEC-004: uma pergunta do golden que nomeia o `dev`, para a avaliação medir o filtro.
