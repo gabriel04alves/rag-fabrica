@@ -247,8 +247,8 @@ class CatalogoSqlite(_Banco):
                      tokens_entrada, tokens_saida, erro, abstencao, projeto_id, projeto,
                      conversa_id, pergunta_reescrita, origem_abstencao,
                      embedder_revisao, embedder_dimensao, modo, plano, veredito, chamadas,
-                     instrucoes_hash, marcas_gerais)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     instrucoes_hash, marcas_gerais, ramo, ramo_situacao)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     consulta.criada_em.isoformat(),
@@ -280,6 +280,8 @@ class CatalogoSqlite(_Banco):
                     consulta.chamadas,
                     consulta.instrucoes_hash,
                     consulta.marcas_gerais,
+                    consulta.ramo,
+                    consulta.ramo_situacao,
                 ),
             )
             conexao.executemany(

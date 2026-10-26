@@ -93,7 +93,7 @@ Cada tarefa é um commit e tem teste.
 - [x] 3. Recuperação nos dois modos: ramo no `Pedido`, `recuperar` e `Ferramentas.buscar` filtram, o trecho de arquivo passa a citar o ramo pedido e a ponta dele, e o mapa sai com o ramo pedido fora do padrão.
 - [x] 4. Reconhecimento no `Responder` (pergunta e reescrita), regra na `INSTRUCOES_REESCRITA` e nota no conteúdo do prompt simples e do multiagente.
 - [x] 5. Aviso: onde o conteúdo está, ramo sem conteúdo e ramo inexistente, montado no núcleo; abstenção mantida no registro.
-- [ ] 6. Registro: migração 019, `Consulta.ramo` e `ramo_situacao`, SQLite e evento "Ramo" no modo desenvolvedor.
+- [x] 6. Registro: migração 019, `Consulta.ramo` e `ramo_situacao`, SQLite e evento "Ramo" no modo desenvolvedor.
 - [ ] 7. Docs: `visao-geral.md`, `requisitos/funcionais.md` (RF06, RF14), `aprendizados.md` se o Chroma surpreender, e o roteiro do passo manual em `docs/testes-manuais/`.
 
 ## Verificação

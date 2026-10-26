@@ -28,7 +28,7 @@ def mundo_dos_ramos():
 
 def _responder(mundo_dos_ramos, modo=ModoResposta.SIMPLES, respostas=None, **perfil):
     embedder, indice, catalogo, escopo = mundo_dos_ramos
-    simples = {"simples": lambda c: f"O login usa jwt [{numero(c, 'src/login.py')}]."}
+    simples = {"simples": lambda c: f"O login usa jwt [{numero(c, 'src/login.py') if 'src/login.py' in c else 1}]."}
     gerador = GeradorDosPapeis(RESPOSTAS | simples | (respostas or {}))
     caso = Responder(
         embedder, indice, gerador, catalogo, fakes.RelogioFalso(),
@@ -162,3 +162,38 @@ def test_escopo_com_repositorio_sem_o_ramo_avisa_quais(mundo_dos_ramos):
     resposta = caso(USUARIO, "O que tem de login jwt na dev?", [*escopo, so_main])
 
     assert resposta.texto.startswith("O ramo dev não existe em fabrica-ifc/api")
+
+
+@pytest.mark.parametrize(
+    ("pergunta", "situacao", "abstencao"),
+    [
+        ("login token jwt autenticar usuario na dev", "no_ramo", False),
+        ("cadastro de alunos matricula na dev", "em_outro_ramo", True),
+        ("pagamento boleto fatura na dev", "sem_conteudo", True),
+        ("cadastro de alunos matricula na develop", "inexistente", False),
+    ],
+)
+def test_registro_guarda_o_ramo_e_a_situacao(mundo_do_aviso, pergunta, situacao, abstencao):
+    caso, _, catalogo, escopo = _responder(mundo_do_aviso, limiar=0.5)
+
+    caso(USUARIO, pergunta, escopo)
+
+    consulta = catalogo.consultas[-1]
+    assert (consulta.ramo, consulta.ramo_situacao) == (pergunta.rsplit(" ", 1)[-1].rstrip("?"), situacao)
+    assert consulta.resposta is not None and consulta.resposta.abstencao is abstencao
+
+
+def test_sem_ramo_o_registro_fica_sem_ramo(mundo_dos_ramos):
+    caso, _, catalogo, escopo = _responder(mundo_dos_ramos)
+    caso(USUARIO, "O que tem de login jwt?", escopo)
+    assert (catalogo.consultas[-1].ramo, catalogo.consultas[-1].ramo_situacao) == (None, None)
+
+
+def test_modo_desenvolvedor_mostra_o_ramo_reconhecido(mundo_do_aviso):
+    caso, _, _, escopo = _responder(mundo_do_aviso, limiar=0.5)
+    eventos = []
+
+    caso(USUARIO, "cadastro de alunos matricula na dev", escopo, observador=eventos.append)
+
+    ramo = next(e for e in eventos if e.titulo == "Ramo")
+    assert ramo.detalhe == "dev · em_outro_ramo"

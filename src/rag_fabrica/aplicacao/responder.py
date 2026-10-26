@@ -178,6 +178,7 @@ class Responder:
             resposta = estrategia(pedido, registro)
             if reconhecido:
                 resposta = self._com_aviso_do_ramo(resposta, reconhecido, pedido, registro)
+                registro.avisar(TipoEvento.DECISAO, "Ramo", detalhe=f"{registro.ramo} · {registro.ramo_situacao}")
             if resposta.abstencao:
                 # Na via do limiar, os mais próximos mesmo acima dele: é onde a pergunta caiu.
                 resposta = _com_sugestao(resposta, registro.trechos or registro.proximos)
@@ -206,7 +207,8 @@ class Responder:
         registro.ramo = reconhecido.nome
         if not reconhecido.no_catalogo:
             registro.ramo_situacao = SituacaoRamo.INEXISTENTE
-            return replace(resposta, texto=f"{aviso_inexistente(reconhecido.nome, pedido.escopo)}\n\n{resposta.texto}")
+            aviso = aviso_inexistente(reconhecido.nome, pedido.escopo)
+            return replace(resposta, texto=f"{aviso}\n\n{resposta.texto}")
         texto = resposta.texto
         if faltam := sem_o_ramo(reconhecido.nome, pedido.escopo):
             texto = f"{aviso_falta_em(reconhecido.nome, faltam)}\n\n{texto}"
@@ -278,6 +280,8 @@ class Responder:
                 chamadas=registro.chamadas.usadas,
                 instrucoes_hash=registro.instrucoes_hash,
                 marcas_gerais=contar_marcas_gerais(resposta.texto) if resposta else None,
+                ramo=registro.ramo,
+                ramo_situacao=registro.ramo_situacao,
                 etapas=[
                     replace(e, erro=sem_segredos(e.erro)) if e.erro else e for e in registro.chamadas.etapas
                 ],
