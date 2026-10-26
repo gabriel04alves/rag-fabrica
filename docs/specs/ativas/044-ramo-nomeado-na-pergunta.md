@@ -88,7 +88,7 @@ Sem dependência nova e sem ADR: muda a recuperação dentro das portas que já 
 
 Cada tarefa é um commit e tem teste.
 
-- [ ] 1. Domínio: `dominio/ramos.py` (normalizar, reconhecer com a pista, nomes de integração) e `TipoFonte.tem_ramos`.
+- [x] 1. Domínio: `dominio/ramos.py` (normalizar, reconhecer com a pista, nomes de integração) e `TipoFonte.tem_ramos`.
 - [ ] 2. Porta e adaptadores: `IndiceVetorial.buscar(..., ramo=None)`, `IndiceChroma` com `$or` entre `ramos $contains` e os tipos sem ramos, `IndiceFalso`; teste do Chroma em `tmp_path`.
 - [ ] 3. Recuperação nos dois modos: ramo no `Pedido`, `recuperar` e `Ferramentas.buscar` filtram, o trecho de arquivo passa a citar o ramo pedido e a ponta dele, e o mapa sai com o ramo pedido fora do padrão.
 - [ ] 4. Reconhecimento no `Responder` (pergunta e reescrita), regra na `INSTRUCOES_REESCRITA` e nota no conteúdo do prompt simples e do multiagente.
@@ -113,3 +113,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - `/plano` (2026-10-26): no Chroma 1.5.9, `{"ramos": {"$contains": "dev"}}` filtra a lista `ramos`, também dentro de `$and` com `tipo_fonte`; o chunk sem `ramos` não casa. Conferido num `PersistentClient` em diretório temporário. O `$or` com os tipos sem ramos fica conferido no teste da tarefa 2.
 - `/plano` (2026-10-26): critérios novos para o ramo inexistente e a reescrita com histórico, que eram pontos herdados da SPEC-043; a situação do ramo entrou no critério do registro.
 - Entra antes do congelamento da SPEC-010 porque muda as respostas avaliadas (F1). Se não fechar até 2026-10-28, vai para depois da avaliação, e a abstenção errônea em perguntas que nomeiam um ramo fica como limitação no texto (ordem de corte).
+- Tarefa 1 (2026-10-26): `TipoFonte.tem_ramos` não entrou: `TipoFonte.e_arquivo` já é exatamente `codigo` e `doc`, e o filtro usa ela. A situação do ramo (`SituacaoRamo`) e o `RamoReconhecido` ficam em `dominio/ramos.py`.
+- Tarefa 1 (2026-10-26): o ramo fora do catálogo só é reconhecido depois de `ramo` ou `branch` quando o nome está entre crases, tem `/`, `-`, `_` ou dígito, ou é um nome de integração; com `origin/` em qualquer lugar; ou como nome de integração com pista (`na develop`). Uma palavra qualquer depois de `ramo` ("qual o ramo padrão?", "qual ramo tem o login?") não vira ramo inexistente.
