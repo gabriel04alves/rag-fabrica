@@ -35,7 +35,7 @@ O spin-off da SPEC-039 foi considerado um sucesso pelo humano em 2026-10-25: as 
 
 ## Pronto quando
 
-- [ ] Um relatório em [`docs/arquitetura/analise-modelos.md`](../../arquitetura/analise-modelos.md) compara, por papel, ao menos dois modelos de provedores diferentes: JSON válido, latência mediana, tokens, falhas por sobrecarga e a impressão do humano, a partir de `consultas` e `consultas_etapas`, com as consultas SQL usadas.
+- [x] Um relatório em [`docs/arquitetura/analise-modelos.md`](../../arquitetura/analise-modelos.md) compara, por papel, ao menos dois modelos de provedores diferentes: JSON válido, latência mediana, tokens, falhas por sobrecarga e a impressão do humano, a partir de `consultas` e `consultas_etapas`, com as consultas SQL usadas.
 - [x] Cada papel aceita a sua cadeia de modelos (`RAG_MODELO_<PAPEL>`, com vírgulas para a ordem), que vale acima do nível (`RAG_MODELO_LEVE`, `MEDIO`, `FORTE`); só a composição lê as variáveis, e a mensagem de erro diz a variável, nunca o valor (ADR-0021, RNF05; teste).
 - [x] Na sobrecarga (503 ou 429 depois das repetições do adaptador, ou cota diária esgotada), o papel cai para o próximo modelo da cadeia; a tentativa que caiu fica como etapa `sobrecarga` e a etapa seguinte registra o modelo que respondeu (RNF03; teste com HTTP falso nos dois adaptadores e teste do núcleo com gerador falso).
 - [x] Erro não temporário (400, 401, resposta vazia) não cai para o próximo modelo (teste).
@@ -125,30 +125,30 @@ Sem tabela nova nem migração: `consultas_etapas.situacao` e `modelo` já são 
 
 ## Verificação
 
-2026-10-25, commit `cdc03e3`.
+2026-10-25, commit `c6375a0` (segunda rodada, depois da correção da tarefa 8).
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
-| Relatório compara, por papel, dois modelos de provedores diferentes | Leitura de `docs/arquitetura/analise-modelos.md` | **Falhou em parte:** código, documentação, porquê, autoria, compositor e verificador têm Gemini e Groq; orquestrador e reescrita só têm `groq:qwen/qwen3.8-27b` nos dois mapas (a Gemini só apareceu na sonda de JSON de 2026-10-25, fora do relatório) |
-| Cadeia por papel, lida só na composição, erro sem valor | `tests/test_composicao.py`; grep de `RAG_MODELO`/`os.environ` fora de `composicao.py` (só docs) | Passou |
-| Sobrecarga cai para o próximo e registra o modelo | `test_gemini.py`, `test_openai_compativel.py`, `test_chamadas.py`, `test_fluxo.py` | Passou |
+| Relatório compara, por papel, dois modelos de provedores diferentes | Leitura de `docs/arquitetura/analise-modelos.md`: orquestrador e reescrita agora com Groq (G, M) e Gemini (L); os demais com Gemini (G) e Groq (M) | Passou |
+| Cadeia por papel, lida só na composição, erro sem valor | `tests/test_composicao.py`; nenhum `RAG_MODELO`, `os.environ` ou `dotenv` em `.py` fora de `composicao.py` (o `git.py` só passa o ambiente ao `git`) | Passou |
+| Sobrecarga cai para o próximo e registra o modelo | `test_gemini.py`, `test_openai_compativel.py`, `test_chamadas.py`, `test_fluxo.py`; também visto com provedores reais na consulta 52 | Passou |
 | Erro não temporário não cai | `test_erro_nao_temporario_*` | Passou |
 | Cada tentativa conta no teto | `test_teto_vale_para_as_tentativas_da_cadeia` | Passou |
 | Sem fallback, a sobrecarga propaga, sem modo simples por falha | `test_sem_fallback_*` (núcleo e fluxo) | Passou |
 | Depurador mostra a sobrecarga | `tests/app/test_depurador.py` | Passou |
-| Estimativa da rodada e recomendação | Seção "Estimativa da rodada" do relatório | Passou |
-| `.env.example` com a configuração recomendada | `grep RAG_MODELO_LEVE=groq:qwen .env.example` (1) | Passou |
+| Estimativa da rodada e recomendação | Seção "Estimativa da rodada" do relatório, com a cota medida do `gemini-3.6-flash` | Passou |
+| `.env.example` com a configuração recomendada | `grep RAG_MODELO_FORTE=groq:openai/gpt-oss-120b .env.example` (1) | Passou |
 | `lint-imports` | `uv run lint-imports` | Passou |
 | Testes | `uv run pytest` | Passou |
 
 ```
 $ uv run pytest -q
-1119 passed, 4 deselected, 5 warnings in 48.29s
+1119 passed, 4 deselected, 5 warnings in 49.68s
 $ uv run lint-imports
 Contracts: 9 kept, 0 broken.
 ```
 
-Nota: `src/rag_fabrica/aplicacao/multiagente/README.md` ainda descreve só os níveis; não é critério, mas convém atualizar com a correção.
+A captura do depurador em `docs/capturas/042/` não foi feita: não é critério de "Pronto quando", e o fallback ficou registrado no banco (consulta 52).
 
 ## Revisão acadêmica
 
