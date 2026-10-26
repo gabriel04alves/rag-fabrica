@@ -197,3 +197,40 @@ def test_data_vai_e_volta_nos_metadados_e_vazia_e_omitida(indice):
     assert trechos[0].chunk.fonte().rotulo() == "PR #8, 2024-05-15"
     metadados = indice._cliente.get_collection("repo-d__e__j").get(include=["metadatas"])["metadatas"]
     assert sorted("data" in m for m in metadados) == [False, True]
+
+
+@pytest.fixture(params=["chroma", "falso"])
+def qualquer_indice(request, tmp_path):
+    """O filtro de ramo vale igual no Chroma e no índice falso dos testes (SPEC-044)."""
+    return IndiceChroma(tmp_path / "chroma") if request.param == "chroma" else fakes.IndiceFalso()
+
+
+def _com_ramos(chunk, *ramos):
+    from dataclasses import replace
+
+    return replace(chunk, ramos=ramos, blob="b-" + "-".join(ramos), ramo=ramos[0])
+
+
+def test_busca_com_ramo_restringe_so_os_arquivos(qualquer_indice):
+    nos_dois = _com_ramos(fakes.chunk("a.py", "login"), "main", "dev")
+    so_main = _com_ramos(fakes.chunk("b.py", "login"), "main")
+    doc_dev = _com_ramos(fakes.chunk("README.md", "login", ClasseAtivo.DOCUMENTACAO), "dev")
+    issue = fakes.chunk("issues/1", "login", ClasseAtivo.RACIOCINIO, TipoFonte.ISSUE)
+    mapa = fakes.chunk("mapa", "pastas", ClasseAtivo.CODIGO, TipoFonte.MAPA)
+    chunks = [nos_dois, so_main, doc_dev, issue, mapa]
+    qualquer_indice.substituir("col-1", chunks, [[1.0, 0.0], [0.99, 0.01], [0.9, 0.1], [0.8, 0.2], [0.7, 0.3]])
+    achados = qualquer_indice.buscar("col-1", [1.0, 0.0], k=10, ramo="dev")
+    assert [t.chunk for t in achados] == [nos_dois, doc_dev, issue, mapa]
+    so_codigo = qualquer_indice.buscar("col-1", [1.0, 0.0], k=10, tipos=[TipoFonte.CODIGO], ramo="dev")
+    assert [t.chunk for t in so_codigo] == [nos_dois]
+    assert [t.chunk for t in qualquer_indice.buscar("col-1", [1.0, 0.0], k=10, ramo="feat/x")] == [issue, mapa]
+    assert len(qualquer_indice.buscar("col-1", [1.0, 0.0], k=10)) == 5
+
+
+def test_busca_com_ramo_combina_documentos(qualquer_indice):
+    """Documento enviado não tem ramo: o filtro não o tira (RF04)."""
+    qualquer_indice.gravar_documento("docs", 1, [fakes.chunk_documento(1, "um")], [[1.0, 0.0]])
+    achados = qualquer_indice.buscar(
+        "docs", [1.0, 0.0], k=5, documentos=[1], tipos=[TipoFonte.DOCUMENTO], ramo="dev"
+    )
+    assert [t.chunk.documento_id for t in achados] == [1]

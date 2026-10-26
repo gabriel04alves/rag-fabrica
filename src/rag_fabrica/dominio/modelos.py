@@ -404,4 +404,7 @@ class Consulta:
     chamadas: int | None = None
     instrucoes_hash: str | None = None
     marcas_gerais: int | None = None  # marcas [geral] da resposta (ADR-0026)
+    # Desde a SPEC-044: o ramo que a pergunta nomeia e onde estava o conteúdo.
+    ramo: str | None = None
+    ramo_situacao: str | None = None  # uma `SituacaoRamo`
     etapas: list["Etapa"] = field(default_factory=list)

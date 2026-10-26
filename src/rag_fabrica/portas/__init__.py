@@ -154,13 +154,15 @@ class IndiceVetorial(Protocol):
         k: int,
         documentos: Sequence[int] | None = None,
         tipos: Sequence[TipoFonte] | None = None,
+        ramo: str | None = None,
     ) -> list[Trecho]:
         """Os k trechos mais próximos, em ordem crescente de distância cosseno.
 
         Com `documentos`, só os chunks desses documentos (RF04): a collection de
         documentos é uma só, e o projeto da conversa escolhe quais valem. Com
         `tipos`, só os chunks desses tipos de fonte: a busca por classe de cada
-        especialista (SPEC-039).
+        especialista (SPEC-039). Com `ramo`, os chunks de arquivo precisam
+        trazê-lo em `ramos`; os outros tipos não guardam ramo e passam (SPEC-044).
         """
         ...
 

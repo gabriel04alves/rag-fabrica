@@ -85,7 +85,7 @@ class EstrategiaMultiagente:
         proximos: list[Trecho] = []
         for tarefa in plano.tarefas:
             evidencia, achados = self._ferramentas.buscar(
-                tarefa.papel, tarefa.subpergunta, pedido.escopo, pedido.documentos, pedido.perfil
+                tarefa.papel, tarefa.subpergunta, pedido.escopo, pedido.documentos, pedido.perfil, pedido.ramo
             )
             evidencias[tarefa.papel] = fontes.acrescentar(evidencia)
             proximos += achados
@@ -108,7 +108,7 @@ class EstrategiaMultiagente:
 
         acionados = {t.papel for t in plano.tarefas}
         mapa = (
-            fontes.acrescentar(self._ferramentas.mapa(pedido.escopo))
+            fontes.acrescentar(self._ferramentas.mapa(pedido.escopo, pedido.ramo))
             if plano.mapa or PapelAgente.CODIGO in acionados
             else []
         )
@@ -125,6 +125,7 @@ class EstrategiaMultiagente:
                 tuple(evidencias[tarefa.papel]),
                 tuple(par for par in contextos.get(tarefa.papel, []) if par not in evidencias[tarefa.papel]),
                 _autores_de_outros(evidencias, tarefa.papel) if tarefa.papel is PapelAgente.AUTORIA else (),
+                pedido.ramo,
             )
             for tarefa in plano.tarefas
         ]
@@ -151,6 +152,7 @@ class EstrategiaMultiagente:
             temperatura,
             mapa=mapa if plano.mapa else (),
             segredo_na_pergunta=segredo,
+            ramo=pedido.ramo,
         )
         if not composta:
             registro.veredito = SituacaoVeredito.NAO_VERIFICADA.value
@@ -159,7 +161,7 @@ class EstrategiaMultiagente:
 
         def buscar(tarefa: TarefaAgente) -> list[tuple[int, Trecho]]:
             evidencia, _ = self._ferramentas.buscar(
-                tarefa.papel, tarefa.subpergunta, pedido.escopo, pedido.documentos, pedido.perfil
+                tarefa.papel, tarefa.subpergunta, pedido.escopo, pedido.documentos, pedido.perfil, pedido.ramo
             )
             novos = [t for t in evidencia if t.chunk not in {r.chunk for r in registro.trechos}]
             registro.trechos = registro.trechos + novos

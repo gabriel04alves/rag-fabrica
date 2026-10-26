@@ -163,3 +163,15 @@ def test_consulta_do_modo_simples_fica_sem_plano_e_sem_agente(catalogo, tmp_path
 
     assert linha["plano"] is None and linha["modo"] is None
     assert "agente" not in linha["ativos"]
+
+
+def test_registra_o_ramo_pedido_e_a_situacao(catalogo, tmp_path):
+    """Migração 019: o ramo que a pergunta nomeia e onde estava o conteúdo (SPEC-044)."""
+    com_ramo = catalogo.registrar_consulta(_consulta("O que tem na dev?", ramo="dev", ramo_situacao="em_outro_ramo"))
+    sem_ramo = catalogo.registrar_consulta(_consulta("Onde?"))
+
+    with sqlite3.connect(tmp_path / "catalogo.db") as conexao:
+        linhas = conexao.execute(
+            "SELECT ramo, ramo_situacao FROM consultas WHERE id IN (?, ?) ORDER BY id", (com_ramo, sem_ramo)
+        ).fetchall()
+    assert linhas == [("dev", "em_outro_ramo"), (None, None)]

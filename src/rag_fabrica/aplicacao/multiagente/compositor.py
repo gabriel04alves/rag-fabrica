@@ -39,6 +39,7 @@ def compor(
     temperatura: float,
     mapa: Sequence[tuple[int, Trecho]] = (),
     segredo_na_pergunta: bool = False,
+    ramo: str | None = None,
 ) -> tuple[str, bool]:
     """O texto da resposta e se o compositor o escreveu; falso quando são as partes prontas."""
     prontas = [(p.papel, p.analise) for p in partes if p.analise]
@@ -48,7 +49,7 @@ def compor(
             PapelAgente.COMPOSITOR,
             escolhido,
             instrucoes_compositor(estilo),
-            montar_composicao(pergunta, prontas, fontes, ramos_padrao, mapa, segredo_na_pergunta),
+            montar_composicao(pergunta, prontas, fontes, ramos_padrao, mapa, segredo_na_pergunta, ramo),
             temperatura,
             esforco=ESFORCO_POR_PAPEL[PapelAgente.COMPOSITOR],
             trechos=len(fontes),

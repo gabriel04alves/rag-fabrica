@@ -22,6 +22,16 @@ from rag_fabrica.aplicacao.chamadas import Chamadas
 from rag_fabrica.aplicacao.multiagente.ferramentas import Ferramentas
 from rag_fabrica.aplicacao.multiagente.fluxo import TETO_CHAMADAS, EstrategiaMultiagente
 from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA, montar_reescrita
+from rag_fabrica.aplicacao.ramos import (
+    aviso_em_outros,
+    aviso_falta_em,
+    aviso_inexistente,
+    aviso_sem_conteudo,
+    catalogo_de_ramos,
+    ramos_com_conteudo,
+    reconhecer,
+    sem_o_ramo,
+)
 from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.aplicacao.simples import (
     RESPOSTA_SEM_TRECHOS,
@@ -45,6 +55,7 @@ from rag_fabrica.dominio import (
 from rag_fabrica.dominio.agentes import Esforco, ModoResposta, PapelAgente, contar_marcas_gerais
 from rag_fabrica.dominio.autoria import SEM_CONTA
 from rag_fabrica.dominio.depuracao import TipoEvento
+from rag_fabrica.dominio.ramos import RamoReconhecido, SituacaoRamo, sem_ramo_no_texto
 from rag_fabrica.portas import (
     CadeiaModelos,
     Catalogo,
@@ -151,6 +162,7 @@ class Responder:
                 )
                 busca = " ".join(geracao.texto.split()) or pergunta
                 registro.reescrita = busca
+            reconhecido = reconhecer(pergunta, registro.reescrita, escopo)
             pedido = Pedido(
                 pergunta=pergunta,
                 busca=busca,
@@ -160,9 +172,13 @@ class Responder:
                 ramos_padrao=ramos_padrao,
                 historico=historico,
                 padrao=self._do_perfil(perfil),
+                ramo=reconhecido.nome if reconhecido and reconhecido.no_catalogo else None,
             )
             estrategia = self._multiagente if multiagente else self._simples
             resposta = estrategia(pedido, registro)
+            if reconhecido:
+                resposta = self._com_aviso_do_ramo(resposta, reconhecido, pedido, registro)
+                registro.avisar(TipoEvento.DECISAO, "Ramo", detalhe=f"{registro.ramo} · {registro.ramo_situacao}")
             if resposta.abstencao:
                 # Na via do limiar, os mais próximos mesmo acima dele: é onde a pergunta caiu.
                 resposta = _com_sugestao(resposta, registro.trechos or registro.proximos)
@@ -179,6 +195,35 @@ class Responder:
             registro.avisar(TipoEvento.FIM, "Fim", detalhe=f"{self._resumo(registro, inicio)} · {desfecho}")
         # O id liga o feedback do chat a esta linha de `consultas` (RF17).
         return replace(resposta, consulta_id=consulta_id)
+
+    def _com_aviso_do_ramo(
+        self, resposta: Resposta, reconhecido: RamoReconhecido, pedido: Pedido, registro: Registro
+    ) -> Resposta:
+        """Diz onde está o conteúdo do ramo pedido, sem chamar o LLM (RF14, SPEC-044).
+
+        Na abstenção, uma busca sem o filtro (só embedding e índice) diz em que
+        ramos o conteúdo aparece; a abstenção continua no registro.
+        """
+        registro.ramo = reconhecido.nome
+        if not reconhecido.no_catalogo:
+            registro.ramo_situacao = SituacaoRamo.INEXISTENTE
+            aviso = aviso_inexistente(reconhecido.nome, pedido.escopo)
+            return replace(resposta, texto=f"{aviso}\n\n{resposta.texto}")
+        texto = resposta.texto
+        if faltam := sem_o_ramo(reconhecido.nome, pedido.escopo):
+            texto = f"{aviso_falta_em(reconhecido.nome, faltam)}\n\n{texto}"
+        if not resposta.abstencao:
+            registro.ramo_situacao = SituacaoRamo.NO_RAMO
+            return replace(resposta, texto=texto)
+        busca = sem_ramo_no_texto(pedido.busca, reconhecido.nome)
+        evidencia, _ = self._simples.recuperar(busca, pedido.escopo, pedido.documentos, pedido.perfil)
+        if outros := ramos_com_conteudo(evidencia, reconhecido.nome, catalogo_de_ramos(pedido.escopo)):
+            registro.ramo_situacao = SituacaoRamo.EM_OUTRO_RAMO
+            aviso = aviso_em_outros(reconhecido.nome, outros)
+        else:
+            registro.ramo_situacao = SituacaoRamo.SEM_CONTEUDO
+            aviso = aviso_sem_conteudo(reconhecido.nome)
+        return replace(resposta, texto=f"{texto}\n\n{aviso}")
 
     def _resumo(self, registro: Registro, inicio: float) -> str:
         """O fim da pergunta no modo desenvolvedor; lê o relógio depois do registro, que não muda."""
@@ -236,6 +281,8 @@ class Responder:
                 chamadas=registro.chamadas.usadas,
                 instrucoes_hash=registro.instrucoes_hash,
                 marcas_gerais=contar_marcas_gerais(resposta.texto) if resposta else None,
+                ramo=registro.ramo,
+                ramo_situacao=registro.ramo_situacao,
                 etapas=[
                     replace(e, erro=sem_segredos(e.erro)) if e.erro else e for e in registro.chamadas.etapas
                 ],

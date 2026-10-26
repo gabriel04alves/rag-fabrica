@@ -60,6 +60,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 - **Como:** `st.chat_message` e `st.chat_input`, com as conversas na barra lateral. A conversa tem escopo fixo, e trocar o escopo abre conversa nova. A busca junta as collections do escopo com limite por repositório.
 - **Aceite:** uma pergunta de acompanhamento, como "e no frontend?", é respondida com o contexto da anterior.
+- **Ramo nomeado (SPEC-044):** se a pergunta, ou a reescrita com o histórico ("e na dev?"), nomeia um ramo do escopo, a busca de código e documentação fica nesse ramo, nos dois modos, e as citações levam o ramo quando ele não é o padrão. O reconhecimento fica no núcleo, não no orquestrador.
 - **Modo multiagente (SPEC-039, ADR-0025):** com `MODO_MULTIAGENTE=on`, um orquestrador planeja que especialistas acionar (código, documentação, porquê, autoria), cada um busca só na sua classe, com as próprias k vagas, um compositor junta as partes e um verificador confere antes da entrega, com teto de 9 chamadas ao LLM. O escopo continua o da conversa.
 
 ### RF07 — Markdown com mermaid
@@ -102,6 +103,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 - **Como:** duas vias, e `consultas.origem_abstencao` registra qual delas agiu. Pelo limiar: nenhum trecho fica abaixo do limiar de distância do perfil, e o LLM da resposta não é chamado. Pelo modelo: há trechos, mas não respondem, e o modelo abre a resposta com um marcador fixo pedido no prompt, na mesma chamada, sem chamada extra. A distância sozinha não separa a pergunta fora do escopo das legítimas (verificação da SPEC-007). Nas duas, a resposta diz que não encontrou, sem fontes, e sugere quem trabalhou na área, quando houver (SPEC-008).
 - **Aceite:** as perguntas sobre projeto inexistente recebem abstenção.
+- **Ramo nomeado (SPEC-044):** se o ramo pedido não tem evidência, a abstenção diz em que ramo o conteúdo aparece, ou que o ramo existe e não o tem, sem chamar o LLM. O ramo que nenhum repositório do escopo tem recebe um aviso no início, com os ramos de cada repositório, e a busca segue sem o filtro. `consultas.ramo` e `ramo_situacao` registram o caso.
 - **Modo multiagente (ADR-0026):** sem evidência abaixo do limiar em nenhuma classe (origem `limiar`) ou com todos os especialistas sem evidência (origem `modelo`), a resposta abre com "Não encontrei isso nos repositórios do escopo.", pode ensinar o conceito geral só com `[geral]`, sem fontes, e sugere quem trabalhou na área. `abstencao` e a origem ficam no registro como no modo simples.
 
 ### RF15 — Classificação na taxonomia

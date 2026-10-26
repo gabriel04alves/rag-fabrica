@@ -10,7 +10,7 @@ import math
 import re
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from rag_fabrica.aplicacao.chamadas import Chamadas
 from rag_fabrica.aplicacao.prompt import (
@@ -31,11 +31,13 @@ from rag_fabrica.dominio import (
     Projeto,
     RepositorioIndexado,
     Resposta,
+    TipoFonte,
     Trecho,
     separar_diagramas,
 )
 from rag_fabrica.dominio.agentes import Estilo, ModoResposta, PapelAgente
 from rag_fabrica.dominio.depuracao import EventoDepuracao, TipoEvento
+from rag_fabrica.dominio.ramos import sem_ramo_no_texto
 from rag_fabrica.portas import Embedder, IndiceVetorial, ModeloEscolhido
 
 RESPOSTA_SEM_TRECHOS = (
@@ -64,6 +66,8 @@ class Pedido:
     estilo: Estilo = Estilo.DIDATICO
     # O modelo do perfil, quando o nível de esforço não foi configurado.
     padrao: ModeloEscolhido | None = None
+    # O ramo do catálogo que a pergunta nomeia: a busca de arquivos fica nele (SPEC-044).
+    ramo: str | None = None
 
 
 @dataclass
@@ -81,6 +85,8 @@ class Registro:
     plano: dict | None = None
     veredito: str | None = None
     instrucoes_hash: str | None = None
+    ramo: str | None = None  # o ramo que a pergunta nomeia (SPEC-044)
+    ramo_situacao: str | None = None  # uma `SituacaoRamo`
 
     def avisar(self, tipo: TipoEvento, titulo: str, papel: PapelAgente | None = None, **campos) -> None:
         """Um passo para o modo desenvolvedor; sem observador, nada acontece (SPEC-039)."""
@@ -96,7 +102,7 @@ class EstrategiaSimples:
         assert pedido.padrao is not None
         registro.instrucoes_hash = HASH_SIMPLES
         registro.trechos, registro.proximos = self.recuperar(
-            pedido.busca, pedido.escopo, pedido.documentos, pedido.perfil
+            pedido.busca, pedido.escopo, pedido.documentos, pedido.perfil, pedido.ramo
         )
         registro.avisar(
             TipoEvento.BUSCA, "Busca",
@@ -112,7 +118,7 @@ class EstrategiaSimples:
                 origem_abstencao=OrigemAbstencao.LIMIAR,
             )
         # O registro fica na ordem da busca, que o MRR mede (SPEC-031).
-        mapas = self.mapas(pedido.escopo, registro.trechos)
+        mapas = self.mapas(pedido.escopo, registro.trechos, pedido.ramo)
         if mapas:
             registro.avisar(TipoEvento.BUSCA, "Mapa do repositório", detalhe="contexto, não evidência", trechos=tuple(mapas))
         contexto = em_ordem_cronologica(registro.trechos) + mapas
@@ -126,23 +132,28 @@ class EstrategiaSimples:
                 pedido.ramos_padrao,
                 pedido.historico,
                 segredo_na_pergunta=contem_segredo(pedido.pergunta),
+                ramo=pedido.ramo,
             ),
             pedido.perfil.parametros.temperatura,
             trechos=len(registro.trechos),
         )
         return abstencao_do_modelo(geracao.texto) or com_fontes(geracao.texto, contexto, pedido.ramos_padrao)
 
-    def mapas(self, escopo: Sequence[RepositorioIndexado], trechos: Sequence[Trecho]) -> list[Trecho]:
+    def mapas(
+        self, escopo: Sequence[RepositorioIndexado], trechos: Sequence[Trecho], ramo: str | None = None
+    ) -> list[Trecho]:
         """O mapa de cada repositório do escopo que a busca não trouxe (SPEC-038).
 
         Vai de antemão para o modelo situar a estrutura; não é evidência (a
         abstenção pelo limiar já passou) nem entra no registro da consulta, que
-        mede a busca (RF19). Sem distância: não veio da busca.
+        mede a busca (RF19). Sem distância: não veio da busca. O mapa é do ramo
+        padrão: com outro ramo pedido, fica fora, para o diagrama não misturar
+        ramos (SPEC-044).
         """
         recuperados = {t.chunk for t in trechos}
         return [
             Trecho(chunk, math.nan)
-            for repositorio in escopo
+            for repositorio in com_mapa(escopo, ramo)
             for chunk in self._indice.mapa(repositorio.colecao)
             if chunk not in recuperados
         ]
@@ -153,19 +164,57 @@ class EstrategiaSimples:
         escopo: Sequence[RepositorioIndexado],
         documentos: Sequence[Documento],
         perfil: Perfil,
+        ramo: str | None = None,
     ) -> tuple[list[Trecho], list[Trecho]]:
-        """Os trechos abaixo do limiar e, para a sugestão de autores, os mais próximos de todos."""
+        """Os trechos abaixo do limiar e, para a sugestão de autores, os mais próximos de todos.
+
+        Com `ramo`, os arquivos vêm só desse ramo e o citam (SPEC-044).
+        """
         k, limiar = perfil.parametros.top_k, perfil.parametros.limiar
-        vetor = self._embedder.embeddar_consulta(pergunta)
+        # Com o filtro, o nome do ramo não vai ao embedding: o ramo já está na busca.
+        vetor = self._embedder.embeddar_consulta(sem_ramo_no_texto(pergunta, ramo) if ramo else pergunta)
         # Top-k de cada collection; acima do limiar, o trecho não é evidência e
         # fica fora do contexto (RF14).
-        todos = [t for repositorio in escopo for t in self._indice.buscar(repositorio.colecao, vetor, k)]
+        todos = [
+            t for repositorio in escopo for t in self._indice.buscar(repositorio.colecao, vetor, k, ramo=ramo)
+        ]
+        if ramo:
+            todos = no_ramo(todos, ramo, escopo)
         # A collection de documentos é uma só; o filtro deixa só os do projeto.
         for colecao, ids in por_colecao(documentos).items():
             todos += self._indice.buscar(colecao, vetor, k, documentos=ids)
         origens = len(escopo) + (1 if documentos else 0)
         evidencia = juntar_trechos([t for t in todos if t.distancia <= limiar], k, origens)
         return evidencia, juntar_trechos(todos, k, origens)
+
+
+def no_ramo(trechos: Sequence[Trecho], ramo: str, escopo: Sequence[RepositorioIndexado]) -> list[Trecho]:
+    """O arquivo achado com o filtro cita o ramo pedido, na ponta dele (RF12, SPEC-044).
+
+    A versão está nesse ramo (o filtro conferiu `ramos`), com as mesmas linhas.
+    Sem a ponta conhecida, o trecho fica com o ramo que já citava. O mapa é do
+    ramo padrão: onde o ramo pedido não é o padrão, sai, para o diagrama não
+    misturar ramos.
+    """
+    pontas = {r.repositorio.nome_completo: {x.nome: x.sha for x in r.ramos} for r in escopo}
+    com_o_mapa = {r.repositorio.nome_completo for r in com_mapa(escopo, ramo)}
+    citados = []
+    for trecho in trechos:
+        chunk = trecho.chunk
+        if chunk.tipo_fonte is TipoFonte.MAPA and chunk.origem not in com_o_mapa:
+            continue
+        sha = pontas.get(chunk.origem, {}).get(ramo)
+        if chunk.tipo_fonte.e_arquivo and ramo in chunk.ramos and sha:
+            trecho = replace(trecho, chunk=replace(chunk, ramo=ramo, sha=sha))
+        citados.append(trecho)
+    return citados
+
+
+def com_mapa(escopo: Sequence[RepositorioIndexado], ramo: str | None) -> list[RepositorioIndexado]:
+    """Os repositórios cujo mapa vale: sem ramo pedido, todos; com ramo, onde ele é o padrão."""
+    if not ramo:
+        return list(escopo)
+    return [r for r in escopo if any(x.padrao and x.nome == ramo for x in r.ramos)]
 
 
 def abaixo_do_limiar(trechos: Sequence[Trecho], perfil: Perfil) -> str:
