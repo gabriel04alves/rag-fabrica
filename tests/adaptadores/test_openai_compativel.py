@@ -9,7 +9,7 @@ import pytest
 from rag_fabrica import portas
 from rag_fabrica.adaptadores.modelos import SeletorModelosFixo
 from rag_fabrica.adaptadores.openai_compativel import ErroProvedor, GeradorOpenAICompativel
-from rag_fabrica.dominio.agentes import Esforco
+from rag_fabrica.dominio.agentes import PapelAgente
 
 CHAVE = "gsk_chaveDeTesteQueNaoPodeVazar"
 
@@ -163,13 +163,13 @@ def test_sem_conexao_falha_com_mensagem():
 
 def test_cumpre_a_porta_e_o_seletor_tambem():
     gerador = GeradorOpenAICompativel("http://x/v1", None, "ollama")
-    escolhido = portas.ModeloEscolhido(gerador, "m", "ollama:m")
-    seletor = SeletorModelosFixo({Esforco.LEVE: escolhido})
+    cadeia = portas.CadeiaModelos((portas.ModeloEscolhido(gerador, "m", "ollama:m"),))
+    seletor = SeletorModelosFixo({PapelAgente.ORQUESTRADOR: cadeia})
 
     assert isinstance(gerador, portas.Gerador)
     assert isinstance(seletor, portas.SeletorModelos)
-    assert seletor.para(Esforco.LEVE) is escolhido
-    assert seletor.para(Esforco.FORTE) is None
+    assert seletor.para(PapelAgente.ORQUESTRADOR) is cadeia
+    assert seletor.para(PapelAgente.COMPOSITOR) is None
 
 
 @pytest.mark.integracao
@@ -181,7 +181,7 @@ def test_groq_de_verdade_em_json():
     config = carregar_configuracao()
     if not config.groq_api_key:
         pytest.skip("sem GROQ_API_KEY no .env")
-    leve = config.modelos.get(Esforco.LEVE)
+    leve = next(iter(config.modelos.get(PapelAgente.ORQUESTRADOR, ())), None)
     modelo = leve.split(":", 1)[1] if leve and leve.startswith("groq:") else "openai/gpt-oss-20b"
     gerador = GeradorOpenAICompativel(URL_GROQ, config.groq_api_key, "groq")
 
@@ -189,3 +189,26 @@ def test_groq_de_verdade_em_json():
 
     assert json.loads(geracao.texto) == {"ok": True}
     assert geracao.tokens_entrada
+
+
+def test_5xx_depois_das_repeticoes_e_provedor_indisponivel(servidor):
+    """A sobrecarga vira `ProvedorIndisponivel`, que o núcleo usa para cair na cadeia (SPEC-042)."""
+    s = servidor(lambda _: (503, {}, {}))
+
+    with pytest.raises(portas.ProvedorIndisponivel, match="503"):
+        GeradorOpenAICompativel(s.url, CHAVE, "groq", espera=lambda _: None).gerar("r", "c", "m", 0.0)
+
+
+def test_cota_diaria_e_provedor_indisponivel(servidor):
+    s = servidor(lambda _: (429, {}, {"Retry-After": "3600"}))
+
+    with pytest.raises(portas.ProvedorIndisponivel):
+        GeradorOpenAICompativel(s.url, CHAVE, "groq", espera=lambda _: None).gerar("r", "c", "m", 0.0)
+
+
+def test_erro_nao_temporario_nao_e_provedor_indisponivel(servidor):
+    s = servidor(lambda _: (400, {}, {}))
+
+    with pytest.raises(ErroProvedor) as erro:
+        GeradorOpenAICompativel(s.url, CHAVE, "groq").gerar("r", "c", "m", 0.0)
+    assert not isinstance(erro.value, portas.ProvedorIndisponivel)

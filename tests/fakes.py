@@ -651,13 +651,13 @@ class ExtratorFalso:
 
 
 class SeletorFalso:
-    """O mapa esforço → modelo; o nível ausente usa o modelo do perfil."""
+    """O mapa papel → cadeia de modelos; o papel ausente usa o modelo do perfil."""
 
     def __init__(self, escolhas: dict | None = None):
         self.escolhas = escolhas or {}
 
-    def para(self, esforco):
-        return self.escolhas.get(esforco)
+    def para(self, papel):
+        return self.escolhas.get(papel)
 
 
 class ObservadorFalso:

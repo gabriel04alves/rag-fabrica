@@ -1,16 +1,16 @@
-"""O modelo de cada nível de esforço, montado pela composição (SPEC-039, ADR-0025)."""
+"""A cadeia de modelos de cada papel, montada pela composição (SPEC-042, ADR-0028)."""
 
 from collections.abc import Mapping
 
-from rag_fabrica.dominio.agentes import Esforco
-from rag_fabrica.portas import ModeloEscolhido
+from rag_fabrica.dominio.agentes import PapelAgente
+from rag_fabrica.portas import CadeiaModelos
 
 
 class SeletorModelosFixo:
-    """O mapa do `.env`; a SPEC-026 o leva para o perfil, com a cadeia de fallback."""
+    """O mapa do `.env`; a SPEC-026 o leva para o perfil versionado."""
 
-    def __init__(self, escolhas: Mapping[Esforco, ModeloEscolhido]):
-        self._escolhas = dict(escolhas)
+    def __init__(self, cadeias: Mapping[PapelAgente, CadeiaModelos]):
+        self._cadeias = dict(cadeias)
 
-    def para(self, esforco: Esforco) -> ModeloEscolhido | None:
-        return self._escolhas.get(esforco)
+    def para(self, papel: PapelAgente) -> CadeiaModelos | None:
+        return self._cadeias.get(papel)

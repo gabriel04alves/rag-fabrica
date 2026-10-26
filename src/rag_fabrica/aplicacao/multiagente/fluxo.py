@@ -31,7 +31,6 @@ from rag_fabrica.aplicacao.segredos import contem_segredo
 from rag_fabrica.aplicacao.simples import EstrategiaSimples, Pedido, Registro, abaixo_do_limiar, com_fontes
 from rag_fabrica.dominio import OrigemAbstencao, Resposta, Trecho
 from rag_fabrica.dominio.agentes import (
-    ESFORCO_POR_PAPEL,
     Estilo,
     ModoResposta,
     PapelAgente,
@@ -42,7 +41,7 @@ from rag_fabrica.dominio.agentes import (
 )
 from rag_fabrica.dominio.autoria import SEM_CONTA
 from rag_fabrica.dominio.depuracao import TipoEvento
-from rag_fabrica.portas import ModeloEscolhido, SeletorModelos
+from rag_fabrica.portas import CadeiaModelos, ModeloEscolhido, SeletorModelos
 
 # Reescrita, orquestrador, quatro especialistas, compositor, verificador e uma revalidação.
 TETO_CHAMADAS = 9
@@ -191,8 +190,8 @@ class EstrategiaMultiagente:
         return com_fontes(verificacao.texto, fontes.trechos, pedido.ramos_padrao)
 
     def _escolhedor(self, pedido: Pedido):
-        def escolher(papel: PapelAgente) -> ModeloEscolhido:
-            escolhido = self._seletor.para(ESFORCO_POR_PAPEL[papel]) if self._seletor else None
+        def escolher(papel: PapelAgente) -> CadeiaModelos | ModeloEscolhido:
+            escolhido = self._seletor.para(papel) if self._seletor else None
             assert pedido.padrao is not None
             return escolhido or pedido.padrao
 

@@ -14,6 +14,7 @@ from collections.abc import Callable
 from typing import Any
 
 from rag_fabrica.dominio import Geracao
+from rag_fabrica.portas import ProvedorIndisponivel
 
 URL_GROQ = "https://api.groq.com/openai/v1"
 URL_OLLAMA = "http://localhost:11434/v1"
@@ -28,6 +29,10 @@ FOLGA_COTA = 1.0
 
 class ErroProvedor(RuntimeError):
     pass
+
+
+class ErroProvedorIndisponivel(ErroProvedor, ProvedorIndisponivel):
+    """Sobrecarga ou cota depois das repetições: o núcleo tenta o próximo modelo (SPEC-042)."""
 
 
 class _Temporario(Exception):
@@ -81,7 +86,7 @@ class GeradorOpenAICompativel:
             except _Temporario as temporario:
                 espera = temporario.espera if temporario.status == 429 else float(2**tentativa)
                 if espera is None or tentativa == TENTATIVAS - 1:
-                    raise ErroProvedor(
+                    raise ErroProvedorIndisponivel(
                         f"{self._provedor} respondeu {temporario.status} ao gerar com {modelo}"
                     ) from None
                 self._espera(espera)

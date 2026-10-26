@@ -44,7 +44,7 @@ from rag_fabrica.dominio import (
     UsuarioCadastrado,
     Visibilidade,
 )
-from rag_fabrica.dominio.agentes import Esforco
+from rag_fabrica.dominio.agentes import PapelAgente
 from rag_fabrica.dominio.depuracao import EventoDepuracao
 
 Vetor = list[float]
@@ -206,15 +206,39 @@ class ModeloEscolhido:
     identificador: str  # `provedor:modelo`, para o registro (RNF03)
 
 
-@runtime_checkable
-class SeletorModelos(Protocol):
-    """O modelo de cada nível de esforço, montado pela composição.
+class ProvedorIndisponivel(RuntimeError):
+    """O provedor não respondeu depois das repetições: sobrecarga (5xx), 429 ou cota diária.
 
-    A SPEC-026 acrescenta a cadeia de fallback; no futuro, o mapa por usuário.
+    Os adaptadores de geração a levantam; o núcleo então tenta o próximo
+    modelo da cadeia do papel (SPEC-042, ADR-0028). A mensagem leva o provedor,
+    o status e o modelo, nunca chave nem corpo da resposta (RNF05).
     """
 
-    def para(self, esforco: Esforco) -> ModeloEscolhido | None:
-        """`None` quando o nível não foi configurado: vale o modelo do perfil."""
+
+@dataclass(frozen=True)
+class CadeiaModelos:
+    """Os modelos de um papel, na ordem de tentativa (SPEC-042, ADR-0028)."""
+
+    modelos: tuple[ModeloEscolhido, ...]
+
+    def __post_init__(self):
+        if not self.modelos:
+            raise ValueError("A cadeia precisa de ao menos um modelo")
+
+    @property
+    def principal(self) -> ModeloEscolhido:
+        return self.modelos[0]
+
+
+@runtime_checkable
+class SeletorModelos(Protocol):
+    """A cadeia de modelos de cada papel, montada pela composição (SPEC-042, ADR-0028).
+
+    A SPEC-026 leva o mapa para o perfil versionado; no futuro, o mapa por usuário.
+    """
+
+    def para(self, papel: PapelAgente) -> CadeiaModelos | None:
+        """`None` quando nem o papel nem o seu nível foram configurados: vale o modelo do perfil."""
         ...
 
 

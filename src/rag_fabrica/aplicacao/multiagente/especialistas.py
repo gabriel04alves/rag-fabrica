@@ -85,8 +85,9 @@ def _analisar(
         )
     except OrcamentoEsgotado:
         return Parte(tarefa, SituacaoEtapa.ORCAMENTO, numerados)
-    except Exception:
+    except Exception as erro:
         # A falha já está na etapa; os outros especialistas seguem.
+        chamadas.propagar_sobrecarga(erro)
         return Parte(tarefa, SituacaoEtapa.FALHA, numerados)
     texto = geracao.texto.strip()
     if texto.startswith(MARCADOR_ABSTENCAO):

@@ -53,8 +53,9 @@ def compor(
             esforco=ESFORCO_POR_PAPEL[PapelAgente.COMPOSITOR],
             trechos=len(fontes),
         )
-    except Exception:
+    except Exception as erro:
         # Falha ou orçamento esgotado, já na etapa: as partes saem como estão.
+        chamadas.propagar_sobrecarga(erro)
         return partes_prontas(prontas), False
     return geracao.texto.strip(), True
 
@@ -81,7 +82,8 @@ def compor_sem_evidencia(
             temperatura,
             esforco=ESFORCO_POR_PAPEL[PapelAgente.COMPOSITOR],
         )
-    except Exception:
+    except Exception as erro:
+        chamadas.propagar_sobrecarga(erro)
         return ABERTURA_SEM_EVIDENCIA
     texto = _NUMERO.sub("", geracao.texto).strip()
     return f"{ABERTURA_SEM_EVIDENCIA}\n\n{texto}" if texto else ABERTURA_SEM_EVIDENCIA
