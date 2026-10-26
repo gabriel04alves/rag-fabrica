@@ -3,7 +3,7 @@
 - **Status:** Em andamento (2026-10-26)
 - **Tipo:** feat
 - **Requisitos:** RF06, RF12, RF14, RNF03; toca RF07
-- **CBBs:** B2, C1
+- **CBBs:** B2 (lê os `ramos` que a captura de todos os ramos, C1, já guarda: ADR-0017)
 - **ADRs relacionados:** [ADR-0017](../../adr/0017-ingerir-todos-os-ramos.md), [ADR-0025](../../adr/0025-modo-multiagente-implementacao-propria.md) (Proposto)
 - **Depende de:** SPEC-024, SPEC-039
 - **Marco:** Lapidação do RAG agêntico (2026-10-28)
@@ -132,7 +132,26 @@ Observação para o `/revisar`: no modo simples, as mesmas perguntas não trazem
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-10-26, commit `bf3e3bc`**, com a skill `tcc-rag-fabrica` (contexto acadêmico, requisitos, decisões e avaliação).
+
+- **CBB:** B2 (métodos habilitadores: chat, citação e abstenção). A entrega lê os `ramos` que a captura (C1, ADR-0017) já guarda e não muda a captura.
+- **Objetivo:** 4 (recuperação em linguagem natural, com citação e proveniência), na etapa de projeto e demonstração da DSR.
+- **Sem ressalva:** RAG e não agente (o aviso é montado pelo núcleo, sem LLM; a busca extra só usa embedding e Chroma; 2 chamadas no simples e teto de 9 no agêntico); avaliação pelo mesmo `responder` (RF19); reprodutibilidade (`consultas.ramo`, `ramo_situacao`, ponta do ramo no SHA citado) e segredos mascarados no registro; nada do "Fora do escopo"; dentro do marco de 2026-10-28.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| Nenhuma pergunta do golden nomeia um ramo: o filtro fica sem número na avaliação | Registrar como pendência | `pendencias.md`, "Pergunta sobre ramo no golden" (para o `/plano 004`) |
+| Com ramo nomeado, os A3 não são filtrados e, no modo simples, ocupam o top-k (só PRs e commits na verificação) | Registrar como pendência | `pendencias.md`, "A3 e o ramo nomeado no modo simples" (decidir depois da avaliação, junto da SPEC-043) |
+| A spec citava B2 e C1, mas a entrega não toca captura | Ajustar: só B2, com o C1 como origem do dado | Cabeçalho da spec e linha do roadmap |
+| O RF07 da skill ainda descrevia o gatilho `TERMOS_DIAGRAMA`, removido na SPEC-038 | Atualizar agora | `.claude/skills/tcc-rag-fabrica/references/requisitos.md` |
+
+### Para o texto
+
+- **Cap. 4, decisão de projeto:** o ramo é metadado de filtro, não texto da busca. O passo manual mostrou que a palavra "dev" na pergunta puxava `.devcontainer/devcontainer.json` para o primeiro lugar no embedding (consultas 3 e 5, distância 0,319 e 0,327). Com o filtro no metadado e o nome fora do texto do embedding, a busca passa a abrir pelo código do ramo (`core/dataframe_manager.py`, `home.py`). É um exemplo concreto do limite da semelhança vetorial com identificadores, que justifica o filtro estruturado.
+- **Cap. 4, abstenção (RF14):** o aviso de onde o conteúdo está é montado por regras, sem chamada ao LLM, e o registro continua marcando a abstenção. A abstenção fica informativa sem gerar texto que o modelo poderia inventar.
+- **Cap. 4, reconhecimento no núcleo:** o ramo é reconhecido por regras (catálogo da última ingestão, pista antes do nome simples), não pelo orquestrador, como o escopo; nenhum agente escolhe onde buscar (ADR-0025).
+- **Pergunta da banca que a entrega abre:** "e se a pergunta nomear o ramo por engano ou com uma palavra comum?". Resposta: a pista obrigatória para nomes simples, o aviso do ramo inexistente com a lista de ramos e o evento "Ramo" no modo desenvolvedor, além de `consultas.ramo_situacao` para auditar.
+- **Limitação a declarar:** issues, PRs e commits não guardam ramo; o filtro age só sobre código e documentação (SPEC-043 e pendência acima).
 
 ## Desvios e notas
 
