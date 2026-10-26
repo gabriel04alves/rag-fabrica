@@ -90,7 +90,7 @@ Cada tarefa é um commit e tem teste.
 
 - [x] 1. Domínio: `dominio/ramos.py` (normalizar, reconhecer com a pista, nomes de integração) e `TipoFonte.tem_ramos`.
 - [x] 2. Porta e adaptadores: `IndiceVetorial.buscar(..., ramo=None)`, `IndiceChroma` com `$or` entre `ramos $contains` e os tipos sem ramos, `IndiceFalso`; teste do Chroma em `tmp_path`.
-- [ ] 3. Recuperação nos dois modos: ramo no `Pedido`, `recuperar` e `Ferramentas.buscar` filtram, o trecho de arquivo passa a citar o ramo pedido e a ponta dele, e o mapa sai com o ramo pedido fora do padrão.
+- [x] 3. Recuperação nos dois modos: ramo no `Pedido`, `recuperar` e `Ferramentas.buscar` filtram, o trecho de arquivo passa a citar o ramo pedido e a ponta dele, e o mapa sai com o ramo pedido fora do padrão.
 - [ ] 4. Reconhecimento no `Responder` (pergunta e reescrita), regra na `INSTRUCOES_REESCRITA` e nota no conteúdo do prompt simples e do multiagente.
 - [ ] 5. Aviso: onde o conteúdo está, ramo sem conteúdo e ramo inexistente, montado no núcleo; abstenção mantida no registro.
 - [ ] 6. Registro: migração 019, `Consulta.ramo` e `ramo_situacao`, SQLite e evento "Ramo" no modo desenvolvedor.
@@ -116,3 +116,4 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - Tarefa 1 (2026-10-26): `TipoFonte.tem_ramos` não entrou: `TipoFonte.e_arquivo` já é exatamente `codigo` e `doc`, e o filtro usa ela. A situação do ramo (`SituacaoRamo`) e o `RamoReconhecido` ficam em `dominio/ramos.py`.
 - Tarefa 1 (2026-10-26): o ramo fora do catálogo só é reconhecido depois de `ramo` ou `branch` quando o nome está entre crases, tem `/`, `-`, `_` ou dígito, ou é um nome de integração; com `origin/` em qualquer lugar; ou como nome de integração com pista (`na develop`). Uma palavra qualquer depois de `ramo` ("qual o ramo padrão?", "qual ramo tem o login?") não vira ramo inexistente.
 - Tarefa 2 (2026-10-26): no Chroma 1.5.9, o filtro `{"$or": [{"ramos": {"$contains": ramo}}, {"tipo_fonte": {"$nin": ["codigo", "doc"]}}]}` funciona dentro do `$and` com `tipo_fonte` e `documento_id`; o mesmo teste roda contra o `IndiceChroma` em `tmp_path` e o `IndiceFalso`.
+- Tarefa 3 (2026-10-26): o mapa que a própria busca traz (o especialista de código busca `codigo` e `mapa`) continua passando pelo filtro, como o Plano diz para os tipos sem ramos; só o mapa de contexto sai com o ramo pedido fora do padrão.

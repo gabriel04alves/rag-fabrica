@@ -338,7 +338,7 @@ def test_contexto_vai_em_ordem_cronologica_e_o_registro_na_ordem_da_busca(ambien
     pr = _a3("pull/8", TipoFonte.PR, "2024-05-15", 0.1)
     linha = _a3("linha-do-tempo/2023-11/2024-06", TipoFonte.LINHA_DO_TEMPO, "2023-11-01", 0.2)
     commit = _a3("commit/abc1234", TipoFonte.COMMIT, "2024-01-10", 0.3)
-    monkeypatch.setattr(indice, "buscar", lambda colecao, vetor, k, documentos=None: [pr, linha, commit])
+    monkeypatch.setattr(indice, "buscar", lambda colecao, vetor, k, documentos=None, ramo=None: [pr, linha, commit])
 
     resposta = caso(USUARIO, "Qual o histórico do projeto?", catalogo.listar_repositorios())
 
