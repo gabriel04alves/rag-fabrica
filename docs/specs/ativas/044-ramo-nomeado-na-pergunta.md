@@ -25,16 +25,16 @@ Veio da divisão da SPEC-043 no roadmap de 2026-10-25 (segundo). Corrige a limit
 
 ## Pronto quando
 
-- [ ] O nome oficial do ramo é normalizado num ponto só do núcleo: `origin/dev`, `DEV` e `dev` são reconhecidos como o mesmo ramo, e toda saída (rótulo, texto, registro, mensagem de ausência) mostra o nome como no GitHub, com a caixa original (teste).
-- [ ] Se a pergunta nomeia um ramo do catálogo do escopo, a busca de código e de documentação fica restrita aos chunks que trazem esse ramo em `ramos`, no modo simples e no agêntico (teste com o índice falso e com o Chroma real em `tmp_path`).
-- [ ] A resposta descreve o que o ramo tem, com as citações rotuladas pelo ramo quando ele não é o padrão (RF12; teste).
-- [ ] Se o ramo nomeado não tem evidência abaixo do limiar, a resposta diz em que ramo o conteúdo existe, ou que o ramo existe e não tem o conteúdo, em vez de só se abster. O registro continua marcando abstenção quando não há evidência no ramo (RF14; teste).
-- [ ] Se a pergunta nomeia um ramo que nenhum repositório do escopo tem ("ramo X", "branch X" ou um nome de integração conhecido, como `develop`), a resposta abre dizendo que o ramo não existe e lista os ramos do repositório, e a busca segue sem o filtro (teste).
-- [ ] A pergunta reescrita com o histórico ("e na dev?") também reconhece o ramo (teste).
-- [ ] A consulta registra o ramo reconhecido e a situação (no ramo, em outro ramo, sem conteúdo, inexistente) (RNF03; teste e migração).
+- [x] O nome oficial do ramo é normalizado num ponto só do núcleo: `origin/dev`, `DEV` e `dev` são reconhecidos como o mesmo ramo, e toda saída (rótulo, texto, registro, mensagem de ausência) mostra o nome como no GitHub, com a caixa original (teste).
+- [x] Se a pergunta nomeia um ramo do catálogo do escopo, a busca de código e de documentação fica restrita aos chunks que trazem esse ramo em `ramos`, no modo simples e no agêntico (teste com o índice falso e com o Chroma real em `tmp_path`).
+- [x] A resposta descreve o que o ramo tem, com as citações rotuladas pelo ramo quando ele não é o padrão (RF12; teste).
+- [x] Se o ramo nomeado não tem evidência abaixo do limiar, a resposta diz em que ramo o conteúdo existe, ou que o ramo existe e não tem o conteúdo, em vez de só se abster. O registro continua marcando abstenção quando não há evidência no ramo (RF14; teste).
+- [x] Se a pergunta nomeia um ramo que nenhum repositório do escopo tem ("ramo X", "branch X" ou um nome de integração conhecido, como `develop`), a resposta abre dizendo que o ramo não existe e lista os ramos do repositório, e a busca segue sem o filtro (teste).
+- [x] A pergunta reescrita com o histórico ("e na dev?") também reconhece o ramo (teste).
+- [x] A consulta registra o ramo reconhecido e a situação (no ramo, em outro ramo, sem conteúdo, inexistente) (RNF03; teste e migração).
 - [ ] Passo manual no `fabricaTransparencia`: "O que já tem desenvolvido na dev do repo?" e "Desenhe um diagrama do projeto com base no que está rodando na dev" descrevem o conteúdo do `dev`, com citações; uma pergunta sobre um ramo inexistente recebe o aviso.
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -98,7 +98,27 @@ Cada tarefa é um commit e tem teste.
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**2026-10-26, commit `189af25`.** No Windows, com `PYTHONUTF8=1` (ver `aprendizados` e a memória do ambiente).
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Normalização do nome | `tests/dominio/test_ramo_nomeado.py` (29 testes) | Passou |
+| Filtro nos dois modos | `test_chroma.py -k ramo` (Chroma em `tmp_path` e `IndiceFalso`, 5), `test_ramo_recuperacao.py` (6), `test_ramo_responder.py` (simples e multiagente) | Passou |
+| Citação rotulada pelo ramo | `test_arquivo_achado_no_filtro_cita_o_ramo_pedido_e_a_ponta_dele`, `test_simples_busca_no_ramo_da_pergunta_e_avisa_o_modelo` | Passou |
+| Aviso sem evidência, abstenção mantida | `test_conteudo_so_em_outro_ramo_diz_onde_ele_esta`, `test_ramo_sem_o_conteudo_diz_que_o_ramo_existe`, `test_multiagente_sem_evidencia_no_ramo_tambem_avisa` | Passou |
+| Ramo inexistente | `test_ramo_inexistente_abre_com_o_aviso_e_busca_sem_filtro`, `test_escopo_com_repositorio_sem_o_ramo_avisa_quais` | Passou |
+| Reescrita com histórico | `test_reescrita_com_historico_tambem_reconhece_o_ramo` | Passou |
+| Registro (migração 019) | `test_registra_o_ramo_pedido_e_a_situacao`, `test_registro_guarda_o_ramo_e_a_situacao` (4 situações), `user_version` 19 em `test_sqlite.py` | Passou |
+| Passo manual no `fabricaTransparencia` | humano, no app, nos dois modos ([roteiro](../../testes-manuais/044-ramo-nomeado.md)) | **Falhou** em parte: "só nas perguntas sobre dev o modelo confunde com dev container; de resto deu certo". O aviso da `develop` e o restante passaram |
+| `uv run lint-imports` | comando | Passou: 9 contratos |
+| Testes | `uv run pytest` | Passou: 1.170; as 5 falhas são de ambiente do Windows e também falham na base `94e0b20` (2 de link simbólico em `test_git.py`, 3 do lançador em `test_servidor.py`) |
+
+```text
+5 failed, 1170 passed, 4 deselected, 8 warnings in 286.01s (0:04:46)
+Contracts: 9 kept, 0 broken.
+```
+
+Pista para o `/implementar`, não conferida: a busca ainda leva o nome do ramo no texto ("na dev"), e o embedding pode puxar arquivos de `.devcontainer` dentro do próprio ramo. Uma correção possível é tirar o nome do ramo do texto que vai ao embedding quando o filtro já está ativo.
 
 ## Revisão acadêmica
 
