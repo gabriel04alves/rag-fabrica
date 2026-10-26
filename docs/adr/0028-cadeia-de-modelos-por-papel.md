@@ -3,7 +3,7 @@
 - **Status:** Proposto
 - **Data:** 2026-10-25
 - **Requisitos:** RF19, RNF02, RNF03, RNF05, RNF09
-- **Origem:** [SPEC-042](../specs/ativas/042-modelos-por-agente.md), depois da sobrecarga da Gemini no uso do modo multiagente (SPEC-039)
+- **Origem:** [SPEC-042](../specs/finalizadas/042-modelos-por-agente.md), depois da sobrecarga da Gemini no uso do modo multiagente (SPEC-039)
 - **Altera:** [ADR-0018](0018-geracao-com-fallback-entre-provedores.md) (Proposto), na parte de onde a cadeia fica; refina o [ADR-0025](0025-modo-multiagente-implementacao-propria.md) (Proposto), no esforço por papel e na contagem do teto
 
 ## Contexto
