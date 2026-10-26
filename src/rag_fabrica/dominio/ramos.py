@@ -93,3 +93,19 @@ def _sem_prefixo(nome: str) -> str:
         if nome.lower().startswith(prefixo):
             nome = nome[len(prefixo) :]
     return nome
+
+
+def sem_ramo_no_texto(texto: str, ramo: str) -> str:
+    """O texto da busca sem o nome do ramo e a pista dele ("na dev", "no ramo dev").
+
+    Com o filtro ativo, o ramo já está na busca; no embedding, a palavra puxa
+    arquivos com o nome parecido, como `.devcontainer` (verificação da SPEC-044).
+    Se não sobra nada além do ramo, o texto fica como veio.
+    """
+    padrao = re.compile(
+        rf"\s*(?:\b(?:na|no|nas|nos|da|do|em)\s+)?(?:\b(?:ramo|branch)\s+)?`?{_ANTES}{_PREFIXO}?"
+        rf"{re.escape(_sem_prefixo(ramo))}{_DEPOIS}`?",
+        re.IGNORECASE,
+    )
+    limpo = re.sub(r"\s+([?.!,;:])", r"\1", " ".join(padrao.sub(" ", texto).split()))
+    return limpo if re.search(r"\w", limpo) else texto

@@ -37,6 +37,7 @@ from rag_fabrica.dominio import (
 )
 from rag_fabrica.dominio.agentes import Estilo, ModoResposta, PapelAgente
 from rag_fabrica.dominio.depuracao import EventoDepuracao, TipoEvento
+from rag_fabrica.dominio.ramos import sem_ramo_no_texto
 from rag_fabrica.portas import Embedder, IndiceVetorial, ModeloEscolhido
 
 RESPOSTA_SEM_TRECHOS = (
@@ -170,7 +171,8 @@ class EstrategiaSimples:
         Com `ramo`, os arquivos vêm só desse ramo e o citam (SPEC-044).
         """
         k, limiar = perfil.parametros.top_k, perfil.parametros.limiar
-        vetor = self._embedder.embeddar_consulta(pergunta)
+        # Com o filtro, o nome do ramo não vai ao embedding: o ramo já está na busca.
+        vetor = self._embedder.embeddar_consulta(sem_ramo_no_texto(pergunta, ramo) if ramo else pergunta)
         # Top-k de cada collection; acima do limiar, o trecho não é evidência e
         # fica fora do contexto (RF14).
         todos = [

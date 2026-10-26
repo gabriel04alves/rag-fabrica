@@ -11,6 +11,7 @@ from dataclasses import replace
 from rag_fabrica.aplicacao.simples import com_mapa, juntar_trechos, no_ramo, por_colecao
 from rag_fabrica.dominio import Chunk, Documento, Perfil, RepositorioIndexado, TipoFonte, Trecho
 from rag_fabrica.dominio.agentes import ESPECIALIDADES, PapelAgente
+from rag_fabrica.dominio.ramos import sem_ramo_no_texto
 from rag_fabrica.portas import Embedder, IndiceVetorial
 
 
@@ -38,7 +39,7 @@ class Ferramentas:
         k, limiar = perfil.parametros.top_k, perfil.parametros.limiar
         tipos = ESPECIALIDADES[papel]
         dos_repositorios = sorted(tipos - {TipoFonte.DOCUMENTO})
-        vetor = self._embedder.embeddar_consulta(subpergunta)
+        vetor = self._embedder.embeddar_consulta(sem_ramo_no_texto(subpergunta, ramo) if ramo else subpergunta)
         todos = []
         if dos_repositorios:
             todos = [

@@ -55,7 +55,7 @@ from rag_fabrica.dominio import (
 from rag_fabrica.dominio.agentes import Esforco, ModoResposta, PapelAgente, contar_marcas_gerais
 from rag_fabrica.dominio.autoria import SEM_CONTA
 from rag_fabrica.dominio.depuracao import TipoEvento
-from rag_fabrica.dominio.ramos import RamoReconhecido, SituacaoRamo
+from rag_fabrica.dominio.ramos import RamoReconhecido, SituacaoRamo, sem_ramo_no_texto
 from rag_fabrica.portas import (
     CadeiaModelos,
     Catalogo,
@@ -215,7 +215,8 @@ class Responder:
         if not resposta.abstencao:
             registro.ramo_situacao = SituacaoRamo.NO_RAMO
             return replace(resposta, texto=texto)
-        evidencia, _ = self._simples.recuperar(pedido.busca, pedido.escopo, pedido.documentos, pedido.perfil)
+        busca = sem_ramo_no_texto(pedido.busca, reconhecido.nome)
+        evidencia, _ = self._simples.recuperar(busca, pedido.escopo, pedido.documentos, pedido.perfil)
         if outros := ramos_com_conteudo(evidencia, reconhecido.nome, catalogo_de_ramos(pedido.escopo)):
             registro.ramo_situacao = SituacaoRamo.EM_OUTRO_RAMO
             aviso = aviso_em_outros(reconhecido.nome, outros)

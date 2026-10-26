@@ -90,3 +90,24 @@ def test_multiagente_busca_so_os_arquivos_do_ramo(ambiente):
     assert "src/antigo.py" not in {t.chunk.caminho for t in proximos}
     documentacao, _ = ferramentas.buscar(PapelAgente.DOCUMENTACAO, PERGUNTA, escopo, [], _perfil(), ramo="dev")
     assert [t.chunk.classe for t in documentacao] == [ClasseAtivo.DOCUMENTACAO]
+
+
+# A palavra do ramo puxava o `.devcontainer` para o topo (consultas 3 e 5 do passo manual).
+DEVCONTAINER = replace(
+    fakes.chunk(".devcontainer/devcontainer.json", "dev container docker python"),
+    ramos=("dev",), ramo="dev", blob="d1",
+)
+HOME = replace(fakes.chunk("home.py", "pagina inicial desenvolvido streamlit"), ramos=("dev",), ramo="dev", blob="h1")
+
+
+@pytest.mark.parametrize("modo", ["simples", "multiagente"])
+def test_nome_do_ramo_nao_vai_ao_embedding(modo):
+    embedder, indice = fakes.EmbedderFalso(), fakes.IndiceFalso()
+    escopo = [mundo.indexar(indice, embedder, [DEVCONTAINER, HOME])]
+    pergunta = "o que foi desenvolvido na dev"
+    if modo == "simples":
+        evidencia, _ = EstrategiaSimples(embedder, indice).recuperar(pergunta, escopo, [], _perfil(), ramo="dev")
+    else:
+        ferramentas = Ferramentas(embedder, indice)
+        evidencia, _ = ferramentas.buscar(PapelAgente.CODIGO, pergunta, escopo, [], _perfil(), ramo="dev")
+    assert evidencia[0].chunk.caminho == "home.py"

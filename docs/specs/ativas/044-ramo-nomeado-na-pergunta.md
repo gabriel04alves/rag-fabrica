@@ -95,6 +95,7 @@ Cada tarefa é um commit e tem teste.
 - [x] 5. Aviso: onde o conteúdo está, ramo sem conteúdo e ramo inexistente, montado no núcleo; abstenção mantida no registro.
 - [x] 6. Registro: migração 019, `Consulta.ramo` e `ramo_situacao`, SQLite e evento "Ramo" no modo desenvolvedor.
 - [x] 7. Docs: `visao-geral.md`, `requisitos/funcionais.md` (RF06, RF14), `aprendizados.md` se o Chroma surpreender, e o roteiro do passo manual em `docs/testes-manuais/`.
+- [x] 8. Correção da verificação: com o filtro ativo, o nome do ramo e a pista dele saem do texto que vai ao embedding (`sem_ramo_no_texto`), no modo simples, nos especialistas e na busca do aviso.
 
 ## Verificação
 
@@ -141,3 +142,4 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - Tarefa 4 (2026-10-26): o reconhecimento fica em `aplicacao/ramos.py` (`reconhecer`), que o `Responder` chama com a pergunta e a reescrita; o ramo do catálogo na pergunta vem antes do da reescrita. A nota do ramo (`nota_do_ramo`) entra no conteúdo do modo simples, dos especialistas e do compositor; as `INSTRUCOES` não mudam, a `INSTRUCOES_REESCRITA` ganhou a regra de manter o ramo (hash novo nos dois modos).
 - Tarefa 5 (2026-10-26): o aviso vai depois do texto da abstenção e antes de "Quem trabalhou na área"; o do ramo inexistente e o dos repositórios sem o ramo abrem a resposta. A busca sem filtro da abstenção é a do modo simples (`recuperar`), também no modo agêntico, e não entra em `consultas.trechos`. Os ramos listados no aviso de inexistente vão até 8 por repositório.
 - Tarefa 7 (2026-10-26): o Chroma não surpreendeu (o `$or` com `$nin` funcionou de primeira), então `aprendizados.md` não mudou. Sugestão para a SPEC-004: uma pergunta do golden que nomeia o `dev`, para a avaliação medir o filtro.
+- Tarefa 8 (2026-10-26), da verificação: no passo manual, as perguntas sobre o `dev` respondiam pelo `.devcontainer/devcontainer.json`. Nas consultas 3 e 5 do Compose, o filtro funcionou (todo o código veio do `dev`), mas esse arquivo ficou em primeiro entre os trechos de código (distância 0,319 e 0,327, à frente de `home.py`): a palavra "dev" da pergunta e das subperguntas do orquestrador ("no ramo dev") casava com o nome do arquivo no embedding. Com o filtro, o ramo já está na busca, e o nome sai do texto do embedding; o texto que fica no registro e no prompt não muda.

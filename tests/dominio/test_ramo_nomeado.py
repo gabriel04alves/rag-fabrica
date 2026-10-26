@@ -2,7 +2,7 @@
 
 import pytest
 
-from rag_fabrica.dominio.ramos import normalizar_ramo, reconhecer_ramo
+from rag_fabrica.dominio.ramos import normalizar_ramo, reconhecer_ramo, sem_ramo_no_texto
 
 CATALOGO = ("main", "dev", "feat/login", "docs", "Hotfix-12")
 
@@ -95,3 +95,23 @@ def test_palavra_comum_depois_de_ramo_nao_e_ramo(pergunta):
 def test_o_catalogo_vem_antes_do_nome_desconhecido():
     reconhecido = reconhecer_ramo("o que tem na develop e na dev?", CATALOGO)
     assert reconhecido is not None and (reconhecido.nome, reconhecido.no_catalogo) == ("dev", True)
+
+
+@pytest.mark.parametrize(
+    ("texto", "sem_ramo"),
+    [
+        ("O que já foi desenvolvido na dev do repo?", "O que já foi desenvolvido do repo?"),
+        ("Quais arquivos existem no ramo dev?", "Quais arquivos existem?"),
+        ("O que foi desenvolvido na branch DEV até agora?", "O que foi desenvolvido até agora?"),
+        ("diagrama do que roda em `origin/dev`", "diagrama do que roda"),
+        ("o que muda no ramo feat/login", "o que muda"),
+        ("Arquivos da devcontainer no dev", "Arquivos da devcontainer"),
+    ],
+)
+def test_tira_o_ramo_do_texto_da_busca(texto, sem_ramo):
+    """Com o filtro ativo, o nome do ramo não vai ao embedding (verificação da SPEC-044)."""
+    assert sem_ramo_no_texto(texto, "dev" if "login" not in texto else "feat/login") == sem_ramo
+
+
+def test_texto_so_com_o_ramo_fica_como_veio():
+    assert sem_ramo_no_texto("na dev?", "dev") == "na dev?"
