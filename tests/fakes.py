@@ -215,13 +215,14 @@ class IndiceFalso:
         chunks = [c for c, _ in self.colecoes.get(colecao, []) if c.tipo_fonte is tipo]
         return sorted(chunks, key=lambda c: c.linha_inicial)
 
-    def buscar(self, colecao, vetor, k, documentos=None, tipos=None, ramo=None) -> list[Trecho]:
+    def buscar(self, colecao, vetor, k, documentos=None, tipos=None, ramo=None, em_andamento=None) -> list[Trecho]:
         trechos = [
             Trecho(c, 1.0 - sum(a * b for a, b in zip(v, vetor, strict=True)))
             for c, v in self.colecoes.get(colecao, [])
             if (documentos is None or c.documento_id in documentos)
             and (tipos is None or c.tipo_fonte in tipos)
-            and (ramo is None or not c.tipo_fonte.e_arquivo or ramo in c.ramos)
+            and (ramo is None or not c.tipo_fonte.tem_ramo or ramo in c.ramos)
+            and (em_andamento is None or c.em_andamento is em_andamento)
         ]
         return sorted(trechos, key=lambda t: t.distancia)[:k]
 

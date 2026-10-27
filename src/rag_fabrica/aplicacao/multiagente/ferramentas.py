@@ -8,7 +8,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import replace
 
-from rag_fabrica.aplicacao.simples import com_mapa, juntar_trechos, no_ramo, por_colecao
+from rag_fabrica.aplicacao.simples import buscar_nos_repositorios, com_mapa, juntar_trechos, por_colecao
 from rag_fabrica.dominio import Chunk, Documento, Perfil, RepositorioIndexado, TipoFonte, Trecho
 from rag_fabrica.dominio.agentes import ESPECIALIDADES, PapelAgente
 from rag_fabrica.dominio.ramos import sem_ramo_no_texto
@@ -34,7 +34,8 @@ class Ferramentas:
         Cada especialista tem as suas k vagas: a classe não disputa com as
         outras (o diagnóstico da consulta 54). O limiar e a junção são os do
         modo simples (RF14, RF06). Com `ramo`, os arquivos vêm só desse ramo e o
-        citam (SPEC-044).
+        citam (SPEC-044); sem ele, o em andamento só entra sem arquivo do
+        principal ou da integração (SPEC-043).
         """
         k, limiar = perfil.parametros.top_k, perfil.parametros.limiar
         tipos = ESPECIALIDADES[papel]
@@ -42,13 +43,8 @@ class Ferramentas:
         vetor = self._embedder.embeddar_consulta(sem_ramo_no_texto(subpergunta, ramo) if ramo else subpergunta)
         todos = []
         if dos_repositorios:
-            todos = [
-                t
-                for repositorio in escopo
-                for t in self._indice.buscar(repositorio.colecao, vetor, k, tipos=dos_repositorios, ramo=ramo)
-            ]
-            if ramo:
-                todos = no_ramo(todos, ramo, escopo)
+            # Principal e integração primeiro, como no modo simples (SPEC-043).
+            todos = buscar_nos_repositorios(self._indice, escopo, vetor, k, limiar, dos_repositorios, ramo)
         com_documentos = TipoFonte.DOCUMENTO in tipos and bool(documentos)
         if com_documentos:
             for colecao, ids in por_colecao(documentos).items():

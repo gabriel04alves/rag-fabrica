@@ -8,6 +8,7 @@ import json
 import sqlite3
 from collections.abc import Sequence
 from contextlib import closing
+from dataclasses import replace
 from datetime import UTC, datetime
 from importlib import resources
 from pathlib import Path
@@ -17,6 +18,7 @@ from rag_fabrica.dominio import (
     Atividade,
     Chunk,
     ClasseAtivo,
+    ClasseRamo,
     Consentimento,
     Consulta,
     ConsultaRegistrada,
@@ -104,6 +106,12 @@ def _ramo(linha: sqlite3.Row) -> Ramo:
     return Ramo(linha["nome"], datetime.fromisoformat(linha["ultimo_commit"]), bool(linha["padrao"]), linha["sha"])
 
 
+def _ramo_indexado(linha: sqlite3.Row) -> Ramo:
+    """O ramo da última ingestão; o registrado antes da SPEC-043 vem sem classe."""
+    classe = ClasseRamo(linha["classe"]) if linha["classe"] else None
+    return replace(_ramo(linha), classe=classe, no_indice=bool(linha["no_indice"]))
+
+
 def _atividades_json(atividades: dict[str, Atividade]) -> str:
     return json.dumps(
         {p: {"commits": a.commits, "contribuidores": a.contribuidores} for p, a in atividades.items()}
@@ -140,9 +148,17 @@ class CatalogoSqlite(_Banco):
             repositorio_id = _id_repositorio(conexao, indexado.repositorio)
             conexao.execute("DELETE FROM repositorios_ramos WHERE repositorio_id = ?", (repositorio_id,))
             conexao.executemany(
-                "INSERT INTO repositorios_ramos VALUES (?, ?, ?, ?, ?)",
+                "INSERT INTO repositorios_ramos VALUES (?, ?, ?, ?, ?, ?, ?)",
                 [
-                    (repositorio_id, r.nome, r.sha, r.ultimo_commit.isoformat(), int(r.padrao))
+                    (
+                        repositorio_id,
+                        r.nome,
+                        r.sha,
+                        r.ultimo_commit.isoformat(),
+                        int(r.padrao),
+                        r.classe.value if r.classe else None,
+                        int(r.no_indice),
+                    )
                     for r in indexado.ramos
                 ],
             )
@@ -155,7 +171,7 @@ class CatalogoSqlite(_Banco):
             ).fetchall()
             ramos: dict[int, list[Ramo]] = {}
             for ramo in conexao.execute("SELECT * FROM repositorios_ramos ORDER BY rowid"):
-                ramos.setdefault(ramo["repositorio_id"], []).append(_ramo(ramo))
+                ramos.setdefault(ramo["repositorio_id"], []).append(_ramo_indexado(ramo))
         return [
             RepositorioIndexado(
                 repositorio=Repositorio(linha["owner"], linha["nome"]),
@@ -772,6 +788,7 @@ def _resposta_json(resposta: Resposta) -> str:
                     "ramo": f.ramo,
                     "autores": list(f.autores),
                     "data": f.data,
+                    "em_andamento": f.em_andamento,
                 }
                 | _do_documento(f)
                 for f in resposta.fontes
@@ -795,6 +812,7 @@ def _resposta(texto: str) -> Resposta:
             ramo=f["ramo"],
             autores=tuple(f.get("autores", ())),
             data=f.get("data", ""),  # as mensagens de antes da SPEC-025 não têm
+            em_andamento=f.get("em_andamento", False),  # nem as de antes da SPEC-043
             documento_id=f.get("documento_id"),
             documento=f.get("documento", ""),
             parte=f.get("parte", 0),

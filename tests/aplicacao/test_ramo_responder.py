@@ -8,7 +8,7 @@ import pytest
 
 from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA
 from rag_fabrica.aplicacao.responder import Responder
-from rag_fabrica.dominio import Mensagem, PapelMensagem
+from rag_fabrica.dominio import ClasseRamo, Mensagem, PapelMensagem, Ramo
 from rag_fabrica.dominio.agentes import ModoResposta
 from tests import fakes
 from tests.aplicacao.multiagente import mundo
@@ -197,3 +197,22 @@ def test_modo_desenvolvedor_mostra_o_ramo_reconhecido(mundo_do_aviso):
 
     ramo = next(e for e in eventos if e.titulo == "Ramo")
     assert ramo.detalhe == "dev · em_outro_ramo"
+
+
+# SPEC-043: um ramo do catálogo que ficou fora do índice (ADR-0027).
+VELHO = Ramo("feature/velha", QUANDO, False, "ponta-velha", ClasseRamo.EM_ANDAMENTO, no_indice=False)
+
+
+def test_ramo_fora_do_indice_avisa_que_existe_e_nao_foi_ingerido(mundo_dos_ramos):
+    embedder, indice, catalogo, escopo = mundo_dos_ramos
+    escopo = [replace(escopo[0], ramos=[*escopo[0].ramos, VELHO])]
+    caso, gerador, catalogo, _ = _responder(mundo_dos_ramos)
+
+    resposta = caso(USUARIO, "O que tem de login jwt no ramo feature/velha?", escopo)
+
+    assert resposta.texto.startswith(
+        "O ramo feature/velha existe em fabrica-ifc/portal, mas não está no índice: entram o principal, "
+        "a integração e os 5 ramos em andamento de commit mais recente."
+    )
+    consulta = catalogo.consultas[-1]
+    assert (consulta.ramo, consulta.ramo_situacao) == ("feature/velha", "fora_do_indice")

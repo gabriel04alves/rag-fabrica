@@ -22,6 +22,7 @@ from rag_fabrica.dominio import (
     Ativo,
     Captura,
     ClasseAtivo,
+    ClasseRamo,
     Discussao,
     MensagemCommit,
     TipoFonte,
@@ -118,6 +119,9 @@ def _de_arquivo(
     if arquivo.ramos:
         citado = ramo_citavel(arquivo.ramos, captura.ramos)
         ramo, sha = citado.nome, citado.sha
+    # Só em ramos em andamento: a busca o deixa para depois do principal e da integração (SPEC-043).
+    classes = {r.nome: r.classe for r in captura.ramos}
+    em_andamento = bool(arquivo.ramos) and all(classes.get(n) is ClasseRamo.EM_ANDAMENTO for n in arquivo.ramos)
     return Ativo(
         tipo_fonte=tipo_do_arquivo(classe),
         classe=classe,
@@ -127,6 +131,7 @@ def _de_arquivo(
         blob=arquivo.blob,
         ramos=arquivo.ramos,
         ramo=ramo,
+        em_andamento=em_andamento,
         autores=autores,
     )
 
@@ -151,6 +156,7 @@ def _de_discussao(discussao: Discussao, sha: str, mascara: _Mascara) -> Ativo:
         sha=sha,
         texto="\n\n".join(partes),
         cabecalho=cabecalho,
+        ramos=discussao.ramos,  # só o PR tem; servem ao filtro do ramo nomeado (SPEC-043)
         autores=(handle(discussao.autor),) if discussao.autor else (),
         data=f"{discussao.criada_em:%Y-%m-%d}",
     )
@@ -179,6 +185,8 @@ def _de_commit(commit: MensagemCommit, mascara: _Mascara, logins: Mapping[str, s
         sha=commit.sha,
         texto="\n\n".join(partes),
         cabecalho=cabecalho,
+        # O link é do commit, não de um ramo: os ramos servem só ao filtro (SPEC-043).
+        ramos=commit.ramos,
         autores=autores,
         data=f"{commit.data:%Y-%m-%d}",
     )

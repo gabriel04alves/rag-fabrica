@@ -173,3 +173,21 @@ def test_bruto_antigo_sem_datas_de_fechamento_continua_legivel(tmp_path):
     arquivo.write_text(json.dumps({"issues": [ISSUE], "pullRequests": [PR]}))
     issue, pr = RastreadorGitHub("", tmp_path).discussoes(REPO, atualizar=False)
     assert issue.fechada_em is None and pr.integrada_em is None and pr.fechada_em is None
+
+
+def test_pr_traz_o_ramo_de_origem_e_o_de_destino(servidor, tmp_path):
+    """SPEC-043: o PR guarda os ramos, para o filtro do ramo nomeado; a issue não tem ramo."""
+    pr = PR | {"headRefName": "feature/postgres", "baseRefName": "dev"}
+    s = servidor(_respostas(prs=(pr,)))
+    issue, integrado = RastreadorGitHub(TOKEN, tmp_path, url=s.url).discussoes(REPO)
+    assert integrado.ramos == ("feature/postgres", "dev")
+    assert issue.ramos == ()
+    assert any("headRefName baseRefName" in corpo["query"] for _, corpo in s.pedidos)
+
+
+def test_bruto_antigo_sem_ramo_do_pr_continua_legivel(tmp_path):
+    arquivo = tmp_path / "fabrica-ifc" / "portal.discussoes.json"
+    arquivo.parent.mkdir(parents=True)
+    arquivo.write_text(json.dumps({"issues": [], "pullRequests": [PR]}))
+    [pr] = RastreadorGitHub("", tmp_path).discussoes(REPO, atualizar=False)
+    assert pr.ramos == ()

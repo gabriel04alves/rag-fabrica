@@ -13,7 +13,7 @@ import hashlib
 import re
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from rag_fabrica.aplicacao.ativos import montar_ativos
@@ -31,6 +31,7 @@ from rag_fabrica.dominio import (
     Repositorio,
     RepositorioIndexado,
     ResultadoIngestao,
+    classificar_ramos,
 )
 from rag_fabrica.portas import (
     Catalogo,
@@ -66,6 +67,24 @@ def nome_colecao(repositorio: Repositorio, embedder: str, chunking: str) -> str:
     """
     slug = re.sub(r"[^a-z0-9]+", "-", f"{repositorio.owner}-{repositorio.nome}".lower())
     return f"repo-{slug.strip('-')}__{embedder}__{chunking}"
+
+
+def selecionar_ramos(captura: Captura) -> Captura:
+    """A captura só com os ramos do índice: principal, integração e os 5 em andamento mais recentes.
+
+    Os ramos saem todos classificados, para o catálogo (ADR-0027). Cada versão
+    de arquivo fica com os ramos do índice que a contêm; a que não está em
+    nenhum sai. A versão sem ramos, de captura sem ramo conhecido, fica.
+    """
+    ramos = classificar_ramos(captura.ramos)
+    no_indice = {r.nome for r in ramos if r.no_indice}
+    arquivos = []
+    for arquivo in captura.arquivos:
+        if not arquivo.ramos:
+            arquivos.append(arquivo)
+        elif nomes := tuple(n for n in arquivo.ramos if n in no_indice):
+            arquivos.append(replace(arquivo, ramos=nomes))
+    return replace(captura, arquivos=arquivos, ramos=ramos)
 
 
 class Ingerir:
@@ -116,7 +135,10 @@ class Ingerir:
 
         avisar(ProgressoIngestao(EtapaIngestao.INDICE, ramos, len(textos), len(textos)))
         colecao = nome_colecao(repositorio, self._embedder.nome, self._janela.nome)
+        # A collection é refeita: o que só estava em ramos que saíram não volta (expurgo, ADR-0027).
         self._indice.substituir(colecao, chunks, [vetor_do_texto[c.texto] for c in chunks])
+        antes = self._no_indice_antes(repositorio)
+        agora = [r.nome for r in preparo.captura.ramos if r.no_indice]
 
         indexado = RepositorioIndexado(
             repositorio=repositorio,
@@ -139,11 +161,22 @@ class Ingerir:
             arquivos_por_classe=preparo.arquivos_por_classe,
             commits_sem_handle=preparo.commits_sem_handle,
             embedder=identificacao(self._embedder),
+            ramos_entraram=tuple(n for n in agora if n not in antes),
+            ramos_sairam=tuple(n for n in antes if n not in agora),
         )
 
+    def _no_indice_antes(self, repositorio: Repositorio) -> list[str]:
+        """Os ramos que estavam no índice na ingestão anterior; nenhum na primeira."""
+        anterior = next((r for r in self._catalogo.listar_repositorios() if r.repositorio == repositorio), None)
+        return [r.nome for r in anterior.ramos if r.no_indice] if anterior else []
+
     def estimar(self, repositorio: Repositorio, atualizar: bool = True) -> Estimativa:
-        """As contagens da ingestão sem chamar o embedding nem escrever no índice."""
-        preparo = self._preparar(repositorio, atualizar=atualizar)
+        """As contagens da ingestão sem chamar o embedding nem escrever no índice.
+
+        Também conta os textos com todos os ramos, como no ADR-0017, para medir
+        quanto a regra do ADR-0027 poupa.
+        """
+        preparo = self._preparar(repositorio, atualizar=atualizar, contar_todos_os_ramos=True)
         textos = set(c.texto for c in preparo.chunks)
         return Estimativa(
             ramos=len(preparo.captura.ramos),
@@ -151,16 +184,23 @@ class Ingerir:
             chunks=len(preparo.chunks),
             textos_a_embeddar=len(textos),
             caracteres=sum(map(len, textos)),
+            ramos_no_indice=sum(r.no_indice for r in preparo.captura.ramos),
+            textos_todos_os_ramos=preparo.textos_todos_os_ramos,
         )
 
     def _preparar(
-        self, repositorio: Repositorio, atualizar: bool, avisar: Progresso = _sem_progresso
+        self,
+        repositorio: Repositorio,
+        atualizar: bool,
+        avisar: Progresso = _sem_progresso,
+        contar_todos_os_ramos: bool = False,
     ) -> "_Preparo":
         # As discussões vêm antes do clone: sem token, a falha chega antes do trabalho longo.
         avisar(ProgressoIngestao(EtapaIngestao.DISCUSSOES))
         discussoes = self._rastreador.discussoes(repositorio, atualizar=atualizar)
         avisar(ProgressoIngestao(EtapaIngestao.RAMOS))
-        captura = self._coletor.capturar(repositorio, atualizar=atualizar)
+        bruta = self._coletor.capturar(repositorio, atualizar=atualizar)
+        captura = selecionar_ramos(bruta)
         ramos = len(captura.ramos)
         avisar(ProgressoIngestao(EtapaIngestao.HISTORICO, ramos))
         mensagens = self._historico.mensagens(repositorio)
@@ -172,7 +212,11 @@ class Ingerir:
         if not chunks:
             raise ValueError(f"{repositorio.nome_completo}: nenhum ativo ingerível")
         sem_handle = sum(1 for m in mensagens if m.autor in logins and logins[m.autor] is None)
-        return _Preparo(captura, discussoes, ativos, segredos, chunks, sem_handle)
+        textos_todos = 0
+        if contar_todos_os_ramos:
+            todos, _ = montar_ativos(replace(bruta, ramos=captura.ramos), discussoes, mensagens, logins)
+            textos_todos = len({c.texto for ativo in todos for c in self._chunks(repositorio, ativo)})
+        return _Preparo(captura, discussoes, ativos, segredos, chunks, sem_handle, textos_todos)
 
     def _logins(
         self, repositorio: Repositorio, mensagens: list[MensagemCommit], atualizar: bool
@@ -205,6 +249,7 @@ class Ingerir:
                 blob=ativo.blob,
                 ramos=ativo.ramos,
                 ramo=ativo.ramo,
+                em_andamento=ativo.em_andamento,
                 autores=ativo.autores,
                 data=ativo.data,
             )
@@ -222,6 +267,7 @@ class _Preparo:
     segredos: int
     chunks: list[Chunk]
     commits_sem_handle: int = 0
+    textos_todos_os_ramos: int = 0  # só na estimativa: os textos sem a regra do ADR-0027
 
     @property
     def blobs_distintos(self) -> int:

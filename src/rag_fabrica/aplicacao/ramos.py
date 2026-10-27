@@ -6,7 +6,7 @@ O reconhecimento fica no núcleo, como o escopo: nenhum agente escolhe o ramo
 
 from collections.abc import Sequence
 
-from rag_fabrica.dominio import RepositorioIndexado, Trecho
+from rag_fabrica.dominio import LIMITE_EM_ANDAMENTO, Fonte, RepositorioIndexado, Trecho
 from rag_fabrica.dominio.ramos import RamoReconhecido, reconhecer_ramo
 
 # Quantos ramos o aviso lista por repositório, para não virar inventário.
@@ -35,6 +35,20 @@ def reconhecer(
 def sem_o_ramo(ramo: str, escopo: Sequence[RepositorioIndexado]) -> list[str]:
     """Os repositórios do escopo que não têm o ramo do catálogo."""
     return [r.repositorio.nome_completo for r in escopo if all(x.nome != ramo for x in r.ramos)]
+
+
+def fora_do_indice(ramo: str, escopo: Sequence[RepositorioIndexado]) -> tuple[list[str], bool]:
+    """Os repositórios em que o ramo existe e ficou fora do índice, e se é assim em todos (SPEC-043)."""
+    com_o_ramo = [(r.repositorio.nome_completo, x) for r in escopo for x in r.ramos if x.nome == ramo]
+    fora = [nome for nome, x in com_o_ramo if not x.no_indice]
+    return fora, bool(fora) and len(fora) == len(com_o_ramo)
+
+
+def aviso_fora_do_indice(ramo: str, repositorios: Sequence[str]) -> str:
+    return (
+        f"O ramo {ramo} existe em {', '.join(repositorios)}, mas não está no índice: entram o principal, "
+        f"a integração e os {LIMITE_EM_ANDAMENTO} ramos em andamento de commit mais recente."
+    )
 
 
 def ramos_com_conteudo(trechos: Sequence[Trecho], ramo: str, catalogo: Sequence[str]) -> list[str]:
@@ -67,6 +81,17 @@ def aviso_falta_em(ramo: str, repositorios: Sequence[str]) -> str:
 def aviso_em_outros(ramo: str, outros: Sequence[str]) -> str:
     rotulo = "no ramo" if len(outros) == 1 else "nos ramos"
     return f"No ramo {ramo}, não encontrei esse conteúdo. Ele aparece {rotulo} {', '.join(outros)}."
+
+
+def nota_em_andamento(fontes: Sequence[Fonte]) -> str | None:
+    """A nota fixa da resposta que cita ramo em andamento, sem LLM (RF12, SPEC-043)."""
+    ramos = list(dict.fromkeys(f.ramo for f in fontes if f.em_andamento and f.ramo))
+    if not ramos:
+        return None
+    return (
+        f"Parte desta resposta vem de ramos em andamento ({', '.join(ramos)}), "
+        "que ainda não estão no principal nem na integração."
+    )
 
 
 def aviso_sem_conteudo(ramo: str) -> str:

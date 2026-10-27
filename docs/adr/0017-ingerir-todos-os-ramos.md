@@ -1,6 +1,6 @@
 # ADR-0017: Ingerir todos os ramos e todos os commits de cada repositório
 
-- **Status:** Aceito (2026-10-18)
+- **Status:** Aceito (2026-10-18); substituído em parte pelo [ADR-0027](0027-ramos-principais-e-em-andamento.md) (2026-10-26), na parte "todos os ramos" para os arquivos
 - **Data:** 2026-10-18
 - **Requisitos:** RF02, RF03, RF12, RF13, RF15, RNF03
 - **Origem:** revisão acadêmica da [SPEC-002](../specs/finalizadas/002-inventario-projetos.md), com o humano

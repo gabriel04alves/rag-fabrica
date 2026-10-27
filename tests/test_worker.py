@@ -115,6 +115,8 @@ def test_estimar_conta_sem_embeddar_nem_gravar(monkeypatch, capsys):
     assert worker.main(["ingerir", "fabrica-ifc/portal", "--estimar", "--reprocessar"]) == 0
     saida = capsys.readouterr().out
     assert "estimativa" in saida and "textos a embeddar: 2" in saida
+    # Sem ramos conhecidos, a regra do ADR-0027 não poupa nada.
+    assert "ramos no índice: 0 de 0" in saida and "a regra de ramos poupa 0 de 2 textos" in saida
     assert servicos.ingerir._embedder.lotes == [] and servicos.ingerir._indice.colecoes == {}
     assert servicos.ingerir._coletor.atualizacoes == [False]
 

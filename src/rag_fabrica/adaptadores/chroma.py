@@ -73,6 +73,7 @@ class IndiceChroma:
         documentos: Sequence[int] | None = None,
         tipos: Sequence[TipoFonte] | None = None,
         ramo: str | None = None,
+        em_andamento: bool | None = None,
     ) -> list[Trecho]:
         condicoes = []
         if documentos is not None:
@@ -84,9 +85,14 @@ class IndiceChroma:
                 return []
             condicoes.append({"tipo_fonte": {"$in": [t.value for t in tipos]}})
         if ramo is not None:
-            # Só os arquivos têm `ramos`; issue, PR, commit, mapa e documento passam.
-            arquivos = [t.value for t in TipoFonte if t.e_arquivo]
-            condicoes.append({"$or": [{"ramos": {"$contains": ramo}}, {"tipo_fonte": {"$nin": arquivos}}]})
+            # Arquivo, commit e PR têm `ramos` (SPEC-043); issue, mapa, linha do tempo,
+            # autoria e documento são do repositório e passam. O PR de bruto antigo, sem ramo, sai.
+            com_ramo = [t.value for t in TipoFonte if t.tem_ramo]
+            condicoes.append({"$or": [{"ramos": {"$contains": ramo}}, {"tipo_fonte": {"$nin": com_ramo}}]})
+        if em_andamento is not None:
+            # O `$ne` casa também a chave ausente: a collection anterior à SPEC-043
+            # fica toda estável até a reindexação, e a busca não volta vazia.
+            condicoes.append({"em_andamento": True} if em_andamento else {"em_andamento": {"$ne": True}})
         # O Chroma recusa `$and` com uma condição só.
         filtro = {"$and": condicoes} if len(condicoes) > 1 else (condicoes[0] if condicoes else None)
         resultado = self._collection(colecao).query(
@@ -130,6 +136,7 @@ def _metadados(chunk: Chunk) -> dict:
     metadados: dict = {}
     if chunk.repositorio:
         metadados |= {"owner": chunk.repositorio.owner, "repositorio": chunk.repositorio.nome}
+        metadados["em_andamento"] = chunk.em_andamento  # SPEC-043
     if chunk.documento_id is not None:
         metadados |= {
             "documento_id": chunk.documento_id,
@@ -174,6 +181,7 @@ def _chunk(texto: str, meta: dict) -> Chunk:
         blob=meta.get("blob", ""),
         ramos=tuple(meta.get("ramos", ())),
         ramo=meta.get("ramo_citado", ""),
+        em_andamento=meta.get("em_andamento", False),  # anteriores à SPEC-043 vêm sem
         autores=tuple(meta.get("autores", ())),  # anteriores à SPEC-008 vêm sem
         data=meta.get("data", ""),  # anteriores à SPEC-025 vêm sem
         documento_id=meta.get("documento_id"),

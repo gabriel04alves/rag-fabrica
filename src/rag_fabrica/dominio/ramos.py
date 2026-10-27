@@ -32,6 +32,7 @@ class SituacaoRamo(StrEnum):
     EM_OUTRO_RAMO = "em_outro_ramo"  # o ramo não tem; outro ramo do escopo tem
     SEM_CONTEUDO = "sem_conteudo"  # o ramo existe e nenhum ramo tem o conteúdo
     INEXISTENTE = "inexistente"  # nenhum repositório do escopo tem o ramo
+    FORA_DO_INDICE = "fora_do_indice"  # o ramo existe, mas a regra do ADR-0027 o deixou fora (SPEC-043)
 
 
 @dataclass(frozen=True)

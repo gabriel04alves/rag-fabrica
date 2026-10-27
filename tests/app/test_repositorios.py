@@ -11,6 +11,7 @@ from rag_fabrica import composicao
 from rag_fabrica.app.tabelas import tabela_da_organizacao, tabela_ramos, tabela_repositorios
 from rag_fabrica.dominio import (
     ClasseAtivo,
+    ClasseRamo,
     EstadoRepositorio,
     EtapaIngestao,
     Job,
@@ -170,8 +171,36 @@ def test_tabela_de_repositorios_descreve_situacao_e_ultimo_job():
 
 def test_tabela_de_ramos():
     assert tabela_ramos(RAMOS)[0] == {
-        "Ramo": "main", "Padrão": True, "SHA da ponta": "a" * 40, "Último commit": INSTANTE,
+        "Ramo": "main", "Padrão": True, "Classe": "", "No índice": True, "SHA da ponta": "a" * 40,
+        "Último commit": INSTANTE,
     }
+
+
+# SPEC-043: a classe de cada ramo e se ele entrou no índice (ADR-0027).
+CLASSIFICADOS = [
+    Ramo("main", INSTANTE, True, "a" * 40, ClasseRamo.PRINCIPAL),
+    Ramo("Dev", INSTANTE, False, "b" * 40, ClasseRamo.INTEGRACAO),
+    Ramo("feature/velha", INSTANTE, False, "c" * 40, ClasseRamo.EM_ANDAMENTO, no_indice=False),
+]
+
+
+def test_tabela_de_ramos_traz_a_classe_e_se_esta_no_indice():
+    linhas = tabela_ramos(CLASSIFICADOS)
+    assert [(linha["Classe"], linha["No índice"]) for linha in linhas] == [
+        ("principal", True), ("integração", True), ("em andamento", False),
+    ]
+
+
+def test_pagina_mostra_quantos_ramos_ficaram_no_indice(app):
+    from dataclasses import replace
+
+    catalogo, fila = fakes.CatalogoFalso(), fakes.FilaFalsa()
+    catalogo.registrar_repositorio(replace(_indexado(), ramos=CLASSIFICADOS))
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert at.expander[0].label == "Ramos (3, 2 no índice)"
+    tabela = at.expander[0].dataframe[0].value
+    assert list(tabela["Classe"]) == ["principal", "integração", "em andamento"]
+    assert list(tabela["No índice"]) == [True, True, False]
 
 
 # SPEC-029: progresso do job na página.

@@ -140,6 +140,9 @@ def _estimar(nome_completo: str, reprocessar: bool) -> int:
     print(f"ramos: {estimativa.ramos}, blobs distintos: {estimativa.blobs_distintos}")
     print(f"chunks: {estimativa.chunks}, textos a embeddar: {estimativa.textos_a_embeddar}")
     print(f"caracteres a embeddar: {estimativa.caracteres}")
+    poupados = estimativa.textos_todos_os_ramos - estimativa.textos_a_embeddar
+    print(f"ramos no índice: {estimativa.ramos_no_indice} de {estimativa.ramos}")
+    print(f"a regra de ramos poupa {poupados} de {estimativa.textos_todos_os_ramos} textos")
     return 0
 
 
