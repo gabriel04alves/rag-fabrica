@@ -110,6 +110,7 @@ class ColetorGit:
             destino, "log", "--remotes=origin", "--no-merges", "--reverse", "--name-only",
             "--format=%x1e%H%x1f%aI%x1f%ae%x1f%B%x1f",
         )
+        ramos_do_commit = self._ramos_dos_commits(destino)
         mensagens = []
         for registro in saida.split("\x1e")[1:]:
             sha, data, email, mensagem, arquivos = registro.split("\x1f", 4)
@@ -120,9 +121,18 @@ class ColetorGit:
                     mensagem=mensagem.strip(),
                     arquivos=[a for a in arquivos.splitlines() if a],
                     autor=_autor_opaco(email),
+                    ramos=tuple(ramos_do_commit.get(sha, ())),
                 )
             )
         return mensagens
+
+    def _ramos_dos_commits(self, destino: Path) -> dict[str, list[str]]:
+        """Os ramos do remoto que contêm cada commit, em ordem de nome (SPEC-043)."""
+        ramos_do_commit: dict[str, list[str]] = {}
+        for ramo in sorted(self._ramos(destino), key=lambda r: r.nome):
+            for sha in self._git(destino, "rev-list", f"refs/remotes/origin/{ramo.nome}").split():
+                ramos_do_commit.setdefault(sha, []).append(ramo.nome)
+        return ramos_do_commit
 
     def ramos(self, repositorio: Repositorio) -> list[Ramo]:
         """Os ramos do remoto, com a data do último commit e qual é o padrão."""

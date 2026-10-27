@@ -62,6 +62,14 @@ def test_commit_vira_a3_com_mensagem_e_arquivos():
     assert "e mais 5" in ativo.texto
 
 
+def test_commit_leva_os_ramos_que_o_contem():
+    """SPEC-043: o filtro de ramo da SPEC-044 passa a valer para os commits."""
+    commit = MensagemCommit("f00dbabe1234", DATA, "Troca o banco", [], ramos=("dev", "main"))
+    ativo, _linha_do_tempo = montar_ativos(_captura({}), [], [commit])[0]
+    assert ativo.ramos == ("dev", "main")
+    assert not ativo.em_andamento and ativo.ramo == ""
+
+
 def test_segredos_saem_do_texto_e_do_cabecalho_antes_do_chunk():
     issue = Discussao(TipoFonte.ISSUE, 1, f"token {TOKEN}", f"usei {TOKEN}", "open", DATA, [])
     commit = MensagemCommit("abc", DATA, f"remove {TOKEN}", [])

@@ -130,6 +130,7 @@ class MensagemCommit:
     mensagem: str
     arquivos: list[str]
     autor: str = ""  # hash do e-mail, feito no adaptador git
+    ramos: tuple[str, ...] = ()  # os ramos do remoto que contêm o commit (SPEC-043)
 
     @property
     def localizador(self) -> str:

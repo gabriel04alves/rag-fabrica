@@ -142,7 +142,7 @@ Requisitos e CBBs de cada parte: seleção e expurgo (RF02, RNF02, C1); classe e
 - [x] 2. Catálogo: migração 020, com leitura e gravação de `classe` e `no_indice` em `repositorios_ramos` (teste do SQLite).
 - [x] 3. Ingestão: seleção dos arquivos pelos ramos do índice, metadado `em_andamento`, registro dos ramos que entraram e saíram (testes do `Ingerir` com repositório git falso e do expurgo com Chroma em `tmp_path`).
 - [x] 4. Estimativa: textos com e sem a regra no `--estimar` (testes do `Ingerir.estimar` e do worker).
-- [ ] 5. Ramo nos commits: `MensagemCommit.ramos` no `ColetorGit` e nos ativos (testes do coletor e dos ativos).
+- [x] 5. Ramo nos commits: `MensagemCommit.ramos` no `ColetorGit` e nos ativos (testes do coletor e dos ativos).
 - [ ] 6. Ramo nos PRs: `headRefName` e `baseRefName` no GitHub e nos ativos (testes do adaptador com resposta gravada e dos ativos).
 - [ ] 7. Filtro do Chroma: `ramo` sobre commit e PR, e o parâmetro `em_andamento` na porta, no adaptador e nos fakes (testes com Chroma real).
 - [ ] 8. Busca em duas etapas no modo simples e no multiagente (testes do `recuperar` e do `Ferramentas.buscar`).

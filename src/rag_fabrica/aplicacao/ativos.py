@@ -184,6 +184,8 @@ def _de_commit(commit: MensagemCommit, mascara: _Mascara, logins: Mapping[str, s
         sha=commit.sha,
         texto="\n\n".join(partes),
         cabecalho=cabecalho,
+        # O link é do commit, não de um ramo: os ramos servem só ao filtro (SPEC-043).
+        ramos=commit.ramos,
         autores=autores,
         data=f"{commit.data:%Y-%m-%d}",
     )
