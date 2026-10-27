@@ -1,6 +1,6 @@
 # SPEC-026: Gestão dos modelos no Admin: mapa de modelos por papel no perfil versionado
 
-- **Status:** Aprovada (2026-10-27)
+- **Status:** Em andamento (2026-10-27)
 - **Tipo:** feat
 - **Requisitos:** RF09, RF11, RF19, RNF03, RNF05
 - **CBBs:** Suporte
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-042, `pendência: ADR-0018` (fechada em 2026-10-27: ADR-0018 e ADR-0028 aceitos)
 - **Marco:** Complementos
 - **Branch:** `feat/026-gestao-modelos`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** a abrir (o token do MCP do GitHub não tem acesso ao repositório)
 
 ## Objetivo
 
@@ -102,44 +102,6 @@ Contratos do import-linter: nenhum novo. Os atuais já impedem o app de importar
 - [ ] 7. Página Admin › Modelos, com `AppTest`
 - [ ] 8. `.env.example`, `visao-geral.md`, `modelos.md` e o roteiro do passo manual
 
-## Verificação de cada critério
-
-| Critério | Como |
-| --- | --- |
-| Mapa no perfil e caso de uso de admin | Testes de domínio do `MapaModelos`, de `PerfisSqlite` (ida e volta, versão antiga sem mapa, imutável) e de `DefinirModelos` com usuário comum (recusado) |
-| Composição pelo perfil, `.env` como semente | `test_composicao`: a semente cria a versão com mapa uma vez, e mudar o `.env` depois não muda o mapa. Busca de nome de modelo fora dos adaptadores e da composição |
-| Página | `AppTest` de `modelos.py`: lista os provedores sem valor de chave, mostra o mapa, troca o compositor e a ordem e cria a versão seguinte |
-| Provedor sem chave | Teste de `DefinirModelos` e `AppTest` com a mensagem que cita `GROQ_API_KEY` |
-| Consultas com a versão e o modelo de cada etapa | Teste do `Responder` com gerador falso: `perfil_versao` da versão com mapa e `consultas_etapas.modelo` iguais às cadeias dela |
-| Versão fixada sem fallback | Teste: fixa a versão 2, cria a 3, pergunta, e as etapas usam o mapa da 2; com sobrecarga no primeiro modelo, a pergunta falha |
-| Um mapa por pergunta | Teste: o falso de `Perfis` muda o ativo durante a pergunta, e todas as etapas seguem a versão do início |
-| Passo manual | `docs/testes-manuais/026-gestao-modelos.md`: trocar o compositor de provedor pela página, perguntar e ver a fonte clicável e o modelo no depurador |
-| `lint-imports` e testes | `uv run lint-imports` e `uv run pytest` |
-
-### RF, CBB e métrica
-
-- RF09, RF11 e RNF05: CBB Suporte. Não muda as respostas avaliadas (natureza F2).
-- RF19 e RNF03: alimentam a métrica de reprodutibilidade da SPEC-031. A rodada passa a congelar o mapa pela versão do perfil, o que simplifica a pendência "Mapa de modelos na rodada".
-- C4: o painel continua separando por `consultas_etapas.modelo`.
-
-### Riscos
-
-- **Versão nova na primeira subida:** com cadeias no `.env`, a semente cria uma versão a mais do perfil. É o esperado, e fica registrado.
-- **`.env` editado depois da semente:** não muda mais nada. O `.env.example` e a página dizem isso.
-- **Mudança de assinatura do `Responder`:** muitos testes montam o `seletor`. A tarefa 4 troca os fakes num commit só.
-- **`consultas.modelo`** continua sendo o modelo do perfil; o modelo real de cada chamada está nas etapas. O painel não muda.
-- **Antecipação antes da avaliação:** a SPEC-010 passa a congelar o mapa pela versão do perfil, e não pelo `.env`. A nota de 2026-10-25 desta spec fica superada.
-
-## Tarefas
-
-Preliminares; o `/plano` refina.
-
-- [ ] Mapa por papel no perfil versionado e caso de uso de admin
-- [ ] Composição lendo o perfil, com o `.env` como semente
-- [ ] Página Admin › Modelos
-- [ ] Registro da versão nas consultas e mapa fixo na avaliação
-- [ ] `.env.example` e `visao-geral.md`
-
 ## Verificação
 
 Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
@@ -156,3 +118,4 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - Roadmap de 2026-10-25 (segundo): reescrita. Saíram o `GeradorGroq` (existe desde a SPEC-039, como `GeradorOpenAICompativel`) e a cadeia de fallback (SPEC-042). Entrou o mapa por papel do modo agêntico. Vem depois da avaliação: a rodada congela o mapa pelo `.env` e o registra (SPEC-010).
 - `/plano` de 2026-10-27: antecipada pelo humano, antes da avaliação. O ADR-0018 e o ADR-0028 foram validados contra o RAG agêntico e aceitos. Critérios ajustados: a revalidação entra na lista de papéis; o critério da avaliação vira teste no `Responder` com a versão fixada (a CLI é da SPEC-010); entrou o critério de um mapa por pergunta; o Ollama conta como configurado, sem chave. O Fora do escopo ganhou a CLI de avaliação, a escolha do gerador final e a lista de modelos pela API.
 
+- `/implementar` de 2026-10-27: saiu a cópia antiga de "Verificação de cada critério", "RF, CBB e métrica", "Riscos" e das tarefas preliminares, que o `/plano` deixou depois das tarefas refinadas. O PR em rascunho não abriu: o token do MCP do GitHub responde 403 neste repositório.
