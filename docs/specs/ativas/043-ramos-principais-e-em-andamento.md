@@ -138,7 +138,7 @@ Requisitos e CBBs de cada parte: seleção e expurgo (RF02, RNF02, C1); classe e
 
 ## Tarefas
 
-- [ ] 1. Domínio: `ClasseRamo`, `classificar`, campos `classe` e `no_indice` em `Ramo`, `ramo_citavel` por classe (testes do domínio).
+- [x] 1. Domínio: `ClasseRamo`, `classificar`, campos `classe` e `no_indice` em `Ramo`, `ramo_citavel` por classe (testes do domínio).
 - [ ] 2. Catálogo: migração 020, com leitura e gravação de `classe` e `no_indice` em `repositorios_ramos` (teste do SQLite).
 - [ ] 3. Ingestão: seleção dos arquivos pelos ramos do índice, metadado `em_andamento`, registro dos ramos que entraram e saíram (testes do `Ingerir` com repositório git falso e do expurgo com Chroma em `tmp_path`).
 - [ ] 4. Estimativa: textos com e sem a regra no `--estimar` (testes do `Ingerir.estimar` e do worker).
@@ -164,3 +164,5 @@ Preenchida pelo `/revisar`.
 - Altera a parte "todos os ramos" do ADR-0017 (Aceito); por isso o ADR-0027 nasce Proposto. Medir, com `rag-worker ingerir --estimar`, quanto a regra poupa de embeddings no `FabricaAD_backend` (56 ramos).
 - Sugestão fora do escopo: oferecer no admin o limite de ramos em andamento (hoje 5, fixo).
 - Roadmap de 2026-10-25 (segundo): dividida. Saíram para a SPEC-044 o ramo nomeado na pergunta, o nome oficial do ramo e o aviso de onde o conteúdo está; os critérios passaram de 13 para 10. Vai para depois da avaliação, porque muda o índice avaliado (pendência "Ramos e prazo").
+- Tarefa 1: `ClasseRamo`, `classificar` e os nomes ficaram em `dominio/inventario.py`, ao lado de `Ramo`, e não em `dominio/ramos.py` como dizia o Plano: lá, `inventario` importaria a classe de `ramos`, e `ramos` importaria `Ramo` de `inventario`.
+

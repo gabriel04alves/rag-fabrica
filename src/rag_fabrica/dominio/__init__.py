@@ -31,7 +31,9 @@ from rag_fabrica.dominio.documentos import (
 )
 from rag_fabrica.dominio.feedback import TAMANHO_COMENTARIO, Feedback, Voto
 from rag_fabrica.dominio.inventario import (
+    LIMITE_EM_ANDAMENTO,
     Atividade,
+    ClasseRamo,
     Commit,
     Discussoes,
     LinhaInventario,
@@ -39,6 +41,7 @@ from rag_fabrica.dominio.inventario import (
     Ramo,
     ano,
     atividade_por_periodo,
+    classificar,
     ramo_citavel,
     semestre,
 )
@@ -155,6 +158,9 @@ __all__ = [
     "expostos",
     "normalizar_email",
     "ramo_citavel",
+    "LIMITE_EM_ANDAMENTO",
+    "ClasseRamo",
+    "classificar",
     "semestre",
     "separar_diagramas",
 ]
