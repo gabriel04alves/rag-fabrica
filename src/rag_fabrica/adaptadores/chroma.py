@@ -130,6 +130,8 @@ def _metadados(chunk: Chunk) -> dict:
     metadados: dict = {}
     if chunk.repositorio:
         metadados |= {"owner": chunk.repositorio.owner, "repositorio": chunk.repositorio.nome}
+        # Em todo chunk do repositório: o Chroma não casa condição com chave ausente (SPEC-043).
+        metadados["em_andamento"] = chunk.em_andamento
     if chunk.documento_id is not None:
         metadados |= {
             "documento_id": chunk.documento_id,
@@ -174,6 +176,7 @@ def _chunk(texto: str, meta: dict) -> Chunk:
         blob=meta.get("blob", ""),
         ramos=tuple(meta.get("ramos", ())),
         ramo=meta.get("ramo_citado", ""),
+        em_andamento=meta.get("em_andamento", False),  # anteriores à SPEC-043 vêm sem
         autores=tuple(meta.get("autores", ())),  # anteriores à SPEC-008 vêm sem
         data=meta.get("data", ""),  # anteriores à SPEC-025 vêm sem
         documento_id=meta.get("documento_id"),

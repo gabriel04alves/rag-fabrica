@@ -41,7 +41,7 @@ from rag_fabrica.dominio.inventario import (
     Ramo,
     ano,
     atividade_por_periodo,
-    classificar,
+    classificar_ramos,
     ramo_citavel,
     semestre,
 )
@@ -160,7 +160,7 @@ __all__ = [
     "ramo_citavel",
     "LIMITE_EM_ANDAMENTO",
     "ClasseRamo",
-    "classificar",
+    "classificar_ramos",
     "semestre",
     "separar_diagramas",
 ]

@@ -13,7 +13,7 @@ import hashlib
 import re
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from rag_fabrica.aplicacao.ativos import montar_ativos
@@ -31,6 +31,7 @@ from rag_fabrica.dominio import (
     Repositorio,
     RepositorioIndexado,
     ResultadoIngestao,
+    classificar_ramos,
 )
 from rag_fabrica.portas import (
     Catalogo,
@@ -66,6 +67,24 @@ def nome_colecao(repositorio: Repositorio, embedder: str, chunking: str) -> str:
     """
     slug = re.sub(r"[^a-z0-9]+", "-", f"{repositorio.owner}-{repositorio.nome}".lower())
     return f"repo-{slug.strip('-')}__{embedder}__{chunking}"
+
+
+def selecionar_ramos(captura: Captura) -> Captura:
+    """A captura só com os ramos do índice: principal, integração e os 5 em andamento mais recentes.
+
+    Os ramos saem todos classificados, para o catálogo (ADR-0027). Cada versão
+    de arquivo fica com os ramos do índice que a contêm; a que não está em
+    nenhum sai. A versão sem ramos, de captura sem ramo conhecido, fica.
+    """
+    ramos = classificar_ramos(captura.ramos)
+    no_indice = {r.nome for r in ramos if r.no_indice}
+    arquivos = []
+    for arquivo in captura.arquivos:
+        if not arquivo.ramos:
+            arquivos.append(arquivo)
+        elif nomes := tuple(n for n in arquivo.ramos if n in no_indice):
+            arquivos.append(replace(arquivo, ramos=nomes))
+    return replace(captura, arquivos=arquivos, ramos=ramos)
 
 
 class Ingerir:
@@ -116,7 +135,10 @@ class Ingerir:
 
         avisar(ProgressoIngestao(EtapaIngestao.INDICE, ramos, len(textos), len(textos)))
         colecao = nome_colecao(repositorio, self._embedder.nome, self._janela.nome)
+        # A collection é refeita: o que só estava em ramos que saíram não volta (expurgo, ADR-0027).
         self._indice.substituir(colecao, chunks, [vetor_do_texto[c.texto] for c in chunks])
+        antes = self._no_indice_antes(repositorio)
+        agora = [r.nome for r in preparo.captura.ramos if r.no_indice]
 
         indexado = RepositorioIndexado(
             repositorio=repositorio,
@@ -139,7 +161,14 @@ class Ingerir:
             arquivos_por_classe=preparo.arquivos_por_classe,
             commits_sem_handle=preparo.commits_sem_handle,
             embedder=identificacao(self._embedder),
+            ramos_entraram=tuple(n for n in agora if n not in antes),
+            ramos_sairam=tuple(n for n in antes if n not in agora),
         )
+
+    def _no_indice_antes(self, repositorio: Repositorio) -> list[str]:
+        """Os ramos que estavam no índice na ingestão anterior; nenhum na primeira."""
+        anterior = next((r for r in self._catalogo.listar_repositorios() if r.repositorio == repositorio), None)
+        return [r.nome for r in anterior.ramos if r.no_indice] if anterior else []
 
     def estimar(self, repositorio: Repositorio, atualizar: bool = True) -> Estimativa:
         """As contagens da ingestão sem chamar o embedding nem escrever no índice."""
@@ -160,7 +189,7 @@ class Ingerir:
         avisar(ProgressoIngestao(EtapaIngestao.DISCUSSOES))
         discussoes = self._rastreador.discussoes(repositorio, atualizar=atualizar)
         avisar(ProgressoIngestao(EtapaIngestao.RAMOS))
-        captura = self._coletor.capturar(repositorio, atualizar=atualizar)
+        captura = selecionar_ramos(self._coletor.capturar(repositorio, atualizar=atualizar))
         ramos = len(captura.ramos)
         avisar(ProgressoIngestao(EtapaIngestao.HISTORICO, ramos))
         mensagens = self._historico.mensagens(repositorio)
@@ -205,6 +234,7 @@ class Ingerir:
                 blob=ativo.blob,
                 ramos=ativo.ramos,
                 ramo=ativo.ramo,
+                em_andamento=ativo.em_andamento,
                 autores=ativo.autores,
                 data=ativo.data,
             )

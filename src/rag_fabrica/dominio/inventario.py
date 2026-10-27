@@ -73,7 +73,7 @@ def _mais_recente_primeiro(ramo: Ramo) -> tuple[float, str]:
     return -ramo.ultimo_commit.timestamp(), ramo.nome
 
 
-def classificar(ramos: Iterable[Ramo], limite: int = LIMITE_EM_ANDAMENTO) -> list[Ramo]:
+def classificar_ramos(ramos: Iterable[Ramo], limite: int = LIMITE_EM_ANDAMENTO) -> list[Ramo]:
     """Os ramos com a classe e se entram no índice, na ordem em que vieram (ADR-0027).
 
     Principal e integração entram sempre; dos em andamento, só os `limite` de

@@ -108,6 +108,11 @@ def resultado_da_ingestao(resultado: ResultadoIngestao) -> dict[str, Any]:
         # Todos os ramos (SPEC-024): as pontas reproduzem o índice (RNF03).
         "ramos": {r.nome: r.sha for r in indexado.ramos},
         "ramo_padrao": next((r.nome for r in indexado.ramos if r.padrao), None),
+        # A regra do ADR-0027 (SPEC-043): a classe de cada ramo e quais ficaram fora.
+        "classe_dos_ramos": {r.nome: r.classe.value for r in indexado.ramos if r.classe},
+        "ramos_fora_do_indice": [r.nome for r in indexado.ramos if not r.no_indice],
+        "ramos_entraram": list(resultado.ramos_entraram),
+        "ramos_sairam": list(resultado.ramos_sairam),
         "blobs_distintos": resultado.blobs_distintos,
         "arquivos_por_classe": {c.value: n for c, n in resultado.arquivos_por_classe.items()},
         "chunks": sum(indexado.chunks_por_classe.values()),

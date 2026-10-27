@@ -151,6 +151,7 @@ class Ativo:
     blob: str = ""
     ramos: tuple[str, ...] = ()
     ramo: str = ""
+    em_andamento: bool = False  # o arquivo só está em ramos em andamento (SPEC-043)
     autores: tuple[str, ...] = ()  # de arquivo e de commit, pelo handle (RF13)
     data: str = ""  # `AAAA-MM-DD`, só dos A3: abertura da discussão, data do commit, início do período
 
@@ -265,6 +266,7 @@ class Chunk:
     blob: str = ""
     ramos: tuple[str, ...] = ()
     ramo: str = ""
+    em_andamento: bool = False  # o arquivo só está em ramos em andamento (SPEC-043)
     autores: tuple[str, ...] = ()  # handles de quem mais mexeu no caminho (A5)
     data: str = ""  # `AAAA-MM-DD`, só dos A3, para o rótulo e a ordem cronológica
     # Só de documento; as linhas contam dentro da parte.
@@ -324,6 +326,9 @@ class ResultadoIngestao:
     textos_embeddados: int = 0  # o custo de embedding da ingestão
     commits_sem_handle: int = 0  # autor sem conta no GitHub ligada ao e-mail (RF13)
     embedder: dict[str, Any] = field(default_factory=dict)  # nome, revisão e dimensão (RNF03)
+    # Os ramos que entraram no índice ou saíram dele desde a ingestão anterior (SPEC-043).
+    ramos_entraram: tuple[str, ...] = ()
+    ramos_sairam: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
