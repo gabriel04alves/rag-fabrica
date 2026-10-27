@@ -234,3 +234,35 @@ def test_busca_com_ramo_combina_documentos(qualquer_indice):
         "docs", [1.0, 0.0], k=5, documentos=[1], tipos=[TipoFonte.DOCUMENTO], ramo="dev"
     )
     assert [t.chunk.documento_id for t in achados] == [1]
+
+
+def test_busca_com_ramo_tambem_filtra_commit_e_pr(qualquer_indice):
+    """SPEC-043: commit e PR guardam os ramos; o de outro ramo sai, e o sem ramo também."""
+    from dataclasses import replace
+
+    commit_dev = replace(fakes.chunk("commit/a1", "login", ClasseAtivo.RACIOCINIO, TipoFonte.COMMIT), ramos=("dev",))
+    commit_main = replace(fakes.chunk("commit/b2", "login", ClasseAtivo.RACIOCINIO, TipoFonte.COMMIT), ramos=("main",))
+    pr_dev = replace(fakes.chunk("pull/3", "login", ClasseAtivo.RACIOCINIO, TipoFonte.PR), ramos=("feature/x", "dev"))
+    pr_antigo = fakes.chunk("pull/4", "login", ClasseAtivo.RACIOCINIO, TipoFonte.PR)  # bruto sem ramo
+    issue = fakes.chunk("issues/1", "login", ClasseAtivo.RACIOCINIO, TipoFonte.ISSUE)
+    chunks = [commit_dev, commit_main, pr_dev, pr_antigo, issue]
+    qualquer_indice.substituir("col-1", chunks, [[1.0, 0.0], [0.99, 0.01], [0.9, 0.1], [0.8, 0.2], [0.7, 0.3]])
+    achados = qualquer_indice.buscar("col-1", [1.0, 0.0], k=10, ramo="dev")
+    assert [t.chunk for t in achados] == [commit_dev, pr_dev, issue]
+
+
+def test_busca_separa_os_arquivos_em_andamento(qualquer_indice):
+    """SPEC-043: falso deixa os estáveis e os tipos sem ramo; verdadeiro, só os arquivos em andamento."""
+    from dataclasses import replace
+
+    estavel = _com_ramos(fakes.chunk("a.py", "login"), "main")
+    andamento = replace(_com_ramos(fakes.chunk("b.py", "login"), "feature/x"), em_andamento=True)
+    commit = replace(fakes.chunk("commit/a1", "login", ClasseAtivo.RACIOCINIO, TipoFonte.COMMIT), ramos=("feature/x",))
+    issue = fakes.chunk("issues/1", "login", ClasseAtivo.RACIOCINIO, TipoFonte.ISSUE)
+    chunks = [estavel, andamento, commit, issue]
+    qualquer_indice.substituir("col-1", chunks, [[1.0, 0.0], [0.99, 0.01], [0.9, 0.1], [0.8, 0.2]])
+    estaveis = qualquer_indice.buscar("col-1", [1.0, 0.0], k=10, em_andamento=False)
+    assert [t.chunk for t in estaveis] == [estavel, commit, issue]
+    so_andamento = qualquer_indice.buscar("col-1", [1.0, 0.0], k=10, em_andamento=True)
+    assert [t.chunk for t in so_andamento] == [andamento]
+    assert len(qualquer_indice.buscar("col-1", [1.0, 0.0], k=10)) == 4

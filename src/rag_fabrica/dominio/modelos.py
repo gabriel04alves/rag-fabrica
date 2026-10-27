@@ -31,6 +31,11 @@ class TipoFonte(StrEnum):
     def e_arquivo(self) -> bool:
         return self in (TipoFonte.CODIGO, TipoFonte.DOC)
 
+    @property
+    def tem_ramo(self) -> bool:
+        """O que o filtro de ramo restringe: arquivo, commit e PR (SPEC-043); os demais são do repositório."""
+        return self.e_arquivo or self in (TipoFonte.COMMIT, TipoFonte.PR)
+
 
 @dataclass(frozen=True)
 class Repositorio:

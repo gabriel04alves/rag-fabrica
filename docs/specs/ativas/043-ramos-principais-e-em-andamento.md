@@ -144,7 +144,7 @@ Requisitos e CBBs de cada parte: seleção e expurgo (RF02, RNF02, C1); classe e
 - [x] 4. Estimativa: textos com e sem a regra no `--estimar` (testes do `Ingerir.estimar` e do worker).
 - [x] 5. Ramo nos commits: `MensagemCommit.ramos` no `ColetorGit` e nos ativos (testes do coletor e dos ativos).
 - [x] 6. Ramo nos PRs: `headRefName` e `baseRefName` no GitHub e nos ativos (testes do adaptador com resposta gravada e dos ativos).
-- [ ] 7. Filtro do Chroma: `ramo` sobre commit e PR, e o parâmetro `em_andamento` na porta, no adaptador e nos fakes (testes com Chroma real).
+- [x] 7. Filtro do Chroma: `ramo` sobre commit e PR, e o parâmetro `em_andamento` na porta, no adaptador e nos fakes (testes com Chroma real).
 - [ ] 8. Busca em duas etapas no modo simples e no multiagente (testes do `recuperar` e do `Ferramentas.buscar`).
 - [ ] 9. Rótulo "em andamento" na fonte e no contexto, e a nota fixa na resposta (testes do domínio, do `prompt` e do `responder` nos dois modos).
 - [ ] 10. Aviso do ramo fora do índice e `SituacaoRamo.FORA_DO_INDICE` (teste do `responder`).
