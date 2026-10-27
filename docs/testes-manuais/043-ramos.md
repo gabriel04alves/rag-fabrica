@@ -1,6 +1,6 @@
 # SPEC-043: ramos principais e em andamento
 
-Passo manual da [SPEC-043](../specs/ativas/043-ramos-principais-e-em-andamento.md) (ADR-0027). A regra só vale nas collections refeitas depois da mudança: antes de tudo, reindexar.
+Passo manual da [SPEC-043](../specs/finalizadas/043-ramos-principais-e-em-andamento.md) (ADR-0027). A regra só vale nas collections refeitas depois da mudança: antes de tudo, reindexar.
 
 ## Preparação
 

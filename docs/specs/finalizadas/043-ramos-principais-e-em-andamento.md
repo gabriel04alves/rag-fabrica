@@ -1,6 +1,6 @@
 # SPEC-043: Ramos principais sempre ingeridos, ramos em andamento limitados e expurgo automático
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-27)
 - **Tipo:** feat
 - **Requisitos:** RF02, RF12, RF15, RNF02, RNF03; toca RF06, RF13, RF14
 - **CBBs:** C1, C2, B2
@@ -65,7 +65,7 @@ O humano aceitou o ADR-0027 como está em 2026-10-26, e o Plano segue a coluna "
 - [x] Um ramo que saiu do índice, quando nomeado na pergunta, recebe o aviso de que existe e não está no índice (RF14; teste).
 - [x] `ramo_citado` do chunk prefere principal, depois integração, depois o mais recente (teste).
 - [x] Reindexação: `rag-worker reindexar` aplica a regra aos repositórios já ingeridos, e o `--estimar` mostra quantos textos a nova regra poupa (comando).
-- [ ] Passo manual: no `fabricaTransparencia`, perguntar pelo `feature/new-version`, que ficou fora do índice, e conferir o aviso "existe, mas não está no índice"; perguntar pelo `FEAT-27` e conferir que vem rotulado "em andamento"; no `FabricaAD_backend` (56 ramos), anotar quantos ramos ficam no índice e quantos textos a regra poupa. (Ajustado na verificação de 2026-10-26, por decisão do humano: o `feature/new-version` é o ramo em andamento mais antigo.)
+- [ ] Passo manual (adiado pelo humano em 2026-10-27, vira pendência em "Ambiente e verificação adiada"): no `fabricaTransparencia`, perguntar pelo `feature/new-version`, que ficou fora do índice, e conferir o aviso "existe, mas não está no índice"; perguntar pelo `FEAT-27` e conferir que vem rotulado "em andamento"; no `FabricaAD_backend` (56 ramos), anotar quantos ramos ficam no índice e quantos textos a regra poupa. (Ajustado na verificação de 2026-10-26, por decisão do humano: o `feature/new-version` é o ramo em andamento mais antigo.)
 - [x] `uv run lint-imports` passa (RNF01).
 - [x] Testes passam.
 
