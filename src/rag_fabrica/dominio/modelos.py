@@ -194,6 +194,7 @@ class Fonte:
     ramo: str = ""  # só quando não é o padrão: código de outro ramo não parece o atual
     autores: tuple[str, ...] = ()  # handles do GitHub (RF13)
     data: str = ""  # `AAAA-MM-DD`, só dos A3
+    em_andamento: bool = False  # o arquivo só está em ramos em andamento (SPEC-043)
     # Só de documento: o id, o nome, o número da parte e o rótulo dela.
     documento_id: int | None = None
     documento: str = ""
@@ -250,7 +251,9 @@ class Fonte:
             case TipoFonte.DOCUMENTO:
                 return f"{self.documento}, {self.rotulo_parte}" if self.rotulo_parte else self.documento
         rotulo = f"{self.caminho}, L{self.linha_inicial}–L{self.linha_final}"
-        return f"{rotulo} (ramo {self.ramo})" if self.ramo else rotulo
+        if not self.ramo:
+            return rotulo
+        return f"{rotulo} (ramo {self.ramo}{', em andamento' if self.em_andamento else ''})"
 
     def _periodo(self) -> tuple[str, str]:
         """Primeiro e último mês (`AAAA-MM`) do caminho `linha-do-tempo/<início>/<fim>`."""
@@ -311,6 +314,7 @@ class Chunk:
             ramo=self.ramo if fora_do_padrao else "",
             autores=self.autores,
             data=self.data,
+            em_andamento=self.em_andamento,
             documento_id=self.documento_id,
             documento=self.documento,
             parte=self.parte,

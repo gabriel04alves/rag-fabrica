@@ -6,7 +6,7 @@ O reconhecimento fica no núcleo, como o escopo: nenhum agente escolhe o ramo
 
 from collections.abc import Sequence
 
-from rag_fabrica.dominio import RepositorioIndexado, Trecho
+from rag_fabrica.dominio import Fonte, RepositorioIndexado, Trecho
 from rag_fabrica.dominio.ramos import RamoReconhecido, reconhecer_ramo
 
 # Quantos ramos o aviso lista por repositório, para não virar inventário.
@@ -67,6 +67,17 @@ def aviso_falta_em(ramo: str, repositorios: Sequence[str]) -> str:
 def aviso_em_outros(ramo: str, outros: Sequence[str]) -> str:
     rotulo = "no ramo" if len(outros) == 1 else "nos ramos"
     return f"No ramo {ramo}, não encontrei esse conteúdo. Ele aparece {rotulo} {', '.join(outros)}."
+
+
+def nota_em_andamento(fontes: Sequence[Fonte]) -> str | None:
+    """A nota fixa da resposta que cita ramo em andamento, sem LLM (RF12, SPEC-043)."""
+    ramos = list(dict.fromkeys(f.ramo for f in fontes if f.em_andamento and f.ramo))
+    if not ramos:
+        return None
+    return (
+        f"Parte desta resposta vem de ramos em andamento ({', '.join(ramos)}), "
+        "que ainda não estão no principal nem na integração."
+    )
 
 
 def aviso_sem_conteudo(ramo: str) -> str:

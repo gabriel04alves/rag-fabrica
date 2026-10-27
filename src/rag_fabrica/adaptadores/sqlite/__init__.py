@@ -788,6 +788,7 @@ def _resposta_json(resposta: Resposta) -> str:
                     "ramo": f.ramo,
                     "autores": list(f.autores),
                     "data": f.data,
+                    "em_andamento": f.em_andamento,
                 }
                 | _do_documento(f)
                 for f in resposta.fontes
@@ -811,6 +812,7 @@ def _resposta(texto: str) -> Resposta:
             ramo=f["ramo"],
             autores=tuple(f.get("autores", ())),
             data=f.get("data", ""),  # as mensagens de antes da SPEC-025 não têm
+            em_andamento=f.get("em_andamento", False),  # nem as de antes da SPEC-043
             documento_id=f.get("documento_id"),
             documento=f.get("documento", ""),
             parte=f.get("parte", 0),
