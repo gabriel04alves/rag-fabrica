@@ -1,6 +1,6 @@
 # SPEC-043: Ramos principais sempre ingeridos, ramos em andamento limitados e expurgo automático
 
-- **Status:** Aprovada (2026-10-26)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF02, RF12, RF15, RNF02, RNF03; toca RF06, RF13, RF14
 - **CBBs:** C1, C2, B2
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-024, SPEC-039, [SPEC-044](../finalizadas/044-ramo-nomeado-na-pergunta.md) (integrada à `dev`, PR #42); ADR-0027 aceito em 2026-10-26
 - **Marco:** antecipada pelo humano em 2026-10-26 (F1): a plataforma vem antes dos mecanismos de avaliação, e o índice congelado da SPEC-010 já terá a regra de ramos
 - **Branch:** `feat/043-ramos-principais-e-em-andamento`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#43](https://github.com/gabriel04alves/rag-fabrica/pull/43) (rascunho)
 
 ## Objetivo
 
