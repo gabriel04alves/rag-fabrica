@@ -36,7 +36,7 @@
 
 ## Próximo passo
 
-**`/implementar`** da SPEC-026 (tarefas 1 a 8). O PR #43 (SPEC-043) segue para `/merge`. Depois, o golden (`/plano 004`) e a SPEC-010, que passa a congelar o mapa de modelos pela versão do perfil.
+**`/implementar`** da SPEC-026 (tarefas 1 a 8). O PR #43 (SPEC-043) já está na `dev`. Depois, o golden (`/plano 004`) e a SPEC-010, que passa a congelar o mapa de modelos pela versão do perfil.
 
 Roadmap revisado em 2026-10-25 (segundo) para o RAG agêntico ([`specs/README.md`](../specs/README.md)):
 
