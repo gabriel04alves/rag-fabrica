@@ -149,7 +149,7 @@ Requisitos e CBBs de cada parte: seleção e expurgo (RF02, RNF02, C1); classe e
 - [x] 9. Rótulo "em andamento" na fonte e no contexto, e a nota fixa na resposta (testes do domínio, do `prompt` e do `responder` nos dois modos).
 - [x] 10. Aviso do ramo fora do índice e `SituacaoRamo.FORA_DO_INDICE` (teste do `responder`).
 - [x] 11. Interface: classe e "no índice" na tabela de ramos, e os ramos que entraram e saíram no job (`AppTest`).
-- [ ] 12. Documentos: `visao-geral.md`, `aprendizados.md` e o roteiro do passo manual em `docs/testes-manuais/043-ramos.md`.
+- [x] 12. Documentos: `visao-geral.md`, `aprendizados.md` e o roteiro do passo manual em `docs/testes-manuais/043-ramos.md`.
 
 ## Verificação
 
