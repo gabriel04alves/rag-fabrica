@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-042, `pendência: ADR-0018` (fechada em 2026-10-27: ADR-0018 e ADR-0028 aceitos)
 - **Marco:** Complementos
 - **Branch:** `feat/026-gestao-modelos`
-- **PR:** a abrir (o token do MCP do GitHub não tem acesso ao repositório)
+- **PR:** [#44](https://github.com/gabriel04alves/rag-fabrica/pull/44)
 
 ## Objetivo
 
@@ -118,4 +118,4 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - Roadmap de 2026-10-25 (segundo): reescrita. Saíram o `GeradorGroq` (existe desde a SPEC-039, como `GeradorOpenAICompativel`) e a cadeia de fallback (SPEC-042). Entrou o mapa por papel do modo agêntico. Vem depois da avaliação: a rodada congela o mapa pelo `.env` e o registra (SPEC-010).
 - `/plano` de 2026-10-27: antecipada pelo humano, antes da avaliação. O ADR-0018 e o ADR-0028 foram validados contra o RAG agêntico e aceitos. Critérios ajustados: a revalidação entra na lista de papéis; o critério da avaliação vira teste no `Responder` com a versão fixada (a CLI é da SPEC-010); entrou o critério de um mapa por pergunta; o Ollama conta como configurado, sem chave. O Fora do escopo ganhou a CLI de avaliação, a escolha do gerador final e a lista de modelos pela API.
 
-- `/implementar` de 2026-10-27: saiu a cópia antiga de "Verificação de cada critério", "RF, CBB e métrica", "Riscos" e das tarefas preliminares, que o `/plano` deixou depois das tarefas refinadas. O PR em rascunho não abriu: o token do MCP do GitHub responde 403 neste repositório.
+- `/implementar` de 2026-10-27: saiu a cópia antiga de "Verificação de cada critério", "RF, CBB e métrica", "Riscos" e das tarefas preliminares, que o `/plano` deixou depois das tarefas refinadas. O PR em rascunho (#44) foi aberto aqui, depois de renovado o token do MCP do GitHub.
