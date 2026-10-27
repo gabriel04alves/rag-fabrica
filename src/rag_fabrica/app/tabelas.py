@@ -11,6 +11,7 @@ from rag_fabrica.aplicacao.documentos import EstadoDocumento
 
 from rag_fabrica.dominio import (
     ClasseAtivo,
+    ClasseRamo,
     ConsultaRegistrada,
     Conversa,
     Documento,
@@ -230,12 +231,36 @@ def tabela_projetos(projetos: list[Projeto], documentos: list[Documento]) -> lis
     return linhas
 
 
+_CLASSE_RAMO = {
+    ClasseRamo.PRINCIPAL: "principal",
+    ClasseRamo.INTEGRACAO: "integração",
+    ClasseRamo.EM_ANDAMENTO: "em andamento",
+}
+
+
 def tabela_ramos(ramos: list[Ramo]) -> list[dict]:
-    """A ponta de cada ramo na última ingestão, para reproduzir o índice (RNF03)."""
+    """A ponta de cada ramo na última ingestão, para reproduzir o índice (RNF03).
+
+    A classe e "No índice" mostram a regra do ADR-0027; o ramo registrado antes
+    da SPEC-043 fica sem classe.
+    """
     return [
-        {"Ramo": r.nome, "Padrão": r.padrao, "SHA da ponta": r.sha or "", "Último commit": r.ultimo_commit}
+        {
+            "Ramo": r.nome,
+            "Padrão": r.padrao,
+            "Classe": _CLASSE_RAMO.get(r.classe, ""),
+            "No índice": r.no_indice,
+            "SHA da ponta": r.sha or "",
+            "Último commit": r.ultimo_commit,
+        }
         for r in ramos
     ]
+
+
+def titulo_dos_ramos(ramos: list[Ramo]) -> str:
+    """Quantos ramos há e, se algum ficou fora, quantos entraram no índice (SPEC-043)."""
+    no_indice = sum(r.no_indice for r in ramos)
+    return f"Ramos ({len(ramos)})" if no_indice == len(ramos) else f"Ramos ({len(ramos)}, {no_indice} no índice)"
 
 
 def series_do_painel(painel: Painel) -> dict[str, list[dict]]:

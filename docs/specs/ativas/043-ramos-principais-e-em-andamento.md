@@ -148,7 +148,7 @@ Requisitos e CBBs de cada parte: seleção e expurgo (RF02, RNF02, C1); classe e
 - [x] 8. Busca em duas etapas no modo simples e no multiagente (testes do `recuperar` e do `Ferramentas.buscar`).
 - [x] 9. Rótulo "em andamento" na fonte e no contexto, e a nota fixa na resposta (testes do domínio, do `prompt` e do `responder` nos dois modos).
 - [x] 10. Aviso do ramo fora do índice e `SituacaoRamo.FORA_DO_INDICE` (teste do `responder`).
-- [ ] 11. Interface: classe e "no índice" na tabela de ramos, e os ramos que entraram e saíram no job (`AppTest`).
+- [x] 11. Interface: classe e "no índice" na tabela de ramos, e os ramos que entraram e saíram no job (`AppTest`).
 - [ ] 12. Documentos: `visao-geral.md`, `aprendizados.md` e o roteiro do passo manual em `docs/testes-manuais/043-ramos.md`.
 
 ## Verificação
@@ -167,6 +167,8 @@ Preenchida pelo `/revisar`.
 - Tarefa 1: `ClasseRamo`, `classificar` e os nomes ficaram em `dominio/inventario.py`, ao lado de `Ramo`, e não em `dominio/ramos.py` como dizia o Plano: lá, `inventario` importaria a classe de `ramos`, e `ramos` importaria `Ramo` de `inventario`.
 - Tarefa 2: o ramo registrado antes da migração 020 volta com `classe` nula e `no_indice` verdadeiro, sem ser classificado na leitura, como dizia o Plano. Assim o catálogo devolve o que gravou, e o `no_indice` verdadeiro é o fato daquela ingestão (ADR-0017). Quem precisa da classe de um ramo antigo a calcula pelo nome, como o `ramo_citavel`.
 - Tarefa 8: a busca estável filtra `em_andamento` com `$ne: True`, e não com `= falso`. No Chroma 1.5.9, o `$ne` casa também a chave ausente (conferido; vai para o `aprendizados.md`). Assim uma collection anterior à SPEC-043 fica toda estável e a busca não volta vazia antes do `rag-worker reindexar`, o que muda o primeiro risco do Plano: sem reindexar, nada se perde, só não há a separação. A função compartilhada se chama `buscar_nos_repositorios`, não `buscar_por_classe`.
+- Tarefa 11: o resumo do job na página não mudou. Ele já lista todas as chaves do resultado, e `ramos_entraram`, `ramos_sairam`, `classe_dos_ramos` e `ramos_fora_do_indice` aparecem por ali. O expansor de ramos ganhou as colunas "Classe" e "No índice", o título "Ramos (N, M no índice)" quando algum ramo ficou fora e uma legenda com a regra.
+
 
 
 

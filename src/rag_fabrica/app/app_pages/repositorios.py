@@ -17,7 +17,14 @@ from rag_fabrica.app.interface import (
     ESCOLHA, ESCOLHAS, ICONES, confirmar_remocao, estado_vazio, rotulo, tabela,
 )
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import acao_do_job, resumo_do_erro, tabela_da_organizacao, tabela_jobs, tabela_ramos
+from rag_fabrica.app.tabelas import (
+    acao_do_job,
+    resumo_do_erro,
+    tabela_da_organizacao,
+    tabela_jobs,
+    tabela_ramos,
+    titulo_dos_ramos,
+)
 from rag_fabrica.dominio import (
     AcessoNegado,
     EstadoRepositorio,
@@ -216,10 +223,13 @@ with st.container(border=True):
             )
 
         ramos = estado.indexado.ramos
-        with st.expander(f"Ramos ({len(ramos)})", icon=":material/account_tree:"):
+        with st.expander(titulo_dos_ramos(ramos), icon=":material/account_tree:"):
             st.dataframe(
                 **tabela(tabela_ramos(ramos), "Último commit"),
-                alt=f"Ramos de {nome} com o SHA da ponta na última ingestão",
+                alt=f"Ramos de {nome} com a classe, se estão no índice e o SHA da ponta na última ingestão",
+            )
+            st.caption(
+                "Entram no índice o principal, a integração e os 5 ramos em andamento de commit mais recente."
             )
 
         confirmar_remocao(
