@@ -29,6 +29,7 @@ from rag_fabrica.dominio import (
     Fonte,
     FormatoDocumento,
     Job,
+    MapaModelos,
     Mensagem,
     OrigemAbstencao,
     Papel,
@@ -509,18 +510,24 @@ class PerfisSqlite(_Banco):
         with closing(self._conectar()) as conexao, conexao:
             cursor = conexao.execute(
                 """
-                INSERT INTO perfis (versao, modelo, temperatura, top_k, limiar, criado_em)
-                VALUES ((SELECT COALESCE(MAX(versao), 0) + 1 FROM perfis), ?, ?, ?, ?, ?)
+                INSERT INTO perfis (versao, modelo, temperatura, top_k, limiar, modelos, criado_em)
+                VALUES ((SELECT COALESCE(MAX(versao), 0) + 1 FROM perfis), ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     parametros.modelo,
                     parametros.temperatura,
                     parametros.top_k,
                     parametros.limiar,
+                    json.dumps(parametros.modelos.como_dict()) if parametros.modelos else None,
                     criado_em.isoformat(),
                 ),
             )
             return Perfil(cursor.lastrowid, parametros, criado_em)
+
+    def obter(self, versao: int) -> Perfil | None:
+        with closing(self._conectar()) as conexao:
+            linha = conexao.execute("SELECT * FROM perfis WHERE versao = ?", (versao,)).fetchone()
+        return self._perfil(linha) if linha else None
 
     def listar(self) -> list[Perfil]:
         with closing(self._conectar()) as conexao:
@@ -536,6 +543,7 @@ class PerfisSqlite(_Banco):
                 temperatura=linha["temperatura"],
                 top_k=linha["top_k"],
                 limiar=linha["limiar"],
+                modelos=MapaModelos.de_dict(json.loads(linha["modelos"])) if linha["modelos"] else None,
             ),
             criado_em=datetime.fromisoformat(linha["criado_em"]),
         )
