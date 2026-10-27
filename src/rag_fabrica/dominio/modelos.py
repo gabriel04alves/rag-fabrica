@@ -110,6 +110,8 @@ class Discussao:
     # Nulas quando a camada bruta é anterior à SPEC-025 ou a discussão segue aberta.
     fechada_em: datetime | None = None
     integrada_em: datetime | None = None  # só de PR
+    # Só de PR: o ramo de origem e o de destino (SPEC-043); a issue é do repositório, sem ramo.
+    ramos: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.tipo not in (TipoFonte.ISSUE, TipoFonte.PR):

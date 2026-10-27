@@ -70,6 +70,13 @@ def test_commit_leva_os_ramos_que_o_contem():
     assert not ativo.em_andamento and ativo.ramo == ""
 
 
+def test_pr_leva_os_ramos_e_a_issue_nao():
+    issue = Discussao(TipoFonte.ISSUE, 12, "Login trava", "", "open", DATA, [])
+    pr = Discussao(TipoFonte.PR, 7, "Troca o banco", "", "merged", DATA, [], ramos=("feature/pg", "dev"))
+    a_issue, a_pr, _linha_do_tempo = montar_ativos(_captura({}), [issue, pr], [])[0]
+    assert a_pr.ramos == ("feature/pg", "dev") and a_issue.ramos == ()
+
+
 def test_segredos_saem_do_texto_e_do_cabecalho_antes_do_chunk():
     issue = Discussao(TipoFonte.ISSUE, 1, f"token {TOKEN}", f"usei {TOKEN}", "open", DATA, [])
     commit = MensagemCommit("abc", DATA, f"remove {TOKEN}", [])

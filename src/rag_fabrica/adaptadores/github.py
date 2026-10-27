@@ -92,6 +92,7 @@ query discussoesPrs($owner: String!, $nome: String!, $cursor: String) {
       pageInfo { hasNextPage endCursor }
       nodes {
         number title body state merged createdAt closedAt mergedAt author { login }
+        headRefName baseRefName
         comments(first: 100) { totalCount nodes { body createdAt author { login } } }
         reviews(first: 50) { totalCount nodes { body createdAt author { login } } }
         reviewThreads(first: 50) {
@@ -337,4 +338,6 @@ def _pr(no: dict[str, Any]) -> Discussao:
         autor=_login(no),
         fechada_em=_data_opcional(no, "closedAt"),
         integrada_em=_data_opcional(no, "mergedAt"),
+        # O bruto anterior à SPEC-043 não tem os ramos: o PR fica sem ramo.
+        ramos=tuple(dict.fromkeys(r for r in (no.get("headRefName"), no.get("baseRefName")) if r)),
     )

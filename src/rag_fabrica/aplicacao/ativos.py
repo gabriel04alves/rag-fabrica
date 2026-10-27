@@ -156,6 +156,7 @@ def _de_discussao(discussao: Discussao, sha: str, mascara: _Mascara) -> Ativo:
         sha=sha,
         texto="\n\n".join(partes),
         cabecalho=cabecalho,
+        ramos=discussao.ramos,  # só o PR tem; servem ao filtro do ramo nomeado (SPEC-043)
         autores=(handle(discussao.autor),) if discussao.autor else (),
         data=f"{discussao.criada_em:%Y-%m-%d}",
     )
