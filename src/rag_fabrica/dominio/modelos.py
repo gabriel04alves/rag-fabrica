@@ -340,6 +340,9 @@ class Estimativa:
     chunks: int
     textos_a_embeddar: int  # textos distintos, que é o que a cota conta
     caracteres: int  # dos textos distintos, para estimar tokens
+    # A regra do ADR-0027 (SPEC-043): ramos que entram e os textos com todos os ramos.
+    ramos_no_indice: int = 0
+    textos_todos_os_ramos: int = 0
 
 
 @dataclass(frozen=True)

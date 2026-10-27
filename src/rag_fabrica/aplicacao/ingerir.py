@@ -171,8 +171,12 @@ class Ingerir:
         return [r.nome for r in anterior.ramos if r.no_indice] if anterior else []
 
     def estimar(self, repositorio: Repositorio, atualizar: bool = True) -> Estimativa:
-        """As contagens da ingestão sem chamar o embedding nem escrever no índice."""
-        preparo = self._preparar(repositorio, atualizar=atualizar)
+        """As contagens da ingestão sem chamar o embedding nem escrever no índice.
+
+        Também conta os textos com todos os ramos, como no ADR-0017, para medir
+        quanto a regra do ADR-0027 poupa.
+        """
+        preparo = self._preparar(repositorio, atualizar=atualizar, contar_todos_os_ramos=True)
         textos = set(c.texto for c in preparo.chunks)
         return Estimativa(
             ramos=len(preparo.captura.ramos),
@@ -180,16 +184,23 @@ class Ingerir:
             chunks=len(preparo.chunks),
             textos_a_embeddar=len(textos),
             caracteres=sum(map(len, textos)),
+            ramos_no_indice=sum(r.no_indice for r in preparo.captura.ramos),
+            textos_todos_os_ramos=preparo.textos_todos_os_ramos,
         )
 
     def _preparar(
-        self, repositorio: Repositorio, atualizar: bool, avisar: Progresso = _sem_progresso
+        self,
+        repositorio: Repositorio,
+        atualizar: bool,
+        avisar: Progresso = _sem_progresso,
+        contar_todos_os_ramos: bool = False,
     ) -> "_Preparo":
         # As discussões vêm antes do clone: sem token, a falha chega antes do trabalho longo.
         avisar(ProgressoIngestao(EtapaIngestao.DISCUSSOES))
         discussoes = self._rastreador.discussoes(repositorio, atualizar=atualizar)
         avisar(ProgressoIngestao(EtapaIngestao.RAMOS))
-        captura = selecionar_ramos(self._coletor.capturar(repositorio, atualizar=atualizar))
+        bruta = self._coletor.capturar(repositorio, atualizar=atualizar)
+        captura = selecionar_ramos(bruta)
         ramos = len(captura.ramos)
         avisar(ProgressoIngestao(EtapaIngestao.HISTORICO, ramos))
         mensagens = self._historico.mensagens(repositorio)
@@ -201,7 +212,11 @@ class Ingerir:
         if not chunks:
             raise ValueError(f"{repositorio.nome_completo}: nenhum ativo ingerível")
         sem_handle = sum(1 for m in mensagens if m.autor in logins and logins[m.autor] is None)
-        return _Preparo(captura, discussoes, ativos, segredos, chunks, sem_handle)
+        textos_todos = 0
+        if contar_todos_os_ramos:
+            todos, _ = montar_ativos(replace(bruta, ramos=captura.ramos), discussoes, mensagens, logins)
+            textos_todos = len({c.texto for ativo in todos for c in self._chunks(repositorio, ativo)})
+        return _Preparo(captura, discussoes, ativos, segredos, chunks, sem_handle, textos_todos)
 
     def _logins(
         self, repositorio: Repositorio, mensagens: list[MensagemCommit], atualizar: bool
@@ -252,6 +267,7 @@ class _Preparo:
     segredos: int
     chunks: list[Chunk]
     commits_sem_handle: int = 0
+    textos_todos_os_ramos: int = 0  # só na estimativa: os textos sem a regra do ADR-0027
 
     @property
     def blobs_distintos(self) -> int:

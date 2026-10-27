@@ -121,3 +121,12 @@ def test_expurgo_no_chroma_real(tmp_path):
     [readme] = indice.por_tipo(colecao, TipoFonte.DOC)
     assert "feature/3" not in readme.ramos and "feature/novo" in readme.ramos
     assert not readme.em_andamento
+
+
+def test_estimar_conta_os_textos_que_a_regra_poupa():
+    caso = _ingerir()
+    estimativa = caso.estimar(fakes.REPO, atualizar=False)
+    assert (estimativa.ramos, estimativa.ramos_no_indice) == (10, 7)
+    # Saem src/f0.py, src/f1.py e src/f2.py: 3 textos a menos.
+    assert estimativa.textos_todos_os_ramos - estimativa.textos_a_embeddar == 3
+    assert caso._embedder.lotes == [] and caso._coletor.atualizacoes == [False]
