@@ -64,6 +64,7 @@ CAMPOS = {
     "periodo": ":material/date_range:",
     "confirmar": ":material/warning:",
     "termo": ":material/policy:",
+    "modelo": ":material/psychology:",
 }
 
 
@@ -78,6 +79,7 @@ PAGINAS_ADMIN = [
     ("app_pages/projetos.py", "Projetos", ":material/folder:"),
     ("app_pages/documentos.py", "Documentos", ":material/description:"),
     ("app_pages/usuarios.py", "Usuários", ":material/group:"),
+    ("app_pages/modelos.py", "Modelos", ":material/psychology:"),
     ("app_pages/painel.py", "Painel", ":material/monitoring:"),
 ]
 CHAT = "app_pages/chat.py"
