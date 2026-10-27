@@ -6,17 +6,17 @@ Passo manual da [SPEC-043](../specs/ativas/043-ramos-principais-e-em-andamento.m
 
 1. `uv run rag-worker ingerir fabricadesoftware-ifc/fabricaTransparencia --estimar` e `uv run rag-worker ingerir fabricadesoftware-ifc/FabricaAD_backend --estimar`: anotar "ramos no índice" e quantos textos a regra poupa.
 2. `uv run rag-worker reindexar`, ou o mesmo no Compose. Anotar a duração.
-3. Admin › Repositórios: no `FabricaAD_backend` (56 ramos), conferir o título "Ramos (56, N no índice)", as colunas "Classe" e "No índice" e, no último job, `ramos_entraram` e `ramos_sairam`.
+3. Admin › Repositórios: no último job de cada repositório, conferir `ramos_entraram`, `ramos_sairam` e `ramos_fora_do_indice`. O `FabricaAD_backend` (56 ramos) está só na camada bruta: para vê-lo na página, ingerir antes (`rag-worker ingerir fabricadesoftware-ifc/FabricaAD_backend --reprocessar`).
 4. Conversa nova com o projeto do `fabricaTransparencia`, nos dois modos (`MODO_MULTIAGENTE=off` e `on`), com o modo desenvolvedor ligado.
 
 ## Perguntas
 
 | # | Pergunta | O que conferir |
 | --- | --- | --- |
-| 1 | "O que tem no ramo feature/new-version?" | Arquivos do ramo, com o rótulo "(ramo feature/new-version, em andamento)" e a nota fixa no fim da resposta |
-| 2 | "Como subir o projeto com docker compose?" | Sem ramo nomeado: o `docker-compose.yml` só existe no `feature/new-version`, então entra pela segunda busca, rotulado "em andamento" |
+| 1 | "O que tem no ramo feature/new-version?" | Abre com "O ramo feature/new-version existe em fabricadesoftware-ifc/fabricaTransparencia, mas não está no índice"; evento "Ramo" com `fora_do_indice` (o ramo é o em andamento mais antigo, 2024-09-01) |
+| 2 | "O que tem no ramo FEAT-27?" | Fontes com o rótulo "(ramo FEAT-27, em andamento)" e, no fim, a nota "Parte desta resposta vem de ramos em andamento (FEAT-27)" |
 | 3 | "O que já tem desenvolvido na dev do repo?" | Só arquivos, commits e PRs do `dev`; nenhum commit de outro ramo no contexto (modo desenvolvedor) |
-| 4 | Uma pergunta que nomeia um ramo fora do índice (do catálogo do `FabricaAD_backend`, com "No índice" falso) | Abre com "O ramo X existe em ..., mas não está no índice"; `fora_do_indice` no registro |
+| 4 | Admin › Repositórios › `fabricaTransparencia` | Expansor "Ramos (8, 7 no índice)", com as colunas "Classe" e "No índice" |
 
 ## No banco
 
@@ -26,4 +26,4 @@ Passo manual da [SPEC-043](../specs/ativas/043-ramos-principais-e-em-andamento.m
 
 ## Resultado
 
-Pendente (`/verificar`).
+2026-10-26: as estimativas e a reindexação foram feitas (ver a Verificação da spec). As perguntas no app ficaram para depois, por decisão do humano.

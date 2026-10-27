@@ -56,18 +56,18 @@ O humano aceitou o ADR-0027 como está em 2026-10-26, e o Plano segue a coluna "
 
 ## Pronto quando
 
-- [ ] Cada ramo do remoto tem classe (principal, integração ou em andamento), calculada no núcleo e gravada no catálogo junto com "está no índice" (teste com repositório git falso: `master` + `Dev` + 8 ramos de feature).
-- [ ] A ingestão sempre indexa o principal e o de integração, e dos demais só os 5 de commit mais recente (teste).
-- [ ] Expurgo: a ingestão seguinte remove do Chroma os chunks que só existem em ramos que saíram do conjunto e atualiza a lista de ramos dos chunks que ficam; um ramo apagado no remoto também sai (teste com Chroma real em `tmp_path`). Só o worker escreve.
-- [ ] O registro da ingestão guarda a classe de cada ramo e os que entraram ou saíram (RNF03; teste), e a página de repositórios os mostra (`AppTest`).
-- [ ] Na busca sem ramo nomeado, os arquivos do principal e da integração vêm primeiro; os do ramo em andamento só entram se a primeira busca não traz arquivo abaixo do limiar, e o rótulo da fonte e uma nota fixa no texto dizem "em andamento" com o nome do ramo (RF12; teste no `responder` simples e no multiagente).
-- [ ] Chunks de commit e PR passam a guardar os ramos a que pertencem (commit: os ramos que o contêm; PR: origem e destino), a issue fica sem ramo, e a pergunta que nomeia um ramo (SPEC-044) também filtra os commits e PRs dele (teste e migração do metadado pela reindexação).
-- [ ] Um ramo que saiu do índice, quando nomeado na pergunta, recebe o aviso de que existe e não está no índice (RF14; teste).
-- [ ] `ramo_citado` do chunk prefere principal, depois integração, depois o mais recente (teste).
-- [ ] Reindexação: `rag-worker reindexar` aplica a regra aos repositórios já ingeridos, e o `--estimar` mostra quantos textos a nova regra poupa (comando).
-- [ ] Passo manual: no `fabricaTransparencia`, perguntar pelo `feature/new-version` e conferir que vem rotulado "em andamento"; no `FabricaAD_backend` (56 ramos), anotar quantos ramos ficam no índice e quantos textos a regra poupa.
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] Cada ramo do remoto tem classe (principal, integração ou em andamento), calculada no núcleo e gravada no catálogo junto com "está no índice" (teste com repositório git falso: `master` + `Dev` + 8 ramos de feature).
+- [x] A ingestão sempre indexa o principal e o de integração, e dos demais só os 5 de commit mais recente (teste).
+- [x] Expurgo: a ingestão seguinte remove do Chroma os chunks que só existem em ramos que saíram do conjunto e atualiza a lista de ramos dos chunks que ficam; um ramo apagado no remoto também sai (teste com Chroma real em `tmp_path`). Só o worker escreve.
+- [x] O registro da ingestão guarda a classe de cada ramo e os que entraram ou saíram (RNF03; teste), e a página de repositórios os mostra (`AppTest`).
+- [x] Na busca sem ramo nomeado, os arquivos do principal e da integração vêm primeiro; os do ramo em andamento só entram se a primeira busca não traz arquivo abaixo do limiar, e o rótulo da fonte e uma nota fixa no texto dizem "em andamento" com o nome do ramo (RF12; teste no `responder` simples e no multiagente).
+- [x] Chunks de commit e PR passam a guardar os ramos a que pertencem (commit: os ramos que o contêm; PR: origem e destino), a issue fica sem ramo, e a pergunta que nomeia um ramo (SPEC-044) também filtra os commits e PRs dele (teste e migração do metadado pela reindexação).
+- [x] Um ramo que saiu do índice, quando nomeado na pergunta, recebe o aviso de que existe e não está no índice (RF14; teste).
+- [x] `ramo_citado` do chunk prefere principal, depois integração, depois o mais recente (teste).
+- [x] Reindexação: `rag-worker reindexar` aplica a regra aos repositórios já ingeridos, e o `--estimar` mostra quantos textos a nova regra poupa (comando).
+- [ ] Passo manual: no `fabricaTransparencia`, perguntar pelo `feature/new-version`, que ficou fora do índice, e conferir o aviso "existe, mas não está no índice"; perguntar pelo `FEAT-27` e conferir que vem rotulado "em andamento"; no `FabricaAD_backend` (56 ramos), anotar quantos ramos ficam no índice e quantos textos a regra poupa. (Ajustado na verificação de 2026-10-26, por decisão do humano: o `feature/new-version` é o ramo em andamento mais antigo.)
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -153,7 +153,39 @@ Requisitos e CBBs de cada parte: seleção e expurgo (RF02, RNF02, C1); classe e
 
 ## Verificação
 
-Preenchida pelo `/verificar`.
+**2026-10-26, commit `7994846`**, no Windows nativo, com `RAG_EMBEDDER=embeddinggemma` e `MODO_MULTIAGENTE=on`.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Classe e "no índice" no catálogo | `test_classe_ramo.py`, `test_ingerir_ramos.py` (`master`, `Dev` e 8 features), `test_sqlite.py`; no banco real, os 8 ramos do `fabricaTransparencia` com classe | Passou |
+| Principal e integração sempre, 5 em andamento | `test_ingerir_ramos.py`; no real, `master` e `dev` mais os 5 em andamento mais recentes | Passou |
+| Expurgo | `test_expurgo_no_chroma_real` (Chroma em `tmp_path`: ramo empurrado e ramo apagado saem, a lista de ramos do README muda) | Passou |
+| Registro e página | `test_registro_traz_ramos_que_entraram_e_sairam`, `AppTest` `test_pagina_mostra_quantos_ramos_ficaram_no_indice` | Passou |
+| Prioridade e rótulo "em andamento" | `test_busca_em_andamento.py` (simples e multiagente), `test_em_andamento_resposta.py` (nota fixa nos dois modos) | Passou |
+| Ramo em commit e PR, filtro | `test_git.py` (ramos do commit com git real), `test_rastreador.py`, `test_ativos.py`, `test_chroma.py` (Chroma real e falso); na reindexação real, os 121 commits têm `ramos`, e os 26 PRs não, porque a camada bruta é anterior aos campos `headRefName` e `baseRefName` (risco previsto no Plano) | Passou |
+| Aviso do ramo fora do índice | `test_ramo_fora_do_indice_avisa_que_existe_e_nao_foi_ingerido` | Passou |
+| `ramo_citado` por classe | `test_citado_prefere_principal_depois_integracao_depois_o_mais_recente` | Passou |
+| Reindexar e estimar | `rag-worker ingerir --estimar --reprocessar` nos dois repositórios e `rag-worker reindexar` (2 repositórios, 0 documentos, 0 falhas, 10 min 28 s); todos os 266 chunks do `fabricaTransparencia` com `em_andamento`, 58 arquivos em andamento | Passou |
+| Passo manual | Roteiro [`043-ramos.md`](../../testes-manuais/043-ramos.md) | **Não feito:** o humano adiou ("mais tarde vejo isso"); só a parte do `FabricaAD_backend` foi anotada, pela estimativa |
+| `lint-imports` | `uv run lint-imports` | Passou (9 contratos) |
+| Testes | `uv run pytest` com `PYTHONUTF8=1` | Passou, com as 5 falhas conhecidas do Windows (link simbólico no `test_git.py`, lançador no `test_servidor.py`), as mesmas de antes da entrega |
+
+Estimativas (sem embedding):
+
+| Repositório | Ramos no índice | Textos a embeddar | Textos poupados |
+| --- | --- | --- | --- |
+| `fabricaTransparencia` | 7 de 8 | 256 | 93 de 349 (27%) |
+| `FabricaAD_backend` | 7 de 56 | 327 | 170 de 497 (34%) |
+
+Ramos do `fabricaTransparencia` depois da reindexação: `master` (principal), `dev` (integração), `2025-08`, `FEAT-27`, `REFACTOR-29`, `FEAT-25` e `FEAT-22` (em andamento, no índice) e `feature/new-version` (em andamento, **fora**: o último commit é de 2024-09-01, o mais antigo dos em andamento). O `docker-compose.yml` saiu do índice com ele. O `FabricaAD_backend` está só na camada bruta, fora do catálogo; por isso a reindexação não passou por ele.
+
+```
+5 failed, 1220 passed, 4 deselected, 8 warnings in 210.67s (0:03:30)
+Contracts: 9 kept, 0 broken.
+reindexado: fabricadesoftware-ifc/fabricaNeeds_backEnd
+reindexado: fabricadesoftware-ifc/fabricaTransparencia
+2 repositórios, 0 documentos, 0 falhas
+```
 
 ## Revisão acadêmica
 
@@ -168,7 +200,4 @@ Preenchida pelo `/revisar`.
 - Tarefa 2: o ramo registrado antes da migração 020 volta com `classe` nula e `no_indice` verdadeiro, sem ser classificado na leitura, como dizia o Plano. Assim o catálogo devolve o que gravou, e o `no_indice` verdadeiro é o fato daquela ingestão (ADR-0017). Quem precisa da classe de um ramo antigo a calcula pelo nome, como o `ramo_citavel`.
 - Tarefa 8: a busca estável filtra `em_andamento` com `$ne: True`, e não com `= falso`. No Chroma 1.5.9, o `$ne` casa também a chave ausente (conferido; vai para o `aprendizados.md`). Assim uma collection anterior à SPEC-043 fica toda estável e a busca não volta vazia antes do `rag-worker reindexar`, o que muda o primeiro risco do Plano: sem reindexar, nada se perde, só não há a separação. A função compartilhada se chama `buscar_nos_repositorios`, não `buscar_por_classe`.
 - Tarefa 11: o resumo do job na página não mudou. Ele já lista todas as chaves do resultado, e `ramos_entraram`, `ramos_sairam`, `classe_dos_ramos` e `ramos_fora_do_indice` aparecem por ali. O expansor de ramos ganhou as colunas "Classe" e "No índice", o título "Ramos (N, M no índice)" quando algum ramo ficou fora e uma legenda com a regra.
-
-
-
-
+- Verificação (2026-10-26): o `feature/new-version`, o ramo do `docker-compose.yml` que motivou a spec, é o em andamento mais antigo (2024-09-01) e ficou fora do índice pela regra dos 5 mais recentes. O humano manteve a regra e ajustou o passo manual (aviso no `feature/new-version`, rótulo no `FEAT-27`). Ficou como pendência para a revisão: um ramo antigo com conteúdo exclusivo fica de fora.
