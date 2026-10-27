@@ -175,17 +175,43 @@ class EstrategiaSimples:
         vetor = self._embedder.embeddar_consulta(sem_ramo_no_texto(pergunta, ramo) if ramo else pergunta)
         # Top-k de cada collection; acima do limiar, o trecho não é evidência e
         # fica fora do contexto (RF14).
-        todos = [
-            t for repositorio in escopo for t in self._indice.buscar(repositorio.colecao, vetor, k, ramo=ramo)
-        ]
-        if ramo:
-            todos = no_ramo(todos, ramo, escopo)
+        todos = buscar_nos_repositorios(self._indice, escopo, vetor, k, limiar, ramo=ramo)
         # A collection de documentos é uma só; o filtro deixa só os do projeto.
         for colecao, ids in por_colecao(documentos).items():
             todos += self._indice.buscar(colecao, vetor, k, documentos=ids)
         origens = len(escopo) + (1 if documentos else 0)
         evidencia = juntar_trechos([t for t in todos if t.distancia <= limiar], k, origens)
         return evidencia, juntar_trechos(todos, k, origens)
+
+
+def buscar_nos_repositorios(
+    indice: IndiceVetorial,
+    escopo: Sequence[RepositorioIndexado],
+    vetor: list[float],
+    k: int,
+    limiar: float,
+    tipos: Sequence[TipoFonte] | None = None,
+    ramo: str | None = None,
+) -> list[Trecho]:
+    """O top-k de cada collection do escopo, com o principal e a integração primeiro (ADR-0027).
+
+    Com `ramo`, vale o filtro da SPEC-044, e o arquivo cita o ramo pedido. Sem
+    ele, a primeira busca deixa de fora os arquivos que só estão em ramos em
+    andamento. Eles entram numa segunda busca, com o mesmo vetor, quando a
+    primeira não traz nenhum arquivo abaixo do limiar: issue, PR ou commit
+    sozinhos não bastam para dizer que o principal tem o conteúdo (SPEC-043).
+    """
+
+    def buscar(**filtros) -> list[Trecho]:
+        return [t for r in escopo for t in indice.buscar(r.colecao, vetor, k, tipos=tipos, **filtros)]
+
+    if ramo:
+        return no_ramo(buscar(ramo=ramo), ramo, escopo)
+    estaveis = buscar(em_andamento=False)
+    com_arquivo = tipos is None or any(t.e_arquivo for t in tipos)
+    if not com_arquivo or any(t.chunk.tipo_fonte.e_arquivo and t.distancia <= limiar for t in estaveis):
+        return estaveis
+    return estaveis + buscar(em_andamento=True)
 
 
 def no_ramo(trechos: Sequence[Trecho], ramo: str, escopo: Sequence[RepositorioIndexado]) -> list[Trecho]:

@@ -90,8 +90,9 @@ class IndiceChroma:
             com_ramo = [t.value for t in TipoFonte if t.tem_ramo]
             condicoes.append({"$or": [{"ramos": {"$contains": ramo}}, {"tipo_fonte": {"$nin": com_ramo}}]})
         if em_andamento is not None:
-            # Todo chunk de repositório tem a chave, falsa no que não é arquivo (SPEC-043).
-            condicoes.append({"em_andamento": em_andamento})
+            # O `$ne` casa também a chave ausente: a collection anterior à SPEC-043
+            # fica toda estável até a reindexação, e a busca não volta vazia.
+            condicoes.append({"em_andamento": True} if em_andamento else {"em_andamento": {"$ne": True}})
         # O Chroma recusa `$and` com uma condição só.
         filtro = {"$and": condicoes} if len(condicoes) > 1 else (condicoes[0] if condicoes else None)
         resultado = self._collection(colecao).query(
@@ -135,8 +136,7 @@ def _metadados(chunk: Chunk) -> dict:
     metadados: dict = {}
     if chunk.repositorio:
         metadados |= {"owner": chunk.repositorio.owner, "repositorio": chunk.repositorio.nome}
-        # Em todo chunk do repositório: o Chroma não casa condição com chave ausente (SPEC-043).
-        metadados["em_andamento"] = chunk.em_andamento
+        metadados["em_andamento"] = chunk.em_andamento  # SPEC-043
     if chunk.documento_id is not None:
         metadados |= {
             "documento_id": chunk.documento_id,

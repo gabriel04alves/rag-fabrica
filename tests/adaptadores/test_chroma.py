@@ -266,3 +266,14 @@ def test_busca_separa_os_arquivos_em_andamento(qualquer_indice):
     so_andamento = qualquer_indice.buscar("col-1", [1.0, 0.0], k=10, em_andamento=True)
     assert [t.chunk for t in so_andamento] == [andamento]
     assert len(qualquer_indice.buscar("col-1", [1.0, 0.0], k=10)) == 4
+
+
+def test_collection_sem_o_metadado_em_andamento_fica_toda_estavel(indice):
+    """Anterior à SPEC-043: a busca estável traz tudo, e a em andamento, nada, até reindexar."""
+    indice.substituir("col-antiga", [fakes.chunk("a.py", "login")], [[1.0, 0.0]])
+    colecao = indice._cliente.get_collection("col-antiga")
+    [id_] = colecao.get()["ids"]
+    colecao.update(ids=[id_], metadatas=[{"em_andamento": None}])  # o Chroma apaga a chave com None
+    assert "em_andamento" not in colecao.get(include=["metadatas"])["metadatas"][0]
+    assert len(indice.buscar("col-antiga", [1.0, 0.0], k=5, em_andamento=False)) == 1
+    assert indice.buscar("col-antiga", [1.0, 0.0], k=5, em_andamento=True) == []
