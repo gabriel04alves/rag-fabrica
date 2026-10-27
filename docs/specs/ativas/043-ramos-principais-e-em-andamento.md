@@ -189,7 +189,26 @@ reindexado: fabricadesoftware-ifc/fabricaTransparencia
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`.
+**2026-10-27, commit `7e479b2`.**
+
+**Objetivos e CBBs:** objetivos específicos 3 (identificação, captura e classificação, com a regra de ramos) e 4 (a recuperação rotula a origem e avisa quando o ramo está fora), na etapa de projeto e desenvolvimento da DSR. CBBs C1 (captura seletiva e expurgo), C2 (classe do ramo e ramo nos A3) e B2 (prioridade, rótulo e aviso). RF02, RF12, RF14, RF15, RNF02 e RNF03.
+
+Passaram sem ressalva: rastreio, RAG e não agente (a segunda busca vai ao Chroma, sem LLM), taxonomia e A3, avaliação honesta (um só caminho no `responder`, nos dois modos) e divergências com a skill.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| Ramo antigo com conteúdo exclusivo fica fora do índice (`feature/new-version`) | Aceitar como está; o aviso `fora_do_indice` evita a abstenção muda | Aceito, como delimitação no texto; pendência fechada em `pendencias.md` |
+| Passo manual da spec ficou aberto | Registrar como pendência e seguir para o `/pr` | Pendência "Passo manual da SPEC-043", em "Ambiente e verificação adiada" |
+| O limite de 5 ramos não tem justificativa empírica; a poupança é de 27 a 34% e a cota não pesa com o embedder local | Aceitar como parâmetro fixo; justificar pela precisão | Aceito, como delimitação; pendência "Limite de 5 ramos e relatório da rodada" |
+| A nota fixa distorce a fidelidade; ramo em andamento e ramo fora do índice sem pergunta no golden | Estender as pendências | Pendência "Nota fixa de ramo em andamento e a fidelidade" (SPEC-011) e pendência do golden (SPEC-004) |
+| O conjunto de ramos depende da data da ingestão | O relatório da SPEC-010 lista os ramos indexados, com classe e SHA | Pendência "Limite de 5 ramos e relatório da rodada" (SPEC-010) |
+
+**Para o texto:**
+
+- **Cap. 4:** a regra de três classes de ramo (principal, integração, em andamento) com a justificativa pela precisão, e a tabela de poupança (`fabricaTransparencia`: 7 de 8 ramos e 93 de 349 textos poupados; `FabricaAD_backend`: 7 de 56 ramos e 170 de 497). Também a busca em duas etapas, com o rótulo "em andamento" e a nota fixa. O motivo de cada escolha está no ADR-0027.
+- **Delimitações:** o 5 é parâmetro fixo, e o ramo antigo com conteúdo exclusivo fica fora, com aviso.
+- **Cap. 5:** a taxa de abstenção errônea nas perguntas que nomeiam ramo, antes (SPEC-044) e depois da regra. Depende do golden.
+- **Perguntas da banca:** "por que 5 ramos?", "a regra não perde o trabalho que só existe num ramo antigo?" e "a nota de ramo em andamento entra na fidelidade?".
 
 ## Desvios e notas
 
