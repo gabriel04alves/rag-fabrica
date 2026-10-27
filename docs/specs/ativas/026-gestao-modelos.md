@@ -96,7 +96,7 @@ Contratos do import-linter: nenhum novo. Os atuais já impedem o app de importar
 - [x] 1. `MapaModelos` no domínio e `ParametrosPerfil.modelos`, com testes
 - [x] 2. Migração 021 e `PerfisSqlite` com o mapa e `obter`, com testes
 - [x] 3. Porta `ProvedoresGeracao` e `ProvedoresConfigurados` no lugar do `SeletorModelosFixo`, com testes
-- [ ] 4. `Responder` com o mapa do perfil lido por pergunta, o papel `resposta` no modo simples e a versão fixada, com testes (fakes migrados)
+- [x] 4. `Responder` com o mapa do perfil lido por pergunta, o papel `resposta` no modo simples e a versão fixada, com testes (fakes migrados)
 - [ ] 5. Casos de uso `MapaDeModelos`, `DefinirModelos` e `SemearModelos`, com testes
 - [ ] 6. Composição: provedores, semente do `.env` e `ServicosApp`, com testes
 - [ ] 7. Página Admin › Modelos, com `AppTest`
@@ -119,3 +119,4 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - `/plano` de 2026-10-27: antecipada pelo humano, antes da avaliação. O ADR-0018 e o ADR-0028 foram validados contra o RAG agêntico e aceitos. Critérios ajustados: a revalidação entra na lista de papéis; o critério da avaliação vira teste no `Responder` com a versão fixada (a CLI é da SPEC-010); entrou o critério de um mapa por pergunta; o Ollama conta como configurado, sem chave. O Fora do escopo ganhou a CLI de avaliação, a escolha do gerador final e a lista de modelos pela API.
 
 - `/implementar` de 2026-10-27: saiu a cópia antiga de "Verificação de cada critério", "RF, CBB e métrica", "Riscos" e das tarefas preliminares, que o `/plano` deixou depois das tarefas refinadas. O PR em rascunho (#44) foi aberto aqui, depois de renovado o token do MCP do GitHub.
+- Tarefa 4: a composição já passa os provedores (`_provedores`) ao `Responder`, que a tarefa 6 previa; sem isso, a troca do `SeletorModelosFixo` deixaria a composição quebrada entre os commits. Até a tarefa 6, o mapa do `.env` não vale (falta a semente). O modo simples passou a receber o `fallback` do `Responder`: antes não tinha cadeia, e agora a rodada sem fallback precisa valer também nele (RF19).

@@ -45,7 +45,6 @@ from rag_fabrica.dominio import (
     UsuarioCadastrado,
     Visibilidade,
 )
-from rag_fabrica.dominio.agentes import PapelAgente
 from rag_fabrica.dominio.depuracao import EventoDepuracao
 
 Vetor = list[float]
@@ -235,18 +234,6 @@ class CadeiaModelos:
     @property
     def principal(self) -> ModeloEscolhido:
         return self.modelos[0]
-
-
-@runtime_checkable
-class SeletorModelos(Protocol):
-    """A cadeia de modelos de cada papel, montada pela composição (SPEC-042, ADR-0028).
-
-    A SPEC-026 leva o mapa para o perfil versionado; no futuro, o mapa por usuário.
-    """
-
-    def para(self, papel: PapelAgente) -> CadeiaModelos | None:
-        """`None` quando nem o papel nem o seu nível foram configurados: vale o modelo do perfil."""
-        ...
 
 
 @runtime_checkable
@@ -581,7 +568,6 @@ __all__ = [
     "Rastreador",
     "Observador",
     "Relogio",
-    "SeletorModelos",
     "Usuarios",
     "Vetor",
 ]

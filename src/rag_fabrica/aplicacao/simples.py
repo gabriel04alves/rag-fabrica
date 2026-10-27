@@ -38,7 +38,7 @@ from rag_fabrica.dominio import (
 from rag_fabrica.dominio.agentes import Estilo, ModoResposta, PapelAgente
 from rag_fabrica.dominio.depuracao import EventoDepuracao, TipoEvento
 from rag_fabrica.dominio.ramos import sem_ramo_no_texto
-from rag_fabrica.portas import Embedder, IndiceVetorial, ModeloEscolhido
+from rag_fabrica.portas import CadeiaModelos, Embedder, IndiceVetorial, ModeloEscolhido
 
 RESPOSTA_SEM_TRECHOS = (
     "Não encontrei nos repositórios do escopo evidência suficiente para responder a essa pergunta."
@@ -64,10 +64,18 @@ class Pedido:
     ramos_padrao: Mapping[str, str]
     historico: Sequence[Mensagem] = ()
     estilo: Estilo = Estilo.DIDATICO
-    # O modelo do perfil, quando o nível de esforço não foi configurado.
+    # O modelo do perfil, para o papel fora do mapa.
     padrao: ModeloEscolhido | None = None
+    # As cadeias do mapa da versão do perfil, montadas uma vez por pergunta (SPEC-026).
+    cadeias: Mapping[PapelAgente, CadeiaModelos] = field(default_factory=dict)
     # O ramo do catálogo que a pergunta nomeia: a busca de arquivos fica nele (SPEC-044).
     ramo: str | None = None
+
+    def modelo(self, papel: PapelAgente) -> CadeiaModelos | ModeloEscolhido:
+        """A cadeia do papel no mapa; sem ela, o modelo do perfil."""
+        escolhido = self.cadeias.get(papel) or self.padrao
+        assert escolhido is not None
+        return escolhido
 
 
 @dataclass
@@ -99,7 +107,6 @@ class EstrategiaSimples:
         self._indice = indice
 
     def __call__(self, pedido: Pedido, registro: Registro) -> Resposta:
-        assert pedido.padrao is not None
         registro.instrucoes_hash = HASH_SIMPLES
         registro.trechos, registro.proximos = self.recuperar(
             pedido.busca, pedido.escopo, pedido.documentos, pedido.perfil, pedido.ramo
@@ -124,7 +131,7 @@ class EstrategiaSimples:
         contexto = em_ordem_cronologica(registro.trechos) + mapas
         geracao = registro.chamadas.gerar(
             PapelAgente.RESPOSTA,
-            pedido.padrao,
+            pedido.modelo(PapelAgente.RESPOSTA),
             INSTRUCOES,
             montar_conteudo(
                 pedido.busca,

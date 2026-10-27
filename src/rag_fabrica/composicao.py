@@ -20,7 +20,7 @@ from rag_fabrica.adaptadores.documentos import ArmazemEmDisco, ExtratorDocumento
 from rag_fabrica.adaptadores.gemini import EmbedderGemini, GeradorGemini, cliente_gemini
 from rag_fabrica.adaptadores.git import ColetorGit
 from rag_fabrica.adaptadores.local import EmbedderEmbeddingGemma, EmbedderHarrier
-from rag_fabrica.adaptadores.modelos import SeletorModelosFixo
+from rag_fabrica.adaptadores.modelos import ProvedoresConfigurados
 from rag_fabrica.adaptadores.openai_compativel import URL_GROQ, URL_OLLAMA, GeradorOpenAICompativel
 from rag_fabrica.adaptadores.pseudonimo import PseudonimizadorHmac
 from rag_fabrica.adaptadores.relogio import RelogioSistema
@@ -86,9 +86,9 @@ from rag_fabrica.aplicacao.usuarios import (
     SalvarUsuario,
     SemearAdmins,
 )
-from rag_fabrica.dominio import Papel, Usuario
+from rag_fabrica.dominio import Papel, ProvedorGeracao, Usuario
 from rag_fabrica.dominio.agentes import ESFORCO_POR_PAPEL, Esforco, ModoResposta, PapelAgente
-from rag_fabrica.portas import CadeiaModelos, Embedder, Gerador, ModeloEscolhido
+from rag_fabrica.portas import Embedder, Gerador
 
 CHAVES = (
     "GEMINI_API_KEY",
@@ -336,21 +336,23 @@ def _cadeia(valores: dict[str, str], variavel: str) -> tuple[str, ...]:
     return tuple(cadeia)
 
 
-def _seletor(config: Configuracao, gemini: Gerador) -> SeletorModelosFixo:
-    """O mapa papel → cadeia do `.env`, com um gerador por provedor (ADR-0025, ADR-0028)."""
-    geradores: dict[str, Gerador] = {Provedor.GEMINI: gemini}
+def _provedores(config: Configuracao, gemini: Gerador) -> ProvedoresConfigurados:
+    """Os provedores de geração, com a chave entregue aqui e nunca exibida (ADR-0018, RNF05).
 
-    def escolhido(identificador: str) -> ModeloEscolhido:
-        provedor, _, modelo = identificador.partition(":")
-        if provedor not in geradores:
-            if provedor == Provedor.GROQ:
-                geradores[provedor] = GeradorOpenAICompativel(URL_GROQ, config.groq_api_key, Provedor.GROQ)
-            else:
-                geradores[provedor] = GeradorOpenAICompativel(config.ollama_url, None, Provedor.OLLAMA)
-        return ModeloEscolhido(geradores[provedor], modelo, identificador)
-
-    return SeletorModelosFixo(
-        {papel: CadeiaModelos(tuple(escolhido(i) for i in cadeia)) for papel, cadeia in config.modelos.items()}
+    A Gemini usa o gerador do perfil; o Ollama não tem chave e conta como configurado.
+    """
+    return ProvedoresConfigurados(
+        [
+            (ProvedorGeracao(Provedor.GEMINI.value, "GEMINI_API_KEY", True), lambda: gemini),
+            (
+                ProvedorGeracao(Provedor.GROQ.value, "GROQ_API_KEY", config.groq_api_key is not None),
+                lambda: GeradorOpenAICompativel(URL_GROQ, config.groq_api_key, Provedor.GROQ),
+            ),
+            (
+                ProvedorGeracao(Provedor.OLLAMA.value, None, True),
+                lambda: GeradorOpenAICompativel(config.ollama_url, None, Provedor.OLLAMA),
+            ),
+        ]
     )
 
 
@@ -524,7 +526,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
         pseudonimizador=pseudonimizador,
         # A flag troca o modo sem outra mudança de código; a avaliação herda o mesmo (RF19).
         modo=ModoResposta.MULTIAGENTE if config.modo_multiagente else ModoResposta.SIMPLES,
-        seletor=_seletor(config, gemini),
+        provedores=_provedores(config, gemini),
     )
     return ServicosApp(
         responder=responder,

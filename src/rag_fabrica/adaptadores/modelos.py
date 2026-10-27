@@ -1,11 +1,10 @@
-"""Os modelos de geração: os provedores configurados e a cadeia de cada papel (SPEC-026, ADR-0018, ADR-0028)."""
+"""Os provedores de geração configurados pela composição (SPEC-026, ADR-0018)."""
 
 import threading
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Sequence
 
 from rag_fabrica.dominio import ProvedorGeracao
-from rag_fabrica.dominio.agentes import PapelAgente
-from rag_fabrica.portas import CadeiaModelos, Gerador, ModeloEscolhido
+from rag_fabrica.portas import Gerador, ModeloEscolhido
 
 
 class ProvedoresConfigurados:
@@ -36,12 +35,3 @@ class ProvedoresConfigurados:
             gerador = self._geradores[nome]
         return ModeloEscolhido(gerador, modelo, identificador)
 
-
-class SeletorModelosFixo:
-    """O mapa do `.env`; a SPEC-026 o leva para o perfil versionado."""
-
-    def __init__(self, cadeias: Mapping[PapelAgente, CadeiaModelos]):
-        self._cadeias = dict(cadeias)
-
-    def para(self, papel: PapelAgente) -> CadeiaModelos | None:
-        return self._cadeias.get(papel)
