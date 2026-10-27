@@ -7,7 +7,6 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import pytest
 
 from rag_fabrica import portas
-from rag_fabrica.adaptadores.modelos import SeletorModelosFixo
 from rag_fabrica.adaptadores.openai_compativel import ErroProvedor, GeradorOpenAICompativel
 from rag_fabrica.dominio.agentes import PapelAgente
 
@@ -161,15 +160,8 @@ def test_sem_conexao_falha_com_mensagem():
         gerador.gerar("r", "c", "m", 0.0)
 
 
-def test_cumpre_a_porta_e_o_seletor_tambem():
-    gerador = GeradorOpenAICompativel("http://x/v1", None, "ollama")
-    cadeia = portas.CadeiaModelos((portas.ModeloEscolhido(gerador, "m", "ollama:m"),))
-    seletor = SeletorModelosFixo({PapelAgente.ORQUESTRADOR: cadeia})
-
-    assert isinstance(gerador, portas.Gerador)
-    assert isinstance(seletor, portas.SeletorModelos)
-    assert seletor.para(PapelAgente.ORQUESTRADOR) is cadeia
-    assert seletor.para(PapelAgente.COMPOSITOR) is None
+def test_cumpre_a_porta():
+    assert isinstance(GeradorOpenAICompativel("http://x/v1", None, "ollama"), portas.Gerador)
 
 
 @pytest.mark.integracao

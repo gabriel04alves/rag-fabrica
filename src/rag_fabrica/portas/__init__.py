@@ -34,6 +34,7 @@ from rag_fabrica.dominio import (
     Perfil,
     ProgressoIngestao,
     Projeto,
+    ProvedorGeracao,
     Ramo,
     Repositorio,
     RepositorioIndexado,
@@ -249,6 +250,22 @@ class SeletorModelos(Protocol):
 
 
 @runtime_checkable
+class ProvedoresGeracao(Protocol):
+    """Os provedores de geração que a composição conhece, com a chave já entregue (SPEC-026, ADR-0018)."""
+
+    def disponiveis(self) -> list[ProvedorGeracao]:
+        """Cada provedor, com a variável da chave e se ela existe; nunca o valor (RNF05)."""
+        ...
+
+    def modelo(self, identificador: str) -> ModeloEscolhido:
+        """O gerador e o modelo de `provedor:modelo`.
+
+        Recusa com `ValueError` o provedor desconhecido ou sem chave, dizendo a variável que falta.
+        """
+        ...
+
+
+@runtime_checkable
 class Observador(Protocol):
     """Quem acompanha os passos de uma pergunta no modo desenvolvedor (SPEC-039).
 
@@ -412,6 +429,10 @@ class Perfis(Protocol):
         """A versão mais recente, ou `None` antes da semente."""
         ...
 
+    def obter(self, versao: int) -> Perfil | None:
+        """Uma versão fixa, como a da rodada de avaliação (RF19, SPEC-026)."""
+        ...
+
     def criar_versao(self, parametros: ParametrosPerfil, criado_em: datetime) -> Perfil:
         """Grava a versão seguinte; as anteriores nunca mudam."""
         ...
@@ -555,6 +576,7 @@ __all__ = [
     "ModeloEscolhido",
     "Organizacao",
     "Perfis",
+    "ProvedoresGeracao",
     "Pseudonimizador",
     "Rastreador",
     "Observador",

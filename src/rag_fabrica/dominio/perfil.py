@@ -75,6 +75,15 @@ class MapaModelos:
 
 
 @dataclass(frozen=True)
+class ProvedorGeracao:
+    """Um provedor de geração da composição e se a chave dele existe, nunca o valor (RNF05)."""
+
+    nome: str
+    variavel_chave: str | None  # nula quando o provedor não usa chave, como um servidor local
+    configurado: bool
+
+
+@dataclass(frozen=True)
 class ParametrosPerfil:
     modelo: str  # o nome vem da configuração, nunca do núcleo (ADR-0021)
     temperatura: float

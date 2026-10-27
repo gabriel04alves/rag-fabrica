@@ -455,6 +455,9 @@ class PerfisFalso:
         self.versoes.append(perfil)
         return perfil
 
+    def obter(self, versao: int) -> Perfil | None:
+        return next((p for p in self.versoes if p.versao == versao), None)
+
     def listar(self) -> list[Perfil]:
         return list(self.versoes)
 

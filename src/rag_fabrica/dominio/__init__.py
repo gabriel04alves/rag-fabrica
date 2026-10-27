@@ -79,7 +79,7 @@ from rag_fabrica.dominio.modelos import (
     Trecho,
 )
 from rag_fabrica.dominio.painel import ConsultaRegistrada, Painel
-from rag_fabrica.dominio.perfil import DISTANCIA_MAXIMA, MapaModelos, ParametrosPerfil, Perfil
+from rag_fabrica.dominio.perfil import DISTANCIA_MAXIMA, MapaModelos, ParametrosPerfil, Perfil, ProvedorGeracao
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
 __all__ = [
@@ -132,6 +132,7 @@ __all__ = [
     "ParametrosPerfil",
     "Perfil",
     "ProgressoIngestao",
+    "ProvedorGeracao",
     "Projeto",
     "ProjetoNaoPermitido",
     "Ramo",
