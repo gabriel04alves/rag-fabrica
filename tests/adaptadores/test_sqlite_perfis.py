@@ -1,6 +1,7 @@
 """Perfis versionados no SQLite (RF09, RNF03)."""
 
 import sqlite3
+from dataclasses import replace
 from datetime import UTC, datetime
 
 import pytest
@@ -74,3 +75,10 @@ def test_mapa_gravado_nao_muda(caminho):
     PerfisSqlite(caminho).criar_versao(V3, INSTANTE)
     with sqlite3.connect(caminho) as conexao, pytest.raises(sqlite3.DatabaseError, match="imutável"):
         conexao.execute("UPDATE perfis SET modelos = NULL WHERE versao = 1")
+
+
+def test_mapa_vazio_continua_vazio_e_nao_nulo(caminho):
+    """O admin esvaziou o mapa: a semente do `.env` não pode voltar (SPEC-026)."""
+    perfis = PerfisSqlite(caminho)
+    perfis.criar_versao(replace(V1, modelos=MapaModelos(())), INSTANTE)
+    assert PerfisSqlite(caminho).ativo().parametros.modelos == MapaModelos(())
