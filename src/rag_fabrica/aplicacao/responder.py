@@ -25,9 +25,11 @@ from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA, montar_reescrita
 from rag_fabrica.aplicacao.ramos import (
     aviso_em_outros,
     aviso_falta_em,
+    aviso_fora_do_indice,
     aviso_inexistente,
     aviso_sem_conteudo,
     catalogo_de_ramos,
+    fora_do_indice,
     nota_em_andamento,
     ramos_com_conteudo,
     reconhecer,
@@ -216,6 +218,13 @@ class Responder:
         texto = resposta.texto
         if faltam := sem_o_ramo(reconhecido.nome, pedido.escopo):
             texto = f"{aviso_falta_em(reconhecido.nome, faltam)}\n\n{texto}"
+        # O ramo existe e a regra do ADR-0027 o deixou fora: só os commits e PRs dele estão no índice.
+        fora, so_fora = fora_do_indice(reconhecido.nome, pedido.escopo)
+        if fora:
+            texto = f"{aviso_fora_do_indice(reconhecido.nome, fora)}\n\n{texto}"
+        if so_fora:
+            registro.ramo_situacao = SituacaoRamo.FORA_DO_INDICE
+            return replace(resposta, texto=texto)
         if not resposta.abstencao:
             registro.ramo_situacao = SituacaoRamo.NO_RAMO
             return replace(resposta, texto=texto)

@@ -147,7 +147,7 @@ Requisitos e CBBs de cada parte: seleção e expurgo (RF02, RNF02, C1); classe e
 - [x] 7. Filtro do Chroma: `ramo` sobre commit e PR, e o parâmetro `em_andamento` na porta, no adaptador e nos fakes (testes com Chroma real).
 - [x] 8. Busca em duas etapas no modo simples e no multiagente (testes do `recuperar` e do `Ferramentas.buscar`).
 - [x] 9. Rótulo "em andamento" na fonte e no contexto, e a nota fixa na resposta (testes do domínio, do `prompt` e do `responder` nos dois modos).
-- [ ] 10. Aviso do ramo fora do índice e `SituacaoRamo.FORA_DO_INDICE` (teste do `responder`).
+- [x] 10. Aviso do ramo fora do índice e `SituacaoRamo.FORA_DO_INDICE` (teste do `responder`).
 - [ ] 11. Interface: classe e "no índice" na tabela de ramos, e os ramos que entraram e saíram no job (`AppTest`).
 - [ ] 12. Documentos: `visao-geral.md`, `aprendizados.md` e o roteiro do passo manual em `docs/testes-manuais/043-ramos.md`.
 
