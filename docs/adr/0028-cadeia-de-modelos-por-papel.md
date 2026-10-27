@@ -1,10 +1,10 @@
 # ADR-0028: Cadeia de modelos por papel no `.env`, com fallback só na sobrecarga e nunca na avaliação
 
-- **Status:** Proposto
+- **Status:** Aceito (2026-10-27)
 - **Data:** 2026-10-25
 - **Requisitos:** RF19, RNF02, RNF03, RNF05, RNF09
 - **Origem:** [SPEC-042](../specs/finalizadas/042-modelos-por-agente.md), depois da sobrecarga da Gemini no uso do modo multiagente (SPEC-039)
-- **Altera:** [ADR-0018](0018-geracao-com-fallback-entre-provedores.md) (Proposto), na parte de onde a cadeia fica; refina o [ADR-0025](0025-modo-multiagente-implementacao-propria.md) (Proposto), no esforço por papel e na contagem do teto
+- **Altera:** [ADR-0018](0018-geracao-com-fallback-entre-provedores.md) (Aceito), na parte de onde a cadeia fica; refina o [ADR-0025](0025-modo-multiagente-implementacao-propria.md) (Proposto), no esforço por papel e na contagem do teto
 
 ## Contexto
 
@@ -37,3 +37,8 @@ Cada papel do modo multiagente tem uma cadeia ordenada de modelos, lida do `.env
 - Com muitas sobrecargas, o teto acaba antes do compositor, e a resposta sai com as partes prontas ou se abstém.
 - O `.env` ganha até nove variáveis opcionais.
 - Como verificar: testes com gerador falso conferem a ordem da cadeia, a etapa `sobrecarga`, o teto e o modo sem fallback; testes com HTTP falso conferem que os adaptadores só levantam `ProvedorIndisponivel` em erro temporário; o import-linter mantém o SDK fora do núcleo.
+
+## Validação com o RAG agêntico (2026-10-27)
+
+Conferido no `/plano` da SPEC-026 e aceito pelo humano. O fallback só na sobrecarga, a tentativa no teto de 9 e o modo sem fallback na avaliação seguem valendo para o modo agêntico. Uma parte é transitória: "no `.env`". Com a SPEC-026, o mapa passa ao perfil versionado, como o ADR-0018 decide, e as variáveis `RAG_MODELO_<PAPEL>` e de nível só semeiam a primeira versão com mapa. Os níveis de esforço deixam de escolher modelo depois da semente: o perfil guarda a cadeia já resolvida de cada papel, o que fecha a lacuna de reprodutibilidade do ADR-0025.
+
