@@ -98,7 +98,7 @@ Contratos do import-linter: nenhum novo. Os atuais já impedem o app de importar
 - [x] 3. Porta `ProvedoresGeracao` e `ProvedoresConfigurados` no lugar do `SeletorModelosFixo`, com testes
 - [x] 4. `Responder` com o mapa do perfil lido por pergunta, o papel `resposta` no modo simples e a versão fixada, com testes (fakes migrados)
 - [x] 5. Casos de uso `MapaDeModelos`, `DefinirModelos` e `SemearModelos`, com testes
-- [ ] 6. Composição: provedores, semente do `.env` e `ServicosApp`, com testes
+- [x] 6. Composição: provedores, semente do `.env` e `ServicosApp`, com testes
 - [ ] 7. Página Admin › Modelos, com `AppTest`
 - [ ] 8. `.env.example`, `visao-geral.md`, `modelos.md` e o roteiro do passo manual
 

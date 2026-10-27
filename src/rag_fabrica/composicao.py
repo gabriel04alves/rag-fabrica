@@ -60,6 +60,7 @@ from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarI
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
 from rag_fabrica.aplicacao.painel import PainelDeUso
 from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
+from rag_fabrica.aplicacao.modelos import DefinirModelos, MapaDeModelos, SemearModelos
 from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil, SemearPerfil, parametros_iniciais
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
@@ -198,7 +199,8 @@ class Configuracao:
     embedder: TipoEmbedder = TipoEmbedder.EMBEDDINGGEMMA
     modo_multiagente: bool = True  # ligado por padrão na branch do spin-off (SPEC-039)
     # A cadeia `provedor:modelo` de cada papel, já resolvida (papel acima do nível);
-    # o papel ausente usa o modelo do perfil, na Gemini.
+    # o papel ausente usa o modelo do perfil, na Gemini. Só semeia a primeira versão
+    # do perfil com mapa; depois, o mapa é o do perfil, trocado pelo admin (SPEC-026).
     modelos: dict[PapelAgente, tuple[str, ...]] = field(default_factory=dict)
     groq_api_key: str | None = field(default=None, repr=False)
     ollama_url: str = URL_OLLAMA
@@ -230,6 +232,8 @@ class ServicosApp:
     solicitar_remocao: SolicitarRemocao
     pausar_repositorio: PausarRepositorio
     criar_versao_perfil: CriarVersaoPerfil
+    mapa_de_modelos: MapaDeModelos
+    definir_modelos: DefinirModelos
     iniciar_conversa: IniciarConversa
     listar_conversas: ListarConversas
     abrir_conversa: AbrirConversa
@@ -516,6 +520,8 @@ def montar_app(config: Configuracao) -> ServicosApp:
     documentos = _documentos(config)
     armazem = _armazem(config)
     gemini = GeradorGemini(cliente)
+    provedores = _provedores(config, gemini)
+    SemearModelos(perfis, relogio)(config.modelos)
     responder = Responder(
         embedder=_embedder(config),
         indice=IndiceChroma(config.dir_dados / "chroma"),
@@ -526,7 +532,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
         pseudonimizador=pseudonimizador,
         # A flag troca o modo sem outra mudança de código; a avaliação herda o mesmo (RF19).
         modo=ModoResposta.MULTIAGENTE if config.modo_multiagente else ModoResposta.SIMPLES,
-        provedores=_provedores(config, gemini),
+        provedores=provedores,
     )
     return ServicosApp(
         responder=responder,
@@ -551,6 +557,8 @@ def montar_app(config: Configuracao) -> ServicosApp:
         solicitar_remocao=SolicitarRemocao(catalogo, fila, relogio),
         pausar_repositorio=PausarRepositorio(catalogo),
         criar_versao_perfil=CriarVersaoPerfil(perfis, relogio),
+        mapa_de_modelos=MapaDeModelos(perfis, provedores),
+        definir_modelos=DefinirModelos(perfis, provedores, relogio),
         iniciar_conversa=IniciarConversa(conversas, catalogo, pseudonimizador, relogio),
         listar_conversas=ListarConversas(conversas, pseudonimizador),
         abrir_conversa=AbrirConversa(conversas, catalogo, pseudonimizador),

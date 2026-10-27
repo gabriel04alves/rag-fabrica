@@ -351,6 +351,63 @@ def test_nome_de_modelo_de_embedding_so_nos_adaptadores_e_na_composicao():
     assert achados == []
 
 
+def test_nome_de_provedor_ou_modelo_de_geracao_so_nos_adaptadores_e_na_composicao():
+    """ADR-0021: o núcleo, a interface e as CLIs só conhecem as portas; o mapa vem do perfil (SPEC-026)."""
+    raiz = Path(composicao.__file__).parent
+    nomes = ("gemini", "groq", "ollama", "flash", "gpt-oss", "qwen", "llama")
+    achados = [
+        str(arquivo.relative_to(raiz))
+        for arquivo in raiz.rglob("*.py")
+        if arquivo.parent.name != "adaptadores" and arquivo.name != "composicao.py"
+        and any(n in arquivo.read_text(encoding="utf-8").lower() for n in nomes)
+    ]
+    assert achados == []
+
+
+def test_semente_leva_o_mapa_do_env_ao_perfil_uma_vez_so(tmp_path):
+    """SPEC-026: o `.env` semeia a primeira versão com mapa; depois, mudá-lo não muda nada."""
+    from rag_fabrica.dominio.agentes import PapelAgente
+
+    env = (
+        "GEMINI_MODELO_GERADOR=m\nRAG_MODELO_LEVE=groq:llama-leve\nRAG_MODELO_MEDIO=gemini:lite\nGROQ_API_KEY=gsk_x\n"
+        "RAG_MODELO_CODIGO= groq:qwen , gemini:lite \nRAG_MODELO_FORTE=gemini:flash,groq:oss\n"
+    )
+    perfis = composicao.montar_app(_config_app(tmp_path, env)).responder._perfis
+
+    semeado = perfis.ativo()
+    mapa = semeado.parametros.modelos
+    assert semeado.versao == 2 and perfis.obter(1).parametros.modelos is None
+    # O nível vale para os papéis dele, e o papel vale acima do nível (SPEC-042).
+    assert mapa.para(PapelAgente.REESCRITA) == mapa.para(PapelAgente.ORQUESTRADOR) == ("groq:llama-leve",)
+    assert mapa.para(PapelAgente.CODIGO) == ("groq:qwen", "gemini:lite")
+    assert mapa.para(PapelAgente.PORQUE) == ("gemini:lite",)
+    assert mapa.para(PapelAgente.COMPOSITOR) == ("gemini:flash", "groq:oss")
+    assert mapa.para(PapelAgente.RESPOSTA) is None  # o modelo do perfil, na Gemini
+
+    outro = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\nRAG_MODELO_FORTE=gemini:outro\n"))
+    assert outro.responder._perfis.ativo() == semeado
+
+
+def test_sem_cadeias_no_env_o_perfil_fica_sem_mapa(tmp_path):
+    servicos = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\n"))
+    ativo = servicos.responder._perfis.ativo()
+    assert ativo.versao == 1 and ativo.parametros.modelos is None
+
+
+def test_app_expoe_os_casos_de_uso_dos_modelos(tmp_path):
+    from rag_fabrica.dominio.agentes import PapelAgente
+
+    servicos = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\n"))
+    admin = composicao.usuario_local()
+
+    nova = servicos.definir_modelos(admin, {PapelAgente.COMPOSITOR: ["ollama:qwen", "gemini:flash"]})
+    visao = servicos.mapa_de_modelos(admin)
+    assert visao.versao == nova.versao == 2
+    assert dict(visao.papeis)[PapelAgente.COMPOSITOR] == ("ollama:qwen", "gemini:flash")
+    with pytest.raises(ValueError, match="GROQ_API_KEY"):
+        servicos.definir_modelos(admin, {PapelAgente.COMPOSITOR: ["groq:oss"]})
+
+
 def test_modo_multiagente_ligado_por_padrao_e_desligado_por_off(tmp_path):
     from rag_fabrica.dominio.agentes import ModoResposta
 
