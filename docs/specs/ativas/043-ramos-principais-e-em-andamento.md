@@ -1,0 +1,166 @@
+# SPEC-043: Ramos principais sempre ingeridos, ramos em andamento limitados e expurgo automático
+
+- **Status:** Aprovada (2026-10-26)
+- **Tipo:** feat
+- **Requisitos:** RF02, RF12, RF15, RNF02, RNF03; toca RF06, RF13, RF14
+- **CBBs:** C1, C2, B2
+- **ADRs relacionados:** [ADR-0027](../../adr/0027-ramos-principais-e-em-andamento.md) (Aceito, 2026-10-26), [ADR-0017](../../adr/0017-ingerir-todos-os-ramos.md), [ADR-0003](../../adr/0003-chromadb-collection-por-repositorio.md)
+- **Depende de:** SPEC-024, SPEC-039, [SPEC-044](../finalizadas/044-ramo-nomeado-na-pergunta.md) (integrada à `dev`, PR #42); ADR-0027 aceito em 2026-10-26
+- **Marco:** antecipada pelo humano em 2026-10-26 (F1): a plataforma vem antes dos mecanismos de avaliação, e o índice congelado da SPEC-010 já terá a regra de ramos
+- **Branch:** `feat/043-ramos-principais-e-em-andamento`
+- **PR:** preenchido pelo `/implementar`
+
+## Objetivo
+
+O principal (`main` ou `master`) e o `dev` de cada repositório são sempre ingeridos e têm prioridade na resposta. Os outros ramos são tratados como implementação em andamento: só os 5 mais recentes entram no índice, e o resto sai sozinho. Os chunks de commit, PR e issue passam a guardar o ramo, para que a trajetória de um ramo se separe da dos outros.
+
+Roadmap de 2026-10-25 (segundo): o ramo nomeado na pergunta, a normalização do nome e o aviso de onde o conteúdo está foram para a [SPEC-044](044-ramo-nomeado-na-pergunta.md), que não muda o índice e entra antes do congelamento. Esta spec ficou com o que muda o índice e o ADR-0017.
+
+## Contexto
+
+Dois casos do passo manual da SPEC-039, no `fabricaTransparencia`, saíram como abstenção ("Não encontrei isso nos repositórios do escopo"):
+
+- "Desenhe um diagrama do projeto com base no que está rodando na dev";
+- "O que já tem desenvolvido na dev do repo?".
+
+"Está rodando" e "tem desenvolvido" pedem o mesmo: o que existe naquele ramo. O ramo existe e foi ingerido. Conferido nos dados: o clone tem `origin/dev`, o catálogo o lista, e 166 chunks de código e 9 de documentação trazem `dev` em `ramos`. A falha é que a recuperação não conhece ramo:
+
+- a pergunta não é ligada ao ramo que ela nomeia, e a busca é só semântica, sem filtro nem prioridade por ramo;
+- os chunks de commit, PR e issue não guardam o ramo, então a trajetória do `dev` não se separa da dos outros;
+- no `fabricaTransparencia`, `dev` e `master` têm os mesmos 31 arquivos (o último commit do `dev` é a fusão do `master`), e o `feature/new-version` tem 89, com o `docker-compose.yml`; a abstenção também não diz que há trabalho em outro ramo.
+
+Outro dado: o `FabricaAD_backend` tem 56 ramos, e os repositórios usam `dev`, `Dev`, `develop` e `development`.
+
+## Decisões (fechadas no `/plano`, 2026-10-26)
+
+| Tema | Proposta | Alternativa |
+| --- | --- | --- |
+| Quem é o principal | `origin/HEAD`, mais `main` e `master` se existirem (no `fabricaNeeds` o padrão é `development` e existe `main`) | só `origin/HEAD` |
+| Nomes de integração | `dev`, `develop`, `development`, sem distinguir maiúsculas | só `dev` |
+| "Últimos 5" | os 5 ramos em andamento de commit mais recente (`for-each-ref`) | por idade, sem teto |
+| Commits e linha do tempo (A3) | continuam de todos os ramos: são baratos e dão a trajetória; só os arquivos seguem a regra | também limitar |
+| Espaço no clone da camada bruta | medir antes; o grosso é o Chroma, e os objetos do git são compartilhados | apagar refs expurgadas |
+
+O humano aceitou o ADR-0027 como está em 2026-10-26, e o Plano segue a coluna "Proposta". Dois ajustes da leitura do código:
+
+- **Issue não tem ramo.** Ela é do repositório; o GitHub não liga issue a ramo. Fica sem `ramos` e passa por qualquer filtro de ramo, como hoje. PR guarda o ramo de origem e o de destino; commit, os ramos do remoto que o contêm.
+- **Quando o em andamento entra.** Sem ramo nomeado, a busca roda primeiro só com os arquivos do principal e da integração; os arquivos em andamento entram numa segunda busca, com o mesmo vetor, só quando a primeira não traz nenhum arquivo (código ou documentação) abaixo do limiar. Issues, PRs e commits sozinhos não bastam: o caso do `docker-compose.yml` no `feature/new-version` seria respondido só com PRs.
+
+## Fora do escopo
+
+- Ramo nomeado na pergunta, nome oficial do ramo e aviso de onde o conteúdo está (SPEC-044). Aqui, o filtro por ramo da SPEC-044 passa a valer também para os commits.
+- Sincronização incremental e agendada (SPEC-015); aqui o expurgo roda na ingestão que já existe.
+- Escolher o ramo por usuário ou por projeto.
+- Busca híbrida (SPEC-020) e mudança de chunking.
+- Apagar repositórios ou documentos.
+
+## Pronto quando
+
+- [ ] Cada ramo do remoto tem classe (principal, integração ou em andamento), calculada no núcleo e gravada no catálogo junto com "está no índice" (teste com repositório git falso: `master` + `Dev` + 8 ramos de feature).
+- [ ] A ingestão sempre indexa o principal e o de integração, e dos demais só os 5 de commit mais recente (teste).
+- [ ] Expurgo: a ingestão seguinte remove do Chroma os chunks que só existem em ramos que saíram do conjunto e atualiza a lista de ramos dos chunks que ficam; um ramo apagado no remoto também sai (teste com Chroma real em `tmp_path`). Só o worker escreve.
+- [ ] O registro da ingestão guarda a classe de cada ramo e os que entraram ou saíram (RNF03; teste), e a página de repositórios os mostra (`AppTest`).
+- [ ] Na busca sem ramo nomeado, os arquivos do principal e da integração vêm primeiro; os do ramo em andamento só entram se a primeira busca não traz arquivo abaixo do limiar, e o rótulo da fonte e uma nota fixa no texto dizem "em andamento" com o nome do ramo (RF12; teste no `responder` simples e no multiagente).
+- [ ] Chunks de commit e PR passam a guardar os ramos a que pertencem (commit: os ramos que o contêm; PR: origem e destino), a issue fica sem ramo, e a pergunta que nomeia um ramo (SPEC-044) também filtra os commits e PRs dele (teste e migração do metadado pela reindexação).
+- [ ] Um ramo que saiu do índice, quando nomeado na pergunta, recebe o aviso de que existe e não está no índice (RF14; teste).
+- [ ] `ramo_citado` do chunk prefere principal, depois integração, depois o mais recente (teste).
+- [ ] Reindexação: `rag-worker reindexar` aplica a regra aos repositórios já ingeridos, e o `--estimar` mostra quantos textos a nova regra poupa (comando).
+- [ ] Passo manual: no `fabricaTransparencia`, perguntar pelo `feature/new-version` e conferir que vem rotulado "em andamento"; no `FabricaAD_backend` (56 ramos), anotar quantos ramos ficam no índice e quantos textos a regra poupa.
+- [ ] `uv run lint-imports` passa (RNF01).
+- [ ] Testes passam.
+
+## Plano
+
+A regra do ADR-0027 fica no núcleo; o adaptador git só entrega os ramos e os commits de cada ramo. Sem dependência nova, sem porta nova e sem contrato novo no import-linter: as mudanças ficam nas camadas que já existem.
+
+### 1. Classe do ramo, no domínio (RF15, C1)
+
+- `dominio/ramos.py`: `ClasseRamo` (`principal`, `integracao`, `em_andamento`), `NOMES_INTEGRACAO = ("dev", "develop", "development")` (separado de `NOMES_DE_INTEGRACAO`, que só serve ao reconhecimento da SPEC-044), `LIMITE_EM_ANDAMENTO = 5` e `classificar(ramos) -> list[Ramo]`, função pura:
+  - principal: o padrão (`origin/HEAD`) e `main` e `master`, se existirem; o padrão vence o nome de integração (no `fabricaNeeds`, `development` é o padrão);
+  - integração: os nomes acima, sem distinguir caixa (`Dev` entra);
+  - em andamento: os demais; só os 5 de commit mais recente ficam no índice, com empate decidido pelo nome, para ser reproduzível.
+- `Ramo` (em `dominio/inventario.py`) ganha `classe: ClasseRamo | None = None` e `no_indice: bool = True`. Os padrões mantêm o inventário e os registros antigos como estão.
+- `ramo_citavel` passa a preferir principal, depois integração, depois o mais recente (critério do `ramo_citado`).
+
+### 2. Ingestão, seleção e expurgo (RF02, RNF02, C1)
+
+- `aplicacao/ingerir.py`: depois do `capturar`, o núcleo classifica os ramos e filtra a captura (`selecionar(captura)`). Ficam as versões de arquivo que estão em ao menos um ramo do índice, com `ramos` cortado para esses ramos. A árvore do mapa continua sendo a do padrão.
+- **Expurgo:** o `IndiceChroma.substituir` já recria a collection a cada ingestão. Um chunk que só existia em ramos que saíram não volta, e os que ficam vêm com a lista de ramos nova; o ramo apagado no remoto já sai pelo `fetch --prune`. Nada novo escreve no Chroma, e só o worker chama o `ingerir`.
+- Metadado novo no chunk: `em_andamento` (verdadeiro quando o arquivo só está em ramos em andamento). Ele é gravado em todo chunk do repositório, falso nos que não são arquivo, porque o Chroma não casa condição com chave ausente.
+- Catálogo: migração `020_classe_ramos.sql` em `repositorios_ramos` (`classe TEXT`, `no_indice INTEGER NOT NULL DEFAULT 1`). A lista continua com todos os ramos do remoto. Linha antiga, sem classe, é classificada na leitura.
+- Registro (RNF03): `ResultadoIngestao` ganha `ramos` (nome, classe, no índice), `ramos_entraram` e `ramos_sairam`, pela diferença com o catálogo anterior (`listar_repositorios`). Tudo vai para o resultado do job em `jobs`.
+- `Estimativa` ganha `ramos_no_indice` e `textos_todos_os_ramos`: o `--estimar` monta os chunks com e sem a regra, sem embedding, e o worker imprime quantos textos a regra poupa.
+- `rag-worker reindexar` já chama `ingerir(reprocessar=True)`: a regra vale sem mudar o comando, e a reindexação grava o metadado novo nas collections.
+
+### 3. Ramo nos commits e PRs (RF13, C2, A3)
+
+- `ColetorGit.mensagens`: `MensagemCommit.ramos` com os ramos do remoto que contêm o commit (`git rev-list` por ramo, num mapa sha → ramos). Os commits continuam vindo de todos os ramos, como a linha do tempo.
+- GitHub: `headRefName` e `baseRefName` na consulta de PRs (`DISCUSSOES_PRS`); `Discussao.ramos` com os dois. A camada bruta antiga não tem esses campos: o PR fica sem ramo até a próxima ingestão com rede (risco abaixo).
+- `aplicacao/ativos.py` passa `ramos` ao ativo de commit e ao de PR; a issue fica sem.
+- `IndiceChroma.buscar` com `ramo`: passa o chunk que tem o ramo em `ramos` ou cujo tipo não tem ramo (issue, mapa, linha do tempo, autoria, documento). Commit e PR de outro ramo deixam de ocupar o top-k (pendência "A3 e o ramo nomeado no modo simples").
+
+### 4. Prioridade na busca e rótulo "em andamento" (RF12, RF14, RF06, B2)
+
+- A porta `IndiceVetorial.buscar` ganha `em_andamento: bool | None = None`. Nulo: sem filtro. Falso: só os arquivos estáveis e os tipos sem ramo. Verdadeiro: só os arquivos em andamento. Os fakes de teste acompanham.
+- `aplicacao/simples.py`: `buscar_por_classe`, compartilhada pelo `recuperar` e pelo `Ferramentas.buscar` do multiagente. Sem ramo nomeado, roda a busca estável; se ela não traz arquivo abaixo do limiar, roda a busca em andamento com o mesmo vetor (uma consulta a mais ao Chroma, sem embedding nem LLM). Com ramo nomeado, vale o filtro da SPEC-044, sem as duas etapas.
+- `Chunk.fonte` e `Fonte`: `em_andamento` no rótulo ("caminho, L1–L9 (ramo feature/x, em andamento)") e no cabeçalho do trecho no contexto (`aplicacao/prompt.py`), para o modelo saber.
+- Nota fixa, sem LLM, no fim da resposta que tem fonte em andamento: "Parte desta resposta vem de ramos em andamento (feature/x), que ainda não estão no principal nem na integração." As `INSTRUCOES` não mudam.
+- `_com_aviso_do_ramo`: ramo do catálogo fora do índice recebe `SituacaoRamo.FORA_DO_INDICE` e o aviso "O ramo X existe em <repo>, mas não está no índice: entram o principal, a integração e os 5 ramos em andamento mais recentes." O filtro continua, e os commits do ramo ainda aparecem.
+
+### 5. Interface (RNF03)
+
+- Admin › Repositórios: a tabela de ramos (`tabela_ramos`) ganha "Classe" e "No índice", e o resumo do job mostra os ramos que entraram e saíram. Só leitura, sem caso de uso novo.
+
+### Verificação de cada critério
+
+| Critério | Como |
+| --- | --- |
+| Classe e "no índice" | teste do domínio e teste com repositório git falso (`master`, `Dev` e 8 features) no `ColetorGit` mais `Ingerir` |
+| Principal e integração sempre, 5 em andamento | teste do `Ingerir` com o repositório falso |
+| Expurgo | teste com `IndiceChroma` em `tmp_path`: duas ingestões; um ramo novo empurra o sexto para fora, e um ramo apagado sai |
+| Registro e página | teste do resultado do job e `AppTest` da página de repositórios |
+| Prioridade e rótulo | testes do `recuperar`, do `Ferramentas.buscar` e do `responder` nos dois modos, com índice falso |
+| Ramo em commit e PR, filtro | testes do coletor, dos ativos e do filtro com o Chroma real |
+| Aviso fora do índice | teste do `responder` |
+| `ramo_citado` | teste de `ramo_citavel` |
+| Reindexar e estimar | comando real no `fabricaTransparencia` e no `FabricaAD_backend` |
+| Passo manual | roteiro em `docs/testes-manuais/043-ramos.md` |
+| `lint-imports` e testes | `uv run lint-imports` e `uv run pytest` |
+
+### Riscos
+
+- **Índice antigo sem `em_andamento`:** a busca estável filtra por esse metadado. Sem reindexar, ela não traz arquivo, e tudo cai na segunda busca. O `/verificar` roda `rag-worker reindexar` antes do passo manual, e a nota vai para o `aprendizados.md`.
+- **PR da camada bruta antiga sem ramo:** com ramo nomeado, esse PR sai do filtro até a próxima ingestão com rede. É aceitável: são os PRs que a SPEC-044 já não filtrava.
+- **Commit em muitos ramos:** a lista de `ramos` cresce (até 56 no `FabricaAD_backend`). O Chroma aceita lista no metadado; o passo manual mede o tamanho da collection.
+- **Muda o índice antes do congelamento:** é decisão do humano (2026-10-26). O golden e a SPEC-010 já nascem com a regra, e a abstenção que motivou a SPEC-044 fica medida no índice novo.
+
+Requisitos e CBBs de cada parte: seleção e expurgo (RF02, RNF02, C1); classe e rótulo (RF12, RF15, B2); ramo nos A3 (RF13, C2); registro (RNF03); aviso (RF14). Métricas: a taxa de abstenção errônea nas perguntas com ramo e o Recall@k do golden, que conta qualquer versão do caminho como acerto (pendência do golden).
+
+## Tarefas
+
+- [ ] 1. Domínio: `ClasseRamo`, `classificar`, campos `classe` e `no_indice` em `Ramo`, `ramo_citavel` por classe (testes do domínio).
+- [ ] 2. Catálogo: migração 020, com leitura e gravação de `classe` e `no_indice` em `repositorios_ramos` (teste do SQLite).
+- [ ] 3. Ingestão: seleção dos arquivos pelos ramos do índice, metadado `em_andamento`, registro dos ramos que entraram e saíram (testes do `Ingerir` com repositório git falso e do expurgo com Chroma em `tmp_path`).
+- [ ] 4. Estimativa: textos com e sem a regra no `--estimar` (testes do `Ingerir.estimar` e do worker).
+- [ ] 5. Ramo nos commits: `MensagemCommit.ramos` no `ColetorGit` e nos ativos (testes do coletor e dos ativos).
+- [ ] 6. Ramo nos PRs: `headRefName` e `baseRefName` no GitHub e nos ativos (testes do adaptador com resposta gravada e dos ativos).
+- [ ] 7. Filtro do Chroma: `ramo` sobre commit e PR, e o parâmetro `em_andamento` na porta, no adaptador e nos fakes (testes com Chroma real).
+- [ ] 8. Busca em duas etapas no modo simples e no multiagente (testes do `recuperar` e do `Ferramentas.buscar`).
+- [ ] 9. Rótulo "em andamento" na fonte e no contexto, e a nota fixa na resposta (testes do domínio, do `prompt` e do `responder` nos dois modos).
+- [ ] 10. Aviso do ramo fora do índice e `SituacaoRamo.FORA_DO_INDICE` (teste do `responder`).
+- [ ] 11. Interface: classe e "no índice" na tabela de ramos, e os ramos que entraram e saíram no job (`AppTest`).
+- [ ] 12. Documentos: `visao-geral.md`, `aprendizados.md` e o roteiro do passo manual em `docs/testes-manuais/043-ramos.md`.
+
+## Verificação
+
+Preenchida pelo `/verificar`.
+
+## Revisão acadêmica
+
+Preenchida pelo `/revisar`.
+
+## Desvios e notas
+
+- Altera a parte "todos os ramos" do ADR-0017 (Aceito); por isso o ADR-0027 nasce Proposto. Medir, com `rag-worker ingerir --estimar`, quanto a regra poupa de embeddings no `FabricaAD_backend` (56 ramos).
+- Sugestão fora do escopo: oferecer no admin o limite de ramos em andamento (hoje 5, fixo).
+- Roadmap de 2026-10-25 (segundo): dividida. Saíram para a SPEC-044 o ramo nomeado na pergunta, o nome oficial do ramo e o aviso de onde o conteúdo está; os critérios passaram de 13 para 10. Vai para depois da avaliação, porque muda o índice avaliado (pendência "Ramos e prazo").

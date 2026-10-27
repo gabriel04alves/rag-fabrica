@@ -1,6 +1,6 @@
 # ADR-0027: Ramos principais sempre ingeridos; os demais, só os cinco mais recentes
 
-- **Status:** Proposto
+- **Status:** Aceito (2026-10-26)
 - **Data:** 2026-10-25
 - **Requisitos:** RF02, RF12, RF14, RF15, RNF02, RNF03
 - **Origem:** passo manual da SPEC-039, com o humano
