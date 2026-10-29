@@ -10,8 +10,9 @@ composição escolheu pela flag `MODO_MULTIAGENTE` (SPEC-039):
 
 Com histórico, a primeira chamada reescreve a pergunta como autônoma para a
 busca (RF06). Sem histórico, como na avaliação, não há reescrita.
-Modelo, temperatura, top-k e limiar vêm da versão ativa do perfil, lida a
-cada pergunta (SPEC-006). Os documentos do projeto entram no escopo ao lado dos
+Modelo, temperatura, top-k, limiar e o mapa de modelos por papel vêm da versão
+ativa do perfil, lida uma vez por pergunta (SPEC-006, SPEC-026); a rodada de
+avaliação fixa a versão. Os documentos do projeto entram no escopo ao lado dos
 repositórios, buscados na collection de documentos com o filtro (SPEC-016).
 """
 
@@ -68,9 +69,9 @@ from rag_fabrica.portas import (
     ModeloEscolhido,
     Observador,
     Perfis,
+    ProvedoresGeracao,
     Pseudonimizador,
     Relogio,
-    SeletorModelos,
 )
 
 __all__ = ["RESPOSTA_SEM_TRECHOS", "Responder", "em_ordem_cronologica", "juntar_trechos"]
@@ -93,7 +94,7 @@ class Responder:
         perfis: Perfis,
         pseudonimizador: Pseudonimizador,
         modo: ModoResposta = ModoResposta.SIMPLES,
-        seletor: SeletorModelos | None = None,
+        provedores: ProvedoresGeracao | None = None,
         teto_chamadas: int = TETO_CHAMADAS,
         fallback: bool = True,
     ):
@@ -105,11 +106,11 @@ class Responder:
         self._perfis = perfis
         self._pseudonimizador = pseudonimizador
         self._modo = modo
-        self._seletor = seletor
+        self._provedores = provedores
         self._teto = teto_chamadas
         self._fallback = fallback  # desligado no modo avaliação (RF19, ADR-0028)
         self._simples = EstrategiaSimples(embedder, indice)
-        self._multiagente = EstrategiaMultiagente(Ferramentas(embedder, indice), self._simples, seletor)
+        self._multiagente = EstrategiaMultiagente(Ferramentas(embedder, indice), self._simples)
 
     def __call__(
         self,
@@ -121,19 +122,28 @@ class Responder:
         conversa_id: int | None = None,
         documentos: Sequence[Documento] = (),
         observador: Observador | None = None,
+        versao_perfil: int | None = None,
     ) -> Resposta:
         """`documentos` são os do projeto; os ainda não indexados ficam de fora.
 
         Com `observador`, o modo desenvolvedor acompanha cada passo; a resposta e o
         registro não mudam. Quem confere que só o admin o usa é o `Perguntar` (RF11).
+        Com `versao_perfil`, a pergunta usa aquela versão, e não a ativa, como a
+        rodada de avaliação (RF19, SPEC-026).
         """
         if not escopo:
             raise ValueError("O escopo precisa de ao menos um repositório")
         documentos = [d for d in documentos if d.indexado]
         self._exigir_mesmo_embedder(escopo, documentos)
-        perfil = self._perfis.ativo()
-        if perfil is None:
-            raise RuntimeError("Nenhuma versão do perfil: a composição semeia a primeira")
+        # Uma leitura só: uma versão criada no meio da pergunta não mistura dois mapas (RNF03).
+        if versao_perfil is not None:
+            perfil = self._perfis.obter(versao_perfil)
+            if perfil is None:
+                raise ValueError(f"A versão {versao_perfil} do perfil não existe")
+        else:
+            perfil = self._perfis.ativo()
+            if perfil is None:
+                raise RuntimeError("Nenhuma versão do perfil: a composição semeia a primeira")
         inicio = self._relogio.segundos()
         ramos_padrao = {
             r.repositorio.nome_completo: padrao.nome
@@ -149,15 +159,19 @@ class Responder:
             chamadas=(
                 Chamadas(self._relogio, self._teto, observador, self._fallback)
                 if multiagente
-                else Chamadas(observador=observador)
+                else Chamadas(observador=observador, fallback=self._fallback)
             ),
         )
         try:
+            padrao = self._do_perfil(perfil)
+            cadeias = self._cadeias(perfil)
             busca = pergunta
             if historico:
+                # No modo simples, a reescrita usa o modelo da resposta, a única outra chamada.
+                papel = PapelAgente.REESCRITA if multiagente else PapelAgente.RESPOSTA
                 geracao = registro.chamadas.gerar(
                     PapelAgente.REESCRITA,
-                    self._escolher(PapelAgente.REESCRITA, perfil) if multiagente else self._do_perfil(perfil),
+                    cadeias.get(papel) or padrao,
                     INSTRUCOES_REESCRITA,
                     montar_reescrita(historico, pergunta),
                     TEMPERATURA_REESCRITA,
@@ -174,7 +188,8 @@ class Responder:
                 perfil=perfil,
                 ramos_padrao=ramos_padrao,
                 historico=historico,
-                padrao=self._do_perfil(perfil),
+                padrao=padrao,
+                cadeias=cadeias,
                 ramo=reconhecido.nome if reconhecido and reconhecido.no_catalogo else None,
             )
             estrategia = self._multiagente if multiagente else self._simples
@@ -248,10 +263,16 @@ class Responder:
         modelo = perfil.parametros.modelo
         return ModeloEscolhido(self._gerador, modelo, modelo)
 
-    def _escolher(self, papel: PapelAgente, perfil: Perfil) -> CadeiaModelos | ModeloEscolhido:
-        """A cadeia do papel; sem configuração, o modelo do perfil."""
-        escolhido = self._seletor.para(papel) if self._seletor else None
-        return escolhido or self._do_perfil(perfil)
+    def _cadeias(self, perfil: Perfil) -> dict[PapelAgente, CadeiaModelos]:
+        """As cadeias do mapa da versão; o provedor sem chave é recusado pelos provedores (RNF05)."""
+        mapa = perfil.parametros.modelos
+        if mapa is None:
+            return {}
+        if self._provedores is None:
+            raise RuntimeError("O perfil tem mapa de modelos, mas a composição não deu os provedores")
+        return {
+            papel: CadeiaModelos(tuple(self._provedores.modelo(i) for i in cadeia)) for papel, cadeia in mapa.cadeias
+        }
 
     def _registrar(
         self,

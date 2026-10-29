@@ -1,6 +1,6 @@
 # Modelos por etapa
 
-Que modelo atende cada etapa de uma pergunta e de onde vem a escolha. O núcleo não conhece nome de modelo nem de provedor: conhece papéis e níveis de esforço, e a composição liga cada papel a uma cadeia de `provedor:modelo` (ADR-0021, ADR-0025, ADR-0028). Trocar um modelo é configuração no `.env` e não muda código. A análise que escolheu o mapa está em [`analise-modelos.md`](analise-modelos.md).
+Que modelo atende cada etapa de uma pergunta e de onde vem a escolha. O núcleo não conhece nome de modelo nem de provedor: conhece papéis, e o perfil versionado guarda a cadeia `provedor:modelo` de cada um (ADR-0021, ADR-0025, ADR-0028, SPEC-026). Trocar um modelo é criar uma versão do perfil em Configurações › Modelos, sem mudar código; o `.env` só semeou a primeira versão com mapa. A análise que escolheu o mapa está em [`analise-modelos.md`](analise-modelos.md).
 
 ## Fluxograma: do chat à resposta
 
@@ -44,14 +44,13 @@ Teto de 9 chamadas ao LLM por pergunta (`aplicacao/chamadas.py`). Se o teto acab
 
 | Fonte | Variável ou lugar | Vale para |
 | --- | --- | --- |
-| Papel | `RAG_MODELO_<PAPEL>` (`REESCRITA`, `ORQUESTRADOR`, `CODIGO`, `DOCUMENTACAO`, `PORQUE`, `AUTORIA`, `COMPOSITOR`, `VERIFICADOR`, `REVALIDACAO`) | O papel, acima do nível; vazio, vale o nível |
-| Nível leve | `RAG_MODELO_LEVE` | Reescrita e orquestrador, no modo multiagente |
-| Nível médio | `RAG_MODELO_MEDIO` | Especialistas, verificador e revalidação |
-| Nível forte | `RAG_MODELO_FORTE` | Compositor |
-| Perfil ativo | Tabela `perfis` (semeada com `GEMINI_MODELO_GERADOR`, SPEC-006) | Todo o modo simples, o modo simples por falha e qualquer nível sem variável |
+| Mapa do perfil | Coluna `perfis.modelos` (JSON, migração 021), editada em Configurações › Modelos (`DefinirModelos`) | Cada papel com cadeia, nos dois modos; a pergunta lê a versão uma vez, no início |
+| Modelo do perfil | Coluna `perfis.modelo` (semeada com `GEMINI_MODELO_GERADOR`, SPEC-006) | O papel fora do mapa e o modo simples por falha, na Gemini |
+| Semente | `RAG_MODELO_<PAPEL>` e, abaixo dele, `RAG_MODELO_LEVE`, `MEDIO` e `FORTE` | Só a primeira versão com mapa (`SemearModelos`); depois, não vale mais |
+| Chaves | `GEMINI_API_KEY`, `GROQ_API_KEY`; o Ollama não tem chave (`OLLAMA_URL`) | O provedor sem chave não pode entrar no mapa: o núcleo recusa e diz a variável (RNF05) |
 | Embedder | `RAG_EMBEDDER` (padrão `embeddinggemma`) | Busca: vetor da pergunta e de cada subpergunta, local em CPU (ADR-0023) |
 
-O mapa papel → nível padrão é fixo no código (`ESFORCO_POR_PAPEL`, em `dominio/agentes.py`). Cada variável aceita `gemini:<modelo>`, `groq:<modelo>` ou `ollama:<modelo>`, ou vários deles separados por vírgula, na ordem de tentativa. A Groq e o Ollama entram pelo `GeradorOpenAICompativel`, e a Gemini pelo adaptador próprio.
+Na semente, o papel vale acima do nível, e o mapa papel → nível é fixo no código (`ESFORCO_POR_PAPEL`, em `dominio/agentes.py`). Cada cadeia aceita `gemini:<modelo>`, `groq:<modelo>` ou `ollama:<modelo>`, separados por vírgula na ordem de tentativa. A Groq e o Ollama entram pelo `GeradorOpenAICompativel`, e a Gemini pelo adaptador próprio, todos pelos `ProvedoresConfigurados` (`adaptadores/modelos.py`). A rodada de avaliação fixa a versão do perfil (`versao_perfil` no `responder`), e com ela o mapa (RF19).
 
 ## Modo multiagente (`MODO_MULTIAGENTE=on`)
 
@@ -82,9 +81,9 @@ Por que essa divisão (medida de 2026-10-25, na SPEC-042):
 
 | Etapa | Papel | Modelo | Chamadas | Temperatura |
 | --- | --- | --- | --- | --- |
-| Reescrita, só com histórico | `reescrita` | o do perfil (`gemini-3.8-flash`) | 0 ou 1 | 0 |
+| Reescrita, só com histórico | `reescrita` | a cadeia do papel `resposta`; sem ela, o do perfil (`gemini-3.8-flash`) | 0 ou 1 | 0 |
 | Busca no escopo | (núcleo) | EmbeddingGemma 2 | 0 | — |
-| Resposta | `resposta` | o do perfil (`gemini-3.8-flash`) | 0 ou 1 | a do perfil (0,2) |
+| Resposta | `resposta` | a cadeia do papel `resposta`; sem ela, o do perfil (`gemini-3.8-flash`) | 0 ou 1 | a do perfil (0,2) |
 
 O modo multiagente cai para este caminho quando o plano vem inválido ou quando todos os especialistas com evidência falham. Nesse caso, a resposta usa o modelo do perfil. O registro marca `simples-por-falha`.
 
@@ -93,4 +92,4 @@ O modo multiagente cai para este caminho quando o plano vem inválido ou quando 
 - **No app:** ligue o "Modo desenvolvedor" em Configurações. Cada chamada mostra o papel, o modelo, o nível, os tokens e a latência (SPEC-039).
 - **No banco:** `SELECT ordem, papel, esforco, modelo, situacao, latencia_ms FROM consultas_etapas WHERE consulta_id = <id> ORDER BY ordem;`. Cada etapa registra o `provedor:modelo` que respondeu (RNF03).
 
-Quando o `.env` mudar, atualize a tabela do modo multiagente acima.
+Quando o mapa do perfil mudar, atualize a tabela do modo multiagente acima.

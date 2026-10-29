@@ -4,7 +4,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.dominio import Consulta, ParametrosPerfil, Perfil
+from rag_fabrica.dominio import Consulta, MapaModelos, ParametrosPerfil, Perfil
+from rag_fabrica.dominio.agentes import PapelAgente
 
 PARAMETROS = ParametrosPerfil(modelo="gerador-x", temperatura=0.2, top_k=8, limiar=0.6)
 
@@ -42,3 +43,62 @@ def test_consulta_sem_erro_e_sem_resposta_por_padrao():
     )
     assert consulta.erro is None and consulta.resposta is None
     assert consulta.tokens_entrada is None and consulta.perfil_versao is None
+
+
+# Mapa de modelos por papel no perfil (SPEC-026, ADR-0028).
+
+
+def test_mapa_guarda_a_cadeia_de_cada_papel_na_ordem_do_fluxo():
+    mapa = MapaModelos.de(
+        {
+            PapelAgente.COMPOSITOR: ["p1:forte", " P2 : reserva "],
+            PapelAgente.REESCRITA: ["p1:leve"],
+        }
+    )
+    assert mapa.para(PapelAgente.COMPOSITOR) == ("p1:forte", "p2:reserva")
+    assert mapa.para(PapelAgente.ORQUESTRADOR) is None
+    # A ordem dos papéis é a do fluxo, para que o mesmo mapa seja igual de qualquer jeito que veio.
+    assert [papel for papel, _ in mapa.cadeias] == [PapelAgente.REESCRITA, PapelAgente.COMPOSITOR]
+    assert mapa == MapaModelos.de({PapelAgente.REESCRITA: ["p1:leve"], PapelAgente.COMPOSITOR: ["p1:forte", "p2:reserva"]})
+
+
+def test_mapa_vai_e_volta_como_dicionario():
+    mapa = MapaModelos.de({PapelAgente.RESPOSTA: ["p1:m"], PapelAgente.VERIFICADOR: ["p2:a", "p1:b"]})
+    assert mapa.como_dict() == {"resposta": ["p1:m"], "verificador": ["p2:a", "p1:b"]}
+    assert MapaModelos.de_dict(mapa.como_dict()) == mapa
+
+
+def test_mapa_conhece_os_provedores_usados():
+    mapa = MapaModelos.de({PapelAgente.RESPOSTA: ["p1:m"], PapelAgente.VERIFICADOR: ["p2:a", "p1:b"]})
+    assert mapa.provedores() == {"p1", "p2"}
+
+
+@pytest.mark.parametrize(
+    "cadeias",
+    [
+        {PapelAgente.COMPOSITOR: []},
+        {PapelAgente.COMPOSITOR: ["sem-provedor"]},
+        {PapelAgente.COMPOSITOR: [":modelo"]},
+        {PapelAgente.COMPOSITOR: ["provedor:"]},
+        {PapelAgente.COMPOSITOR: ["p1:m", "P1:m"]},
+    ],
+)
+def test_mapa_recusa_cadeia_vazia_mal_formada_ou_repetida(cadeias):
+    with pytest.raises(ValueError):
+        MapaModelos.de(cadeias)
+
+
+def test_mapa_recusa_papel_repetido():
+    with pytest.raises(ValueError, match="repetido"):
+        MapaModelos(((PapelAgente.REESCRITA, ("p1:a",)), (PapelAgente.REESCRITA, ("p1:b",))))
+
+
+def test_mapa_recusa_papel_desconhecido_no_dicionario():
+    with pytest.raises(ValueError, match="papel"):
+        MapaModelos.de_dict({"bibliotecario": ["p1:a"]})
+
+
+def test_parametros_sem_mapa_por_padrao_e_com_mapa_quando_dado():
+    assert PARAMETROS.modelos is None
+    mapa = MapaModelos.de({PapelAgente.RESPOSTA: ["p1:m"]})
+    assert ParametrosPerfil("m", 0.2, 8, 0.6, modelos=mapa).modelos == mapa

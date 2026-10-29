@@ -32,6 +32,7 @@ from rag_fabrica.dominio import (
     Parte,
     Perfil,
     Projeto,
+    ProvedorGeracao,
     Ramo,
     Repositorio,
     RepositorioIndexado,
@@ -40,6 +41,7 @@ from rag_fabrica.dominio import (
     Trecho,
     UsuarioCadastrado,
 )
+from rag_fabrica.portas import ModeloEscolhido
 
 REPO = Repositorio("fabrica-ifc", "portal")
 
@@ -455,6 +457,9 @@ class PerfisFalso:
         self.versoes.append(perfil)
         return perfil
 
+    def obter(self, versao: int) -> Perfil | None:
+        return next((p for p in self.versoes if p.versao == versao), None)
+
     def listar(self) -> list[Perfil]:
         return list(self.versoes)
 
@@ -652,14 +657,25 @@ class ExtratorFalso:
         return [Parte(1, texto)]
 
 
-class SeletorFalso:
-    """O mapa papel → cadeia de modelos; o papel ausente usa o modelo do perfil."""
+class ProvedoresFalsos:
+    """Um gerador por `provedor:modelo`; o provedor sem chave é recusado como no adaptador."""
 
-    def __init__(self, escolhas: dict | None = None):
-        self.escolhas = escolhas or {}
+    def __init__(self, geradores: dict | None = None, sem_chave: dict[str, str] | None = None):
+        self.geradores = geradores or {}
+        self.sem_chave = sem_chave or {}  # provedor → variável que falta
 
-    def para(self, papel):
-        return self.escolhas.get(papel)
+    def disponiveis(self):
+        nomes = dict.fromkeys(i.partition(":")[0] for i in self.geradores)
+        configurados = [ProvedorGeracao(n, f"{n.upper()}_API_KEY", True) for n in nomes if n not in self.sem_chave]
+        return configurados + [ProvedorGeracao(n, v, False) for n, v in self.sem_chave.items()]
+
+    def modelo(self, identificador: str):
+        provedor, _, modelo = identificador.partition(":")
+        if provedor in self.sem_chave:
+            raise ValueError(f"Defina {self.sem_chave[provedor]} no .env para usar o provedor {provedor}")
+        if identificador not in self.geradores:
+            raise ValueError(f"Provedor de geração desconhecido: {provedor!r}")
+        return ModeloEscolhido(self.geradores[identificador], modelo, identificador)
 
 
 class ObservadorFalso:

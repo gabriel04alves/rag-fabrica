@@ -351,6 +351,63 @@ def test_nome_de_modelo_de_embedding_so_nos_adaptadores_e_na_composicao():
     assert achados == []
 
 
+def test_nome_de_provedor_ou_modelo_de_geracao_so_nos_adaptadores_e_na_composicao():
+    """ADR-0021: o núcleo, a interface e as CLIs só conhecem as portas; o mapa vem do perfil (SPEC-026)."""
+    raiz = Path(composicao.__file__).parent
+    nomes = ("gemini", "groq", "ollama", "flash", "gpt-oss", "qwen", "llama")
+    achados = [
+        str(arquivo.relative_to(raiz))
+        for arquivo in raiz.rglob("*.py")
+        if arquivo.parent.name != "adaptadores" and arquivo.name != "composicao.py"
+        and any(n in arquivo.read_text(encoding="utf-8").lower() for n in nomes)
+    ]
+    assert achados == []
+
+
+def test_semente_leva_o_mapa_do_env_ao_perfil_uma_vez_so(tmp_path):
+    """SPEC-026: o `.env` semeia a primeira versão com mapa; depois, mudá-lo não muda nada."""
+    from rag_fabrica.dominio.agentes import PapelAgente
+
+    env = (
+        "GEMINI_MODELO_GERADOR=m\nRAG_MODELO_LEVE=groq:llama-leve\nRAG_MODELO_MEDIO=gemini:lite\nGROQ_API_KEY=gsk_x\n"
+        "RAG_MODELO_CODIGO= groq:qwen , gemini:lite \nRAG_MODELO_FORTE=gemini:flash,groq:oss\n"
+    )
+    perfis = composicao.montar_app(_config_app(tmp_path, env)).responder._perfis
+
+    semeado = perfis.ativo()
+    mapa = semeado.parametros.modelos
+    assert semeado.versao == 2 and perfis.obter(1).parametros.modelos is None
+    # O nível vale para os papéis dele, e o papel vale acima do nível (SPEC-042).
+    assert mapa.para(PapelAgente.REESCRITA) == mapa.para(PapelAgente.ORQUESTRADOR) == ("groq:llama-leve",)
+    assert mapa.para(PapelAgente.CODIGO) == ("groq:qwen", "gemini:lite")
+    assert mapa.para(PapelAgente.PORQUE) == ("gemini:lite",)
+    assert mapa.para(PapelAgente.COMPOSITOR) == ("gemini:flash", "groq:oss")
+    assert mapa.para(PapelAgente.RESPOSTA) is None  # o modelo do perfil, na Gemini
+
+    outro = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\nRAG_MODELO_FORTE=gemini:outro\n"))
+    assert outro.responder._perfis.ativo() == semeado
+
+
+def test_sem_cadeias_no_env_o_perfil_fica_sem_mapa(tmp_path):
+    servicos = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\n"))
+    ativo = servicos.responder._perfis.ativo()
+    assert ativo.versao == 1 and ativo.parametros.modelos is None
+
+
+def test_app_expoe_os_casos_de_uso_dos_modelos(tmp_path):
+    from rag_fabrica.dominio.agentes import PapelAgente
+
+    servicos = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\n"))
+    admin = composicao.usuario_local()
+
+    nova = servicos.definir_modelos(admin, {PapelAgente.COMPOSITOR: ["ollama:qwen", "gemini:flash"]})
+    visao = servicos.mapa_de_modelos(admin)
+    assert visao.versao == nova.versao == 2
+    assert dict(visao.papeis)[PapelAgente.COMPOSITOR] == ("ollama:qwen", "gemini:flash")
+    with pytest.raises(ValueError, match="GROQ_API_KEY"):
+        servicos.definir_modelos(admin, {PapelAgente.COMPOSITOR: ["groq:oss"]})
+
+
 def test_modo_multiagente_ligado_por_padrao_e_desligado_por_off(tmp_path):
     from rag_fabrica.dominio.agentes import ModoResposta
 
@@ -366,56 +423,35 @@ def test_modo_multiagente_invalido_e_recusado(tmp_path):
         _config_app(tmp_path, "MODO_MULTIAGENTE=talvez\n")
 
 
-def test_nivel_vale_para_os_papeis_dele_e_o_papel_ausente_usa_o_perfil(tmp_path):
-    from rag_fabrica.adaptadores.openai_compativel import GeradorOpenAICompativel
-    from rag_fabrica.dominio.agentes import PapelAgente
-
-    config = _config_app(
-        tmp_path,
-        "GEMINI_MODELO_GERADOR=m\nRAG_MODELO_LEVE=groq:llama-leve\nRAG_MODELO_MEDIO=ollama:qwen-medio\nGROQ_API_KEY=gsk_x\n"
-        "OLLAMA_URL=http://ollama:11434/v1\n",
-    )
-    seletor = composicao.montar_app(config).responder._seletor
-
-    [leve] = seletor.para(PapelAgente.ORQUESTRADOR).modelos
-    assert seletor.para(PapelAgente.REESCRITA).modelos == (leve,)
-    assert (leve.modelo, leve.identificador) == ("llama-leve", "groq:llama-leve")
-    assert isinstance(leve.gerador, GeradorOpenAICompativel)
-    [medio] = seletor.para(PapelAgente.VERIFICADOR).modelos
-    assert (medio.modelo, medio.identificador) == ("qwen-medio", "ollama:qwen-medio")
-    assert medio.gerador._url == "http://ollama:11434/v1/chat/completions"
-    assert seletor.para(PapelAgente.COMPOSITOR) is None  # o modelo do perfil, na Gemini
-
-
-def test_papel_vale_acima_do_nivel_e_aceita_cadeia(tmp_path):
-    """SPEC-042: `RAG_MODELO_<PAPEL>` com vírgulas dá a ordem de tentativa."""
-    from rag_fabrica.dominio.agentes import PapelAgente
-
-    config = _config_app(
-        tmp_path,
-        "GEMINI_MODELO_GERADOR=m\nRAG_MODELO_MEDIO=gemini:lite\nGROQ_API_KEY=gsk_x\n"
-        "RAG_MODELO_CODIGO= groq:qwen , gemini:lite \nRAG_MODELO_FORTE=gemini:flash,groq:oss\n",
-    )
-    seletor = composicao.montar_app(config).responder._seletor
-
-    codigo = seletor.para(PapelAgente.CODIGO).modelos
-    assert [m.identificador for m in codigo] == ["groq:qwen", "gemini:lite"]
-    assert [m.identificador for m in seletor.para(PapelAgente.PORQUE).modelos] == ["gemini:lite"]
-    assert [m.identificador for m in seletor.para(PapelAgente.COMPOSITOR).modelos] == ["gemini:flash", "groq:oss"]
-    # um gerador por provedor, compartilhado entre os papéis
-    groq = codigo[0].gerador
-    assert seletor.para(PapelAgente.COMPOSITOR).modelos[1].gerador is groq
-
-
-def test_modelo_na_gemini_usa_o_mesmo_gerador(tmp_path):
+def test_provedores_dao_um_gerador_por_provedor_com_a_url_do_ollama(tmp_path):
+    """SPEC-026: a Gemini usa o gerador do perfil; Groq e Ollama, o adaptador compatível com a OpenAI."""
     from rag_fabrica.adaptadores.gemini import GeradorGemini
-    from rag_fabrica.dominio.agentes import PapelAgente
+    from rag_fabrica.adaptadores.openai_compativel import GeradorOpenAICompativel
 
-    servicos = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\nRAG_MODELO_FORTE=gemini:flash-x\n"))
+    config = _config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\nGROQ_API_KEY=gsk_x\nOLLAMA_URL=http://ollama:11434/v1\n")
+    responder = composicao.montar_app(config).responder
+    provedores = responder._provedores
 
-    [forte] = servicos.responder._seletor.para(PapelAgente.COMPOSITOR).modelos
-    assert isinstance(forte.gerador, GeradorGemini) and forte.gerador is servicos.responder._gerador
-    assert forte.identificador == "gemini:flash-x"
+    flash = provedores.modelo("gemini:flash-x")
+    assert isinstance(flash.gerador, GeradorGemini) and flash.gerador is responder._gerador
+    assert (flash.modelo, flash.identificador) == ("flash-x", "gemini:flash-x")
+    qwen, oss = provedores.modelo("groq:qwen"), provedores.modelo("groq:oss")
+    assert isinstance(qwen.gerador, GeradorOpenAICompativel) and qwen.gerador is oss.gerador
+    assert provedores.modelo("ollama:qwen-medio").gerador._url == "http://ollama:11434/v1/chat/completions"
+
+
+def test_provedores_dizem_a_variavel_da_chave_sem_o_valor(tmp_path):
+    """RNF05: a Groq sem chave aparece sem configurar; o Ollama não tem chave e conta como configurado."""
+    provedores = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\n")).responder._provedores
+
+    disponiveis = {p.nome: (p.variavel_chave, p.configurado) for p in provedores.disponiveis()}
+    assert disponiveis == {
+        "gemini": ("GEMINI_API_KEY", True),
+        "groq": ("GROQ_API_KEY", False),
+        "ollama": (None, True),
+    }
+    with pytest.raises(ValueError, match="GROQ_API_KEY"):
+        provedores.modelo("groq:oss")
 
 
 @pytest.mark.parametrize("valor", ["groq:a,,gemini:b", "gemini:b,openai:x"])

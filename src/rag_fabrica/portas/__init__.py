@@ -34,6 +34,7 @@ from rag_fabrica.dominio import (
     Perfil,
     ProgressoIngestao,
     Projeto,
+    ProvedorGeracao,
     Ramo,
     Repositorio,
     RepositorioIndexado,
@@ -44,7 +45,6 @@ from rag_fabrica.dominio import (
     UsuarioCadastrado,
     Visibilidade,
 )
-from rag_fabrica.dominio.agentes import PapelAgente
 from rag_fabrica.dominio.depuracao import EventoDepuracao
 
 Vetor = list[float]
@@ -237,14 +237,18 @@ class CadeiaModelos:
 
 
 @runtime_checkable
-class SeletorModelos(Protocol):
-    """A cadeia de modelos de cada papel, montada pela composição (SPEC-042, ADR-0028).
+class ProvedoresGeracao(Protocol):
+    """Os provedores de geração que a composição conhece, com a chave já entregue (SPEC-026, ADR-0018)."""
 
-    A SPEC-026 leva o mapa para o perfil versionado; no futuro, o mapa por usuário.
-    """
+    def disponiveis(self) -> list[ProvedorGeracao]:
+        """Cada provedor, com a variável da chave e se ela existe; nunca o valor (RNF05)."""
+        ...
 
-    def para(self, papel: PapelAgente) -> CadeiaModelos | None:
-        """`None` quando nem o papel nem o seu nível foram configurados: vale o modelo do perfil."""
+    def modelo(self, identificador: str) -> ModeloEscolhido:
+        """O gerador e o modelo de `provedor:modelo`.
+
+        Recusa com `ValueError` o provedor desconhecido ou sem chave, dizendo a variável que falta.
+        """
         ...
 
 
@@ -412,6 +416,10 @@ class Perfis(Protocol):
         """A versão mais recente, ou `None` antes da semente."""
         ...
 
+    def obter(self, versao: int) -> Perfil | None:
+        """Uma versão fixa, como a da rodada de avaliação (RF19, SPEC-026)."""
+        ...
+
     def criar_versao(self, parametros: ParametrosPerfil, criado_em: datetime) -> Perfil:
         """Grava a versão seguinte; as anteriores nunca mudam."""
         ...
@@ -555,11 +563,11 @@ __all__ = [
     "ModeloEscolhido",
     "Organizacao",
     "Perfis",
+    "ProvedoresGeracao",
     "Pseudonimizador",
     "Rastreador",
     "Observador",
     "Relogio",
-    "SeletorModelos",
     "Usuarios",
     "Vetor",
 ]

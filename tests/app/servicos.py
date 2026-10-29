@@ -20,6 +20,7 @@ from rag_fabrica.aplicacao.documentos import (
 )
 from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
+from rag_fabrica.aplicacao.modelos import DefinirModelos, MapaDeModelos
 from rag_fabrica.aplicacao.painel import PainelDeUso
 from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil
 from rag_fabrica.aplicacao.projetos import (
@@ -67,6 +68,7 @@ def servicos_falsos(
     documentos=None,
     armazem=None,
     feedbacks=None,
+    provedores=None,
 ) -> composicao.ServicosApp:
     embedder = embedder or fakes.EmbedderFalso()
     indice = indice or fakes.IndiceFalso()
@@ -79,6 +81,7 @@ def servicos_falsos(
     documentos = documentos or fakes.DocumentosFalsos()
     armazem = armazem or fakes.ArmazemFalso()
     feedbacks = feedbacks or fakes.FeedbacksFalsos(catalogo)
+    provedores = provedores or fakes.ProvedoresFalsos()
     usuarios = usuarios if usuarios is not None else fakes.UsuariosFalsos(
         UsuarioCadastrado(
             composicao.ID_LOCAL, papel, True, datetime(2026, 10, 1, tzinfo=UTC),
@@ -87,7 +90,7 @@ def servicos_falsos(
     )
     responder = Responder(
         embedder, indice, gerador or fakes.GeradorFalso(resposta), catalogo, relogio,
-        perfis, pseudonimizador,
+        perfis, pseudonimizador, provedores=provedores,
     )
     return composicao.ServicosApp(
         responder=responder,
@@ -112,6 +115,8 @@ def servicos_falsos(
         solicitar_remocao=SolicitarRemocao(catalogo, fila, relogio),
         pausar_repositorio=PausarRepositorio(catalogo),
         criar_versao_perfil=CriarVersaoPerfil(perfis, relogio),
+        mapa_de_modelos=MapaDeModelos(perfis, provedores),
+        definir_modelos=DefinirModelos(perfis, provedores, relogio),
         iniciar_conversa=IniciarConversa(conversas, catalogo, pseudonimizador, relogio),
         listar_conversas=ListarConversas(conversas, pseudonimizador),
         abrir_conversa=AbrirConversa(conversas, catalogo, pseudonimizador),

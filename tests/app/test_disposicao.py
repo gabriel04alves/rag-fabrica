@@ -27,7 +27,9 @@ WIDGETS = (
     "download_button", "file_uploader", "button_group", "page_link", "menu_button",
 )
 LARGAS = {"app_pages/repositorios.py", "app_pages/documentos.py", "app_pages/painel.py"}
-CENTRADAS = {"app_pages/chat.py", "app_pages/conta.py", "app_pages/projetos.py", "app_pages/usuarios.py"}
+CENTRADAS = {
+    "app_pages/chat.py", "app_pages/conta.py", "app_pages/projetos.py", "app_pages/usuarios.py", "app_pages/modelos.py",
+}
 
 
 def _servicos():
@@ -99,7 +101,7 @@ def _percorrer(at, documento_id, conferir) -> dict:
     telas["chat (conversa)"] = conferir(at)
     for pagina in (
         "app_pages/conta.py", "app_pages/repositorios.py", "app_pages/projetos.py",
-        "app_pages/documentos.py", "app_pages/usuarios.py", "app_pages/painel.py",
+        "app_pages/documentos.py", "app_pages/usuarios.py", "app_pages/modelos.py", "app_pages/painel.py",
     ):
         at.switch_page(pagina).run()
         assert not at.exception, pagina
@@ -127,7 +129,7 @@ def test_todo_widget_das_telas_do_app_tem_rotulo(app):
     telas["chat (conversa)"] = _sem_rotulo(at)
     for pagina in (
         "app_pages/conta.py", "app_pages/repositorios.py", "app_pages/projetos.py",
-        "app_pages/documentos.py", "app_pages/usuarios.py", "app_pages/painel.py",
+        "app_pages/documentos.py", "app_pages/usuarios.py", "app_pages/modelos.py", "app_pages/painel.py",
     ):
         at.switch_page(pagina).run()
         assert not at.exception, pagina

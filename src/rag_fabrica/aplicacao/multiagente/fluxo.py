@@ -41,7 +41,6 @@ from rag_fabrica.dominio.agentes import (
 )
 from rag_fabrica.dominio.autoria import SEM_CONTA
 from rag_fabrica.dominio.depuracao import TipoEvento
-from rag_fabrica.portas import CadeiaModelos, ModeloEscolhido, SeletorModelos
 
 # Reescrita, orquestrador, quatro especialistas, compositor, verificador e uma revalidação.
 TETO_CHAMADAS = 9
@@ -61,16 +60,15 @@ def hash_multiagente(estilo: Estilo) -> str:
 
 
 class EstrategiaMultiagente:
-    def __init__(self, ferramentas: Ferramentas, simples: EstrategiaSimples, seletor: SeletorModelos | None):
+    def __init__(self, ferramentas: Ferramentas, simples: EstrategiaSimples):
         self._ferramentas = ferramentas
         self._simples = simples
-        self._seletor = seletor
 
     def __call__(self, pedido: Pedido, registro: Registro) -> Resposta:
         registro.modo = ModoResposta.MULTIAGENTE
         registro.instrucoes_hash = hash_multiagente(pedido.estilo)
         chamadas = registro.chamadas
-        escolher = self._escolhedor(pedido)
+        escolher = pedido.modelo  # o mapa da versão do perfil lida no início da pergunta (SPEC-026)
         plano = planejar(
             chamadas, escolher(PapelAgente.ORQUESTRADOR), pedido.busca, pedido.escopo, pedido.documentos
         )
@@ -190,14 +188,6 @@ class EstrategiaMultiagente:
             saida=_json({k: registro.plano[k] for k in ("problemas", "revalidacao") if k in registro.plano}),
         )
         return com_fontes(verificacao.texto, fontes.trechos, pedido.ramos_padrao)
-
-    def _escolhedor(self, pedido: Pedido):
-        def escolher(papel: PapelAgente) -> CadeiaModelos | ModeloEscolhido:
-            escolhido = self._seletor.para(papel) if self._seletor else None
-            assert pedido.padrao is not None
-            return escolhido or pedido.padrao
-
-        return escolher
 
     def _no_modo_simples(self, pedido: Pedido, registro: Registro, motivo: str) -> Resposta:
         registro.avisar(TipoEvento.DECISAO, "Modo simples por falha", detalhe=motivo)

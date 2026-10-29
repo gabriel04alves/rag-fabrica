@@ -5,6 +5,7 @@ rótulo da tela, com acento (RNF06, SPEC-030).
 """
 
 import unicodedata
+from collections.abc import Sequence
 from datetime import datetime
 
 from rag_fabrica.aplicacao.documentos import EstadoDocumento
@@ -21,14 +22,30 @@ from rag_fabrica.dominio import (
     Painel,
     Papel,
     Projeto,
+    ProvedorGeracao,
     StatusJob,
     Ramo,
     TipoJob,
     UsuarioCadastrado,
     Visibilidade,
 )
+from rag_fabrica.dominio.agentes import PapelAgente
 
 ROTULO_PAPEL = {Papel.ADMIN: "Admin", Papel.USUARIO: "Usuário"}
+
+# As etapas da resposta na tela, na ordem do fluxo (SPEC-026).
+NOME_PAPEL_AGENTE = {
+    PapelAgente.REESCRITA: "Reescrita da pergunta",
+    PapelAgente.RESPOSTA: "Resposta do modo simples",
+    PapelAgente.ORQUESTRADOR: "Orquestrador",
+    PapelAgente.CODIGO: "Especialista em código",
+    PapelAgente.DOCUMENTACAO: "Especialista em documentação",
+    PapelAgente.PORQUE: "Especialista no porquê",
+    PapelAgente.AUTORIA: "Especialista em autoria",
+    PapelAgente.COMPOSITOR: "Compositor",
+    PapelAgente.VERIFICADOR: "Verificador",
+    PapelAgente.REVALIDACAO: "Revalidação",
+}
 ROTULO_VISIBILIDADE = {Visibilidade.ABERTO: "Aberto a todos", Visibilidade.RESTRITO: "Restrito aos membros"}
 
 # O nome de cada classe na tela, com acento (RNF06); o código da tese vem à parte.
@@ -289,6 +306,18 @@ def tabela_sem_resposta(consultas: list[ConsultaRegistrada]) -> list[dict]:
 def consentimento_em_texto(usuario: UsuarioCadastrado) -> str:
     c = usuario.consentimento
     return f"versão {c.versao}, em {c.em:%d/%m/%Y}" if c else "pendente"
+
+
+def tabela_provedores(provedores: Sequence[ProvedorGeracao]) -> list[dict]:
+    """A variável da chave e se ela existe, nunca o valor (RNF05)."""
+    return [
+        {
+            "Provedor": p.nome,
+            "Variável no .env": p.variavel_chave,
+            "Chave": "sem chave" if p.variavel_chave is None else ("definida" if p.configurado else f"falta {p.variavel_chave}"),
+        }
+        for p in provedores
+    ]
 
 
 def tabela_usuarios(usuarios: list[UsuarioCadastrado]) -> list[dict]:
