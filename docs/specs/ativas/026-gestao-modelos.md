@@ -126,7 +126,28 @@ Contracts: 9 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+Revisada em 2026-10-28, no commit `790599b` (código em `e2510e5`).
+
+- **CBB e requisitos:** Suporte (RF09, RF11, RNF05), com RF19 e RNF03 na reprodutibilidade. Não muda as respostas avaliadas (natureza F2).
+- **Objetivo e DSR:** objetivo específico 4 (mecanismo de recuperação com registro analítico de uso) e, pela versão do perfil, a base do objetivo 5 (avaliação reproduzível). Etapa de projeto e demonstração da DSR.
+- **Sem ressalva:** rastreio (todo código serve a um RF ou RNF), RAG e não agente (o modo simples segue com até 2 chamadas e o agêntico com o teto de 9, sem ferramenta nova), taxonomia e A3 (intocadas), avaliação honesta (mesmo `responder`, versão fixada e sem fallback), segredos (a página mostra só se a chave existe), escopo e prazo (antecipada por decisão do humano, sem atrasar a SPEC-010).
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| A. "Mapa de modelos na rodada" desatualizada | Registrar como pendência | `pendencias.md`, reduzida: a SPEC-010 passa `versao_perfil` e `fallback=False` e grava a versão |
+| B. Gerador final diferente entre as configurações | Registrar como pendência | `pendencias.md`, com o mecanismo novo (papel `resposta`); decidir no `/plano` da SPEC-010 se a Base o usa |
+| C. `consultas.modelo` é o do perfil, o real está nas etapas | Registrar como pendência | `pendencias.md`; na SPEC-031 e no Cap. 4, medir pelas etapas |
+| D. A skill não conhece o mapa de modelos | Registrar como pendência | `pendencias.md` ("RF09 na skill") |
+
+Nenhum ajuste de código: não há tarefa nova.
+
+**Para o texto (Cap. 4 e 5):**
+
+- Cada resposta guarda a versão do perfil, e o perfil guarda o mapa de modelos por papel; a rodada congela o mapa pela versão (RNF03, RF19).
+- Fallback entre provedores só na sobrecarga e nunca na avaliação, com a tentativa dentro do teto de 9 (ADR-0018 e ADR-0028).
+- O `.env` só semeia a primeira versão com mapa, e a chave nunca aparece na interface (RNF05).
+- Delimitação: o modelo que respondeu está nas etapas, e o gerador final pode diferir entre as configurações até a SPEC-010 decidir (pendências B e C).
+- Pergunta provável da banca: "o resultado depende do modelo escolhido?". A resposta é o mapa congelado e registrado por consulta.
 
 ## Desvios e notas
 
