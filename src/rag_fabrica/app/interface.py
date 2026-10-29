@@ -65,6 +65,10 @@ CAMPOS = {
     "confirmar": ":material/warning:",
     "termo": ":material/policy:",
     "modelo": ":material/psychology:",
+    "temperatura": ":material/thermostat:",
+    "top_k": ":material/format_list_numbered:",
+    "limiar": ":material/straighten:",
+    "politica": ":material/gavel:",
 }
 
 
@@ -80,6 +84,7 @@ PAGINAS_ADMIN = [
     ("app_pages/documentos.py", "Documentos", ":material/description:"),
     ("app_pages/usuarios.py", "Usuários", ":material/group:"),
     ("app_pages/modelos.py", "Modelos", ":material/psychology:"),
+    ("app_pages/resposta.py", "Resposta", ":material/tune:"),
     ("app_pages/painel.py", "Painel", ":material/monitoring:"),
 ]
 CHAT = "app_pages/chat.py"
