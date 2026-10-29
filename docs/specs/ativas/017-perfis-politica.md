@@ -128,7 +128,7 @@ Sem ADR novo nem dependência nova.
 4. [x] Modo multiagente com a política no compositor e no caminho sem evidência, e a recusa antes do verificador, com testes.
 5. [x] Casos de uso `ConfiguracaoResposta` e `DefinirConfiguracao`, na composição e nos serviços de teste, com testes (admin, mantém o modelo e o mapa, recusa igual e segredo, consulta seguinte com a versão nova).
 6. [x] Página Admin › Resposta em `PAGINAS_ADMIN`, com testes `AppTest` (edita, salva, chave sem valor, usuário comum barrado).
-7. [ ] Documentos: `visao-geral.md`, `interface.md` (sete páginas), READMEs das camadas tocadas e o roteiro do passo manual em `docs/testes-manuais/017-perfis-politica.md`.
+7. [x] Documentos: `visao-geral.md`, `interface.md` (sete páginas), READMEs das camadas tocadas e o roteiro do passo manual em `docs/testes-manuais/017-perfis-politica.md`.
 
 ## Verificação
 

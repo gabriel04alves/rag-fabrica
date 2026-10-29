@@ -11,7 +11,7 @@ A interface Streamlit. Só chama casos de uso (RNF01), e o trabalho longo vai pa
 | `interface.py` | Peças comuns: ícones, estado vazio, Configurações, menu da conta e o selo "conhecimento geral" |
 | `depurador.py` | Modo desenvolvedor: o interruptor em Configurações e o painel à direita do chat, ao vivo (SPEC-039) |
 | `tabelas.py` | Entidades em linhas de tabela, sem Streamlit |
-| `app_pages/` | As páginas: `chat.py`, `documento.py` (citação de documento), `conta.py` e as de admin (`repositorios.py`, `projetos.py`, `documentos.py`, `usuarios.py`, `painel.py`) |
+| `app_pages/` | As páginas: `chat.py`, `documento.py` (citação de documento), `conta.py` e as de admin (`repositorios.py`, `projetos.py`, `documentos.py`, `usuarios.py`, `modelos.py`, `resposta.py`, `painel.py`) |
 | `.streamlit/config.toml` | Tema claro e escuro (SPEC-030) |
 
 As convenções de tela estão em [`docs/arquitetura/interface.md`](../../../docs/arquitetura/interface.md).

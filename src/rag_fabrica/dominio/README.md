@@ -12,6 +12,6 @@ Entidades e regras do negócio, sem tecnologia: nada de Streamlit, Chroma, Gemin
 | `autoria.py` | Autoria pelo handle do GitHub (A5, RF13) |
 | `conversa.py` | Conversa com escopo fixo e histórico (RF06) |
 | `documentos.py` | Documentos enviados pelo admin (RF04) |
-| `perfil.py` | Perfil versionado do `responder` (RF09, RNF03) |
+| `perfil.py` | Perfil versionado do `responder`: parâmetros, mapa de modelos e política de resposta (RF09, RF10, RNF03) |
 | `jobs.py` | Projetos e a fila do worker (RF01, RF02) |
 | `inventario.py`, `painel.py`, `feedback.py`, `consentimento.py`, `diagramas.py` | Inventário (C1), painel de uso (C4), voto nas respostas (RF17), termo (RNF04) e diagramas mermaid (RF07) |
