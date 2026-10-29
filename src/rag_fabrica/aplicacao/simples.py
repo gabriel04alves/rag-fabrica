@@ -17,6 +17,7 @@ from rag_fabrica.aplicacao.prompt import (
     INSTRUCOES,
     INSTRUCOES_REESCRITA,
     MARCADOR_ABSTENCAO,
+    MARCADOR_POLITICA,
     hash_instrucoes,
     montar_conteudo,
 )
@@ -39,6 +40,8 @@ from rag_fabrica.dominio.agentes import Estilo, ModoResposta, PapelAgente
 from rag_fabrica.dominio.depuracao import EventoDepuracao, TipoEvento
 from rag_fabrica.dominio.ramos import sem_ramo_no_texto
 from rag_fabrica.portas import CadeiaModelos, Embedder, IndiceVetorial, ModeloEscolhido
+
+RECUSA_DA_POLITICA = "Essa pergunta está fora da política de resposta definida para o sistema."
 
 RESPOSTA_SEM_TRECHOS = (
     "Não encontrei nos repositórios do escopo evidência suficiente para responder a essa pergunta."
@@ -318,6 +321,23 @@ def abstencao_do_modelo(texto: str) -> Resposta | None:
     mensagem = f"{RESPOSTA_SEM_TRECHOS}\n\n{falta}" if falta else RESPOSTA_SEM_TRECHOS
     return Resposta(
         mensagem, fontes=[], fontes_citadas=False, abstencao=True, origem_abstencao=OrigemAbstencao.MODELO
+    )
+
+
+def recusa_da_politica(texto: str) -> Resposta | None:
+    """Abstenção pela política quando o modelo abre com o marcador de recusa (RF10, RF14).
+
+    Sem fontes, como a abstenção do modelo (RF12): o que foi recuperado não sustenta
+    uma recusa. A origem própria separa a recusa da falta de evidência nas métricas.
+    Vem antes da conferência de `SEM_EVIDENCIA`.
+    """
+    texto = texto.lstrip()
+    if not texto.startswith(MARCADOR_POLITICA):
+        return None
+    frase = texto.removeprefix(MARCADOR_POLITICA).strip()
+    mensagem = f"{RECUSA_DA_POLITICA}\n\n{frase}" if frase else RECUSA_DA_POLITICA
+    return Resposta(
+        mensagem, fontes=[], fontes_citadas=False, abstencao=True, origem_abstencao=OrigemAbstencao.POLITICA
     )
 
 
