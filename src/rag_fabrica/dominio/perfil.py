@@ -2,7 +2,7 @@
 
 Uma versão nunca muda; alterar um parâmetro cria a versão seguinte, e cada
 consulta registra a versão que a respondeu. Desde a SPEC-026, a versão também
-guarda o mapa de modelos por papel.
+guarda o mapa de modelos por papel e, desde a SPEC-017, a política de resposta.
 """
 
 from collections.abc import Mapping, Sequence
@@ -13,6 +13,9 @@ from rag_fabrica.dominio.agentes import PapelAgente
 
 # Distância cosseno: 0 é idêntico, 2 é oposto.
 DISTANCIA_MAXIMA = 2.0
+
+# A política entra em toda chamada que escreve a resposta final (SPEC-017).
+POLITICA_MAXIMO = 2000
 
 
 def _identificador(item: str) -> str:
@@ -91,8 +94,14 @@ class ParametrosPerfil:
     limiar: float  # distância máxima de um trecho para entrar no contexto
     # Nulo nas versões anteriores à SPEC-026: vale o modelo do perfil em todos os papéis.
     modelos: MapaModelos | None = None
+    # Texto do admin anexado às instruções depois das regras fixas (SPEC-017, RF10); vazio nas
+    # versões anteriores.
+    politica: str = ""
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "politica", self.politica.strip())
+        if len(self.politica) > POLITICA_MAXIMO:
+            raise ValueError(f"A política passa de {POLITICA_MAXIMO} caracteres: {len(self.politica)}")
         if not self.modelo.strip():
             raise ValueError("O perfil precisa de um modelo gerador")
         if not 0.0 <= self.temperatura <= 2.0:

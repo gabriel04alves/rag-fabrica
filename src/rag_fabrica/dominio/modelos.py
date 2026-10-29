@@ -371,6 +371,7 @@ class OrigemAbstencao(StrEnum):
 
     LIMIAR = "limiar"  # nenhum trecho abaixo do limiar do perfil; o LLM não foi chamado
     MODELO = "modelo"  # o modelo abriu a resposta com o marcador de falta de evidência
+    POLITICA = "politica"  # o modelo recusou a pergunta por um tema que a política proíbe (SPEC-017)
 
 
 @dataclass(frozen=True)

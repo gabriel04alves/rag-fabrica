@@ -510,8 +510,8 @@ class PerfisSqlite(_Banco):
         with closing(self._conectar()) as conexao, conexao:
             cursor = conexao.execute(
                 """
-                INSERT INTO perfis (versao, modelo, temperatura, top_k, limiar, modelos, criado_em)
-                VALUES ((SELECT COALESCE(MAX(versao), 0) + 1 FROM perfis), ?, ?, ?, ?, ?, ?)
+                INSERT INTO perfis (versao, modelo, temperatura, top_k, limiar, modelos, politica, criado_em)
+                VALUES ((SELECT COALESCE(MAX(versao), 0) + 1 FROM perfis), ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     parametros.modelo,
@@ -519,6 +519,7 @@ class PerfisSqlite(_Banco):
                     parametros.top_k,
                     parametros.limiar,
                     json.dumps(parametros.modelos.como_dict()) if parametros.modelos is not None else None,
+                    parametros.politica,
                     criado_em.isoformat(),
                 ),
             )
@@ -544,6 +545,7 @@ class PerfisSqlite(_Banco):
                 top_k=linha["top_k"],
                 limiar=linha["limiar"],
                 modelos=MapaModelos.de_dict(json.loads(linha["modelos"])) if linha["modelos"] is not None else None,
+                politica=linha["politica"],
             ),
             criado_em=datetime.fromisoformat(linha["criado_em"]),
         )

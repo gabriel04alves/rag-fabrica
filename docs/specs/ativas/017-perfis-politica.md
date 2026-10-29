@@ -122,7 +122,7 @@ Sem ADR novo nem dependência nova.
 
 ## Tarefas
 
-1. [ ] Política no perfil: `ParametrosPerfil.politica`, migração 022, adaptador SQLite e `OrigemAbstencao.POLITICA`, com testes.
+1. [x] Política no perfil: `ParametrosPerfil.politica`, migração 022, adaptador SQLite e `OrigemAbstencao.POLITICA`, com testes.
 2. [ ] Prompt: `MARCADOR_POLITICA`, `MOLDURA_POLITICA`, `com_politica`, `hash_comportamento` e `recusa_da_politica`, com testes (sem política, nada muda).
 3. [ ] Modo simples com a política e a recusa, com testes.
 4. [ ] Modo multiagente com a política no compositor e no caminho sem evidência, e a recusa antes do verificador, com testes.

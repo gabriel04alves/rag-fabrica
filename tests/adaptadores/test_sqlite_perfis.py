@@ -82,3 +82,27 @@ def test_mapa_vazio_continua_vazio_e_nao_nulo(caminho):
     perfis = PerfisSqlite(caminho)
     perfis.criar_versao(replace(V1, modelos=MapaModelos(())), INSTANTE)
     assert PerfisSqlite(caminho).ativo().parametros.modelos == MapaModelos(())
+
+
+def test_politica_vai_e_volta_e_a_versao_antiga_le_vazio(caminho):
+    """A política fica na versão; as anteriores à SPEC-017 leem a política vazia."""
+    perfis = PerfisSqlite(caminho)
+    perfis.criar_versao(V1, INSTANTE)
+    perfis.criar_versao(replace(V1, politica="Não fale de preços."), INSTANTE)
+    antiga, nova = PerfisSqlite(caminho).listar()
+    assert antiga.parametros.politica == ""
+    assert nova.parametros.politica == "Não fale de preços."
+
+
+def test_politica_gravada_nao_muda(caminho):
+    PerfisSqlite(caminho).criar_versao(replace(V1, politica="x"), INSTANTE)
+    with sqlite3.connect(caminho) as conexao, pytest.raises(sqlite3.DatabaseError, match="imutável"):
+        conexao.execute("UPDATE perfis SET politica = '' WHERE versao = 1")
+
+
+def test_migracao_antiga_ganha_a_coluna_com_vazio(caminho):
+    """Uma linha gravada antes da 022 lê política vazia, não nula."""
+    PerfisSqlite(caminho).criar_versao(V1, INSTANTE)
+    with sqlite3.connect(caminho) as conexao:
+        coluna = {c[1]: c for c in conexao.execute("PRAGMA table_info(perfis)")}["politica"]
+    assert coluna[3] == 1 and coluna[4] == "''"  # NOT NULL, DEFAULT ''
