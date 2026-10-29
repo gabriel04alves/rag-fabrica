@@ -125,7 +125,7 @@ Sem ADR novo nem dependência nova.
 1. [x] Política no perfil: `ParametrosPerfil.politica`, migração 022, adaptador SQLite e `OrigemAbstencao.POLITICA`, com testes.
 2. [x] Prompt: `MARCADOR_POLITICA`, `MOLDURA_POLITICA`, `com_politica`, `hash_comportamento` e `recusa_da_politica`, com testes (sem política, nada muda).
 3. [x] Modo simples com a política e a recusa, com testes.
-4. [ ] Modo multiagente com a política no compositor e no caminho sem evidência, e a recusa antes do verificador, com testes.
+4. [x] Modo multiagente com a política no compositor e no caminho sem evidência, e a recusa antes do verificador, com testes.
 5. [ ] Casos de uso `ConfiguracaoResposta` e `DefinirConfiguracao`, na composição e nos serviços de teste, com testes (admin, mantém o modelo e o mapa, recusa igual e segredo, consulta seguinte com a versão nova).
 6. [ ] Página Admin › Resposta em `PAGINAS_ADMIN`, com testes `AppTest` (edita, salva, chave sem valor, usuário comum barrado).
 7. [ ] Documentos: `visao-geral.md`, `interface.md` (sete páginas), READMEs das camadas tocadas e o roteiro do passo manual em `docs/testes-manuais/017-perfis-politica.md`.
@@ -143,5 +143,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
 
 - Desvio: `hash_comportamento` do plano ficou como `hash_instrucoes(*instrucoes, politica="")`, o nome que já existe; renomear só mexeria nos três usos sem mudar o efeito.
+- Desvio: a recusa pela política não recebe o "Quem trabalhou na área" que o `Responder` acrescenta às abstenções: apontar autores dos trechos do tema proibido iria contra a recusa. Teste nos dois modos.
+- Limite aceito: se o compositor falha, as partes dos especialistas saem prontas (já era assim), e elas não receberam a política. Vai para as limitações com o risco de o modelo ignorar a política.
 - Sugestão: histórico das versões do perfil na página, com a diferença entre elas (RNF03).
 - Sugestão: o orquestrador barra a pergunta proibida antes dos especialistas, para poupar as chamadas.

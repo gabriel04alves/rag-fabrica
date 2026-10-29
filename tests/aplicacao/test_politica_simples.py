@@ -63,6 +63,7 @@ def test_recusa_da_politica_vira_abstencao_sem_fontes_com_origem_propria(ambient
     assert resposta.abstencao and resposta.fontes == [] and not resposta.fontes_citadas
     assert resposta.origem_abstencao is OrigemAbstencao.POLITICA
     assert resposta.texto.startswith(RECUSA_DA_POLITICA) and "Não trato de preços." in resposta.texto
+    assert "Quem trabalhou" not in resposta.texto and resposta.autores_sugeridos == ()  # não aponta ninguém
     consulta = catalogo.consultas[-1]
     assert consulta.resposta.abstencao and consulta.resposta.origem_abstencao is OrigemAbstencao.POLITICA
     assert consulta.trechos  # o que foi recuperado continua no registro
