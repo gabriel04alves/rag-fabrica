@@ -22,7 +22,7 @@ from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ExportarRamo
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.modelos import DefinirModelos, MapaDeModelos
 from rag_fabrica.aplicacao.painel import PainelDeUso
-from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil
+from rag_fabrica.aplicacao.perfil import ConfiguracaoResposta, CriarVersaoPerfil, DefinirConfiguracao
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
@@ -117,6 +117,8 @@ def servicos_falsos(
         criar_versao_perfil=CriarVersaoPerfil(perfis, relogio),
         mapa_de_modelos=MapaDeModelos(perfis, provedores),
         definir_modelos=DefinirModelos(perfis, provedores, relogio),
+        configuracao_da_resposta=ConfiguracaoResposta(perfis, provedores),
+        definir_configuracao=DefinirConfiguracao(perfis, relogio),
         iniciar_conversa=IniciarConversa(conversas, catalogo, pseudonimizador, relogio),
         listar_conversas=ListarConversas(conversas, pseudonimizador),
         abrir_conversa=AbrirConversa(conversas, catalogo, pseudonimizador),

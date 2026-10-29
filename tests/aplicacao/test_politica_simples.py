@@ -91,3 +91,22 @@ def test_sem_trecho_abaixo_do_limiar_continua_abstencao_do_limiar(ambiente):  # 
     caso = Responder(embedder, indice, gerador, catalogo, fakes.RelogioFalso(), perfis, fakes.PseudonimizadorFalso())
     resposta = caso(USUARIO, "Quanto custa o portal?", catalogo.listar_repositorios())
     assert resposta.origem_abstencao is OrigemAbstencao.LIMIAR and gerador.chamadas == []
+
+
+def test_consulta_depois_de_definir_a_configuracao_registra_a_versao_nova(ambiente):  # noqa: F811
+    """RF09: salvar cria a versão seguinte, e a consulta seguinte registra e usa essa versão."""
+    from rag_fabrica.aplicacao.perfil import DefinirConfiguracao
+    from rag_fabrica.dominio import Papel, Usuario
+
+    embedder, indice, catalogo = ambiente
+    perfis = fakes.PerfisFalso()
+    gerador = fakes.GeradorFalso("Use docker compose up [1].")
+    caso = Responder(embedder, indice, gerador, catalogo, fakes.RelogioFalso(), perfis, fakes.PseudonimizadorFalso())
+    caso(USUARIO, "Como rodar o portal?", catalogo.listar_repositorios())
+    assert catalogo.consultas[-1].perfil_versao == 1
+
+    DefinirConfiguracao(perfis, fakes.RelogioFalso())(Usuario("a@ifc.edu.br", Papel.ADMIN), 0.9, 8, 2.0, POLITICA)
+    caso(USUARIO, "Como rodar o portal?", catalogo.listar_repositorios())
+
+    assert catalogo.consultas[-1].perfil_versao == 2
+    assert gerador.chamadas[-1][3] == 0.9 and POLITICA in gerador.chamadas[-1][0]

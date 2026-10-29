@@ -61,7 +61,13 @@ from rag_fabrica.aplicacao.levantamento import LevantarInventario
 from rag_fabrica.aplicacao.painel import PainelDeUso
 from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
 from rag_fabrica.aplicacao.modelos import DefinirModelos, MapaDeModelos, SemearModelos
-from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil, SemearPerfil, parametros_iniciais
+from rag_fabrica.aplicacao.perfil import (
+    ConfiguracaoResposta,
+    CriarVersaoPerfil,
+    DefinirConfiguracao,
+    SemearPerfil,
+    parametros_iniciais,
+)
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
@@ -234,6 +240,8 @@ class ServicosApp:
     criar_versao_perfil: CriarVersaoPerfil
     mapa_de_modelos: MapaDeModelos
     definir_modelos: DefinirModelos
+    configuracao_da_resposta: ConfiguracaoResposta
+    definir_configuracao: DefinirConfiguracao
     iniciar_conversa: IniciarConversa
     listar_conversas: ListarConversas
     abrir_conversa: AbrirConversa
@@ -559,6 +567,8 @@ def montar_app(config: Configuracao) -> ServicosApp:
         criar_versao_perfil=CriarVersaoPerfil(perfis, relogio),
         mapa_de_modelos=MapaDeModelos(perfis, provedores),
         definir_modelos=DefinirModelos(perfis, provedores, relogio),
+        configuracao_da_resposta=ConfiguracaoResposta(perfis, provedores),
+        definir_configuracao=DefinirConfiguracao(perfis, relogio),
         iniciar_conversa=IniciarConversa(conversas, catalogo, pseudonimizador, relogio),
         listar_conversas=ListarConversas(conversas, pseudonimizador),
         abrir_conversa=AbrirConversa(conversas, catalogo, pseudonimizador),
