@@ -26,16 +26,16 @@ O admin ajusta numa página a temperatura, o top-k e o limiar, e escreve a polí
 
 ## Pronto quando
 
-- [ ] A página Admin › Resposta edita a temperatura, o top-k por collection e o limiar de abstenção (teste com `AppTest`).
-- [ ] Mudar a temperatura cria a versão seguinte do perfil, e as consultas depois disso registram essa versão (RF09, teste).
-- [ ] A tela mostra só se a chave existe no `.env`, nunca o valor (RNF05, teste).
-- [ ] A política de resposta é um campo de texto versionado com o perfil e anexado às instruções do sistema depois das regras fixas, nos dois modos (RF10, teste).
-- [ ] Sem política, as instruções e o hash do comportamento ficam iguais aos de hoje (RNF03, teste).
-- [ ] A recusa pela política vira abstenção com origem `politica`, sem fontes (RF12, RF14, teste).
+- [x] A página Admin › Resposta edita a temperatura, o top-k por collection e o limiar de abstenção (teste com `AppTest`).
+- [x] Mudar a temperatura cria a versão seguinte do perfil, e as consultas depois disso registram essa versão (RF09, teste).
+- [x] A tela mostra só se a chave existe no `.env`, nunca o valor (RNF05, teste).
+- [x] A política de resposta é um campo de texto versionado com o perfil e anexado às instruções do sistema depois das regras fixas, nos dois modos (RF10, teste).
+- [x] Sem política, as instruções e o hash do comportamento ficam iguais aos de hoje (RNF03, teste).
+- [x] A recusa pela política vira abstenção com origem `politica`, sem fontes (RF12, RF14, teste).
 - [ ] Uma política que proíbe um tema faz o sistema recusar perguntas sobre ele, nos dois modos (RF10; passo manual em `docs/testes-manuais/017-perfis-politica.md`).
-- [ ] Os casos de uso conferem o papel de admin no núcleo (RF11, teste).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] Os casos de uso conferem o papel de admin no núcleo (RF11, teste).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 Mudanças nos critérios: entraram o hash sem política, a origem da recusa e os dois modos. A política não pode ter cara de abstenção comum nem resposta sem citação (RF12), e o modo multiagente é o rumo do projeto.
 
@@ -132,7 +132,31 @@ Sem ADR novo nem dependência nova.
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+2026-10-28, commit `7b85a72`.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Página Admin › Resposta edita temperatura, top-k e limiar | `tests/app/test_resposta.py` (`AppTest`): `test_salva_os_quatro_campos_na_versao_seguinte_e_mantem_o_modelo_e_o_mapa`, `test_campos_respeitam_as_faixas` | Passou |
+| Temperatura nova cria a versão seguinte e as consultas a registram | `test_alterar_a_temperatura_cria_a_versao_seguinte`, `test_definir_configuracao_cria_a_versao_seguinte_e_mantem_o_modelo_e_o_mapa`, `test_consulta_depois_de_definir_a_configuracao_registra_a_versao_nova` | Passou |
+| A tela mostra só se a chave existe | `test_mostra_os_provedores_sem_o_valor_da_chave`, `test_configuracao_mostra_os_parametros_o_modelo_e_se_a_chave_existe` | Passou |
+| Política versionada e anexada depois das regras fixas, nos dois modos | `test_politica_vai_nas_instrucoes_depois_das_regras_fixas`, `test_politica_vai_so_ao_compositor_depois_das_regras_fixas`, `test_politica_vai_ao_compositor_sem_evidencia`, `test_politica_vai_e_volta_e_a_versao_antiga_le_vazio` | Passou |
+| Sem política, instruções e hash iguais aos de hoje | `test_sem_politica_as_instrucoes_ficam_como_estao`, `test_sem_politica_os_hashes_sao_os_de_antes`, `test_sem_politica_as_instrucoes_e_o_hash_sao_os_de_hoje`, `test_sem_politica_o_hash_e_as_instrucoes_ficam_como_antes` | Passou |
+| Recusa vira abstenção com origem `politica`, sem fontes | `test_recusa_da_politica_vira_abstencao_sem_fontes_com_origem_propria`, `test_recusa_do_compositor_vira_abstencao_sem_chamar_o_verificador`, `test_recusa_sem_evidencia_troca_o_ensinar_o_geral` | Passou |
+| Política que proíbe um tema faz recusar, nos dois modos | Passo manual em `docs/testes-manuais/017-perfis-politica.md` | Pendente: o humano adiou a execução |
+| Casos de uso conferem o admin no núcleo | `test_so_admin_cria_versao`, `test_configuracao_so_para_admin`, `test_usuario_comum_nao_ve_a_pagina` | Passou |
+| `uv run lint-imports` | Comando | Passou: 9 contratos mantidos |
+| Testes passam | `uv run pytest` | Passou: 1319 testes |
+
+```text
+$ uv run pytest
+1319 passed, 4 deselected, 5 warnings in 52.13s
+
+$ uv run lint-imports
+Analyzed 132 files, 507 dependencies.
+Contracts: 9 kept, 0 broken.
+```
+
+O passo manual fica desmarcado até o humano rodá-lo e o `/verificar` registrar o resultado.
 
 ## Revisão acadêmica
 
