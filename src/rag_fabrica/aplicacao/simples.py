@@ -18,6 +18,7 @@ from rag_fabrica.aplicacao.prompt import (
     INSTRUCOES_REESCRITA,
     MARCADOR_ABSTENCAO,
     MARCADOR_POLITICA,
+    com_politica,
     hash_instrucoes,
     montar_conteudo,
 )
@@ -48,7 +49,12 @@ RESPOSTA_SEM_TRECHOS = (
 )
 
 # O comportamento fixo do modo simples, para o registro de cada consulta (RNF03).
-HASH_SIMPLES = hash_instrucoes(INSTRUCOES_REESCRITA, INSTRUCOES)
+def hash_simples(politica: str = "") -> str:
+    """Com política, entra a moldura; o texto é identificado pela versão do perfil (SPEC-017)."""
+    return hash_instrucoes(INSTRUCOES_REESCRITA, INSTRUCOES, politica=politica)
+
+
+HASH_SIMPLES = hash_simples()
 
 _CITACAO = re.compile(r"\[(\d+)\]")
 # O modelo às vezes junta citações, como "[5, 7, 8]"; vira "[5][7][8]" antes de renumerar.
@@ -110,7 +116,8 @@ class EstrategiaSimples:
         self._indice = indice
 
     def __call__(self, pedido: Pedido, registro: Registro) -> Resposta:
-        registro.instrucoes_hash = HASH_SIMPLES
+        politica = pedido.perfil.parametros.politica
+        registro.instrucoes_hash = hash_simples(politica)
         registro.trechos, registro.proximos = self.recuperar(
             pedido.busca, pedido.escopo, pedido.documentos, pedido.perfil, pedido.ramo
         )
@@ -135,7 +142,7 @@ class EstrategiaSimples:
         geracao = registro.chamadas.gerar(
             PapelAgente.RESPOSTA,
             pedido.modelo(PapelAgente.RESPOSTA),
-            INSTRUCOES,
+            com_politica(INSTRUCOES, politica),
             montar_conteudo(
                 pedido.busca,
                 contexto,
@@ -147,7 +154,9 @@ class EstrategiaSimples:
             pedido.perfil.parametros.temperatura,
             trechos=len(registro.trechos),
         )
-        return abstencao_do_modelo(geracao.texto) or com_fontes(geracao.texto, contexto, pedido.ramos_padrao)
+        # A recusa da política vem antes da falta de evidência; sem política, o marcador não vale.
+        recusa = recusa_da_politica(geracao.texto) if politica else None
+        return recusa or abstencao_do_modelo(geracao.texto) or com_fontes(geracao.texto, contexto, pedido.ramos_padrao)
 
     def mapas(
         self, escopo: Sequence[RepositorioIndexado], trechos: Sequence[Trecho], ramo: str | None = None

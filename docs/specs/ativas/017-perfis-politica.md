@@ -124,7 +124,7 @@ Sem ADR novo nem dependência nova.
 
 1. [x] Política no perfil: `ParametrosPerfil.politica`, migração 022, adaptador SQLite e `OrigemAbstencao.POLITICA`, com testes.
 2. [x] Prompt: `MARCADOR_POLITICA`, `MOLDURA_POLITICA`, `com_politica`, `hash_comportamento` e `recusa_da_politica`, com testes (sem política, nada muda).
-3. [ ] Modo simples com a política e a recusa, com testes.
+3. [x] Modo simples com a política e a recusa, com testes.
 4. [ ] Modo multiagente com a política no compositor e no caminho sem evidência, e a recusa antes do verificador, com testes.
 5. [ ] Casos de uso `ConfiguracaoResposta` e `DefinirConfiguracao`, na composição e nos serviços de teste, com testes (admin, mantém o modelo e o mapa, recusa igual e segredo, consulta seguinte com a versão nova).
 6. [ ] Página Admin › Resposta em `PAGINAS_ADMIN`, com testes `AppTest` (edita, salva, chave sem valor, usuário comum barrado).
