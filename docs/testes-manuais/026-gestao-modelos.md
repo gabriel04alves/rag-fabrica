@@ -1,6 +1,6 @@
 # SPEC-026: gestão dos modelos no Admin
 
-Passo manual da [SPEC-026](../specs/ativas/026-gestao-modelos.md), no app, com um repositório já indexado e o modo multiagente ligado (`MODO_MULTIAGENTE=on`). Critério: trocar pela página o modelo do compositor para outro provedor e responder uma pergunta com ao menos uma fonte clicável, em português (RF12, RNF06).
+Passo manual da [SPEC-026](../specs/finalizadas/026-gestao-modelos.md), no app, com um repositório já indexado e o modo multiagente ligado (`MODO_MULTIAGENTE=on`). Critério: trocar pela página o modelo do compositor para outro provedor e responder uma pergunta com ao menos uma fonte clicável, em português (RF12, RNF06).
 
 ## Preparação
 

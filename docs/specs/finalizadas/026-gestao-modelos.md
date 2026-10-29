@@ -1,6 +1,6 @@
 # SPEC-026: Gestão dos modelos no Admin: mapa de modelos por papel no perfil versionado
 
-- **Status:** Em andamento (2026-10-27)
+- **Status:** Concluída (2026-10-28)
 - **Tipo:** feat
 - **Requisitos:** RF09, RF11, RF19, RNF03, RNF05
 - **CBBs:** Suporte
