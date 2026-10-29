@@ -1,6 +1,6 @@
 # SPEC-017: Perfis editáveis e política de resposta
 
-- **Status:** Aprovada (2026-10-28)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF09, RF10; toca RF11, RF12, RF14, RF18, RNF03, RNF05
 - **CBBs:** Suporte
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-002, SPEC-006, SPEC-026
 - **Marco:** Complementos
 - **Branch:** `feat/017-perfis-politica`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#45](https://github.com/gabriel04alves/rag-fabrica/pull/45)
 
 ## Objetivo
 
