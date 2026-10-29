@@ -30,16 +30,16 @@ Reescrita no roadmap de 2026-10-25 (segundo). O adaptador da Groq já existe (`G
 
 ## Pronto quando
 
-- [ ] O mapa papel → cadeia ordenada de (provedor, modelo) fica no perfil versionado. Um caso de uso de admin grava uma versão nova e confere o papel no núcleo (RF09, RF11, teste).
-- [ ] A composição lê o mapa do perfil ativo. O `.env` serve só de semente para a primeira versão, e nenhum nome de modelo entra no núcleo (ADR-0021, teste).
-- [ ] A página Admin › Modelos mostra os provedores, se cada chave existe (nunca o valor), o modelo e a cadeia de cada papel, e permite trocar o modelo e a ordem (`AppTest`).
-- [ ] Um provedor sem chave no `.env` não pode ser escolhido: o caso de uso recusa no núcleo, e a página diz que variável falta, sem mostrar valor. O Ollama não tem chave e conta como configurado (RNF05, teste).
-- [ ] As consultas registram a versão do perfil com o mapa, além do modelo que respondeu em cada etapa (RNF03, teste).
-- [ ] Com a versão do perfil fixada e sem fallback, como a SPEC-010 vai montar a rodada, o `responder` usa o mapa daquela versão mesmo que o admin crie outra, e só o primeiro modelo de cada cadeia responde (RF19, teste no `Responder`; a CLI é da SPEC-010).
-- [ ] O mapa é lido uma vez por pergunta: uma versão criada no meio da pergunta não mistura dois mapas (RNF03, teste).
-- [ ] Passo manual: trocar pela página o modelo do compositor para outro provedor e responder uma pergunta com ao menos uma fonte clicável, em português (RF12, RNF06).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] O mapa papel → cadeia ordenada de (provedor, modelo) fica no perfil versionado. Um caso de uso de admin grava uma versão nova e confere o papel no núcleo (RF09, RF11, teste).
+- [x] A composição lê o mapa do perfil ativo. O `.env` serve só de semente para a primeira versão, e nenhum nome de modelo entra no núcleo (ADR-0021, teste).
+- [x] A página Admin › Modelos mostra os provedores, se cada chave existe (nunca o valor), o modelo e a cadeia de cada papel, e permite trocar o modelo e a ordem (`AppTest`).
+- [x] Um provedor sem chave no `.env` não pode ser escolhido: o caso de uso recusa no núcleo, e a página diz que variável falta, sem mostrar valor. O Ollama não tem chave e conta como configurado (RNF05, teste).
+- [x] As consultas registram a versão do perfil com o mapa, além do modelo que respondeu em cada etapa (RNF03, teste).
+- [x] Com a versão do perfil fixada e sem fallback, como a SPEC-010 vai montar a rodada, o `responder` usa o mapa daquela versão mesmo que o admin crie outra, e só o primeiro modelo de cada cadeia responde (RF19, teste no `Responder`; a CLI é da SPEC-010).
+- [x] O mapa é lido uma vez por pergunta: uma versão criada no meio da pergunta não mistura dois mapas (RNF03, teste).
+- [x] Passo manual: trocar pela página o modelo do compositor para outro provedor e responder uma pergunta com ao menos uma fonte clicável, em português (RF12, RNF06).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -104,7 +104,25 @@ Contratos do import-linter: nenhum novo. Os atuais já impedem o app de importar
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+Verificada em 2026-10-28, no commit `e2510e5`.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Mapa no perfil e caso de uso de admin | `tests/dominio/test_perfil.py`, `tests/adaptadores/test_sqlite_perfis.py`, `tests/aplicacao/test_modelos.py` (`test_definir_modelos_so_para_admin`) | Passou |
+| Composição pelo perfil, `.env` como semente | `tests/test_composicao.py` (`test_semente_leva_o_mapa_do_env_ao_perfil_uma_vez_so`); busca por nomes de modelo e provedor em `dominio`, `portas` e `aplicacao`: só uma menção em README | Passou |
+| Página Admin › Modelos | `tests/app/test_modelos.py` (provedores sem valor de chave, mapa, troca do compositor e da ordem, versão seguinte) | Passou |
+| Provedor sem chave recusado | `tests/aplicacao/test_modelos.py` e `tests/app/test_modelos.py` (mensagem com a variável) | Passou |
+| Consultas com a versão e o modelo de cada etapa | `tests/aplicacao/test_responder_modelos.py` (`perfil_versao` e `etapas.modelo`) | Passou |
+| Versão fixada sem fallback | `test_versao_fixada_usa_o_mapa_dela_mesmo_com_versao_nova` | Passou |
+| Um mapa por pergunta | `test_o_mapa_e_lido_uma_vez_por_pergunta` | Passou |
+| Passo manual | `testes-manuais/026-gestao-modelos.md`, seis passos, resultado dado pelo humano | Passou |
+| `uv run lint-imports` | Comando | Passou (9 contratos mantidos) |
+| Testes | `uv run pytest` | Passou |
+
+```
+1269 passed, 4 deselected, 5 warnings in 51.85s
+Contracts: 9 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 

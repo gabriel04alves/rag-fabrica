@@ -27,4 +27,4 @@ A consulta do passo 5 tem a versão criada no passo 3, e a etapa `compositor` te
 
 ## Resultado
 
-Pendente (`/verificar`).
+Passou em 2026-10-28, no commit `e2510e5`, nos seis passos (resultado dado pelo humano).
