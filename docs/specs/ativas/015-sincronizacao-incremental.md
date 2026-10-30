@@ -120,7 +120,7 @@ Cada tarefa vira um commit e, quando é código, tem teste.
 - [x] 6. Casos de uso de `sincronizacao.py`: ver e configurar a agenda, sincronizar agora e agendar; testes de admin, pausado, ocupado, `solicitado_por = "agenda"` e vencimento.
 - [x] 7. Worker: composição e laço do `rag-worker executar` chamando a agenda; teste do worker.
 - [x] 8. Interface: página Admin › Sincronização e o "Sincronizar" em Repositórios; `AppTest`.
-- [ ] 9. Documentos: `visao-geral.md` (camada do índice e ações), `interface.md`, `AGENTS.md` (o `executar` também cuida da agenda) e `aprendizados.md`, se surgir armadilha.
+- [x] 9. Documentos: `visao-geral.md` (camada do índice e ações), `interface.md`, `AGENTS.md` (o `executar` também cuida da agenda) e `aprendizados.md`, se surgir armadilha.
 
 ## Verificação
 
@@ -142,3 +142,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - **Tarefa 2, `aplicar`:** o `upsert` e o `update` do Chroma mesclam o metadado e não tiram a chave que sumiu (`ramos` vazio), e a spec previa `update`. O adaptador apaga e regrava o chunk, o atualizado com o vetor que já tinha.
 - **Tarefa 3, renomeado:** o arquivo renomeado com o mesmo texto tem id novo e vai ao embedding de novo, como na tabela do Plano. Reaproveitar o vetor do texto igual exigiria a porta devolver vetores; fica como sugestão.
 - **Tarefa 3, fake do coletor:** `ColetorFalso` sem ramos passou a dar o blob de cada arquivo, como o coletor real; sem ele, o arquivo alterado mantinha o id.
+- **Tarefa 6, ao ligar a agenda:** ligar a agenda conta o intervalo de agora (`ultima_em` = agora), para que uma execução velha não a dispare no mesmo minuto; mudar só a frequência, ou desligar, mantém a última. "Sincronizar agora" não mexe na última execução da agenda: ela marca só o que a agenda fez, e a tabela de sincronizações mostra todas, com "agenda" ou "manual".
+- **Tarefa 6, agenda sem repositório livre:** se todos estão pausados ou ocupados quando a agenda vence, a execução é registrada mesmo assim, para o worker não tentar de novo a cada 5 s; a próxima conta dali.
+- **Tarefa 8, vocabulário:** "Reingerir" virou "Sincronizar" na página Repositórios, no ícone (`ICONES["sincronizar"]`) e em `acao_do_job`, e o vocabulário de `interface.md` foi ajustado. O nome volta a ser o de antes da SPEC-030, porque agora o botão faz de fato uma sincronização.
+- **Sugestão (fora do escopo):** reaproveitar o vetor de um texto igual ao de um chunk que sumiu (arquivo renomeado) pouparia o embedding do renomeado; exige que a porta devolva vetores em `chunks`.

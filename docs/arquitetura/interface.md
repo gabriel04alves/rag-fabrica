@@ -66,7 +66,8 @@ A tabela fica em cima porque responde "o que existe e em que estado"; o cartão,
 
 | Funcionalidade | Página | Observação |
 | --- | --- | --- |
-| Levantar a organização, ingerir, reingerir, reindexar, pausar, remover, progresso e pedidos ao worker | Repositórios | Uma tabela com toda a organização e a situação no índice; "Ingerir selecionados" no topo e "Reingerir" no cartão são as ações principais. As métricas do levantamento por período ficam no CSV |
+| Levantar a organização, ingerir, sincronizar, reindexar, pausar, remover, progresso e pedidos ao worker | Repositórios | Uma tabela com toda a organização e a situação no índice; "Ingerir selecionados" no topo e "Sincronizar" no cartão são as ações principais. As métricas do levantamento por período ficam no CSV |
+| Agenda da sincronização, "Sincronizar agora" e as últimas sincronizações | Sincronização | Interruptor e frequência gravam ao mudar; mostra a última e a próxima execução e, por sincronização, quantos chunks entraram, mudaram e saíram (SPEC-015) |
 | Criar, renomear, compor (repositórios e documentos), acesso e remover projeto | Projetos | Documentos e repositórios se escolhem do mesmo jeito: multiselect que grava ao mudar |
 | Enviar, editar, versão nova, reenfileirar e remover documento | Documentos | O envio pede o projeto; vínculos com outros projetos ficam no cartão do documento e no do projeto |
 | Contas, papéis e ativação | Usuários | |
@@ -87,7 +88,7 @@ A tabela fica em cima porque responde "o que existe e em que estado"; o cartão,
 | Termo | Uso na tela |
 | --- | --- |
 | ingerir | A primeira coleta e indexação de um repositório |
-| reingerir | Buscar o remoto de novo e refazer a ingestão; antes, "sincronizar" |
+| sincronizar | Buscar o remoto e embeddar só o que mudou; antes da SPEC-015, "reingerir" refazia a ingestão inteira |
 | reindexar | Refazer o índice só com o que já está em disco |
 | remover | Tirar do índice ou desfazer o projeto; nunca "excluir" ou "apagar" |
 | pedido | O job na fila: "Pedido gravado", "Pedidos ao worker" |
@@ -107,7 +108,7 @@ Material Symbols, sempre com texto ao lado. O mapa fica em `interface.ICONES`.
 | salvar | `save` | enviar arquivo | `upload_file` |
 | renomear | `edit` | ingerir | `upload` |
 | remover | `delete` | vincular | `link` |
-| reingerir | `sync` | acesso | `lock` |
+| sincronizar | `sync` | acesso | `lock` |
 | reindexar, tentar de novo | `refresh` | sucesso (toast) | `check` |
 | pausar / retomar | `pause` / `play_arrow` | pedido na fila (toast) | `schedule` |
 | erro | `error` | sem dados | `inbox` |
