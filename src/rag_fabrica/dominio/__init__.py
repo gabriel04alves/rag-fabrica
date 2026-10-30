@@ -17,6 +17,7 @@ from rag_fabrica.dominio.acesso import (
 )
 from rag_fabrica.dominio.conversa import Conversa, Mensagem, PapelMensagem
 from rag_fabrica.dominio.diagramas import Segmento, diagrama_valido, separar_diagramas
+from rag_fabrica.dominio.diferenca import DiferencaIndice, diferenca_do_indice
 from rag_fabrica.dominio.documentos import (
     CLASSES_DE_DOCUMENTO,
     DESCRICAO_MAXIMA,
@@ -104,6 +105,7 @@ __all__ = [
     "Consulta",
     "ConsultaRegistrada",
     "Conversa",
+    "DiferencaIndice",
     "Discussao",
     "Discussoes",
     "Documento",
@@ -156,6 +158,7 @@ __all__ = [
     "ano",
     "atividade_por_periodo",
     "diagrama_valido",
+    "diferenca_do_indice",
     "email_valido",
     "expostos",
     "normalizar_email",
