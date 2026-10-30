@@ -1,6 +1,6 @@
 # SPEC-045: Skill e documentos alinhados ao RAG agêntico como núcleo
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-30)
 - **Tipo:** docs
 - **Requisitos:** rastreio CBB → requisito → funcionalidade → métrica (objetivo específico 2); toca RF02, RF07, RF09, RF11, RF14, RF16
 - **CBBs:** Suporte
