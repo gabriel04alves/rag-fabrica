@@ -88,3 +88,4 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
   - **Fora da skill:** o item 3 do `/revisar`, que ainda conferia "no máximo duas chamadas", passou a conferir o teto do modo agêntico; a linha da skill no `AGENTS.md` foi ajustada.
   - **Ficou de fora:** a troca dos códigos de CBB nos documentos vivos, que espera o aceite do ADR-0030.
   - **Classe A4:** a skill a descreve só pelo upload, com o ADR-0022 Proposto; a pendência segue aberta até o aceite.
+- `/implementar` (2026-10-30): duas pendências fora da lista do plano também citavam a RAG simples ou o "RAG sem A3" ("Gerador" e "Com o Fábio, classe A3 fraca") e ganharam a mesma nota. O `README.md` foi conferido e não mudou: já diz que `MODO_MULTIAGENTE=on` é o padrão.
