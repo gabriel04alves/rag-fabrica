@@ -141,9 +141,9 @@ O que fica fora tem motivo registrado, para virar delimitação no texto e não 
 - **Comparação de embeddings e de estratégias de chunking:** responde outra pergunta de pesquisa e dobraria a indexação.
 - **tept e infraestrutura AWS:** removidos; a entrega é local, via Docker Compose.
 
-## Bônus
+## Trabalho futuro
 
-Só entram se o núcleo fechar no prazo.
+Eram bônus; saíram do prazo do TCC e ficam como trabalho futuro (roadmap de 2026-10-30, segundo).
 
-- **Busca híbrida (BM25 com vetorial):** entra se o núcleo fechar até 25/10; usa o FTS5 no mesmo SQLite, sem refazer os embeddings.
-- **Exposição via MCP:** cenário futuro opcional, que vira só mais uma entrada do núcleo.
+- **Busca híbrida (BM25 com vetorial):** usaria o FTS5 no mesmo SQLite, sem refazer os embeddings ([SPEC-020](../specs/abandonadas/020-busca-hibrida.md), abandonada).
+- **Exposição via MCP:** viraria só mais uma entrada do núcleo ([SPEC-021](../specs/abandonadas/021-mcp.md), abandonada).
