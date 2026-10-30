@@ -91,7 +91,19 @@ uv run lint-imports -> Contracts: 9 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+2026-10-30, commit `c6f5585`.
+
+- **CBBs atendidos:** KAM Suporte (KM A4); a entrega não implementa CBB, alinha os documentos que sustentam o rastreio CBB → requisito → funcionalidade → métrica.
+- **Objetivo e DSR:** objetivo específico 2 (rastreio), etapa de comunicação da DSR, em preparação do Cap. 4. Toca também o enquadramento dos objetivos 1 e 6 pelo ADR-0030 (Proposto).
+- **Passaram sem ressalva:** métrica (nenhuma muda), RAG agêntico planejado (só texto, teto de 9 mantido), taxonomia e A3, avaliação pelo mesmo `responder`, reprodutibilidade e segredos, prazo (datas e ordem de corte da skill batem com o roadmap).
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| 11. A nota da pendência "Gerador final igual" diz que o ponto vale para "Base e Cruzado", mas o Cruzado é o agêntico sobre outro projeto e compõe com o mesmo modelo; só a Base usa o modelo do perfil | Aceito como está, por decisão do humano | A nota segue imprecisa; ao tratar a pendência na SPEC-010, ler como "Base contra as demais configurações" |
+| 1. `CBBs: Suporte` na spec sem o sistema | Aceito como está: a KAM vale até o ADR-0030 | Spec inalterada |
+| 7. ADR-0030 e troca de referencial numa spec que dizia não mudar ADRs | Registrado como pendência | `pendencias.md`: "ADR-0030 dentro da SPEC-045" |
+
+**Para o texto:** a tabela "Superado → atual" da skill e as quatro configurações da avaliação são o que o Cap. 4 pode afirmar hoje. O modo simples entra só como queda, sem comparação entre os modos; a justificativa de desempenho vem da literatura (SPEC-047). Pergunta provável da banca: por que o KM, e não a KAM do livro de 2016, e por que a fonte do KM é literatura cinzenta (portal do IVI e white paper). Depende do aval do orientador.
 
 ## Desvios e notas
 
