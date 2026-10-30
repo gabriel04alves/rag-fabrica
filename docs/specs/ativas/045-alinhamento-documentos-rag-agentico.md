@@ -1,6 +1,6 @@
 # SPEC-045: Skill e documentos alinhados ao RAG agêntico como núcleo
 
-- **Status:** Aprovada (2026-10-30)
+- **Status:** Em andamento
 - **Tipo:** docs
 - **Requisitos:** rastreio CBB → requisito → funcionalidade → métrica (objetivo específico 2); toca RF02, RF07, RF09, RF11, RF14, RF16
 - **CBBs:** Suporte
@@ -8,7 +8,7 @@
 - **Depende de:** nada. O enquadramento nos objetivos específicos segue com o orientador (`pendência: Modo multiagente com o orientador`), mas não bloqueia
 - **Marco:** Texto (meados de novembro de 2026)
 - **Branch:** `docs/045-alinhamento-documentos-rag-agentico`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#50](https://github.com/gabriel04alves/rag-fabrica/pull/50)
 
 ## Objetivo
 
