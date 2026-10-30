@@ -1,90 +1,141 @@
 # Avaliação
 
-Consolidado em 14/10/2026. Avaliação completa, aqui, não é comparar muitas técnicas: é a tabela CBB → métrica preenchida com números medidos, mais o resultado central e os controles de validade.
+Consolidado em 30/10/2026, a partir do roadmap de 30/10 (segundo) e das SPEC-004, 010, 031, 011 e 012, todas em rascunho no backlog. Os detalhes de implementação estão nas specs; aqui fica o porquê.
+
+Avaliação completa, aqui, não é comparar muitas técnicas. É a tabela CBB do KM → métrica preenchida com números medidos, mais o resultado central e os controles de validade.
 
 ## Sumário
 
 1. O que a avaliação precisa mostrar
-2. Configurações
+2. Configurações e repetições
 3. Métricas
 4. Golden dataset
-5. Juiz e reprodutibilidade
-6. Avaliação com bolsistas
-7. O que fica de fora
+5. Juiz, congelamento e reprodutibilidade
+6. O que sai da resposta antes do juiz
+7. Avaliação com bolsistas
+8. O que fica de fora
 
 ## 1. O que a avaliação precisa mostrar
 
-1. O RAG responde melhor que o mesmo LLM sem contexto (correção factual contra a configuração Base).
+1. O RAG agêntico responde melhor que o mesmo tipo de LLM sem contexto: correção factual contra a configuração Base (KM B5).
 2. Sem a classe A3, as perguntas de "por quê" pioram. Esse é o resultado central da tese.
-3. O sistema não vaza contexto entre projetos e se abstém quando não há evidência (configuração Cruzado e perguntas sobre projeto inexistente).
-4. Cada CBB implementado tem um número medido.
+3. O sistema não vaza contexto entre projetos e se abstém quando não há evidência: configuração Cruzado e perguntas sobre projeto inexistente (KM B3 e B5).
+4. Cada CBB implementado do KM (A2, A4, B2, B3, B4, B5) tem um número medido.
 
-## 2. Configurações
+O RAG agêntico é o artefato avaliado. O modo simples não entra em nenhuma configuração: fica no código como queda. Não existe comparação entre os modos (SPEC-037 abandonada). A justificativa de desempenho do modo agêntico vem da literatura (SPEC-047).
+
+## 2. Configurações e repetições
 
 | Configuração | Índice consultado | O que demonstra |
 |---|---|---|
 | Base | Nenhum: LLM puro | O chat genérico que o artefato precisa superar |
-| RAG | Collections do projeto certo, todas as classes | O artefato (B2) |
-| RAG sem A3 | Projeto certo, sem issues, PRs e mensagens de commit | O resultado central |
-| Cruzado | Collections de outro projeto | Segregação (B3) e controle de assimetria de corpus |
+| RAG agêntico | Collections do projeto certo, todas as classes | O artefato (KM B5) |
+| Agêntico sem A3 | Projeto certo, sem a classe A3 | O resultado central |
+| Cruzado | Collections de outro projeto, com os documentos dele | Segregação (KM B3) e controle da assimetria de corpus |
 
-- O controle cruzado não é opcional: sem ele, qualquer vantagem do RAG fica confundida com a assimetria entre os corpora.
-- Na configuração Cruzado, a resposta certa é a abstenção.
-- Todas passam pelo mesmo caso de uso `responder`, com histórico vazio. "RAG sem A3" é um filtro de classe nos metadados, não um índice separado.
-- Cada configuração roda 3 vezes; reporte média e desvio, não só a média. São cerca de 600 respostas (50 perguntas × 4 configurações × 3 rodadas) e alguns milhares de chamadas do juiz.
+- **O controle Cruzado não é opcional:** sem ele, qualquer vantagem do RAG fica confundida com a assimetria entre os corpora. Na configuração Cruzado, a resposta certa é a abstenção.
+- **Todas passam pelo mesmo `responder`,** com histórico vazio, a versão do perfil fixada e sem fallback entre modelos (RF19, ADR-0028).
+- **"Sem A3" no modo agêntico está pendente.** A proposta da SPEC-010 é desligar o especialista do porquê, a linha do tempo e a revalidação da classe A3. Também está pendente se a linha do tempo, que registra "quando" e não "porquê", sai junto.
+- **Repetições:** as quatro configurações rodam uma vez. O agêntico e o sem A3 rodam mais duas, para a dispersão e para o RF19. Reporte média e desvio onde houve repetição.
+- **Classes presentes:** o relatório declara as classes de cada configuração. O mapa do repositório (classe A1) vai como contexto fixo, fora do top-k e fora do Recall@k, mas o juiz o vê. A classe A5 (autoria) fica em todas as configurações com índice.
+- **Gerador final:** a Base usa o modelo do perfil, e o agêntico compõe com o modelo do papel. Usar o mesmo modelo ou declarar a diferença é pendência.
+- **Custo:** a rodada é retomável, porque uma pergunta que falha por cota ou sobrecarga é refeita com os mesmos modelos. `--estimar` mostra as chamadas previstas por modelo. A CLI carrega o embedder, então a rodada roda com o app parado.
 
 ## 3. Métricas
 
-| Grupo | Métrica | Usa juiz? | Observação |
-|---|---|---|---|
-| Índice | Recall do HNSW contra o top-k exato por busca exaustiva | Não | Meta acima de 0,95. Separa navegação do índice de semântica |
-| Recuperação | Recall@k e MRR no nível do ativo | Não | Calculados direto pelos ids de ativo do golden |
-| Geração | Faithfulness e relevância da resposta (RAGAS) | Sim | Não existem para a Base, que não tem contexto |
-| Correção | Correção factual contra a resposta de referência | Sim | É a métrica que permite comparar com a Base |
-| Abstenção | Taxa de abstenção correta | Não, regra | Perguntas sobre projeto inexistente e toda a configuração Cruzado |
-| C1 | Ativos capturados por classe e por repositório | Não | Descritiva |
-| C2 | Acurácia da classificação numa amostra conferida à mão | Não | Descritiva |
-| B4 | Cobertura de proveniência e acerto nas perguntas de autoria | Não | Descritiva |
-| C4 | Classes recuperadas por tipo de pergunta, latência e tokens | Não | Mostra se as perguntas de "por quê" de fato buscam A3, o que liga a analítica de uso à tese |
+| Grupo | Métrica | Juiz? | Spec | CBB do KM (na KAM) |
+|---|---|---|---|---|
+| Recuperação | Recall@k e MRR no nível do ativo, sobre a união dos trechos dos especialistas, com o tamanho efetivo desse conjunto ao lado | Não | 031 | B5 (B2) |
+| Abstenção | Taxa de abstenção correta, separada por origem: `limiar` e `modelo` contam; `politica` não conta como acerto nem como erro | Não, regra | 031 | B5, B3 (B2, B3) |
+| Custo | Latência média e p95, chamadas e tokens por configuração e por papel; falhas do modo agêntico (queda para o simples, resposta sem verificação, revalidações, parte com `[geral]`) | Não | 031 | A4 (Suporte) |
+| Geração | Fidelidade nas configurações com contexto | Sim | 011 | B5 (B2) |
+| Correção | Correção factual nas quatro configurações, no total e por categoria do golden | Sim | 011 | B5 (B2) |
+| Captura | Ativos capturados por classe e por repositório, separando arquivos de versões, mais os ramos | Não | 012 | B2 (C1) |
+| Classificação | Acurácia numa amostra estratificada por classe, conferida à mão | Não | 012 | B3 (C2) |
+| Proveniência | Cobertura de proveniência e acerto nas perguntas de autoria | Não | 012 | A2 (B4) |
+| Uso | Classes recuperadas e agentes acionados por categoria de pergunta; taxa de votos positivos | Não | 012 | B4 (C4) |
+| Índice | Recall do HNSW contra o top-k exato por busca exaustiva, meta acima de 0,95 | Não | 012, opcional | B3 (B3) |
 
-Dois cuidados de interpretação:
+As SPEC-012 e 031 ainda nomeiam os CBBs pela KAM. Ao planejá-las, use o KM no texto da revisão e mantenha a KAM no documento até o ADR-0030 (`km-itcmf.md`, seção 5). A métrica do KM A4 já sai da SPEC-031; não precisa de spec nova.
 
-- A relevância da resposta favorece o modelo genérico, que responde no tema mesmo quando inventa. Por isso a comparação com a Base usa correção factual.
-- Recall do índice e recall da recuperação são coisas diferentes: o primeiro diz se o HNSW achou os vizinhos certos; o segundo, se os vizinhos certos respondem a pergunta. Reporte os dois separados.
+O que o C4 da KAM (KM B4) mostra para a tese: se as perguntas de "por quê" de fato acionam o especialista do porquê e trazem a classe A3. Isso liga a análise do uso ao resultado central.
+
+**Cuidados de interpretação:**
+
+- A relevância da resposta favorece o modelo genérico, que responde no tema mesmo quando inventa. Por isso ela saiu da SPEC-011, e a comparação com a Base usa a correção factual.
+- Context precision e context recall também saíram: o Recall@k e o MRR já medem a recuperação.
+- Recall do índice e recall da recuperação são coisas diferentes. O primeiro diz se o HNSW achou os vizinhos certos; o segundo, se os vizinhos certos respondem a pergunta. Reporte os dois separados.
+- No modo agêntico, cada especialista tem as próprias k vagas. O conjunto recuperado é maior que o top-k de uma busca, por isso o tamanho efetivo vai ao lado do Recall@k.
 
 ## 4. Golden dataset
 
-- **50 perguntas:** 12 de A1 (onde está), 12 de A2 (como fazer), 16 de A3 (por que foi assim), 5 de A5 (quem trabalhou) e 5 de abstenção (sobre projeto inexistente). A divisão por classe pode mudar conforme o resultado do levantamento (ver `contexto-academico.md`).
-- **Distribuição:** nos três projetos escolhidos no levantamento. Trocar "3 repositórios" por "3 projetos" ainda é pendência.
-- **Referências no nível do ativo:** caminho e intervalo de linhas, número da issue ou do PR, nome e página do documento. Nunca o id do chunk: qualquer mudança de chunking quebraria o gabarito.
-- **Crescimento planejado:** 15 perguntas na semana de 12/10, 35 na de 19/10 e 50 na de 26/10.
-- **Formato sugerido (JSONL, uma pergunta por linha):**
+- **Quem escreve:** o Gabriel, fora do repositório, já no formato da SPEC-004. A spec fixa o formato, valida contra o catálogo do índice final e importa. Ela não escreve perguntas.
+- **50 perguntas:**
+  - 12 de A1 (onde está);
+  - 12 de A2 (como fazer);
+  - 16 de A3 (por que foi assim, incluindo 2 ou 3 de histórico com a linha do tempo como referência);
+  - 5 de A5 (quem trabalhou);
+  - 5 de abstenção (projeto ou assunto inexistente).
 
-```json
-{"id": "proj1-a3-004", "projeto": "proj1", "categoria": "A3", "pergunta": "Por que o projeto trocou o banco de dados?", "resposta_referencia": "…", "ativos_referencia": [{"tipo": "pr", "repositorio": "proj1-backend", "numero": 42}, {"tipo": "arquivo", "repositorio": "proj1-backend", "caminho": "src/db.py", "linhas": [10, 58]}]}
-```
+  A divisão pode mudar com o teste da classe A3 (`contexto-academico.md`, seção 8).
+- **Perguntas de ramo:** 1 ou 2 que nomeiam o `dev`, 1 com conteúdo só num ramo em andamento e 1 que nomeia um ramo fora do índice. Assim o rótulo e o aviso dos ramos ganham número.
+- **Três projetos**, não três repositórios. O golden guarda os repositórios do escopo de cada pergunta, para que uma edição do projeto não mude o escopo sem rastro.
+- **Referências no nível do ativo:** caminho e intervalo de linhas, número da issue ou do PR, SHA do commit, período da linha do tempo, nome e página (PDF) ou seção (DOCX, Markdown) do documento. Nunca o id do chunk: qualquer mudança de chunking quebraria o gabarito. Qualquer versão do mesmo caminho, de qualquer ramo, conta como acerto.
+- **Formato:** JSONL em `avaliacao/golden.jsonl`, com os campos obrigatórios e opcionais da SPEC-004. O `/plano` só pode acrescentar campos opcionais.
+- **Calibração do limiar:** num conjunto separado, com o mesmo formato e sem sobreposição com o golden. Calibrar no golden infla a abstenção correta e o Cruzado.
 
-## 5. Juiz e reprodutibilidade
+## 5. Juiz, congelamento e reprodutibilidade
 
-- **Juiz diferente do gerador,** congelado em modelo, prompt e temperatura, e documentado em apêndice. O gerador também é congelado na rodada.
-- **RAGAS com versão fixada no lock:** as métricas mudam entre versões.
-- **Modo avaliação (RF19):** índice congelado no SHA de cada repositório, versão do perfil fixa e sincronização pausada. O relatório lista SHAs, versão do perfil e versões de modelos e bibliotecas.
-- **Guarde tudo:** respostas brutas, contextos recuperados e julgamentos de cada rodada, para recalcular métricas sem chamar o LLM de novo. Cache dos julgamentos por pergunta, resposta, contexto e versão do juiz evita pagar duas vezes pela mesma chamada.
-- **HNSW congelado:** mesmos `M`, `ef_construction` e `ef_search` em todas as configurações.
+- **Juiz diferente de todos os modelos dos papéis da rodada,** não só do gerador. Fica congelado em modelo, prompt e temperatura e documentado em apêndice. Custa de 2 a 4 chamadas por resposta; o `/plano` da SPEC-011 estima o total antes de escolher.
+- **RAGAS com versão fixada no lock** (ADR-0004): as métricas mudam entre versões. Trocar depois da primeira rodada exige ADR.
+- **Congelamento conferido, não imposto:** a rodada não começa com job pendente. Ela grava no início e confere no fim os SHAs, o escopo de documentos (id, versão e hash) e a versão do perfil. Uma divergência marca a rodada como inválida.
+- **O registro da rodada lista:**
+  - os SHAs e os ramos indexados, com a classe;
+  - a data de coleta das issues e dos PRs;
+  - os repositórios do escopo de cada pergunta;
+  - a versão do perfil e o mapa papel → modelo;
+  - o texto da política, se não for vazia;
+  - o hash das instruções;
+  - as versões das bibliotecas.
+- **Origem da consulta:** chat ou avaliação. As da avaliação ficam fora do painel de uso, para não distorcer o KM B4.
+- **Guarde tudo:**
+  - respostas brutas;
+  - trechos por agente, plano e etapas;
+  - mapa e linha do tempo como contexto fixo, separados dos trechos.
 
-## 6. Avaliação com bolsistas
+  Assim dá para recalcular as métricas sem chamar o LLM de novo. O cache dos julgamentos por pergunta, resposta, contexto e versão do juiz evita pagar duas vezes.
+- **HNSW congelado:** os mesmos parâmetros em todas as configurações, registrados.
+- **Tag:** depois do merge da SPEC-048, o commit avaliado vira uma tag (RNF03).
 
-Pendente com o orientador: depende de o comitê de ética dispensar a submissão (a Resolução CNS 510/2016 prevê hipóteses de dispensa), porque uma submissão leva de 30 a 90 dias e não cabe antes de meados de novembro.
+## 6. O que sai da resposta antes do juiz
 
-- **Se entrar:** instrumento curto, de 5 a 8 itens em escala Likert (completude, confiança, esforço economizado); o feedback do RF17 vira dado de pesquisa; consentimento e id pseudônimo (RNF04); o RF11 vira Must e a hospedagem precisa de HTTPS (RNF10).
-- **Se sair:** reescrever o objetivo específico 5 antes do Cap. 4.
+O juiz da fidelidade veria como afirmação sem fonte três coisas que existem por desenho. O tratamento de cada uma está pendente e se decide na SPEC-011; o relatório declara a regra e quanto de cada resposta saiu.
 
-## 7. O que fica de fora
+| Elemento | Origem | Proposta |
+|---|---|---|
+| Frases com `[geral]` | ADR-0026: conhecimento do modelo, sem fonte por desenho | Sair antes do juiz; `consultas.marcas_gerais` mostra o volume |
+| Bloco mermaid | RF07: o modelo decide quando desenhar | Sair antes do juiz ou contar como afirmação; conferir nas perguntas de estrutura |
+| Nota fixa de ramo em andamento | SPEC-043 | Sair antes do juiz |
 
-- **Comparação de embeddings:** responde qual representação é melhor, não a pergunta de pesquisa, e dobraria a indexação.
-- **Chunking AST × janela:** a escolha se justifica pela literatura, sem experimento próprio.
-- **Busca híbrida (BM25 + vetorial):** bônus. Só entra se o núcleo fechar até 25/10, usando FTS5 no mesmo SQLite e sem refazer os embeddings.
-- **Comparação com agentes autônomos:** descartada em definitivo. A ablação do modo multiagente (SPEC-037) compara modos do mesmo sistema, com o mesmo `responder` (RF19), e não é comparação com agentes.
-- **Modo multiagente e as métricas:** a resposta aberta do modo multiagente marca o conhecimento do modelo com `[geral]` (ADR-0026). A SPEC-011 decide se essas frases saem antes do juiz da fidelidade; a taxa de abstenção continua medida pela marca `abstencao`, que vale nos dois modos.
+A taxa de abstenção continua medida pela marca `abstencao`, que vale nos dois modos.
 
-Os resultados são descritivos, não inferenciais: a amostra é pequena e o objetivo é caracterizar, não provar causalidade.
+## 7. Avaliação com bolsistas
+
+Pendente com o orientador. Depende de o comitê de ética dispensar a submissão, porque uma submissão leva de 30 a 90 dias e não cabe no prazo. A Resolução CNS 510/2016 prevê hipóteses de dispensa. O login com HTTPS já existe (SPEC-014), e o termo de consentimento está na versão 2, provisório.
+
+- **Se entrar:**
+  - instrumento curto, de 5 a 8 itens em escala Likert (completude, confiança, esforço economizado e facilidade de uso);
+  - o voto do RF17 vira dado de pesquisa;
+  - consentimento e id pseudônimo (RNF04);
+  - hospedagem com HTTPS (RNF10).
+- **Se sair:** reescrever o objetivo 5 antes do Cap. 4, e a avaliação com usuários vira trabalho futuro.
+
+## 8. O que fica de fora
+
+- **Comparação entre os modos simples e agêntico:** abandonada (SPEC-037). Custo e falhas do modo agêntico aparecem como descrição do artefato, não como comparação.
+- **Comparação com agentes autônomos:** descartada em definitivo.
+- **Comparação de embeddings e não regressão do embedder:** responde outra pergunta de pesquisa (SPEC-033 abandonada). O EmbeddingGemma 2 fica justificado pela literatura (ADR-0023).
+- **Chunking AST contra janela:** a escolha se justifica pela literatura, sem experimento próprio.
+- **Busca híbrida (BM25 com vetorial):** trabalho futuro (SPEC-020 abandonada).
+- **Ablação por etapa do modo agêntico:** trabalho futuro.
+- **Testes estatísticos:** os resultados são descritivos; a amostra é pequena e o objetivo é caracterizar, não provar causalidade.

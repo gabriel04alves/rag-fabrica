@@ -96,6 +96,8 @@ GROUP BY papel, modelo;
 
 ## Estimativa da rodada da SPEC-010
 
+> **Nota (SPEC-045, 2026-10-30):** a estimativa abaixo é de 2026-10-28 e ficou como registro. Desde o roadmap de 2026-10-30 (segundo), a rodada tem quatro configurações (Base, RAG agêntico, agêntico sem A3, Cruzado), sem a RAG simples, e uma repetição completa mais duas do agêntico e do agêntico sem A3. A conta é refeita na SPEC-010.
+
 A rodada tem 50 perguntas, cinco configurações e 3 rodadas, ou seja, 150 perguntas por configuração, sem histórico. As chamadas por pergunta vêm do mapa G sem a reescrita: orquestrador 1, especialistas 1,75, compositor 1 e verificador 0,75, cerca de 4,5 por pergunta.
 
 | Configuração | Perguntas | Modelo | Chamadas |
