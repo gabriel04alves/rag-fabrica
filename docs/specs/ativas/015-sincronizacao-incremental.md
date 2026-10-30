@@ -113,7 +113,7 @@ Nenhum contrato novo. A página só importa casos de uso; `sincronizacao.py` fic
 Cada tarefa vira um commit e, quando é código, tem teste.
 
 - [x] 1. Domínio: `DiferencaIndice` e `diferenca_do_indice`, com testes de id novo, texto mudado, só metadado e id removido.
-- [ ] 2. Porta e Chroma: `IndiceVetorial.chunks` e `aplicar`, `IndiceChroma` e o falso de `tests/fakes.py`; teste de ida e volta dos metadados por tipo de fonte.
+- [x] 2. Porta e Chroma: `IndiceVetorial.chunks` e `aplicar`, `IndiceChroma` e o falso de `tests/fakes.py`; teste de ida e volta dos metadados por tipo de fonte.
 - [ ] 3. `Ingerir` incremental: diferença com a collection existente, embedding só dos textos novos, contagens e SHA anterior no `ResultadoIngestao` e no resultado do job; testes de arquivo alterado, removido, renomeado, ramo novo, ramo que saiu e sem mudanças.
 - [ ] 4. Coleta incremental de issues e PRs por `updatedAt` no `RastreadorGitHub`, com mescla no bruto; testes.
 - [ ] 5. Agenda: `AgendaSincronizacao` no domínio, porta `Agenda`, migração 023 e adaptador SQLite; testes.

@@ -192,12 +192,29 @@ class EmbedderFalso:
 class IndiceFalso:
     def __init__(self):
         self.colecoes: dict[str, list[tuple[Chunk, list[float]]]] = {}
+        self.aplicacoes: list = []  # (colecao, diferenca) de cada `aplicar`
 
     def substituir(self, colecao, chunks, vetores) -> None:
         self.colecoes[colecao] = list(zip(chunks, vetores, strict=True))
 
     def configuracao(self, colecao) -> dict:
         return {"hnsw": {"space": "cosine"}}
+
+    def chunks(self, colecao) -> list[Chunk]:
+        if colecao not in self.colecoes:
+            raise LookupError(f"Collection inexistente: {colecao}")
+        return [c for c, _ in self.colecoes[colecao]]
+
+    def aplicar(self, colecao, diferenca, vetores) -> None:
+        self.aplicacoes.append((colecao, diferenca))
+        atuais = dict((c.id, (c, v)) for c, v in self.colecoes[colecao])
+        for id_ in diferenca.apagar:
+            atuais.pop(id_, None)
+        for chunk, vetor in zip(diferenca.precisa_de_embedding, vetores, strict=True):
+            atuais[chunk.id] = (chunk, vetor)
+        for chunk in diferenca.atualizar:
+            atuais[chunk.id] = (chunk, atuais[chunk.id][1])
+        self.colecoes[colecao] = list(atuais.values())
 
     def remover(self, colecao) -> None:
         self.colecoes.pop(colecao, None)

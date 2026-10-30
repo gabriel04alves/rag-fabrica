@@ -17,6 +17,7 @@ from rag_fabrica.dominio import (
     Consulta,
     ConsultaRegistrada,
     Conversa,
+    DiferencaIndice,
     Discussao,
     Discussoes,
     Documento,
@@ -131,6 +132,18 @@ class IndiceVetorial(Protocol):
         self, colecao: str, chunks: Sequence[Chunk], vetores: Sequence[Vetor]
     ) -> None:
         """Recria a collection com estes chunks. Só o worker chama."""
+        ...
+
+    def chunks(self, colecao: str) -> list[Chunk]:
+        """Todos os chunks que a collection guarda; `LookupError` se ela não existe (SPEC-015)."""
+        ...
+
+    def aplicar(self, colecao: str, diferenca: DiferencaIndice, vetores: Sequence[Vetor]) -> None:
+        """Apaga, acrescenta, substitui e atualiza o metadado, sem refazer a collection.
+
+        `vetores` acompanha `diferenca.precisa_de_embedding`, na mesma ordem; o que só
+        mudou de metadado mantém o vetor que já tem. Só o worker chama.
+        """
         ...
 
     def remover(self, colecao: str) -> None:
