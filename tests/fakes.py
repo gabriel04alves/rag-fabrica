@@ -8,6 +8,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 
 from rag_fabrica.dominio import (
+    AgendaSincronizacao,
     Arquivo,
     Captura,
     ClasseAtivo,
@@ -97,6 +98,10 @@ RAMOS = [
 ]
 
 
+def _blob(caminho: str, conteudo: str) -> str:
+    return "blob-" + hashlib.sha1(f"{caminho}\0{conteudo}".encode()).hexdigest()
+
+
 def versoes(por_ramo: dict[str, dict[str, str]]) -> list[Arquivo]:
     """Os pares caminho e conteúdo de cada ramo, juntos como o `ColetorGit` junta."""
     ramos_da_versao: dict[tuple[str, str], list[str]] = {}
@@ -104,7 +109,7 @@ def versoes(por_ramo: dict[str, dict[str, str]]) -> list[Arquivo]:
         for caminho, conteudo in arquivos.items():
             ramos_da_versao.setdefault((caminho, conteudo), []).append(ramo)
     return [
-        Arquivo(c, t, "blob-" + hashlib.sha1(f"{c}\0{t}".encode()).hexdigest(), tuple(r))
+        Arquivo(c, t, _blob(c, t), tuple(r))
         for (c, t), r in sorted(ramos_da_versao.items())
     ]
 
@@ -131,7 +136,7 @@ class ColetorFalso:
     def capturar(self, repositorio: Repositorio, atualizar: bool = True) -> Captura:
         self.atualizacoes.append(atualizar)
         if self.por_ramo is None:
-            arquivos = [Arquivo(c, t) for c, t in self.arquivos.items()]
+            arquivos = [Arquivo(c, t, _blob(c, t)) for c, t in self.arquivos.items()]
             sha = self.sha
         else:
             arquivos = versoes(self.por_ramo)
@@ -192,12 +197,29 @@ class EmbedderFalso:
 class IndiceFalso:
     def __init__(self):
         self.colecoes: dict[str, list[tuple[Chunk, list[float]]]] = {}
+        self.aplicacoes: list = []  # (colecao, diferenca) de cada `aplicar`
 
     def substituir(self, colecao, chunks, vetores) -> None:
         self.colecoes[colecao] = list(zip(chunks, vetores, strict=True))
 
     def configuracao(self, colecao) -> dict:
         return {"hnsw": {"space": "cosine"}}
+
+    def chunks(self, colecao) -> list[Chunk]:
+        if colecao not in self.colecoes:
+            raise LookupError(f"Collection inexistente: {colecao}")
+        return [c for c, _ in self.colecoes[colecao]]
+
+    def aplicar(self, colecao, diferenca, vetores) -> None:
+        self.aplicacoes.append((colecao, diferenca))
+        atuais = dict((c.id, (c, v)) for c, v in self.colecoes[colecao])
+        for id_ in diferenca.apagar:
+            atuais.pop(id_, None)
+        for chunk, vetor in zip(diferenca.precisa_de_embedding, vetores, strict=True):
+            atuais[chunk.id] = (chunk, vetor)
+        for chunk in diferenca.regravar_metadado:
+            atuais[chunk.id] = (chunk, atuais[chunk.id][1])
+        self.colecoes[colecao] = list(atuais.values())
 
     def remover(self, colecao) -> None:
         self.colecoes.pop(colecao, None)
@@ -689,3 +711,17 @@ class ObservadorFalso:
         self.eventos.append(evento)
         if self.erro:
             raise self.erro
+
+
+class AgendaFalsa:
+    def __init__(self, agenda: AgendaSincronizacao | None = None):
+        self.agenda = agenda or AgendaSincronizacao()
+
+    def obter(self) -> AgendaSincronizacao:
+        return self.agenda
+
+    def salvar(self, agenda: AgendaSincronizacao) -> None:
+        self.agenda = agenda
+
+    def registrar_execucao(self, quando: datetime) -> None:
+        self.agenda = replace(self.agenda, ultima_em=quando)

@@ -341,6 +341,14 @@ class ResultadoIngestao:
     # Os ramos que entraram no índice ou saíram dele desde a ingestão anterior (SPEC-043).
     ramos_entraram: tuple[str, ...] = ()
     ramos_sairam: tuple[str, ...] = ()
+    # Sincronização incremental (SPEC-015): o SHA que a ingestão anterior indexou e o que mudou
+    # no índice. Atualizados são os de texto mudado e os só de metadado.
+    incremental: bool = False
+    sha_anterior: str = ""
+    chunks_novos: int = 0
+    chunks_atualizados: int = 0
+    chunks_removidos: int = 0
+    chunks_inalterados: int = 0
 
 
 @dataclass(frozen=True)

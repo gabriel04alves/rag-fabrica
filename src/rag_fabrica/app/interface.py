@@ -18,7 +18,7 @@ ICONES = {
     "salvar": ":material/save:",
     "renomear": ":material/edit:",
     "remover": ":material/delete:",
-    "reingerir": ":material/sync:",
+    "sincronizar": ":material/sync:",
     "reindexar": ":material/refresh:",
     "pausar": ":material/pause:",
     "retomar": ":material/play_arrow:",
@@ -66,6 +66,7 @@ CAMPOS = {
     "termo": ":material/policy:",
     "modelo": ":material/psychology:",
     "temperatura": ":material/thermostat:",
+    "frequencia": ":material/event_repeat:",
     "top_k": ":material/format_list_numbered:",
     "limiar": ":material/straighten:",
     "politica": ":material/gavel:",
@@ -80,6 +81,7 @@ def rotulo(campo: str, texto: str) -> str:
 # As páginas de admin, no menu "Configurações", na ordem do caminho do admin (SPEC-030).
 PAGINAS_ADMIN = [
     ("app_pages/repositorios.py", "Repositórios", ":material/database:"),
+    ("app_pages/sincronizacao.py", "Sincronização", ":material/event_repeat:"),
     ("app_pages/projetos.py", "Projetos", ":material/folder:"),
     ("app_pages/documentos.py", "Documentos", ":material/description:"),
     ("app_pages/usuarios.py", "Usuários", ":material/group:"),

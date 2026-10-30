@@ -10,6 +10,7 @@ from datetime import datetime
 from typing import Any, Protocol, runtime_checkable
 
 from rag_fabrica.dominio import (
+    AgendaSincronizacao,
     Captura,
     Chunk,
     ClasseAtivo,
@@ -17,6 +18,7 @@ from rag_fabrica.dominio import (
     Consulta,
     ConsultaRegistrada,
     Conversa,
+    DiferencaIndice,
     Discussao,
     Discussoes,
     Documento,
@@ -131,6 +133,18 @@ class IndiceVetorial(Protocol):
         self, colecao: str, chunks: Sequence[Chunk], vetores: Sequence[Vetor]
     ) -> None:
         """Recria a collection com estes chunks. Só o worker chama."""
+        ...
+
+    def chunks(self, colecao: str) -> list[Chunk]:
+        """Todos os chunks que a collection guarda; `LookupError` se ela não existe (SPEC-015)."""
+        ...
+
+    def aplicar(self, colecao: str, diferenca: DiferencaIndice, vetores: Sequence[Vetor]) -> None:
+        """Apaga, acrescenta, substitui e atualiza o metadado, sem refazer a collection.
+
+        `vetores` acompanha `diferenca.precisa_de_embedding`, na mesma ordem; o que só
+        mudou de metadado mantém o vetor que já tem. Só o worker chama.
+        """
         ...
 
     def remover(self, colecao: str) -> None:
@@ -430,6 +444,21 @@ class Perfis(Protocol):
 
 
 @runtime_checkable
+class Agenda(Protocol):
+    """A agenda da sincronização, uma linha só (SPEC-015, RF03)."""
+
+    def obter(self) -> AgendaSincronizacao:
+        """Desligada, de 24 h, enquanto o admin não configura."""
+        ...
+
+    def salvar(self, agenda: AgendaSincronizacao) -> None: ...
+
+    def registrar_execucao(self, quando: datetime) -> None:
+        """Marca a última execução, de onde o intervalo conta; não mexe no resto."""
+        ...
+
+
+@runtime_checkable
 class Pseudonimizador(Protocol):
     """Id estável e opaco do usuário para o log (RNF04)."""
 
@@ -564,6 +593,7 @@ __all__ = [
     "Organizacao",
     "Perfis",
     "ProvedoresGeracao",
+    "Agenda",
     "Pseudonimizador",
     "Rastreador",
     "Observador",

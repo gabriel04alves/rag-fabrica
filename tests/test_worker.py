@@ -1,11 +1,15 @@
+from dataclasses import replace
+from datetime import timedelta
+
 from rag_fabrica import composicao
+from rag_fabrica.aplicacao.sincronizacao import AgendarSincronizacao
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
 from rag_fabrica.aplicacao.remocao import RemoverRepositorio
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.jobs import SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
 from rag_fabrica.cli import worker
-from rag_fabrica.dominio import StatusJob
+from rag_fabrica.dominio import AgendaSincronizacao, StatusJob
 from tests import fakes
 
 
@@ -171,3 +175,56 @@ def test_reindexar_sem_modelo_falha_com_a_mensagem(monkeypatch, capsys):
     monkeypatch.setattr(worker, "montar_worker", lambda _: _servicos({}, embedder=SemModelo()))
     assert worker.main(["reindexar"]) == 1
     assert "Falha ao reindexar: Não foi possível carregar o modelo" in capsys.readouterr().err
+
+
+def _com_agenda(arquivos, fila, agenda):
+    servicos = _servicos(arquivos, fila)
+    catalogo = servicos.ingerir._catalogo
+    return composicao.ServicosWorker(
+        ingerir=servicos.ingerir,
+        executar=servicos.executar,
+        reindexar=servicos.reindexar,
+        agendar=AgendarSincronizacao(agenda, catalogo, fila, fakes.RelogioFalso()),
+    )
+
+
+def test_executar_enfileira_a_sincronizacao_quando_a_agenda_vence_e_a_executa(monkeypatch, capsys):
+    fila = fakes.FilaFalsa()
+    agora = fakes.RelogioFalso().agora()
+    agenda = fakes.AgendaFalsa(AgendaSincronizacao(ativa=True, intervalo_horas=1, ultima_em=agora - timedelta(hours=2)))
+    servicos = _com_agenda({"a.py": "x = 1"}, fila, agenda)
+    servicos.ingerir(fakes.REPO)  # a collection já existe: a sincronização é incremental
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: servicos)
+
+    assert worker.main(["executar", "--uma-vez"]) == 0
+
+    [job] = fila.listar(10)
+    assert (job.solicitado_por, job.status) == ("agenda", StatusJob.CONCLUIDO)
+    assert job.resultado["incremental"] is True and job.resultado["sem_mudancas"] is True
+    assert agenda.obter().ultima_em == agora
+    assert "agenda: 1 sincronizações enfileiradas" in capsys.readouterr().out
+
+
+def test_executar_com_agenda_desligada_nao_enfileira(monkeypatch):
+    fila = fakes.FilaFalsa()
+    servicos = _com_agenda({"a.py": "x = 1"}, fila, fakes.AgendaFalsa())
+    servicos.ingerir(fakes.REPO)
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: servicos)
+    assert worker.main(["executar", "--uma-vez"]) == 0
+    assert fila.listar(10) == []
+
+
+def test_falha_da_agenda_nao_derruba_o_worker(monkeypatch, capsys):
+    fila = fakes.FilaFalsa()
+    servicos = _com_agenda({"a.py": "x = 1"}, fila, fakes.AgendaFalsa())
+
+    def quebra():
+        raise RuntimeError("banco travado")
+
+    servicos = replace(servicos, agendar=quebra)
+    monkeypatch.setattr(worker, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(worker, "montar_worker", lambda _: servicos)
+    assert worker.main(["executar", "--uma-vez"]) == 0
+    assert "agenda de sincronização falhou: banco travado" in capsys.readouterr().err

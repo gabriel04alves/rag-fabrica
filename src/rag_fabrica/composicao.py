@@ -25,6 +25,7 @@ from rag_fabrica.adaptadores.openai_compativel import URL_GROQ, URL_OLLAMA, Gera
 from rag_fabrica.adaptadores.pseudonimo import PseudonimizadorHmac
 from rag_fabrica.adaptadores.relogio import RelogioSistema
 from rag_fabrica.adaptadores.sqlite import (
+    AgendaSqlite,
     CatalogoSqlite,
     ConversasSqlite,
     FeedbacksSqlite,
@@ -60,6 +61,13 @@ from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarI
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
 from rag_fabrica.aplicacao.painel import PainelDeUso
 from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
+from rag_fabrica.aplicacao.sincronizacao import (
+    AgendarSincronizacao,
+    ConfigurarAgenda,
+    SincronizarAgora,
+    UltimasSincronizacoes,
+    VerAgenda,
+)
 from rag_fabrica.aplicacao.modelos import DefinirModelos, MapaDeModelos, SemearModelos
 from rag_fabrica.aplicacao.perfil import (
     ConfiguracaoResposta,
@@ -234,6 +242,10 @@ class ServicosApp:
     listar_jobs: ListarJobs
     estado_dos_repositorios: EstadoDosRepositorios
     solicitar_sincronizacao: SolicitarSincronizacao
+    ver_agenda: VerAgenda
+    configurar_agenda: ConfigurarAgenda
+    sincronizar_agora: SincronizarAgora
+    ultimas_sincronizacoes: UltimasSincronizacoes
     solicitar_reindexacao: SolicitarReindexacao
     solicitar_remocao: SolicitarRemocao
     pausar_repositorio: PausarRepositorio
@@ -271,6 +283,7 @@ class ServicosWorker:
     ingerir: Ingerir
     executar: ExecutarProximoJob
     reindexar: ReindexarTudo
+    agendar: AgendarSincronizacao | None = None  # o `executar` do worker o chama a cada volta (SPEC-015)
 
 
 def usuario_local() -> Usuario:
@@ -474,11 +487,13 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
     indexar_documento = IndexarDocumento(
         documentos, _armazem(config), ExtratorDocumentos(), embedder, indice, relogio
     )
+    fila = _fila(config)
     return ServicosWorker(
         ingerir=ingerir,
         reindexar=ReindexarTudo(ingerir, indexar_documento, catalogo, documentos, embedder),
+        agendar=AgendarSincronizacao(AgendaSqlite(config.dir_dados / "catalogo.db"), catalogo, fila, relogio),
         executar=ExecutarProximoJob(
-            _fila(config),
+            fila,
             relogio,
             levantar,
             ingerir,
@@ -519,6 +534,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
     cliente = cliente_gemini(config.gemini_api_key)
     catalogo = _catalogo(config)
     fila = _fila(config)
+    agenda = AgendaSqlite(config.dir_dados / "catalogo.db")
     relogio = RelogioSistema()
     perfis = _perfis(config, relogio)
     usuarios = _usuarios(config, relogio)
@@ -561,6 +577,10 @@ def montar_app(config: Configuracao) -> ServicosApp:
         listar_jobs=ListarJobs(fila),
         estado_dos_repositorios=EstadoDosRepositorios(catalogo, fila),
         solicitar_sincronizacao=SolicitarSincronizacao(catalogo, fila, relogio),
+        ver_agenda=VerAgenda(agenda),
+        configurar_agenda=ConfigurarAgenda(agenda, relogio),
+        sincronizar_agora=SincronizarAgora(catalogo, fila, relogio),
+        ultimas_sincronizacoes=UltimasSincronizacoes(fila),
         solicitar_reindexacao=SolicitarReindexacao(catalogo, fila, relogio),
         solicitar_remocao=SolicitarRemocao(catalogo, fila, relogio),
         pausar_repositorio=PausarRepositorio(catalogo),

@@ -1,7 +1,7 @@
 """Admin › Repositórios: a organização, o índice e os pedidos ao worker (RF02, RF16, C1).
 
 Desde a SPEC-030, o inventário fica aqui: uma tabela com todos os repositórios
-da organização e a situação de cada um no índice. Ingerir e reingerir são as
+da organização e a situação de cada um no índice. Ingerir e sincronizar são as
 ações principais. As ações rodam em callbacks, antes do script, para que a
 página já mostre o estado depois do pedido. O worker executa; a tabela e os
 pedidos se atualizam a cada 5 s, com o progresso que o worker grava em `jobs`
@@ -50,8 +50,9 @@ except AcessoNegado as erro:
 
 if casos.org:
     st.caption(
-        f"Os repositórios da organização `{casos.org}` e a situação de cada um no índice. Reingerir busca o "
-        "remoto e refaz a ingestão; reindexar refaz o índice só com o que está em disco. O worker executa "
+        f"Os repositórios da organização `{casos.org}` e a situação de cada um no índice. Sincronizar busca o "
+        "remoto e embedda só o que mudou; reindexar refaz o índice do zero com o que está em disco. A "
+        "agenda e a sincronização de todos os repositórios ficam em Admin › Sincronização. O worker executa "
         "os pedidos (`uv run rag-worker executar`)."
     )
 else:
@@ -130,14 +131,14 @@ if not inventario and not estados:
     painel_jobs()
     st.stop()
 
-# Ingerir e reingerir em destaque, antes da tabela: é o que o admin mais faz aqui.
+# Ingerir e sincronizar em destaque, antes da tabela: é o que o admin mais faz aqui.
 with st.container(horizontal=True, vertical_alignment="bottom"):
     para_ingerir = st.multiselect(
         rotulo("repositorio", "Repositórios para ingerir"),
         [l.repositorio.nome_completo for l in inventario if not l.erro],
         key="ingerir",
         placeholder=ESCOLHAS,
-        help="Os que já estão no índice são reingeridos: o worker busca o remoto e refaz a ingestão.",
+        help="Os que já estão no índice são sincronizados: o worker busca o remoto e embedda só o que mudou.",
     )
     st.button(
         "Ingerir selecionados", type="primary", icon=ICONES["ingerir"], key="pedir_ingestao",
@@ -178,7 +179,7 @@ with st.container(border=True):
     erro_levantamento = levantamento[nome].erro if nome in levantamento else None
     if estado.pausado:
         st.badge("Pausado", icon=ICONES["pausar"], color="orange")
-        st.caption("Pausado, o worker não reingere nem reindexa este repositório. Retome para pedir de novo.")
+        st.caption("Pausado, o worker não sincroniza nem reindexa este repositório. Retome para pedir de novo.")
     elif estado.ocupado and job:
         st.caption(
             f"Há um pedido em andamento ({acao_do_job(job)}, {job.status.value}). "
@@ -199,10 +200,10 @@ with st.container(border=True):
     else:
         with st.container(horizontal=True, vertical_alignment="bottom"):
             st.button(
-                "Reingerir", type="primary", icon=ICONES["reingerir"], key="sincronizar", disabled=bloqueado,
-                help="Busca o remoto no GitHub e refaz a ingestão.",
+                "Sincronizar", type="primary", icon=ICONES["sincronizar"], key="sincronizar", disabled=bloqueado,
+                help="Busca o remoto no GitHub; só o que mudou vai ao embedding.",
                 on_click=_pedir,
-                args=(lambda: casos.solicitar_sincronizacao(usuario, repositorio), f"Reingestão de {repositorio.nome} na fila do worker."),
+                args=(lambda: casos.solicitar_sincronizacao(usuario, repositorio), f"Sincronização de {repositorio.nome} na fila do worker."),
             )
             st.button(
                 "Reindexar", icon=ICONES["reindexar"], key="reindexar", disabled=bloqueado,
@@ -214,7 +215,7 @@ with st.container(border=True):
                 "Retomar" if estado.pausado else "Pausar",
                 icon=ICONES["retomar"] if estado.pausado else ICONES["pausar"],
                 key="pausar",
-                help="Pausado, o worker não reingere nem reindexa o repositório.",
+                help="Pausado, o worker não sincroniza nem reindexa o repositório.",
                 on_click=_pedir,
                 args=(
                     lambda: casos.pausar_repositorio(usuario, repositorio, not estado.pausado),

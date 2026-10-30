@@ -118,4 +118,13 @@ def resultado_da_ingestao(resultado: ResultadoIngestao) -> dict[str, Any]:
         "chunks": sum(indexado.chunks_por_classe.values()),
         "textos_embeddados": resultado.textos_embeddados,
         "embedder": resultado.embedder,
+        # Sincronização incremental (SPEC-015, RF03): o que mudou no índice desde o SHA anterior.
+        "incremental": resultado.incremental,
+        "sha_anterior": resultado.sha_anterior,
+        "chunks_novos": resultado.chunks_novos,
+        "chunks_atualizados": resultado.chunks_atualizados,
+        "chunks_removidos": resultado.chunks_removidos,
+        "chunks_inalterados": resultado.chunks_inalterados,
+        "sem_mudancas": resultado.incremental
+        and not (resultado.chunks_novos or resultado.chunks_atualizados or resultado.chunks_removidos),
     }

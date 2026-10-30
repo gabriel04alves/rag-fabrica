@@ -17,6 +17,7 @@ from rag_fabrica.dominio.acesso import (
 )
 from rag_fabrica.dominio.conversa import Conversa, Mensagem, PapelMensagem
 from rag_fabrica.dominio.diagramas import Segmento, diagrama_valido, separar_diagramas
+from rag_fabrica.dominio.diferenca import DiferencaIndice, diferenca_do_indice
 from rag_fabrica.dominio.documentos import (
     CLASSES_DE_DOCUMENTO,
     DESCRICAO_MAXIMA,
@@ -80,11 +81,21 @@ from rag_fabrica.dominio.modelos import (
 )
 from rag_fabrica.dominio.painel import ConsultaRegistrada, Painel
 from rag_fabrica.dominio.perfil import DISTANCIA_MAXIMA, MapaModelos, ParametrosPerfil, Perfil, ProvedorGeracao
+from rag_fabrica.dominio.sincronizacao import (
+    INTERVALO_PADRAO_HORAS,
+    INTERVALOS_HORAS,
+    SOLICITANTE_AGENDA,
+    AgendaSincronizacao,
+)
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
 __all__ = [
     "CLASSES_DE_DOCUMENTO",
     "DESCRICAO_MAXIMA",
+    "INTERVALOS_HORAS",
+    "INTERVALO_PADRAO_HORAS",
+    "SOLICITANTE_AGENDA",
+    "AgendaSincronizacao",
     "DISTANCIA_MAXIMA",
     "ORIGEM_DOCUMENTOS",
     "ROTA_DOCUMENTO",
@@ -104,6 +115,7 @@ __all__ = [
     "Consulta",
     "ConsultaRegistrada",
     "Conversa",
+    "DiferencaIndice",
     "Discussao",
     "Discussoes",
     "Documento",
@@ -156,6 +168,7 @@ __all__ = [
     "ano",
     "atividade_por_periodo",
     "diagrama_valido",
+    "diferenca_do_indice",
     "email_valido",
     "expostos",
     "normalizar_email",

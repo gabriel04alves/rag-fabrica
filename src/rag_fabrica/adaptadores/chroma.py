@@ -10,7 +10,7 @@ from pathlib import Path
 import chromadb
 from chromadb.errors import NotFoundError
 
-from rag_fabrica.dominio import Chunk, ClasseAtivo, Repositorio, TipoFonte, Trecho
+from rag_fabrica.dominio import Chunk, ClasseAtivo, DiferencaIndice, Repositorio, TipoFonte, Trecho
 
 # Congelados em todas as configurações, para não mexer no recall do índice.
 HNSW = {"space": "cosine", "max_neighbors": 16, "ef_construction": 100, "ef_search": 100}
@@ -30,6 +30,28 @@ class IndiceChroma:
             colecao, configuration={"hnsw": HNSW}, embedding_function=None
         )
         self._acrescentar(collection, chunks, vetores)
+
+    def chunks(self, colecao: str) -> list[Chunk]:
+        resultado = self._collection(colecao).get(include=["documents", "metadatas"])
+        return [_chunk(t, m) for t, m in zip(resultado["documents"], resultado["metadatas"], strict=True)]
+
+    def aplicar(self, colecao: str, diferenca: DiferencaIndice, vetores: Sequence[list[float]]) -> None:
+        collection = self._collection(colecao)
+        lote = self._cliente.get_max_batch_size()
+        # O `upsert` e o `update` do Chroma mesclam o metadado e não tiram a chave que sumiu
+        # (`ramos` vazio): o chunk que muda sai e volta, o atualizado com o vetor que já tinha.
+        regravar = diferenca.regravar_metadado
+        guardados: dict[str, list[float]] = {}
+        for i in range(0, len(regravar), lote):
+            ids = [c.id for c in regravar[i : i + lote]]
+            gravados = collection.get(ids=ids, include=["embeddings"])
+            guardados |= {id_: list(v) for id_, v in zip(gravados["ids"], gravados["embeddings"], strict=True)}
+        saem = [*diferenca.apagar, *(c.id for c in diferenca.substituir), *(c.id for c in regravar)]
+        for i in range(0, len(saem), lote):
+            collection.delete(ids=saem[i : i + lote])
+        entram = [*diferenca.precisa_de_embedding, *regravar]
+        todos = [*vetores, *(guardados[c.id] for c in regravar)]
+        self._acrescentar(collection, entram, todos)
 
     def _acrescentar(self, collection, chunks: Sequence[Chunk], vetores: Sequence[list[float]]) -> None:
         lote = self._cliente.get_max_batch_size()

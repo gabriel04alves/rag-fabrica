@@ -1,5 +1,7 @@
 """Adaptador Chroma num diretório temporário, sem rede."""
 
+from dataclasses import replace
+
 import pytest
 
 from rag_fabrica.adaptadores.chroma import HNSW, IndiceChroma
@@ -277,3 +279,67 @@ def test_collection_sem_o_metadado_em_andamento_fica_toda_estavel(indice):
     assert "em_andamento" not in colecao.get(include=["metadatas"])["metadatas"][0]
     assert len(indice.buscar("col-antiga", [1.0, 0.0], k=5, em_andamento=False)) == 1
     assert indice.buscar("col-antiga", [1.0, 0.0], k=5, em_andamento=True) == []
+
+
+def _todos_os_tipos():
+    base = fakes.chunk("a.py", "codigo", ClasseAtivo.CODIGO)
+    return [
+        replace(base, blob="b1", ramos=("main", "dev"), ramo="main", em_andamento=True, autores=("ana",)),
+        fakes.chunk("README.md", "doc", ClasseAtivo.DOCUMENTACAO),
+        fakes.chunk("issues/12", "issue", ClasseAtivo.RACIOCINIO, TipoFonte.ISSUE),
+        replace(fakes.chunk("prs/3", "pr", ClasseAtivo.RACIOCINIO, TipoFonte.PR), ramos=("main",), data="2026-03-01"),
+        fakes.chunk("commits/abc", "commit", ClasseAtivo.RACIOCINIO, TipoFonte.COMMIT),
+        fakes.chunk("autoria", "quem", ClasseAtivo.AUTORIA, TipoFonte.AUTORIA),
+        fakes.chunk_documento(7, "manual"),
+    ]
+
+
+def test_chunks_devolve_o_que_foi_gravado_por_tipo_de_fonte(indice):
+    chunks = _todos_os_tipos()
+    indice.substituir("col-1", chunks, [[1.0, float(i)] for i in range(len(chunks))])
+    assert sorted(indice.chunks("col-1"), key=lambda c: c.id) == sorted(chunks, key=lambda c: c.id)
+
+
+def test_chunks_de_collection_inexistente_falha(indice):
+    with pytest.raises(LookupError, match="nao-existe"):
+        indice.chunks("nao-existe")
+
+
+def test_aplicar_apaga_acrescenta_substitui_e_atualiza(indice):
+    a = fakes.chunk("a.py", "a")
+    b = fakes.chunk("b.py", "b")
+    c = replace(fakes.chunk("c.py", "c"), ramos=("main", "dev"))
+    d = fakes.chunk("d.py", "d")
+    indice.substituir("col-1", [a, b, c, d], [[1, 0], [0, 1], [1, 1], [2, 1]])
+
+    b2 = replace(b, texto="b novo")
+    c2 = replace(c, ramos=())  # a chave `ramos` some, o vetor fica
+    e = fakes.chunk("e.py", "e")
+    from rag_fabrica.dominio import diferenca_do_indice
+
+    diferenca = diferenca_do_indice(indice.chunks("col-1"), [a, b2, c2, e])
+    assert diferenca.apagar == [d.id]
+    indice.aplicar("col-1", diferenca, [[5, 0], [0, 6]])  # acrescentar e, substituir b (ordem da diferença)
+
+    gravados = {x.id: x for x in indice.chunks("col-1")}
+    assert set(gravados) == {a.id, b.id, c.id, e.id}
+    assert gravados[b.id].texto == "b novo"
+    assert gravados[c.id].ramos == ()
+    # O vetor de `c` não mudou: a busca pelo vetor antigo ainda o acha em primeiro.
+    assert indice.buscar("col-1", [1.0, 1.0], k=1)[0].chunk.id == c.id
+    # Sem mudança, nada a aplicar.
+    assert diferenca_do_indice(indice.chunks("col-1"), [a, b2, c2, e]).vazia
+
+
+def test_aplicar_regrava_o_sha_mantendo_o_vetor(indice):
+    from rag_fabrica.dominio import diferenca_do_indice
+
+    a = fakes.chunk("a.py", "a")
+    indice.substituir("col-1", [a], [[1.0, 0.0]])
+    novo = replace(a, sha="sha2")
+    diferenca = diferenca_do_indice(indice.chunks("col-1"), [novo])
+    assert diferenca.sha_novo == [novo]
+    indice.aplicar("col-1", diferenca, [])
+    [gravado] = indice.chunks("col-1")
+    assert gravado.sha == "sha2"
+    assert indice.buscar("col-1", [1.0, 0.0], k=1)[0].distancia == pytest.approx(0.0, abs=1e-6)

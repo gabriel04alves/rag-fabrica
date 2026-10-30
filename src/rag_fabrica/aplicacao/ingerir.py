@@ -23,6 +23,7 @@ from rag_fabrica.dominio import (
     Captura,
     Chunk,
     ClasseAtivo,
+    DiferencaIndice,
     Discussao,
     Estimativa,
     EtapaIngestao,
@@ -32,6 +33,7 @@ from rag_fabrica.dominio import (
     RepositorioIndexado,
     ResultadoIngestao,
     classificar_ramos,
+    diferenca_do_indice,
 )
 from rag_fabrica.portas import (
     Catalogo,
@@ -124,8 +126,13 @@ class Ingerir:
         preparo = self._preparar(repositorio, atualizar=not reprocessar, avisar=avisar)
         chunks = preparo.chunks
         ramos = len(preparo.captura.ramos)
+        colecao = nome_colecao(repositorio, self._embedder.nome, self._janela.nome)
+        # Sem `reprocessar` e com a collection desta configuração, só a diferença vai ao
+        # embedding; na primeira ingestão e com outro embedder ou chunking, a collection é refeita.
+        diferenca = None if reprocessar else self._diferenca(colecao, chunks)
+        a_embeddar = diferenca.precisa_de_embedding if diferenca else chunks
         # Um texto repetido (o mesmo conteúdo em outro caminho) é embeddado uma vez.
-        textos = list(dict.fromkeys(c.texto for c in chunks))
+        textos = list(dict.fromkeys(c.texto for c in a_embeddar))
         vetores = []
         avisar(ProgressoIngestao(EtapaIngestao.EMBEDDING, ramos, 0, len(textos)))
         for inicio in range(0, len(textos), self._lote_progresso):
@@ -134,9 +141,13 @@ class Ingerir:
         vetor_do_texto = dict(zip(textos, vetores, strict=True))
 
         avisar(ProgressoIngestao(EtapaIngestao.INDICE, ramos, len(textos), len(textos)))
-        colecao = nome_colecao(repositorio, self._embedder.nome, self._janela.nome)
-        # A collection é refeita: o que só estava em ramos que saíram não volta (expurgo, ADR-0027).
-        self._indice.substituir(colecao, chunks, [vetor_do_texto[c.texto] for c in chunks])
+        if diferenca is None:
+            # A collection é refeita: o que só estava em ramos que saíram não volta (expurgo, ADR-0027).
+            self._indice.substituir(colecao, chunks, [vetor_do_texto[c.texto] for c in chunks])
+        elif not diferenca.vazia:
+            # O que sumiu da prata, como o ramo que saiu do conjunto, sai do índice com a diferença.
+            self._indice.aplicar(colecao, diferenca, [vetor_do_texto[c.texto] for c in a_embeddar])
+        sha_anterior = self._sha_anterior(repositorio)
         antes = self._no_indice_antes(repositorio)
         agora = [r.nome for r in preparo.captura.ramos if r.no_indice]
 
@@ -163,7 +174,25 @@ class Ingerir:
             embedder=identificacao(self._embedder),
             ramos_entraram=tuple(n for n in agora if n not in antes),
             ramos_sairam=tuple(n for n in antes if n not in agora),
+            incremental=diferenca is not None,
+            sha_anterior=sha_anterior if diferenca is not None else "",
+            chunks_novos=len(diferenca.acrescentar) + len(diferenca.substituir) if diferenca else 0,
+            chunks_atualizados=len(diferenca.atualizar) if diferenca else 0,
+            chunks_removidos=len(diferenca.apagar) if diferenca else 0,
+            chunks_inalterados=diferenca.inalterados if diferenca else 0,
         )
+
+    def _diferenca(self, colecao: str, chunks: list[Chunk]) -> DiferencaIndice | None:
+        """Nada quando a collection desta configuração não existe: a ingestão é completa."""
+        try:
+            antigos = self._indice.chunks(colecao)
+        except LookupError:
+            return None
+        return diferenca_do_indice(antigos, chunks)
+
+    def _sha_anterior(self, repositorio: Repositorio) -> str:
+        anterior = next((r for r in self._catalogo.listar_repositorios() if r.repositorio == repositorio), None)
+        return anterior.sha if anterior else ""
 
     def _no_indice_antes(self, repositorio: Repositorio) -> list[str]:
         """Os ramos que estavam no índice na ingestão anterior; nenhum na primeira."""
