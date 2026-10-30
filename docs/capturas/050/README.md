@@ -15,3 +15,10 @@ Capturas de 2026-10-30, com o código da branch e o tema do app. Chrome 156, per
 - `agent-browser` não está instalado. Inspeção pelo Chrome existente com CDP, sem instalar ferramentas. O lançador temporário usa a mesma configuração `.streamlit/config.toml` do produto.
 
 Estas são evidências de implementação. A verificação formal e a revisão acadêmica continuam nas etapas próprias.
+
+## Implementação do depurador
+
+- `depois/chat-{light,dark}-{390,768,1440}.png`: entrada junto ao histórico; painel recolhível ao lado ou empilhado pelo Streamlit (390 px).
+- No navegador, o texto “Rascunho preservado” continuou na entrada após ligar, desligar e ligar o modo. Só Enter enviou a pergunta. Sem rolagem horizontal nas seis combinações.
+- Os testes novos de painel recolhível e entrada na coluna falharam antes do código. O teste de falha também mostrou o resumo incorretamente concluído após rerun. Após os ajustes: 52 testes de chat, depurador e disposição passaram; nove contratos preservados.
+- A entrada deixa de ser fixa no rodapé nos dois modos. O cabeçalho do depurador fica fora do espaço substituído durante a geração, e os detalhes dos passos continuam recolhidos.

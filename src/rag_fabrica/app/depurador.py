@@ -36,6 +36,7 @@ COM_ERRO = {SituacaoEtapa.FALHA, SituacaoEtapa.ORCAMENTO, SituacaoEtapa.INVALIDA
 class Rastro:
     pergunta: str
     eventos: list[EventoDepuracao] = field(default_factory=list)
+    falhou: bool = False
 
 
 class ObservadorDaFila:
@@ -107,7 +108,8 @@ def ao_vivo(perguntar: Callable, pergunta: str, painel, conversa_id: int) -> Non
                         _conteudo(evento)
                 else:
                     passo(evento)
-            andamento.update(label=_resumo(rastro), state="error" if "erro" in resultado else "complete")
+            rastro.falhou = "erro" in resultado
+            andamento.update(label=_resumo(rastro), state="error" if rastro.falhou else "complete")
     guardar(conversa_id, rastro)
     if "erro" in resultado:
         raise resultado["erro"]
@@ -115,7 +117,6 @@ def ao_vivo(perguntar: Callable, pergunta: str, painel, conversa_id: int) -> Non
 
 def painel(conversa_id: int | None) -> None:
     """O rastro das perguntas desta conversa feitas nesta sessão, da mais recente."""
-    st.subheader(":material/bug_report: Depurador", divider="gray")
     guardados = rastros(conversa_id) if conversa_id is not None else []
     if not guardados:
         st.caption("Faça uma pergunta: cada passo aparece aqui, na ordem em que acontece.")
@@ -127,7 +128,9 @@ def painel(conversa_id: int | None) -> None:
         key=f"rastro-{conversa_id}",
     )
     rastro = guardados[escolhido]
-    with st.status(_resumo(rastro), type="compact", expanded=True, state="complete"):
+    with st.status(
+        _resumo(rastro), type="compact", expanded=True, state="error" if rastro.falhou else "complete"
+    ):
         for evento in rastro.eventos:
             if evento.tipo is not TipoEvento.INICIO:  # o fim da chamada já traz tudo do início
                 passo(evento)
@@ -204,4 +207,6 @@ def _metadados(etapa: Etapa) -> str:
 def _resumo(rastro: Rastro) -> str:
     fim = next((e for e in reversed(rastro.eventos) if e.tipo is TipoEvento.FIM), None)
     passos = f"{sum(e.tipo is not TipoEvento.INICIO for e in rastro.eventos)} passos"
+    if rastro.falhou:
+        return f"{passos} · falha ao responder"
     return f"{passos} · {fim.detalhe}" if fim else passos

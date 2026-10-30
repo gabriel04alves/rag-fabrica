@@ -88,7 +88,7 @@ Skills: `developing-with-streamlit` para APIs e layout; `impeccable` e `ui-ux-pr
 Cada tarefa de implementação gera um commit, com atualização dos testes de comportamento afetados. O registro de planejamento é separado.
 
 - [x] 1. Registrar a exploração atual e implementar a apresentação do login em `sessao.py`, com HTML/CSS locais e ação nativa. Atualizar `tests/app/test_sessao.py` para preservar entrada, recusa, consentimento e modo local; incluir arquivos estáticos no empacotamento existente se usados.
-- [ ] 2. Ajustar a disposição da conversa, entrada e depurador. Atualizar `tests/app/test_chat.py`, `test_depurador.py` e `test_disposicao.py` onde o comportamento muda; cobrir alternância, envio único e rastros por conversa.
+- [x] 2. Ajustar a disposição da conversa, entrada e depurador. Atualizar `tests/app/test_chat.py`, `test_depurador.py` e `test_disposicao.py` onde o comportamento muda; cobrir alternância, envio único e rastros por conversa.
 - [ ] 3. Revisar acabamento, estados, teclado, larguras e temas com as skills de UI. Corrigir problemas encontrados dentro do recorte e ajustar testes de tema quando houver novas combinações de cor.
 - [ ] 4. Atualizar `docs/arquitetura/interface.md` e escrever o roteiro em `docs/testes-manuais/050-login-depurador.md`, com capturas antes/depois e limitações observadas, sem antecipar `/verificar` ou `/revisar`.
 
@@ -105,3 +105,6 @@ A realizar pelo humano em `/revisar`, depois da verificação. Não alegar ganho
 - Entrega nova solicitada diretamente nesta conversa, com autorização para escrever o plano e abrir a entrega; inclusão pontual no roadmap sem reordenar as outras entregas. A spec é criada em backlog e movida por `git mv` para ativas nesta abertura.
 - O humano autorizou levar a alteração preexistente `.agents/` no `.gitignore` nesta entrega como entrada do Codex no apoio ao desenvolvimento. Ela exclui skills locais, não instala nem versiona ferramentas. O ADR-0031 registra a proposta; nenhum ADR anterior é marcado como substituído pelo agente.
 - “Fechar a spec” nesta conversa significa concluir seu planejamento. O status não é Concluída e a pasta não é finalizadas: isso cabe ao `/pr` após implementação, verificação e revisão.
+
+- Implementação: entrada inline na primeira coluna nos dois modos, com chave `pergunta`. Perde o rodapé fixo, mas mantém a associação com o histórico e o rascunho ao alternar (confirmado no navegador). Colunas nativas empilham em 390 px; não foi necessário adotar o painel abaixo em todas as larguras.
+- O resumo do rastro com falha aparecia como concluído após rerun. A apresentação agora guarda a situação na sessão (`Rastro.falhou`); eventos, chamadas e persistência continuam iguais.
