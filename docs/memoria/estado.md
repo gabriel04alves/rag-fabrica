@@ -4,7 +4,7 @@
 
 ## Agora
 
-- **SPEC-050** (apresentação do login e disposição do depurador): **aprovada** em 2026-10-30, em [`ativas/`](../specs/ativas/050-login-depurador.md), branch `feat/050-login-depurador`, [PR #51](https://github.com/gabriel04alves/rag-fabrica/pull/51) em rascunho. Planejamento solicitado e abertura autorizada pelo humano: estética de produto de tecnologia coerente com o app, HTML/CSS só no login, autenticação nativa e depurador com disposição ajustada. Sem outro serviço ou dependência. Inclui `.agents/` no `.gitignore`, autorizado como apoio do Codex, e ADR-0031 Proposto. Implementação não iniciada.
+- **SPEC-050** (apresentação do login e disposição do depurador): **tarefas de implementação concluídas** em 2026-10-30, em [`ativas/`](../specs/ativas/050-login-depurador.md), branch `feat/050-login-depurador`, [PR #51](https://github.com/gabriel04alves/rag-fabrica/pull/51) em rascunho. Login com apresentação estática isolada e botão Google nativo; chat com entrada junto da conversa nos dois modos, depurador recolhível e rastro de falha preservado após rerun. Capturas antes/depois em [`capturas/050/`](../capturas/050/README.md) e roteiro em [`testes-manuais/050-login-depurador.md`](../testes-manuais/050-login-depurador.md). Inspeção por Chrome com serviços falsos, sem cotas nem índice real; 92 testes afetados e 9 contratos passaram. Falta `/verificar` com suíte completa e passos manuais, depois `/revisar`.
 
 - Fase: implementação.
 - **SPEC-045** (skill e documentos alinhados ao RAG agêntico e ao KM): **concluída** em 2026-10-30, em [`finalizadas/`](../specs/finalizadas/045-alinhamento-documentos-rag-agentico.md), branch `docs/045-alinhamento-documentos-rag-agentico`, [PR #50](https://github.com/gabriel04alves/rag-fabrica/pull/50) em rascunho. A skill nova (KM do IT-CMF, RAG agêntico como núcleo), o ADR-0030 (Proposto), o glossário e as pendências já estavam em três commits da branch, idênticos ao material que o humano trouxe em `temp/` (fora do Git). Os ajustes no restante dos documentos foram feitos: fluxo de entrega, visão geral, glossário, Bônus dos requisitos, análise de modelos e notas nas pendências.
@@ -41,7 +41,7 @@
 
 ## Próximo passo
 
-Nesta branch: **`/implementar` da SPEC-050**. A entrega continua por `/verificar`, `/revisar` e `/pr`; nenhum desses commands foi executado. A ordem geral da avaliação permanece a do roadmap, com a 047, a 048 e a 049 enquanto o humano escreve o golden.
+Nesta branch: **`/verificar` da SPEC-050**. As tarefas de implementação estão concluídas; a verificação completa, a revisão acadêmica e o encerramento por `/pr` ainda não foram executados. A ordem geral da avaliação permanece a do roadmap, com a 047, a 048 e a 049 enquanto o humano escreve o golden.
 
 ## Prazos conhecidos
 
@@ -167,4 +167,5 @@ Nesta branch: **`/implementar` da SPEC-050**. A entrega continua por `/verificar
 | 2026-10-30 | Tag `v0.4.0` na `main` (PR #48): release da `dev` com as SPEC-042, 044, 043, 026, 017 e 015 |
 | 2026-10-30 | SPEC-045 aprovada: branch apoiada nos três commits da skill nova (KM do IT-CMF, ADR-0030 Proposto); o plano acrescenta o alinhamento do restante dos documentos |
 | 2026-10-30 | SPEC-045 concluída: verificada em `e1318e2` e revisada; ADR-0030 segue Proposto, com pendência aberta; PR #50 pronto para revisão |
+| 2026-10-30 | SPEC-050: quatro tarefas de implementação concluídas; login, disposição do depurador, acabamento e documentação; próxima etapa `/verificar` |
 | 2026-10-30 | SPEC-050 planejada e aprovada por solicitação do humano; login e depurador, com Codex como apoio adicional (ADR-0031 Proposto) |

@@ -56,6 +56,9 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 
 ## Processo
 
+- **2026-10-30:** `st.html` com SVG decorativo inline não mostrou o desenho no Chrome usado para a SPEC-050; texto e CSS renderizaram normalmente. Remover o SVG evitou um bloco invisível. O `AppTest` enxerga o corpo do `st.html` em `at.get("html")[i].proto.body`; a verificação visual ainda exige navegador.
+
+
 - **2026-10-25:** o `.venv` foi criado em `/home/galves/tcc` e movido: os scripts (`pytest`, `lint-imports`) guardam o shebang do caminho antigo e falham com "Failed to spawn", e os testes de fronteira, que chamam o `lint-imports` em subprocesso, quebram. `uv sync --reinstall` regenera os scripts. Um `VIRTUAL_ENV` herdado de outro projeto também confunde o `uv`: rode `unset VIRTUAL_ENV`.
 
 - **2026-10-20:** `uv run pytest -q | tail -1 && git commit` faz o commit mesmo com teste falhando: o código de saída da linha é o do `tail`. Use `set -o pipefail` antes, ou rode o pytest sem pipe (SPEC-014, tarefa 2).
