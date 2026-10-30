@@ -101,7 +101,7 @@ GitFlow descrito em [`docs/processo/gitflow.md`](docs/processo/gitflow.md) (ADR-
 - O nome da branch é `<tipo>/NNN-slug`, com o número da spec: `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`, `test/` ou `hotfix/`.
 - Commits em inglês, no padrão Conventional Commits, um por tarefa. Título de PR em inglês; corpo em português.
 - O merge é só com merge commit, pelo `/merge`.
-- A spec muda de pasta (`backlog/`, `ativas/`, `finalizadas/`) só pelos commands, com `git mv`.
+- A spec muda de pasta (`backlog/`, `ativas/`, `finalizadas/`, `abandonadas/`) só pelos commands, com `git mv`.
 
 ## Skills
 

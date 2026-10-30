@@ -5,7 +5,7 @@
 - **Requisitos:** Bônus; toca RF12, RF18, RF19, RNF04, RNF05
 - **CBBs:** B2
 - **ADRs relacionados:** ADR-0025 e ADR-0026 (Propostos); ADR novo a propor no `/plano`
-- **Depende de:** SPEC-039, uso do modo didático pelo humano, `pendência: Provedores gratuitos e projetos restritos`
+- **Depende de:** SPEC-039, SPEC-035 (ordem do Bônus), uso do modo didático pelo humano, `pendência: Provedores gratuitos e projetos restritos`
 - **Marco:** Bônus
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
@@ -67,3 +67,10 @@ Preenchida pelo `/revisar`.
   - Prós: documentação atualizada; o ensino ganha fonte em vez da memória do modelo.
   - Contras: a consulta pode vazar dados do projeto para o provedor de busca; páginas da web são vetor de prompt injection; a web muda, o que exige desligar a busca na avaliação; mais um provedor e mais cota; mistura a memória da Fábrica com conteúdo externo, o que precisa de enquadramento no texto.
   - Recomendação: só depois de usar o modo didático e se a camada `[geral]` se mostrar fraca.
+- Reavaliação no roadmap de 2026-10-30 (segundo), a pedido do humano:
+  - Custo: de 3 a 4 h, mais o ADR, que muda a regra "os agentes só leem o índice" do `AGENTS.md` (ADR-0025).
+  - Ganho para a tese: nenhum número, porque fica desligada na avaliação (RF19).
+  - Ganho no uso: o `[geral]` passa a ter fonte e link, o que deixa o ensino verificável.
+  - Risco na banca: contradiz o motivo de a RF05 (livros) sair do escopo ("não é memória organizacional e compete com a A3"). Se entrar, o texto a enquadra como apoio didático opcional, fora da memória da Fábrica.
+  - Risco técnico: a limpeza da consulta em texto livre nunca é completa (vazamento de nomes de repositório privado), e páginas da web abrem caminho para prompt injection.
+  - Decisão: fica no Bônus, depois da SPEC-035, e só entra se sobrar tempo depois do núcleo; senão vira trabalho futuro.

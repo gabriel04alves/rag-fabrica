@@ -1,6 +1,6 @@
 # SPEC-023: Chunking configurável pelo admin e guia de chunking
 
-- **Status:** Rascunho
+- **Status:** Abandonada (2026-10-30: fase de finalização; comparar chunkings está fora do escopo dos requisitos; trabalho futuro)
 - **Tipo:** feat
 - **Requisitos:** RF09 (parâmetro de indexação no perfil), RF02 (reindexação por `jobs`), RF11 (só admin), RF19 (índice congelado na avaliação)
 - **CBBs:** B3, Suporte

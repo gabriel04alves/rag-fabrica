@@ -38,7 +38,7 @@
 
 ## Próximo passo
 
-**`/merge`** do PR #47 (SPEC-015), depois da revisão no GitHub. **`/merge`** do PR #45 (SPEC-017) e do PR #44 (SPEC-026), depois de a revisão no GitHub. Em paralelo, o passo manual da SPEC-017. Depois, o golden (`/plano 004`) e a SPEC-010, que fixa a versão do perfil na rodada (com a política vazia ou declarada).
+**`/merge`** dos PRs #44 (SPEC-026), #45 (SPEC-017), #47 (SPEC-015) e do PR deste roadmap, depois da revisão no GitHub. Depois, **`/plano 045`** (skill alinhada ao RAG agêntico), seguida da 047, da 048 e da 049, enquanto o humano escreve o golden no formato da [SPEC-004](../specs/backlog/004-golden.md). Roadmap de 2026-10-30 (segundo) em [`specs/README.md`](../specs/README.md).
 
 ## Prazos conhecidos
 
@@ -46,7 +46,7 @@
 - 2026-10-25: data-limite para o núcleo fechar (fechado em 2026-10-20, `v0.2.0`). A busca híbrida passou para o marco Melhoria das respostas (roadmap de 2026-10-22).
 - 2026-10-26: marco Melhoria das respostas (entregas F1 antes do congelamento do índice).
 - 2026-10-28: marco Lapidação do RAG agêntico (SPEC-042 e 044; depois disso, índice, perfil e modelos congelam).
-- 2026-11-05 (era 2026-11-01, a confirmar com o orientador): marco Avaliação (tabela de resultados das cinco configurações e comparação entre os modos).
+- Cerca de 2026-11-08 (era 2026-11-05, a confirmar com o orientador): marco Avaliação (tabela de resultados das quatro configurações e uma métrica por CBB; roadmap de 2026-10-30, segundo).
 - Meados de novembro de 2026: texto final com o orientador.
 
 ## Histórico
@@ -160,3 +160,4 @@
 | 2026-10-30 | SPEC-017 concluída: verificada em `7b85a72` e revisada em `c278307`, com o passo manual adiado e quatro pendências; PR #45 pronto para revisão |
 | 2026-10-30 | Roadmap revisado: ADR-0029 proposto (conexões com provedores cifradas no SQLite), com as diretivas da implementação; o rascunho da SPEC-046 foi absorvido nele e não entra no roadmap |
 | 2026-10-30 | SPEC-015 concluída: verificada em `65a6936` e revisada duas vezes, com o passo manual adiado; PR #47 pronto para revisão |
+| 2026-10-30 | Roadmap revisado (segundo) para a fase de finalização: RAG agêntico como núcleo, sem comparação entre os modos; SPEC-047 (explicabilidade), 048 (polimento) e 049 (capacidade de ingestão) novas; 004, 010, 011, 012, 031, 034, 035 e 045 reescritas; 020, 021, 023, 027, 033, 037 e 040 abandonadas e, com a 036, na pasta nova `abandonadas/` |

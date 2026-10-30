@@ -3,7 +3,7 @@
 - **Status:** Proposto
 - **Data:** 2026-10-18
 - **Requisitos:** RF02, RF09, RF11, RF19, RNF02, RNF03, RNF05
-- **Origem:** `/roadmap` de 2026-10-18, depois de o humano atingir o limite de embeddings da Gemini API; entrega na [SPEC-027](../specs/backlog/027-provedor-embeddings.md). Ao ser aceito, substitui o [ADR-0010](0010-embeddings-gemini-001.md) e ajusta o [ADR-0003](0003-chromadb-collection-por-repositorio.md).
+- **Origem:** `/roadmap` de 2026-10-18, depois de o humano atingir o limite de embeddings da Gemini API; entrega na [SPEC-027](../specs/abandonadas/027-provedor-embeddings.md). Ao ser aceito, substitui o [ADR-0010](0010-embeddings-gemini-001.md) e ajusta o [ADR-0003](0003-chromadb-collection-por-repositorio.md).
 
 ## Contexto
 

@@ -1,6 +1,6 @@
 # SPEC-020: Busca híbrida (BM25 com vetorial)
 
-- **Status:** Rascunho
+- **Status:** Abandonada (2026-10-30: fase de finalização; mudaria a recuperação do artefato avaliado; trabalho futuro)
 - **Tipo:** feat
 - **Requisitos:** Bônus dos requisitos funcionais; toca RF06 e RF09 (peso entre busca léxica e vetorial)
 - **CBBs:** B2

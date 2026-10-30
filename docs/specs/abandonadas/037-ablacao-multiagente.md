@@ -1,6 +1,6 @@
 # SPEC-037: Comparação entre o modo simples e o agêntico: qualidade, custo e agentes por categoria
 
-- **Status:** Rascunho
+- **Status:** Abandonada (2026-10-30: decisão do humano, o RAG agêntico é o artefato e a justificativa de desempenho vem da literatura; custo e falhas do modo agêntico foram para a SPEC-031, e os agentes por categoria para a SPEC-012)
 - **Tipo:** feat
 - **Requisitos:** RF19, RF08, RNF03, RNF09
 - **CBBs:** B2, C4, Avaliação

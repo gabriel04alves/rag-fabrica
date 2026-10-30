@@ -9,10 +9,11 @@ Cada entrega do desenvolvimento tem uma spec: o contrato entre o humano e o agen
 | [`backlog/`](backlog/) | Planejada, ainda sem branch | Rascunho, Aprovada |
 | [`ativas/`](ativas/) | Com branch e PR em rascunho abertos | Rascunho, Aprovada, Em andamento |
 | [`travadas/`](travadas/) | Pausada por decisão do humano, com branch e PR em rascunho abertos; retoma pelo `/implementar` | Em andamento (pausada) |
-| [`finalizadas/`](finalizadas/) | Verificada, revisada e encerrada | Concluída, Abandonada |
+| [`finalizadas/`](finalizadas/) | Verificada, revisada e encerrada | Concluída |
+| [`abandonadas/`](abandonadas/) | Saiu do roadmap ou foi interrompida (pasta criada no roadmap de 2026-10-30, segundo) | Abandonada |
 
 - As specs só mudam de pasta pelos commands, com `git mv`.
-- Na `dev` só aparecem `backlog/` e `finalizadas/`; a entrega ativa está na branch dela.
+- Na `dev` só aparecem `backlog/`, `finalizadas/` e `abandonadas/`; a entrega ativa está na branch dela.
 - O nome é `NNN-slug.md`, com número sequencial que nunca é reaproveitado e slug sem acento. O NNN liga spec, branch e PR.
 
 ## Ciclo de uma spec
@@ -24,7 +25,7 @@ Cada entrega do desenvolvimento tem uma spec: o contrato entre o humano e o agen
 5. **Verificada e revisada:** o `/verificar` registra a evidência de cada critério, e o `/revisar` confere a entrega contra a tese com o humano.
 6. **Concluída** (`finalizadas/`): o `/pr` encerra a spec quando todos os critérios passam e a revisão acadêmica está feita. O merge leva a spec à `dev`.
 
-**Abandonada** (`finalizadas/`): a entrega saiu do roadmap ou foi interrompida, com o motivo no Status.
+**Abandonada** (`abandonadas/`): a entrega saiu do roadmap ou foi interrompida, com o motivo no Status.
 
 Uma decisão de arquitetura que surge durante a spec vira ADR; a spec só aponta para ele.
 
@@ -75,26 +76,22 @@ A coluna Natureza separa o ajuste na ferramenta do método de avaliação (roadm
 | 22 | [039](finalizadas/039-modo-multiagente.md) | Modo multiagente: orquestrador e agentes especializados compondo a resposta, atrás da flag `MODO_MULTIAGENTE` (spin-off) | F1 | Bônus; toca RF06, RF07, RF09, RF12, RF13, RF14, RF16, RF19, RNF01, RNF03, RNF05, RNF06, RNF09 | B2, B4, C4 | Dependências dispensadas pelo humano (spin-off, 2026-10-25); ADR-0025 Proposto | Bônus (virou o rumo do projeto) | Concluída (2026-10-25) |
 | 23 | [042](finalizadas/042-modelos-por-agente.md) | Modelos por papel no modo agêntico, fallback na sobrecarga e sem fallback na avaliação | F1 | RNF02, RNF03, RNF09, RF19; toca RF06, RF12, RF14, RNF05 | B2, C4, Suporte | SPEC-039 | Lapidação do RAG agêntico (2026-10-28) | Concluída |
 | 24 | [044](finalizadas/044-ramo-nomeado-na-pergunta.md) | Ramo nomeado na pergunta: busca restrita ao ramo e aviso de onde o conteúdo está | F1 | RF06, RF12, RF14, RNF03; toca RF07 | B2 | SPEC-024, SPEC-039 | Lapidação do RAG agêntico (2026-10-28) | Concluída |
-| 25 | [004](backlog/004-golden.md) | Golden: formato, validador, teste do A3, conjunto de calibração e primeiras perguntas (em paralelo com a lapidação) | M | RF08 | B2, Avaliação | SPEC-002, SPEC-003, SPEC-024, `pendência: Golden`, `pendência: RF08` | Avaliação (2026-11-05) | Rascunho |
-| 26 | [033](backlog/033-nao-regressao-embedder.md) | Checagem de não regressão do embedder local contra o Gemini | M | RF19, RF08, RNF03 | B2, Avaliação | SPEC-004, SPEC-032, `pendência: Validação do embedder sem vazamento` | Avaliação (2026-11-05) | Rascunho |
-| 27 | [010](backlog/010-modo-avaliacao.md) | Modo avaliação: rodada congelada e retomável nas cinco configurações (Base, RAG agêntico, agêntico sem A3, Cruzado, RAG simples) | M | RF19, RNF03 | B2, B3, Avaliação | SPEC-004, SPEC-033 (ou o corte registrado), SPEC-039, SPEC-042, SPEC-044 (ou o adiamento registrado), `pendência: Gerador`, `pendência: Calibração do limiar sem vazamento`, `pendência: "RAG sem A3" no modo multiagente` | Avaliação (2026-11-05) | Rascunho |
-| 28 | [031](backlog/031-metricas-recuperacao.md) | Métricas sem juiz: recuperação (com o tamanho efetivo do conjunto), abstenção, latência e reprodutibilidade | M | RF19, RF08, RNF03, RNF09 | B2, B3, Avaliação | SPEC-010, `pendência: RF08` | Avaliação (2026-11-05) | Rascunho |
-| 29 | [011](backlog/011-metricas-juiz.md) | Métricas com juiz (RAGAS), com `[geral]`, mermaid e contexto fixo tratados | M | RF19, RNF03 | B2, Avaliação | SPEC-010, `pendência: Juiz do RAGAS`, `pendência: Conhecimento geral na avaliação`, `pendência: Diagrama no golden e nas métricas` | Avaliação (2026-11-05) | Rascunho |
-| 30 | [012](backlog/012-metricas-cbb.md) | Métricas descritivas por CBB e recall do índice | M | RF15 (acurácia), RF13, RF16 | C1, C2, B4, C4 | SPEC-010, SPEC-031, `pendência: Passo manual da SPEC-008` | Avaliação (2026-11-05) | Rascunho |
-| 31 | [037](backlog/037-ablacao-multiagente.md) | Comparação entre o modo simples e o agêntico: qualidade, custo e agentes por categoria | M | RF19, RF08, RNF03, RNF09 | B2, C4, Avaliação | SPEC-010, SPEC-031, SPEC-011 | Avaliação (2026-11-05) | Rascunho |
-| 32 | [045](backlog/045-alinhamento-documentos-rag-agentico.md) | Skill e documentos alinhados ao RAG agêntico antes do Cap. 4 | Docs | Rastreio CBB → requisito (objetivo 2); toca RF02, RF07, RF11, RF14, RF16 | Suporte | `pendência: Modo multiagente com o orientador`, `/plano` da SPEC-010 | Texto (meados de novembro) | Rascunho |
-| 33 | [043](finalizadas/043-ramos-principais-e-em-andamento.md) | Ramos principais sempre ingeridos, ramos em andamento limitados a 5, expurgo e ramo nos commits | F1 | RF02, RF12, RF15, RNF02, RNF03; toca RF06, RF13, RF14 | C1, C2, B2 | SPEC-024, SPEC-039, SPEC-044, ADR-0027 (Aceito) | Antecipada pelo humano (2026-10-26) | Concluída |
-| 34 | [026](finalizadas/026-gestao-modelos.md) | Gestão dos modelos no Admin: mapa de modelos por papel no perfil versionado | F2 | RF09, RF11, RF19, RNF03, RNF05 | Suporte | SPEC-042, `pendência: ADR-0018` (fechada) | Antecipada pelo humano (2026-10-27) | Concluída (2026-10-28) |
-| 35 | [027](backlog/027-provedor-embeddings.md) | Embedder trocável pelo admin (EmbeddingGemma 2, Harrier, Gemini): perfil de indexação e reindexação | F2 | RF09, RF02, RF11, RF19, RNF02, RNF03 | Suporte, B2 | SPEC-026, SPEC-032, `pendência: ADR-0019` | Complementos | Rascunho |
-| 36 | [017](finalizadas/017-perfis-politica.md) | Perfis editáveis e política de resposta | F2 | RF09, RF10 | Suporte | SPEC-002, SPEC-006, SPEC-026 | Complementos | Concluída (2026-10-30) |
-| 37 | [015](finalizadas/015-sincronizacao-incremental.md) | Sincronização incremental e agendada | F2 | RF03 | C1 | SPEC-005, SPEC-024, SPEC-043 | Complementos | Concluída (2026-10-30) |
-| 38 | [023](backlog/023-chunking-configuravel.md) | Chunking configurável pelo admin e guia de chunking | F2 | RF09, RF02, RF11, RF19 | B3, Suporte | SPEC-005, SPEC-006, SPEC-014, SPEC-027 | Complementos | Rascunho |
-| 39 | [034](backlog/034-revisao-arquitetura.md) | Revisão da arquitetura: módulos por responsabilidade, acoplamento e dependências | F2 | RNF01, RNF08 | Suporte | SPEC-032 | Complementos | Rascunho |
-| 40 | [020](backlog/020-busca-hibrida.md) | Busca híbrida (BM25 com vetorial), atrás da flag `BUSCA_HIBRIDA` | F1 | Bônus dos requisitos funcionais; toca RF06 e RF09 (peso entre busca léxica e vetorial) | B2 | SPEC-007 | Bônus | Rascunho |
-| 41 | [040](backlog/040-persona-usuario.md) | Persona do usuário: resposta didática para o aluno e técnica para o professor, definida pelo admin | F2 | RF09, RF11, RF06; toca RNF03, RNF04, RF19 | B2, Suporte | SPEC-039 | Bônus | Rascunho |
-| 42 | [021](backlog/021-mcp.md) | Exposição via MCP | F2 | Bônus dos requisitos funcionais | B2 | SPEC-007 | Bônus | Rascunho |
-| 43 | [035](backlog/035-api-fastapi.md) | Núcleo exposto por FastAPI, com o Streamlit como consumidor | F2 | Bônus (mais uma entrada do núcleo); toca RNF01, RNF05, RNF07, RF11 | B2, Suporte | SPEC-032, SPEC-034, `pendência: ADR-0024` | Bônus | Rascunho |
-| 44 | [041](backlog/041-busca-web.md) | Agente de referência externa: busca na internet com fonte marcada (`[web n]`), opt-in e desligada na avaliação | F1 | Bônus; toca RF12, RF18, RF19, RNF04, RNF05 | B2 | SPEC-039, `pendência: Provedores gratuitos e projetos restritos` | Bônus | Rascunho |
+| 25 | [043](finalizadas/043-ramos-principais-e-em-andamento.md) | Ramos principais sempre ingeridos, ramos em andamento limitados a 5, expurgo e ramo nos commits | F1 | RF02, RF12, RF15, RNF02, RNF03; toca RF06, RF13, RF14 | C1, C2, B2 | SPEC-024, SPEC-039, SPEC-044, ADR-0027 (Aceito) | Antecipada pelo humano (2026-10-26) | Concluída |
+| 26 | [026](finalizadas/026-gestao-modelos.md) | Gestão dos modelos no Admin: mapa de modelos por papel no perfil versionado | F2 | RF09, RF11, RF19, RNF03, RNF05 | Suporte | SPEC-042, `pendência: ADR-0018` (fechada) | Antecipada pelo humano (2026-10-27) | Concluída (2026-10-28) |
+| 27 | [017](finalizadas/017-perfis-politica.md) | Perfis editáveis e política de resposta | F2 | RF09, RF10 | Suporte | SPEC-002, SPEC-006, SPEC-026 | Complementos | Concluída (2026-10-30) |
+| 28 | [015](finalizadas/015-sincronizacao-incremental.md) | Sincronização incremental e agendada | F2 | RF03 | C1 | SPEC-005, SPEC-024, SPEC-043 | Complementos | Concluída (2026-10-30) |
+| 29 | [045](backlog/045-alinhamento-documentos-rag-agentico.md) | Skill e documentos alinhados ao RAG agêntico como núcleo | Docs | Rastreio CBB → requisito (objetivo 2); toca RF02, RF07, RF09, RF11, RF14, RF16 | Suporte | — | Texto (meados de novembro) | Rascunho |
+| 30 | [047](backlog/047-explicabilidade-rag-agentico.md) | Explicabilidade do RAG agêntico: papel e motivo de cada agente e das escolhas finas, rastreio CBB → métrica e delimitações | Docs | Objetivos 2 e 4; toca RF06, RF12, RF13, RF14, RF16, RNF09 | B2, B4, C4, Suporte | — | Texto (meados de novembro) | Rascunho |
+| 31 | [048](backlog/048-polimento-antes-do-congelamento.md) | Polimento antes do congelamento: citação dentro de código, linha do tempo e trechos da abstenção | F1 | RF12, RF14, RF16, RNF03 | B2, C4 | `pendência: Contagem de commits e link da linha do tempo` | Avaliação (cerca de 2026-11-08) | Rascunho |
+| 32 | [049](backlog/049-capacidade-ingestao.md) | Capacidade de ingestão em repositórios grandes e dimensionamento do servidor da Fábrica | M | RNF02, RNF07, RNF09; toca RF02, RF03 | C1, Suporte | SPEC-048 | Avaliação (cerca de 2026-11-08) | Rascunho |
+| 33 | [004](backlog/004-golden.md) | Golden: formato, validador, ingestão final dos três projetos e importação do golden do humano | M | RF08 | B2, Avaliação | SPEC-048, SPEC-049, golden escrito pelo humano, `pendência: Golden`, `pendência: RF08` | Avaliação (cerca de 2026-11-08) | Rascunho |
+| 34 | [010](backlog/010-modo-avaliacao.md) | Modo avaliação: rodada congelada e retomável nas quatro configurações (Base, RAG agêntico, agêntico sem A3, Cruzado) | M | RF19, RNF03 | B2, B3, Avaliação | SPEC-004, `pendência: Calibração do limiar sem vazamento`, `pendência: "RAG sem A3" no modo multiagente`, `pendência: Gerador final igual entre as configurações` | Avaliação (cerca de 2026-11-08) | Rascunho |
+| 35 | [031](backlog/031-metricas-recuperacao.md) | Métricas sem juiz: recuperação, abstenção, custo, latência e reprodutibilidade | M | RF19, RF08, RNF03, RNF09 | B2, B3, C4, Avaliação | SPEC-010, `pendência: RF08` | Avaliação (cerca de 2026-11-08) | Rascunho |
+| 36 | [012](backlog/012-metricas-cbb.md) | Métricas descritivas por CBB (recall do HNSW opcional) | M | RF15 (acurácia), RF13, RF16 | C1, C2, B4, C4 | SPEC-010, SPEC-031, `pendência: Passo manual da SPEC-008` | Avaliação (cerca de 2026-11-08) | Rascunho |
+| 37 | [011](backlog/011-metricas-juiz.md) | Métricas com juiz (RAGAS): fidelidade e correção factual | M | RF19, RNF03 | B2, Avaliação | SPEC-010, `pendência: Juiz do RAGAS`, `pendência: Conhecimento geral na avaliação`, `pendência: Diagrama no golden e nas métricas`, `pendência: Nota fixa de ramo em andamento e a fidelidade` | Avaliação (cerca de 2026-11-08) | Rascunho |
+| 38 | [034](backlog/034-revisao-arquitetura.md) | Revisão da arquitetura: módulos por responsabilidade, acoplamento e dependências | F2 | RNF01, RNF08 | Suporte | SPEC-011 | Complementos | Rascunho |
+| 39 | [035](backlog/035-api-fastapi.md) | API FastAPI do núcleo e cliente de linha de comando para os alunos | F2 | Bônus; toca RF06, RF11, RF12, RF16, RNF01, RNF04, RNF05, RNF07 | B2, Suporte | SPEC-034, `pendência: ADR-0024` | Bônus | Rascunho |
+| 40 | [041](backlog/041-busca-web.md) | Agente de referência externa: busca na internet com fonte marcada (`[web n]`), opt-in e desligada na avaliação | F1 | Bônus; toca RF12, RF18, RF19, RNF04, RNF05 | B2 | SPEC-039, SPEC-035, `pendência: Provedores gratuitos e projetos restritos` | Bônus | Rascunho |
 
 Marcos:
 
@@ -104,19 +101,19 @@ Marcos:
 | Núcleo | 2026-10-25 | Os requisitos Must no chat, consulta registrada em `consultas` e a entrega com Docker Compose; o golden foi para Avaliação (revisão de 2026-10-20) |
 | Melhoria das respostas | 2026-10-26 | Fechado com as SPEC-038, 032 e 025. A busca híbrida (SPEC-020) não começou e voltou ao Bônus (roadmap de 2026-10-25, segundo) |
 | Lapidação do RAG agêntico | 2026-10-28 | SPEC-042 e 044: o modo agêntico responde sem esbarrar na sobrecarga do provedor e acerta as perguntas que nomeiam um ramo. Depois disso, o índice, o perfil e o mapa de modelos congelam para a avaliação |
-| Avaliação | 2026-11-05 (era 2026-11-01; a confirmar com o orientador) | O golden validado, a tabela de resultados das cinco configurações, uma métrica por CBB e a comparação entre os modos simples e agêntico |
-| Texto | Meados de novembro | A SPEC-045 (skill e documentos alinhados) e os Caps. 4 e 5 com os números, entregues ao orientador |
-| Complementos | Sem data | Requisitos Should e Could e as entregas que mudam o índice depois da avaliação (SPEC-043); só entram se os Must fecharem |
-| Bônus | Sem data | Busca híbrida (SPEC-020), persona (040), MCP (021), API FastAPI (035) e busca na web (041), de prioridade baixa, por último |
+| Avaliação | Cerca de 2026-11-08 (era 2026-11-05; a confirmar com o orientador) | O polimento (SPEC-048), a capacidade de ingestão (049), o golden validado, a tabela de resultados das quatro configurações e uma métrica por CBB |
+| Texto | Meados de novembro | As SPEC-045 (skill) e 047 (explicabilidade do RAG agêntico) e os Caps. 4 e 5 com os números, entregues ao orientador |
+| Complementos | Depois da avaliação | A revisão da arquitetura (SPEC-034), indispensável para o humano |
+| Bônus | Sem data | API com a CLI dos alunos (SPEC-035) e busca na web (041), nesta ordem, só com sobra depois do núcleo |
 
-Se atrasar, corte nesta ordem (roadmap de 2026-10-25, segundo):
+Se atrasar, corte nesta ordem (roadmap de 2026-10-30, segundo):
 
-1. O Bônus e os Complementos, que já ficam depois da avaliação.
-2. A não regressão do embedder (SPEC-033): primeiro se reduz a um projeto; se ainda apertar, sai, e o EmbeddingGemma 2 (ADR-0023, aceito) fica no texto como escolha justificada pela literatura.
-3. O ramo nomeado na pergunta (SPEC-044): se não fechar até 2026-10-28, vai para depois da avaliação, e a abstenção errônea em perguntas que nomeiam um ramo fica como limitação.
-4. A comparação entre os modos (SPEC-037) se reduz à tabela de qualidade e custo.
+1. O Bônus (SPEC-035 e 041).
+2. O recall do HNSW (critério opcional da SPEC-012).
+3. O RAGAS só na rodada completa, sem as repetições (SPEC-011).
+4. A revisão da arquitetura (SPEC-034) se reduz ao adaptador SQLite e à composição.
 
-Não se cortam a SPEC-042 (sem ela a rodada não roda na cota gratuita) nem as SPEC-004, 010, 031, 011 e 012, que fazem a tabela CBB → métrica. Se o modo agêntico não se sustentar na rodada, o artefato avaliado volta a ser o modo simples, e a mesma rodada serve, porque a configuração RAG simples roda junto. Histórico: o modo multiagente era o primeiro corte até a decisão do humano de 2026-10-25; as SPEC-024, 008 e 025 saíram da ordem de corte, entregues inteiras.
+Não se cortam a SPEC-047, que é o foco da escrita, nem as SPEC-048, 004, 010, 031, 012 e 011, que fazem a tabela CBB → métrica. Histórico: a não regressão do embedder (SPEC-033) e a comparação entre os modos (SPEC-037) saíram no roadmap de 2026-10-30 (segundo); as SPEC-024, 008, 025, 042 e 044 saíram da ordem de corte entregues inteiras.
 
 ### Ordem de execução
 
@@ -156,11 +153,32 @@ A primeira entrega elegível é a SPEC-042, com o golden (SPEC-004) em paralelo,
 
 Revisão de 2026-10-25, a pedido do humano: o roteamento de consultas por tipo de fonte (SPEC-036) foi avaliado e trocado por um modo multiagente (SPEC-039): um orquestrador aciona agentes especializados, cada um responsável por uma parte da resposta (código, documentação, o porquê, autoria), e um compositor junta as partes com citações, atrás da flag `MODO_MULTIAGENTE`. A SPEC-036 foi para `finalizadas/` como Abandonada, a SPEC-037 passou a ser a ablação do modo multiagente, e a coluna `fonte_esperada` saiu da SPEC-004. O modo contraria duas decisões que a skill `tcc-rag-fabrica` marcava como fechadas ("RAG, não agente" e "nenhuma comparação entre RAG e agentes"); o humano aprovou a mudança, e a SPEC-039 inclui a atualização da skill. O enquadramento no texto segue com o orientador. A prioridade continua baixa e o lugar no corte continua o primeiro. Risco: se o modo entrar como objetivo específico, os objetivos precisam ser revistos antes do Cap. 4.
 
+Revisão de 2026-10-30 (segundo), a pedido do humano, para a fase de finalização. O humano tem cerca de 12 h de desenvolvimento, com o foco passando para a compreensão do que foi feito e a escrita:
+
+| Mudança | Motivo |
+| --- | --- |
+| O RAG agêntico é o núcleo e a entrega; a configuração RAG simples sai da rodada, e a SPEC-037 (comparação entre os modos) é abandonada | Decisão do humano: a justificativa de desempenho vem da literatura, e o foco é a explicabilidade de cada agente e das escolhas finas (SPEC-047, nova) |
+| A SPEC-048 (nova) junta três correções pequenas antes do congelamento | As pendências mandam corrigir a citação dentro de código, a linha do tempo e os trechos da abstenção antes da rodada |
+| A SPEC-049 (nova) mede a ingestão de repositórios grandes e dimensiona o servidor | Pedido do humano: até aqui só repositórios pequenos foram ingeridos; a medida vem antes da rodada para não disputar a CPU |
+| O golden vem pronto do humano, escrito no Claude Platform; a SPEC-004 fixa o formato, valida e importa | Decisão do humano; o formato fica na própria spec |
+| A rodada tem quatro configurações, uma completa mais duas repetições do agêntico e do sem A3; o congelamento é conferido, não imposto | Decisão do humano; cabe na cota em 1 ou 2 dias |
+| As SPEC-031, 011 e 012 ficaram enxutas: o RAGAS só com fidelidade e correção factual, o HNSW opcional | Cabe no orçamento sem perder a tabela CBB → métrica |
+| A SPEC-034 (revisão da arquitetura) entra inteira, depois da rodada | Indispensável para o humano; depois da rodada, não conflita com as métricas nem muda o commit avaliado |
+| A SPEC-035 foi reescrita como API mais CLI dos alunos, com o Streamlit inalterado, e fica no Bônus com a 041 | O objetivo do humano é a CLI; a busca na web foi reavaliada e fica depois dela |
+| As SPEC-020, 021, 023, 027, 033, 037 e 040 foram abandonadas e, com a 036, movidas para a pasta nova `abandonadas/` | Fase de finalização; viram trabalhos futuros (SPEC-047) |
+
+Ordem recomendada: 045, 047, 048, 049 (enquanto o humano escreve o golden), 004, 010 (a rodada roda em segundo plano), 031 e 012 (contra saídas falsas, durante a rodada), 011 e 034. Depois do merge da 048, um `/release` faz do commit avaliado uma tag (RNF03). Estimativa: cerca de 13,5 h no núcleo. Riscos: o marco Avaliação passa para cerca de 2026-11-08 e precisa do aval do orientador; o golden do humano está no caminho crítico (se atrasar, a 034 pode subir); o juiz do RAGAS ainda não foi escolhido; o objetivo 5 (utilidade percebida) segue com o orientador; os passos manuais adiados (008, 015, 017, 029, 043) somam cerca de 1 h, e o da 008 bloqueia a SPEC-012.
+
 ### Fora do roadmap
 
 Requisitos vigentes que nenhuma spec cobre, com o motivo. Preenchido pelo `/roadmap`.
 
 - **RF05 (base técnica externa, livros):** prioridade Won't e listado em "Fora do escopo" dos requisitos; não é memória organizacional, competiria com a classe A3 na recuperação e levanta questão de direito autoral. A confirmação ainda está em `memoria/pendencias.md`.
-- **Roteamento de consultas por tipo de fonte ([SPEC-036](finalizadas/036-roteamento-consultas.md)):** substituído pelo modo multiagente (SPEC-039) a pedido do humano no roadmap de 2026-10-25.
+- **Roteamento de consultas por tipo de fonte ([SPEC-036](abandonadas/036-roteamento-consultas.md)):** substituído pelo modo multiagente (SPEC-039) a pedido do humano no roadmap de 2026-10-25.
+- **Comparação entre os modos simples e agêntico ([SPEC-037](abandonadas/037-ablacao-multiagente.md)):** o agêntico é o artefato; a justificativa de desempenho vem da literatura (roadmap de 2026-10-30, segundo).
+- **Não regressão do embedder ([SPEC-033](abandonadas/033-nao-regressao-embedder.md)):** item 2 da ordem de corte; o EmbeddingGemma 2 fica justificado pela literatura (ADR-0023).
+- **Busca híbrida ([SPEC-020](abandonadas/020-busca-hibrida.md)), MCP ([021](abandonadas/021-mcp.md)), chunking configurável ([023](abandonadas/023-chunking-configuravel.md)), embedder pelo admin ([027](abandonadas/027-provedor-embeddings.md)) e persona ([040](abandonadas/040-persona-usuario.md)):** fase de finalização; trabalhos futuros (roadmap de 2026-10-30, segundo).
+- **Diretivas do ADR-0029 (conexões com provedores cifradas no banco):** sem spec. Recomendação: depois da avaliação ou como trabalho futuro, porque mexem na composição e em segredos perto da rodada. A decisão segue na pendência "Quando implementar as diretivas do ADR-0029".
+- **RNF10 (HTTPS no endereço público):** depende do servidor da Fábrica, ainda desconhecido; a SPEC-049 dimensiona o servidor, sem instalá-lo.
 - **Ablação por etapa do modo agêntico** (só a busca por classe com uma chamada, sem os especialistas, sem o verificador): sugestão da SPEC-039. Custaria mais configurações na rodada e fica como trabalho futuro (roadmap de 2026-10-25, segundo).
-- **"Sem A3" e Cruzado no modo simples:** com o agêntico como artefato, o resultado central e o controle negativo rodam nele. O modo simples entra só com todas as classes, como ablação (roadmap de 2026-10-25, segundo).
+- **O modo simples na rodada:** desde o roadmap de 2026-10-30 (segundo), não entra em nenhuma configuração; fica no código como queda do modo agêntico.
