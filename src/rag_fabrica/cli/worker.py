@@ -4,7 +4,8 @@
     uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]
     uv run rag-worker reindexar
 
-`executar` consome a fila `jobs` que a interface preenche (RF02); `ingerir`
+`executar` consome a fila `jobs` que a interface preenche (RF02) e, a cada volta,
+enfileira a sincronização quando a agenda vence (SPEC-015); `ingerir`
 roda uma ingestão direto, sem passar pela fila. `--reprocessar` refaz o índice
 só a partir da camada bruta, sem chamar o GitHub (ADR-0009). `--estimar` conta
 ramos, blobs, chunks e textos a embeddar sem chamar o embedding nem gravar.
@@ -61,6 +62,7 @@ def _executar(uma_vez: bool, intervalo: float) -> int:
         print(f"{interrompidos} job interrompido marcado como erro")
     try:
         while True:
+            _agendar(servicos)
             job = servicos.executar()
             if job is None:
                 if uma_vez:
@@ -72,6 +74,22 @@ def _executar(uma_vez: bool, intervalo: float) -> int:
                 print(f"job {job.id} ({job.tipo.value}) {job.status.value}: {job.resultado}")
     except KeyboardInterrupt:
         return 0
+
+
+def _agendar(servicos) -> None:
+    """Se a agenda venceu, enfileira a sincronização; uma falha aqui não derruba o worker."""
+    if servicos.agendar is None:
+        return
+    try:
+        enfileirados = servicos.agendar()
+    except Exception as erro:
+        print(f"agenda de sincronização falhou: {erro}", file=sys.stderr)
+        return
+    if enfileirados is not None:
+        print(
+            f"agenda: {len(enfileirados.jobs)} sincronizações enfileiradas, "
+            f"{len(enfileirados.pulados)} repositórios pulados"
+        )
 
 
 def _ingerir(nome_completo: str, reprocessar: bool) -> int:

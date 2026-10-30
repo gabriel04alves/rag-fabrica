@@ -25,6 +25,7 @@ from rag_fabrica.adaptadores.openai_compativel import URL_GROQ, URL_OLLAMA, Gera
 from rag_fabrica.adaptadores.pseudonimo import PseudonimizadorHmac
 from rag_fabrica.adaptadores.relogio import RelogioSistema
 from rag_fabrica.adaptadores.sqlite import (
+    AgendaSqlite,
     CatalogoSqlite,
     ConversasSqlite,
     FeedbacksSqlite,
@@ -60,6 +61,7 @@ from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarI
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
 from rag_fabrica.aplicacao.painel import PainelDeUso
 from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
+from rag_fabrica.aplicacao.sincronizacao import AgendarSincronizacao
 from rag_fabrica.aplicacao.modelos import DefinirModelos, MapaDeModelos, SemearModelos
 from rag_fabrica.aplicacao.perfil import (
     ConfiguracaoResposta,
@@ -271,6 +273,7 @@ class ServicosWorker:
     ingerir: Ingerir
     executar: ExecutarProximoJob
     reindexar: ReindexarTudo
+    agendar: AgendarSincronizacao | None = None  # o `executar` do worker o chama a cada volta (SPEC-015)
 
 
 def usuario_local() -> Usuario:
@@ -474,11 +477,13 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
     indexar_documento = IndexarDocumento(
         documentos, _armazem(config), ExtratorDocumentos(), embedder, indice, relogio
     )
+    fila = _fila(config)
     return ServicosWorker(
         ingerir=ingerir,
         reindexar=ReindexarTudo(ingerir, indexar_documento, catalogo, documentos, embedder),
+        agendar=AgendarSincronizacao(AgendaSqlite(config.dir_dados / "catalogo.db"), catalogo, fila, relogio),
         executar=ExecutarProximoJob(
-            _fila(config),
+            fila,
             relogio,
             levantar,
             ingerir,
