@@ -7,6 +7,7 @@ import pytest
 from google.genai import errors
 
 from rag_fabrica.adaptadores.gemini import EmbedderGemini, GeradorGemini
+from rag_fabrica.portas import ProvedorIndisponivel
 
 
 class ModelosFalsos:
@@ -199,3 +200,37 @@ def test_menos_vetores_que_textos_falha_com_mensagem():
 
     with pytest.raises(RuntimeError, match="1 vetores para 3 textos"):
         EmbedderGemini(_cliente(ModelosQueJuntam())).embeddar_documentos(["a", "b", "c"])
+
+
+class GeracaoQueFalha(ModelosFalsos):
+    def __init__(self, erro):
+        super().__init__()
+        self.erro = erro
+
+    def generate_content(self, model, contents, config):
+        raise self.erro
+
+
+def test_gerador_sobrecarregado_vira_provedor_indisponivel():
+    """503 depois das repetições: o núcleo cai para o próximo modelo da cadeia (SPEC-042)."""
+    modelos = GeracaoQueFalha(errors.ServerError(503, {"error": {"message": "overloaded"}}))
+    esperas = []
+
+    with pytest.raises(ProvedorIndisponivel, match="503"):
+        GeradorGemini(_cliente(modelos), espera=esperas.append).gerar("i", "c", "m", 0.0)
+    assert esperas == [1, 2, 4, 8]
+
+
+def test_gerador_com_cota_diaria_vira_provedor_indisponivel():
+    detalhes = [{"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "3600s"}]
+    modelos = GeracaoQueFalha(errors.ClientError(429, {"error": {"code": 429, "message": "q", "details": detalhes}}))
+
+    with pytest.raises(ProvedorIndisponivel, match="429"):
+        GeradorGemini(_cliente(modelos), espera=lambda _: None).gerar("i", "c", "m", 0.0)
+
+
+def test_gerador_com_erro_nao_temporario_propaga_o_erro_do_sdk():
+    modelos = GeracaoQueFalha(errors.ClientError(400, {"error": {"message": "inválido"}}))
+
+    with pytest.raises(errors.ClientError):
+        GeradorGemini(_cliente(modelos), espera=lambda _: None).gerar("i", "c", "m", 0.0)

@@ -17,6 +17,7 @@ from rag_fabrica.dominio.acesso import (
 )
 from rag_fabrica.dominio.conversa import Conversa, Mensagem, PapelMensagem
 from rag_fabrica.dominio.diagramas import Segmento, diagrama_valido, separar_diagramas
+from rag_fabrica.dominio.diferenca import DiferencaIndice, diferenca_do_indice
 from rag_fabrica.dominio.documentos import (
     CLASSES_DE_DOCUMENTO,
     DESCRICAO_MAXIMA,
@@ -31,7 +32,9 @@ from rag_fabrica.dominio.documentos import (
 )
 from rag_fabrica.dominio.feedback import TAMANHO_COMENTARIO, Feedback, Voto
 from rag_fabrica.dominio.inventario import (
+    LIMITE_EM_ANDAMENTO,
     Atividade,
+    ClasseRamo,
     Commit,
     Discussoes,
     LinhaInventario,
@@ -39,6 +42,7 @@ from rag_fabrica.dominio.inventario import (
     Ramo,
     ano,
     atividade_por_periodo,
+    classificar_ramos,
     ramo_citavel,
     semestre,
 )
@@ -76,12 +80,22 @@ from rag_fabrica.dominio.modelos import (
     Trecho,
 )
 from rag_fabrica.dominio.painel import ConsultaRegistrada, Painel
-from rag_fabrica.dominio.perfil import DISTANCIA_MAXIMA, ParametrosPerfil, Perfil
+from rag_fabrica.dominio.perfil import DISTANCIA_MAXIMA, MapaModelos, ParametrosPerfil, Perfil, ProvedorGeracao
+from rag_fabrica.dominio.sincronizacao import (
+    INTERVALO_PADRAO_HORAS,
+    INTERVALOS_HORAS,
+    SOLICITANTE_AGENDA,
+    AgendaSincronizacao,
+)
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
 __all__ = [
     "CLASSES_DE_DOCUMENTO",
     "DESCRICAO_MAXIMA",
+    "INTERVALOS_HORAS",
+    "INTERVALO_PADRAO_HORAS",
+    "SOLICITANTE_AGENDA",
+    "AgendaSincronizacao",
     "DISTANCIA_MAXIMA",
     "ORIGEM_DOCUMENTOS",
     "ROTA_DOCUMENTO",
@@ -101,6 +115,7 @@ __all__ = [
     "Consulta",
     "ConsultaRegistrada",
     "Conversa",
+    "DiferencaIndice",
     "Discussao",
     "Discussoes",
     "Documento",
@@ -116,6 +131,7 @@ __all__ = [
     "Geracao",
     "Job",
     "LinhaInventario",
+    "MapaModelos",
     "Mensagem",
     "MensagemCommit",
     "MetadadosRepositorio",
@@ -128,6 +144,7 @@ __all__ = [
     "ParametrosPerfil",
     "Perfil",
     "ProgressoIngestao",
+    "ProvedorGeracao",
     "Projeto",
     "ProjetoNaoPermitido",
     "Ramo",
@@ -151,10 +168,14 @@ __all__ = [
     "ano",
     "atividade_por_periodo",
     "diagrama_valido",
+    "diferenca_do_indice",
     "email_valido",
     "expostos",
     "normalizar_email",
     "ramo_citavel",
+    "LIMITE_EM_ANDAMENTO",
+    "ClasseRamo",
+    "classificar_ramos",
     "semestre",
     "separar_diagramas",
 ]

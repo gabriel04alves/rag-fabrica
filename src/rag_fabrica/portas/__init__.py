@@ -10,6 +10,7 @@ from datetime import datetime
 from typing import Any, Protocol, runtime_checkable
 
 from rag_fabrica.dominio import (
+    AgendaSincronizacao,
     Captura,
     Chunk,
     ClasseAtivo,
@@ -17,6 +18,7 @@ from rag_fabrica.dominio import (
     Consulta,
     ConsultaRegistrada,
     Conversa,
+    DiferencaIndice,
     Discussao,
     Discussoes,
     Documento,
@@ -34,6 +36,7 @@ from rag_fabrica.dominio import (
     Perfil,
     ProgressoIngestao,
     Projeto,
+    ProvedorGeracao,
     Ramo,
     Repositorio,
     RepositorioIndexado,
@@ -44,7 +47,6 @@ from rag_fabrica.dominio import (
     UsuarioCadastrado,
     Visibilidade,
 )
-from rag_fabrica.dominio.agentes import Esforco
 from rag_fabrica.dominio.depuracao import EventoDepuracao
 
 Vetor = list[float]
@@ -133,6 +135,18 @@ class IndiceVetorial(Protocol):
         """Recria a collection com estes chunks. Só o worker chama."""
         ...
 
+    def chunks(self, colecao: str) -> list[Chunk]:
+        """Todos os chunks que a collection guarda; `LookupError` se ela não existe (SPEC-015)."""
+        ...
+
+    def aplicar(self, colecao: str, diferenca: DiferencaIndice, vetores: Sequence[Vetor]) -> None:
+        """Apaga, acrescenta, substitui e atualiza o metadado, sem refazer a collection.
+
+        `vetores` acompanha `diferenca.precisa_de_embedding`, na mesma ordem; o que só
+        mudou de metadado mantém o vetor que já tem. Só o worker chama.
+        """
+        ...
+
     def remover(self, colecao: str) -> None:
         """Apaga a collection, se existe. Só o worker chama."""
         ...
@@ -154,13 +168,19 @@ class IndiceVetorial(Protocol):
         k: int,
         documentos: Sequence[int] | None = None,
         tipos: Sequence[TipoFonte] | None = None,
+        ramo: str | None = None,
+        em_andamento: bool | None = None,
     ) -> list[Trecho]:
         """Os k trechos mais próximos, em ordem crescente de distância cosseno.
 
         Com `documentos`, só os chunks desses documentos (RF04): a collection de
         documentos é uma só, e o projeto da conversa escolhe quais valem. Com
         `tipos`, só os chunks desses tipos de fonte: a busca por classe de cada
-        especialista (SPEC-039).
+        especialista (SPEC-039). Com `ramo`, arquivo, commit e PR precisam
+        trazê-lo em `ramos`; os outros tipos não guardam ramo e passam (SPEC-044,
+        SPEC-043). Com `em_andamento` falso, saem os arquivos que só estão em
+        ramos em andamento; verdadeiro, ficam só eles (SPEC-043). Só vale nas
+        collections de repositório.
         """
         ...
 
@@ -206,15 +226,43 @@ class ModeloEscolhido:
     identificador: str  # `provedor:modelo`, para o registro (RNF03)
 
 
-@runtime_checkable
-class SeletorModelos(Protocol):
-    """O modelo de cada nível de esforço, montado pela composição.
+class ProvedorIndisponivel(RuntimeError):
+    """O provedor não respondeu depois das repetições: sobrecarga (5xx), 429 ou cota diária.
 
-    A SPEC-026 acrescenta a cadeia de fallback; no futuro, o mapa por usuário.
+    Os adaptadores de geração a levantam; o núcleo então tenta o próximo
+    modelo da cadeia do papel (SPEC-042, ADR-0028). A mensagem leva o provedor,
+    o status e o modelo, nunca chave nem corpo da resposta (RNF05).
     """
 
-    def para(self, esforco: Esforco) -> ModeloEscolhido | None:
-        """`None` quando o nível não foi configurado: vale o modelo do perfil."""
+
+@dataclass(frozen=True)
+class CadeiaModelos:
+    """Os modelos de um papel, na ordem de tentativa (SPEC-042, ADR-0028)."""
+
+    modelos: tuple[ModeloEscolhido, ...]
+
+    def __post_init__(self):
+        if not self.modelos:
+            raise ValueError("A cadeia precisa de ao menos um modelo")
+
+    @property
+    def principal(self) -> ModeloEscolhido:
+        return self.modelos[0]
+
+
+@runtime_checkable
+class ProvedoresGeracao(Protocol):
+    """Os provedores de geração que a composição conhece, com a chave já entregue (SPEC-026, ADR-0018)."""
+
+    def disponiveis(self) -> list[ProvedorGeracao]:
+        """Cada provedor, com a variável da chave e se ela existe; nunca o valor (RNF05)."""
+        ...
+
+    def modelo(self, identificador: str) -> ModeloEscolhido:
+        """O gerador e o modelo de `provedor:modelo`.
+
+        Recusa com `ValueError` o provedor desconhecido ou sem chave, dizendo a variável que falta.
+        """
         ...
 
 
@@ -382,12 +430,31 @@ class Perfis(Protocol):
         """A versão mais recente, ou `None` antes da semente."""
         ...
 
+    def obter(self, versao: int) -> Perfil | None:
+        """Uma versão fixa, como a da rodada de avaliação (RF19, SPEC-026)."""
+        ...
+
     def criar_versao(self, parametros: ParametrosPerfil, criado_em: datetime) -> Perfil:
         """Grava a versão seguinte; as anteriores nunca mudam."""
         ...
 
     def listar(self) -> list[Perfil]:
         """Da mais antiga à mais recente."""
+        ...
+
+
+@runtime_checkable
+class Agenda(Protocol):
+    """A agenda da sincronização, uma linha só (SPEC-015, RF03)."""
+
+    def obter(self) -> AgendaSincronizacao:
+        """Desligada, de 24 h, enquanto o admin não configura."""
+        ...
+
+    def salvar(self, agenda: AgendaSincronizacao) -> None: ...
+
+    def registrar_execucao(self, quando: datetime) -> None:
+        """Marca a última execução, de onde o intervalo conta; não mexe no resto."""
         ...
 
 
@@ -525,11 +592,12 @@ __all__ = [
     "ModeloEscolhido",
     "Organizacao",
     "Perfis",
+    "ProvedoresGeracao",
+    "Agenda",
     "Pseudonimizador",
     "Rastreador",
     "Observador",
     "Relogio",
-    "SeletorModelos",
     "Usuarios",
     "Vetor",
 ]

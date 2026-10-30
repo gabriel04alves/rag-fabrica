@@ -20,11 +20,12 @@ from rag_fabrica.adaptadores.documentos import ArmazemEmDisco, ExtratorDocumento
 from rag_fabrica.adaptadores.gemini import EmbedderGemini, GeradorGemini, cliente_gemini
 from rag_fabrica.adaptadores.git import ColetorGit
 from rag_fabrica.adaptadores.local import EmbedderEmbeddingGemma, EmbedderHarrier
-from rag_fabrica.adaptadores.modelos import SeletorModelosFixo
+from rag_fabrica.adaptadores.modelos import ProvedoresConfigurados
 from rag_fabrica.adaptadores.openai_compativel import URL_GROQ, URL_OLLAMA, GeradorOpenAICompativel
 from rag_fabrica.adaptadores.pseudonimo import PseudonimizadorHmac
 from rag_fabrica.adaptadores.relogio import RelogioSistema
 from rag_fabrica.adaptadores.sqlite import (
+    AgendaSqlite,
     CatalogoSqlite,
     ConversasSqlite,
     FeedbacksSqlite,
@@ -60,7 +61,21 @@ from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarI
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
 from rag_fabrica.aplicacao.painel import PainelDeUso
 from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
-from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil, SemearPerfil, parametros_iniciais
+from rag_fabrica.aplicacao.sincronizacao import (
+    AgendarSincronizacao,
+    ConfigurarAgenda,
+    SincronizarAgora,
+    UltimasSincronizacoes,
+    VerAgenda,
+)
+from rag_fabrica.aplicacao.modelos import DefinirModelos, MapaDeModelos, SemearModelos
+from rag_fabrica.aplicacao.perfil import (
+    ConfiguracaoResposta,
+    CriarVersaoPerfil,
+    DefinirConfiguracao,
+    SemearPerfil,
+    parametros_iniciais,
+)
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
@@ -86,9 +101,9 @@ from rag_fabrica.aplicacao.usuarios import (
     SalvarUsuario,
     SemearAdmins,
 )
-from rag_fabrica.dominio import Papel, Usuario
-from rag_fabrica.dominio.agentes import Esforco, ModoResposta
-from rag_fabrica.portas import Embedder, Gerador, ModeloEscolhido
+from rag_fabrica.dominio import Papel, ProvedorGeracao, Usuario
+from rag_fabrica.dominio.agentes import ESFORCO_POR_PAPEL, Esforco, ModoResposta, PapelAgente
+from rag_fabrica.portas import Embedder, Gerador
 
 CHAVES = (
     "GEMINI_API_KEY",
@@ -108,6 +123,15 @@ CHAVES = (
     "RAG_MODELO_LEVE",
     "RAG_MODELO_MEDIO",
     "RAG_MODELO_FORTE",
+    "RAG_MODELO_REESCRITA",
+    "RAG_MODELO_ORQUESTRADOR",
+    "RAG_MODELO_CODIGO",
+    "RAG_MODELO_DOCUMENTACAO",
+    "RAG_MODELO_PORQUE",
+    "RAG_MODELO_AUTORIA",
+    "RAG_MODELO_COMPOSITOR",
+    "RAG_MODELO_VERIFICADOR",
+    "RAG_MODELO_REVALIDACAO",
     "GROQ_API_KEY",
     "OLLAMA_URL",
 )
@@ -118,6 +142,9 @@ VARIAVEIS_ESFORCO = {
     Esforco.MEDIO: "RAG_MODELO_MEDIO",
     Esforco.FORTE: "RAG_MODELO_FORTE",
 }
+
+# A cadeia de cada papel, acima da do nível (SPEC-042, ADR-0028).
+VARIAVEIS_PAPEL = {papel: f"RAG_MODELO_{papel.name}" for papel in ESFORCO_POR_PAPEL}
 
 
 # O dia do painel de uso é o de Araquari; o banco grava em UTC (SPEC-013).
@@ -185,8 +212,10 @@ class Configuracao:
     admins: tuple[str, ...] = ()
     embedder: TipoEmbedder = TipoEmbedder.EMBEDDINGGEMMA
     modo_multiagente: bool = True  # ligado por padrão na branch do spin-off (SPEC-039)
-    # `provedor:modelo` por nível; o nível ausente usa o modelo do perfil, na Gemini.
-    modelos: dict[Esforco, str] = field(default_factory=dict)
+    # A cadeia `provedor:modelo` de cada papel, já resolvida (papel acima do nível);
+    # o papel ausente usa o modelo do perfil, na Gemini. Só semeia a primeira versão
+    # do perfil com mapa; depois, o mapa é o do perfil, trocado pelo admin (SPEC-026).
+    modelos: dict[PapelAgente, tuple[str, ...]] = field(default_factory=dict)
     groq_api_key: str | None = field(default=None, repr=False)
     ollama_url: str = URL_OLLAMA
 
@@ -213,10 +242,18 @@ class ServicosApp:
     listar_jobs: ListarJobs
     estado_dos_repositorios: EstadoDosRepositorios
     solicitar_sincronizacao: SolicitarSincronizacao
+    ver_agenda: VerAgenda
+    configurar_agenda: ConfigurarAgenda
+    sincronizar_agora: SincronizarAgora
+    ultimas_sincronizacoes: UltimasSincronizacoes
     solicitar_reindexacao: SolicitarReindexacao
     solicitar_remocao: SolicitarRemocao
     pausar_repositorio: PausarRepositorio
     criar_versao_perfil: CriarVersaoPerfil
+    mapa_de_modelos: MapaDeModelos
+    definir_modelos: DefinirModelos
+    configuracao_da_resposta: ConfiguracaoResposta
+    definir_configuracao: DefinirConfiguracao
     iniciar_conversa: IniciarConversa
     listar_conversas: ListarConversas
     abrir_conversa: AbrirConversa
@@ -246,6 +283,7 @@ class ServicosWorker:
     ingerir: Ingerir
     executar: ExecutarProximoJob
     reindexar: ReindexarTudo
+    agendar: AgendarSincronizacao | None = None  # o `executar` do worker o chama a cada volta (SPEC-015)
 
 
 def usuario_local() -> Usuario:
@@ -271,13 +309,20 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
     modo = valores.get("MODO_MULTIAGENTE", "on").strip().lower()
     if modo not in ("on", "off"):
         raise ConfiguracaoInvalida("MODO_MULTIAGENTE aceita on ou off (veja o .env.example)")
-    modelos = {esforco: _modelo(valores, variavel) for esforco, variavel in VARIAVEIS_ESFORCO.items()}
-    modelos = {esforco: modelo for esforco, modelo in modelos.items() if modelo}
-    if any(m.startswith(f"{Provedor.GROQ}:") for m in modelos.values()) and "GROQ_API_KEY" not in valores:
-        usadas = [VARIAVEIS_ESFORCO[e] for e, m in modelos.items() if m.startswith(f"{Provedor.GROQ}:")]
+    cadeias = {
+        variavel: _cadeia(valores, variavel)
+        for variavel in (*VARIAVEIS_ESFORCO.values(), *VARIAVEIS_PAPEL.values())
+    }
+    com_groq = [v for v, c in cadeias.items() if any(m.startswith(f"{Provedor.GROQ}:") for m in c)]
+    if com_groq and "GROQ_API_KEY" not in valores:
         raise ConfiguracaoInvalida(
-            f"Defina GROQ_API_KEY no .env para usar a Groq em {', '.join(usadas)} (veja o .env.example)"
+            f"Defina GROQ_API_KEY no .env para usar a Groq em {', '.join(com_groq)} (veja o .env.example)"
         )
+    modelos = {
+        papel: cadeia
+        for papel, esforco in ESFORCO_POR_PAPEL.items()
+        if (cadeia := cadeias[VARIAVEIS_PAPEL[papel]] or cadeias[VARIAVEIS_ESFORCO[esforco]])
+    }
     return Configuracao(
         gemini_api_key=valores["GEMINI_API_KEY"],
         modelo_gerador=valores.get("GEMINI_MODELO_GERADOR"),
@@ -299,31 +344,41 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
     )
 
 
-def _modelo(valores: dict[str, str], variavel: str) -> str | None:
-    """`provedor:modelo` validado; a mensagem diz a variável, nunca o valor (RNF05)."""
+def _cadeia(valores: dict[str, str], variavel: str) -> tuple[str, ...]:
+    """A cadeia `provedor:modelo[,...]` validada; a mensagem diz a variável, nunca o valor (RNF05)."""
     valor = valores.get(variavel, "").strip()
     if not valor:
-        return None
-    provedor, _, modelo = valor.partition(":")
-    if provedor.strip().lower() not in {p.value for p in Provedor} or not modelo.strip():
-        opcoes = ", ".join(f"{p.value}:<modelo>" for p in Provedor)
-        raise ConfiguracaoInvalida(f"{variavel} aceita {opcoes} (veja o .env.example)")
-    return f"{provedor.strip().lower()}:{modelo.strip()}"
+        return ()
+    cadeia = []
+    for item in valor.split(","):
+        provedor, _, modelo = item.strip().partition(":")
+        if provedor.strip().lower() not in {p.value for p in Provedor} or not modelo.strip():
+            opcoes = ", ".join(f"{p.value}:<modelo>" for p in Provedor)
+            raise ConfiguracaoInvalida(
+                f"{variavel} aceita {opcoes}, separados por vírgula na ordem de tentativa (veja o .env.example)"
+            )
+        cadeia.append(f"{provedor.strip().lower()}:{modelo.strip()}")
+    return tuple(cadeia)
 
 
-def _seletor(config: Configuracao, gemini: Gerador) -> SeletorModelosFixo:
-    """O mapa esforço → modelo do `.env`, com um gerador por provedor (ADR-0025)."""
-    geradores: dict[str, Gerador] = {Provedor.GEMINI: gemini}
-    escolhas: dict[Esforco, ModeloEscolhido] = {}
-    for esforco, identificador in config.modelos.items():
-        provedor, _, modelo = identificador.partition(":")
-        if provedor not in geradores:
-            if provedor == Provedor.GROQ:
-                geradores[provedor] = GeradorOpenAICompativel(URL_GROQ, config.groq_api_key, Provedor.GROQ)
-            else:
-                geradores[provedor] = GeradorOpenAICompativel(config.ollama_url, None, Provedor.OLLAMA)
-        escolhas[esforco] = ModeloEscolhido(geradores[provedor], modelo, identificador)
-    return SeletorModelosFixo(escolhas)
+def _provedores(config: Configuracao, gemini: Gerador) -> ProvedoresConfigurados:
+    """Os provedores de geração, com a chave entregue aqui e nunca exibida (ADR-0018, RNF05).
+
+    A Gemini usa o gerador do perfil; o Ollama não tem chave e conta como configurado.
+    """
+    return ProvedoresConfigurados(
+        [
+            (ProvedorGeracao(Provedor.GEMINI.value, "GEMINI_API_KEY", True), lambda: gemini),
+            (
+                ProvedorGeracao(Provedor.GROQ.value, "GROQ_API_KEY", config.groq_api_key is not None),
+                lambda: GeradorOpenAICompativel(URL_GROQ, config.groq_api_key, Provedor.GROQ),
+            ),
+            (
+                ProvedorGeracao(Provedor.OLLAMA.value, None, True),
+                lambda: GeradorOpenAICompativel(config.ollama_url, None, Provedor.OLLAMA),
+            ),
+        ]
+    )
 
 
 def _validar_login(config: Configuracao) -> None:
@@ -432,11 +487,13 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
     indexar_documento = IndexarDocumento(
         documentos, _armazem(config), ExtratorDocumentos(), embedder, indice, relogio
     )
+    fila = _fila(config)
     return ServicosWorker(
         ingerir=ingerir,
         reindexar=ReindexarTudo(ingerir, indexar_documento, catalogo, documentos, embedder),
+        agendar=AgendarSincronizacao(AgendaSqlite(config.dir_dados / "catalogo.db"), catalogo, fila, relogio),
         executar=ExecutarProximoJob(
-            _fila(config),
+            fila,
             relogio,
             levantar,
             ingerir,
@@ -477,6 +534,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
     cliente = cliente_gemini(config.gemini_api_key)
     catalogo = _catalogo(config)
     fila = _fila(config)
+    agenda = AgendaSqlite(config.dir_dados / "catalogo.db")
     relogio = RelogioSistema()
     perfis = _perfis(config, relogio)
     usuarios = _usuarios(config, relogio)
@@ -486,6 +544,8 @@ def montar_app(config: Configuracao) -> ServicosApp:
     documentos = _documentos(config)
     armazem = _armazem(config)
     gemini = GeradorGemini(cliente)
+    provedores = _provedores(config, gemini)
+    SemearModelos(perfis, relogio)(config.modelos)
     responder = Responder(
         embedder=_embedder(config),
         indice=IndiceChroma(config.dir_dados / "chroma"),
@@ -496,7 +556,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
         pseudonimizador=pseudonimizador,
         # A flag troca o modo sem outra mudança de código; a avaliação herda o mesmo (RF19).
         modo=ModoResposta.MULTIAGENTE if config.modo_multiagente else ModoResposta.SIMPLES,
-        seletor=_seletor(config, gemini),
+        provedores=provedores,
     )
     return ServicosApp(
         responder=responder,
@@ -517,10 +577,18 @@ def montar_app(config: Configuracao) -> ServicosApp:
         listar_jobs=ListarJobs(fila),
         estado_dos_repositorios=EstadoDosRepositorios(catalogo, fila),
         solicitar_sincronizacao=SolicitarSincronizacao(catalogo, fila, relogio),
+        ver_agenda=VerAgenda(agenda),
+        configurar_agenda=ConfigurarAgenda(agenda, relogio),
+        sincronizar_agora=SincronizarAgora(catalogo, fila, relogio),
+        ultimas_sincronizacoes=UltimasSincronizacoes(fila),
         solicitar_reindexacao=SolicitarReindexacao(catalogo, fila, relogio),
         solicitar_remocao=SolicitarRemocao(catalogo, fila, relogio),
         pausar_repositorio=PausarRepositorio(catalogo),
         criar_versao_perfil=CriarVersaoPerfil(perfis, relogio),
+        mapa_de_modelos=MapaDeModelos(perfis, provedores),
+        definir_modelos=DefinirModelos(perfis, provedores, relogio),
+        configuracao_da_resposta=ConfiguracaoResposta(perfis, provedores),
+        definir_configuracao=DefinirConfiguracao(perfis, relogio),
         iniciar_conversa=IniciarConversa(conversas, catalogo, pseudonimizador, relogio),
         listar_conversas=ListarConversas(conversas, pseudonimizador),
         abrir_conversa=AbrirConversa(conversas, catalogo, pseudonimizador),

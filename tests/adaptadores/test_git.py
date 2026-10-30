@@ -173,6 +173,24 @@ def test_mensagens_de_todos_os_ramos_sem_merges_e_sem_repetir(tmp_path, origem):
     assert sorted(por_titulo["inicial"].arquivos) == [".gitignore", "README.md", "logo.bin", "src/app.py"]
 
 
+def test_mensagens_trazem_os_ramos_que_contem_o_commit(tmp_path, origem):
+    """SPEC-043: o commit guarda os ramos do remoto que o contêm, em ordem de nome."""
+    _git(origem, "switch", "-q", "-c", "feature/banco")
+    (origem / "src" / "banco.py").write_text("x = 1\n")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "Banco novo")
+    _git(origem, "switch", "-q", "main")
+    _git(origem, "switch", "-q", "-c", "dev")
+    _git(origem, "switch", "-q", "main")
+    coletor = _coletor(tmp_path)
+    coletor.capturar(REPO)
+
+    por_titulo = {m.mensagem.splitlines()[0]: m for m in coletor.mensagens(REPO)}
+
+    assert por_titulo["inicial"].ramos == ("dev", "feature/banco", "main")
+    assert por_titulo["Banco novo"].ramos == ("feature/banco",)
+
+
 def test_captura_le_todos_os_ramos_sem_checkout(tmp_path, origem):
     """Cada par caminho e blob vem uma vez, com os ramos que o contêm (SPEC-024)."""
     _git(origem, "switch", "-q", "-c", "dev")

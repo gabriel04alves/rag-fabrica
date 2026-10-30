@@ -81,4 +81,4 @@ O `responder` ganha um modo multiagente, escolhido pela flag `MODO_MULTIAGENTE` 
 
 ## Resultado do spin-off
 
-Em 2026-10-25, o humano considerou o spin-off um sucesso: as respostas saem com qualidade, e o projeto volta o rumo para o RAG agêntico. O status segue Proposto até o humano aceitá-lo. O risco de cota se confirmou: a Gemini responde sobrecarregada, o que abre a [SPEC-042](../specs/backlog/042-modelos-por-agente.md).
+Em 2026-10-25, o humano considerou o spin-off um sucesso: as respostas saem com qualidade, e o projeto volta o rumo para o RAG agêntico. O status segue Proposto até o humano aceitá-lo. O risco de cota se confirmou: a Gemini responde sobrecarregada, o que abre a [SPEC-042](../specs/finalizadas/042-modelos-por-agente.md).

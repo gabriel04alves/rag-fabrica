@@ -28,10 +28,16 @@ from rag_fabrica.aplicacao.multiagente.prompts import (
 from rag_fabrica.aplicacao.multiagente.verificador import verificar
 from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA, hash_instrucoes
 from rag_fabrica.aplicacao.segredos import contem_segredo
-from rag_fabrica.aplicacao.simples import EstrategiaSimples, Pedido, Registro, abaixo_do_limiar, com_fontes
+from rag_fabrica.aplicacao.simples import (
+    EstrategiaSimples,
+    Pedido,
+    Registro,
+    abaixo_do_limiar,
+    com_fontes,
+    recusa_da_politica,
+)
 from rag_fabrica.dominio import OrigemAbstencao, Resposta, Trecho
 from rag_fabrica.dominio.agentes import (
-    ESFORCO_POR_PAPEL,
     Estilo,
     ModoResposta,
     PapelAgente,
@@ -42,14 +48,16 @@ from rag_fabrica.dominio.agentes import (
 )
 from rag_fabrica.dominio.autoria import SEM_CONTA
 from rag_fabrica.dominio.depuracao import TipoEvento
-from rag_fabrica.portas import ModeloEscolhido, SeletorModelos
 
 # Reescrita, orquestrador, quatro especialistas, compositor, verificador e uma revalidação.
 TETO_CHAMADAS = 9
 
 
-def hash_multiagente(estilo: Estilo) -> str:
-    """O hash de todas as instruções do modo, para o registro de cada consulta (RNF03)."""
+def hash_multiagente(estilo: Estilo, politica: str = "") -> str:
+    """O hash de todas as instruções do modo, para o registro de cada consulta (RNF03).
+
+    Sem política, é o de antes da SPEC-017; com ela, entra a moldura (ver `hash_instrucoes`).
+    """
     return hash_instrucoes(
         INSTRUCOES_REESCRITA,
         INSTRUCOES_ORQUESTRADOR,
@@ -58,20 +66,21 @@ def hash_multiagente(estilo: Estilo) -> str:
         instrucoes_sem_evidencia(estilo),
         INSTRUCOES_VERIFICADOR,
         INSTRUCOES_REVALIDACAO,
+        politica=politica,
     )
 
 
 class EstrategiaMultiagente:
-    def __init__(self, ferramentas: Ferramentas, simples: EstrategiaSimples, seletor: SeletorModelos | None):
+    def __init__(self, ferramentas: Ferramentas, simples: EstrategiaSimples):
         self._ferramentas = ferramentas
         self._simples = simples
-        self._seletor = seletor
 
     def __call__(self, pedido: Pedido, registro: Registro) -> Resposta:
         registro.modo = ModoResposta.MULTIAGENTE
-        registro.instrucoes_hash = hash_multiagente(pedido.estilo)
+        politica = pedido.perfil.parametros.politica
+        registro.instrucoes_hash = hash_multiagente(pedido.estilo, politica)
         chamadas = registro.chamadas
-        escolher = self._escolhedor(pedido)
+        escolher = pedido.modelo  # o mapa da versão do perfil lida no início da pergunta (SPEC-026)
         plano = planejar(
             chamadas, escolher(PapelAgente.ORQUESTRADOR), pedido.busca, pedido.escopo, pedido.documentos
         )
@@ -86,7 +95,7 @@ class EstrategiaMultiagente:
         proximos: list[Trecho] = []
         for tarefa in plano.tarefas:
             evidencia, achados = self._ferramentas.buscar(
-                tarefa.papel, tarefa.subpergunta, pedido.escopo, pedido.documentos, pedido.perfil
+                tarefa.papel, tarefa.subpergunta, pedido.escopo, pedido.documentos, pedido.perfil, pedido.ramo
             )
             evidencias[tarefa.papel] = fontes.acrescentar(evidencia)
             proximos += achados
@@ -105,11 +114,11 @@ class EstrategiaMultiagente:
                 TipoEvento.DECISAO, "Sem evidência",
                 detalhe="Nenhum trecho abaixo do limiar: o compositor diz que não achou e ensina o geral.",
             )
-            return self._sem_evidencia(pedido, registro, escolher, OrigemAbstencao.LIMIAR)
+            return self._sem_evidencia(pedido, registro, escolher, OrigemAbstencao.LIMIAR, politica)
 
         acionados = {t.papel for t in plano.tarefas}
         mapa = (
-            fontes.acrescentar(self._ferramentas.mapa(pedido.escopo))
+            fontes.acrescentar(self._ferramentas.mapa(pedido.escopo, pedido.ramo))
             if plano.mapa or PapelAgente.CODIGO in acionados
             else []
         )
@@ -126,6 +135,7 @@ class EstrategiaMultiagente:
                 tuple(evidencias[tarefa.papel]),
                 tuple(par for par in contextos.get(tarefa.papel, []) if par not in evidencias[tarefa.papel]),
                 _autores_de_outros(evidencias, tarefa.papel) if tarefa.papel is PapelAgente.AUTORIA else (),
+                pedido.ramo,
             )
             for tarefa in plano.tarefas
         ]
@@ -138,7 +148,7 @@ class EstrategiaMultiagente:
                 TipoEvento.DECISAO, "Sem evidência",
                 detalhe="Nenhum especialista achou o que responder nos trechos.",
             )
-            return self._sem_evidencia(pedido, registro, escolher, OrigemAbstencao.MODELO)
+            return self._sem_evidencia(pedido, registro, escolher, OrigemAbstencao.MODELO, politica)
 
         numerados = list(enumerate(fontes.trechos, start=1))
         texto, composta = compor(
@@ -152,7 +162,14 @@ class EstrategiaMultiagente:
             temperatura,
             mapa=mapa if plano.mapa else (),
             segredo_na_pergunta=segredo,
+            ramo=pedido.ramo,
+            politica=politica,
         )
+        # A recusa da política dispensa o verificador: não há afirmação para conferir (SPEC-017).
+        if composta and politica and (recusa := recusa_da_politica(texto)):
+            registro.veredito = SituacaoVeredito.SEM_VERIFICACAO.value
+            registro.avisar(TipoEvento.DECISAO, "Recusa pela política", PapelAgente.COMPOSITOR)
+            return recusa
         if not composta:
             registro.veredito = SituacaoVeredito.NAO_VERIFICADA.value
             registro.avisar(TipoEvento.DECISAO, "Veredito", PapelAgente.VERIFICADOR, detalhe=registro.veredito)
@@ -160,7 +177,7 @@ class EstrategiaMultiagente:
 
         def buscar(tarefa: TarefaAgente) -> list[tuple[int, Trecho]]:
             evidencia, _ = self._ferramentas.buscar(
-                tarefa.papel, tarefa.subpergunta, pedido.escopo, pedido.documentos, pedido.perfil
+                tarefa.papel, tarefa.subpergunta, pedido.escopo, pedido.documentos, pedido.perfil, pedido.ramo
             )
             novos = [t for t in evidencia if t.chunk not in {r.chunk for r in registro.trechos}]
             registro.trechos = registro.trechos + novos
@@ -190,22 +207,19 @@ class EstrategiaMultiagente:
         )
         return com_fontes(verificacao.texto, fontes.trechos, pedido.ramos_padrao)
 
-    def _escolhedor(self, pedido: Pedido):
-        def escolher(papel: PapelAgente) -> ModeloEscolhido:
-            escolhido = self._seletor.para(ESFORCO_POR_PAPEL[papel]) if self._seletor else None
-            assert pedido.padrao is not None
-            return escolhido or pedido.padrao
-
-        return escolher
-
     def _no_modo_simples(self, pedido: Pedido, registro: Registro, motivo: str) -> Resposta:
         registro.avisar(TipoEvento.DECISAO, "Modo simples por falha", detalhe=motivo)
         resposta = self._simples(pedido, registro)
         registro.modo = ModoResposta.SIMPLES_POR_FALHA
         return resposta
 
-    def _sem_evidencia(self, pedido: Pedido, registro: Registro, escolher, origem: OrigemAbstencao) -> Resposta:
-        """Diz que não achou e ensina o geral; a abstenção fica no registro, sem fonte (RF14, ADR-0026)."""
+    def _sem_evidencia(
+        self, pedido: Pedido, registro: Registro, escolher, origem: OrigemAbstencao, politica: str = ""
+    ) -> Resposta:
+        """Diz que não achou e ensina o geral; a abstenção fica no registro, sem fonte (RF14, ADR-0026).
+
+        Com política, o compositor pode recusar em vez disso, e a origem passa a ser a política.
+        """
         texto = compor_sem_evidencia(
             registro.chamadas,
             escolher(PapelAgente.COMPOSITOR),
@@ -213,8 +227,12 @@ class EstrategiaMultiagente:
             pedido.estilo,
             pedido.perfil.parametros.temperatura,
             segredo_na_pergunta=contem_segredo(pedido.pergunta),
+            politica=politica,
         )
         registro.veredito = SituacaoVeredito.SEM_VERIFICACAO.value
+        if politica and (recusa := recusa_da_politica(texto)):
+            registro.avisar(TipoEvento.DECISAO, "Recusa pela política", PapelAgente.COMPOSITOR)
+            return recusa
         return Resposta(texto, fontes=[], fontes_citadas=False, abstencao=True, origem_abstencao=origem)
 
 

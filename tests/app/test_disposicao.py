@@ -24,10 +24,13 @@ ADMIN = Usuario(composicao.ID_LOCAL, Papel.ADMIN)
 # traz o nome acessível do próprio Streamlit, e a caixa, o placeholder.
 WIDGETS = (
     "button", "checkbox", "selectbox", "multiselect", "text_input", "text_area",
-    "download_button", "file_uploader", "button_group", "page_link", "menu_button",
+    "download_button", "file_uploader", "button_group", "page_link", "menu_button", "number_input",
 )
 LARGAS = {"app_pages/repositorios.py", "app_pages/documentos.py", "app_pages/painel.py"}
-CENTRADAS = {"app_pages/chat.py", "app_pages/conta.py", "app_pages/projetos.py", "app_pages/usuarios.py"}
+CENTRADAS = {
+    "app_pages/chat.py", "app_pages/conta.py", "app_pages/projetos.py", "app_pages/usuarios.py", "app_pages/modelos.py",
+    "app_pages/resposta.py",
+}
 
 
 def _servicos():
@@ -75,7 +78,7 @@ def _sem_rotulo(at) -> list[str]:
 
 # Os campos de entrada levam um ícone no rótulo que diz do que tratam (SPEC-030, R8). A busca
 # das conversas já traz a lupa dentro do campo; o polegar do feedback é do próprio Streamlit.
-CAMPOS = ("selectbox", "multiselect", "text_input", "text_area", "checkbox", "toggle", "file_uploader", "button_group")
+CAMPOS = ("selectbox", "multiselect", "text_input", "text_area", "number_input", "checkbox", "toggle", "file_uploader", "button_group")
 SEM_ICONE = {"busca-conversas"}
 
 
@@ -99,7 +102,7 @@ def _percorrer(at, documento_id, conferir) -> dict:
     telas["chat (conversa)"] = conferir(at)
     for pagina in (
         "app_pages/conta.py", "app_pages/repositorios.py", "app_pages/projetos.py",
-        "app_pages/documentos.py", "app_pages/usuarios.py", "app_pages/painel.py",
+        "app_pages/documentos.py", "app_pages/usuarios.py", "app_pages/modelos.py", "app_pages/resposta.py", "app_pages/painel.py",
     ):
         at.switch_page(pagina).run()
         assert not at.exception, pagina
@@ -127,7 +130,7 @@ def test_todo_widget_das_telas_do_app_tem_rotulo(app):
     telas["chat (conversa)"] = _sem_rotulo(at)
     for pagina in (
         "app_pages/conta.py", "app_pages/repositorios.py", "app_pages/projetos.py",
-        "app_pages/documentos.py", "app_pages/usuarios.py", "app_pages/painel.py",
+        "app_pages/documentos.py", "app_pages/usuarios.py", "app_pages/modelos.py", "app_pages/resposta.py", "app_pages/painel.py",
     ):
         at.switch_page(pagina).run()
         assert not at.exception, pagina

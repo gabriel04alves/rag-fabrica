@@ -33,8 +33,9 @@ def planejar(
             formato_json=True,
             esforco=ESFORCO_POR_PAPEL[PapelAgente.ORQUESTRADOR],
         )
-    except Exception:
+    except Exception as erro:
         # A falha e o orçamento esgotado já estão na etapa.
+        chamadas.propagar_sobrecarga(erro)
         return None
     try:
         return Plano.de_json(geracao.texto)

@@ -8,6 +8,7 @@ from google import genai
 from google.genai import errors, types
 
 from rag_fabrica.dominio import Geracao
+from rag_fabrica.portas import ProvedorIndisponivel
 
 MODELO_EMBEDDING = "gemini-embedding-2"
 DIMENSAO = 768
@@ -133,12 +134,18 @@ class GeradorGemini:
             temperature=temperatura,
             response_mime_type="application/json" if formato_json else None,
         )
-        resposta = _com_repeticao(
-            lambda: self._cliente.models.generate_content(
-                model=modelo, contents=conteudo, config=config
-            ),
-            self._espera,
-        )
+        try:
+            resposta = _com_repeticao(
+                lambda: self._cliente.models.generate_content(
+                    model=modelo, contents=conteudo, config=config
+                ),
+                self._espera,
+            )
+        except errors.APIError as erro:
+            # Sobrecarga ou cota: o núcleo tenta o próximo modelo da cadeia (SPEC-042).
+            if erro.code == 429 or erro.code >= 500:
+                raise ProvedorIndisponivel(f"gemini respondeu {erro.code} ao gerar com {modelo}") from None
+            raise
         if not resposta.text:
             raise RuntimeError(f"O modelo {modelo} devolveu resposta vazia")
         # Os tokens de raciocínio, quando o modelo pensa, não entram na saída.

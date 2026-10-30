@@ -11,6 +11,7 @@ from rag_fabrica import composicao
 from rag_fabrica.app.tabelas import tabela_da_organizacao, tabela_ramos, tabela_repositorios
 from rag_fabrica.dominio import (
     ClasseAtivo,
+    ClasseRamo,
     EstadoRepositorio,
     EtapaIngestao,
     Job,
@@ -84,12 +85,12 @@ def test_mostra_pontas_contagem_e_erro(app, estado):
     assert list(ramos["SHA da ponta"]) == ["a" * 40, "b" * 40]
 
 
-def test_reingerir_e_reindexar_gravam_jobs(app, estado):
+def test_sincronizar_e_reindexar_gravam_jobs(app, estado):
     catalogo, fila = estado
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    # Reingerir é a ação principal do cartão (SPEC-030, R6).
+    # Sincronizar é a ação principal do cartão (SPEC-030, R6).
     reingerir = at.button(key="sincronizar")
-    assert (reingerir.label, reingerir.proto.type) == ("Reingerir", "primary")
+    assert (reingerir.label, reingerir.proto.type) == ("Sincronizar", "primary")
     reingerir.click().run()
     assert not at.exception
     [job] = fila.listar(10)
@@ -170,8 +171,36 @@ def test_tabela_de_repositorios_descreve_situacao_e_ultimo_job():
 
 def test_tabela_de_ramos():
     assert tabela_ramos(RAMOS)[0] == {
-        "Ramo": "main", "Padrão": True, "SHA da ponta": "a" * 40, "Último commit": INSTANTE,
+        "Ramo": "main", "Padrão": True, "Classe": "", "No índice": True, "SHA da ponta": "a" * 40,
+        "Último commit": INSTANTE,
     }
+
+
+# SPEC-043: a classe de cada ramo e se ele entrou no índice (ADR-0027).
+CLASSIFICADOS = [
+    Ramo("main", INSTANTE, True, "a" * 40, ClasseRamo.PRINCIPAL),
+    Ramo("Dev", INSTANTE, False, "b" * 40, ClasseRamo.INTEGRACAO),
+    Ramo("feature/velha", INSTANTE, False, "c" * 40, ClasseRamo.EM_ANDAMENTO, no_indice=False),
+]
+
+
+def test_tabela_de_ramos_traz_a_classe_e_se_esta_no_indice():
+    linhas = tabela_ramos(CLASSIFICADOS)
+    assert [(linha["Classe"], linha["No índice"]) for linha in linhas] == [
+        ("principal", True), ("integração", True), ("em andamento", False),
+    ]
+
+
+def test_pagina_mostra_quantos_ramos_ficaram_no_indice(app):
+    from dataclasses import replace
+
+    catalogo, fila = fakes.CatalogoFalso(), fakes.FilaFalsa()
+    catalogo.registrar_repositorio(replace(_indexado(), ramos=CLASSIFICADOS))
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert at.expander[0].label == "Ramos (3, 2 no índice)"
+    tabela = at.expander[0].dataframe[0].value
+    assert list(tabela["Classe"]) == ["principal", "integração", "em andamento"]
+    assert list(tabela["No índice"]) == [True, True, False]
 
 
 # SPEC-029: progresso do job na página.
@@ -226,7 +255,7 @@ def test_motivo_do_bloqueio_aparece_no_cartao(app, estado):
     assert any("Retome para pedir de novo" in c.value for c in at.caption)
     at.button(key="pausar").click().run()
     at.button(key="sincronizar").click().run()
-    assert any("Há um pedido em andamento (reingerir, pendente)" in c.value for c in at.caption)
+    assert any("Há um pedido em andamento (sincronizar, pendente)" in c.value for c in at.caption)
 
 
 def test_ramos_ficam_recolhidos_e_a_remocao_no_fim(app, estado):

@@ -31,6 +31,11 @@ class TipoFonte(StrEnum):
     def e_arquivo(self) -> bool:
         return self in (TipoFonte.CODIGO, TipoFonte.DOC)
 
+    @property
+    def tem_ramo(self) -> bool:
+        """O que o filtro de ramo restringe: arquivo, commit e PR (SPEC-043); os demais são do repositório."""
+        return self.e_arquivo or self in (TipoFonte.COMMIT, TipoFonte.PR)
+
 
 @dataclass(frozen=True)
 class Repositorio:
@@ -110,6 +115,8 @@ class Discussao:
     # Nulas quando a camada bruta é anterior à SPEC-025 ou a discussão segue aberta.
     fechada_em: datetime | None = None
     integrada_em: datetime | None = None  # só de PR
+    # Só de PR: o ramo de origem e o de destino (SPEC-043); a issue é do repositório, sem ramo.
+    ramos: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.tipo not in (TipoFonte.ISSUE, TipoFonte.PR):
@@ -130,6 +137,7 @@ class MensagemCommit:
     mensagem: str
     arquivos: list[str]
     autor: str = ""  # hash do e-mail, feito no adaptador git
+    ramos: tuple[str, ...] = ()  # os ramos do remoto que contêm o commit (SPEC-043)
 
     @property
     def localizador(self) -> str:
@@ -151,6 +159,7 @@ class Ativo:
     blob: str = ""
     ramos: tuple[str, ...] = ()
     ramo: str = ""
+    em_andamento: bool = False  # o arquivo só está em ramos em andamento (SPEC-043)
     autores: tuple[str, ...] = ()  # de arquivo e de commit, pelo handle (RF13)
     data: str = ""  # `AAAA-MM-DD`, só dos A3: abertura da discussão, data do commit, início do período
 
@@ -185,6 +194,7 @@ class Fonte:
     ramo: str = ""  # só quando não é o padrão: código de outro ramo não parece o atual
     autores: tuple[str, ...] = ()  # handles do GitHub (RF13)
     data: str = ""  # `AAAA-MM-DD`, só dos A3
+    em_andamento: bool = False  # o arquivo só está em ramos em andamento (SPEC-043)
     # Só de documento: o id, o nome, o número da parte e o rótulo dela.
     documento_id: int | None = None
     documento: str = ""
@@ -241,7 +251,9 @@ class Fonte:
             case TipoFonte.DOCUMENTO:
                 return f"{self.documento}, {self.rotulo_parte}" if self.rotulo_parte else self.documento
         rotulo = f"{self.caminho}, L{self.linha_inicial}–L{self.linha_final}"
-        return f"{rotulo} (ramo {self.ramo})" if self.ramo else rotulo
+        if not self.ramo:
+            return rotulo
+        return f"{rotulo} (ramo {self.ramo}{', em andamento' if self.em_andamento else ''})"
 
     def _periodo(self) -> tuple[str, str]:
         """Primeiro e último mês (`AAAA-MM`) do caminho `linha-do-tempo/<início>/<fim>`."""
@@ -265,6 +277,7 @@ class Chunk:
     blob: str = ""
     ramos: tuple[str, ...] = ()
     ramo: str = ""
+    em_andamento: bool = False  # o arquivo só está em ramos em andamento (SPEC-043)
     autores: tuple[str, ...] = ()  # handles de quem mais mexeu no caminho (A5)
     data: str = ""  # `AAAA-MM-DD`, só dos A3, para o rótulo e a ordem cronológica
     # Só de documento; as linhas contam dentro da parte.
@@ -301,6 +314,7 @@ class Chunk:
             ramo=self.ramo if fora_do_padrao else "",
             autores=self.autores,
             data=self.data,
+            em_andamento=self.em_andamento,
             documento_id=self.documento_id,
             documento=self.documento,
             parte=self.parte,
@@ -324,6 +338,17 @@ class ResultadoIngestao:
     textos_embeddados: int = 0  # o custo de embedding da ingestão
     commits_sem_handle: int = 0  # autor sem conta no GitHub ligada ao e-mail (RF13)
     embedder: dict[str, Any] = field(default_factory=dict)  # nome, revisão e dimensão (RNF03)
+    # Os ramos que entraram no índice ou saíram dele desde a ingestão anterior (SPEC-043).
+    ramos_entraram: tuple[str, ...] = ()
+    ramos_sairam: tuple[str, ...] = ()
+    # Sincronização incremental (SPEC-015): o SHA que a ingestão anterior indexou e o que mudou
+    # no índice. Atualizados são os de texto mudado e os só de metadado.
+    incremental: bool = False
+    sha_anterior: str = ""
+    chunks_novos: int = 0
+    chunks_atualizados: int = 0
+    chunks_removidos: int = 0
+    chunks_inalterados: int = 0
 
 
 @dataclass(frozen=True)
@@ -335,6 +360,9 @@ class Estimativa:
     chunks: int
     textos_a_embeddar: int  # textos distintos, que é o que a cota conta
     caracteres: int  # dos textos distintos, para estimar tokens
+    # A regra do ADR-0027 (SPEC-043): ramos que entram e os textos com todos os ramos.
+    ramos_no_indice: int = 0
+    textos_todos_os_ramos: int = 0
 
 
 @dataclass(frozen=True)
@@ -351,6 +379,7 @@ class OrigemAbstencao(StrEnum):
 
     LIMIAR = "limiar"  # nenhum trecho abaixo do limiar do perfil; o LLM não foi chamado
     MODELO = "modelo"  # o modelo abriu a resposta com o marcador de falta de evidência
+    POLITICA = "politica"  # o modelo recusou a pergunta por um tema que a política proíbe (SPEC-017)
 
 
 @dataclass(frozen=True)
@@ -404,4 +433,7 @@ class Consulta:
     chamadas: int | None = None
     instrucoes_hash: str | None = None
     marcas_gerais: int | None = None  # marcas [geral] da resposta (ADR-0026)
+    # Desde a SPEC-044: o ramo que a pergunta nomeia e onde estava o conteúdo.
+    ramo: str | None = None
+    ramo_situacao: str | None = None  # uma `SituacaoRamo`
     etapas: list["Etapa"] = field(default_factory=list)

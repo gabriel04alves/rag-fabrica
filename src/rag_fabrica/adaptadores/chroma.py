@@ -10,7 +10,7 @@ from pathlib import Path
 import chromadb
 from chromadb.errors import NotFoundError
 
-from rag_fabrica.dominio import Chunk, ClasseAtivo, Repositorio, TipoFonte, Trecho
+from rag_fabrica.dominio import Chunk, ClasseAtivo, DiferencaIndice, Repositorio, TipoFonte, Trecho
 
 # Congelados em todas as configurações, para não mexer no recall do índice.
 HNSW = {"space": "cosine", "max_neighbors": 16, "ef_construction": 100, "ef_search": 100}
@@ -30,6 +30,28 @@ class IndiceChroma:
             colecao, configuration={"hnsw": HNSW}, embedding_function=None
         )
         self._acrescentar(collection, chunks, vetores)
+
+    def chunks(self, colecao: str) -> list[Chunk]:
+        resultado = self._collection(colecao).get(include=["documents", "metadatas"])
+        return [_chunk(t, m) for t, m in zip(resultado["documents"], resultado["metadatas"], strict=True)]
+
+    def aplicar(self, colecao: str, diferenca: DiferencaIndice, vetores: Sequence[list[float]]) -> None:
+        collection = self._collection(colecao)
+        lote = self._cliente.get_max_batch_size()
+        # O `upsert` e o `update` do Chroma mesclam o metadado e não tiram a chave que sumiu
+        # (`ramos` vazio): o chunk que muda sai e volta, o atualizado com o vetor que já tinha.
+        regravar = diferenca.regravar_metadado
+        guardados: dict[str, list[float]] = {}
+        for i in range(0, len(regravar), lote):
+            ids = [c.id for c in regravar[i : i + lote]]
+            gravados = collection.get(ids=ids, include=["embeddings"])
+            guardados |= {id_: list(v) for id_, v in zip(gravados["ids"], gravados["embeddings"], strict=True)}
+        saem = [*diferenca.apagar, *(c.id for c in diferenca.substituir), *(c.id for c in regravar)]
+        for i in range(0, len(saem), lote):
+            collection.delete(ids=saem[i : i + lote])
+        entram = [*diferenca.precisa_de_embedding, *regravar]
+        todos = [*vetores, *(guardados[c.id] for c in regravar)]
+        self._acrescentar(collection, entram, todos)
 
     def _acrescentar(self, collection, chunks: Sequence[Chunk], vetores: Sequence[list[float]]) -> None:
         lote = self._cliente.get_max_batch_size()
@@ -72,6 +94,8 @@ class IndiceChroma:
         k: int,
         documentos: Sequence[int] | None = None,
         tipos: Sequence[TipoFonte] | None = None,
+        ramo: str | None = None,
+        em_andamento: bool | None = None,
     ) -> list[Trecho]:
         condicoes = []
         if documentos is not None:
@@ -82,6 +106,15 @@ class IndiceChroma:
             if not tipos:
                 return []
             condicoes.append({"tipo_fonte": {"$in": [t.value for t in tipos]}})
+        if ramo is not None:
+            # Arquivo, commit e PR têm `ramos` (SPEC-043); issue, mapa, linha do tempo,
+            # autoria e documento são do repositório e passam. O PR de bruto antigo, sem ramo, sai.
+            com_ramo = [t.value for t in TipoFonte if t.tem_ramo]
+            condicoes.append({"$or": [{"ramos": {"$contains": ramo}}, {"tipo_fonte": {"$nin": com_ramo}}]})
+        if em_andamento is not None:
+            # O `$ne` casa também a chave ausente: a collection anterior à SPEC-043
+            # fica toda estável até a reindexação, e a busca não volta vazia.
+            condicoes.append({"em_andamento": True} if em_andamento else {"em_andamento": {"$ne": True}})
         # O Chroma recusa `$and` com uma condição só.
         filtro = {"$and": condicoes} if len(condicoes) > 1 else (condicoes[0] if condicoes else None)
         resultado = self._collection(colecao).query(
@@ -125,6 +158,7 @@ def _metadados(chunk: Chunk) -> dict:
     metadados: dict = {}
     if chunk.repositorio:
         metadados |= {"owner": chunk.repositorio.owner, "repositorio": chunk.repositorio.nome}
+        metadados["em_andamento"] = chunk.em_andamento  # SPEC-043
     if chunk.documento_id is not None:
         metadados |= {
             "documento_id": chunk.documento_id,
@@ -169,6 +203,7 @@ def _chunk(texto: str, meta: dict) -> Chunk:
         blob=meta.get("blob", ""),
         ramos=tuple(meta.get("ramos", ())),
         ramo=meta.get("ramo_citado", ""),
+        em_andamento=meta.get("em_andamento", False),  # anteriores à SPEC-043 vêm sem
         autores=tuple(meta.get("autores", ())),  # anteriores à SPEC-008 vêm sem
         data=meta.get("data", ""),  # anteriores à SPEC-025 vêm sem
         documento_id=meta.get("documento_id"),

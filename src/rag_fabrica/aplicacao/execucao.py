@@ -108,9 +108,23 @@ def resultado_da_ingestao(resultado: ResultadoIngestao) -> dict[str, Any]:
         # Todos os ramos (SPEC-024): as pontas reproduzem o índice (RNF03).
         "ramos": {r.nome: r.sha for r in indexado.ramos},
         "ramo_padrao": next((r.nome for r in indexado.ramos if r.padrao), None),
+        # A regra do ADR-0027 (SPEC-043): a classe de cada ramo e quais ficaram fora.
+        "classe_dos_ramos": {r.nome: r.classe.value for r in indexado.ramos if r.classe},
+        "ramos_fora_do_indice": [r.nome for r in indexado.ramos if not r.no_indice],
+        "ramos_entraram": list(resultado.ramos_entraram),
+        "ramos_sairam": list(resultado.ramos_sairam),
         "blobs_distintos": resultado.blobs_distintos,
         "arquivos_por_classe": {c.value: n for c, n in resultado.arquivos_por_classe.items()},
         "chunks": sum(indexado.chunks_por_classe.values()),
         "textos_embeddados": resultado.textos_embeddados,
         "embedder": resultado.embedder,
+        # Sincronização incremental (SPEC-015, RF03): o que mudou no índice desde o SHA anterior.
+        "incremental": resultado.incremental,
+        "sha_anterior": resultado.sha_anterior,
+        "chunks_novos": resultado.chunks_novos,
+        "chunks_atualizados": resultado.chunks_atualizados,
+        "chunks_removidos": resultado.chunks_removidos,
+        "chunks_inalterados": resultado.chunks_inalterados,
+        "sem_mudancas": resultado.incremental
+        and not (resultado.chunks_novos or resultado.chunks_atualizados or resultado.chunks_removidos),
     }

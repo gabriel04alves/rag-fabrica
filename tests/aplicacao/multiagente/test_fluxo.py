@@ -15,9 +15,9 @@ from rag_fabrica.aplicacao.multiagente.prompts import (
 )
 from rag_fabrica.aplicacao.prompt import INSTRUCOES, INSTRUCOES_REESCRITA
 from rag_fabrica.aplicacao.responder import Responder
-from rag_fabrica.dominio import Geracao, Mensagem, OrigemAbstencao, Papel, PapelMensagem, Usuario
-from rag_fabrica.dominio.agentes import Esforco, ModoResposta, PapelAgente
-from rag_fabrica.portas import ModeloEscolhido
+from rag_fabrica.dominio import Geracao, MapaModelos, Mensagem, OrigemAbstencao, Papel, PapelMensagem, Usuario
+from rag_fabrica.dominio.agentes import ModoResposta, PapelAgente
+from rag_fabrica.portas import ProvedorIndisponivel
 from tests import fakes
 from tests.aplicacao.multiagente import mundo
 
@@ -40,7 +40,7 @@ def papel_das_instrucoes(instrucoes: str) -> str:
         return "revalidacao"
     if instrucoes == INSTRUCOES_REESCRITA:
         return "reescrita"
-    if instrucoes == INSTRUCOES:
+    if instrucoes.startswith(INSTRUCOES):  # com a política, as instruções crescem no fim (SPEC-017)
         return "simples"
     raise AssertionError(f"instrução desconhecida: {instrucoes[:60]}")
 
@@ -124,13 +124,18 @@ def mundo_indexado():
     return embedder, indice, catalogo, [repositorio]
 
 
-def _responder(mundo_indexado, respostas=None, teto=TETO_CHAMADAS, seletor=None, **perfil):
+def _responder(mundo_indexado, respostas=None, teto=TETO_CHAMADAS, modelos=None, fallback=True, **perfil):
+    """`modelos` é o mapa do perfil: papel → pares (gerador, `provedor:modelo`), na ordem de tentativa."""
     embedder, indice, catalogo, escopo = mundo_indexado
     gerador = GeradorDosPapeis(RESPOSTAS | (respostas or {}))
+    modelos = modelos or {}
+    mapa = MapaModelos.de({papel: [i for _, i in cadeia] for papel, cadeia in modelos.items()}) if modelos else None
+    geradores = {i: g for cadeia in modelos.values() for g, i in cadeia}
     caso = Responder(
         embedder, indice, gerador, catalogo, fakes.RelogioFalso(),
-        fakes.PerfisFalso(replace(fakes.PARAMETROS, **perfil)), fakes.PseudonimizadorFalso(),
-        modo=ModoResposta.MULTIAGENTE, seletor=seletor, teto_chamadas=teto,
+        fakes.PerfisFalso(replace(fakes.PARAMETROS, modelos=mapa, **perfil)), fakes.PseudonimizadorFalso(),
+        modo=ModoResposta.MULTIAGENTE, provedores=fakes.ProvedoresFalsos(geradores), teto_chamadas=teto,
+        fallback=fallback,
     )
     return caso, gerador, catalogo, escopo
 
@@ -285,22 +290,69 @@ def test_nunca_passa_do_teto_mesmo_com_tudo_acionado(mundo_indexado):
     assert resposta.texto == "ajustada [1]"
 
 
-def test_cada_papel_usa_o_modelo_do_seu_esforco(mundo_indexado):
-    embedder, indice, catalogo, escopo = mundo_indexado
+def _cadeia(*pares):
+    return [(g, f"prov:{m}") for g, m in pares]
+
+
+def test_cada_papel_usa_a_cadeia_do_seu_papel(mundo_indexado):
+    """SPEC-042: a escolha é por papel; o papel sem cadeia usa o modelo do perfil."""
     leve, medio, forte = (GeradorDosPapeis(RESPOSTAS) for _ in range(3))
-    seletor = fakes.SeletorFalso({
-        Esforco.LEVE: ModeloEscolhido(leve, "l", "groq:l"),
-        Esforco.MEDIO: ModeloEscolhido(medio, "m", "groq:m"),
-        Esforco.FORTE: ModeloEscolhido(forte, "f", "gemini:f"),
-    })
-    caso, padrao, _, _ = _responder(mundo_indexado, seletor=seletor)
+    modelos = {
+        PapelAgente.ORQUESTRADOR: _cadeia((leve, "l")),
+        PapelAgente.CODIGO: _cadeia((medio, "m")),
+        PapelAgente.PORQUE: _cadeia((medio, "m")),
+        PapelAgente.COMPOSITOR: _cadeia((forte, "f")),
+    }
+    caso, padrao, _, escopo = _responder(mundo_indexado, modelos=modelos)
 
     caso(USUARIO, "Por que o login usa JWT?", escopo)
 
-    assert padrao.chamadas == []
+    assert padrao.papeis == ["verificador"]
     assert leve.papeis == ["orquestrador"]
-    assert sorted(medio.papeis) == ["codigo", "porque", "verificador"]
+    assert sorted(medio.papeis) == ["codigo", "porque"]
     assert forte.papeis == ["compositor"]
+
+
+SOBRECARGA = ProvedorIndisponivel("prov respondeu 503 ao gerar com f")
+
+
+def test_sobrecarga_passa_ao_proximo_da_cadeia_e_registra_quem_respondeu(mundo_indexado):
+    caido = GeradorDosPapeis(RESPOSTAS | {"compositor": SOBRECARGA})
+    reserva = GeradorDosPapeis(RESPOSTAS)
+    modelos = {PapelAgente.COMPOSITOR: _cadeia((caido, "f"), (reserva, "r"))}
+    caso, _, catalogo, escopo = _responder(mundo_indexado, modelos=modelos)
+
+    resposta = caso(USUARIO, "Por que o login usa JWT?", escopo)
+
+    assert reserva.papeis == ["compositor"] and resposta.fontes
+    etapas = [(e.papel, e.modelo, e.situacao.value) for e in catalogo.consultas[-1].etapas]
+    assert (PapelAgente.COMPOSITOR, "prov:f", "sobrecarga") in etapas
+    assert (PapelAgente.COMPOSITOR, "prov:r", "ok") in etapas
+
+
+@pytest.mark.parametrize("papel", ["orquestrador", "compositor", "verificador"])
+def test_sem_fallback_a_sobrecarga_propaga_sem_trocar_de_modelo(mundo_indexado, papel):
+    """Modo avaliação (RF19): nem o próximo da cadeia nem o modo simples por falha respondem."""
+    caido = GeradorDosPapeis(RESPOSTAS | {papel: SOBRECARGA})
+    reserva = GeradorDosPapeis(RESPOSTAS)
+    modelos = {PapelAgente(papel): _cadeia((caido, "f"), (reserva, "r"))}
+    caso, padrao, _, escopo = _responder(mundo_indexado, {papel: SOBRECARGA}, modelos=modelos, fallback=False)
+
+    with pytest.raises(ProvedorIndisponivel):
+        caso(USUARIO, "Por que o login usa JWT?", escopo)
+
+    assert reserva.papeis == [] and "simples" not in padrao.papeis
+
+
+def test_sem_fallback_especialistas_sobrecarregados_nao_caem_no_modo_simples(mundo_indexado):
+    caso, gerador, _, escopo = _responder(
+        mundo_indexado, {"codigo": SOBRECARGA, "porque": SOBRECARGA}, fallback=False
+    )
+
+    with pytest.raises(ProvedorIndisponivel):
+        caso(USUARIO, "Por que o login usa JWT?", escopo)
+
+    assert "simples" not in gerador.papeis
 
 
 def test_instrucoes_de_todos_os_papeis_pedem_portugues(mundo_indexado):

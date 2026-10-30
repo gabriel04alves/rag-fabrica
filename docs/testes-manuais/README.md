@@ -13,6 +13,8 @@ Um arquivo por spec, com os passos, o que conferir e o resultado. Ao executar, p
 | SPEC-029 | Progresso do `rag-worker ingerir` no terminal | 2026-10-20 | [029-progresso-indexacao.md](029-progresso-indexacao.md) |
 | SPEC-008 | "Quem trabalhou em X?" confere com o `git log` | 2026-10-20 | [008-autoria.md](008-autoria.md) |
 | SPEC-039 | Modo multiagente no app com modelos gratuitos: seis perguntas, registro e impressão do humano | 2026-10-25 | [039-modo-multiagente.md](039-modo-multiagente.md) |
+| SPEC-043 | Ramos no índice: estimativa, reindexação, página de repositórios e quatro perguntas nos dois modos | pendente | [043-ramos.md](043-ramos.md) |
+| SPEC-015 | Commit novo aparece no índice depois do "Sincronizar agora", com só os chunks novos | 2026-10-30 | [015-sincronizacao.md](015-sincronizacao.md) |
 
 ## Feitos
 

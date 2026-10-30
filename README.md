@@ -110,7 +110,7 @@ O volume nomeado é de propósito: o SQLite em modo WAL precisa de lock comparti
 ```sh
 uv sync                                          # Python 3.13 e dependências do uv.lock
 cp .env.example .env                             # GEMINI_API_KEY, GEMINI_MODELO_GERADOR, GITHUB_TOKEN, GITHUB_ORG, RAG_SAL_PSEUDONIMO e o login
-uv run rag-worker executar                       # worker: consome a fila de jobs (inventário e ingestão)
+uv run rag-worker executar                       # worker: consome a fila de jobs (inventário e ingestão) e dispara a sincronização agendada
 uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]  # ingere um repositório direto, sem a fila; --estimar só conta o custo
 uv run streamlit run src/rag_fabrica/app/servidor.py  # chat e páginas de admin, pelo lançador do login
 uv run pytest                                    # testes, sem rede

@@ -8,6 +8,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 
 from rag_fabrica.dominio import (
+    AgendaSincronizacao,
     Arquivo,
     Captura,
     ClasseAtivo,
@@ -32,6 +33,7 @@ from rag_fabrica.dominio import (
     Parte,
     Perfil,
     Projeto,
+    ProvedorGeracao,
     Ramo,
     Repositorio,
     RepositorioIndexado,
@@ -40,6 +42,7 @@ from rag_fabrica.dominio import (
     Trecho,
     UsuarioCadastrado,
 )
+from rag_fabrica.portas import ModeloEscolhido
 
 REPO = Repositorio("fabrica-ifc", "portal")
 
@@ -95,6 +98,10 @@ RAMOS = [
 ]
 
 
+def _blob(caminho: str, conteudo: str) -> str:
+    return "blob-" + hashlib.sha1(f"{caminho}\0{conteudo}".encode()).hexdigest()
+
+
 def versoes(por_ramo: dict[str, dict[str, str]]) -> list[Arquivo]:
     """Os pares caminho e conteúdo de cada ramo, juntos como o `ColetorGit` junta."""
     ramos_da_versao: dict[tuple[str, str], list[str]] = {}
@@ -102,7 +109,7 @@ def versoes(por_ramo: dict[str, dict[str, str]]) -> list[Arquivo]:
         for caminho, conteudo in arquivos.items():
             ramos_da_versao.setdefault((caminho, conteudo), []).append(ramo)
     return [
-        Arquivo(c, t, "blob-" + hashlib.sha1(f"{c}\0{t}".encode()).hexdigest(), tuple(r))
+        Arquivo(c, t, _blob(c, t), tuple(r))
         for (c, t), r in sorted(ramos_da_versao.items())
     ]
 
@@ -129,7 +136,7 @@ class ColetorFalso:
     def capturar(self, repositorio: Repositorio, atualizar: bool = True) -> Captura:
         self.atualizacoes.append(atualizar)
         if self.por_ramo is None:
-            arquivos = [Arquivo(c, t) for c, t in self.arquivos.items()]
+            arquivos = [Arquivo(c, t, _blob(c, t)) for c, t in self.arquivos.items()]
             sha = self.sha
         else:
             arquivos = versoes(self.por_ramo)
@@ -190,12 +197,29 @@ class EmbedderFalso:
 class IndiceFalso:
     def __init__(self):
         self.colecoes: dict[str, list[tuple[Chunk, list[float]]]] = {}
+        self.aplicacoes: list = []  # (colecao, diferenca) de cada `aplicar`
 
     def substituir(self, colecao, chunks, vetores) -> None:
         self.colecoes[colecao] = list(zip(chunks, vetores, strict=True))
 
     def configuracao(self, colecao) -> dict:
         return {"hnsw": {"space": "cosine"}}
+
+    def chunks(self, colecao) -> list[Chunk]:
+        if colecao not in self.colecoes:
+            raise LookupError(f"Collection inexistente: {colecao}")
+        return [c for c, _ in self.colecoes[colecao]]
+
+    def aplicar(self, colecao, diferenca, vetores) -> None:
+        self.aplicacoes.append((colecao, diferenca))
+        atuais = dict((c.id, (c, v)) for c, v in self.colecoes[colecao])
+        for id_ in diferenca.apagar:
+            atuais.pop(id_, None)
+        for chunk, vetor in zip(diferenca.precisa_de_embedding, vetores, strict=True):
+            atuais[chunk.id] = (chunk, vetor)
+        for chunk in diferenca.regravar_metadado:
+            atuais[chunk.id] = (chunk, atuais[chunk.id][1])
+        self.colecoes[colecao] = list(atuais.values())
 
     def remover(self, colecao) -> None:
         self.colecoes.pop(colecao, None)
@@ -215,12 +239,14 @@ class IndiceFalso:
         chunks = [c for c, _ in self.colecoes.get(colecao, []) if c.tipo_fonte is tipo]
         return sorted(chunks, key=lambda c: c.linha_inicial)
 
-    def buscar(self, colecao, vetor, k, documentos=None, tipos=None) -> list[Trecho]:
+    def buscar(self, colecao, vetor, k, documentos=None, tipos=None, ramo=None, em_andamento=None) -> list[Trecho]:
         trechos = [
             Trecho(c, 1.0 - sum(a * b for a, b in zip(v, vetor, strict=True)))
             for c, v in self.colecoes.get(colecao, [])
             if (documentos is None or c.documento_id in documentos)
             and (tipos is None or c.tipo_fonte in tipos)
+            and (ramo is None or not c.tipo_fonte.tem_ramo or ramo in c.ramos)
+            and (em_andamento is None or c.em_andamento is em_andamento)
         ]
         return sorted(trechos, key=lambda t: t.distancia)[:k]
 
@@ -453,6 +479,9 @@ class PerfisFalso:
         self.versoes.append(perfil)
         return perfil
 
+    def obter(self, versao: int) -> Perfil | None:
+        return next((p for p in self.versoes if p.versao == versao), None)
+
     def listar(self) -> list[Perfil]:
         return list(self.versoes)
 
@@ -650,14 +679,25 @@ class ExtratorFalso:
         return [Parte(1, texto)]
 
 
-class SeletorFalso:
-    """O mapa esforço → modelo; o nível ausente usa o modelo do perfil."""
+class ProvedoresFalsos:
+    """Um gerador por `provedor:modelo`; o provedor sem chave é recusado como no adaptador."""
 
-    def __init__(self, escolhas: dict | None = None):
-        self.escolhas = escolhas or {}
+    def __init__(self, geradores: dict | None = None, sem_chave: dict[str, str] | None = None):
+        self.geradores = geradores or {}
+        self.sem_chave = sem_chave or {}  # provedor → variável que falta
 
-    def para(self, esforco):
-        return self.escolhas.get(esforco)
+    def disponiveis(self):
+        nomes = dict.fromkeys(i.partition(":")[0] for i in self.geradores)
+        configurados = [ProvedorGeracao(n, f"{n.upper()}_API_KEY", True) for n in nomes if n not in self.sem_chave]
+        return configurados + [ProvedorGeracao(n, v, False) for n, v in self.sem_chave.items()]
+
+    def modelo(self, identificador: str):
+        provedor, _, modelo = identificador.partition(":")
+        if provedor in self.sem_chave:
+            raise ValueError(f"Defina {self.sem_chave[provedor]} no .env para usar o provedor {provedor}")
+        if identificador not in self.geradores:
+            raise ValueError(f"Provedor de geração desconhecido: {provedor!r}")
+        return ModeloEscolhido(self.geradores[identificador], modelo, identificador)
 
 
 class ObservadorFalso:
@@ -671,3 +711,17 @@ class ObservadorFalso:
         self.eventos.append(evento)
         if self.erro:
             raise self.erro
+
+
+class AgendaFalsa:
+    def __init__(self, agenda: AgendaSincronizacao | None = None):
+        self.agenda = agenda or AgendaSincronizacao()
+
+    def obter(self) -> AgendaSincronizacao:
+        return self.agenda
+
+    def salvar(self, agenda: AgendaSincronizacao) -> None:
+        self.agenda = agenda
+
+    def registrar_execucao(self, quando: datetime) -> None:
+        self.agenda = replace(self.agenda, ultima_em=quando)

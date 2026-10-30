@@ -8,15 +8,18 @@ import json
 import sqlite3
 from collections.abc import Sequence
 from contextlib import closing
+from dataclasses import replace
 from datetime import UTC, datetime
 from importlib import resources
 from pathlib import Path
 from typing import Any
 
 from rag_fabrica.dominio import (
+    AgendaSincronizacao,
     Atividade,
     Chunk,
     ClasseAtivo,
+    ClasseRamo,
     Consentimento,
     Consulta,
     ConsultaRegistrada,
@@ -27,6 +30,7 @@ from rag_fabrica.dominio import (
     Fonte,
     FormatoDocumento,
     Job,
+    MapaModelos,
     Mensagem,
     OrigemAbstencao,
     Papel,
@@ -104,6 +108,12 @@ def _ramo(linha: sqlite3.Row) -> Ramo:
     return Ramo(linha["nome"], datetime.fromisoformat(linha["ultimo_commit"]), bool(linha["padrao"]), linha["sha"])
 
 
+def _ramo_indexado(linha: sqlite3.Row) -> Ramo:
+    """O ramo da última ingestão; o registrado antes da SPEC-043 vem sem classe."""
+    classe = ClasseRamo(linha["classe"]) if linha["classe"] else None
+    return replace(_ramo(linha), classe=classe, no_indice=bool(linha["no_indice"]))
+
+
 def _atividades_json(atividades: dict[str, Atividade]) -> str:
     return json.dumps(
         {p: {"commits": a.commits, "contribuidores": a.contribuidores} for p, a in atividades.items()}
@@ -140,9 +150,17 @@ class CatalogoSqlite(_Banco):
             repositorio_id = _id_repositorio(conexao, indexado.repositorio)
             conexao.execute("DELETE FROM repositorios_ramos WHERE repositorio_id = ?", (repositorio_id,))
             conexao.executemany(
-                "INSERT INTO repositorios_ramos VALUES (?, ?, ?, ?, ?)",
+                "INSERT INTO repositorios_ramos VALUES (?, ?, ?, ?, ?, ?, ?)",
                 [
-                    (repositorio_id, r.nome, r.sha, r.ultimo_commit.isoformat(), int(r.padrao))
+                    (
+                        repositorio_id,
+                        r.nome,
+                        r.sha,
+                        r.ultimo_commit.isoformat(),
+                        int(r.padrao),
+                        r.classe.value if r.classe else None,
+                        int(r.no_indice),
+                    )
                     for r in indexado.ramos
                 ],
             )
@@ -155,7 +173,7 @@ class CatalogoSqlite(_Banco):
             ).fetchall()
             ramos: dict[int, list[Ramo]] = {}
             for ramo in conexao.execute("SELECT * FROM repositorios_ramos ORDER BY rowid"):
-                ramos.setdefault(ramo["repositorio_id"], []).append(_ramo(ramo))
+                ramos.setdefault(ramo["repositorio_id"], []).append(_ramo_indexado(ramo))
         return [
             RepositorioIndexado(
                 repositorio=Repositorio(linha["owner"], linha["nome"]),
@@ -247,8 +265,8 @@ class CatalogoSqlite(_Banco):
                      tokens_entrada, tokens_saida, erro, abstencao, projeto_id, projeto,
                      conversa_id, pergunta_reescrita, origem_abstencao,
                      embedder_revisao, embedder_dimensao, modo, plano, veredito, chamadas,
-                     instrucoes_hash, marcas_gerais)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     instrucoes_hash, marcas_gerais, ramo, ramo_situacao)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     consulta.criada_em.isoformat(),
@@ -280,6 +298,8 @@ class CatalogoSqlite(_Banco):
                     consulta.chamadas,
                     consulta.instrucoes_hash,
                     consulta.marcas_gerais,
+                    consulta.ramo,
+                    consulta.ramo_situacao,
                 ),
             )
             conexao.executemany(
@@ -491,18 +511,25 @@ class PerfisSqlite(_Banco):
         with closing(self._conectar()) as conexao, conexao:
             cursor = conexao.execute(
                 """
-                INSERT INTO perfis (versao, modelo, temperatura, top_k, limiar, criado_em)
-                VALUES ((SELECT COALESCE(MAX(versao), 0) + 1 FROM perfis), ?, ?, ?, ?, ?)
+                INSERT INTO perfis (versao, modelo, temperatura, top_k, limiar, modelos, politica, criado_em)
+                VALUES ((SELECT COALESCE(MAX(versao), 0) + 1 FROM perfis), ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     parametros.modelo,
                     parametros.temperatura,
                     parametros.top_k,
                     parametros.limiar,
+                    json.dumps(parametros.modelos.como_dict()) if parametros.modelos is not None else None,
+                    parametros.politica,
                     criado_em.isoformat(),
                 ),
             )
             return Perfil(cursor.lastrowid, parametros, criado_em)
+
+    def obter(self, versao: int) -> Perfil | None:
+        with closing(self._conectar()) as conexao:
+            linha = conexao.execute("SELECT * FROM perfis WHERE versao = ?", (versao,)).fetchone()
+        return self._perfil(linha) if linha else None
 
     def listar(self) -> list[Perfil]:
         with closing(self._conectar()) as conexao:
@@ -518,9 +545,47 @@ class PerfisSqlite(_Banco):
                 temperatura=linha["temperatura"],
                 top_k=linha["top_k"],
                 limiar=linha["limiar"],
+                modelos=MapaModelos.de_dict(json.loads(linha["modelos"])) if linha["modelos"] is not None else None,
+                politica=linha["politica"],
             ),
             criado_em=datetime.fromisoformat(linha["criado_em"]),
         )
+
+
+class AgendaSqlite(_Banco):
+    """A tabela `agenda_sincronizacao`, de uma linha só (SPEC-015)."""
+
+    def obter(self) -> AgendaSincronizacao:
+        with closing(self._conectar()) as conexao:
+            linha = conexao.execute("SELECT * FROM agenda_sincronizacao WHERE id = 1").fetchone()
+        return AgendaSincronizacao(
+            ativa=bool(linha["ativa"]),
+            intervalo_horas=linha["intervalo_horas"],
+            ultima_em=_data(linha["ultima_em"]),
+            alterada_por=linha["alterada_por"],
+            alterada_em=_data(linha["alterada_em"]),
+        )
+
+    def salvar(self, agenda: AgendaSincronizacao) -> None:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute(
+                """
+                UPDATE agenda_sincronizacao
+                SET ativa = ?, intervalo_horas = ?, ultima_em = ?, alterada_por = ?, alterada_em = ?
+                WHERE id = 1
+                """,
+                (
+                    int(agenda.ativa),
+                    agenda.intervalo_horas,
+                    _iso(agenda.ultima_em),
+                    agenda.alterada_por,
+                    _iso(agenda.alterada_em),
+                ),
+            )
+
+    def registrar_execucao(self, quando: datetime) -> None:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute("UPDATE agenda_sincronizacao SET ultima_em = ? WHERE id = 1", (quando.isoformat(),))
 
 
 class UsuariosSqlite(_Banco):
@@ -770,6 +835,7 @@ def _resposta_json(resposta: Resposta) -> str:
                     "ramo": f.ramo,
                     "autores": list(f.autores),
                     "data": f.data,
+                    "em_andamento": f.em_andamento,
                 }
                 | _do_documento(f)
                 for f in resposta.fontes
@@ -793,6 +859,7 @@ def _resposta(texto: str) -> Resposta:
             ramo=f["ramo"],
             autores=tuple(f.get("autores", ())),
             data=f.get("data", ""),  # as mensagens de antes da SPEC-025 não têm
+            em_andamento=f.get("em_andamento", False),  # nem as de antes da SPEC-043
             documento_id=f.get("documento_id"),
             documento=f.get("documento", ""),
             parte=f.get("parte", 0),

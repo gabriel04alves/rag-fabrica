@@ -74,8 +74,9 @@ def verificar(
             esforco=ESFORCO_POR_PAPEL[PapelAgente.VERIFICADOR],
             trechos=len(numerados),
         )
-    except Exception:
+    except Exception as erro:
         # Falha ou orçamento esgotado, já na etapa: a resposta sai como veio.
+        chamadas.propagar_sobrecarga(erro)
         return Verificacao(resposta, SituacaoVeredito.NAO_VERIFICADA)
     try:
         veredito = Veredito.de_json(geracao.texto)
@@ -116,7 +117,8 @@ def _revalidar(
             esforco=ESFORCO_POR_PAPEL[PapelAgente.REVALIDACAO],
             trechos=len(novos),
         )
-    except Exception:
+    except Exception as erro:
+        chamadas.propagar_sobrecarga(erro)
         return verificacao
     texto = geracao.texto.strip()
     if not texto:

@@ -60,7 +60,7 @@ uv sync                                          # instala dependências
 uv run pytest                                    # testes, sem rede (CI)
 uv run pytest -m integracao                      # testes que chamam a Gemini API ou carregam os pesos dos embedders locais
 uv run lint-imports                              # fronteiras da arquitetura
-uv run rag-worker executar [--uma-vez]           # worker: consome a fila jobs
+uv run rag-worker executar [--uma-vez]           # worker: consome a fila jobs e, a cada volta, enfileira a sincronização se a agenda venceu
 uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]  # worker: ingere um repositório, sem a fila, com o progresso no stderr; --reprocessar lê só o disco; --estimar só conta o custo
 uv run rag-worker reindexar                      # worker: refaz da camada bruta todos os repositórios e documentos com o embedder de RAG_EMBEDDER
 uv run streamlit run src/rag_fabrica/app/servidor.py  # app, pelo lançador que entrega o login ao Streamlit; sem Google, RAG_LOGIN=local no .env

@@ -31,7 +31,7 @@ O tema não tem tamanho de fonte só para a barra lateral (`baseFontSize` vale p
 
 | Menu | Páginas, nesta ordem |
 | --- | --- |
-| No chat | Legenda "Configurações" com as cinco páginas à vista (Repositórios, Projetos, Documentos, Usuários, Painel) e o interruptor "Modo desenvolvedor", só para admin; divisor; "Nova conversa", a busca e as conversas; divisor; a conta |
+| No chat | Legenda "Configurações" com as sete páginas à vista (Repositórios, Projetos, Documentos, Usuários, Modelos, Resposta, Painel) e o interruptor "Modo desenvolvedor", só para admin; divisor; "Nova conversa", a busca e as conversas; divisor; a conta |
 | Nas outras páginas | "Voltar ao chat" no topo; divisor; Configurações, só para admin, com a página aberta destacada; divisor; a conta |
 
 A navegação fica na barra lateral, como nas interfaces de chat conhecidas. Quando a barra muda, só o meio muda, e a ordem acompanha a página: no chat, as conversas; fora dele, "Voltar ao chat" vem primeiro. As Configurações ficam à vista, em `st.page_link`, sem menu recolhido: o link da página aberta já sai destacado, o que diz onde se está. Na tela, essas páginas se chamam "Configurações › Projetos"; no código e nos documentos, seguem como páginas de admin, pelo papel que as abre. O `st.navigation` usa `position="hidden"`; as Configurações vêm de `interface.configuracoes` e a conta é um `st.menu_button` com o nome da pessoa (Perfil e, com login Google, Sair), em `interface.menu_da_conta`. O chat desenha a barra, e o `main.py` a das outras páginas, sempre antes de qualquer `st.stop()`, que descartaria o que viesse depois. A lista de conversas tem altura fixa com rolagem, menor para o admin (280 px, contra 420 px), para a conta ficar à vista. No modo local não há Sair.
@@ -49,7 +49,7 @@ No modo local, uma legenda com o selo laranja "Modo local" fica no topo de toda 
 | Conversa | Chat | centrada | Barra lateral: "Nova conversa", a busca por título e projeto, as conversas da mais recente, sob Hoje, Ontem, Últimos 7 dias e Mais antigas, uma linha por conversa (botão `width="content"`, `wrap=False`, rótulo em `:small[...]` e o título inteiro na dica), e a conta no fim. Corpo: título; na conversa nova, Projeto e Repositórios, a orientação ou o estado vazio; na aberta, a legenda do escopo fixo; as mensagens, com os avatares `person` e `smart_toy` no tom do tema (o padrão é vermelho e laranja), e as fontes num expander "Fontes (n)" recolhido; a caixa de pergunta no rodapé |
 | Depurador | Coluna à direita do chat, com o modo desenvolvedor ligado | larga | Subtítulo "Depurador"; o seletor da pergunta (as 10 mais recentes da conversa nesta sessão); um `st.status` compacto com o resumo do fim e, dentro dele, a linha do tempo de passos (`type="step"`): buscas com os trechos e as distâncias, chamadas com o modelo, a situação, os tokens e a latência, e abas Saída, Entrada e Instruções com o texto bruto em `st.code`; o passo com falha fica com o estado de erro. Durante a pergunta, os passos aparecem conforme chegam, sob ":shimmer[Respondendo]" |
 | Leitura | Perfil, Documento, Entrar, Sem acesso, Termo | centrada | Título, legenda de contexto, conteúdo num cartão e a ação no fim |
-| Gestão | Repositórios, Projetos, Documentos, Usuários | larga quando a tabela tem mais colunas do que cabem na centrada (Repositórios, Documentos); centrada nas outras | Título, legenda de uma linha, ações da página, tabela-resumo, seletor do item e cartão do item |
+| Gestão | Repositórios, Projetos, Documentos, Usuários, Modelos, Resposta | larga quando a tabela tem mais colunas do que cabem na centrada (Repositórios, Documentos); centrada nas outras | Título, legenda de uma linha, ações da página, tabela-resumo, seletor do item e cartão do item |
 | Acompanhamento | Painel | larga | Período, métricas em colunas iguais, gráficos lado a lado com a mesma altura e a tabela de detalhe. O gráfico por dia é um `st.altair_chart` com o eixo em dd/mm: o do `st.bar_chart` sai em inglês ("Wed 23") |
 
 O cartão do item de gestão segue sempre a mesma ordem:
@@ -66,10 +66,13 @@ A tabela fica em cima porque responde "o que existe e em que estado"; o cartão,
 
 | Funcionalidade | Página | Observação |
 | --- | --- | --- |
-| Levantar a organização, ingerir, reingerir, reindexar, pausar, remover, progresso e pedidos ao worker | Repositórios | Uma tabela com toda a organização e a situação no índice; "Ingerir selecionados" no topo e "Reingerir" no cartão são as ações principais. As métricas do levantamento por período ficam no CSV |
+| Levantar a organização, ingerir, sincronizar, reindexar, pausar, remover, progresso e pedidos ao worker | Repositórios | Uma tabela com toda a organização e a situação no índice; "Ingerir selecionados" no topo e "Sincronizar" no cartão são as ações principais. As métricas do levantamento por período ficam no CSV |
+| Agenda da sincronização, "Sincronizar agora" e as últimas sincronizações | Sincronização | Interruptor e frequência gravam ao mudar; mostra a última e a próxima execução e, por sincronização, quantos chunks entraram, mudaram e saíram (SPEC-015) |
 | Criar, renomear, compor (repositórios e documentos), acesso e remover projeto | Projetos | Documentos e repositórios se escolhem do mesmo jeito: multiselect que grava ao mudar |
 | Enviar, editar, versão nova, reenfileirar e remover documento | Documentos | O envio pede o projeto; vínculos com outros projetos ficam no cartão do documento e no do projeto |
 | Contas, papéis e ativação | Usuários | |
+| Modelo e cadeia de fallback de cada papel, versão nova do perfil | Modelos | Um formulário com um campo por papel e o botão "Salvar como versão N"; a tabela dos provedores diz se cada chave existe, nunca o valor (SPEC-026) |
+| Temperatura, top-k por collection, limiar de abstenção e política de resposta, versão nova do perfil | Resposta | Um formulário com `st.number_input` para os três números, `st.text_area` (até 2.000 caracteres) para a política e o botão "Salvar como versão N"; no topo, a tabela dos provedores (se a chave existe, nunca o valor) e o modelo do perfil só para leitura, com o link para Modelos. A legenda diz que as regras fixas prevalecem sobre a política. O nome "Resposta" evita a colisão com a legenda "Configurações" (SPEC-017) |
 | Uso, avaliações e consultas sem resposta | Painel | |
 
 ## Títulos e textos
@@ -85,7 +88,7 @@ A tabela fica em cima porque responde "o que existe e em que estado"; o cartão,
 | Termo | Uso na tela |
 | --- | --- |
 | ingerir | A primeira coleta e indexação de um repositório |
-| reingerir | Buscar o remoto de novo e refazer a ingestão; antes, "sincronizar" |
+| sincronizar | Buscar o remoto e embeddar só o que mudou; antes da SPEC-015, "reingerir" refazia a ingestão inteira |
 | reindexar | Refazer o índice só com o que já está em disco |
 | remover | Tirar do índice ou desfazer o projeto; nunca "excluir" ou "apagar" |
 | pedido | O job na fila: "Pedido gravado", "Pedidos ao worker" |
@@ -105,7 +108,7 @@ Material Symbols, sempre com texto ao lado. O mapa fica em `interface.ICONES`.
 | salvar | `save` | enviar arquivo | `upload_file` |
 | renomear | `edit` | ingerir | `upload` |
 | remover | `delete` | vincular | `link` |
-| reingerir | `sync` | acesso | `lock` |
+| sincronizar | `sync` | acesso | `lock` |
 | reindexar, tentar de novo | `refresh` | sucesso (toast) | `check` |
 | pausar / retomar | `pause` / `play_arrow` | pedido na fila (toast) | `schedule` |
 | erro | `error` | sem dados | `inbox` |

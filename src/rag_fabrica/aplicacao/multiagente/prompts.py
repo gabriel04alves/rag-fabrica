@@ -7,7 +7,7 @@ hash de todas as instruções vai para o registro de cada consulta (RNF03).
 
 from collections.abc import Mapping, Sequence
 
-from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO, bloco_trecho, escapar
+from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO, bloco_trecho, escapar, nota_do_ramo
 from rag_fabrica.dominio import Documento, RepositorioIndexado, Trecho
 from rag_fabrica.dominio.agentes import MARCA_GERAL, Estilo, PapelAgente, Risco
 
@@ -129,14 +129,16 @@ def montar_especialista(
     ramos_padrao: Mapping[str, str],
     risco: Risco = Risco.NENHUM,
     autores_de_outros: Sequence[str] = (),
+    ramo: str | None = None,
 ) -> str:
-    """Os trechos do especialista com os números globais, a nota do plano e a subpergunta."""
+    """Os trechos do especialista com os números globais, as notas e a subpergunta."""
     blocos = "\n".join(bloco_trecho(n, trecho, ramos_padrao) for n, trecho in numerados)
     conteudo = f"<trechos>\n{blocos}\n</trechos>\n\n"
     if autores_de_outros:
         conteudo += f"<autores_de_outros>{escapar(', '.join(autores_de_outros), 'autores_de_outros')}</autores_de_outros>\n\n"
     if risco in _NOTA_RISCO:
         conteudo += f"Nota do plano: {_NOTA_RISCO[risco]}\n"
+    conteudo += nota_do_ramo(ramo)
     return conteudo + f"Subpergunta: {escapar(subpergunta, 'trechos')}\n"
 
 
@@ -237,6 +239,7 @@ def montar_composicao(
     ramos_padrao: Mapping[str, str],
     mapa: Sequence[tuple[int, Trecho]] = (),
     segredo_na_pergunta: bool = False,
+    ramo: str | None = None,
 ) -> str:
     """As análises e os rótulos das fontes; o mapa inteiro só quando o plano pediu."""
     blocos = "\n".join(
@@ -249,6 +252,7 @@ def montar_composicao(
         conteudo += f"<mapa>\n{trechos}\n</mapa>\n\n"
     if segredo_na_pergunta:
         conteudo += _ALERTA_SEGREDO
+    conteudo += nota_do_ramo(ramo)
     return conteudo + f"Pergunta: {escapar(pergunta, 'partes')}\n"
 
 

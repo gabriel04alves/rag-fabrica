@@ -10,8 +10,9 @@ composição escolheu pela flag `MODO_MULTIAGENTE` (SPEC-039):
 
 Com histórico, a primeira chamada reescreve a pergunta como autônoma para a
 busca (RF06). Sem histórico, como na avaliação, não há reescrita.
-Modelo, temperatura, top-k e limiar vêm da versão ativa do perfil, lida a
-cada pergunta (SPEC-006). Os documentos do projeto entram no escopo ao lado dos
+Modelo, temperatura, top-k, limiar e o mapa de modelos por papel vêm da versão
+ativa do perfil, lida uma vez por pergunta (SPEC-006, SPEC-026); a rodada de
+avaliação fixa a versão. Os documentos do projeto entram no escopo ao lado dos
 repositórios, buscados na collection de documentos com o filtro (SPEC-016).
 """
 
@@ -22,6 +23,19 @@ from rag_fabrica.aplicacao.chamadas import Chamadas
 from rag_fabrica.aplicacao.multiagente.ferramentas import Ferramentas
 from rag_fabrica.aplicacao.multiagente.fluxo import TETO_CHAMADAS, EstrategiaMultiagente
 from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA, montar_reescrita
+from rag_fabrica.aplicacao.ramos import (
+    aviso_em_outros,
+    aviso_falta_em,
+    aviso_fora_do_indice,
+    aviso_inexistente,
+    aviso_sem_conteudo,
+    catalogo_de_ramos,
+    fora_do_indice,
+    nota_em_andamento,
+    ramos_com_conteudo,
+    reconhecer,
+    sem_o_ramo,
+)
 from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.aplicacao.simples import (
     RESPOSTA_SEM_TRECHOS,
@@ -35,6 +49,7 @@ from rag_fabrica.dominio import (
     Consulta,
     Documento,
     Mensagem,
+    OrigemAbstencao,
     Perfil,
     Projeto,
     RepositorioIndexado,
@@ -45,7 +60,9 @@ from rag_fabrica.dominio import (
 from rag_fabrica.dominio.agentes import Esforco, ModoResposta, PapelAgente, contar_marcas_gerais
 from rag_fabrica.dominio.autoria import SEM_CONTA
 from rag_fabrica.dominio.depuracao import TipoEvento
+from rag_fabrica.dominio.ramos import RamoReconhecido, SituacaoRamo, sem_ramo_no_texto
 from rag_fabrica.portas import (
+    CadeiaModelos,
     Catalogo,
     Embedder,
     Gerador,
@@ -53,9 +70,9 @@ from rag_fabrica.portas import (
     ModeloEscolhido,
     Observador,
     Perfis,
+    ProvedoresGeracao,
     Pseudonimizador,
     Relogio,
-    SeletorModelos,
 )
 
 __all__ = ["RESPOSTA_SEM_TRECHOS", "Responder", "em_ordem_cronologica", "juntar_trechos"]
@@ -78,8 +95,9 @@ class Responder:
         perfis: Perfis,
         pseudonimizador: Pseudonimizador,
         modo: ModoResposta = ModoResposta.SIMPLES,
-        seletor: SeletorModelos | None = None,
+        provedores: ProvedoresGeracao | None = None,
         teto_chamadas: int = TETO_CHAMADAS,
+        fallback: bool = True,
     ):
         self._embedder = embedder
         self._indice = indice
@@ -89,10 +107,11 @@ class Responder:
         self._perfis = perfis
         self._pseudonimizador = pseudonimizador
         self._modo = modo
-        self._seletor = seletor
+        self._provedores = provedores
         self._teto = teto_chamadas
+        self._fallback = fallback  # desligado no modo avaliação (RF19, ADR-0028)
         self._simples = EstrategiaSimples(embedder, indice)
-        self._multiagente = EstrategiaMultiagente(Ferramentas(embedder, indice), self._simples, seletor)
+        self._multiagente = EstrategiaMultiagente(Ferramentas(embedder, indice), self._simples)
 
     def __call__(
         self,
@@ -104,19 +123,28 @@ class Responder:
         conversa_id: int | None = None,
         documentos: Sequence[Documento] = (),
         observador: Observador | None = None,
+        versao_perfil: int | None = None,
     ) -> Resposta:
         """`documentos` são os do projeto; os ainda não indexados ficam de fora.
 
         Com `observador`, o modo desenvolvedor acompanha cada passo; a resposta e o
         registro não mudam. Quem confere que só o admin o usa é o `Perguntar` (RF11).
+        Com `versao_perfil`, a pergunta usa aquela versão, e não a ativa, como a
+        rodada de avaliação (RF19, SPEC-026).
         """
         if not escopo:
             raise ValueError("O escopo precisa de ao menos um repositório")
         documentos = [d for d in documentos if d.indexado]
         self._exigir_mesmo_embedder(escopo, documentos)
-        perfil = self._perfis.ativo()
-        if perfil is None:
-            raise RuntimeError("Nenhuma versão do perfil: a composição semeia a primeira")
+        # Uma leitura só: uma versão criada no meio da pergunta não mistura dois mapas (RNF03).
+        if versao_perfil is not None:
+            perfil = self._perfis.obter(versao_perfil)
+            if perfil is None:
+                raise ValueError(f"A versão {versao_perfil} do perfil não existe")
+        else:
+            perfil = self._perfis.ativo()
+            if perfil is None:
+                raise RuntimeError("Nenhuma versão do perfil: a composição semeia a primeira")
         inicio = self._relogio.segundos()
         ramos_padrao = {
             r.repositorio.nome_completo: padrao.nome
@@ -130,15 +158,21 @@ class Responder:
             conversa_id=conversa_id,
             # O modo simples não mede cada etapa: o relógio conta só a consulta (RNF09).
             chamadas=(
-                Chamadas(self._relogio, self._teto, observador) if multiagente else Chamadas(observador=observador)
+                Chamadas(self._relogio, self._teto, observador, self._fallback)
+                if multiagente
+                else Chamadas(observador=observador, fallback=self._fallback)
             ),
         )
         try:
+            padrao = self._do_perfil(perfil)
+            cadeias = self._cadeias(perfil)
             busca = pergunta
             if historico:
+                # No modo simples, a reescrita usa o modelo da resposta, a única outra chamada.
+                papel = PapelAgente.REESCRITA if multiagente else PapelAgente.RESPOSTA
                 geracao = registro.chamadas.gerar(
                     PapelAgente.REESCRITA,
-                    self._escolher(Esforco.LEVE, perfil) if multiagente else self._do_perfil(perfil),
+                    cadeias.get(papel) or padrao,
                     INSTRUCOES_REESCRITA,
                     montar_reescrita(historico, pergunta),
                     TEMPERATURA_REESCRITA,
@@ -146,6 +180,7 @@ class Responder:
                 )
                 busca = " ".join(geracao.texto.split()) or pergunta
                 registro.reescrita = busca
+            reconhecido = reconhecer(pergunta, registro.reescrita, escopo)
             pedido = Pedido(
                 pergunta=pergunta,
                 busca=busca,
@@ -154,12 +189,21 @@ class Responder:
                 perfil=perfil,
                 ramos_padrao=ramos_padrao,
                 historico=historico,
-                padrao=self._do_perfil(perfil),
+                padrao=padrao,
+                cadeias=cadeias,
+                ramo=reconhecido.nome if reconhecido and reconhecido.no_catalogo else None,
             )
             estrategia = self._multiagente if multiagente else self._simples
             resposta = estrategia(pedido, registro)
-            if resposta.abstencao:
+            # Fonte de ramo em andamento: a nota vem do núcleo, nos dois modos (SPEC-043).
+            if not resposta.abstencao and (nota := nota_em_andamento(resposta.fontes)):
+                resposta = replace(resposta, texto=f"{resposta.texto}\n\n{nota}")
+            if reconhecido:
+                resposta = self._com_aviso_do_ramo(resposta, reconhecido, pedido, registro)
+                registro.avisar(TipoEvento.DECISAO, "Ramo", detalhe=f"{registro.ramo} · {registro.ramo_situacao}")
+            if resposta.abstencao and resposta.origem_abstencao is not OrigemAbstencao.POLITICA:
                 # Na via do limiar, os mais próximos mesmo acima dele: é onde a pergunta caiu.
+                # A recusa da política não aponta ninguém: o tema é o que ela proíbe (SPEC-017).
                 resposta = _com_sugestao(resposta, registro.trechos or registro.proximos)
         except Exception as erro:
             # A falha também é dado de uso (C4): registra e deixa a exceção seguir.
@@ -175,6 +219,42 @@ class Responder:
         # O id liga o feedback do chat a esta linha de `consultas` (RF17).
         return replace(resposta, consulta_id=consulta_id)
 
+    def _com_aviso_do_ramo(
+        self, resposta: Resposta, reconhecido: RamoReconhecido, pedido: Pedido, registro: Registro
+    ) -> Resposta:
+        """Diz onde está o conteúdo do ramo pedido, sem chamar o LLM (RF14, SPEC-044).
+
+        Na abstenção, uma busca sem o filtro (só embedding e índice) diz em que
+        ramos o conteúdo aparece; a abstenção continua no registro.
+        """
+        registro.ramo = reconhecido.nome
+        if not reconhecido.no_catalogo:
+            registro.ramo_situacao = SituacaoRamo.INEXISTENTE
+            aviso = aviso_inexistente(reconhecido.nome, pedido.escopo)
+            return replace(resposta, texto=f"{aviso}\n\n{resposta.texto}")
+        texto = resposta.texto
+        if faltam := sem_o_ramo(reconhecido.nome, pedido.escopo):
+            texto = f"{aviso_falta_em(reconhecido.nome, faltam)}\n\n{texto}"
+        # O ramo existe e a regra do ADR-0027 o deixou fora: só os commits e PRs dele estão no índice.
+        fora, so_fora = fora_do_indice(reconhecido.nome, pedido.escopo)
+        if fora:
+            texto = f"{aviso_fora_do_indice(reconhecido.nome, fora)}\n\n{texto}"
+        if so_fora:
+            registro.ramo_situacao = SituacaoRamo.FORA_DO_INDICE
+            return replace(resposta, texto=texto)
+        if not resposta.abstencao:
+            registro.ramo_situacao = SituacaoRamo.NO_RAMO
+            return replace(resposta, texto=texto)
+        busca = sem_ramo_no_texto(pedido.busca, reconhecido.nome)
+        evidencia, _ = self._simples.recuperar(busca, pedido.escopo, pedido.documentos, pedido.perfil)
+        if outros := ramos_com_conteudo(evidencia, reconhecido.nome, catalogo_de_ramos(pedido.escopo)):
+            registro.ramo_situacao = SituacaoRamo.EM_OUTRO_RAMO
+            aviso = aviso_em_outros(reconhecido.nome, outros)
+        else:
+            registro.ramo_situacao = SituacaoRamo.SEM_CONTEUDO
+            aviso = aviso_sem_conteudo(reconhecido.nome)
+        return replace(resposta, texto=f"{texto}\n\n{aviso}")
+
     def _resumo(self, registro: Registro, inicio: float) -> str:
         """O fim da pergunta no modo desenvolvedor; lê o relógio depois do registro, que não muda."""
         latencia = round((self._relogio.segundos() - inicio) * 1000)
@@ -185,10 +265,16 @@ class Responder:
         modelo = perfil.parametros.modelo
         return ModeloEscolhido(self._gerador, modelo, modelo)
 
-    def _escolher(self, esforco: Esforco, perfil: Perfil) -> ModeloEscolhido:
-        """O modelo do nível de esforço; sem configuração, o do perfil."""
-        escolhido = self._seletor.para(esforco) if self._seletor else None
-        return escolhido or self._do_perfil(perfil)
+    def _cadeias(self, perfil: Perfil) -> dict[PapelAgente, CadeiaModelos]:
+        """As cadeias do mapa da versão; o provedor sem chave é recusado pelos provedores (RNF05)."""
+        mapa = perfil.parametros.modelos
+        if mapa is None:
+            return {}
+        if self._provedores is None:
+            raise RuntimeError("O perfil tem mapa de modelos, mas a composição não deu os provedores")
+        return {
+            papel: CadeiaModelos(tuple(self._provedores.modelo(i) for i in cadeia)) for papel, cadeia in mapa.cadeias
+        }
 
     def _registrar(
         self,
@@ -231,6 +317,8 @@ class Responder:
                 chamadas=registro.chamadas.usadas,
                 instrucoes_hash=registro.instrucoes_hash,
                 marcas_gerais=contar_marcas_gerais(resposta.texto) if resposta else None,
+                ramo=registro.ramo,
+                ramo_situacao=registro.ramo_situacao,
                 etapas=[
                     replace(e, erro=sem_segredos(e.erro)) if e.erro else e for e in registro.chamadas.etapas
                 ],

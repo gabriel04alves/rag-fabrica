@@ -5,12 +5,14 @@ rótulo da tela, com acento (RNF06, SPEC-030).
 """
 
 import unicodedata
+from collections.abc import Sequence
 from datetime import datetime
 
 from rag_fabrica.aplicacao.documentos import EstadoDocumento
 
 from rag_fabrica.dominio import (
     ClasseAtivo,
+    ClasseRamo,
     ConsultaRegistrada,
     Conversa,
     Documento,
@@ -20,14 +22,31 @@ from rag_fabrica.dominio import (
     Painel,
     Papel,
     Projeto,
+    ProvedorGeracao,
+    SOLICITANTE_AGENDA,
     StatusJob,
     Ramo,
     TipoJob,
     UsuarioCadastrado,
     Visibilidade,
 )
+from rag_fabrica.dominio.agentes import PapelAgente
 
 ROTULO_PAPEL = {Papel.ADMIN: "Admin", Papel.USUARIO: "Usuário"}
+
+# As etapas da resposta na tela, na ordem do fluxo (SPEC-026).
+NOME_PAPEL_AGENTE = {
+    PapelAgente.REESCRITA: "Reescrita da pergunta",
+    PapelAgente.RESPOSTA: "Resposta do modo simples",
+    PapelAgente.ORQUESTRADOR: "Orquestrador",
+    PapelAgente.CODIGO: "Especialista em código",
+    PapelAgente.DOCUMENTACAO: "Especialista em documentação",
+    PapelAgente.PORQUE: "Especialista no porquê",
+    PapelAgente.AUTORIA: "Especialista em autoria",
+    PapelAgente.COMPOSITOR: "Compositor",
+    PapelAgente.VERIFICADOR: "Verificador",
+    PapelAgente.REVALIDACAO: "Revalidação",
+}
 ROTULO_VISIBILIDADE = {Visibilidade.ABERTO: "Aberto a todos", Visibilidade.RESTRITO: "Restrito aos membros"}
 
 # O nome de cada classe na tela, com acento (RNF06); o código da tese vem à parte.
@@ -85,6 +104,33 @@ def tabela_jobs(jobs: list[Job]) -> list[dict]:
     ]
 
 
+def tabela_sincronizacoes(jobs: list[Job]) -> list[dict]:
+    """Os jobs de sincronização, com o que a diferença fez no índice (SPEC-015)."""
+    linhas = []
+    for j in jobs:
+        r = j.resultado or {}
+        if j.erro:
+            resumo = resumo_do_erro(j.erro)
+        elif r.get("sem_mudancas"):
+            resumo = "sem mudanças"
+        else:
+            resumo = "indexação completa" if r and not r.get("incremental") else ""
+        linhas.append(
+            {
+                "Job": j.id,
+                "Repositório": j.parametros.get("repositorio", ""),
+                "Pedido por": "agenda" if j.solicitado_por == SOLICITANTE_AGENDA else "manual",
+                "Criado em": j.criado_em,
+                "Status": _STATUS_JOB[j.status],
+                "Novos": r.get("chunks_novos"),
+                "Atualizados": r.get("chunks_atualizados"),
+                "Removidos": r.get("chunks_removidos"),
+                "Resultado ou erro": resumo,
+            }
+        )
+    return linhas
+
+
 def _resumo(resultado: dict | None) -> str:
     if not resultado:
         return ""
@@ -96,7 +142,7 @@ def acao_do_job(job: Job) -> str:
     if job.tipo is TipoJob.REMOCAO:
         return "remover"
     if job.tipo is TipoJob.INGESTAO and "reprocessar" in job.parametros:
-        return "reindexar" if job.parametros["reprocessar"] else "reingerir"
+        return "reindexar" if job.parametros["reprocessar"] else "sincronizar"
     return "ingerir" if job.tipo is TipoJob.INGESTAO else _TIPO_JOB[job.tipo]
 
 
@@ -230,12 +276,36 @@ def tabela_projetos(projetos: list[Projeto], documentos: list[Documento]) -> lis
     return linhas
 
 
+_CLASSE_RAMO = {
+    ClasseRamo.PRINCIPAL: "principal",
+    ClasseRamo.INTEGRACAO: "integração",
+    ClasseRamo.EM_ANDAMENTO: "em andamento",
+}
+
+
 def tabela_ramos(ramos: list[Ramo]) -> list[dict]:
-    """A ponta de cada ramo na última ingestão, para reproduzir o índice (RNF03)."""
+    """A ponta de cada ramo na última ingestão, para reproduzir o índice (RNF03).
+
+    A classe e "No índice" mostram a regra do ADR-0027; o ramo registrado antes
+    da SPEC-043 fica sem classe.
+    """
     return [
-        {"Ramo": r.nome, "Padrão": r.padrao, "SHA da ponta": r.sha or "", "Último commit": r.ultimo_commit}
+        {
+            "Ramo": r.nome,
+            "Padrão": r.padrao,
+            "Classe": _CLASSE_RAMO.get(r.classe, ""),
+            "No índice": r.no_indice,
+            "SHA da ponta": r.sha or "",
+            "Último commit": r.ultimo_commit,
+        }
         for r in ramos
     ]
+
+
+def titulo_dos_ramos(ramos: list[Ramo]) -> str:
+    """Quantos ramos há e, se algum ficou fora, quantos entraram no índice (SPEC-043)."""
+    no_indice = sum(r.no_indice for r in ramos)
+    return f"Ramos ({len(ramos)})" if no_indice == len(ramos) else f"Ramos ({len(ramos)}, {no_indice} no índice)"
 
 
 def series_do_painel(painel: Painel) -> dict[str, list[dict]]:
@@ -264,6 +334,18 @@ def tabela_sem_resposta(consultas: list[ConsultaRegistrada]) -> list[dict]:
 def consentimento_em_texto(usuario: UsuarioCadastrado) -> str:
     c = usuario.consentimento
     return f"versão {c.versao}, em {c.em:%d/%m/%Y}" if c else "pendente"
+
+
+def tabela_provedores(provedores: Sequence[ProvedorGeracao]) -> list[dict]:
+    """A variável da chave e se ela existe, nunca o valor (RNF05)."""
+    return [
+        {
+            "Provedor": p.nome,
+            "Variável no .env": p.variavel_chave,
+            "Chave": "sem chave" if p.variavel_chave is None else ("definida" if p.configurado else f"falta {p.variavel_chave}"),
+        }
+        for p in provedores
+    ]
 
 
 def tabela_usuarios(usuarios: list[UsuarioCadastrado]) -> list[dict]:

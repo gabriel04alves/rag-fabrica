@@ -147,7 +147,7 @@ def _menus(monkeypatch, servicos) -> list[dict]:
 def test_menu_admin_segue_o_caminho_do_admin(monkeypatch):
     menus = _menus(monkeypatch, servicos_falsos())
     assert [p.title for p in menus[-1]["Admin"]] == [
-        "Repositórios", "Projetos", "Documentos", "Usuários", "Painel"
+        "Repositórios", "Sincronização", "Projetos", "Documentos", "Usuários", "Modelos", "Resposta", "Painel"
     ]
 
 
@@ -156,7 +156,7 @@ def _opcoes(menu) -> list[str]:
     return [o.split(": ", 1)[1] for o in menu.options]
 
 
-ADMIN = ["Repositórios", "Projetos", "Documentos", "Usuários", "Painel"]
+ADMIN = ["Repositórios", "Sincronização", "Projetos", "Documentos", "Usuários", "Modelos", "Resposta", "Painel"]
 
 
 def _links(at) -> list[str]:

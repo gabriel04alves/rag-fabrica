@@ -8,6 +8,7 @@ import pytest
 from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, PerfisSqlite
 from rag_fabrica.dominio import (
     ClasseAtivo,
+    ClasseRamo,
     Consulta,
     Ramo,
     RepositorioIndexado,
@@ -40,7 +41,7 @@ def test_banco_em_wal_com_migracoes_aplicadas(caminho):
     CatalogoSqlite(caminho)  # reabrir não reaplica
     with sqlite3.connect(caminho) as conexao:
         assert conexao.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
-        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 18
+        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 23
 
 
 def test_registrar_repositorio_insere_e_atualiza(caminho):
@@ -62,6 +63,31 @@ def test_cada_ingestao_registra_os_ramos_e_as_pontas(caminho):
     assert catalogo.listar_repositorios() == [_indexado("def", segunda)]
     with sqlite3.connect(caminho) as conexao:
         assert conexao.execute("SELECT nome, sha FROM repositorios_ramos").fetchall() == [("main", "ponta-3")]
+
+
+def test_cada_ramo_guarda_a_classe_e_se_esta_no_indice(caminho):
+    """SPEC-043: o catálogo lista todos os ramos, com a classe e se entraram no índice."""
+    catalogo = CatalogoSqlite(caminho)
+    ramos = [
+        Ramo("main", INSTANTE, True, "p1", ClasseRamo.PRINCIPAL, True),
+        Ramo("feature/velha", INSTANTE, False, "p2", ClasseRamo.EM_ANDAMENTO, False),
+    ]
+    catalogo.registrar_repositorio(_indexado("abc", ramos))
+    assert catalogo.listar_repositorios()[0].ramos == ramos
+    with sqlite3.connect(caminho) as conexao:
+        assert conexao.execute("SELECT nome, classe, no_indice FROM repositorios_ramos").fetchall() == [
+            ("main", "principal", 1),
+            ("feature/velha", "em_andamento", 0),
+        ]
+
+
+def test_ramo_registrado_antes_da_classe_volta_sem_classe_e_no_indice(caminho):
+    catalogo = CatalogoSqlite(caminho)
+    catalogo.registrar_repositorio(_indexado("abc", [Ramo("dev", INSTANTE, False, "p")]))
+    with sqlite3.connect(caminho) as conexao:
+        conexao.execute("UPDATE repositorios_ramos SET classe = NULL")
+    [ramo] = catalogo.listar_repositorios()[0].ramos
+    assert ramo.classe is None and ramo.no_indice
 
 
 def test_registrar_consulta_grava_pergunta_ativos_e_latencia(caminho):

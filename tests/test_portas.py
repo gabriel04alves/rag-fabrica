@@ -31,7 +31,7 @@ from tests import fakes
         (fakes.ArmazemFalso(), portas.ArmazemDocumentos),
         (fakes.ExtratorFalso(), portas.Extrator),
         (fakes.FeedbacksFalsos(fakes.CatalogoFalso()), portas.Feedbacks),
-        (fakes.SeletorFalso(), portas.SeletorModelos),
+        (fakes.ProvedoresFalsos(), portas.ProvedoresGeracao),
         (fakes.ObservadorFalso(), portas.Observador),
     ],
 )

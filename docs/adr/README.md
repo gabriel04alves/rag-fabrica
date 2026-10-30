@@ -38,8 +38,8 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | [0014](0014-fluxo-de-entrega-gitflow.md) | Entregas por commands, com GitFlow, status da spec por pasta e revisão acadêmica | Proposto |
 | [0015](0015-nomes-das-classes-da-taxonomia.md) | Classes da taxonomia com nomes descritivos no `Enum`; A1–A5 só no texto | Aceito |
 | [0016](0016-permissao-por-projeto.md) | Permissão por projeto: aberto ou restrito, atribuída pelo admin e conferida no núcleo | Aceito |
-| [0017](0017-ingerir-todos-os-ramos.md) | Ingerir todos os ramos e todos os commits de cada repositório | Aceito |
-| [0018](0018-geracao-com-fallback-entre-provedores.md) | Geração por cadeia de modelos configurável no admin, com a Groq como segundo provedor | Proposto |
+| [0017](0017-ingerir-todos-os-ramos.md) | Ingerir todos os ramos e todos os commits de cada repositório | Substituído em parte por 0027 |
+| [0018](0018-geracao-com-fallback-entre-provedores.md) | Geração por cadeia de modelos configurável no admin, com a Groq como segundo provedor | Aceito; alterado em parte por 0028 |
 | [0019](0019-embedder-trocavel-por-perfil-de-indexacao.md) | Embedder trocável por perfil de indexação (Gemini, Mistral, Ollama), sem fallback automático; substitui o 0010 ao ser aceito | Proposto |
 | [0020](0020-embeddings-gemini-2.md) | `gemini-embedding-2` a 768 dimensões, com a tarefa em prefixo no texto; substitui o 0010 | Substituído por 0023 |
 | [0021](0021-sem-acoplamento-a-modelo-ou-provedor.md) | A aplicação não se acopla a um modelo nem a um provedor de embedding ou geração; a troca é por interface | Aceito |
@@ -48,6 +48,8 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | 0024 | API FastAPI do núcleo (reservado para o `/plano` da SPEC-035) | — |
 | [0025](0025-modo-multiagente-implementacao-propria.md) | Modo multiagente com implementação própria atrás de portas (orquestrador, especialistas por classe, compositor e verificador, teto de 9 chamadas), esforço por papel e um adaptador compatível com a OpenAI (Groq, Ollama) | Proposto |
 | [0026](0026-resposta-aberta-com-atribuicao-de-origem.md) | Resposta aberta para ensinar no modo multiagente, com a origem de cada afirmação marcada (`[n]` material da Fábrica, `[geral]` conhecimento do modelo); abstenção segue marcada no registro | Proposto |
-| [0027](0027-ramos-principais-e-em-andamento.md) | Ramos principais e de integração sempre ingeridos; os demais, só os 5 mais recentes, com expurgo automático; altera em parte o 0017 | Proposto |
+| [0027](0027-ramos-principais-e-em-andamento.md) | Ramos principais e de integração sempre ingeridos; os demais, só os 5 mais recentes, com expurgo automático; altera em parte o 0017 | Aceito |
+| [0028](0028-cadeia-de-modelos-por-papel.md) | Cadeia de modelos por papel no `.env`, acima do nível de esforço, com fallback só na sobrecarga (cada tentativa no teto) e nunca na avaliação; altera em parte o 0018 | Aceito |
+| [0029](0029-credenciais-de-provedor-no-banco-cifradas.md) | Conexões com provedores de geração no SQLite, com a chave cifrada pela chave-mestra do `.env`; altera o RNF05 | Proposto |
 
 Os ADRs 0007 a 0012 correspondem às escolhas "Assumido, confirmar" da especificação.

@@ -77,7 +77,7 @@ query discussoesIssues($owner: String!, $nome: String!, $cursor: String) {
     issues(first: 50, after: $cursor, orderBy: {field: CREATED_AT, direction: ASC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number title body state createdAt closedAt author { login }
+        number title body state createdAt updatedAt closedAt author { login }
         comments(first: 100) { totalCount nodes { body createdAt author { login } } }
       }
     }
@@ -91,7 +91,8 @@ query discussoesPrs($owner: String!, $nome: String!, $cursor: String) {
     pullRequests(first: 20, after: $cursor, orderBy: {field: CREATED_AT, direction: ASC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number title body state merged createdAt closedAt mergedAt author { login }
+        number title body state merged createdAt updatedAt closedAt mergedAt author { login }
+        headRefName baseRefName
         comments(first: 100) { totalCount nodes { body createdAt author { login } } }
         reviews(first: 50) { totalCount nodes { body createdAt author { login } } }
         reviewThreads(first: 50) {
@@ -103,6 +104,16 @@ query discussoesPrs($owner: String!, $nome: String!, $cursor: String) {
   }
 }
 """
+
+
+# Sincronização (SPEC-015): só as issues atualizadas desde a marca e os PRs do mais recente ao
+# mais antigo, que a coleta lê até a primeira página mais velha que a marca.
+DISCUSSOES_ISSUES_DESDE = DISCUSSOES_ISSUES.replace(
+    "$cursor: String)", "$cursor: String, $since: DateTime!)", 1
+).replace("after: $cursor, orderBy", "after: $cursor, filterBy: {since: $since}, orderBy", 1)
+DISCUSSOES_PRS_RECENTES = DISCUSSOES_PRS.replace(
+    "orderBy: {field: CREATED_AT, direction: ASC}", "orderBy: {field: UPDATED_AT, direction: DESC}", 1
+)
 
 
 class ErroGitHub(RuntimeError):
@@ -189,7 +200,11 @@ def _comentarios_do_pr(no: dict[str, Any]) -> int:
 
 
 class RastreadorGitHub(_ClienteGraphQL):
-    """Issues e PRs na camada bruta (ADR-0009): a API uma vez, o resto do disco."""
+    """Issues e PRs na camada bruta (ADR-0009): a API uma vez, o resto do disco.
+
+    Com o bruto em disco e com `updatedAt`, a coleta traz só o que mudou desde a
+    marca e mescla pelo número (SPEC-015); sem ele, traz tudo.
+    """
 
     def __init__(self, token: str, dir_bruto: Path, url: str = URL_GRAPHQL, timeout: float = 60):
         super().__init__(token, url, timeout)
@@ -198,19 +213,32 @@ class RastreadorGitHub(_ClienteGraphQL):
     def _arquivo(self, repositorio: Repositorio) -> Path:
         return self._dir_bruto / repositorio.owner / f"{repositorio.nome}.discussoes.json"
 
+    def _coletar(self, repositorio: Repositorio, anterior: dict[str, Any] | None) -> dict[str, Any]:
+        variaveis = {"owner": repositorio.owner, "nome": repositorio.nome}
+        marca = _marca(anterior)
+        if anterior is None or marca is None:
+            return {
+                "issues": list(self._paginar(DISCUSSOES_ISSUES, variaveis, ("repository", "issues"))),
+                "pullRequests": list(self._paginar(DISCUSSOES_PRS, variaveis, ("repository", "pullRequests"))),
+            }
+        issues = self._paginar(DISCUSSOES_ISSUES_DESDE, variaveis | {"since": marca}, ("repository", "issues"))
+        prs = []
+        for no in self._paginar(DISCUSSOES_PRS_RECENTES, variaveis, ("repository", "pullRequests")):
+            if no["updatedAt"] < marca:  # em ordem decrescente: dali em diante nada mudou
+                break
+            prs.append(no)
+        return {
+            "issues": _mesclar(anterior["issues"], list(issues)),
+            "pullRequests": _mesclar(anterior["pullRequests"], prs),
+        }
+
     def discussoes(self, repositorio: Repositorio, atualizar: bool = True) -> list[Discussao]:
         arquivo = self._arquivo(repositorio)
         if atualizar and not self._token:
             # A GraphQL não aceita chamada anônima; reler o disco não precisa do token.
             raise ErroGitHub("Defina GITHUB_TOKEN no .env para coletar issues e PRs")
         if atualizar:
-            variaveis = {"owner": repositorio.owner, "nome": repositorio.nome}
-            bruto = {
-                "issues": list(self._paginar(DISCUSSOES_ISSUES, variaveis, ("repository", "issues"))),
-                "pullRequests": list(
-                    self._paginar(DISCUSSOES_PRS, variaveis, ("repository", "pullRequests"))
-                ),
-            }
+            bruto = self._coletar(repositorio, _ler_bruto(arquivo))
             arquivo.parent.mkdir(parents=True, exist_ok=True)
             temporario = arquivo.with_suffix(".tmp")
             temporario.write_text(json.dumps(bruto, ensure_ascii=False), encoding="utf-8")
@@ -275,6 +303,34 @@ class IdentidadesGitHub(_ClienteGraphQL):
         }
 
 
+def _ler_bruto(arquivo: Path) -> dict[str, Any] | None:
+    try:
+        bruto = json.loads(arquivo.read_text(encoding="utf-8"))
+        return bruto if isinstance(bruto.get("issues"), list) and isinstance(bruto.get("pullRequests"), list) else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def _marca(bruto: dict[str, Any] | None) -> str | None:
+    """O maior `updatedAt` do bruto: o relógio do GitHub, não o do worker.
+
+    Nulo se o bruto é vazio ou anterior à SPEC-015, quando falta o campo em algum nó:
+    a coleta é completa uma vez.
+    """
+    if bruto is None:
+        return None
+    nos = bruto["issues"] + bruto["pullRequests"]
+    if not nos or any("updatedAt" not in no for no in nos):
+        return None
+    return max(no["updatedAt"] for no in nos)
+
+
+def _mesclar(antigos: list[dict[str, Any]], novos: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """O nó novo troca o antigo de mesmo número; os demais ficam, em ordem de número."""
+    por_numero = {no["number"]: no for no in antigos} | {no["number"]: no for no in novos}
+    return [por_numero[n] for n in sorted(por_numero)]
+
+
 def _data(texto: str) -> datetime:
     return datetime.fromisoformat(texto)
 
@@ -337,4 +393,6 @@ def _pr(no: dict[str, Any]) -> Discussao:
         autor=_login(no),
         fechada_em=_data_opcional(no, "closedAt"),
         integrada_em=_data_opcional(no, "mergedAt"),
+        # O bruto anterior à SPEC-043 não tem os ramos: o PR fica sem ramo.
+        ramos=tuple(dict.fromkeys(r for r in (no.get("headRefName"), no.get("baseRefName")) if r)),
     )

@@ -173,3 +173,124 @@ def test_bruto_antigo_sem_datas_de_fechamento_continua_legivel(tmp_path):
     arquivo.write_text(json.dumps({"issues": [ISSUE], "pullRequests": [PR]}))
     issue, pr = RastreadorGitHub("", tmp_path).discussoes(REPO, atualizar=False)
     assert issue.fechada_em is None and pr.integrada_em is None and pr.fechada_em is None
+
+
+def test_pr_traz_o_ramo_de_origem_e_o_de_destino(servidor, tmp_path):
+    """SPEC-043: o PR guarda os ramos, para o filtro do ramo nomeado; a issue não tem ramo."""
+    pr = PR | {"headRefName": "feature/postgres", "baseRefName": "dev"}
+    s = servidor(_respostas(prs=(pr,)))
+    issue, integrado = RastreadorGitHub(TOKEN, tmp_path, url=s.url).discussoes(REPO)
+    assert integrado.ramos == ("feature/postgres", "dev")
+    assert issue.ramos == ()
+    assert any("headRefName baseRefName" in corpo["query"] for _, corpo in s.pedidos)
+
+
+def test_bruto_antigo_sem_ramo_do_pr_continua_legivel(tmp_path):
+    arquivo = tmp_path / "fabrica-ifc" / "portal.discussoes.json"
+    arquivo.parent.mkdir(parents=True)
+    arquivo.write_text(json.dumps({"issues": [], "pullRequests": [PR]}))
+    [pr] = RastreadorGitHub("", tmp_path).discussoes(REPO, atualizar=False)
+    assert pr.ramos == ()
+
+
+# Coleta incremental por `updatedAt` (SPEC-015, RF03).
+def _com_marca(no, quando):
+    return no | {"updatedAt": quando}
+
+
+def _servidor_incremental(servidor, issues=(), prs_por_pagina=()):
+    """Issues numa página só; PRs na ordem de `UPDATED_AT` decrescente, uma página por item."""
+
+    def responder(corpo, _):
+        if "pullRequests(" in corpo["query"]:
+            indice = int(corpo["variables"]["cursor"] or 0)
+            proxima = str(indice + 1) if indice + 1 < len(prs_por_pagina) else None
+            return 200, {"data": {"repository": {"pullRequests": _pagina(list(prs_por_pagina[indice]), proxima)}}}
+        return 200, {"data": {"repository": {"issues": _pagina(list(issues))}}}
+
+    return servidor(responder)
+
+
+def _bruto(tmp_path, issues, prs):
+    arquivo = tmp_path / "fabrica-ifc" / "portal.discussoes.json"
+    arquivo.parent.mkdir(parents=True)
+    arquivo.write_text(json.dumps({"issues": issues, "pullRequests": prs}))
+    return arquivo
+
+
+def test_coleta_completa_grava_updated_at_e_a_segunda_vez_pede_so_o_que_mudou(servidor, tmp_path):
+    velha = _com_marca(ISSUE, "2026-03-02T10:00:00Z")
+    pr = _com_marca(PR, "2026-03-05T10:00:00Z")
+    s = _servidor_incremental(servidor, issues=[velha], prs_por_pagina=[[pr]])
+    rastreador = RastreadorGitHub(TOKEN, tmp_path, url=s.url)
+    rastreador.discussoes(REPO)
+    assert all("since" not in c["variables"] for _, c in s.pedidos)
+
+    s.pedidos.clear()
+    rastreador.discussoes(REPO)
+    issues = [c for _, c in s.pedidos if "issues(" in c["query"]]
+    assert issues[0]["variables"]["since"] == "2026-03-05T10:00:00Z"  # o maior updatedAt do bruto
+    assert "filterBy: {since: $since}" in issues[0]["query"]
+    prs = [c for _, c in s.pedidos if "pullRequests(" in c["query"]]
+    assert "UPDATED_AT, direction: DESC" in prs[0]["query"]
+
+
+def test_mescla_pelo_numero_e_para_na_pagina_mais_antiga_que_a_marca(servidor, tmp_path):
+    issue_velha = _com_marca(ISSUE, "2026-03-02T10:00:00Z")
+    pr_a = _com_marca(PR, "2026-03-05T10:00:00Z")
+    pr_b = _com_marca(PR | {"number": 8, "title": "Antigo"}, "2026-03-01T10:00:00Z")
+    _bruto(tmp_path, [issue_velha], [pr_a, pr_b])
+
+    issue_editada = _com_marca(ISSUE | {"title": "Login trava (editada)"}, "2026-04-01T10:00:00Z")
+    issue_nova = _com_marca(ISSUE | {"number": 13, "title": "Nova"}, "2026-04-02T10:00:00Z")
+    pr_novo = _com_marca(PR | {"number": 9, "title": "PR novo"}, "2026-04-03T10:00:00Z")
+    pr_editado = _com_marca(PR | {"title": "PR editado"}, "2026-04-01T10:00:00Z")
+    # Três páginas: a segunda traz o PR editado e um mais velho que a marca; a terceira não deve ser pedida.
+    s = _servidor_incremental(
+        servidor,
+        issues=[issue_editada, issue_nova],
+        prs_por_pagina=[[pr_novo], [pr_editado, _com_marca(pr_b, "2026-03-01T10:00:00Z")], [pr_b]],
+    )
+    discussoes = RastreadorGitHub(TOKEN, tmp_path, url=s.url).discussoes(REPO)
+
+    assert [(d.tipo, d.numero, d.titulo) for d in discussoes] == [
+        (TipoFonte.ISSUE, 12, "Login trava (editada)"),
+        (TipoFonte.ISSUE, 13, "Nova"),
+        (TipoFonte.PR, 7, "PR editado"),
+        (TipoFonte.PR, 8, "Antigo"),  # não veio de novo, ficou do bruto
+        (TipoFonte.PR, 9, "PR novo"),
+    ]
+    paginas_de_pr = [c for _, c in s.pedidos if "pullRequests(" in c["query"]]
+    assert len(paginas_de_pr) == 2  # parou na página com o PR mais velho que a marca
+    salvo = json.loads((tmp_path / "fabrica-ifc" / "portal.discussoes.json").read_text())
+    assert [n["number"] for n in salvo["issues"]] == [12, 13]
+    assert [n["number"] for n in salvo["pullRequests"]] == [7, 8, 9]
+
+
+def test_bruto_anterior_sem_updated_at_faz_a_coleta_completa_uma_vez(servidor, tmp_path):
+    _bruto(tmp_path, [ISSUE], [PR])  # sem updatedAt
+    s = _servidor_incremental(
+        servidor, issues=[_com_marca(ISSUE, "2026-03-02T10:00:00Z")], prs_por_pagina=[[_com_marca(PR, "2026-03-05T10:00:00Z")]]
+    )
+    RastreadorGitHub(TOKEN, tmp_path, url=s.url).discussoes(REPO)
+    assert all("since" not in c["variables"] for _, c in s.pedidos)
+    assert all("CREATED_AT" in c["query"] for _, c in s.pedidos)
+    bruto = json.loads((tmp_path / "fabrica-ifc" / "portal.discussoes.json").read_text())
+    assert bruto["issues"][0]["updatedAt"] == "2026-03-02T10:00:00Z"
+
+
+def test_bruto_ilegivel_faz_a_coleta_completa(servidor, tmp_path):
+    arquivo = _bruto(tmp_path, [], [])
+    arquivo.write_text("{não é json")
+    s = _servidor_incremental(servidor, issues=[_com_marca(ISSUE, "2026-03-02T10:00:00Z")], prs_por_pagina=[[]])
+    assert len(RastreadorGitHub(TOKEN, tmp_path, url=s.url).discussoes(REPO)) == 1
+
+
+def test_sem_mudanca_no_remoto_o_bruto_fica_igual(servidor, tmp_path):
+    issue = _com_marca(ISSUE, "2026-03-02T10:00:00Z")
+    pr = _com_marca(PR, "2026-03-05T10:00:00Z")
+    arquivo = _bruto(tmp_path, [issue], [pr])
+    s = _servidor_incremental(servidor, issues=[], prs_por_pagina=[[pr]])
+    discussoes = RastreadorGitHub(TOKEN, tmp_path, url=s.url).discussoes(REPO)
+    assert len(discussoes) == 2
+    assert json.loads(arquivo.read_text()) == {"issues": [issue], "pullRequests": [pr]}

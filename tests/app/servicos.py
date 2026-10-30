@@ -20,8 +20,9 @@ from rag_fabrica.aplicacao.documentos import (
 )
 from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
 from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
+from rag_fabrica.aplicacao.modelos import DefinirModelos, MapaDeModelos
 from rag_fabrica.aplicacao.painel import PainelDeUso
-from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil
+from rag_fabrica.aplicacao.perfil import ConfiguracaoResposta, CriarVersaoPerfil, DefinirConfiguracao
 from rag_fabrica.aplicacao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
@@ -39,6 +40,7 @@ from rag_fabrica.aplicacao.repositorios import (
     SolicitarSincronizacao,
 )
 from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.aplicacao.sincronizacao import ConfigurarAgenda, SincronizarAgora, UltimasSincronizacoes, VerAgenda
 from rag_fabrica.aplicacao.usuarios import (
     Entrar,
     ListarUsuarios,
@@ -67,6 +69,8 @@ def servicos_falsos(
     documentos=None,
     armazem=None,
     feedbacks=None,
+    provedores=None,
+    agenda=None,
 ) -> composicao.ServicosApp:
     embedder = embedder or fakes.EmbedderFalso()
     indice = indice or fakes.IndiceFalso()
@@ -79,6 +83,8 @@ def servicos_falsos(
     documentos = documentos or fakes.DocumentosFalsos()
     armazem = armazem or fakes.ArmazemFalso()
     feedbacks = feedbacks or fakes.FeedbacksFalsos(catalogo)
+    provedores = provedores or fakes.ProvedoresFalsos()
+    agenda = agenda or fakes.AgendaFalsa()
     usuarios = usuarios if usuarios is not None else fakes.UsuariosFalsos(
         UsuarioCadastrado(
             composicao.ID_LOCAL, papel, True, datetime(2026, 10, 1, tzinfo=UTC),
@@ -87,7 +93,7 @@ def servicos_falsos(
     )
     responder = Responder(
         embedder, indice, gerador or fakes.GeradorFalso(resposta), catalogo, relogio,
-        perfis, pseudonimizador,
+        perfis, pseudonimizador, provedores=provedores,
     )
     return composicao.ServicosApp(
         responder=responder,
@@ -108,10 +114,18 @@ def servicos_falsos(
         listar_jobs=ListarJobs(fila),
         estado_dos_repositorios=EstadoDosRepositorios(catalogo, fila),
         solicitar_sincronizacao=SolicitarSincronizacao(catalogo, fila, relogio),
+        ver_agenda=VerAgenda(agenda),
+        configurar_agenda=ConfigurarAgenda(agenda, relogio),
+        sincronizar_agora=SincronizarAgora(catalogo, fila, relogio),
+        ultimas_sincronizacoes=UltimasSincronizacoes(fila),
         solicitar_reindexacao=SolicitarReindexacao(catalogo, fila, relogio),
         solicitar_remocao=SolicitarRemocao(catalogo, fila, relogio),
         pausar_repositorio=PausarRepositorio(catalogo),
         criar_versao_perfil=CriarVersaoPerfil(perfis, relogio),
+        mapa_de_modelos=MapaDeModelos(perfis, provedores),
+        definir_modelos=DefinirModelos(perfis, provedores, relogio),
+        configuracao_da_resposta=ConfiguracaoResposta(perfis, provedores),
+        definir_configuracao=DefinirConfiguracao(perfis, relogio),
         iniciar_conversa=IniciarConversa(conversas, catalogo, pseudonimizador, relogio),
         listar_conversas=ListarConversas(conversas, pseudonimizador),
         abrir_conversa=AbrirConversa(conversas, catalogo, pseudonimizador),
