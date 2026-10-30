@@ -25,13 +25,13 @@ A skill `tcc-rag-fabrica` e os documentos de `docs/` descrevem o artefato como e
 
 ## Pronto quando
 
-- [ ] A regra 1 da skill e o `references/decisoes.md` descrevem o RAG agêntico como núcleo, com o modo simples como queda, e tiram a ablação entre os modos (SPEC-037 abandonada).
-- [ ] O `references/avaliacao.md` da skill traz as quatro configurações da SPEC-010 (Base, agêntico, agêntico sem A3, Cruzado), as repetições decididas e as métricas que ficaram nas SPEC-031, 011 e 012.
-- [ ] O `references/decisoes.md` da skill traz o cronograma e a ordem de corte do roadmap de 2026-10-30 (segundo), e não mais a busca híbrida como primeiro corte.
-- [ ] Cada pendência de "skill desatualizada" de `pendencias.md` fica fechada com a data: embedder, checkpoint, RF07, RF09, RF14, RF16, RF02, permissão por projeto, camada prata, autoria, Codex e regra 9 dos commits. A classe A4 entra só se o ADR-0022 for aceito. Conferência: o `grep` pelos termos superados na skill (comando no fim do `SKILL.md`) só acha ocorrências na tabela "Superado → atual" ou em frases que negam o termo; cada ocorrência é lida e listada na Verificação. *(Ajustado no `/plano`: a skill nova cita os termos superados de propósito, para dizer que estão superados, então "não acha nada" não é atingível.)*
-- [ ] O `glossario.md` traz a definição dos códigos de CBB (B2, B3, B4, C1, C2, C4) e os termos do modo agêntico que faltarem.
-- [ ] *(Novo no `/plano`, pedido do humano: "refletir as novas diretrizes no restante do projeto".)* Fora da skill, os documentos vivos não afirmam mais o que a skill marcou como superado: "RAG, não agente" com duas chamadas como regra geral, a ablação "RAG sem A3" e a configuração RAG simples na rodada, a busca híbrida e o MCP como bônus pendentes. Conferência: `grep -rnE "RAG, não agente|RAG sem A3|RAG simples|cinco configura|Busca híbrida \(BM25" AGENTS.md README.md docs/processo docs/arquitetura docs/requisitos docs/memoria/glossario.md docs/memoria/pendencias.md` só acha histórico datado ou nome de pendência, listado na Verificação.
-- [ ] *(Novo no `/plano`.)* `temp/` está no `.gitignore` e nenhum arquivo dela entra no Git.
+- [x] A regra 1 da skill e o `references/decisoes.md` descrevem o RAG agêntico como núcleo, com o modo simples como queda, e tiram a ablação entre os modos (SPEC-037 abandonada).
+- [x] O `references/avaliacao.md` da skill traz as quatro configurações da SPEC-010 (Base, agêntico, agêntico sem A3, Cruzado), as repetições decididas e as métricas que ficaram nas SPEC-031, 011 e 012.
+- [x] O `references/decisoes.md` da skill traz o cronograma e a ordem de corte do roadmap de 2026-10-30 (segundo), e não mais a busca híbrida como primeiro corte.
+- [x] Cada pendência de "skill desatualizada" de `pendencias.md` fica fechada com a data: embedder, checkpoint, RF07, RF09, RF14, RF16, RF02, permissão por projeto, camada prata, autoria, Codex e regra 9 dos commits. A classe A4 entra só se o ADR-0022 for aceito. Conferência: o `grep` pelos termos superados na skill (comando no fim do `SKILL.md`) só acha ocorrências na tabela "Superado → atual" ou em frases que negam o termo; cada ocorrência é lida e listada na Verificação. *(Ajustado no `/plano`: a skill nova cita os termos superados de propósito, para dizer que estão superados, então "não acha nada" não é atingível.)*
+- [x] O `glossario.md` traz a definição dos códigos de CBB (B2, B3, B4, C1, C2, C4) e os termos do modo agêntico que faltarem.
+- [x] *(Novo no `/plano`, pedido do humano: "refletir as novas diretrizes no restante do projeto".)* Fora da skill, os documentos vivos não afirmam mais o que a skill marcou como superado: "RAG, não agente" com duas chamadas como regra geral, a ablação "RAG sem A3" e a configuração RAG simples na rodada, a busca híbrida e o MCP como bônus pendentes. Conferência: `grep -rnE "RAG, não agente|RAG sem A3|RAG simples|cinco configura|Busca híbrida \(BM25" AGENTS.md README.md docs/processo docs/arquitetura docs/requisitos docs/memoria/glossario.md docs/memoria/pendencias.md` só acha histórico datado ou nome de pendência, listado na Verificação.
+- [x] *(Novo no `/plano`.)* `temp/` está no `.gitignore` e nenhum arquivo dela entra no Git.
 
 ## Plano
 
@@ -72,7 +72,22 @@ A skill `tcc-rag-fabrica` e os documentos de `docs/` descrevem o artefato como e
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+2026-10-30, commit `e1318e2`.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Regra 1 e `decisoes.md`: agêntico como núcleo, simples como queda, sem ablação | Leitura de `SKILL.md` (tabela "Superado → atual") e `decisoes.md` l. 26 | Passou |
+| `avaliacao.md`: quatro configurações, repetições, métricas das SPEC-031, 011 e 012 | Leitura de l. 20–66 | Passou |
+| `decisoes.md`: cronograma e ordem de corte novos, sem a busca híbrida como primeiro corte | Seção 6 (l. 135–156); a busca híbrida só aparece como abandonada (l. 122) | Passou |
+| Pendências de "skill desatualizada" fechadas; grep da skill | 12 linhas "Fechada em 2026-10-30" em `pendencias.md`; A4 e regra 9 seguem abertas de propósito (ADR-0022 e ADR-0014 Propostos). O grep achou 14 ocorrências, todas lidas: tabela "Superado → atual" e frases que negam o termo (SKILL l. 37–39, avaliacao l. 25 e 135, contexto-academico l. 106, decisoes l. 26 e 55, arquitetura l. 142 "Sem checkpoint"), a definição de KAM/KM (SKILL l. 19 e 97, km-itcmf l. 5, escrita l. 75) e o próprio comando (SKILL l. 117) | Passou |
+| `glossario.md`: CBB, códigos KAM e KM, RAG agêntico | Leitura das linhas novas | Passou |
+| Grep dos documentos vivos | 12 ocorrências, todas lidas: nota da SPEC-045 e tabela antiga de `analise-modelos.md` (registro, sob a nota), item da busca híbrida em "Trabalho futuro", e 7 pendências (nome da pendência ou nota da SPEC-045) | Passou |
+| `temp/` fora do Git | `git check-ignore temp/` imprime `temp/`; `git ls-files temp` vazio | Passou |
+
+```
+uv run pytest -q   -> 1383 passed, 4 deselected, 5 warnings in 58.30s
+uv run lint-imports -> Contracts: 9 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
