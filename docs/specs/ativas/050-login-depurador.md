@@ -89,7 +89,7 @@ Cada tarefa de implementação gera um commit, com atualização dos testes de c
 
 - [x] 1. Registrar a exploração atual e implementar a apresentação do login em `sessao.py`, com HTML/CSS locais e ação nativa. Atualizar `tests/app/test_sessao.py` para preservar entrada, recusa, consentimento e modo local; incluir arquivos estáticos no empacotamento existente se usados.
 - [x] 2. Ajustar a disposição da conversa, entrada e depurador. Atualizar `tests/app/test_chat.py`, `test_depurador.py` e `test_disposicao.py` onde o comportamento muda; cobrir alternância, envio único e rastros por conversa.
-- [ ] 3. Revisar acabamento, estados, teclado, larguras e temas com as skills de UI. Corrigir problemas encontrados dentro do recorte e ajustar testes de tema quando houver novas combinações de cor.
+- [x] 3. Revisar acabamento, estados, teclado, larguras e temas com as skills de UI. Corrigir problemas encontrados dentro do recorte e ajustar testes de tema quando houver novas combinações de cor.
 - [ ] 4. Atualizar `docs/arquitetura/interface.md` e escrever o roteiro em `docs/testes-manuais/050-login-depurador.md`, com capturas antes/depois e limitações observadas, sem antecipar `/verificar` ou `/revisar`.
 
 ## Verificação

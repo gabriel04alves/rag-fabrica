@@ -7,14 +7,6 @@
   font-size: 1.125rem;
   font-weight: 600;
 }
-.rf-login-marca svg {
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  background: #2563EB;
-  color: #FFFFFF;
-}
 .rf-login-intro h1 {
   font-size: clamp(2rem, 3.5vw, 3.25rem);
   line-height: 1.12;

@@ -22,3 +22,10 @@ Estas são evidências de implementação. A verificação formal e a revisão a
 - No navegador, o texto “Rascunho preservado” continuou na entrada após ligar, desligar e ligar o modo. Só Enter enviou a pergunta. Sem rolagem horizontal nas seis combinações.
 - Os testes novos de painel recolhível e entrada na coluna falharam antes do código. O teste de falha também mostrou o resumo incorretamente concluído após rerun. Após os ajustes: 52 testes de chat, depurador e disposição passaram; nove contratos preservados.
 - A entrada deixa de ser fixa no rodapé nos dois modos. O cabeçalho do depurador fica fora do espaço substituído durante a geração, e os detalhes dos passos continuam recolhidos.
+
+## Acabamento
+
+- Teclado: o botão de entrada e o cabeçalho do painel receberam foco por Tab no Chrome; a ação nativa continuou alcançável. O resumo do rastro manteve o estado de falha após alternar o modo. A ida à página Projetos, o retorno ao chat e a saída simulada não deixaram o HTML do login nas páginas internas.
+- `depois/login-foco.png`, `depurador-vazio.png`, `depurador-ao-vivo.png`, `depurador-recolhido.png`, `depurador-falha.png` e `depurador-falha-apos-rerun.png` documentam os estados. Gerador falso com espera de 3 s; nenhuma cota consumida.
+- Os pares de cor próprios do exemplo foram acrescentados ao teste de contraste. Sessão e tema: 40 testes passaram. A inspeção mecânica do Impeccable não apontou achados (`[]`). O SVG decorativo que o `st.html` sanitizava foi removido.
+- Limite da inspeção: OAuth real e comportamento de leitores de tela não foram simulados; o roteiro manual os reserva para `/verificar`.

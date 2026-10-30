@@ -118,9 +118,6 @@ def _tela_entrar() -> None:
         with st.container(width=1120):
             st.html(
                 '<div class="rf-login-marca">'
-                '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" '
-                'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
-                '<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14"/></svg>'
                 '<span>RAG da Fábrica</span></div>'
             )
             entrada, exemplo = st.columns([1.15, 1], gap="large")

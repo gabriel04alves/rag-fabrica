@@ -84,3 +84,24 @@ def test_barra_lateral_tem_tom_proprio_e_texto_legivel(config, modo):
     assert contraste(barra["textColor"], barra["backgroundColor"]) < contraste(
         cores["textColor"], cores["backgroundColor"]
     )
+
+
+@pytest.mark.parametrize(
+    ('texto', 'fundo'),
+    [
+        ('.rf-login-exemplo', '.rf-login-exemplo'),
+        ('.rf-login-exemplo', '.rf-login-pergunta'),
+        ('.rf-login-exemplo .rf-login-nota', '.rf-login-exemplo'),
+        ('.rf-login-exemplo ol', '.rf-login-exemplo'),
+        ('.rf-login-exemplo .rf-login-limite', '.rf-login-exemplo'),
+        ('.rf-login-citacao', '.rf-login-exemplo'),
+    ],
+)
+def test_contraste_do_exemplo_estatico_do_login(texto, fundo):
+    """O exemplo tem superfície própria, igual nos dois temas (SPEC-050)."""
+    import re
+    css = (CONFIG.parents[1] / 'login' / 'estilo.css').read_text()
+    def cor(seletor, propriedade):
+        regra = re.search(re.escape(seletor) + r'\s*\{([^}]+)\}', css)[1]
+        return re.search(r'\b' + propriedade + r':\s*(#[0-9A-Fa-f]{6})', regra)[1]
+    assert contraste(cor(texto, 'color'), cor(fundo, 'background')) >= AA
