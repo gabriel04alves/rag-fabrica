@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from rag_fabrica.dominio import (
+    AgendaSincronizacao,
     Atividade,
     Chunk,
     ClasseAtivo,
@@ -549,6 +550,42 @@ class PerfisSqlite(_Banco):
             ),
             criado_em=datetime.fromisoformat(linha["criado_em"]),
         )
+
+
+class AgendaSqlite(_Banco):
+    """A tabela `agenda_sincronizacao`, de uma linha só (SPEC-015)."""
+
+    def obter(self) -> AgendaSincronizacao:
+        with closing(self._conectar()) as conexao:
+            linha = conexao.execute("SELECT * FROM agenda_sincronizacao WHERE id = 1").fetchone()
+        return AgendaSincronizacao(
+            ativa=bool(linha["ativa"]),
+            intervalo_horas=linha["intervalo_horas"],
+            ultima_em=_data(linha["ultima_em"]),
+            alterada_por=linha["alterada_por"],
+            alterada_em=_data(linha["alterada_em"]),
+        )
+
+    def salvar(self, agenda: AgendaSincronizacao) -> None:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute(
+                """
+                UPDATE agenda_sincronizacao
+                SET ativa = ?, intervalo_horas = ?, ultima_em = ?, alterada_por = ?, alterada_em = ?
+                WHERE id = 1
+                """,
+                (
+                    int(agenda.ativa),
+                    agenda.intervalo_horas,
+                    _iso(agenda.ultima_em),
+                    agenda.alterada_por,
+                    _iso(agenda.alterada_em),
+                ),
+            )
+
+    def registrar_execucao(self, quando: datetime) -> None:
+        with closing(self._conectar()) as conexao, conexao:
+            conexao.execute("UPDATE agenda_sincronizacao SET ultima_em = ? WHERE id = 1", (quando.isoformat(),))
 
 
 class UsuariosSqlite(_Banco):

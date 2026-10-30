@@ -8,6 +8,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 
 from rag_fabrica.dominio import (
+    AgendaSincronizacao,
     Arquivo,
     Captura,
     ClasseAtivo,
@@ -710,3 +711,17 @@ class ObservadorFalso:
         self.eventos.append(evento)
         if self.erro:
             raise self.erro
+
+
+class AgendaFalsa:
+    def __init__(self, agenda: AgendaSincronizacao | None = None):
+        self.agenda = agenda or AgendaSincronizacao()
+
+    def obter(self) -> AgendaSincronizacao:
+        return self.agenda
+
+    def salvar(self, agenda: AgendaSincronizacao) -> None:
+        self.agenda = agenda
+
+    def registrar_execucao(self, quando: datetime) -> None:
+        self.agenda = replace(self.agenda, ultima_em=quando)

@@ -116,7 +116,7 @@ Cada tarefa vira um commit e, quando é código, tem teste.
 - [x] 2. Porta e Chroma: `IndiceVetorial.chunks` e `aplicar`, `IndiceChroma` e o falso de `tests/fakes.py`; teste de ida e volta dos metadados por tipo de fonte.
 - [x] 3. `Ingerir` incremental: diferença com a collection existente, embedding só dos textos novos, contagens e SHA anterior no `ResultadoIngestao` e no resultado do job; testes de arquivo alterado, removido, renomeado, ramo novo, ramo que saiu e sem mudanças.
 - [x] 4. Coleta incremental de issues e PRs por `updatedAt` no `RastreadorGitHub`, com mescla no bruto; testes.
-- [ ] 5. Agenda: `AgendaSincronizacao` no domínio, porta `Agenda`, migração 023 e adaptador SQLite; testes.
+- [x] 5. Agenda: `AgendaSincronizacao` no domínio, porta `Agenda`, migração 023 e adaptador SQLite; testes.
 - [ ] 6. Casos de uso de `sincronizacao.py`: ver e configurar a agenda, sincronizar agora e agendar; testes de admin, pausado, ocupado, `solicitado_por = "agenda"` e vencimento.
 - [ ] 7. Worker: composição e laço do `rag-worker executar` chamando a agenda; teste do worker.
 - [ ] 8. Interface: página Admin › Sincronização e o "Sincronizar" em Repositórios; `AppTest`.

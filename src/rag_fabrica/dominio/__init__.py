@@ -81,11 +81,21 @@ from rag_fabrica.dominio.modelos import (
 )
 from rag_fabrica.dominio.painel import ConsultaRegistrada, Painel
 from rag_fabrica.dominio.perfil import DISTANCIA_MAXIMA, MapaModelos, ParametrosPerfil, Perfil, ProvedorGeracao
+from rag_fabrica.dominio.sincronizacao import (
+    INTERVALO_PADRAO_HORAS,
+    INTERVALOS_HORAS,
+    SOLICITANTE_AGENDA,
+    AgendaSincronizacao,
+)
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
 __all__ = [
     "CLASSES_DE_DOCUMENTO",
     "DESCRICAO_MAXIMA",
+    "INTERVALOS_HORAS",
+    "INTERVALO_PADRAO_HORAS",
+    "SOLICITANTE_AGENDA",
+    "AgendaSincronizacao",
     "DISTANCIA_MAXIMA",
     "ORIGEM_DOCUMENTOS",
     "ROTA_DOCUMENTO",
