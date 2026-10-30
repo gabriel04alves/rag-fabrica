@@ -65,7 +65,7 @@ A skill `tcc-rag-fabrica` e os documentos de `docs/` descrevem o artefato como e
 - [x] Atualizar `references/` e o `SKILL.md` da skill, com `references/km-itcmf.md` novo (`5a29f24`)
 - [x] Atualizar o `glossario.md`, propor o ADR-0030 e fechar as pendências em `pendencias.md` (`2b809fb`)
 - [x] Ajustar o `/revisar` e a linha da skill no `AGENTS.md` (`7294426`)
-- [ ] Alinhar `docs/processo/fluxo-de-entrega.md` ao `/revisar` novo
+- [x] Alinhar `docs/processo/fluxo-de-entrega.md` ao `/revisar` novo
 - [ ] Alinhar a visão geral e o glossário: o modo agêntico como núcleo e o simples como queda
 - [ ] Passar a busca híbrida e o MCP de Bônus para trabalho futuro em `docs/requisitos/funcionais.md`
 - [ ] Nota datada em `docs/arquitetura/analise-modelos.md` e notas nas pendências que citam RAG simples e "RAG sem A3"

@@ -64,10 +64,10 @@ O agente para e espera você em cinco pontos:
 
 A revisão acadêmica usa a skill `tcc-rag-fabrica` para checar se a entrega serve à pesquisa, e não só se funciona:
 
-- **Rastreio CBB → requisito → funcionalidade → métrica:** nada entra sem requisito, e o que entra tem métrica e dados para medi-la.
+- **Rastreio CBB → requisito → funcionalidade → métrica:** nada entra sem requisito, e o que entra tem métrica e dados para medi-la. O CBB é conferido no KM do IT-CMF, com a tradução dos códigos da KAM que os documentos ainda usam (ADR-0030, Proposto).
 - **Regras do trabalho:**
-  - RAG, não agente: no máximo duas chamadas ao LLM, sem ferramentas nem laços;
-  - taxonomia num `Enum` único, preservando o diferencial A3 e a ablação "RAG sem A3";
+  - RAG agêntico planejado: no máximo 9 chamadas ao LLM por pergunta, sem tool calling nativo, sem laço decidido pelo modelo e sem framework de agentes, com o modo simples como queda (ADR-0025);
+  - taxonomia num `Enum` único, preservando o diferencial A3 e a configuração "agêntico sem A3";
   - avaliação pelo mesmo `responder`;
   - reprodutibilidade e segredos.
 - **Escopo:** nada de "Fora do escopo" ou de decisão fechada reaberto; pendências marcadas com `PENDENTE:`.
