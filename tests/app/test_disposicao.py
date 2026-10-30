@@ -197,20 +197,3 @@ def _rotulo_vazio():
 def test_a_conferencia_pega_o_rotulo_vazio():
     at = AppTest.from_function(_rotulo_vazio).run()
     assert _sem_rotulo(at) == ["text_input sem"]
-
-
-def test_desligar_depurador_restaura_largura_centrada(app, monkeypatch):
-    larguras = []
-    original = st.set_page_config
-    def anotar(**opcoes):
-        if 'layout' in opcoes:
-            larguras.append(opcoes['layout'])
-        return original(**opcoes)
-    monkeypatch.setattr(st, 'set_page_config', anotar)
-    servicos, _ = _servicos()
-    at = app(servicos).run()
-    at.toggle(key='modo-desenvolvedor').set_value(True).run()
-    assert larguras[-1] == 'wide'
-    at.toggle(key='modo-desenvolvedor').set_value(False).run()
-    assert larguras[-1] == 'centered'
-    assert not at.exception

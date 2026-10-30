@@ -10,7 +10,7 @@ INTERRUPTOR = "modo-desenvolvedor"
 
 
 def _depurador(at) -> bool:
-    return any("Depurador" in s.label for s in at.expander)
+    return any("Depurador" in s.value for s in at.subheader)
 
 
 def test_interruptor_so_para_admin(app):  # noqa: F811
@@ -77,56 +77,3 @@ def test_sobrecarga_diz_que_tentou_o_proximo_modelo_e_mostra_o_que_falhou():
 def test_o_rotulo_da_sobrecarga_aparece_no_passo():
     assert "sobrecarga" in _rotulo(_evento_com(SituacaoEtapa.SOBRECARGA))
     assert "sobrecarga" not in _rotulo(_evento_com(SituacaoEtapa.OK))
-
-
-def test_painel_recolhivel_preserva_rastros_ao_alternar_sem_repetir_consulta(app):  # noqa: F811
-    from rag_fabrica.app import depurador
-
-    casos = _servicos('O login está em `login` [1].')
-    at = app(casos)
-    at.toggle(key=INTERRUPTOR).set_value(True).run()
-    assert any(e.label == 'Depurador' for e in at.expander)
-    at.chat_input[0].set_value('Onde fica o login?').run()
-    conversa = at.session_state.conversa_id
-    antes = list(at.session_state[depurador.RASTROS][conversa])
-    mensagens = [m.value for c in at.chat_message for m in c.markdown]
-    at.toggle(key=INTERRUPTOR).set_value(False).run()
-    assert not _depurador(at)
-    at.toggle(key=INTERRUPTOR).set_value(True).run()
-    assert not at.exception
-    assert at.session_state[depurador.RASTROS][conversa] == antes
-    assert [m.value for c in at.chat_message for m in c.markdown] == mensagens
-    assert len(casos.abrir_conversa(casos.entrar('admin-local', True).usuario(), conversa)[1]) == 2
-
-
-def test_rastros_seguem_a_conversa_e_a_pergunta_selecionada(app):  # noqa: F811
-    at = app(_servicos('O login está em `login` [1].'))
-    at.toggle(key=INTERRUPTOR).set_value(True).run()
-    at.chat_input[0].set_value('Onde fica o login?').run()
-    primeira = at.session_state.conversa_id
-    at.chat_input[0].set_value('Como funciona?').run()
-    seletor = at.selectbox(key=f'rastro-{primeira}')
-    assert seletor.options == ['Como funciona?', 'Onde fica o login?']
-    seletor.set_value(1).run()
-    next(b for b in at.sidebar.button if b.label == 'Nova conversa').click().run()
-    assert not any(s.key and s.key.startswith('rastro-') for s in at.selectbox)
-    at.chat_input[0].set_value('Quem alterou o login?').run()
-    segunda = at.session_state.conversa_id
-    assert segunda != primeira
-    assert at.selectbox(key=f'rastro-{segunda}').options == ['Quem alterou o login?']
-    at.button(key=f'conversa-{primeira}').click().run()
-    assert at.selectbox(key=f'rastro-{primeira}').options == ['Como funciona?', 'Onde fica o login?']
-
-
-def test_falha_preserva_rastro_e_estado_ao_redesenhar(app):  # noqa: F811
-    from tests import fakes
-    gerador = fakes.GeradorFalso('')
-    gerador.erro = RuntimeError('falha simulada')
-    at = app(_servicos('', gerador=gerador))
-    at.toggle(key=INTERRUPTOR).set_value(True).run()
-    at.chat_input[0].set_value('Onde fica o login?').run()
-    assert not at.exception and at.error
-    at.run()
-    resumo = next(s for s in at.status if 'passos' in s.label)
-    assert resumo.state == 'error'
-    assert len(gerador.chamadas) == 1

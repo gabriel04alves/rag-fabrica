@@ -201,7 +201,7 @@ def lista_de_conversas() -> None:
 
 
 # A caixa fica desligada enquanto a resposta é gerada: sem pergunta dupla.
-PERGUNTA = {"placeholder": "Pergunte sobre o projeto", "submit_mode": "disable", "key": "pergunta"}
+PERGUNTA = {"placeholder": "Pergunte sobre o projeto", "submit_mode": "disable"}
 FIXO = "O escopo fica fixo na conversa; para trocá-lo, abra uma conversa nova."
 
 conversa = None
@@ -229,22 +229,17 @@ with st.sidebar:
     lista_de_conversas()
     menu_da_conta(sessao.nome_atual(), casos.modo_login is ModoLogin.GOOGLE)
 
-# A primeira coluna e a entrada mantêm a mesma posição nos dois modos (SPEC-050).
-# O Streamlit empilha as colunas em telas estreitas; o painel pode ser recolhido.
-modo_desenvolvedor = usuario.e_admin and depurador.ligado()
-if modo_desenvolvedor:
-    st.set_page_config(layout="wide")
-colunas = st.columns([3, 2] if modo_desenvolvedor else [1], gap="medium")
-principal = colunas[0]
+# No modo desenvolvedor, o chat fica largo e ganha o painel do depurador à direita (SPEC-039).
 lateral = None
-if modo_desenvolvedor:
-    with colunas[1]:
-        with st.expander("Depurador", icon=":material/bug_report:", expanded=True):
-            st.caption("Rastros desta conversa · apenas nesta sessão")
-            # O cabeçalho permanece enquanto o rastro guardado dá lugar à execução ao vivo.
-            lateral = st.empty()
-            with lateral.container():
-                depurador.painel(conversa.id if conversa is not None else None)
+principal = st.container()
+if usuario.e_admin and depurador.ligado():
+    st.set_page_config(layout="wide")
+    principal, coluna = st.columns([3, 2], gap="large")
+    with coluna:
+        # Um espaço só: o rastro guardado sai para dar lugar ao da pergunta nova.
+        lateral = st.empty()
+        with lateral.container():
+            depurador.painel(conversa.id if conversa is not None else None)
 
 if conversa is not None:
     with principal:
@@ -258,9 +253,11 @@ if conversa is not None:
         for mensagem in mensagens:
             consulta_id = mensagem.resposta.consulta_id if mensagem.resposta else None
             mostrar(mensagem.papel.value, mensagem.texto, mensagem.resposta, votos.get(consulta_id))
-        if pergunta := st.chat_input(**PERGUNTA):
+    # Fora das colunas, a caixa fica presa ao pé da página.
+    if pergunta := st.chat_input(**PERGUNTA):
+        with principal:
             mostrar(PapelMensagem.USUARIO.value, pergunta)
-            perguntar(conversa.id, pergunta)
+        perguntar(conversa.id, pergunta)
     st.stop()
 
 with principal:
@@ -309,8 +306,8 @@ with principal:
     else:
         st.caption(":material/info: Escolha ao menos um repositório para perguntar.")
 
-with principal:
-    if pergunta := st.chat_input(**PERGUNTA, disabled=not escolhidos):
+if pergunta := st.chat_input(**PERGUNTA, disabled=not escolhidos):
+    with principal:
         mostrar(PapelMensagem.USUARIO.value, pergunta)
         try:
             nova = casos.iniciar_conversa(
@@ -319,5 +316,5 @@ with principal:
         except ValueError as erro:
             st.error(str(erro), icon=ICONES["erro"])
             st.stop()
-        st.session_state.conversa_id = nova.id
-        perguntar(nova.id, pergunta)
+    st.session_state.conversa_id = nova.id
+    perguntar(nova.id, pergunta)

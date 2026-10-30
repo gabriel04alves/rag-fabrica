@@ -114,19 +114,17 @@ def _tela_entrar() -> None:
     st.set_page_config(layout="wide")
     arquivos = Path(__file__).with_name("login")
     st.html(arquivos / "estilo.css")
+    st.space("large")
     with st.container(horizontal_alignment="center"):
         with st.container(width=1120):
-            st.html(
-                '<div class="rf-login-marca">'
-                '<span>RAG da Fábrica</span></div>'
-            )
-            entrada, exemplo = st.columns([1.15, 1], gap="large")
+            entrada, exemplo = st.columns(2, gap="xlarge", vertical_alignment="center")
             with entrada:
                 st.html(arquivos / "apresentacao.html")
-                st.markdown("Entre com a conta Google que o admin liberou.")
-                if st.button("Entrar com Google", icon=":material/login:", type="primary", width="stretch"):
-                    st.login(PROVEDOR)
-                st.caption("Ainda sem acesso? Peça ao admin da Fábrica para cadastrar sua conta.")
+                with st.container(width=360):
+                    if st.button("Entrar com Google", icon=":material/login:", type="primary", width="stretch"):
+                        st.login(PROVEDOR)
+                    st.caption(":material/lock: Acesso só para contas liberadas. Sem acesso? Peça o cadastro ao admin da Fábrica.")
+                st.html(arquivos / "nota.html")
             with exemplo:
                 st.html(arquivos / "exemplo.html")
 

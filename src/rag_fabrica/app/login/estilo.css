@@ -1,71 +1,331 @@
-/* Apresentação estática do login (SPEC-050). Nenhum seletor alcança outras telas. */
+/* Apresentação estática do login (SPEC-050). Tudo fica sob `.rf-*`: nenhum seletor alcança outras telas.
+   O st.html descarta o bloco de estilo inteiro se o texto parecer uma tag: não escreva sinais de menor aqui. */
+.rf-login,
+.rf-palco {
+  --rf-fundo-pagina: #FFFFFF;
+  --rf-fundo-cartao: #F8FAFC;
+  --rf-fundo-balao: #EFF6FF;
+  --rf-fundo-fonte: #FFFFFF;
+  --rf-fundo-citacao: #DBEAFE;
+  --rf-borda: #E2E8F0;
+  --rf-texto: #0F172A;
+  --rf-suave: #475569;
+  --rf-destaque: #1D4ED8;
+  --rf-citacao: #1D4ED8;
+  --rf-marca: #2563EB;
+  --rf-mais: #15803D;
+  --rf-menos: #B91C1C;
+  /* O trecho de código fica num editor escuro nos dois modos, como no GitHub e nos editores. */
+  --rf-editor-fundo: #0F172A;
+  --rf-editor-realce: #1E2D52;
+  --rf-editor-texto: #E2E8F0;
+  --rf-editor-suave: #94A3B8;
+  --rf-brilho: rgb(37 99 235 / 0.16);
+  --rf-sombra-cor: rgb(15 23 42 / 0.22);
+}
+/* O Streamlit põe `color-scheme: light|dark` no contêiner do app conforme o tema escolhido no menu
+   (ou o do sistema), e o `light-dark()` segue esse valor. Sem suporte, fica o claro. */
+@supports (color: light-dark(#000000, #FFFFFF)) {
+  .rf-login,
+  .rf-palco {
+    --rf-fundo-pagina: light-dark(#FFFFFF, #0E1117);
+    --rf-fundo-cartao: light-dark(#F8FAFC, #151A23);
+    --rf-fundo-balao: light-dark(#EFF6FF, #1C2740);
+    --rf-fundo-fonte: light-dark(#FFFFFF, #1A202C);
+    --rf-fundo-citacao: light-dark(#DBEAFE, #1E3A8A);
+    --rf-borda: light-dark(#E2E8F0, #2A3240);
+    --rf-texto: light-dark(#0F172A, #F1F5F9);
+    --rf-suave: light-dark(#475569, #A7B1C2);
+    --rf-destaque: light-dark(#1D4ED8, #60A5FA);
+    --rf-citacao: light-dark(#1D4ED8, #DBEAFE);
+    --rf-mais: light-dark(#15803D, #4ADE80);
+    --rf-menos: light-dark(#B91C1C, #F87171);
+    --rf-editor-fundo: light-dark(#0F172A, #0A0F1A);
+    --rf-editor-realce: light-dark(#1E2D52, #172445);
+    --rf-brilho: light-dark(rgb(37 99 235 / 0.16), rgb(37 99 235 / 0.22));
+    --rf-sombra-cor: light-dark(rgb(15 23 42 / 0.22), rgb(0 0 0 / 0.7));
+  }
+}
+
+/* Ícones: o st.html descarta elementos svg, então cada ícone é uma máscara SVG pintada com a cor do texto (Lucide, ISC). */
+.rf-ico::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background-color: currentColor;
+  -webkit-mask: var(--rf-ico) center / contain no-repeat;
+  mask: var(--rf-ico) center / contain no-repeat;
+}
+span.rf-ico { display: inline-flex; }
+.rf-ico-codigo { --rf-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 18 6-6-6-6M8 6l-6 6 6 6'/%3E%3C/svg%3E"); }
+.rf-ico-documento { --rf-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6M8 13h8M8 17h5'/%3E%3C/svg%3E"); }
+.rf-ico-pr { --rf-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='18' cy='18' r='3'/%3E%3Cpath d='M6 9v12M13 6h3a2 2 0 0 1 2 2v7'/%3E%3C/svg%3E"); }
+.rf-ico-issue { --rf-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='1.5'/%3E%3C/svg%3E"); }
+.rf-ico-conversa { --rf-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E"); }
+.rf-ico-info { --rf-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E"); }
+.rf-ico-glifo { --rf-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2M20 14h2M15 13v2M9 13v2'/%3E%3C/svg%3E"); }
+
+/* Citação: o mesmo chip numera as fontes do exemplo e a nota do título */
+.rf-login-citacao {
+  display: inline-block;
+  min-width: 1.25rem;
+  margin: 0 0.0625rem 0 0.25rem;
+  padding: 0 0.3rem;
+  border-radius: 0.375rem;
+  background: var(--rf-fundo-citacao);
+  color: var(--rf-citacao);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1.25rem;
+  text-align: center;
+  vertical-align: 0.125em;
+}
+
+/* Marca, título e promessa */
+.rf-login { color: var(--rf-texto); }
 .rf-login-marca {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-bottom: 2.5rem;
-  font-size: 1.125rem;
-  font-weight: 600;
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
 }
-.rf-login-intro h1 {
-  font-size: clamp(2rem, 3.5vw, 3.25rem);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+.rf-login-marca strong { display: block; font-size: 1.0625rem; line-height: 1.3; }
+.rf-login-marca small { display: block; color: var(--rf-suave); font-size: 0.875rem; line-height: 1.3; }
+.rf-login-glifo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.625rem;
+  background: var(--rf-marca);
+  color: #FFFFFF;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.15);
+}
+.rf-login-glifo::before { width: 1.5rem; height: 1.5rem; }
+.rf-login-glifo-pequeno { width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; }
+.rf-login-glifo-pequeno::before { width: 1.125rem; height: 1.125rem; }
+.rf-login h1 {
   margin: 0 0 1.5rem;
   padding: 0;
+  color: inherit;
+  font-size: clamp(2.375rem, 4.2vw, 3.625rem);
   text-wrap: balance;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
 }
-.rf-login-intro p {
-  font-size: 1.125rem;
-  line-height: 1.65;
-  max-width: 42ch;
-  margin: 0 0 1rem;
-}
-.rf-login-exemplo {
-  background: #0F172A;
-  color: #F1F5F9;
-  padding: clamp(1.25rem, 3vw, 2rem);
-  border: 1px solid #334155;
-  border-radius: 0.75rem;
+/* Cada frase do título quebra inteira, nunca no meio. */
+.rf-frase { display: inline-block; }
+/* No título, a citação sobe como nota de rodapé e cresce com ele. */
+.rf-login h1 .rf-login-citacao {
+  margin-left: 0.15em;
+  font-size: 0.32em;
   line-height: 1.6;
+  vertical-align: 1.6em;
 }
-.rf-login-exemplo h2 {
-  color: inherit;
-  font-size: 1.25rem;
+.rf-login-lede {
+  max-width: 32rem;
+  margin: 0 0 1.5rem;
+  color: var(--rf-suave);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.rf-login .rf-login-acervo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.rf-login-acervo li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
   margin: 0;
-  padding: 0;
-}
-.rf-login-exemplo h3 {
-  color: inherit;
-  font-size: 1rem;
-  margin: 1.5rem 0 0.5rem;
-  padding: 0;
-}
-.rf-login-exemplo .rf-login-nota {
-  color: #CBD5E1;
+  padding: 0.3125rem 0.75rem;
+  border: 1px solid var(--rf-borda);
+  border-radius: 999px;
+  color: var(--rf-suave);
   font-size: 0.875rem;
-  margin: 0.25rem 0 1.5rem;
+  line-height: 1.4;
 }
+.rf-login-acervo li::before { color: var(--rf-destaque); }
+
+/* A nota que resolve a citação do título, com o fio curto das notas de rodapé */
+.rf-login-nota {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  max-width: 30rem;
+  margin: 1.25rem 0 0;
+  padding-top: 0.875rem;
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(to right, var(--rf-borda) 4rem, transparent 4rem) 1;
+  color: var(--rf-suave);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.rf-login-nota .rf-login-citacao { margin: 0; flex: none; }
+
+/* Palco: as fontes empilhadas por trás da resposta mostram de onde ela vem */
+.rf-palco {
+  container: rf-palco / inline-size;
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding: clamp(1rem, 3vw, 2rem) clamp(0.5rem, 2vw, 1.5rem);
+  color: var(--rf-texto);
+}
+.rf-palco::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(60% 55% at 60% 45%, var(--rf-brilho), transparent 70%),
+    radial-gradient(var(--rf-borda) 1px, transparent 1.5px) 0 0 / 22px 22px;
+  -webkit-mask: radial-gradient(75% 70% at 55% 50%, #000 40%, transparent 100%);
+  mask: radial-gradient(75% 70% at 55% 50%, #000 40%, transparent 100%);
+}
+.rf-palco-legenda {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 1rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--rf-borda);
+  border-radius: 999px;
+  background: var(--rf-fundo-pagina);
+  color: var(--rf-suave);
+  font-size: 0.8125rem;
+}
+.rf-palco-cena {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto 1.75rem auto 1.75rem auto;
+}
+.rf-folha {
+  border: 1px solid var(--rf-borda);
+  border-radius: 0.875rem;
+  background: var(--rf-fundo-fonte);
+  box-shadow: 0 18px 40px -16px var(--rf-sombra-cor);
+  animation: rf-assenta 560ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+.rf-folha p { margin: 0; }
+.rf-folha-codigo {
+  grid-column: 1 / 11;
+  grid-row: 1 / 3;
+  --rf-giro: -2deg;
+  transform: rotate(var(--rf-giro));
+  border-color: var(--rf-borda);
+  background: var(--rf-editor-fundo);
+  color: var(--rf-editor-texto);
+  overflow: hidden;
+}
+.rf-folha-pr {
+  grid-column: 4 / 13;
+  grid-row: 2 / 5;
+  --rf-giro: 1.5deg;
+  transform: rotate(var(--rf-giro));
+  padding: 0.875rem 1rem 2.25rem;
+  color: var(--rf-suave);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  animation-delay: 110ms;
+}
+.rf-folha-resposta {
+  grid-column: 1 / 12;
+  grid-row: 4 / 6;
+  --rf-giro: 0deg;
+  display: grid;
+  gap: 0.875rem;
+  padding: 1.125rem 1.25rem;
+  background: var(--rf-fundo-cartao);
+  animation-delay: 220ms;
+}
+.rf-folha-topo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+  font-size: 0.8125rem;
+}
+.rf-folha-topo strong { color: var(--rf-texto); font-weight: 600; }
+.rf-folha-codigo .rf-folha-topo {
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid var(--rf-editor-realce);
+  color: var(--rf-editor-suave);
+}
+.rf-caminho { color: var(--rf-editor-texto); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.rf-folha-linhas { margin-left: auto; }
+.rf-palco pre.rf-codigo {
+  margin: 0;
+  padding: 0.625rem 0 2.25rem;
+  overflow-x: auto;
+  background: none;
+  color: var(--rf-editor-texto);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  white-space: pre;
+}
+.rf-ln {
+  display: inline-block;
+  width: 2.75rem;
+  padding-right: 1rem;
+  color: var(--rf-editor-suave);
+  text-align: right;
+  user-select: none;
+}
+.rf-realce {
+  display: inline-block;
+  min-width: 100%;
+  background: var(--rf-editor-realce);
+  box-shadow: inset 3px 0 0 var(--rf-marca);
+}
+.rf-diff { margin-top: 0.5rem; font-variant-numeric: tabular-nums; }
+.rf-mais { color: var(--rf-mais); font-weight: 600; }
+.rf-menos { color: var(--rf-menos); font-weight: 600; }
 .rf-login-pergunta {
-  background: #1E293B;
-  padding: 1rem;
-  border-radius: 0.5rem;
-  margin-bottom: 1.25rem;
-  font-weight: 600;
+  justify-self: end;
+  max-width: 85%;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.875rem 0.875rem 0.25rem 0.875rem;
+  background: var(--rf-fundo-balao);
+  line-height: 1.5;
 }
-.rf-login-exemplo ol {
-  color: #CBD5E1;
-  padding-left: 1.25rem;
-  margin: 0;
+.rf-login-resposta { display: flex; gap: 0.75rem; align-items: flex-start; }
+.rf-login-resposta p { line-height: 1.6; }
+
+@keyframes rf-assenta {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(calc(var(--rf-giro) * 2.5));
+  }
 }
-.rf-login-citacao { color: #93C5FD; white-space: nowrap; }
-.rf-login-exemplo .rf-login-limite {
-  color: #CBD5E1;
-  font-size: 0.875rem;
-  border-top: 1px solid #334155;
-  padding-top: 1rem;
-  margin: 1.5rem 0 0;
+@media (prefers-reduced-motion: reduce) {
+  .rf-folha { animation: none; }
 }
-@media (max-width: 640px) {
-  .rf-login-marca { margin-bottom: 1rem; }
+/* Palco estreito: as folhas deixam de se sobrepor e empilham na ordem da leitura. */
+@container rf-palco (max-width: 25rem) {
+  .rf-palco-cena { grid-template-rows: none; gap: 0.75rem; }
+  .rf-folha-codigo,
+  .rf-folha-pr,
+  .rf-folha-resposta {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    --rf-giro: 0deg;
+  }
+  .rf-folha-pr { padding-bottom: 0.875rem; }
+  .rf-palco pre.rf-codigo { padding-bottom: 0.875rem; }
+  .rf-login-pergunta { max-width: 100%; }
 }

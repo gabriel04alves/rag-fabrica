@@ -29,8 +29,8 @@ Dar ao login uma apresentação de produto de tecnologia, coerente com o restant
 - [ ] O botão nativo continua chamando `st.login` com o provedor existente; consentimento, recusa de acesso e modo local continuam funcionando (testes de sessão e passo manual).
 - [ ] HTML/CSS ficam restritos à apresentação do login; ao entrar, sair ou trocar de página não alteram chat e administração (inspeção nos temas claro e escuro).
 - [ ] Em 390, 768 e 1440 px, login e chat com depurador têm textos e ações acessíveis, sem sobreposição nem rolagem horizontal da página; blocos de código podem ter sua própria rolagem.
-- [ ] Com depurador ligado, conversa e campo de pergunta têm associação visual clara, o painel técnico permanece legível e desligá-lo restaura a disposição normal sem perder conversa, rascunho ou rastros da sessão.
-- [ ] Depurador cobre vazio, execução ao vivo, conclusão, falha e troca de pergunta/conversa; somente admin o acessa e nenhuma interação de layout repete uma consulta (testes de chat/depurador e passo manual).
+- [ ] Com depurador ligado, conversa e campo de pergunta têm associação visual clara, o painel técnico permanece legível e desligá-lo restaura a disposição normal sem perder conversa, rascunho ou rastros da sessão. *Fora desta entrega desde a refação; ver Desvios e notas.*
+- [ ] Depurador cobre vazio, execução ao vivo, conclusão, falha e troca de pergunta/conversa; somente admin o acessa e nenhuma interação de layout repete uma consulta (testes de chat/depurador e passo manual). *Fora desta entrega desde a refação; ver Desvios e notas.*
 - [ ] Teclado alcança entrada e controles, foco é visível, hierarquia de títulos é coerente e contraste de texto normal é de ao menos 4,5:1 nos dois temas (inspeção e testes de tema aplicáveis).
 - [ ] Convenções de interface atualizadas e evidências antes/depois registradas em `docs/capturas/050/`, sem dados pessoais ou conteúdo privado.
 - [ ] `uv run pytest` e `uv run lint-imports` passam na etapa `/verificar`.
@@ -88,9 +88,11 @@ Skills: `developing-with-streamlit` para APIs e layout; `impeccable` e `ui-ux-pr
 Cada tarefa de implementação gera um commit, com atualização dos testes de comportamento afetados. O registro de planejamento é separado.
 
 - [x] 1. Registrar a exploração atual e implementar a apresentação do login em `sessao.py`, com HTML/CSS locais e ação nativa. Atualizar `tests/app/test_sessao.py` para preservar entrada, recusa, consentimento e modo local; incluir arquivos estáticos no empacotamento existente se usados.
-- [x] 2. Ajustar a disposição da conversa, entrada e depurador. Atualizar `tests/app/test_chat.py`, `test_depurador.py` e `test_disposicao.py` onde o comportamento muda; cobrir alternância, envio único e rastros por conversa.
+- [x] 2. Ajustar a disposição da conversa, entrada e depurador. Atualizar `tests/app/test_chat.py`, `test_depurador.py` e `test_disposicao.py` onde o comportamento muda; cobrir alternância, envio único e rastros por conversa. *Desfeita na tarefa 5, a pedido do humano.*
 - [x] 3. Revisar acabamento, estados, teclado, larguras e temas com as skills de UI. Corrigir problemas encontrados dentro do recorte e ajustar testes de tema quando houver novas combinações de cor.
 - [x] 4. Atualizar `docs/arquitetura/interface.md` e escrever o roteiro em `docs/testes-manuais/050-login-depurador.md`, com capturas antes/depois e limitações observadas, sem antecipar `/verificar` ou `/revisar`.
+- [x] 5. Refazer o login com as skills de UI (`ui-ux-pro-max`, `impeccable`, `developing-with-streamlit`), desfazer chat e depurador e atualizar contraste, capturas, `interface.md` e o roteiro manual.
+- [x] 6. Segunda passada no login (palco de fontes, nota de rodapé, robô), troca de tema pelo menu nativo e cores por `light-dark()`.
 
 ## Verificação
 
@@ -108,3 +110,6 @@ A realizar pelo humano em `/revisar`, depois da verificação. Não alegar ganho
 
 - Implementação: entrada inline na primeira coluna nos dois modos, com chave `pergunta`. Perde o rodapé fixo, mas mantém a associação com o histórico e o rascunho ao alternar (confirmado no navegador). Colunas nativas empilham em 390 px; não foi necessário adotar o painel abaixo em todas as larguras.
 - O resumo do rastro com falha aparecia como concluído após rerun. A apresentação agora guarda a situação na sessão (`Rastro.falhou`); eventos, chamadas e persistência continuam iguais.
+
+- **2026-10-30, refação do login a pedido do humano.** A primeira implementação, feita com apoio do Codex, foi considerada ruim. O humano autorizou desfazer as mudanças do chat e do depurador e pediu um login melhor, com as skills de UI. O chat, o depurador e seus testes voltam ao estado de `ea8efa4`; a parte de depurador desta spec fica sem entrega e os critérios dela (disposição com depurador, estados do depurador) passam a ser sugestão para uma spec futura. O login foi redesenhado: marca com glifo, o que o assistente consulta, ação de largura contida, exemplo que imita o chat e cores por `prefers-color-scheme`. O `st.html` remove `svg` e descarta um `<style>` que contenha texto parecido com tag; os ícones são máscaras CSS. Tarefa 5 registra a refação.
+- **2026-10-30, tema e segunda passada no login.** O humano pediu um login mais ousado e um botão para trocar o tema. O menu ⋮ nativo volta com `toolbarMode = "viewer"` (Sistema, Claro, Escuro), sem as opções de desenvolvedor. Isso muda a configuração global que a SPEC-030 fixou em `minimal` e toca "tema global", fora do escopo original; entra por pedido explícito do humano. As cores do login usam `light-dark()` para seguir o tema escolhido; navegador sem suporte fica com o claro. O glifo de colchetes virou o robô, como no restante do app. As skills `frontend-design` e `modern-css` entram no repositório a pedido do humano.

@@ -476,17 +476,3 @@ def test_conversa_aberta_mostra_o_escopo_fixo_abaixo_do_titulo(app):
     assert not at.exception
     assert not at.selectbox and not at.multiselect
     assert any("fabrica-ifc/portal" in c.value for c in at.main.caption)
-
-
-def test_entrada_fica_junto_da_conversa_nos_dois_modos(app):
-    at = app(_servicos('O login está em `login` [1].'))
-    for ligado in (False, True, False):
-        at.toggle(key='modo-desenvolvedor').set_value(ligado).run()
-        colunas = at.get('column')
-        assert colunas and len(colunas[0].chat_input) == 1
-        assert colunas[0].title[0].value == 'Nova conversa'
-        assert at.chat_input[0].key == 'pergunta'
-    at.chat_input[0].set_value('Onde fica o login?').run()
-    assert not at.exception
-    assert len(at.get('column')[0].chat_message) == 2
-    assert len(at.get('column')[0].chat_input) == 1
