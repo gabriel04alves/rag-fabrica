@@ -68,7 +68,7 @@ A skill `tcc-rag-fabrica` e os documentos de `docs/` descrevem o artefato como e
 - [x] Alinhar `docs/processo/fluxo-de-entrega.md` ao `/revisar` novo
 - [x] Alinhar a visão geral e o glossário: o modo agêntico como núcleo e o simples como queda
 - [x] Passar a busca híbrida e o MCP de Bônus para trabalho futuro em `docs/requisitos/funcionais.md`
-- [ ] Nota datada em `docs/arquitetura/analise-modelos.md` e notas nas pendências que citam RAG simples e "RAG sem A3"
+- [x] Nota datada em `docs/arquitetura/analise-modelos.md` e notas nas pendências que citam RAG simples e "RAG sem A3"
 
 ## Verificação
 
