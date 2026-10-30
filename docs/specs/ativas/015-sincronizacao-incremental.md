@@ -125,7 +125,7 @@ Cada tarefa vira um commit e, quando é código, tem teste.
 
 ## Verificação
 
-2026-10-30, commit `34a499d`.
+2026-10-30, commit `65a6936` (nova rodada, depois da tarefa 10 da revisão).
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
@@ -140,10 +140,11 @@ Cada tarefa vira um commit e, quando é código, tem teste.
 | Pausado ou ocupado fica de fora | `test_*_pula_o_pausado_e_o_ocupado*` | Passou |
 | `uv run lint-imports` | comando | Passou |
 | Testes passam | `uv run pytest` | Passou |
+| Tarefa 10: `sha` regravado sem embedding | `test_sha_novo_sozinho_regrava_*`, `test_commit_que_nao_toca_o_indexado_*`, `test_aplicar_regrava_o_sha_*` | Passou |
 | Passo manual com o worker | humano | Adiado pelo humano ([015-sincronizacao.md](../../testes-manuais/015-sincronizacao.md)) |
 
 ```
-1381 passed, 4 deselected, 5 warnings in 55.44s
+1383 passed, 4 deselected, 5 warnings in 56.03s
 Contracts: 9 kept, 0 broken.
 ```
 
