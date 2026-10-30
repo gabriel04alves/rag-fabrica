@@ -180,8 +180,8 @@ def lista_de_conversas() -> None:
         return
     agora, faixa = datetime.now(FUSO), None
     # Com rolagem própria, para a conta no fim da barra ficar à vista; o admin tem as
-    # Configurações em cima e uma lista mais baixa (SPEC-030, R15).
-    lista = st.container(height=280 if usuario.e_admin else 420, border=False)
+    # Configurações recolhidas em cima e uma lista um pouco mais baixa (SPEC-030, SPEC-050).
+    lista = st.container(height=360 if usuario.e_admin else 420, border=False)
     for conversa in conversas:
         if (atual := faixa_de_data(conversa.criada_em, agora)) != faixa:
             faixa = atual
@@ -216,7 +216,7 @@ if st.session_state.conversa_id is not None:
 # conversas e, no fim, a conta (SPEC-030). Fica antes de qualquer `st.stop()`.
 with st.sidebar:
     if usuario.e_admin:
-        configuracoes()
+        configuracoes(aberta=False)
         st.divider()  # separa Configurações do chat
     st.button(
         "Nova conversa",

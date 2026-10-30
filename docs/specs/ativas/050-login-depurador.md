@@ -93,6 +93,7 @@ Cada tarefa de implementação gera um commit, com atualização dos testes de c
 - [x] 4. Atualizar `docs/arquitetura/interface.md` e escrever o roteiro em `docs/testes-manuais/050-login-depurador.md`, com capturas antes/depois e limitações observadas, sem antecipar `/verificar` ou `/revisar`.
 - [x] 5. Refazer o login com as skills de UI (`ui-ux-pro-max`, `impeccable`, `developing-with-streamlit`), desfazer chat e depurador e atualizar contraste, capturas, `interface.md` e o roteiro manual.
 - [x] 6. Segunda passada no login (palco de fontes, nota de rodapé, robô), troca de tema pelo menu nativo e cores por `light-dark()`.
+- [x] 7. Recolher as Configurações do admin num expansor no chat, aberto fora dele, para as conversas e a conta caberem na tela; ajustar `test_sessao.py` e `test_repositorios.py`.
 
 ## Verificação
 
