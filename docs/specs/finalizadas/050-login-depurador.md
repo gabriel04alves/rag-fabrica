@@ -1,6 +1,6 @@
 # SPEC-050: Apresentação do login e disposição do depurador
 
-- **Status:** Em andamento (2026-10-30)
+- **Status:** Concluída (2026-10-30)
 - **Tipo:** feat
 - **Requisitos:** RF06, RF11, RNF01, RNF06, RNF08; preserva RF12, RF14, RF18
 - **CBBs:** KAM B2 (KM B5), Suporte (KM A4); apoio à inspeção do artefato, sem nova métrica de KM

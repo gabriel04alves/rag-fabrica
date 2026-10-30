@@ -4,7 +4,7 @@
 
 ## Agora
 
-- **SPEC-050** (apresentação do login): **tarefas de implementação concluídas** (1 a 7) em 2026-10-30, em [`ativas/`](../specs/ativas/050-login-depurador.md), branch `feat/050-login-depurador`, [PR #51](https://github.com/gabriel04alves/rag-fabrica/pull/51) em rascunho. Login refeito com as skills de UI, menu nativo de tema (`toolbarMode = "viewer"`), cores por `light-dark()` e Configurações do admin recolhidas no chat. Chat e depurador voltaram ao estado de `ea8efa4`; os critérios do depurador ficam para uma spec futura. 211 testes do app e 9 contratos passaram. Falta `/verificar` com a suíte completa e os passos manuais, depois `/revisar`.
+- **SPEC-050** (apresentação do login): **concluída** em 2026-10-30, em [`finalizadas/`](../specs/finalizadas/050-login-depurador.md), verificada em `48810de` e revisada; [PR #51](https://github.com/gabriel04alves/rag-fabrica/pull/51) pronto para revisão. Login refeito, menu nativo de tema e Configurações do admin recolhidas no chat. Disposição e estados do depurador saíram da spec e viraram pendência.
 
 - Fase: implementação.
 - **SPEC-045** (skill e documentos alinhados ao RAG agêntico e ao KM): **concluída** em 2026-10-30, em [`finalizadas/`](../specs/finalizadas/045-alinhamento-documentos-rag-agentico.md), branch `docs/045-alinhamento-documentos-rag-agentico`, [PR #50](https://github.com/gabriel04alves/rag-fabrica/pull/50) em rascunho. A skill nova (KM do IT-CMF, RAG agêntico como núcleo), o ADR-0030 (Proposto), o glossário e as pendências já estavam em três commits da branch, idênticos ao material que o humano trouxe em `temp/` (fora do Git). Os ajustes no restante dos documentos foram feitos: fluxo de entrega, visão geral, glossário, Bônus dos requisitos, análise de modelos e notas nas pendências.
@@ -41,7 +41,7 @@
 
 ## Próximo passo
 
-Nesta branch: **`/verificar` da SPEC-050**. As tarefas de implementação estão concluídas; a verificação completa, a revisão acadêmica e o encerramento por `/pr` ainda não foram executados. A ordem geral da avaliação permanece a do roadmap, com a 047, a 048 e a 049 enquanto o humano escreve o golden.
+Nesta branch: revisão do PR #51 no GitHub e, depois, `/merge`. A ordem geral da avaliação permanece a do roadmap, com a 047, a 048 e a 049 enquanto o humano escreve o golden.
 
 ## Prazos conhecidos
 
@@ -169,3 +169,4 @@ Nesta branch: **`/verificar` da SPEC-050**. As tarefas de implementação estão
 | 2026-10-30 | SPEC-045 concluída: verificada em `e1318e2` e revisada; ADR-0030 segue Proposto, com pendência aberta; PR #50 pronto para revisão |
 | 2026-10-30 | SPEC-050: quatro tarefas de implementação concluídas; login, disposição do depurador, acabamento e documentação; próxima etapa `/verificar` |
 | 2026-10-30 | SPEC-050 planejada e aprovada por solicitação do humano; login e depurador, com Codex como apoio adicional (ADR-0031 Proposto) |
+| 2026-10-30 | SPEC-050 concluída: verificada em `48810de` e revisada; depurador fora da entrega, com pendência aberta; PR #51 pronto para revisão |
