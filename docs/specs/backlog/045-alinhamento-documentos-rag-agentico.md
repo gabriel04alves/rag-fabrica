@@ -54,3 +54,9 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 - Criada no roadmap de 2026-10-25 (segundo). Só mexe em documentos e cabe numa sessão com pouco recurso de máquina.
 - Roadmap de 2026-10-30 (segundo): virou a primeira entrega, enxuta. Saíram o critério do enquadramento com o orientador (fica na pendência) e a conferência lado a lado dos RF06, RF12 e RF14 (vai para a SPEC-047). Entraram o agêntico como núcleo e o RF09 na skill.
+- 2026-10-30, pedido do humano numa sessão fora do fluxo de commands: a entrega também leva a troca do referencial da KAM pelo KM do IT-CMF.
+  - **Na skill:** `references/km-itcmf.md` (novo) explica o IT-CMF, o KM, os 10 CBBs, o recorte, a tradução dos códigos da KAM e a lente de decisão para código. Os demais arquivos da skill passam a usar o KM.
+  - **No repositório:** o [ADR-0030](../../adr/0030-km-no-lugar-da-kam.md) (Proposto) registra a correspondência. O glossário define os códigos dos dois sistemas, e o critério do glossário fica atendido com eles.
+  - **Fora da skill:** o item 3 do `/revisar`, que ainda conferia "no máximo duas chamadas", passou a conferir o teto do modo agêntico; a linha da skill no `AGENTS.md` foi ajustada.
+  - **Ficou de fora:** a troca dos códigos de CBB nos documentos vivos, que espera o aceite do ADR-0030.
+  - **Classe A4:** a skill a descreve só pelo upload, com o ADR-0022 Proposto; a pendência segue aberta até o aceite.

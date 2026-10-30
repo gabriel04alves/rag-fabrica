@@ -11,7 +11,13 @@
 | A5 | Classe da taxonomia: autoria ("quem trabalhou"); no código, `AUTORIA` (ADR-0015) |
 | Camada bruta | Dados como vieram do GitHub, em disco: clones e JSON de issues e PRs |
 | Camada prata | Texto extraído e tratado pelo worker, com segredos mascarados, antes do embedding |
-| CBB | Código da análise associado a cada requisito (B2, B3, B4, C1, C2, C4). Definição nos Docs de análise, ainda não trazida para cá |
+| CBB | *Capability building block*, bloco de construção de uma capacidade crítica do IT-CMF; cada requisito cita o CBB que atende. Nos documentos do repositório, os códigos são da KAM até o [ADR-0030](../adr/0030-km-no-lugar-da-kam.md) ser aceito; a tradução para o KM está nas linhas abaixo e em `.claude/skills/tcc-rag-fabrica/references/km-itcmf.md` |
+| CBB, códigos da KAM | Os usados no repositório: B2 métodos habilitadores (chat, citação, abstenção), B3 repositório de ativos, B4 registro de especialistas (autoria), C1 identificação e captura, C2 perfilamento e classificação, C4 analytics de uso (log, painel, votos), todos implementados; A1 estratégia, A2 papéis e competências, A3 medição de impacto de valor, diagnosticados; B1 cultura e C3 gestão do armazenamento, fora. "Suporte" marca requisito da plataforma, sem CBB |
+| CBB, códigos do KM | O referencial atual do TCC (ADR-0030, Proposto): A1 cultura (fora), A2 relacionamentos (era B4), A3 desenvolvimento de habilidades (era A2, diagnóstico), A4 ferramentas e tecnologias (era C3 e Suporte), B1 estratégia (era A1, diagnóstico), B2 descoberta e captura (era C1), B3 organização, classificação e acesso (era B3 e C2), B4 análise do conhecimento (era C4), B5 compartilhamento (era B2), B6 governança (era A3, diagnóstico). Escreva sempre o sistema junto do código: "KM B5", "KAM C4" |
+| IT-CMF | IT Capability Maturity Framework, do Innovation Value Institute: capacidades críticas de TI, cada uma com CBBs e níveis de maturidade de 1 a 5 |
+| KAM | Knowledge Asset Management, a capacidade do IT-CMF (livro de 2016) usada no enquadramento de agosto de 2026; substituída pelo KM na revisão 18.04 |
+| KM | Knowledge Management, a capacidade do IT-CMF que substituiu a KAM na revisão 18.04 (2018): identificar, capturar, classificar, analisar, compartilhar e explorar conhecimento. É o referencial do TCC desde outubro de 2026 |
+| RAG agêntico | O modo multiagente como núcleo do artefato e configuração avaliada (roadmap de 2026-10-30, segundo); o modo simples fica só como queda |
 | Collection | Coleção do ChromaDB; há uma por repositório e uma de documentos enviados, filtrada pelo projeto |
 | Documento | Arquivo enviado pelo admin (PDF com texto, DOCX ou Markdown), guardado uma vez pelo hash e vinculado a projetos; classe A2 ou A4 (RF04, SPEC-016) |
 | Conversa | Sequência de perguntas e respostas de um usuário, salva com escopo fixo; trocar o escopo abre outra (RF06) |
