@@ -92,7 +92,7 @@ A coluna Natureza separa o ajuste na ferramenta do método de avaliação (roadm
 | 38 | [034](backlog/034-revisao-arquitetura.md) | Revisão da arquitetura: módulos por responsabilidade, acoplamento e dependências | F2 | RNF01, RNF08 | Suporte | SPEC-011 | Complementos | Rascunho |
 | 39 | [035](backlog/035-api-fastapi.md) | API FastAPI do núcleo e cliente de linha de comando para os alunos | F2 | Bônus; toca RF06, RF11, RF12, RF16, RNF01, RNF04, RNF05, RNF07 | B2, Suporte | SPEC-034, `pendência: ADR-0024` | Bônus | Rascunho |
 | 40 | [041](backlog/041-busca-web.md) | Agente de referência externa: busca na internet com fonte marcada (`[web n]`), opt-in e desligada na avaliação | F1 | Bônus; toca RF12, RF18, RF19, RNF04, RNF05 | B2 | SPEC-039, SPEC-035, `pendência: Provedores gratuitos e projetos restritos` | Bônus | Rascunho |
-| 41 | [050](ativas/050-login-depurador.md) | Apresentação do login e disposição do depurador | F2 | RF06, RF11, RNF01, RNF06, RNF08 | KAM B2 (KM B5), Suporte (KM A4) | SPEC-014, SPEC-030, SPEC-039 | Complementos; antecipada pelo humano | Aprovada (2026-10-30) |
+| 41 | [050](ativas/050-login-depurador.md) | Apresentação do login e disposição do depurador | F2 | RF06, RF11, RNF01, RNF06, RNF08 | KAM B2 (KM B5), Suporte (KM A4) | SPEC-014, SPEC-030, SPEC-039 | Complementos; antecipada pelo humano | Em andamento (2026-10-30) |
 
 Marcos:
 
