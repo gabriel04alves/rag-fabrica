@@ -7,6 +7,7 @@ vê uma tela própria, e o script para antes da navegação.
 """
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import NoReturn
 
 import streamlit as st
@@ -110,15 +111,27 @@ def _pagina(tela, titulo: str, icone: str) -> NoReturn:
 
 
 def _tela_entrar() -> None:
-    st.title("RAG da Fábrica", anchor=False)
-    st.markdown(
-        "Perguntas sobre os projetos da Fábrica de Software do IFC Araquari, respondidas a partir "
-        "do código, da documentação, das issues, dos PRs e dos commits, sempre com as fontes."
-    )
-    with st.container(border=True):
-        st.markdown("Entre com a conta Google que o admin liberou.")
-        if st.button("Entrar com Google", icon=":material/login:", type="primary", width="stretch"):
-            st.login(PROVEDOR)
+    st.set_page_config(layout="wide")
+    arquivos = Path(__file__).with_name("login")
+    st.html(arquivos / "estilo.css")
+    with st.container(horizontal_alignment="center"):
+        with st.container(width=1120):
+            st.html(
+                '<div class="rf-login-marca">'
+                '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" '
+                'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+                '<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14"/></svg>'
+                '<span>RAG da Fábrica</span></div>'
+            )
+            entrada, exemplo = st.columns([1.15, 1], gap="large")
+            with entrada:
+                st.html(arquivos / "apresentacao.html")
+                st.markdown("Entre com a conta Google que o admin liberou.")
+                if st.button("Entrar com Google", icon=":material/login:", type="primary", width="stretch"):
+                    st.login(PROVEDOR)
+                st.caption("Ainda sem acesso? Peça ao admin da Fábrica para cadastrar sua conta.")
+            with exemplo:
+                st.html(arquivos / "exemplo.html")
 
 
 _MOTIVOS = {

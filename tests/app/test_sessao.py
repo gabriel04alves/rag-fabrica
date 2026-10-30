@@ -221,3 +221,27 @@ def test_usuario_comum_nao_tem_as_configuracoes(google):
     assert not at.exception
     assert [m.key for m in at.sidebar.get("menu_button")] == ["menu-conta"]
     assert not _links(at) and len(at.sidebar.divider) == 1
+
+
+def test_login_apresenta_exemplo_ilustrativo_e_chama_provedor_nativo(google, monkeypatch):
+    chamados = []
+    monkeypatch.setattr(st, 'login', chamados.append)
+    at, _ = google(None)
+    html = ' '.join(e.proto.body for e in at.get('html'))
+    assert 'Entenda o código.' in html
+    assert 'Exemplo ilustrativo' in html
+    assert 'Sem evidência' in html
+    assert '<a ' not in html  # não inventa fonte clicável no exemplo fictício
+    at.button[0].click().run()
+    assert chamados == [sessao.PROVEDOR]
+    assert not at.exception
+
+
+def test_apresentacao_do_login_sai_ao_entrar_e_navegar(google, monkeypatch):
+    at, _ = google(None)
+    assert at.get('html')
+    monkeypatch.setattr(sessao, 'identidade', lambda _: sessao.Identidade('ana@gmail.com', True, 'Ana'))
+    at.run()
+    assert not at.get('html')
+    at.switch_page('app_pages/projetos.py').run()
+    assert not at.exception and not at.get('html')

@@ -1,0 +1,79 @@
+/* Apresentação estática do login (SPEC-050). Nenhum seletor alcança outras telas. */
+.rf-login-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.rf-login-marca svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  background: #2563EB;
+  color: #FFFFFF;
+}
+.rf-login-intro h1 {
+  font-size: clamp(2rem, 3.5vw, 3.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  text-wrap: balance;
+}
+.rf-login-intro p {
+  font-size: 1.125rem;
+  line-height: 1.65;
+  max-width: 42ch;
+  margin: 0 0 1rem;
+}
+.rf-login-exemplo {
+  background: #0F172A;
+  color: #F1F5F9;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #334155;
+  border-radius: 0.75rem;
+  line-height: 1.6;
+}
+.rf-login-exemplo h2 {
+  color: inherit;
+  font-size: 1.25rem;
+  margin: 0;
+  padding: 0;
+}
+.rf-login-exemplo h3 {
+  color: inherit;
+  font-size: 1rem;
+  margin: 1.5rem 0 0.5rem;
+  padding: 0;
+}
+.rf-login-exemplo .rf-login-nota {
+  color: #CBD5E1;
+  font-size: 0.875rem;
+  margin: 0.25rem 0 1.5rem;
+}
+.rf-login-pergunta {
+  background: #1E293B;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  margin-bottom: 1.25rem;
+  font-weight: 600;
+}
+.rf-login-exemplo ol {
+  color: #CBD5E1;
+  padding-left: 1.25rem;
+  margin: 0;
+}
+.rf-login-citacao { color: #93C5FD; white-space: nowrap; }
+.rf-login-exemplo .rf-login-limite {
+  color: #CBD5E1;
+  font-size: 0.875rem;
+  border-top: 1px solid #334155;
+  padding-top: 1rem;
+  margin: 1.5rem 0 0;
+}
+@media (max-width: 640px) {
+  .rf-login-marca { margin-bottom: 1rem; }
+}
