@@ -157,3 +157,4 @@
 | 2026-10-27 | SPEC-026 (gestão dos modelos no Admin) planejada e aprovada; ADR-0018 e ADR-0028 aceitos |
 | 2026-10-28 | SPEC-026 concluída: verificada em `e2510e5` e revisada em `790599b`, com o mapa de modelos por papel no perfil versionado e quatro pendências; PR #44 pronto para revisão |
 | 2026-10-30 | SPEC-017 concluída: verificada em `7b85a72` e revisada em `c278307`, com o passo manual adiado e quatro pendências; PR #45 pronto para revisão |
+| 2026-10-30 | Roadmap revisado: ADR-0029 proposto (conexões com provedores cifradas no SQLite), com as diretivas da implementação; o rascunho da SPEC-046 foi absorvido nele e não entra no roadmap |

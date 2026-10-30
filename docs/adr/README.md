@@ -50,5 +50,6 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | [0026](0026-resposta-aberta-com-atribuicao-de-origem.md) | Resposta aberta para ensinar no modo multiagente, com a origem de cada afirmação marcada (`[n]` material da Fábrica, `[geral]` conhecimento do modelo); abstenção segue marcada no registro | Proposto |
 | [0027](0027-ramos-principais-e-em-andamento.md) | Ramos principais e de integração sempre ingeridos; os demais, só os 5 mais recentes, com expurgo automático; altera em parte o 0017 | Aceito |
 | [0028](0028-cadeia-de-modelos-por-papel.md) | Cadeia de modelos por papel no `.env`, acima do nível de esforço, com fallback só na sobrecarga (cada tentativa no teto) e nunca na avaliação; altera em parte o 0018 | Aceito |
+| [0029](0029-credenciais-de-provedor-no-banco-cifradas.md) | Conexões com provedores de geração no SQLite, com a chave cifrada pela chave-mestra do `.env`; altera o RNF05 | Proposto |
 
 Os ADRs 0007 a 0012 correspondem às escolhas "Assumido, confirmar" da especificação.
