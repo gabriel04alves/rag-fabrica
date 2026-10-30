@@ -217,7 +217,7 @@ class IndiceFalso:
             atuais.pop(id_, None)
         for chunk, vetor in zip(diferenca.precisa_de_embedding, vetores, strict=True):
             atuais[chunk.id] = (chunk, vetor)
-        for chunk in diferenca.atualizar:
+        for chunk in diferenca.regravar_metadado:
             atuais[chunk.id] = (chunk, atuais[chunk.id][1])
         self.colecoes[colecao] = list(atuais.values())
 

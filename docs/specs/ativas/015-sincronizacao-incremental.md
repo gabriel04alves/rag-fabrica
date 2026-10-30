@@ -121,7 +121,7 @@ Cada tarefa vira um commit e, quando é código, tem teste.
 - [x] 7. Worker: composição e laço do `rag-worker executar` chamando a agenda; teste do worker.
 - [x] 8. Interface: página Admin › Sincronização e o "Sincronizar" em Repositórios; `AppTest`.
 - [x] 9. Documentos: `visao-geral.md` (camada do índice e ações), `interface.md`, `AGENTS.md` (o `executar` também cuida da agenda) e `aprendizados.md`, se surgir armadilha.
-- [ ] 10. (Revisão) Chunk de arquivo com o `sha` da ingestão atual: o `sha` mudado vira regravação de metadado, sem embedding, para a consulta registrar o SHA indexado (RNF03). As contagens do job separam o texto e o metadado de verdade da troca de `sha`, para `sem_mudancas` e `chunks_atualizados` não perderem o sentido; testes na diferença, no `Ingerir` e no Chroma.
+- [x] 10. (Revisão) Chunk de arquivo com o `sha` da ingestão atual: o `sha` mudado vira regravação de metadado, sem embedding, para a consulta registrar o SHA indexado (RNF03). As contagens do job separam o texto e o metadado de verdade da troca de `sha`, para `sem_mudancas` e `chunks_atualizados` não perderem o sentido; testes na diferença, no `Ingerir` e no Chroma.
 
 ## Verificação
 
@@ -178,3 +178,4 @@ Contracts: 9 kept, 0 broken.
 - **Tarefa 6, agenda sem repositório livre:** se todos estão pausados ou ocupados quando a agenda vence, a execução é registrada mesmo assim, para o worker não tentar de novo a cada 5 s; a próxima conta dali.
 - **Tarefa 8, vocabulário:** "Reingerir" virou "Sincronizar" na página Repositórios, no ícone (`ICONES["sincronizar"]`) e em `acao_do_job`, e o vocabulário de `interface.md` foi ajustado. O nome volta a ser o de antes da SPEC-030, porque agora o botão faz de fato uma sincronização.
 - **Sugestão (fora do escopo):** reaproveitar o vetor de um texto igual ao de um chunk que sumiu (arquivo renomeado) pouparia o embedding do renomeado; exige que a porta devolva vetores em `chunks`.
+- **Tarefa 10 (revisão):** o `sha` mudado deixou de ser ignorado: a diferença traz `sha_novo`, e o `aplicar` regrava o metadado desses chunks com o vetor que já tinham, em todos os tipos de fonte, não só nos de arquivo. Eles contam como inalterados, então `sem_mudancas` e `chunks_atualizados` seguem só com conteúdo e metadado reais. Custo: um commit novo regrava o metadado de todo o repositório (sem embedding). Substitui a limitação sobre o `sha` da tarefa 3.

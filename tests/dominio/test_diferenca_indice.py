@@ -84,7 +84,10 @@ def test_precisa_de_embedding_junta_acrescentar_e_substituir():
     assert d.precisa_de_embedding == [novo, mudado] or d.precisa_de_embedding == [mudado, novo]
 
 
-def test_sha_novo_sozinho_nao_e_mudanca():
+def test_sha_novo_sozinho_regrava_o_metadado_sem_contar_como_mudanca():
     velho = _chunk("a.py")
-    d = diferenca_do_indice([velho], [replace(velho, sha="outro-commit")])
-    assert d.vazia and d.inalterados == 1
+    novo = replace(velho, sha="outro-commit")
+    d = diferenca_do_indice([velho], [novo])
+    assert d.sha_novo == [novo] and d.regravar_metadado == [novo]
+    assert d.inalterados == 1 and not d.atualizar and not d.precisa_de_embedding
+    assert not d.vazia  # há o que regravar

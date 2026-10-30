@@ -40,16 +40,17 @@ class IndiceChroma:
         lote = self._cliente.get_max_batch_size()
         # O `upsert` e o `update` do Chroma mesclam o metadado e não tiram a chave que sumiu
         # (`ramos` vazio): o chunk que muda sai e volta, o atualizado com o vetor que já tinha.
+        regravar = diferenca.regravar_metadado
         guardados: dict[str, list[float]] = {}
-        for i in range(0, len(diferenca.atualizar), lote):
-            ids = [c.id for c in diferenca.atualizar[i : i + lote]]
+        for i in range(0, len(regravar), lote):
+            ids = [c.id for c in regravar[i : i + lote]]
             gravados = collection.get(ids=ids, include=["embeddings"])
             guardados |= {id_: list(v) for id_, v in zip(gravados["ids"], gravados["embeddings"], strict=True)}
-        saem = [*diferenca.apagar, *(c.id for c in diferenca.substituir), *(c.id for c in diferenca.atualizar)]
+        saem = [*diferenca.apagar, *(c.id for c in diferenca.substituir), *(c.id for c in regravar)]
         for i in range(0, len(saem), lote):
             collection.delete(ids=saem[i : i + lote])
-        entram = [*diferenca.precisa_de_embedding, *diferenca.atualizar]
-        todos = [*vetores, *(guardados[c.id] for c in diferenca.atualizar)]
+        entram = [*diferenca.precisa_de_embedding, *regravar]
+        todos = [*vetores, *(guardados[c.id] for c in regravar)]
         self._acrescentar(collection, entram, todos)
 
     def _acrescentar(self, collection, chunks: Sequence[Chunk], vetores: Sequence[list[float]]) -> None:

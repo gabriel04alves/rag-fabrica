@@ -105,6 +105,21 @@ def test_sem_mudanca_nao_chama_o_embedding_nem_escreve_no_indice():
     assert resultado_da_ingestao(resultado)["sem_mudancas"] is True
 
 
+def test_commit_que_nao_toca_o_indexado_atualiza_o_sha_sem_embedding():
+    caso = _caso()
+    caso(fakes.REPO)
+    lotes = list(caso._embedder.lotes)
+
+    caso._coletor.sha = "sha-2"  # outro commit; nenhum arquivo mudou
+    resultado = caso(fakes.REPO)
+
+    assert caso._embedder.lotes == lotes and resultado.textos_embeddados == 0
+    assert resultado_da_ingestao(resultado)["sem_mudancas"] is True
+    assert (resultado.chunks_atualizados, resultado.chunks_inalterados) == (0, 3)
+    chunks = [c for c, _ in caso._indice.colecoes[resultado.indexado.colecao]]
+    assert {c.sha for c in chunks} == {"sha-2"}
+
+
 def test_reprocessar_refaz_a_collection_do_zero():
     caso = _caso()
     caso(fakes.REPO)

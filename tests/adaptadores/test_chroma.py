@@ -329,3 +329,17 @@ def test_aplicar_apaga_acrescenta_substitui_e_atualiza(indice):
     assert indice.buscar("col-1", [1.0, 1.0], k=1)[0].chunk.id == c.id
     # Sem mudança, nada a aplicar.
     assert diferenca_do_indice(indice.chunks("col-1"), [a, b2, c2, e]).vazia
+
+
+def test_aplicar_regrava_o_sha_mantendo_o_vetor(indice):
+    from rag_fabrica.dominio import diferenca_do_indice
+
+    a = fakes.chunk("a.py", "a")
+    indice.substituir("col-1", [a], [[1.0, 0.0]])
+    novo = replace(a, sha="sha2")
+    diferenca = diferenca_do_indice(indice.chunks("col-1"), [novo])
+    assert diferenca.sha_novo == [novo]
+    indice.aplicar("col-1", diferenca, [])
+    [gravado] = indice.chunks("col-1")
+    assert gravado.sha == "sha2"
+    assert indice.buscar("col-1", [1.0, 0.0], k=1)[0].distancia == pytest.approx(0.0, abs=1e-6)
