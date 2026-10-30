@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-014, SPEC-030 e SPEC-039 (finalizadas)
 - **Marco:** Complementos; abertura antecipada por pedido do humano em 2026-10-30
 - **Branch:** feat/050-login-depurador
-- **PR:** a registrar após a abertura em rascunho
+- **PR:** [#51](https://github.com/gabriel04alves/rag-fabrica/pull/51), em rascunho
 
 ## Objetivo
 
