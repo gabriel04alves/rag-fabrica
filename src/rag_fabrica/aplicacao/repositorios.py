@@ -87,7 +87,7 @@ class _SolicitarAcao:
 
 
 class SolicitarSincronizacao(_SolicitarAcao):
-    """Refaz a ingestão a partir do remoto. A incremental é da SPEC-015."""
+    """Sincroniza a partir do remoto: só o que mudou vai ao embedding (SPEC-015)."""
 
     _tipo = TipoJob.INGESTAO
     _parametros = {"reprocessar": False}
