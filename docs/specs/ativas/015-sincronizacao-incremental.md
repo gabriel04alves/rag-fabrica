@@ -119,7 +119,7 @@ Cada tarefa vira um commit e, quando é código, tem teste.
 - [x] 5. Agenda: `AgendaSincronizacao` no domínio, porta `Agenda`, migração 023 e adaptador SQLite; testes.
 - [x] 6. Casos de uso de `sincronizacao.py`: ver e configurar a agenda, sincronizar agora e agendar; testes de admin, pausado, ocupado, `solicitado_por = "agenda"` e vencimento.
 - [x] 7. Worker: composição e laço do `rag-worker executar` chamando a agenda; teste do worker.
-- [ ] 8. Interface: página Admin › Sincronização e o "Sincronizar" em Repositórios; `AppTest`.
+- [x] 8. Interface: página Admin › Sincronização e o "Sincronizar" em Repositórios; `AppTest`.
 - [ ] 9. Documentos: `visao-geral.md` (camada do índice e ações), `interface.md`, `AGENTS.md` (o `executar` também cuida da agenda) e `aprendizados.md`, se surgir armadilha.
 
 ## Verificação

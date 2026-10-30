@@ -85,12 +85,12 @@ def test_mostra_pontas_contagem_e_erro(app, estado):
     assert list(ramos["SHA da ponta"]) == ["a" * 40, "b" * 40]
 
 
-def test_reingerir_e_reindexar_gravam_jobs(app, estado):
+def test_sincronizar_e_reindexar_gravam_jobs(app, estado):
     catalogo, fila = estado
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    # Reingerir é a ação principal do cartão (SPEC-030, R6).
+    # Sincronizar é a ação principal do cartão (SPEC-030, R6).
     reingerir = at.button(key="sincronizar")
-    assert (reingerir.label, reingerir.proto.type) == ("Reingerir", "primary")
+    assert (reingerir.label, reingerir.proto.type) == ("Sincronizar", "primary")
     reingerir.click().run()
     assert not at.exception
     [job] = fila.listar(10)
@@ -255,7 +255,7 @@ def test_motivo_do_bloqueio_aparece_no_cartao(app, estado):
     assert any("Retome para pedir de novo" in c.value for c in at.caption)
     at.button(key="pausar").click().run()
     at.button(key="sincronizar").click().run()
-    assert any("Há um pedido em andamento (reingerir, pendente)" in c.value for c in at.caption)
+    assert any("Há um pedido em andamento (sincronizar, pendente)" in c.value for c in at.caption)
 
 
 def test_ramos_ficam_recolhidos_e_a_remocao_no_fim(app, estado):

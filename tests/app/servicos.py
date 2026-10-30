@@ -40,6 +40,7 @@ from rag_fabrica.aplicacao.repositorios import (
     SolicitarSincronizacao,
 )
 from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.aplicacao.sincronizacao import ConfigurarAgenda, SincronizarAgora, UltimasSincronizacoes, VerAgenda
 from rag_fabrica.aplicacao.usuarios import (
     Entrar,
     ListarUsuarios,
@@ -69,6 +70,7 @@ def servicos_falsos(
     armazem=None,
     feedbacks=None,
     provedores=None,
+    agenda=None,
 ) -> composicao.ServicosApp:
     embedder = embedder or fakes.EmbedderFalso()
     indice = indice or fakes.IndiceFalso()
@@ -82,6 +84,7 @@ def servicos_falsos(
     armazem = armazem or fakes.ArmazemFalso()
     feedbacks = feedbacks or fakes.FeedbacksFalsos(catalogo)
     provedores = provedores or fakes.ProvedoresFalsos()
+    agenda = agenda or fakes.AgendaFalsa()
     usuarios = usuarios if usuarios is not None else fakes.UsuariosFalsos(
         UsuarioCadastrado(
             composicao.ID_LOCAL, papel, True, datetime(2026, 10, 1, tzinfo=UTC),
@@ -111,6 +114,10 @@ def servicos_falsos(
         listar_jobs=ListarJobs(fila),
         estado_dos_repositorios=EstadoDosRepositorios(catalogo, fila),
         solicitar_sincronizacao=SolicitarSincronizacao(catalogo, fila, relogio),
+        ver_agenda=VerAgenda(agenda),
+        configurar_agenda=ConfigurarAgenda(agenda, relogio),
+        sincronizar_agora=SincronizarAgora(catalogo, fila, relogio),
+        ultimas_sincronizacoes=UltimasSincronizacoes(fila),
         solicitar_reindexacao=SolicitarReindexacao(catalogo, fila, relogio),
         solicitar_remocao=SolicitarRemocao(catalogo, fila, relogio),
         pausar_repositorio=PausarRepositorio(catalogo),

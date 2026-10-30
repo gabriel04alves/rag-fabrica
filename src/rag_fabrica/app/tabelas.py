@@ -23,6 +23,7 @@ from rag_fabrica.dominio import (
     Papel,
     Projeto,
     ProvedorGeracao,
+    SOLICITANTE_AGENDA,
     StatusJob,
     Ramo,
     TipoJob,
@@ -103,6 +104,33 @@ def tabela_jobs(jobs: list[Job]) -> list[dict]:
     ]
 
 
+def tabela_sincronizacoes(jobs: list[Job]) -> list[dict]:
+    """Os jobs de sincronização, com o que a diferença fez no índice (SPEC-015)."""
+    linhas = []
+    for j in jobs:
+        r = j.resultado or {}
+        if j.erro:
+            resumo = resumo_do_erro(j.erro)
+        elif r.get("sem_mudancas"):
+            resumo = "sem mudanças"
+        else:
+            resumo = "indexação completa" if r and not r.get("incremental") else ""
+        linhas.append(
+            {
+                "Job": j.id,
+                "Repositório": j.parametros.get("repositorio", ""),
+                "Pedido por": "agenda" if j.solicitado_por == SOLICITANTE_AGENDA else "manual",
+                "Criado em": j.criado_em,
+                "Status": _STATUS_JOB[j.status],
+                "Novos": r.get("chunks_novos"),
+                "Atualizados": r.get("chunks_atualizados"),
+                "Removidos": r.get("chunks_removidos"),
+                "Resultado ou erro": resumo,
+            }
+        )
+    return linhas
+
+
 def _resumo(resultado: dict | None) -> str:
     if not resultado:
         return ""
@@ -114,7 +142,7 @@ def acao_do_job(job: Job) -> str:
     if job.tipo is TipoJob.REMOCAO:
         return "remover"
     if job.tipo is TipoJob.INGESTAO and "reprocessar" in job.parametros:
-        return "reindexar" if job.parametros["reprocessar"] else "reingerir"
+        return "reindexar" if job.parametros["reprocessar"] else "sincronizar"
     return "ingerir" if job.tipo is TipoJob.INGESTAO else _TIPO_JOB[job.tipo]
 
 

@@ -61,7 +61,13 @@ from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarI
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
 from rag_fabrica.aplicacao.painel import PainelDeUso
 from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
-from rag_fabrica.aplicacao.sincronizacao import AgendarSincronizacao
+from rag_fabrica.aplicacao.sincronizacao import (
+    AgendarSincronizacao,
+    ConfigurarAgenda,
+    SincronizarAgora,
+    UltimasSincronizacoes,
+    VerAgenda,
+)
 from rag_fabrica.aplicacao.modelos import DefinirModelos, MapaDeModelos, SemearModelos
 from rag_fabrica.aplicacao.perfil import (
     ConfiguracaoResposta,
@@ -236,6 +242,10 @@ class ServicosApp:
     listar_jobs: ListarJobs
     estado_dos_repositorios: EstadoDosRepositorios
     solicitar_sincronizacao: SolicitarSincronizacao
+    ver_agenda: VerAgenda
+    configurar_agenda: ConfigurarAgenda
+    sincronizar_agora: SincronizarAgora
+    ultimas_sincronizacoes: UltimasSincronizacoes
     solicitar_reindexacao: SolicitarReindexacao
     solicitar_remocao: SolicitarRemocao
     pausar_repositorio: PausarRepositorio
@@ -524,6 +534,7 @@ def montar_app(config: Configuracao) -> ServicosApp:
     cliente = cliente_gemini(config.gemini_api_key)
     catalogo = _catalogo(config)
     fila = _fila(config)
+    agenda = AgendaSqlite(config.dir_dados / "catalogo.db")
     relogio = RelogioSistema()
     perfis = _perfis(config, relogio)
     usuarios = _usuarios(config, relogio)
@@ -566,6 +577,10 @@ def montar_app(config: Configuracao) -> ServicosApp:
         listar_jobs=ListarJobs(fila),
         estado_dos_repositorios=EstadoDosRepositorios(catalogo, fila),
         solicitar_sincronizacao=SolicitarSincronizacao(catalogo, fila, relogio),
+        ver_agenda=VerAgenda(agenda),
+        configurar_agenda=ConfigurarAgenda(agenda, relogio),
+        sincronizar_agora=SincronizarAgora(catalogo, fila, relogio),
+        ultimas_sincronizacoes=UltimasSincronizacoes(fila),
         solicitar_reindexacao=SolicitarReindexacao(catalogo, fila, relogio),
         solicitar_remocao=SolicitarRemocao(catalogo, fila, relogio),
         pausar_repositorio=PausarRepositorio(catalogo),
