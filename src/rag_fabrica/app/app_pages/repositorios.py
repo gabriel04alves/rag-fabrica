@@ -150,7 +150,7 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
 def painel_estado() -> None:
     atuais = casos.estado_dos_repositorios(usuario)
     st.dataframe(
-        **tabela(tabela_da_organizacao(inventario, atuais), "Ingerido em"),
+        **tabela(tabela_da_organizacao(inventario, atuais), "Ingerido em", "Último commit"),
         alt="Repositórios da organização com a situação no índice, o tamanho, a contagem por classe e o último job",
     )
     for e in atuais:

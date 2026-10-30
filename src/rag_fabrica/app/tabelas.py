@@ -199,7 +199,7 @@ def tabela_da_organizacao(inventario: list[LinhaInventario], estados: list[Estad
                 "Situação": estado.get("Situação", "fora do índice"),
                 "Linguagem": (l.linguagem or "") if l else "",
                 "Linhas de código": l.linhas_codigo if l else None,
-                "Último commit": l.ultimo_commit.date() if l and l.ultimo_commit else None,
+                "Último commit": l.ultimo_commit if l and l.ultimo_commit else None,
                 "Ramos": estado.get("Ramos"),
                 "Ponta do ramo padrão": estado.get("Ponta do ramo padrão", ""),
                 "Ingerido em": estado.get("Ingerido em"),
