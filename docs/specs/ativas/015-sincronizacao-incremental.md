@@ -24,17 +24,17 @@ O worker sincroniza os repositórios por agenda e sob demanda, reprocessando só
 
 ## Pronto quando
 
-- [ ] Um commit que altera um arquivo reindexa só os chunks desse arquivo: só os textos novos vão ao embedding (RF03, teste).
-- [ ] Arquivo removido ou renomeado tem seus chunks apagados (teste).
-- [ ] A sincronização aplica a regra de ramos da SPEC-043 (ADR-0027): um ramo novo entra se couber entre os ramos indexados, e um ramo apagado ou que saiu do conjunto passa pelo expurgo (teste).
-- [ ] Sem mudança no remoto, a sincronização não chama o embedding nem escreve no índice, e o job registra "sem mudanças" (teste).
-- [ ] Issues e PRs são buscados por `updated_at` desde a última coleta e mesclados na camada bruta pelo número (teste).
-- [ ] Admin › Sincronização liga e desliga a agenda e escolhe a frequência; a página mostra a última e a próxima execução. Só o admin altera, conferido no núcleo (RF11, teste).
-- [ ] O worker grava um job de sincronização por repositório quando a agenda vence, com `solicitado_por` igual a `agenda`, e cada execução fica registrada em `jobs` (RNF02, teste).
-- [ ] O botão "Sincronizar agora" enfileira na hora um job por repositório indexado, e o "Reingerir" de um repositório passa a ser incremental (teste).
-- [ ] Repositório pausado ou com job ativo não é sincronizado, nem pela agenda nem pelo botão (teste).
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] Um commit que altera um arquivo reindexa só os chunks desse arquivo: só os textos novos vão ao embedding (RF03, teste).
+- [x] Arquivo removido ou renomeado tem seus chunks apagados (teste).
+- [x] A sincronização aplica a regra de ramos da SPEC-043 (ADR-0027): um ramo novo entra se couber entre os ramos indexados, e um ramo apagado ou que saiu do conjunto passa pelo expurgo (teste).
+- [x] Sem mudança no remoto, a sincronização não chama o embedding nem escreve no índice, e o job registra "sem mudanças" (teste).
+- [x] Issues e PRs são buscados por `updated_at` desde a última coleta e mesclados na camada bruta pelo número (teste).
+- [x] Admin › Sincronização liga e desliga a agenda e escolhe a frequência; a página mostra a última e a próxima execução. Só o admin altera, conferido no núcleo (RF11, teste).
+- [x] O worker grava um job de sincronização por repositório quando a agenda vence, com `solicitado_por` igual a `agenda`, e cada execução fica registrada em `jobs` (RNF02, teste).
+- [x] O botão "Sincronizar agora" enfileira na hora um job por repositório indexado, e o "Reingerir" de um repositório passa a ser incremental (teste).
+- [x] Repositório pausado ou com job ativo não é sincronizado, nem pela agenda nem pelo botão (teste).
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 - [ ] Passo manual: com o worker rodando, um commit novo num repositório pequeno aparece no índice depois do "Sincronizar agora", e o job mostra só os chunks novos.
 
 ## Plano
@@ -124,7 +124,27 @@ Cada tarefa vira um commit e, quando é código, tem teste.
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+2026-10-30, commit `34a499d`.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Arquivo alterado reindexa só os chunks dele | `test_ingerir_incremental.py::test_arquivo_alterado_reindexa_so_os_chunks_dele`, `test_diferenca_indice.py` | Passou |
+| Removido ou renomeado tem os chunks apagados | `test_arquivo_removido_*`, `test_arquivo_renomeado_*` | Passou |
+| Regra de ramos (ADR-0027) na sincronização | `test_ramo_novo_entra_e_o_que_saiu_do_conjunto_e_expurgado` | Passou |
+| Sem mudança: sem embedding nem escrita, "sem mudanças" | `test_sem_mudanca_nao_chama_o_embedding_nem_escreve_no_indice` | Passou |
+| Issues e PRs por `updated_at` e mescla pelo número | `test_rastreador.py` (5 testes novos) | Passou |
+| Admin › Sincronização: agenda, frequência, última e próxima; só admin | `tests/app/test_sincronizacao.py`, `tests/aplicacao/test_sincronizacao.py` | Passou |
+| Worker grava jobs com `solicitado_por = agenda` | `test_worker.py::test_executar_enfileira_a_sincronizacao_*`, `test_agenda_vencida_*` | Passou |
+| "Sincronizar agora" e "Sincronizar" incremental | `test_sincronizar_agora_*`, `test_repositorios.py::test_sincronizar_e_reindexar_gravam_jobs` | Passou |
+| Pausado ou ocupado fica de fora | `test_*_pula_o_pausado_e_o_ocupado*` | Passou |
+| `uv run lint-imports` | comando | Passou |
+| Testes passam | `uv run pytest` | Passou |
+| Passo manual com o worker | humano | Adiado pelo humano ([015-sincronizacao.md](../../testes-manuais/015-sincronizacao.md)) |
+
+```
+1381 passed, 4 deselected, 5 warnings in 55.44s
+Contracts: 9 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
