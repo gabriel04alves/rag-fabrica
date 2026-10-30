@@ -164,7 +164,7 @@ def _links(at) -> list[str]:
 
 
 def test_navegacao_fica_na_barra_lateral_com_configuracoes_no_topo(google, monkeypatch):
-    """Configurações à vista em cima de "Nova conversa", e a conta no fim (SPEC-030, R9, R13, R15)."""
+    """Configurações em cima de "Nova conversa", e a conta no fim (SPEC-030, R9, R13, R15)."""
     opcoes = []
     navegar = st.navigation
 
@@ -176,8 +176,9 @@ def test_navegacao_fica_na_barra_lateral_com_configuracoes_no_topo(google, monke
     at, _ = google(sessao.Identidade("ana@gmail.com", True, "Ana"))
     assert not at.exception
     assert opcoes[-1]["position"] == "hidden"
-    # As páginas de gestão ficam à vista, sem menu recolhido; o único menu é o da conta.
-    assert at.sidebar.caption[0].value.endswith("Configurações")
+    # No chat, as páginas de gestão ficam recolhidas numa linha, para a conta caber na tela (SPEC-050).
+    (secao,) = at.sidebar.expander
+    assert secao.label == "Configurações" and not secao.proto.expanded
     assert _links(at) == ADMIN
     (conta,) = at.sidebar.get("menu_button")
     assert (conta.key, conta.label, _opcoes(conta)) == ("menu-conta", "Ana", ["Perfil", "Sair"])
@@ -194,6 +195,7 @@ def test_fora_do_chat_voltar_fica_no_topo(monkeypatch):
     assert not at.exception
     assert at.title[0].value == "Projetos"
     assert _links(at) == ["Voltar ao chat", *ADMIN]
+    assert at.sidebar.expander[0].proto.expanded  # fora do chat, a gestão é a navegação
     # Sem as conversas: um divisor depois de voltar e outro antes da conta.
     assert not at.sidebar.button and len(at.sidebar.divider) == 2
     at.sidebar.get("menu_button")[-1].set_value("Perfil").run()
@@ -221,3 +223,27 @@ def test_usuario_comum_nao_tem_as_configuracoes(google):
     assert not at.exception
     assert [m.key for m in at.sidebar.get("menu_button")] == ["menu-conta"]
     assert not _links(at) and len(at.sidebar.divider) == 1
+
+
+def test_login_apresenta_exemplo_ilustrativo_e_chama_provedor_nativo(google, monkeypatch):
+    chamados = []
+    monkeypatch.setattr(st, 'login', chamados.append)
+    at, _ = google(None)
+    html = ' '.join(e.proto.body for e in at.get('html'))
+    assert 'Entenda o código.' in html
+    assert 'Exemplo ilustrativo' in html
+    assert 'Sem evidência' in html
+    assert '<a ' not in html  # não inventa fonte clicável no exemplo fictício
+    at.button[0].click().run()
+    assert chamados == [sessao.PROVEDOR]
+    assert not at.exception
+
+
+def test_apresentacao_do_login_sai_ao_entrar_e_navegar(google, monkeypatch):
+    at, _ = google(None)
+    assert at.get('html')
+    monkeypatch.setattr(sessao, 'identidade', lambda _: sessao.Identidade('ana@gmail.com', True, 'Ana'))
+    at.run()
+    assert not at.get('html')
+    at.switch_page('app_pages/projetos.py').run()
+    assert not at.exception and not at.get('html')

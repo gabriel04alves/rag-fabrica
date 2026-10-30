@@ -1,5 +1,6 @@
 """Tema do app: contraste WCAG AA nos dois modos e opções do cliente (SPEC-030)."""
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -60,7 +61,8 @@ def test_primaria_se_destaca_do_fundo(config, modo):
 
 
 def test_cliente_sem_deploy_e_sem_traceback(config):
-    assert config["client"]["toolbarMode"] == "minimal"
+    # "viewer" tira Deploy, Rerun e cache, mas deixa a troca de tema no menu (SPEC-050).
+    assert config["client"]["toolbarMode"] == "viewer"
     assert config["client"]["showErrorDetails"] == "none"
 
 
@@ -84,3 +86,48 @@ def test_barra_lateral_tem_tom_proprio_e_texto_legivel(config, modo):
     assert contraste(barra["textColor"], barra["backgroundColor"]) < contraste(
         cores["textColor"], cores["backgroundColor"]
     )
+
+
+def _tokens_do_login(modo: str) -> dict[str, str]:
+    """As cores `--rf-*` do login: `light-dark(claro, escuro)`, que segue o tema escolhido no app."""
+    css = (CONFIG.parents[1] / "login" / "estilo.css").read_text()
+    base = dict(re.findall(r"(--rf-[a-z-]+):\s*(#[0-9A-Fa-f]{6});", css))
+    pares = re.findall(r"(--rf-[a-z-]+):\s*light-dark\((#[0-9A-Fa-f]{6}),\s*(#[0-9A-Fa-f]{6})\)", css)
+    return base | {nome: claro if modo == "light" else escuro for nome, claro, escuro in pares}
+
+
+def test_cores_do_login_sem_light_dark_caem_no_claro():
+    css = (CONFIG.parents[1] / "login" / "estilo.css").read_text()
+    base = dict(re.findall(r"(--rf-[a-z-]+):\s*(#[0-9A-Fa-f]{6});", css))
+    pares = re.findall(r"(--rf-[a-z-]+):\s*light-dark\((#[0-9A-Fa-f]{6}),", css)
+    assert pares and all(base[nome] == claro for nome, claro in pares)
+
+
+@pytest.mark.parametrize("modo", ["light", "dark"])
+@pytest.mark.parametrize(
+    ("texto", "fundo"),
+    [
+        ("--rf-texto", "--rf-fundo-cartao"),
+        ("--rf-suave", "--rf-fundo-cartao"),
+        ("--rf-texto", "--rf-fundo-balao"),
+        ("--rf-citacao", "--rf-fundo-citacao"),
+        ("--rf-suave", "--rf-fundo-fonte"),
+        ("--rf-destaque", "--rf-fundo-pagina"),
+        ("--rf-suave", "--rf-fundo-pagina"),
+        ("--rf-mais", "--rf-fundo-fonte"),
+        ("--rf-menos", "--rf-fundo-fonte"),
+        ("--rf-editor-texto", "--rf-editor-fundo"),
+        ("--rf-editor-texto", "--rf-editor-realce"),
+        ("--rf-editor-suave", "--rf-editor-fundo"),
+        ("--rf-editor-suave", "--rf-editor-realce"),
+    ],
+)
+def test_contraste_da_apresentacao_do_login(modo, texto, fundo):
+    """A apresentação acompanha o tema do sistema, com texto AA nos dois modos (SPEC-050)."""
+    cores = _tokens_do_login(modo)
+    assert contraste(cores[texto], cores[fundo]) >= AA
+
+
+def test_fundo_da_apresentacao_e_o_do_tema(config):
+    for modo in ("light", "dark"):
+        assert _tokens_do_login(modo)["--rf-fundo-pagina"] == config["theme"][modo]["backgroundColor"]

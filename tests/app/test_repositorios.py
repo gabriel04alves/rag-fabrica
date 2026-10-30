@@ -197,8 +197,8 @@ def test_pagina_mostra_quantos_ramos_ficaram_no_indice(app):
     catalogo, fila = fakes.CatalogoFalso(), fakes.FilaFalsa()
     catalogo.registrar_repositorio(replace(_indexado(), ramos=CLASSIFICADOS))
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    assert at.expander[0].label == "Ramos (3, 2 no índice)"
-    tabela = at.expander[0].dataframe[0].value
+    assert at.main.expander[0].label == "Ramos (3, 2 no índice)"
+    tabela = at.main.expander[0].dataframe[0].value
     assert list(tabela["Classe"]) == ["principal", "integração", "em andamento"]
     assert list(tabela["No índice"]) == [True, True, False]
 
@@ -261,7 +261,7 @@ def test_motivo_do_bloqueio_aparece_no_cartao(app, estado):
 def test_ramos_ficam_recolhidos_e_a_remocao_no_fim(app, estado):
     catalogo, fila = estado
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    assert [e.label for e in at.expander] == ["Ramos (2)", "Remover repositório"]
+    assert [e.label for e in at.main.expander] == ["Ramos (2)", "Remover repositório"]
     assert at.subheader[0].value == "fabrica-ifc/portal"
 
 
@@ -342,7 +342,7 @@ def test_cartao_de_repositorio_fora_do_indice_oferece_ingerir(app, estado):
     assert not at.exception
     ingerir = at.button(key="ingerir-um")
     assert (ingerir.label, ingerir.proto.type) == ("Ingerir", "primary")
-    assert not [e for e in at.expander if e.label.startswith("Remover")]
+    assert not [e for e in at.main.expander if e.label.startswith("Remover")]
     ingerir.click().run()
     assert [(j.tipo, j.parametros) for j in fila.listar(10)] == [
         (TipoJob.INGESTAO, {"repositorio": "fabrica-ifc/portal-front"})

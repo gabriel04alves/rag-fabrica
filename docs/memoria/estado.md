@@ -4,6 +4,8 @@
 
 ## Agora
 
+- **SPEC-050** (apresentação do login): **concluída** em 2026-10-30, em [`finalizadas/`](../specs/finalizadas/050-login-depurador.md), verificada em `48810de` e revisada; [PR #51](https://github.com/gabriel04alves/rag-fabrica/pull/51) pronto para revisão. Login refeito, menu nativo de tema e Configurações do admin recolhidas no chat. Disposição e estados do depurador saíram da spec e viraram pendência.
+
 - Fase: implementação.
 - **SPEC-045** (skill e documentos alinhados ao RAG agêntico e ao KM): **concluída** em 2026-10-30, em [`finalizadas/`](../specs/finalizadas/045-alinhamento-documentos-rag-agentico.md), branch `docs/045-alinhamento-documentos-rag-agentico`, [PR #50](https://github.com/gabriel04alves/rag-fabrica/pull/50) em rascunho. A skill nova (KM do IT-CMF, RAG agêntico como núcleo), o ADR-0030 (Proposto), o glossário e as pendências já estavam em três commits da branch, idênticos ao material que o humano trouxe em `temp/` (fora do Git). Os ajustes no restante dos documentos foram feitos: fluxo de entrega, visão geral, glossário, Bônus dos requisitos, análise de modelos e notas nas pendências.
 - **SPEC-015** (sincronização incremental e agendada): **concluída** em 2026-10-30, em [`finalizadas/`](../specs/finalizadas/015-sincronizacao-incremental.md), branch `feat/015-sincronizacao-incremental`, [PR #47](https://github.com/gabriel04alves/rag-fabrica/pull/47) pronto para revisão. Verificada em `65a6936` (1.383 testes, 9 contratos) e revisada duas vezes: a tarefa 10 (regravar o `sha` do chunk sem embedding) veio da revisão; a pausa da sincronização na rodada de avaliação ficou para a SPEC-010. O passo manual com o worker foi adiado pelo humano ([`testes-manuais/015-sincronizacao.md`](../testes-manuais/015-sincronizacao.md)), e o critério segue desmarcado. Diferença por chunk contra a collection, issues e PRs por `updatedAt`, agenda (migração 023) conferida pelo `rag-worker executar` e a página Admin › Sincronização.
@@ -39,7 +41,7 @@
 
 ## Próximo passo
 
-**`/merge`** do PR #50 (SPEC-045), depois da revisão no GitHub. Depois, a 047, a 048 e a 049, enquanto o humano escreve o golden no formato da [SPEC-004](../specs/backlog/004-golden.md). Roadmap de 2026-10-30 (segundo) em [`specs/README.md`](../specs/README.md).
+Nesta branch: revisão do PR #51 no GitHub e, depois, `/merge`. A ordem geral da avaliação permanece a do roadmap, com a 047, a 048 e a 049 enquanto o humano escreve o golden.
 
 ## Prazos conhecidos
 
@@ -165,3 +167,6 @@
 | 2026-10-30 | Tag `v0.4.0` na `main` (PR #48): release da `dev` com as SPEC-042, 044, 043, 026, 017 e 015 |
 | 2026-10-30 | SPEC-045 aprovada: branch apoiada nos três commits da skill nova (KM do IT-CMF, ADR-0030 Proposto); o plano acrescenta o alinhamento do restante dos documentos |
 | 2026-10-30 | SPEC-045 concluída: verificada em `e1318e2` e revisada; ADR-0030 segue Proposto, com pendência aberta; PR #50 pronto para revisão |
+| 2026-10-30 | SPEC-050: quatro tarefas de implementação concluídas; login, disposição do depurador, acabamento e documentação; próxima etapa `/verificar` |
+| 2026-10-30 | SPEC-050 planejada e aprovada por solicitação do humano; login e depurador, com Codex como apoio adicional (ADR-0031 Proposto) |
+| 2026-10-30 | SPEC-050 concluída: verificada em `48810de` e revisada; depurador fora da entrega, com pendência aberta; PR #51 pronto para revisão |

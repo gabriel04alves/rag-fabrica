@@ -2,8 +2,8 @@
 # Fica ao lado do script principal para valer no `uv run` e no contêiner, que só copia `src/`.
 
 [client]
-# Sem o botão Deploy e o menu de desenvolvedor.
-toolbarMode = "minimal"
+# Sem o botão Deploy e as opções de desenvolvedor; o menu fica com a troca de tema (SPEC-050).
+toolbarMode = "viewer"
 # Exceção não tratada não mostra o traceback (RF18). Para depurar: STREAMLIT_CLIENT_SHOW_ERROR_DETAILS=full.
 showErrorDetails = "none"
 

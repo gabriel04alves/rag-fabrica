@@ -56,6 +56,9 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 
 ## Processo
 
+- **2026-10-30:** `st.html` com SVG decorativo inline não mostrou o desenho no Chrome usado para a SPEC-050; texto e CSS renderizaram normalmente. Remover o SVG evitou um bloco invisível. O `AppTest` enxerga o corpo do `st.html` em `at.get("html")[i].proto.body`; a verificação visual ainda exige navegador.
+
+
 - **2026-10-25:** o `.venv` foi criado em `/home/galves/tcc` e movido: os scripts (`pytest`, `lint-imports`) guardam o shebang do caminho antigo e falham com "Failed to spawn", e os testes de fronteira, que chamam o `lint-imports` em subprocesso, quebram. `uv sync --reinstall` regenera os scripts. Um `VIRTUAL_ENV` herdado de outro projeto também confunde o `uv`: rode `unset VIRTUAL_ENV`.
 
 - **2026-10-20:** `uv run pytest -q | tail -1 && git commit` faz o commit mesmo com teste falhando: o código de saída da linha é o do `tail`. Use `set -o pipefail` antes, ou rode o pytest sem pipe (SPEC-014, tarefa 2).
@@ -72,3 +75,4 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 - `gemini-2.5-flash` e `gemini-2.5-flash-lite` saíram da API (404).
 - Na Groq gratuita, os modelos de texto têm 1.000 requisições por dia e 8.000 tokens por minuto, cada um. Os limites vêm nos cabeçalhos `x-ratelimit-limit-requests` e `x-ratelimit-limit-tokens` de qualquer resposta. O `llama-3.1-8b-instant` não está mais na lista.
 - O `openai/gpt-oss-20b` gasta centenas de tokens de raciocínio até numa resposta curta, e isso conta nos 8.000 por minuto.
+- **2026-10-30:** o `st.html` do Streamlit 1.66 passa o HTML pelo DOMPurify: remove `<svg>` e descarta um `<style>` inteiro se o texto dele parecer uma tag, até dentro de um comentário CSS (`/* ... <svg> ... */`). Ícone em `st.html` vira máscara CSS com SVG em data URI (`mask: url("data:image/svg+xml,...")` e `background-color: currentColor`). Para seguir o tema escolhido no menu ⋮ (e não só o do sistema), use `light-dark()`: o Streamlit põe `color-scheme: light|dark` no contêiner do app (`.stApp`) conforme o tema ativo; `@media (prefers-color-scheme)` erra quando a pessoa escolhe outro tema. O `light-dark()` só aceita cores, então a sombra usa um token de cor. Com `toolbarMode = "viewer"`, o menu tem a troca de tema sem as opções de desenvolvedor (SPEC-050).

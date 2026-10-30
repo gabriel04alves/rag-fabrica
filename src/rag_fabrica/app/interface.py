@@ -184,15 +184,17 @@ def aviso_modo_local() -> None:
     )
 
 
-def configuracoes() -> None:
-    """As páginas de gestão à vista na barra lateral, só para admin (SPEC-030, R15).
+def configuracoes(aberta: bool) -> None:
+    """As páginas de gestão na barra lateral, só para admin (SPEC-030, R15).
 
-    O `st.page_link` da página aberta já sai destacado: a barra mostra onde se está.
+    No chat, a seção fica recolhida numa linha, para as conversas e a conta caberem
+    na tela; fora dele, é a navegação e vem aberta (SPEC-050). O `st.page_link` da
+    página aberta já sai destacado: a barra mostra onde se está.
     """
-    st.caption(":material/settings: Configurações")
-    for caminho, titulo, icone in PAGINAS_ADMIN:
-        st.page_link(caminho, label=titulo, icon=icone)
-    depurador.interruptor()  # o modo desenvolvedor, para a sessão (SPEC-039)
+    with st.expander("Configurações", icon=":material/settings:", expanded=aberta):
+        for caminho, titulo, icone in PAGINAS_ADMIN:
+            st.page_link(caminho, label=titulo, icon=icone)
+        depurador.interruptor()  # o modo desenvolvedor, para a sessão (SPEC-039)
 
 
 def menu_da_conta(nome: str, pode_sair: bool) -> None:

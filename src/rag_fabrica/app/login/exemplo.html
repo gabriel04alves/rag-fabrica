@@ -1,0 +1,33 @@
+<figure class="rf-palco" aria-labelledby="rf-palco-legenda">
+  <figcaption class="rf-palco-legenda rf-ico rf-ico-conversa" id="rf-palco-legenda">Exemplo ilustrativo, com um projeto fictício</figcaption>
+  <div class="rf-palco-cena">
+    <div class="rf-folha rf-folha-codigo" role="group" aria-label="Fonte 1 do exemplo: trecho de código">
+      <div class="rf-folha-topo">
+        <span class="rf-login-citacao" aria-hidden="true">1</span>
+        <span class="rf-caminho">tarefas/fila.py</span>
+        <span class="rf-folha-linhas">linhas 13–14</span>
+      </div>
+<pre class="rf-codigo"><span class="rf-ln">12</span>def enfileirar(tarefa):
+<span class="rf-realce"><span class="rf-ln">13</span>    # o worker executa depois</span>
+<span class="rf-realce"><span class="rf-ln">14</span>    fila.put(tarefa)</span>
+<span class="rf-ln">15</span>    return tarefa.id</pre>
+    </div>
+    <div class="rf-folha rf-folha-pr" role="group" aria-label="Fonte 2 do exemplo: pull request">
+      <div class="rf-folha-topo">
+        <span class="rf-login-citacao" aria-hidden="true">2</span>
+        <span class="rf-ico rf-ico-pr" aria-hidden="true"></span>
+        <strong>Introduz a fila de tarefas</strong>
+      </div>
+      <p>Move a geração de relatórios para um worker separado.</p>
+      <p class="rf-diff"><span class="rf-mais">+128</span> <span class="rf-menos">−14</span> em 6 arquivos</p>
+    </div>
+    <div class="rf-folha rf-folha-resposta">
+      <p class="rf-login-pergunta">Por que o projeto passou a usar uma fila?</p>
+      <div class="rf-login-resposta">
+        <span class="rf-login-glifo rf-login-glifo-pequeno rf-ico rf-ico-glifo" aria-hidden="true"></span>
+        <p>Para processar as tarefas demoradas sem travar a interface<span class="rf-login-citacao" aria-label="fonte 1">1</span>.
+        A fila entrou junto com um worker separado, que executa o trabalho em segundo plano<span class="rf-login-citacao" aria-label="fonte 2">2</span>.</p>
+      </div>
+    </div>
+  </div>
+</figure>

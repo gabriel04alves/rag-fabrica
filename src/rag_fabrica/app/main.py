@@ -53,6 +53,6 @@ if pagina.title != "Chat":
         st.page_link(CHAT, label="Voltar ao chat", icon=":material/arrow_back:")
         if usuario.e_admin:
             st.divider()
-            configuracoes()
+            configuracoes(aberta=True)
         menu_da_conta(sessao.nome_atual(), casos.modo_login is composicao.ModoLogin.GOOGLE)
 pagina.run()
