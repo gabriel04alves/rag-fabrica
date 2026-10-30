@@ -121,6 +121,7 @@ Cada tarefa vira um commit e, quando é código, tem teste.
 - [x] 7. Worker: composição e laço do `rag-worker executar` chamando a agenda; teste do worker.
 - [x] 8. Interface: página Admin › Sincronização e o "Sincronizar" em Repositórios; `AppTest`.
 - [x] 9. Documentos: `visao-geral.md` (camada do índice e ações), `interface.md`, `AGENTS.md` (o `executar` também cuida da agenda) e `aprendizados.md`, se surgir armadilha.
+- [ ] 10. (Revisão) Chunk de arquivo com o `sha` da ingestão atual: o `sha` mudado vira regravação de metadado, sem embedding, para a consulta registrar o SHA indexado (RNF03). As contagens do job separam o texto e o metadado de verdade da troca de `sha`, para `sem_mudancas` e `chunks_atualizados` não perderem o sentido; testes na diferença, no `Ingerir` e no Chroma.
 
 ## Verificação
 
@@ -148,7 +149,18 @@ Contracts: 9 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+2026-10-30, commit `1093b81`.
+
+- **CBB e objetivo:** C1 (identificação e captura), pelo RF03 (Should); toca RF02, RF11 e RNF02. Avança o objetivo de manter o acervo atual (A3 incluída) sem refazer o embedding, na etapa de projeto e demonstração da DSR. Nenhuma métrica da avaliação muda; o `responder` não foi tocado (RAG, não agente; RF19 intacto).
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| Pausa da sincronização na rodada (RF19) | Aceitar; vai na SPEC-010 | SPEC-010 deve recusar `AgendarSincronizacao` e `SincronizarAgora` na rodada; a agenda começa desligada |
+| `Chunk.sha` mais antigo que o SHA do catálogo (RNF03) | Ajustar nesta entrega | Tarefa 10 |
+| Skill descrevia a sincronização por SHA remoto | Atualizar a skill | `arquitetura.md` e `requisitos.md` da skill, feito na revisão |
+| Issue ou PR apagado fica no índice | Aceitar como está | Delimitação no texto (já em "Fora do escopo") |
+
+**Para o texto:** capítulo 4, a sincronização por diferença de chunks (identidade pelo blob, expurgo de ramos sem lógica nova) e por que ela se corrige sozinha após uma execução interrompida; capítulo 5, o número de textos embeddados numa sincronização contra a ingestão completa (vem de `chunks_novos` e `textos_embeddados` nos jobs) e a limitação do apagado no GitHub. Pergunta provável da banca: como o índice se mantém fiel ao remoto.
 
 ## Desvios e notas
 

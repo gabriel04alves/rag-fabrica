@@ -50,7 +50,7 @@ Dez são Must, quase todos no caminho de ingestão, resposta e avaliação.
 
 ### RF03 — Sincronização incremental
 
-- **Como:** o worker compara o SHA remoto com o último ingerido e busca issues e PRs por `updated_at`. Arquivo removido ou renomeado apaga seus chunks. Durante a avaliação, a sincronização fica pausada (RF19). Ingestão por webhook a cada commit é trabalho futuro: exigiria endpoint público.
+- **Como:** o worker compara os chunks montados com os da collection (id e texto), embedda só o que mudou e busca issues e PRs por `updated_at`. Arquivo removido ou renomeado apaga seus chunks. Durante a avaliação, a sincronização fica pausada (RF19). Ingestão por webhook a cada commit é trabalho futuro: exigiria endpoint público.
 - **Aceite:** um commit que altera um arquivo reindexa só os chunks desse arquivo.
 - **Para a tese:** a captura automatizada tende a pesar a favor do C1 nos níveis mais altos de maturidade; confira na descrição dos níveis da revisão do IT-CMF adotada antes de afirmar isso no texto.
 
