@@ -150,18 +150,18 @@ Contracts: 9 kept, 0 broken.
 
 ## Revisão acadêmica
 
-2026-10-30, commit `1093b81`.
+2026-10-30, commit `46ae09e` (segunda revisão, depois da tarefa 10).
 
 - **CBB e objetivo:** C1 (identificação e captura), pelo RF03 (Should); toca RF02, RF11 e RNF02. Avança o objetivo de manter o acervo atual (A3 incluída) sem refazer o embedding, na etapa de projeto e demonstração da DSR. Nenhuma métrica da avaliação muda; o `responder` não foi tocado (RAG, não agente; RF19 intacto).
 
 | Ponto | Decisão | Onde ficou |
 | --- | --- | --- |
 | Pausa da sincronização na rodada (RF19) | Aceitar; vai na SPEC-010 | SPEC-010 deve recusar `AgendarSincronizacao` e `SincronizarAgora` na rodada; a agenda começa desligada |
-| `Chunk.sha` mais antigo que o SHA do catálogo (RNF03) | Ajustar nesta entrega | Tarefa 10 |
+| `Chunk.sha` mais antigo que o SHA do catálogo (RNF03) | Ajustar nesta entrega | Tarefa 10, feita e verificada em `65a6936` |
 | Skill descrevia a sincronização por SHA remoto | Atualizar a skill | `arquitetura.md` e `requisitos.md` da skill, feito na revisão |
 | Issue ou PR apagado fica no índice | Aceitar como está | Delimitação no texto (já em "Fora do escopo") |
 
-**Para o texto:** capítulo 4, a sincronização por diferença de chunks (identidade pelo blob, expurgo de ramos sem lógica nova) e por que ela se corrige sozinha após uma execução interrompida; capítulo 5, o número de textos embeddados numa sincronização contra a ingestão completa (vem de `chunks_novos` e `textos_embeddados` nos jobs) e a limitação do apagado no GitHub. Pergunta provável da banca: como o índice se mantém fiel ao remoto.
+**Para o texto:** capítulo 4, a sincronização por diferença de chunks (identidade pelo blob, expurgo de ramos sem lógica nova) e por que ela se corrige sozinha após uma execução interrompida; capítulo 5, o número de textos embeddados numa sincronização contra a ingestão completa (vem de `chunks_novos` e `textos_embeddados` nos jobs) e a limitação do apagado no GitHub. Custo a declarar: um commit novo regrava o metadado de todos os chunks (sem embedding), em troca de o registro da consulta trazer o SHA indexado. Pergunta provável da banca: como o índice se mantém fiel ao remoto.
 
 ## Desvios e notas
 
