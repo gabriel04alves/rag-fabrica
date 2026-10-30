@@ -1,6 +1,6 @@
 # SPEC-015: Sincronização incremental e agendada
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-30)
 - **Tipo:** feat
 - **Requisitos:** RF03; toca RF02, RF11, RNF02
 - **CBBs:** C1
