@@ -1,6 +1,6 @@
 # SPEC-015: Sincronização incremental e agendada
 
-- **Status:** Aprovada (2026-10-30)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF03; toca RF02, RF11, RNF02
 - **CBBs:** C1
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-005, SPEC-024, SPEC-043
 - **Marco:** Complementos
 - **Branch:** `feat/015-sincronizacao-incremental`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#47](https://github.com/gabriel04alves/rag-fabrica/pull/47)
 
 ## Objetivo
 
