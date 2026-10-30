@@ -8,7 +8,7 @@ Mapa da pasta `docs/`. Cada pasta tem um papel diferente, e o que muda com frequ
 | [`arquitetura/`](arquitetura/) | Visão atual da arquitetura: contêineres, módulos, fluxos e regras | Humano e agente | Sim, acompanha o código |
 | [`requisitos/`](requisitos/) | RFs e RNFs vigentes, com critério de aceite | Humano e agente | Sim, só com decisão registrada |
 | [`adr/`](adr/) | Decisões de arquitetura, uma por arquivo, numeradas | Humano e agente | Só o status; a decisão nova vira outro ADR |
-| [`specs/`](specs/) | Specs do SDD: uma por entrega, com "pronto quando", em `backlog/`, `ativas/` e `finalizadas/`, mais o roadmap | Humano e agente, pelos commands | Sim, até a entrega fechar |
+| [`specs/`](specs/) | Specs do SDD: uma por entrega, com "pronto quando", em `backlog/`, `ativas/`, `finalizadas/` e `abandonadas/`, mais o roadmap | Humano e agente, pelos commands | Sim, até a entrega fechar |
 | [`processo/`](processo/) | Como o trabalho anda: GitFlow e fluxo de entrega com os commands | Humano e agente | Só com decisão registrada (ADR-0014) |
 | [`capturas/`](capturas/) | Capturas de tela das entregas de interface, antes e depois, por spec (`capturas/NNN/`), para o texto do TCC | Agente, na entrega | Não. Cada pasta é um retrato da entrega |
 | [`testes-manuais/`](testes-manuais/) | Passos manuais de verificação adiados pelo humano, um arquivo por spec, com o índice dos pendentes | Agente, no `/verificar`; humano, ao executar | Sim, até cada passo ser feito |

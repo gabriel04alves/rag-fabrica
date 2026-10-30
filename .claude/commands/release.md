@@ -33,7 +33,7 @@ Siga `docs/processo/gitflow.md`, seção "Release".
 
 ## 3. Monte as notas
 
-- **Specs da release:** compare `git ls-tree --name-only origin/dev docs/specs/finalizadas/` com o mesmo comando na última tag. Na primeira release, entram todas. Para cada spec, liste SPEC-NNN, título, Status (Concluída ou Abandonada) e PR.
+- **Specs da release:** compare `git ls-tree --name-only origin/dev docs/specs/finalizadas/ docs/specs/abandonadas/` com o mesmo comando na última tag. Na primeira release, entram todas. Para cada spec, liste SPEC-NNN, título, Status (Concluída ou Abandonada) e PR.
 - **Outras mudanças:** `git log --merges --first-parent --format=%s origin/main..origin/dev`, para PRs sem spec, como roadmap e docs.
 
 ## 4. Pré-voo

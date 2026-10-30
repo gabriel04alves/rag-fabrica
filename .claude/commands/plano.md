@@ -16,7 +16,7 @@ Siga o `AGENTS.md`, `docs/processo/fluxo-de-entrega.md` e `docs/processo/gitflow
 - Branch atual: !`git branch --show-current`
 - Mudanças locais: !`git status --short`
 - Remoto: !`git remote get-url origin`
-- Specs: !`ls docs/specs/backlog docs/specs/ativas docs/specs/finalizadas`
+- Specs: !`ls docs/specs/backlog docs/specs/ativas docs/specs/finalizadas docs/specs/abandonadas`
 
 ## 1. Escolha a spec
 

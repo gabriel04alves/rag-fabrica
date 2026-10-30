@@ -1,6 +1,6 @@
 # SPEC-027: Embedder trocável pelo admin: perfil de indexação e reindexação
 
-- **Status:** Rascunho
+- **Status:** Abandonada (2026-10-30: fase de finalização; o embedder já se troca pela configuração e pelo rag-worker reindexar, SPEC-032; trabalho futuro)
 - **Tipo:** feat
 - **Requisitos:** RF09, RF02, RF11, RF19, RNF02, RNF03
 - **CBBs:** Suporte, B2

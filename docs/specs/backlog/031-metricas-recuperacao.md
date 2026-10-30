@@ -1,33 +1,35 @@
-# SPEC-031: Métricas sem juiz: recuperação, abstenção, latência e reprodutibilidade
+# SPEC-031: Métricas sem juiz: recuperação, abstenção, custo, latência e reprodutibilidade
 
 - **Status:** Rascunho
 - **Tipo:** feat
 - **Requisitos:** RF19, RF08, RNF03, RNF09
-- **CBBs:** B2, B3, Avaliação
-- **ADRs relacionados:** ADR-0003, ADR-0004
+- **CBBs:** B2, B3, C4, Avaliação
+- **ADRs relacionados:** ADR-0003, ADR-0004, ADR-0025 (Proposto)
 - **Depende de:** SPEC-010, `pendência: RF08`
-- **Marco:** Avaliação (2026-11-05)
+- **Marco:** Avaliação (cerca de 2026-11-08, a confirmar com o orientador)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
 ## Objetivo
 
-O relatório de avaliação ganha as métricas que não precisam de juiz, calculadas a partir das respostas e dos contextos guardados pela SPEC-010: recall@k, MRR, taxa de abstenção correta e latência, por configuração e por categoria do golden. Sai daqui a primeira versão da tabela de resultados. Veio da divisão da SPEC-010 no roadmap de 2026-10-20.
+O relatório de avaliação ganha as métricas que não precisam de juiz, calculadas das respostas e dos contextos guardados pela SPEC-010: Recall@k, MRR, taxa de abstenção correta, latência, chamadas e tokens, por configuração e por categoria do golden. Sai daqui a primeira versão da tabela de resultados. As métricas de custo descrevem o RAG agêntico; não o comparam com o modo simples.
 
 ## Fora do escopo
 
-- Executar as rodadas e congelar índice e perfil (SPEC-010).
-- Métricas com juiz (SPEC-011).
-- Métricas descritivas por CBB e recall do HNSW (SPEC-012).
+- Executar as rodadas (SPEC-010).
+- Métricas com juiz (SPEC-011) e por CBB (SPEC-012).
+- Comparar o modo simples com o agêntico (SPEC-037 abandonada).
 - Testes estatísticos: os resultados são descritivos.
 
 ## Pronto quando
 
 - [ ] As métricas são calculadas das saídas guardadas da rodada, sem chamar o LLM nem o Chroma de novo (teste).
-- [ ] O relatório traz recall@k e MRR no nível do ativo e a taxa de abstenção correta, separada por `origem_abstencao` (limiar ou modelo), com média e desvio, por configuração e por categoria do golden (RF08, teste).
-- [ ] No modo agêntico, a recuperação avaliada é a união dos trechos dos especialistas, e o relatório traz ao lado o tamanho efetivo desse conjunto em cada configuração. Assim a comparação com o modo simples não toma mais vagas por busca melhor (teste).
-- [ ] O relatório traz a latência média e o p95 por configuração, e por papel no modo agêntico (`consultas_etapas`), e a meta do RNF09 fica registrada a partir delas.
-- [ ] Repetir a rodada reproduz as métricas dentro da dispersão (RF19; passo descrito na Verificação).
+- [ ] O relatório traz Recall@k e MRR no nível do ativo, com qualquer versão do mesmo caminho contando como acerto, por configuração e por categoria do golden (RF08, teste).
+- [ ] A recuperação avaliada é a união dos trechos dos especialistas, e o relatório traz ao lado o tamanho efetivo desse conjunto (teste).
+- [ ] A taxa de abstenção correta sai separada por `origem_abstencao` (`limiar`, `modelo` e `politica`, que não conta como abstenção correta nem como erro), nas perguntas `abstencao` e no Cruzado (pendência "Origem `politica` na abstenção correta"; teste).
+- [ ] O relatório traz a latência média e o p95, as chamadas ao LLM e os tokens por configuração e por papel (`consultas_etapas`), e a meta do RNF09 fica registrada a partir deles (teste do cálculo).
+- [ ] O relatório traz as falhas do modo agêntico: quedas para o modo simples por plano inválido, respostas sem verificação, revalidações e a parte da resposta com `[geral]` (`marcas_gerais`) (teste do cálculo).
+- [ ] As duas repetições do agêntico e do sem A3 reproduzem as métricas dentro da dispersão, com média e desvio no relatório (RF19; passo descrito na Verificação).
 - [ ] `uv run lint-imports` passa (RNF01).
 - [ ] Testes passam.
 
@@ -41,7 +43,7 @@ Preliminares; o `/plano` refina.
 
 - [ ] Leitura das saídas guardadas da rodada
 - [ ] Recall@k, MRR e abstenção correta por configuração e categoria
-- [ ] Latência média e p95, e a meta do RNF09
+- [ ] Custo, latência e falhas do modo agêntico
 - [ ] Relatório e passo de reprodução
 
 ## Verificação
@@ -54,7 +56,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 ## Desvios e notas
 
-Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
-
-- Roadmap de 2026-10-21: a SPEC-033 cria o cálculo de Recall@k e MRR no módulo de avaliação. Esta spec reaproveita a função em vez de escrever outra.
-- Roadmap de 2026-10-25 (segundo): saiu o critério da comparação com e sem `BUSCA_HIBRIDA`, porque a SPEC-020 voltou ao Bônus e não entra na rodada. Entrou o tamanho efetivo do conjunto recuperado no modo agêntico: cada especialista tem as próprias k vagas, e a união pode chegar a 4k trechos, contra k no modo simples.
+- Roadmap de 2026-10-25 (segundo): saiu a comparação com e sem `BUSCA_HIBRIDA`; entrou o tamanho efetivo do conjunto recuperado no modo agêntico.
+- Roadmap de 2026-10-30 (segundo): a SPEC-033 foi abandonada, e a função de Recall@k e MRR nasce aqui. Da SPEC-037 (abandonada) vieram o custo por papel e as falhas do modo agêntico, como descrição do artefato. O modelo de cada etapa se mede por `consultas_etapas.modelo`, não por `consultas.modelo` (pendência "Modelo da consulta e modelo das etapas"). Pode ser escrita enquanto a rodada roda, contra saídas falsas.

@@ -22,9 +22,9 @@ O modo fica atrás da flag `MODO_MULTIAGENTE`, ligada por padrão nesta branch. 
 - `[geral]` quando vem do conhecimento do modelo (treinamento), fora dos repositórios;
 - `[web n]`, no futuro, quando vier da internet (SPEC-041).
 
-Afirmação sobre o projeto (o código, as decisões, as pessoas, a estrutura) continua exigindo `[n]`. Sem evidência no escopo, o sistema diz que não achou nos repositórios e pode ensinar o conceito geral, marcado com `[geral]`; o registro continua marcando abstenção. O tom padrão é didático. A persona (aluno ou professor), que muda o tom, fica para a [SPEC-040](../backlog/040-persona-usuario.md), que pluga na interface criada aqui ([ADR-0026](../../adr/0026-resposta-aberta-com-atribuicao-de-origem.md), Proposto).
+Afirmação sobre o projeto (o código, as decisões, as pessoas, a estrutura) continua exigindo `[n]`. Sem evidência no escopo, o sistema diz que não achou nos repositórios e pode ensinar o conceito geral, marcado com `[geral]`; o registro continua marcando abstenção. O tom padrão é didático. A persona (aluno ou professor), que muda o tom, fica para a [SPEC-040](../abandonadas/040-persona-usuario.md), que pluga na interface criada aqui ([ADR-0026](../../adr/0026-resposta-aberta-com-atribuicao-de-origem.md), Proposto).
 
-**Spin-off (decisão do humano, 2026-10-25):** a branch só vai para a `dev` se o ganho de qualidade for aparente e o custo, aceitável. A comparação é a memória de uso do humano, sem ferramenta de comparação. Se o resultado não convencer, a direção do trabalho muda. Substitui o roteamento de consultas ([SPEC-036](../finalizadas/036-roteamento-consultas.md)).
+**Spin-off (decisão do humano, 2026-10-25):** a branch só vai para a `dev` se o ganho de qualidade for aparente e o custo, aceitável. A comparação é a memória de uso do humano, sem ferramenta de comparação. Se o resultado não convencer, a direção do trabalho muda. Substitui o roteamento de consultas ([SPEC-036](../abandonadas/036-roteamento-consultas.md)).
 
 ## Invariantes
 
@@ -50,7 +50,7 @@ Afirmação sobre o projeto (o código, as decisões, as pessoas, a estrutura) c
 - Tool calling nativo (function calling) e laço ReAct decidido pelo modelo: as ferramentas são escolhidas no plano e executadas uma vez pelo núcleo (ADR-0025).
 - Frameworks de agentes (LangGraph, LlamaIndex, Haystack, Google ADK, CrewAI, semantic-router): implementação própria (ADR-0025).
 - Agentes com ferramentas que escrevem, executam código ou acessam a rede. A busca na internet fica para a [SPEC-041](../backlog/041-busca-web.md).
-- A persona do usuário (aluno ou professor) e o tom por persona: [SPEC-040](../backlog/040-persona-usuario.md). Aqui entra só a interface (`Estilo`) com o estilo didático como padrão.
+- A persona do usuário (aluno ou professor) e o tom por persona: [SPEC-040](../abandonadas/040-persona-usuario.md). Aqui entra só a interface (`Estilo`) com o estilo didático como padrão.
 - Escolher o repositório ou o projeto pela pergunta.
 - Mudar a ingestão, o índice ou as collections.
 - Da SPEC-026: a página Admin › Modelos, a cadeia de fallback entre provedores no 429 e a escolha do gerador definitivo. A configuração por usuário, com modelo e chave próprios (BYOK), fica como trabalho futuro (pendência nova).

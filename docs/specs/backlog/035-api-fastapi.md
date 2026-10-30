@@ -1,35 +1,36 @@
-# SPEC-035: Núcleo exposto por FastAPI, com o Streamlit como consumidor
+# SPEC-035: API FastAPI do núcleo e cliente de linha de comando para os alunos
 
 - **Status:** Rascunho
 - **Tipo:** feat
-- **Requisitos:** Bônus (mais uma entrada do núcleo); toca RNF01, RNF05, RNF07, RF11
+- **Requisitos:** Bônus (mais uma entrada do núcleo); toca RF06, RF11, RF12, RF16, RNF01, RNF04, RNF05, RNF07
 - **CBBs:** B2, Suporte
-- **ADRs relacionados:** ADR-0001, ADR-0002, ADR-0005, ADR-0012
-- **Depende de:** SPEC-032, SPEC-034, `pendência: ADR-0024`
+- **ADRs relacionados:** ADR-0002, ADR-0005, ADR-0012, ADR-0016
+- **Depende de:** SPEC-034, `pendência: ADR-0024`
 - **Marco:** Bônus
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
 ## Objetivo
 
-Os casos de uso do núcleo (responder, catálogo, conversas e admin) ficam disponíveis por uma API FastAPI, e o app Streamlit passa a consumi-la por HTTP em vez de chamar a composição no mesmo processo. É um extra que só entra se sobrar tempo, por último no roadmap (decisão do humano em 2026-10-21).
+Os alunos perguntam ao sistema pelo terminal: uma API FastAPI expõe os casos de uso de pergunta e de conversa, e um cliente de linha de comando a consome, com as mesmas citações, abstenções e permissões do chat. O Streamlit continua chamando a composição no mesmo processo. Reescrita no roadmap de 2026-10-30 (segundo): o objetivo do humano é a CLI para os alunos, e migrar o Streamlit para HTTP era a parte mais cara.
 
 ## Fora do escopo
 
-- Outro cliente além do Streamlit (front-end web, app móvel).
-- Mudar o comportamento do RAG, o esquema ou o worker: o worker continua escrevendo no Chroma e consumindo a fila `jobs`.
-- A exposição via MCP (SPEC-021), que pode reaproveitar a API depois.
-- Hospedagem pública e HTTPS além do que a SPEC-014 já descreve.
+- O Streamlit como cliente HTTP da API (trabalho futuro).
+- Casos de uso de admin pela API: a CLI só pergunta e lista conversas e projetos permitidos.
+- Mudar o comportamento do RAG, o esquema ou o worker.
+- A exposição via MCP (SPEC-021, abandonada), que pode reaproveitar a API depois.
+- Hospedagem pública e HTTPS além do que a SPEC-014 descreve.
 
 ## Pronto quando
 
-- [ ] A API só chama casos de uso; FastAPI fica num adaptador de entrada, e o núcleo não importa FastAPI (RNF01, `uv run lint-imports`).
-- [ ] O app Streamlit chama a API por um cliente HTTP e não importa mais a composição nem os casos de uso diretamente (contrato do import-linter).
-- [ ] A API confere quem chama: o app repassa a identidade do login, e o papel continua conferido no núcleo, em cada caso de uso de admin (RF11, teste com o `TestClient`).
-- [ ] Segredos e e-mails não saem pelas respostas da API (RNF05, RNF04, teste).
-- [ ] O chat responde com citação, abstenção e autoria iguais às de antes, pelos testes existentes da interface (teste).
-- [ ] O Compose sobe API, app e worker com um comando (RNF07, passo manual).
-- [ ] A CLI de avaliação continua chamando o mesmo `responder` (RF19, teste).
+- [ ] O ADR-0024 (Proposto) decide como a CLI se identifica (por exemplo, um token por usuário emitido pelo admin, guardado só como hash) e se a API fica atrás do mesmo proxy do app.
+- [ ] A API só chama casos de uso; o FastAPI fica num adaptador de entrada, e o núcleo não o importa (RNF01, `uv run lint-imports`).
+- [ ] Cada chamada é conferida no núcleo: usuário ativo, termo aceito e permissão do projeto (RF11, ADR-0016; teste com o `TestClient`).
+- [ ] Uma pergunta pela CLI traz as mesmas fontes clicáveis, abstenção e autoria pelo handle do chat (RF12, RF13, RF14; teste).
+- [ ] As consultas pela API ficam em `consultas` com o id pseudônimo e a entrada identificada (RF16, RNF04; teste).
+- [ ] Segredos e e-mails não saem pelas respostas da API (RNF05, RNF04; teste).
+- [ ] O Compose sobe a API ao lado do app e do worker com um comando, e a CLI do aluno se instala com um comando documentado no README (RNF07, passo manual).
 - [ ] `uv run lint-imports` passa (RNF01) e os testes passam.
 
 ## Plano
@@ -40,9 +41,9 @@ Como o agente pretende implementar: módulos tocados, portas e adaptadores novos
 
 Preliminares; o `/plano` refina.
 
-- [ ] ADR-0024 aceito (API como entrada do núcleo, autenticação entre app e API)
-- [ ] Rotas FastAPI sobre os casos de uso
-- [ ] Cliente HTTP no app e troca das chamadas
+- [ ] ADR-0024 (identidade da CLI e exposição da API)
+- [ ] Rotas FastAPI sobre os casos de uso de pergunta e conversa
+- [ ] Cliente de linha de comando
 - [ ] Contratos do import-linter
 - [ ] Serviço `api` no Compose
 - [ ] `visao-geral.md`, AGENTS.md (comandos) e README
@@ -57,8 +58,6 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 ## Desvios e notas
 
-Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
-
-- O ADR-0024 é escrito no `/plano` desta spec. Ele decide como o login do Streamlit (`st.login`, ADR-0002) chega à API e se a API fica só na rede interna do Compose.
-- Com a API, o modelo de embedding (SPEC-032) passa a ser carregado só na API e no worker, não no app.
-- Se o tempo não der, a spec sai do roadmap como `Abandonada (sem tempo)`.
+- O ADR-0024 é escrito no `/plano` desta spec.
+- A API carrega o embedder, como o app e o worker: são três processos com o modelo (pendência "RAM do embedder local"; dados da SPEC-049). O `/plano` decide se a API roda no mesmo processo do app ou se o Compose sobe um serviço a mais.
+- Custo estimado no roadmap de 2026-10-30 (segundo): cerca de 4 h, fora do orçamento do núcleo. Se não der tempo, sai como `Abandonada (sem tempo)`.

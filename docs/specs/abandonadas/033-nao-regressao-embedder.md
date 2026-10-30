@@ -1,6 +1,6 @@
 # SPEC-033: Checagem de não regressão do embedder local contra o Gemini
 
-- **Status:** Rascunho
+- **Status:** Abandonada (2026-10-30: item 2 da ordem de corte, na fase de finalização; o EmbeddingGemma 2 fica justificado pela literatura, ADR-0023)
 - **Tipo:** test
 - **Requisitos:** RF19 (mesma recuperação do `responder`), RF08, RNF03
 - **CBBs:** B2, Avaliação

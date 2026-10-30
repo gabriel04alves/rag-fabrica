@@ -16,7 +16,7 @@ Siga o `AGENTS.md`, `docs/processo/fluxo-de-entrega.md` e `docs/processo/gitflow
 - Branch atual: !`git branch --show-current`
 - Mudanças locais: !`git status --short`
 - Branches: !`git branch -a`
-- Specs: !`ls docs/specs/backlog docs/specs/ativas docs/specs/finalizadas`
+- Specs: !`ls docs/specs/backlog docs/specs/ativas docs/specs/finalizadas docs/specs/abandonadas`
 
 ## 1. Pré-condições
 
@@ -29,7 +29,7 @@ Siga o `AGENTS.md`, `docs/processo/fluxo-de-entrega.md` e `docs/processo/gitflow
 1. `docs/memoria/estado.md` (prazos) e `docs/memoria/pendencias.md`.
 2. `docs/requisitos/funcionais.md` e `docs/requisitos/nao-funcionais.md`, incluindo prioridade, CBB, "Fora do escopo" e "Bônus".
 3. `docs/arquitetura/visao-geral.md` e `docs/adr/README.md`, mais os ADRs que pesarem na ordem das entregas.
-4. `docs/specs/README.md` (roadmap atual), `docs/specs/template.md` e as specs das três pastas.
+4. `docs/specs/README.md` (roadmap atual), `docs/specs/template.md` e as specs das pastas `backlog/`, `finalizadas/` e `abandonadas/`.
 5. A skill `tcc-rag-fabrica`, com `references/decisoes.md` (cronograma e ordem de corte), `references/contexto-academico.md` (objetivos e etapas da DSR) e `references/avaliacao.md`. Ela dá o porquê acadêmico; nos detalhes, valem os documentos do repositório. Se divergirem, aponte a divergência.
 
 ## 3. Monte a proposta
@@ -45,10 +45,10 @@ Regras:
 - **Critérios:** "Pronto quando" vem do "Aceite" dos requisitos e precisa ser verificável (teste, comando ou passo manual descrito).
 - **Pendências:** pendência que bloqueia uma entrega entra em "Depende de" como `pendência: <nome>`. Não decida a pendência.
 - **Replanejamento:**
-  - Não mexa em specs de `finalizadas/` nem em specs ativas (elas só existem nas branches abertas; confira as branches e a tabela do roadmap).
-  - Spec do `backlog/` que sai do roadmap não é apagada: vai para `finalizadas/` com `Abandonada (motivo)`.
+  - Não mexa em specs de `finalizadas/` e `abandonadas/` nem em specs ativas (elas só existem nas branches abertas; confira as branches e a tabela do roadmap).
+  - Spec do `backlog/` que sai do roadmap não é apagada: vai para `abandonadas/` com `Abandonada (motivo)`.
   - Spec `Aprovada` do backlog cujos critérios mudarem volta a `Rascunho`.
-  - Número nunca é reaproveitado: spec nova recebe o maior NNN existente + 1, olhando as três pastas e as branches `*/NNN-*`.
+  - Número nunca é reaproveitado: spec nova recebe o maior NNN existente + 1, olhando as quatro pastas e as branches `*/NNN-*`.
 
 Mostre ao humano:
 

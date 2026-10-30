@@ -1,6 +1,6 @@
 # SPEC-040: Persona do usuário: resposta didática para o aluno e técnica para o professor
 
-- **Status:** Rascunho
+- **Status:** Abandonada (2026-10-30: fase de finalização; mudaria o tom das respostas avaliadas; trabalho futuro)
 - **Tipo:** feat
 - **Requisitos:** RF09, RF11, RF06; toca RNF03, RNF04 e RF19
 - **CBBs:** B2, Suporte
