@@ -52,5 +52,6 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | [0028](0028-cadeia-de-modelos-por-papel.md) | Cadeia de modelos por papel no `.env`, acima do nível de esforço, com fallback só na sobrecarga (cada tentativa no teto) e nunca na avaliação; altera em parte o 0018 | Aceito |
 | [0029](0029-credenciais-de-provedor-no-banco-cifradas.md) | Conexões com provedores de geração no SQLite, com a chave cifrada pela chave-mestra do `.env`; altera o RNF05 | Proposto |
 | [0030](0030-km-no-lugar-da-kam.md) | Capacidade Knowledge Management (KM) do IT-CMF no lugar da KAM, com a correspondência entre os CBBs; a troca dos códigos nos documentos vem depois do aceite | Proposto |
+| [0031](0031-codex-apoio-desenvolvimento.md) | Codex como ferramenta adicional de apoio, sob o mesmo fluxo SDD; skills locais fora do Git | Proposto |
 
 Os ADRs 0007 a 0012 correspondem às escolhas "Assumido, confirmar" da especificação.
