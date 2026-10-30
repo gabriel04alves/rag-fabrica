@@ -82,3 +82,9 @@ def test_precisa_de_embedding_junta_acrescentar_e_substituir():
     novo = _chunk("b.py")
     d = diferenca_do_indice([velho], [mudado, novo])
     assert d.precisa_de_embedding == [novo, mudado] or d.precisa_de_embedding == [mudado, novo]
+
+
+def test_sha_novo_sozinho_nao_e_mudanca():
+    velho = _chunk("a.py")
+    d = diferenca_do_indice([velho], [replace(velho, sha="outro-commit")])
+    assert d.vazia and d.inalterados == 1

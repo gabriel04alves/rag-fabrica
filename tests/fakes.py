@@ -97,6 +97,10 @@ RAMOS = [
 ]
 
 
+def _blob(caminho: str, conteudo: str) -> str:
+    return "blob-" + hashlib.sha1(f"{caminho}\0{conteudo}".encode()).hexdigest()
+
+
 def versoes(por_ramo: dict[str, dict[str, str]]) -> list[Arquivo]:
     """Os pares caminho e conteúdo de cada ramo, juntos como o `ColetorGit` junta."""
     ramos_da_versao: dict[tuple[str, str], list[str]] = {}
@@ -104,7 +108,7 @@ def versoes(por_ramo: dict[str, dict[str, str]]) -> list[Arquivo]:
         for caminho, conteudo in arquivos.items():
             ramos_da_versao.setdefault((caminho, conteudo), []).append(ramo)
     return [
-        Arquivo(c, t, "blob-" + hashlib.sha1(f"{c}\0{t}".encode()).hexdigest(), tuple(r))
+        Arquivo(c, t, _blob(c, t), tuple(r))
         for (c, t), r in sorted(ramos_da_versao.items())
     ]
 
@@ -131,7 +135,7 @@ class ColetorFalso:
     def capturar(self, repositorio: Repositorio, atualizar: bool = True) -> Captura:
         self.atualizacoes.append(atualizar)
         if self.por_ramo is None:
-            arquivos = [Arquivo(c, t) for c, t in self.arquivos.items()]
+            arquivos = [Arquivo(c, t, _blob(c, t)) for c, t in self.arquivos.items()]
             sha = self.sha
         else:
             arquivos = versoes(self.por_ramo)

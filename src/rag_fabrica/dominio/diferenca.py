@@ -4,6 +4,10 @@ A identidade é `Chunk.id` (caminho, blob e linhas). O arquivo alterado tem blob
 novo, então só os chunks dele mudam de id; o ramo que saiu do conjunto deixa
 ids sem par, que são apagados (expurgo do ADR-0027). Só o texto novo ou mudado
 precisa de embedding.
+
+O `sha` do chunk não conta como mudança: todo commit novo o troca em todos os
+chunks, e o conteúdo de quem tem o mesmo id é o mesmo. O chunk mantém o SHA da
+ingestão que o gravou, e o link da citação segue valendo.
 """
 
 from collections.abc import Sequence
@@ -48,7 +52,7 @@ def diferenca_do_indice(antigos: Sequence[Chunk], novos: Sequence[Chunk]) -> Dif
             acrescentar.append(novo)
         elif velho.texto != novo.texto:
             substituir.append(novo)
-        elif replace(velho, texto=novo.texto) != novo:
+        elif replace(velho, sha=novo.sha) != novo:
             atualizar.append(novo)
         else:
             inalterados += 1

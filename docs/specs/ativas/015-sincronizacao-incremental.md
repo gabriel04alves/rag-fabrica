@@ -114,7 +114,7 @@ Cada tarefa vira um commit e, quando é código, tem teste.
 
 - [x] 1. Domínio: `DiferencaIndice` e `diferenca_do_indice`, com testes de id novo, texto mudado, só metadado e id removido.
 - [x] 2. Porta e Chroma: `IndiceVetorial.chunks` e `aplicar`, `IndiceChroma` e o falso de `tests/fakes.py`; teste de ida e volta dos metadados por tipo de fonte.
-- [ ] 3. `Ingerir` incremental: diferença com a collection existente, embedding só dos textos novos, contagens e SHA anterior no `ResultadoIngestao` e no resultado do job; testes de arquivo alterado, removido, renomeado, ramo novo, ramo que saiu e sem mudanças.
+- [x] 3. `Ingerir` incremental: diferença com a collection existente, embedding só dos textos novos, contagens e SHA anterior no `ResultadoIngestao` e no resultado do job; testes de arquivo alterado, removido, renomeado, ramo novo, ramo que saiu e sem mudanças.
 - [ ] 4. Coleta incremental de issues e PRs por `updatedAt` no `RastreadorGitHub`, com mescla no bruto; testes.
 - [ ] 5. Agenda: `AgendaSincronizacao` no domínio, porta `Agenda`, migração 023 e adaptador SQLite; testes.
 - [ ] 6. Casos de uso de `sincronizacao.py`: ver e configurar a agenda, sincronizar agora e agendar; testes de admin, pausado, ocupado, `solicitado_por = "agenda"` e vencimento.
@@ -138,3 +138,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - **`/plano` de 2026-10-30, rodada de avaliação:** o critério "rodada de avaliação em curso não é sincronizada" saiu daqui. A rodada só passa a existir na SPEC-010, que já tinha esse bloqueio no escopo; ela deve fazer `AgendarSincronizacao` e `SincronizarAgora` recusarem durante a rodada.
 - **`/plano` de 2026-10-30, agenda:** o humano escolheu o intervalo fixo (1, 6 ou 12 h, diária ou semanal), contado da última execução.
 - **`/plano` de 2026-10-30, critério novo:** "sem mudança, sem embedding" deixa à vista que o caso comum da agenda não custa nada.
+- **Tarefa 3, `sha` fora da comparação:** o `Chunk.sha` é o commit da ingestão e muda em todos os chunks a cada commit novo; contado como metadado, toda sincronização atualizaria o índice inteiro e as contagens perderiam o sentido. A diferença ignora o `sha`: o chunk com o mesmo id (mesmo blob e texto) guarda o SHA da ingestão que o gravou, e o link da citação segue valendo, salvo se um force-push apagar esse commit no GitHub (limitação aceita).
+- **Tarefa 2, `aplicar`:** o `upsert` e o `update` do Chroma mesclam o metadado e não tiram a chave que sumiu (`ramos` vazio), e a spec previa `update`. O adaptador apaga e regrava o chunk, o atualizado com o vetor que já tinha.
+- **Tarefa 3, renomeado:** o arquivo renomeado com o mesmo texto tem id novo e vai ao embedding de novo, como na tabela do Plano. Reaproveitar o vetor do texto igual exigiria a porta devolver vetores; fica como sugestão.
+- **Tarefa 3, fake do coletor:** `ColetorFalso` sem ramos passou a dar o blob de cada arquivo, como o coletor real; sem ele, o arquivo alterado mantinha o id.

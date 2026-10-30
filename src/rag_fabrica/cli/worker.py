@@ -94,6 +94,11 @@ def _ingerir(nome_completo: str, reprocessar: bool) -> int:
         print(f"  fonte {tipo.value}: {total} ativos")
     print(f"ramos: {len(indexado.ramos)}, blobs distintos: {resultado.blobs_distintos}")
     print(f"chunks: {sum(indexado.chunks_por_classe.values())}, textos embeddados: {resultado.textos_embeddados}")
+    if resultado.incremental:
+        print(
+            f"sincronização: {resultado.chunks_novos} novos, {resultado.chunks_atualizados} atualizados, "
+            f"{resultado.chunks_removidos} removidos, {resultado.chunks_inalterados} inalterados"
+        )
     print(f"segredos mascarados: {resultado.segredos_mascarados}")
     if resultado.commits_sem_handle:
         print(f"commits sem conta no GitHub: {resultado.commits_sem_handle}")
