@@ -119,6 +119,8 @@ Quase todas as skills em `.claude/skills/` são genéricas, estão em inglês e 
 | `understanding-streamlit-architecture` | Entender o modelo de rerun, `session_state` ou fragments ao depurar um comportamento estranho do app. | Descreve o código-fonte do próprio Streamlit (`lib/streamlit/`, `frontend/`), que não existe aqui. Leia para entender; não procure esses arquivos. |
 | `ui-ux-pro-max` | Revisar usabilidade e acessibilidade da interface: contraste, rótulos, feedback de carregamento, mensagens de erro. | Escrita para web e mobile. Em Streamlit, prefira elementos nativos e `.streamlit/config.toml`; não gere CSS, fontes ou animações customizadas sem pedido. |
 | `design-system` | Só se o humano pedir uma auditoria visual ou um tema. | Gera `design-tokens.json`, CSS e pesquisa sites de concorrentes, o que não cabe num app Streamlit. Se pedida, o resultado vira tema em `.streamlit/config.toml`. |
+| `frontend-design` | Direção visual de uma tela nova ou redesenhada, como o login. | Vale dentro do Streamlit: CSS só onde o humano pediu (hoje, a apresentação do login), sem fonte remota nem JavaScript. Mantém o azul e os tons do tema. |
+| `modern-css` | Qualquer CSS no repositório, hoje só `app/login/estilo.css`. | Sem `browserslist`, o alvo é Baseline amplamente disponível; tokens `--rf-*`. O `st.html` descarta o `<style>` que tenha texto parecido com tag. |
 
 Situações sem skill adequada (ingestão do GitHub, SQLite, Docker Compose, import-linter): siga a spec e os ADRs.
 
