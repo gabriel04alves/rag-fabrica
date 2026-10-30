@@ -25,15 +25,15 @@ Dar ao login uma apresentação de produto de tecnologia, coerente com o restant
 
 ## Pronto quando
 
-- [ ] Login apresenta identidade do produto, descrição curta, exemplo explicitamente ilustrativo e ação de entrada destacada, mantendo o azul e os tons neutros atuais; revisão visual com capturas.
-- [ ] O botão nativo continua chamando `st.login` com o provedor existente; consentimento, recusa de acesso e modo local continuam funcionando (testes de sessão e passo manual).
-- [ ] HTML/CSS ficam restritos à apresentação do login; ao entrar, sair ou trocar de página não alteram chat e administração (inspeção nos temas claro e escuro).
-- [ ] Em 390, 768 e 1440 px, login e chat com depurador têm textos e ações acessíveis, sem sobreposição nem rolagem horizontal da página; blocos de código podem ter sua própria rolagem.
+- [x] Login apresenta identidade do produto, descrição curta, exemplo explicitamente ilustrativo e ação de entrada destacada, mantendo o azul e os tons neutros atuais; revisão visual com capturas.
+- [x] O botão nativo continua chamando `st.login` com o provedor existente; consentimento, recusa de acesso e modo local continuam funcionando (testes de sessão e passo manual).
+- [x] HTML/CSS ficam restritos à apresentação do login; ao entrar, sair ou trocar de página não alteram chat e administração (inspeção nos temas claro e escuro).
+- [x] Em 390, 768 e 1440 px, login e chat com depurador têm textos e ações acessíveis, sem sobreposição nem rolagem horizontal da página; blocos de código podem ter sua própria rolagem.
 - [ ] Com depurador ligado, conversa e campo de pergunta têm associação visual clara, o painel técnico permanece legível e desligá-lo restaura a disposição normal sem perder conversa, rascunho ou rastros da sessão. *Fora desta entrega desde a refação; ver Desvios e notas.*
 - [ ] Depurador cobre vazio, execução ao vivo, conclusão, falha e troca de pergunta/conversa; somente admin o acessa e nenhuma interação de layout repete uma consulta (testes de chat/depurador e passo manual). *Fora desta entrega desde a refação; ver Desvios e notas.*
-- [ ] Teclado alcança entrada e controles, foco é visível, hierarquia de títulos é coerente e contraste de texto normal é de ao menos 4,5:1 nos dois temas (inspeção e testes de tema aplicáveis).
-- [ ] Convenções de interface atualizadas e evidências antes/depois registradas em `docs/capturas/050/`, sem dados pessoais ou conteúdo privado.
-- [ ] `uv run pytest` e `uv run lint-imports` passam na etapa `/verificar`.
+- [x] Teclado alcança entrada e controles, foco é visível, hierarquia de títulos é coerente e contraste de texto normal é de ao menos 4,5:1 nos dois temas (inspeção e testes de tema aplicáveis).
+- [x] Convenções de interface atualizadas e evidências antes/depois registradas em `docs/capturas/050/`, sem dados pessoais ou conteúdo privado.
+- [x] `uv run pytest` e `uv run lint-imports` passam na etapa `/verificar`.
 
 ## Plano
 
@@ -97,7 +97,24 @@ Cada tarefa de implementação gera um commit, com atualização dos testes de c
 
 ## Verificação
 
-Planejamento apenas. Código não alterado e testes do produto não executados nesta etapa. Em `/verificar`, registrar commit, resultados reais dos comandos e evidência de cada critério acima. Usar saídas falsas nos cenários de depuração para não consumir cotas nem mudar o índice.
+2026-10-30, commit `48810de`.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| 1. Apresentação do login | Passo manual (roteiro `testes-manuais/050-login-depurador.md`) | Passou |
+| 2. `st.login`, consentimento, recusa, modo local | Testes de sessão e passo manual | Passou |
+| 3. HTML/CSS restritos ao login | Passo manual nos dois temas | Passou |
+| 4. 390, 768 e 1440 px | Passo manual | Passou |
+| 5. Disposição com depurador | Fora da entrega desde a refação (ver Desvios e notas) | Não verificado; sugestão para spec futura |
+| 6. Estados do depurador | Fora da entrega desde a refação | Não verificado; sugestão para spec futura |
+| 7. Teclado, foco, títulos e contraste | Passo manual e testes de tema | Passou |
+| 8. Convenções e capturas | `docs/arquitetura/interface.md` e `docs/capturas/050/` presentes | Passou |
+| 9. `uv run pytest` e `uv run lint-imports` | Comandos | Passou |
+
+```
+1413 passed, 4 deselected, 5 warnings in 93.97s (0:01:33)
+Contracts: 9 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
