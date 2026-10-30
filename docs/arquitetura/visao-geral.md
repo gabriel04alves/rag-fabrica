@@ -143,7 +143,7 @@ O progresso leva só etapa, contagens e hora, nunca texto (RF18). A fila só o g
 
 ## Fluxo de uma pergunta
 
-No modo simples (`MODO_MULTIAGENTE=off`), cada pergunta passa por no máximo duas chamadas ao LLM e uma busca no escopo da conversa, e termina registrada no log. O modo multiagente está na seção seguinte.
+O núcleo do artefato é o RAG agêntico (`MODO_MULTIAGENTE=on`, o padrão), descrito na seção seguinte. O modo simples é a queda dele: responde quando o plano do orquestrador é inválido ou todos os especialistas falham, e quando a flag está desligada. Não entra em nenhuma configuração da avaliação (roadmap de 2026-10-30, segundo). Os passos abaixo descrevem o modo simples, que o agêntico reaproveita (escopo, reescrita, busca e regras fixas): cada pergunta passa por no máximo duas chamadas ao LLM e uma busca no escopo da conversa, e termina registrada no log.
 
 1. O app recebe a pergunta, e o caso de uso `Perguntar` confere que o projeto da conversa segue permitido ao usuário (ADR-0016) e monta o escopo da conversa: os repositórios fixados nela que seguem no projeto e no índice (B3). O `responder` recebe o escopo resolvido e não confere a permissão, para a avaliação seguir o mesmo caminho (RF19).
 2. Com histórico, a primeira chamada ao LLM reescreve a pergunta como autônoma, com temperatura 0. Sem histórico, como na avaliação, não há reescrita.

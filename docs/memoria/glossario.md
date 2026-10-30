@@ -41,7 +41,7 @@
 | Revisão acadêmica | Etapa do `/revisar`: confere a entrega contra a tese (CBB → requisito → funcionalidade → métrica) com o humano |
 | Roadmap | Lista ordenada das entregas, na tabela de `docs/specs/README.md` |
 | SDD | Desenvolvimento guiado por specs (spec-driven development) |
-| Modo multiagente | Estratégia do `responder` ligada por `MODO_MULTIAGENTE=on`: orquestrador, especialistas por classe, compositor e verificador, com teto de 9 chamadas ao LLM; o oposto é o modo simples, de uma busca e uma chamada (SPEC-039, ADR-0025) |
+| Modo multiagente | Estratégia do `responder` ligada por `MODO_MULTIAGENTE=on`: orquestrador, especialistas por classe, compositor e verificador, com teto de 9 chamadas ao LLM; é o núcleo do artefato (ver RAG agêntico), e o modo simples, de uma busca e uma chamada, é a queda (SPEC-039, ADR-0025) |
 | Orquestrador | Papel do modo multiagente que lê a pergunta como dado e devolve o plano em JSON: agentes, subperguntas, `mapa`, `historico` e `risco`, sem repositório (SPEC-039) |
 | Agente especializado | Especialista do modo multiagente que busca só numa classe (código e mapa, documentação, porquê com a linha do tempo, autoria) e devolve a sua parte com citação (SPEC-039) |
 | Compositor | Papel do modo multiagente que junta as partes numa resposta didática, com a origem de cada afirmação marcada (SPEC-039, ADR-0026) |
