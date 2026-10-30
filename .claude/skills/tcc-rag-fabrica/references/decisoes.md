@@ -1,107 +1,170 @@
 # Decisões
 
-Consolidado em 21/10/2026. Quando uma pendência for resolvida, mova-a para a seção certa, registre a data e espelhe no `DECISOES.md` do repositório.
+Consolidado em 30/10/2026. Este arquivo resume as decisões que mais pesam na tese, para que o agente não as reabra. As fontes vivas são:
+
+- `docs/adr/README.md`, o índice dos ADRs;
+- `docs/memoria/pendencias.md`, as decisões abertas;
+- `docs/specs/README.md`, com o roadmap, os marcos e a ordem de corte;
+- `docs/memoria/estado.md`, a fase atual.
+
+Se divergirem daqui, valem elas; aponte a divergência. Quando uma pendência fechar, registre-a no repositório e depois espelhe aqui, com a data.
 
 ## Sumário
 
 1. Fechadas: não reabrir
-2. Assumidas: valem até Gabriel dizer o contrário
-3. Pendentes com Gabriel
+2. Propostas: valem como padrão até o aceite
+3. Pendentes com o Gabriel
 4. Pendentes com o orientador
-5. Fora do escopo
-6. Bônus
-7. Cronograma e ordem de corte
+5. Fora do escopo e trabalhos futuros
+6. Cronograma e ordem de corte
 
 ## 1. Fechadas: não reabrir
 
-| Decisão | Motivo |
+| Decisão | Motivo e registro |
 |---|---|
-| O sistema é RAG, não agente autônomo: nenhum tool calling nativo, nenhum laço decidido pelo modelo, nenhuma ferramenta que escreve ou acessa a rede | Enquadrá-lo como agente exporia o trabalho a perguntas da banca sem resposta, invalidaria o desenho da avaliação com RAGAS e desmontaria a âncora no KAM e no IT-CMF. **Reaberta em 2026-10-25 pelo humano:** o modo multiagente (SPEC-039, ADR-0025) acrescenta orquestrador, especialistas por classe, compositor e verificador, num pipeline planejado com teto de 9 chamadas, atrás da flag `MODO_MULTIAGENTE`. O modo simples, de duas chamadas, continua disponível. O enquadramento segue com o orientador |
-| Nenhuma comparação entre RAG e agentes autônomos, em nenhuma parte do texto ou do código | Descartada explicitamente. **Ajuste de 2026-10-25:** comparar o modo simples com o multiagente do mesmo sistema (ablação, SPEC-037) é permitido; a comparação com agentes autônomos continua descartada |
-| O sistema pode vir a ser componente do harness de um agente, mas não é um agente | A distinção está fechada |
-| CBBs implementados: B2, B3, B4, C1, C2, C4; diagnosticados: A1, A2, A3; fora: B1, C3 | Recorte fechado em agosto de 2026 |
+| O RAG agêntico é o núcleo e a entrega; o modo simples é só o caminho de queda | O spin-off da SPEC-039 foi considerado um sucesso, e o rumo mudou em 25/10. O roadmap de 30/10 (segundo) o fixou como núcleo. Era a decisão "RAG, não agente", reaberta pelo humano |
+| Nenhuma comparação entre o modo simples e o agêntico | SPEC-037 abandonada em 30/10: a justificativa de desempenho vem da literatura (SPEC-047) |
+| Nenhuma comparação com agentes de código autônomos, no texto ou no código | Descartada em definitivo |
+| O sistema pode vir a ser componente do harness de um agente de código (API, MCP), mas não é um agente de código autônomo | Os agentes internos só leem o índice, num pipeline planejado com teto de 9 chamadas |
+| O referencial é a capacidade KM do IT-CMF, no lugar da KAM | Decisão do autor em outubro de 2026. O KM é a versão vigente, e a ênfase no conhecimento em uso vai na direção do artefato. O ADR-0030 (Proposto) registra a tabela de correspondência. A revisão e a fonte seguem com o orientador |
+| Recorte de CBBs do KM: A2, A4, B2, B3, B4 e B5 implementados; A3, B1 e B6 diagnosticados; A1 fora | Remapeado em 28/10 do recorte de agosto, feito sobre a KAM. Três encaixes ainda a conferir (`km-itcmf.md`, seção 4) |
 | A classe A3 é o diferencial da taxonomia | Registra o porquê das decisões, que agentes de código não acessam |
-| Uma collection do Chroma por repositório | O filtro por metadado numa collection única, com HNSW grande, estourava a RAM |
-| O controle negativo cruzado é obrigatório | Sem ele, a vantagem do RAG fica confundida com a assimetria de corpus |
-| Interface em Streamlit puro, sem Django | Escolhido em outubro de 2026 após comparar Gradio, Streamlit + Django, Django com templates, DRF + Vue e DRF + Astro |
-| tept e infraestrutura AWS removidos | Escopo antes de infraestrutura; não são objeto de pesquisa |
+| Classes com nomes descritivos no código; A1–A5 só no texto | ADR-0015 |
+| Uma collection do Chroma por repositório | ADR-0003: o filtro por metadado numa collection única, com HNSW grande, estourava a RAM |
+| O controle negativo Cruzado é obrigatório | Sem ele, a vantagem do RAG fica confundida com a assimetria de corpus |
+| Interface em Streamlit puro, sem Django | ADR-0001. Escolhido em outubro depois de comparar Gradio, Streamlit + Django, Django com templates, DRF + Vue e DRF + Astro |
+| Sem nuvem própria; entrega por Docker Compose | ADR-0012. tept e AWS removidos: escopo antes de infraestrutura |
+| Python 3.13 com uv, SQLite WAL, camada bruta em disco, token do GitHub somente leitura | ADRs 0007, 0008, 0009 e 0011 |
+| Login Google com papéis checados no núcleo; projetos abertos ou restritos | ADR-0002 e ADR-0016. Repositórios privados podem ser ingeridos |
+| Ramos: os principais e de integração sempre; dos demais, os 5 mais recentes, com expurgo; commits de todos os ramos | ADR-0027, que alterou em parte o ADR-0017. O ramo fora do índice gera o aviso `fora_do_indice`, aceito como delimitação |
+| Embedder local: EmbeddingGemma 2 em CPU, 768 dimensões; Harrier-0.6b como alternativa | ADR-0023, que substituiu o 0020. A cota diária saiu da ingestão. A não regressão contra o Gemini (SPEC-033) foi abandonada: a escolha fica justificada pela literatura |
+| Nenhum acoplamento a modelo ou provedor; cadeia de modelos por papel no perfil versionado; fallback só na sobrecarga e nunca na avaliação | ADR-0021, ADR-0018 e ADR-0028 |
+| Upload de documentos: o admin escolhe a classe A2 ou A4 | SPEC-016, decisão do humano contra a recomendação. O ADR-0022 ainda é Proposto |
+| Rodada de avaliação: quatro configurações, uma rodada completa e mais duas repetições do agêntico e do sem A3; o congelamento é conferido, não imposto | Roadmap de 30/10 (segundo), SPEC-010 |
+| O golden é escrito pelo Gabriel fora do repositório, no formato da SPEC-004, com referências no nível do ativo | Roadmap de 30/10 (segundo). Qualquer versão do mesmo caminho conta como acerto (revisão da SPEC-024) |
+| Comparação de embeddings e de chunkings fora do escopo | Respondem outra pergunta de pesquisa e dobrariam a indexação |
 | Os objetivos específicos são revisados antes do Cap. 4 | Resultado sem objetivo correspondente é penalizado na rubrica (item VI) |
+| Harness engineering só como seção de apoio, de 2 a 3 páginas | Decidido em 07/09; falta o orientador confirmar que é delimitação, não comparação |
 
-## 2. Assumidas: valem até Gabriel dizer o contrário
+## 2. Propostas: valem como padrão até o aceite
 
-Foram propostas na especificação e aceitas sem objeção. Siga-as; se uma tarefa depender de mudá-las, pergunte.
+Só o humano marca um ADR como Aceito. Enquanto for Proposto, siga a decisão e não a reescreva.
 
-- Python 3.13 com uv; Streamlit 1.59 ou superior.
-- SQLite em modo WAL para catálogo, conversas e log; disco para a camada bruta.
-- EmbeddingGemma 2 local em CPU, só o núcleo de texto, a 768 dimensões, com o Harrier-0.6b como alternativa configurada (ADR-0023, aceito em 2026-10-24; substituiu o `gemini-embedding-2` do ADR-0020 para tirar a cota diária da ingestão). A revisão dos pesos fica fixada e entra no nome da collection. O embedder do índice avaliado é congelado antes da avaliação.
-- Docker Compose como forma de entrega, rodando localmente.
-- Núcleo novo, usando a POC antiga (`gabriel04alves/poc_tcc`) só como referência de conhecimento, não como base de código.
-- O projeto é a unidade de escopo da conversa; projetos nunca se misturam.
-- Sincronização agendada e sob demanda no lugar de ingestão a cada commit.
-- "Pesos do modelo" viram parâmetros de geração em perfis versionados; a chave de API fica no `.env`.
-- Guardrails em duas camadas: política editável pelo admin e regras fixas no código.
-- Login pelo Google (`st.login`) e só dois papéis, admin e usuário.
-- Autoria exibida pelo handle do GitHub, nunca pelo e-mail.
+| ADR | Decisão |
+|---|---|
+| 0013 | Desenvolvimento só com Claude Code, guiado por specs (substitui o 0006, que citava o Codex) |
+| 0014 | Entregas por commands, GitFlow, status da spec por pasta e revisão acadêmica; commits em inglês |
+| 0019 | Embedder trocável por perfil de indexação. A escolha por `RAG_EMBEDDER` existe (SPEC-032), e a troca pelo admin (SPEC-027) foi abandonada |
+| 0022 | Classe A4 só pelo upload do admin |
+| 0025 | Modo multiagente com implementação própria, teto de 9 chamadas, adaptador compatível com a OpenAI (Groq, Ollama) |
+| 0026 | Resposta aberta com atribuição de origem: `[n]` e `[geral]`; a abstenção segue marcada no registro |
+| 0029 | Conexões com provedores de geração no SQLite, com a chave cifrada; muda o RNF05 |
+| 0030 | KM do IT-CMF no lugar da KAM, com a tabela de correspondência; a renomeação dos códigos no repositório vem depois do aceite |
 
-## 3. Pendentes com Gabriel
+## 3. Pendentes com o Gabriel
 
-- [ ] **Gerador:** escolher e congelar a versão do Gemini Flash (a POC usa o 2.5 Flash; a API já anuncia o 3.8 Flash).
-- [ ] **Juiz do RAGAS:** escolher o modelo, diferente do gerador.
+Resumo das que mexem na avaliação ou no texto. A lista completa, com o histórico, está em `docs/memoria/pendencias.md`.
+
+- [ ] **Juiz do RAGAS:** escolher um modelo diferente de todos os modelos dos papéis da rodada, congelado em prompt e temperatura.
+- [ ] **Mapa de modelos da rodada:** a análise da SPEC-042 recomenda o mapa G, com o compositor na Groq. A SPEC-010 fixa a versão do perfil e grava o mapa.
+- [ ] **Gerador final da Base:** a Base usa o modelo do perfil, e o agêntico compõe com outro modelo. A Base passa a usar o papel `resposta`, ou o texto declara a diferença como delimitação? Decidir no `/plano` da SPEC-010.
+- [ ] **"Sem A3" no modo agêntico:** a proposta da SPEC-010 é desligar o especialista do porquê, a linha do tempo e a revalidação da classe A3.
+- [ ] **Linha do tempo na ablação:** ela é A3, mas registra "quando", não "porquê". Manter no filtro e documentar, ou tirar.
+- [ ] **Calibração do limiar sem vazamento:** num conjunto separado do golden, com perguntas legítimas e fora do domínio em mais de um projeto.
+- [ ] **O que sai antes do juiz da fidelidade:** frases `[geral]`, bloco mermaid e nota fixa de ramo em andamento (SPEC-011).
+- [ ] **Golden:** escolher os três projetos, trocar "3 repositórios" por "3 projetos" e incluir perguntas de ramo e de histórico.
 - [ ] **RF08:** confirmar a leitura "tipos de pergunta da taxonomia".
 - [ ] **RF05:** confirmar que os livros saem do escopo.
-- [ ] **RF04:** upload só de documentação deliberada (A2) ou também de atas e planos (A4). Recomendação: só A2, porque abrir o A4 mexe numa delimitação já escrita e cria perguntas novas no golden.
-- [ ] **Repositórios privados:** ingerir só o que todos os membros da Fábrica já veem no GitHub, em vez de construir permissão por projeto. Só importa se houver outros usuários.
-- [ ] **Nome das classes da taxonomia:** as letras A1–A5 colidem com os CBBs A1–A3. Decidir antes da primeira indexação.
-- [ ] **Golden:** trocar "50 perguntas em 3 repositórios" por "50 perguntas em 3 projetos".
+- [ ] **RAM do embedder local:** app e worker carregam o modelo cada um. A SPEC-049 traz a medida para decidir antes da demonstração.
+- [ ] **Diretivas do ADR-0029:** antes ou depois da rodada.
+- [ ] **Escrita da tese:** seguir no Overleaf ou migrar para VSCode com Git.
+- [ ] **Aceitar os ADRs propostos** da seção 2.
 
-Enquanto uma pendência estiver aberta, siga a recomendação registrada, marque `PENDENTE:` no código e cite a pendência no resumo da entrega.
+Enquanto uma pendência estiver aberta, siga a recomendação registrada, marque `PENDENTE:` e cite a pendência no resumo da entrega.
 
 ## 4. Pendentes com o orientador
 
-- [ ] **Avaliação com bolsistas:** entra? É dispensada de CEP? Define o RNF10, o objetivo específico 5 e o texto do termo de consentimento. O RF11 já não depende dela: o login entra de qualquer forma (decisão de 2026-10-20, SPEC-014).
-- [ ] **Precedente:** o laboratório de Moura et al. (2021) é a própria Fábrica? Se for, o trabalho tem baseline institucional publicada.
-- [ ] **IT-CMF:** qual revisão adotar.
+- [ ] **KM no lugar da KAM:** confirmar a revisão do IT-CMF, a aceitação do portal do IVI e do white paper (Thornley e Carcary, 2018) como fonte, e os três encaixes a conferir (ADR-0030).
+- [ ] **Enquadramento do RAG agêntico:** como entra nos objetivos específicos e que termo o texto usa. O ADR-0025 e o ADR-0026 passam a Aceitos?
+- [ ] **Objetivos específicos revisados:** com o KM, a taxonomia e a avaliação atual.
+- [ ] **Avaliação com bolsistas:** entra? É dispensada de CEP? Define o objetivo 5, o RNF10 e o termo de consentimento (versão 2, provisório). Proposta: avaliação técnica agora e a com bolsistas como trabalho futuro.
+- [ ] **Classe A3 fraca:** o resultado central sai separado por tipo de fonte (discussões e commits)?
+- [ ] **Classe A4 pelo upload:** o Cap. 3 reescreve a delimitação? O golden tem perguntas de A4?
+- [ ] **Lacunas sem o texto da pergunta (objetivo 6):** análise só por projeto e classe, ou uma leitura anonimizada fora do app?
+- [ ] **Calendário:** defesa antes da parada de dezembro, nas férias ou no 2027.1; marco Avaliação por volta de 08/11.
 - [ ] **Estrutura:** Cap. 4 separado ou fundido ao Cap. 3.
-- [ ] **Fontes:** aceitação de preprints e literatura cinzenta (afeta a seção de harness engineering).
+- [ ] **Fontes:** aceitação de preprints e literatura cinzenta (harness engineering e o KM).
 - [ ] **Harness:** confirmar que a seção é de delimitação, não comparativa.
-- [ ] **Uso de IA:** como declarar o uso de IA no desenvolvimento.
+- [ ] **Uso de IA no desenvolvimento:** onde e como declarar (seção do Cap. 3, nota ou apêndice) e se o repositório entra como trilha de auditoria.
+- [ ] **Precedente:** o laboratório de Moura et al. (2021) é a própria Fábrica?
 
 Quando uma tarefa depender de uma destas, avise o Gabriel em vez de presumir a resposta.
 
-## 5. Fora do escopo
+## 5. Fora do escopo e trabalhos futuros
 
 Cada item fica escrito como delimitação justificada, não como omissão.
 
 | Item | Por quê |
 |---|---|
-| Base técnica externa, livros (RF05) | Não é memória organizacional, compete com A3 na recuperação e levanta questão de direito autoral |
-| Ingestão por webhook a cada commit | Exige endpoint público; a sincronização agendada cobre o pedido |
+| Base técnica externa, livros (RF05) | Não é memória organizacional, competiria com a classe A3 na recuperação e levanta questão de direito autoral |
+| Ingestão por webhook a cada commit | Exige endpoint público; a sincronização agendada (SPEC-015) cobre o pedido |
 | Comparação de embeddings ou de chunkings | Responde outra pergunta de pesquisa e dobraria a indexação |
-| Classe A4 (atas, backlog, planos de sprint) | Fica fora do repositório e tem custo de ingestão alto |
-| CBBs B1 (cultura) e C3 (gestão de armazenamento) | Fora do alcance de um artefato técnico |
-| OCR de PDF escaneado | Custo sem ganho para a avaliação |
-| Permissão por projeto | Desnecessária enquanto valer a regra de ingerir só o que todos veem |
+| Coleta automática da classe A4 em outras ferramentas | Fora do repositório e cara de capturar; só o upload deliberado entra |
+| CBB A1 do KM, Cultura | Fora do alcance de um artefato técnico |
 | Ajuste fino de modelos | Fora do método e do prazo |
 | Infraestrutura de nuvem própria (tept, AWS) | Removida |
-| Comparação com agentes autônomos | Descartada em definitivo (a ablação entre o modo simples e o multiagente do próprio sistema é outra coisa e fica na SPEC-037) |
+| Comparação com agentes autônomos e entre os modos do sistema | Descartadas; a justificativa de desempenho vem da literatura |
+| OCR de PDF escaneado | Custo sem ganho para a avaliação |
+| Ramos em andamento além dos 5 mais recentes | Parâmetro fixo do ADR-0027, declarado no Cap. 4 pela precisão, não pelo custo |
 
-## 6. Bônus
+**Trabalhos futuros**, abandonados no roadmap de 30/10 (segundo) ou antes; a SPEC-047 os reúne para o texto:
 
-Só entram com folga, e nesta ordem:
+- busca híbrida (SPEC-020);
+- exposição via MCP (021);
+- chunking configurável (023);
+- embedder trocável pelo admin (027);
+- não regressão do embedder (033);
+- roteamento por tipo de fonte (036);
+- comparação entre os modos e ablação por etapa do modo agêntico (037);
+- persona do usuário (040);
+- chave de modelo por usuário (BYOK);
+- avaliação com bolsistas, se sair.
 
-1. **Busca híbrida (BM25 + vetorial):** se o núcleo fechar até 25/10. Usa FTS5 no mesmo SQLite, sem refazer os embeddings; é a única variação com retorno claro em código, por causa dos identificadores.
-2. **Exposição via MCP:** cenário de demonstração opcional. Vira só mais uma entrada do núcleo e pode reenquadrar a seção de harness como justificativa de projeto.
+**Bônus** (só com sobra depois do núcleo, nesta ordem): a API FastAPI com a CLI dos alunos (SPEC-035) e a busca na web, desligada na avaliação (SPEC-041).
 
-## 7. Cronograma e ordem de corte
+## 6. Cronograma e ordem de corte
 
-Planejado em 04/10/2026. O plano não tem folga.
+Roadmap de 30/10/2026 (segundo). A fonte viva é `docs/specs/README.md`.
 
-| Semana | Foco | Pronto quando |
+| Marco | Data | Fecha com |
 |---|---|---|
-| 05–11/10 | Fundação, levantamento e pergunta ao orientador | 3 projetos escolhidos e teste do A3 respondido |
-| 12–18/10 | Fatia vertical, depois ingestão completa | Uma pergunta de "por quê" respondida com citação; catálogo com contagem por classe |
-| 19–25/10 | Interface, log de consultas, autoria na resposta | Consulta feita no chat aparece em `consultas` |
-| 26/10–01/11 | Harness de avaliação | Tabela de resultados das quatro configurações |
-| 02–15/11 | Caps. 4 e 5 com os números | Texto entregue ao orientador |
+| Avaliação | Por volta de 08/11/2026, a confirmar com o orientador | Polimento (SPEC-048), capacidade de ingestão (049), golden validado (004), rodada (010) e métricas (031, 012, 011): a tabela de resultados das quatro configurações e uma métrica por CBB |
+| Texto | Meados de novembro | Skill alinhada (SPEC-045), explicabilidade do RAG agêntico (047) e os Caps. 4 e 5 com os números |
+| Complementos | Depois da avaliação | Revisão da arquitetura (SPEC-034), indispensável para o Gabriel; depois da rodada, não muda o commit avaliado |
+| Bônus | Sem data | SPEC-035 e 041 |
 
-Se atrasar, corte nesta ordem: primeiro a busca híbrida, depois a classe A5 (RF13), que dói mas não invalida a tese.
+**Ordem recomendada:**
+
+1. SPEC-045, 047, 048 e 049, enquanto o Gabriel escreve o golden;
+2. SPEC-004;
+3. SPEC-010, com a rodada em segundo plano;
+4. SPEC-031 e 012, contra saídas falsas durante a rodada;
+5. SPEC-011 e 034.
+
+Depois do merge da 048, um `/release` faz do commit avaliado uma tag (RNF03).
+
+**Se atrasar, corte nesta ordem:**
+
+1. o Bônus (SPEC-035 e 041);
+2. o recall do HNSW, critério opcional da SPEC-012;
+3. o RAGAS só na rodada completa, sem as repetições (SPEC-011);
+4. a revisão da arquitetura (SPEC-034), reduzida ao adaptador SQLite e à composição.
+
+Não se cortam a SPEC-047, que é o foco da escrita, nem as SPEC-048, 004, 010, 031, 012 e 011, que fazem a tabela CBB → métrica.
+
+**Riscos principais:**
+
+- o golden está no caminho crítico e não começou;
+- o juiz não foi escolhido;
+- o objetivo 5 segue com o orientador;
+- os passos manuais adiados (SPEC-008, 015, 017, 029 e 043) somam cerca de 1 h, e o da 008 bloqueia a SPEC-012.
