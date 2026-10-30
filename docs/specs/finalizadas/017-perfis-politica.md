@@ -1,6 +1,6 @@
 # SPEC-017: Perfis editáveis e política de resposta
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-10-30)
 - **Tipo:** feat
 - **Requisitos:** RF09, RF10; toca RF11, RF12, RF14, RF18, RNF03, RNF05
 - **CBBs:** Suporte
