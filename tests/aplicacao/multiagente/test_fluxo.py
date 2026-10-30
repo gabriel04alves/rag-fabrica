@@ -40,7 +40,7 @@ def papel_das_instrucoes(instrucoes: str) -> str:
         return "revalidacao"
     if instrucoes == INSTRUCOES_REESCRITA:
         return "reescrita"
-    if instrucoes == INSTRUCOES:
+    if instrucoes.startswith(INSTRUCOES):  # com a política, as instruções crescem no fim (SPEC-017)
         return "simples"
     raise AssertionError(f"instrução desconhecida: {instrucoes[:60]}")
 

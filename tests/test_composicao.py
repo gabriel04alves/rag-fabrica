@@ -408,6 +408,20 @@ def test_app_expoe_os_casos_de_uso_dos_modelos(tmp_path):
         servicos.definir_modelos(admin, {PapelAgente.COMPOSITOR: ["groq:oss"]})
 
 
+def test_app_expoe_os_casos_de_uso_da_configuracao_da_resposta(tmp_path):
+    """SPEC-017: a configuração parte do perfil semeado e mantém o modelo; a chave só aparece como existente."""
+    servicos = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\n"))
+    admin = composicao.usuario_local()
+
+    nova = servicos.definir_configuracao(admin, 0.7, 6, 0.35, "Sem preços.")
+    visao = servicos.configuracao_da_resposta(admin)
+
+    assert visao.versao == nova.versao == 2
+    assert (visao.temperatura, visao.top_k, visao.limiar, visao.politica) == (0.7, 6, 0.35, "Sem preços.")
+    assert visao.modelo_perfil == "m"
+    assert {p.nome: p.configurado for p in visao.provedores}["groq"] is False
+
+
 def test_modo_multiagente_ligado_por_padrao_e_desligado_por_off(tmp_path):
     from rag_fabrica.dominio.agentes import ModoResposta
 

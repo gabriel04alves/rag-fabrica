@@ -49,6 +49,7 @@ from rag_fabrica.dominio import (
     Consulta,
     Documento,
     Mensagem,
+    OrigemAbstencao,
     Perfil,
     Projeto,
     RepositorioIndexado,
@@ -200,8 +201,9 @@ class Responder:
             if reconhecido:
                 resposta = self._com_aviso_do_ramo(resposta, reconhecido, pedido, registro)
                 registro.avisar(TipoEvento.DECISAO, "Ramo", detalhe=f"{registro.ramo} · {registro.ramo_situacao}")
-            if resposta.abstencao:
+            if resposta.abstencao and resposta.origem_abstencao is not OrigemAbstencao.POLITICA:
                 # Na via do limiar, os mais próximos mesmo acima dele: é onde a pergunta caiu.
+                # A recusa da política não aponta ninguém: o tema é o que ela proíbe (SPEC-017).
                 resposta = _com_sugestao(resposta, registro.trechos or registro.proximos)
         except Exception as erro:
             # A falha também é dado de uso (C4): registra e deixa a exceção seguir.

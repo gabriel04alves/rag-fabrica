@@ -1,10 +1,11 @@
 # Estado do projeto
 
-**Atualizado em:** 2026-10-28
+**Atualizado em:** 2026-10-30
 
 ## Agora
 
 - Fase: implementação.
+- **SPEC-017** (perfis editáveis e política de resposta): **concluída** em 2026-10-30, em [`finalizadas/`](../specs/finalizadas/017-perfis-politica.md), branch `feat/017-perfis-politica`, [PR #45](https://github.com/gabriel04alves/rag-fabrica/pull/45) pronto para revisão. Verificada em `7b85a72` (1.319 testes, 9 contratos) e revisada em `c278307`: sem ajuste de código, quatro pendências novas (origem `politica` na SPEC-031, política não vazia na rodada, obediência sem número, passo manual). O passo manual de recusa real nos dois modos ficou adiado pelo humano, e o critério segue desmarcado. Página Admin › Resposta: temperatura, top-k, limiar e política em texto, cada mudança numa versão nova do perfil (migração 022); a pergunta proibida vira abstenção com origem `politica`, sem fontes e sem verificador. Sem política, instruções e hashes iguais (F2).
 - **SPEC-026** (gestão dos modelos no Admin): **concluída** em 2026-10-28, em [`finalizadas/`](../specs/finalizadas/026-gestao-modelos.md), branch `feat/026-gestao-modelos`, [PR #44](https://github.com/gabriel04alves/rag-fabrica/pull/44) pronto para revisão. Verificada em `e2510e5` (1.269 testes, 9 contratos, passo manual em [`testes-manuais/026-gestao-modelos.md`](../testes-manuais/026-gestao-modelos.md) aprovado) e revisada em `790599b`: sem ajuste de código, quatro pendências novas ou reduzidas (mapa na rodada, gerador final, modelo da consulta e das etapas, RF09 na skill). Desvios na spec: a composição passou os provedores já na tarefa 4, e o modo simples passou a receber o `fallback`. Antecipada pelo humano, antes da avaliação. O [ADR-0018](../adr/0018-geracao-com-fallback-entre-provedores.md) e o [ADR-0028](../adr/0028-cadeia-de-modelos-por-papel.md) foram validados contra o RAG agêntico e aceitos: o mapa papel → cadeia `provedor:modelo` vai para o perfil versionado (migração 021), o `.env` só semeia a primeira versão com mapa, o `Responder` lê o mapa uma vez por pergunta e aceita uma versão fixada para a rodada, e a página Admin › Modelos cria a versão seguinte. Oito tarefas.
 - **SPEC-043** (ramos principais e em andamento): **concluída** em 2026-10-27, em [`finalizadas/`](../specs/finalizadas/043-ramos-principais-e-em-andamento.md), branch `feat/043-ramos-principais-e-em-andamento`, [PR #43](https://github.com/gabriel04alves/rag-fabrica/pull/43) pronto para revisão. Verificada em `7994846` e revisada em `7e479b2`: sem ajuste de código; o passo manual ficou adiado pelo humano (pendência), e o `feature/new-version` fora do índice foi aceito como delimitação. Antecipada pelo humano: a plataforma vem antes dos mecanismos de avaliação. [ADR-0027](../adr/0027-ramos-principais-e-em-andamento.md) aceito, e o ADR-0017 substituído em parte. Classe do ramo no domínio (`classificar_ramos`), seleção dos arquivos na ingestão (o expurgo vem do `substituir`), `classe` e `no_indice` em `repositorios_ramos` (migração 020), metadado `em_andamento` (filtrado com `$ne`, que casa as collections antigas), ramos nos commits e PRs, busca em duas etapas nos dois modos, rótulo e nota fixa "em andamento", aviso `fora_do_indice`, `--estimar` com os textos poupados e a página de repositórios. 1.220 testes (as 5 falhas conhecidas do Windows), 9 contratos.
 - **SPEC-044** (ramo nomeado na pergunta): **concluída** em 2026-10-26, em [`finalizadas/`](../specs/finalizadas/044-ramo-nomeado-na-pergunta.md), integrada à `dev` pelo PR #42. Reconhecimento do ramo no núcleo (pergunta e reescrita), filtro `ramo` só sobre os chunks de arquivo, citação pela ponta do ramo pedido, aviso de onde o conteúdo está sem LLM, `consultas.ramo` e `ramo_situacao` (migração 019); o nome do ramo sai do texto do embedding com o filtro ativo (tarefa 8). Verificada em `c0e5b76` (1.179 testes, 9 contratos, passo manual nos dois modos) e revisada: duas pendências (pergunta sobre ramo no golden; A3 e o ramo no modo simples).
@@ -36,28 +37,7 @@
 
 ## Próximo passo
 
-**`/merge`** do PR #44 (SPEC-026) na `dev`, depois da revisão no GitHub. Depois, o golden (`/plano 004`) e a SPEC-010, que passa a congelar o mapa de modelos pela versão do perfil (`Responder(versao_perfil=…, fallback=False)`).
-
-Roadmap revisado em 2026-10-25 (segundo) para o RAG agêntico ([`specs/README.md`](../specs/README.md)):
-
-- o modo agêntico é o artefato avaliado, e o modo simples vira a configuração RAG simples da rodada (SPEC-010, cinco configurações), comparada na SPEC-037;
-- marco novo Lapidação do RAG agêntico (2026-10-28), com a SPEC-042 e a [SPEC-044](../specs/backlog/044-ramo-nomeado-na-pergunta.md) (nova: ramo nomeado na pergunta, que trata a abstenção errônea do `dev`);
-- a SPEC-043 fica com as classes de ramo e o expurgo, depois da avaliação; a SPEC-020 voltou ao Bônus;
-- marco Avaliação proposto para **2026-11-05** (era 2026-11-01), a confirmar com o orientador;
-- a [SPEC-045](../specs/backlog/045-alinhamento-documentos-rag-agentico.md) (nova) alinha a skill e os documentos antes do Cap. 4.
-
-Os PRs #34 a #38 (SPEC-038, 032, 025, roadmap e SPEC-039) estão integrados à `dev`.
-
-Antes do `/plano` da SPEC-010, decidir com o humano: "RAG sem A3" no modo agêntico, o mapa de modelos congelado (saída da SPEC-042), a calibração do limiar e o juiz. Levar ao orientador o enquadramento agêntico e a nova data da Avaliação.
-
-Ordem sugerida, escolhida pelo ambiente ([ordem de execução](../specs/README.md)):
-
-1. Lapidação: SPEC-042, depois a SPEC-044, até 2026-10-28.
-2. Em paralelo, com o humano: escolher os três projetos, fazer o teste do A3, fechar RF08 e Golden e escrever as perguntas e o conjunto de calibração (SPEC-004).
-3. O método: SPEC-033 (primeiro corte), 010, 031, 011, 012 e 037, até 2026-11-05.
-4. Com o orientador: o enquadramento do modo agêntico, a nova data da Avaliação, as lacunas sem o texto da pergunta (objetivo 6) e as classes A3 e A4.
-5. Passos manuais pendentes em [`testes-manuais/`](../testes-manuais/README.md). O da SPEC-008 precisa fechar antes da SPEC-012.
-6. A SPEC-045 (documentos) em sessões com pouco recurso de máquina, antes do Cap. 4.
+**`/merge`** do PR #45 (SPEC-017) e do PR #44 (SPEC-026), depois de a revisão no GitHub. Em paralelo, o passo manual da SPEC-017. Depois, o golden (`/plano 004`) e a SPEC-010, que fixa a versão do perfil na rodada (com a política vazia ou declarada).
 
 ## Prazos conhecidos
 
@@ -176,3 +156,4 @@ Ordem sugerida, escolhida pelo ambiente ([ordem de execução](../specs/README.m
 | 2026-10-27 | SPEC-043 concluída: verificada em `7994846` e revisada em `7e479b2`, com o passo manual adiado e três pendências novas |
 | 2026-10-27 | SPEC-026 (gestão dos modelos no Admin) planejada e aprovada; ADR-0018 e ADR-0028 aceitos |
 | 2026-10-28 | SPEC-026 concluída: verificada em `e2510e5` e revisada em `790599b`, com o mapa de modelos por papel no perfil versionado e quatro pendências; PR #44 pronto para revisão |
+| 2026-10-30 | SPEC-017 concluída: verificada em `7b85a72` e revisada em `c278307`, com o passo manual adiado e quatro pendências; PR #45 pronto para revisão |

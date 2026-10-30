@@ -2,7 +2,7 @@
 
 | Termo | Significado |
 | --- | --- |
-| Abstenção | Resposta que diz não ter encontrado evidência: pelo limiar, quando nenhum trecho fica abaixo do limiar do perfil, ou pelo modelo, quando os trechos não respondem e ele emite o marcador (RF14) |
+| Abstenção | Resposta que diz não ter encontrado evidência: pelo limiar, quando nenhum trecho fica abaixo do limiar do perfil, ou pelo modelo, quando os trechos não respondem e ele emite o marcador, ou pela política, quando a pergunta é sobre um tema que a política proíbe (RF14, SPEC-017) |
 | Ativo | Unidade de conhecimento ingerida: arquivo de código, documento, issue, PR, mensagem de commit |
 | A1 | Classe da taxonomia: código ("onde está"); no código, `CODIGO` (ADR-0015) |
 | A2 | Classe da taxonomia: documentação deliberada — README, docs, ADR, documentos enviados ("como fazer"); no código, `DOCUMENTACAO` (ADR-0015) |
@@ -45,3 +45,4 @@
 | Atribuição de origem | Regra do modo multiagente: cada afirmação diz de onde veio, `[n]` do material da Fábrica e `[geral]` do conhecimento do modelo (ADR-0026) |
 | Conhecimento geral | O que vem do treinamento do modelo, fora dos repositórios; marcado com `[geral]`, aparece como selo e nunca vale para afirmação sobre o projeto (ADR-0026) |
 | Etapa | Uma chamada ao LLM numa pergunta, registrada em `consultas_etapas` com papel, esforço, modelo, situação, tokens e latência (SPEC-039) |
+| Política de resposta | Texto do admin, versionado com o perfil e anexado às instruções de quem escreve a resposta final, depois das regras fixas, que prevalecem sobre ele; a pergunta sobre um tema proibido recebe o marcador `FORA_DA_POLITICA` e vira abstenção com origem `politica` (RF10, SPEC-017) |

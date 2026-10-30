@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.dominio import Consulta, MapaModelos, ParametrosPerfil, Perfil
+from rag_fabrica.dominio import Consulta, MapaModelos, OrigemAbstencao, ParametrosPerfil, Perfil
 from rag_fabrica.dominio.agentes import PapelAgente
 
 PARAMETROS = ParametrosPerfil(modelo="gerador-x", temperatura=0.2, top_k=8, limiar=0.6)
@@ -102,3 +102,29 @@ def test_parametros_sem_mapa_por_padrao_e_com_mapa_quando_dado():
     assert PARAMETROS.modelos is None
     mapa = MapaModelos.de({PapelAgente.RESPOSTA: ["p1:m"]})
     assert ParametrosPerfil("m", 0.2, 8, 0.6, modelos=mapa).modelos == mapa
+
+
+# Política de resposta no perfil (SPEC-017, RF10).
+
+
+def test_politica_vazia_por_padrao():
+    assert PARAMETROS.politica == ""
+
+
+def test_politica_perde_os_espacos_das_pontas():
+    parametros = ParametrosPerfil("m", 0.2, 8, 0.6, politica="  Não fale de preços.\n")
+    assert parametros.politica == "Não fale de preços."
+
+
+def test_politica_so_de_espacos_vira_vazia():
+    assert ParametrosPerfil("m", 0.2, 8, 0.6, politica=" \n ").politica == ""
+
+
+def test_politica_aceita_o_limite_e_recusa_acima_dele():
+    assert len(ParametrosPerfil("m", 0.2, 8, 0.6, politica="a" * 2000).politica) == 2000
+    with pytest.raises(ValueError, match="2000"):
+        ParametrosPerfil("m", 0.2, 8, 0.6, politica="a" * 2001)
+
+
+def test_origem_da_recusa_pela_politica():
+    assert OrigemAbstencao.POLITICA.value == "politica"

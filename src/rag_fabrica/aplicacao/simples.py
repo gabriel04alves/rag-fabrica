@@ -17,6 +17,8 @@ from rag_fabrica.aplicacao.prompt import (
     INSTRUCOES,
     INSTRUCOES_REESCRITA,
     MARCADOR_ABSTENCAO,
+    MARCADOR_POLITICA,
+    com_politica,
     hash_instrucoes,
     montar_conteudo,
 )
@@ -40,12 +42,19 @@ from rag_fabrica.dominio.depuracao import EventoDepuracao, TipoEvento
 from rag_fabrica.dominio.ramos import sem_ramo_no_texto
 from rag_fabrica.portas import CadeiaModelos, Embedder, IndiceVetorial, ModeloEscolhido
 
+RECUSA_DA_POLITICA = "Essa pergunta está fora da política de resposta definida para o sistema."
+
 RESPOSTA_SEM_TRECHOS = (
     "Não encontrei nos repositórios do escopo evidência suficiente para responder a essa pergunta."
 )
 
 # O comportamento fixo do modo simples, para o registro de cada consulta (RNF03).
-HASH_SIMPLES = hash_instrucoes(INSTRUCOES_REESCRITA, INSTRUCOES)
+def hash_simples(politica: str = "") -> str:
+    """Com política, entra a moldura; o texto é identificado pela versão do perfil (SPEC-017)."""
+    return hash_instrucoes(INSTRUCOES_REESCRITA, INSTRUCOES, politica=politica)
+
+
+HASH_SIMPLES = hash_simples()
 
 _CITACAO = re.compile(r"\[(\d+)\]")
 # O modelo às vezes junta citações, como "[5, 7, 8]"; vira "[5][7][8]" antes de renumerar.
@@ -107,7 +116,8 @@ class EstrategiaSimples:
         self._indice = indice
 
     def __call__(self, pedido: Pedido, registro: Registro) -> Resposta:
-        registro.instrucoes_hash = HASH_SIMPLES
+        politica = pedido.perfil.parametros.politica
+        registro.instrucoes_hash = hash_simples(politica)
         registro.trechos, registro.proximos = self.recuperar(
             pedido.busca, pedido.escopo, pedido.documentos, pedido.perfil, pedido.ramo
         )
@@ -132,7 +142,7 @@ class EstrategiaSimples:
         geracao = registro.chamadas.gerar(
             PapelAgente.RESPOSTA,
             pedido.modelo(PapelAgente.RESPOSTA),
-            INSTRUCOES,
+            com_politica(INSTRUCOES, politica),
             montar_conteudo(
                 pedido.busca,
                 contexto,
@@ -144,7 +154,9 @@ class EstrategiaSimples:
             pedido.perfil.parametros.temperatura,
             trechos=len(registro.trechos),
         )
-        return abstencao_do_modelo(geracao.texto) or com_fontes(geracao.texto, contexto, pedido.ramos_padrao)
+        # A recusa da política vem antes da falta de evidência; sem política, o marcador não vale.
+        recusa = recusa_da_politica(geracao.texto) if politica else None
+        return recusa or abstencao_do_modelo(geracao.texto) or com_fontes(geracao.texto, contexto, pedido.ramos_padrao)
 
     def mapas(
         self, escopo: Sequence[RepositorioIndexado], trechos: Sequence[Trecho], ramo: str | None = None
@@ -318,6 +330,23 @@ def abstencao_do_modelo(texto: str) -> Resposta | None:
     mensagem = f"{RESPOSTA_SEM_TRECHOS}\n\n{falta}" if falta else RESPOSTA_SEM_TRECHOS
     return Resposta(
         mensagem, fontes=[], fontes_citadas=False, abstencao=True, origem_abstencao=OrigemAbstencao.MODELO
+    )
+
+
+def recusa_da_politica(texto: str) -> Resposta | None:
+    """Abstenção pela política quando o modelo abre com o marcador de recusa (RF10, RF14).
+
+    Sem fontes, como a abstenção do modelo (RF12): o que foi recuperado não sustenta
+    uma recusa. A origem própria separa a recusa da falta de evidência nas métricas.
+    Vem antes da conferência de `SEM_EVIDENCIA`.
+    """
+    texto = texto.lstrip()
+    if not texto.startswith(MARCADOR_POLITICA):
+        return None
+    frase = texto.removeprefix(MARCADOR_POLITICA).strip()
+    mensagem = f"{RECUSA_DA_POLITICA}\n\n{frase}" if frase else RECUSA_DA_POLITICA
+    return Resposta(
+        mensagem, fontes=[], fontes_citadas=False, abstencao=True, origem_abstencao=OrigemAbstencao.POLITICA
     )
 
 

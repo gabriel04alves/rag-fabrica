@@ -10,6 +10,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from rag_fabrica.aplicacao.acesso import exigir_admin
+from rag_fabrica.aplicacao.perfil import perfil_ativo
 from rag_fabrica.dominio import MapaModelos, Perfil, ProvedorGeracao, Usuario
 from rag_fabrica.dominio.agentes import PapelAgente
 from rag_fabrica.portas import Perfis, ProvedoresGeracao, Relogio
@@ -25,13 +26,6 @@ class VisaoModelos:
     provedores: tuple[ProvedorGeracao, ...]
 
 
-def _ativo(perfis: Perfis) -> Perfil:
-    ativo = perfis.ativo()
-    if ativo is None:
-        raise RuntimeError("Nenhuma versão do perfil: a composição semeia a primeira")
-    return ativo
-
-
 class MapaDeModelos:
     def __init__(self, perfis: Perfis, provedores: ProvedoresGeracao):
         self._perfis = perfis
@@ -39,7 +33,7 @@ class MapaDeModelos:
 
     def __call__(self, usuario: Usuario) -> VisaoModelos:
         exigir_admin(usuario)
-        ativo = _ativo(self._perfis)
+        ativo = perfil_ativo(self._perfis)
         mapa = ativo.parametros.modelos or MapaModelos(())
         return VisaoModelos(
             versao=ativo.versao,
@@ -61,7 +55,7 @@ class DefinirModelos:
         # Sem nenhum papel, o mapa fica vazio, e não nulo: a semente do `.env` não volta.
         mapa = MapaModelos.de({papel: cadeia for papel, cadeia in cadeias.items() if cadeia})
         self._exigir_configurados(mapa)
-        ativo = _ativo(self._perfis)
+        ativo = perfil_ativo(self._perfis)
         parametros = replace(ativo.parametros, modelos=mapa)
         if parametros == ativo.parametros:
             raise ValueError(f"Os modelos são iguais aos da versão {ativo.versao}, a ativa")
@@ -92,7 +86,7 @@ class SemearModelos:
         self._relogio = relogio
 
     def __call__(self, cadeias: Mapping[PapelAgente, Sequence[str]]) -> Perfil:
-        ativo = _ativo(self._perfis)
+        ativo = perfil_ativo(self._perfis)
         if ativo.parametros.modelos is not None or not cadeias:
             return ativo
         parametros = replace(ativo.parametros, modelos=MapaModelos.de(cadeias))
