@@ -160,7 +160,26 @@ O passo manual fica desmarcado até o humano rodá-lo e o `/verificar` registrar
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+2026-10-30, commit `c278307`.
+
+**CBBs e objetivo:** RF09 e RF10 são "Suporte" e não têm CBB próprio. A entrega dá a parte de configuração e de escopo à B2 (métodos habilitadores), com a abstenção pela política (RF14) e o perfil versionado (RNF03). Avança o objetivo específico 4 (recuperação e resposta com registro analítico), na etapa de demonstração da DSR.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| #1, #3, #4, #6, #11: rastreio, RAG sem laço (2 e 9 chamadas), taxonomia, reprodutibilidade e divergências | Sem ressalva | Aceito |
+| #2: a SPEC-031 separa a abstenção só por `limiar` e `modelo` | Registrar como pendência | `pendencias.md`, "Origem `politica` na abstenção correta" |
+| #5: a rodada pode usar uma versão com política não vazia | Registrar como pendência | `pendencias.md`, "Política não vazia na rodada" (SPEC-010) |
+| #9: a obediência à política só tem o passo manual | Registrar como pendência | `pendencias.md`, "Obediência à política sem número" |
+| #10: prazo e passo manual de recusa real | O humano adiou o passo manual e segue para o `/pr` | `pendencias.md`, "Passo manual da SPEC-017"; o critério fica desmarcado |
+| #8: RF09 e RF10 sem CBB próprio | Aceito como suporte à B2 | Cap. 4 |
+
+**Para o texto:**
+
+- Cap. 4: guardrails em duas camadas (RF10), com as regras fixas no código e a política do admin atrás de uma moldura que diz que as regras prevalecem. A política é versionada com o perfil, e o hash do comportamento muda só quando há política.
+- Cap. 4: três origens de abstenção (`limiar`, `modelo`, `politica`), e a recusa da política não cita fontes nem aponta autores.
+- Cap. 4: no multiagente, a política vai só a quem escreve a resposta final, e o teto de 9 chamadas não muda.
+- Cap. 5 e limitações: a política reduz, não garante; a verificação foi manual e sem número (pendência), e o passo manual de recusa real está adiado.
+- Pergunta da banca: "Como você sabe que a política é obedecida?"
 
 ## Desvios e notas
 
