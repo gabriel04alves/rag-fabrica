@@ -131,33 +131,37 @@ Use esta lente para situar cada parte do artefato no texto e nas revisões. Stei
 
 ## 6. KM e os CBBs
 
-O detalhe está em `km-itcmf.md`. Resumo do recorte, remapeado em 28/10/2026:
+O detalhe está em `km-itcmf.md`, seção 4, e no guia `docs/memoria/conceitos.md`, seção 2.3. Resumo do recorte, corrigido em 31/10/2026:
 
 | Escopo | CBBs do KM | Onde aparece |
 |---|---|---|
-| Implementado | A2 Relacionamentos, A4 Ferramentas e tecnologias, B2 Descoberta e captura, B3 Organização, classificação e acesso, B4 Análise, B5 Compartilhamento | Requisitos, specs e métricas |
-| Diagnosticado | A3 Desenvolvimento de habilidades, B1 Estratégia, B6 Governança | Texto: diagnóstico e recomendação (objetivos 1 e 6) |
+| Instrumenta | A4 Ferramentas e tecnologias, B2 Descoberta e captura, B3 Organização, classificação e acesso, B4 Análise (provisório), B5 Compartilhamento | Requisitos, specs e métricas |
+| Apoia | A2 Relacionamentos | Autoria; métrica de acerto nas perguntas de autoria |
+| Insumo (provisório) | B6 Governança e B1 Estratégia | Log, painel, lacunas e votos alimentam o diagnóstico |
+| Diagnosticado | A3 Desenvolvimento de habilidades, B1 Estratégia | Texto: diagnóstico e recomendação (objetivos 1 e 6) |
 | Fora | A1 Cultura | Limitações |
 
-Na KAM, o recorte era: B2, B3, B4, C1, C2 e C4 implementados; A1, A2 e A3 diagnosticados; B1 e C3 fora. Com o KM, o armazenamento (KAM C3) entra pelo A4, e só a cultura fica fora. A divisão entre implementado e diagnosticado é, ela mesma, um resultado.
+Na KAM, o recorte de agosto (registro histórico) dizia B2, B3, B4, C1, C2 e C4 implementados; A1, A2 e A3 diagnosticados; B1 e C3 fora. Os dois recortes não se correspondem bloco a bloco (`kam-e-km.md`, seção 3). O KM A4 conta porque o artefato é uma ferramenta de KM, não porque o armazenamento da KAM "passou" para ele. A divisão entre o que o artefato instrumenta e o que fica como diagnóstico é, ela mesma, um resultado.
 
-## 7. Taxonomia de ativos A1–A5
+## 7. Taxonomia de classes de ativo
 
-Em ordem crescente de teor tácito. No código, a classe vem do `Enum` único do domínio, com nomes descritivos (ADR-0015). A sigla A1–A5 aparece só no texto, sempre como "classe A3".
+Em ordem crescente de teor tácito. No código, a classe vem do `Enum` único do domínio, com nomes descritivos (ADR-0015). No texto do TCC, as classes aparecem pelo nome (Código, Documentação, Decisão, Processo, Autoria), porque a sigla A1–A5 colide com KM A1–A4 e KAM A1–A3; nos documentos técnicos, "classe A3 (Decisão)" (guia, seção 3.1).
+
+**Critério (guia, seção 3.2):** o tipo de pergunta que o ativo ajuda a responder (o quê e onde, como, por quê, quem). É o que liga a taxonomia ao golden (RF08) e aos especialistas. A regra operacional é a origem e o caminho, e ela não avalia a qualidade: um commit "ajustes" é Decisão e pode não explicar nada. A ancoragem teórica (Walsh e Ungson, 1991, *retention bins*; Stein e Zwass, 1995) é **[ABERTO]**, com redação do Gabriel.
 
 | Classe | No código | Exemplos | Natureza | Escopo |
 |---|---|---|---|---|
-| A1 Artefato executável | `codigo` | Código-fonte, configurações, schemas e o mapa do repositório (SPEC-038) | Explícito, estruturado | Dentro |
-| A2 Documentação deliberada | `documentacao` | README, wiki, ADR, manuais e documentos enviados pelo admin | Explícito, intencional | Dentro |
-| A3 Registro de decisão | `raciocinio` | Issues, PRs, comentários de revisão, mensagens de commit e a linha do tempo (SPEC-025) | Explícito residual, guarda o porquê | Dentro: é o diferencial |
-| A4 Artefato de processo | `reunioes` | Atas, backlog, planos de sprint | Explícito, fora do repositório | Só pelo upload do admin (ADR-0022, Proposto); a coleta em outras ferramentas segue fora |
-| A5 Proveniência humana | `autoria` | Quem escreveu o quê e quando, por handle do GitHub | Metadado derivado, aponta para o tácito | Dentro |
+| A1 Código | `codigo` | Código-fonte, configurações, schemas e o mapa do repositório (SPEC-038) | Explícito, estruturado | Dentro |
+| A2 Documentação | `documentacao` | README, wiki, ADR, manuais e documentos enviados pelo admin | Explícito, intencional | Dentro |
+| A3 Decisão | `raciocinio` | Issues, PRs, comentários de revisão, mensagens de commit e a linha do tempo (SPEC-025) | Explícito residual, guarda o porquê | Dentro: é o diferencial |
+| A4 Processo | `reunioes` | Atas, backlog, planos de sprint | Explícito, fora do repositório | Só pelo upload do admin (ADR-0022, Proposto); a coleta em outras ferramentas segue fora |
+| A5 Autoria | `autoria` | Quem escreveu o quê e quando, por handle do GitHub | Metadado derivado, aponta para o tácito | Dentro |
 
-- **A3 é a tese.** O código responde o que o sistema faz; issues e PRs respondem por que foi feito assim, e é isso que se perde com a rotatividade. A configuração "agêntico sem A3" mede esse ganho.
+- **A classe Decisão (A3) é a tese.** O código responde o que o sistema faz; issues e PRs respondem por que foi feito assim, e é isso que se perde com a rotatividade. A configuração "agêntico sem A3" mede esse ganho.
 - **A3 é fraca na Fábrica.** O levantamento (SPEC-002) achou só 2 issues e 25 PRs com 3 ou mais comentários nos 46 repositórios. No fabricaTransparencia, 121 dos 155 ativos A3 são mensagens de commit, 26 são PRs e 8 são issues. Está pendente com o orientador se o resultado central sai separado por tipo de fonte (discussões e commits). O metadado `tipo_fonte` permite isso.
 - **A linha do tempo é A3** porque o histórico entra como trajetória, mas registra "quando", não "porquê". Se ela sai na configuração sem A3 é pendência.
-- **A5 roteia para o tácito.** O sistema não captura conhecimento tácito; aponta quem o detém (KM A2). Se um egresso ainda for alcançável, isso vale mais que qualquer trecho de código.
-- **A4 só por upload.** A taxonomia tratava a classe A4 como delimitação. Com o ADR-0022, o admin pode enviar atas e planos. Está pendente com o orientador se o Cap. 3 reescreve a delimitação e se o golden tem perguntas de A4.
+- **A Autoria (A5) roteia para o tácito.** Não é conhecimento capturado: é um ponteiro para o conhecimento tácito, que continua com as pessoas; o sistema aponta quem o detém (apoio ao KM A2). Se um egresso ainda for alcançável, isso vale mais que qualquer trecho de código.
+- **Processo (A4) só por upload, e com critério diferente.** Com o ADR-0022 (Proposto), o admin pode enviar atas e planos. O critério da classe hoje é o canal e a escolha do admin, não o tipo de pergunta, e o RF08 e o golden não têm categoria para ela. **[ABERTO]** (guia, seção 3.3): (a) criar a categoria no golden; (b) declarar a classe prevista e não avaliada; (c) fundir com Documentação. Não decida; aponte os lugares afetados.
 
 ## 8. Levantamento dos repositórios
 

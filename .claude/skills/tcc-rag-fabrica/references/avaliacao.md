@@ -17,10 +17,10 @@ Avaliação completa, aqui, não é comparar muitas técnicas. É a tabela CBB d
 
 ## 1. O que a avaliação precisa mostrar
 
-1. O RAG agêntico responde melhor que o mesmo tipo de LLM sem contexto: correção factual contra a configuração Base (KM B5).
-2. Sem a classe A3, as perguntas de "por quê" pioram. Esse é o resultado central da tese.
-3. O sistema não vaza contexto entre projetos e se abstém quando não há evidência: configuração Cruzado e perguntas sobre projeto inexistente (KM B3 e B5).
-4. Cada CBB implementado do KM (A2, A4, B2, B3, B4, B5) tem um número medido.
+1. O que um LLM genérico não sabe sobre a Fábrica, e o que o RAG agêntico acrescenta: correção factual contra a configuração Base, que é piso de referência, não concorrente a superar (KM B5).
+2. Sem a classe Decisão (A3) e o seu caminho, as perguntas de "por quê" pioram. Esse é o resultado central da tese; o texto declara que a ablação mistura conteúdo e caminho.
+3. O sistema não vaza contexto entre projetos e se abstém quando não há evidência: configuração Cruzado (controle negativo, não prova de segurança) e perguntas sobre projeto inexistente (KM B3 e B5).
+4. Cada CBB que o artefato instrumenta ou apoia (KM A2, A4, B2, B3, B4, B5) tem um número medido, e o insumo de KM B6 e B1 (lacunas) aparece descrito.
 
 O RAG agêntico é o artefato avaliado. O modo simples não entra em nenhuma configuração: fica no código como queda. Não existe comparação entre os modos (SPEC-037 abandonada). A justificativa de desempenho do modo agêntico vem da literatura (SPEC-047).
 
@@ -28,10 +28,10 @@ O RAG agêntico é o artefato avaliado. O modo simples não entra em nenhuma con
 
 | Configuração | Índice consultado | O que demonstra |
 |---|---|---|
-| Base | Nenhum: LLM puro | O chat genérico que o artefato precisa superar |
-| RAG agêntico | Collections do projeto certo, todas as classes | O artefato (KM B5) |
-| Agêntico sem A3 | Projeto certo, sem a classe A3 | O resultado central |
-| Cruzado | Collections de outro projeto, com os documentos dele | Segregação (KM B3) e controle da assimetria de corpus |
+| Base | Nenhum: LLM puro | Piso de referência: o que um LLM genérico não sabe sobre a Fábrica |
+| RAG agêntico | Collections do projeto certo, todas as classes | O artefato avaliado (ferramenta de KM, KM A4, que instrumenta KM B2 a B5) |
+| Agêntico sem A3 | Projeto certo, sem a classe Decisão e o seu caminho (conteúdo, especialista do porquê, linha do tempo, revalidação) | O resultado central: ablação da classe Decisão, com conteúdo e caminho confundidos |
+| Cruzado | Collections de outro projeto, com os documentos dele | Controle negativo: segregação (KM B3), abstenção e assimetria de corpus |
 
 - **O controle Cruzado não é opcional:** sem ele, qualquer vantagem do RAG fica confundida com a assimetria entre os corpora. Na configuração Cruzado, a resposta certa é a abstenção.
 - **Todas passam pelo mesmo `responder`,** com histórico vazio, a versão do perfil fixada e sem fallback entre modelos (RF19, ADR-0028).
@@ -43,7 +43,7 @@ O RAG agêntico é o artefato avaliado. O modo simples não entra em nenhuma con
 
 ## 3. Métricas
 
-| Grupo | Métrica | Juiz? | Spec | CBB do KM (na KAM) |
+| Grupo | Métrica | Juiz? | Spec | CBB do KM (na KAM), pela SPEC-012 atual |
 |---|---|---|---|---|
 | Recuperação | Recall@k e MRR no nível do ativo, sobre a união dos trechos dos especialistas, com o tamanho efetivo desse conjunto ao lado | Não | 031 | B5 (B2) |
 | Abstenção | Taxa de abstenção correta, separada por origem: `limiar` e `modelo` contam; `politica` não conta como acerto nem como erro | Não, regra | 031 | B5, B3 (B2, B3) |
@@ -58,7 +58,9 @@ O RAG agêntico é o artefato avaliado. O modo simples não entra em nenhuma con
 
 Desde 31/10/2026, as SPEC-012 e 031 nomeiam os CBBs pelo KM (`km-itcmf.md`, seção 5). A métrica do KM A4 já sai da SPEC-031; não precisa de spec nova.
 
-O que o C4 da KAM (KM B4) mostra para a tese: se as perguntas de "por quê" de fato acionam o especialista do porquê e trazem a classe A3. Isso liga a análise do uso ao resultado central.
+**Realinhamento pendente (guia, seção 6.3, padrão provisório):** a coluna de CBB acima segue a SPEC-012 e a migração de 31/10, que usaram encaixes corrigidos depois. Pelo guia: KM B4 é fidelidade e correção factual nas perguntas de "por quê" com evidência de mais de uma classe; o uso (classes recuperadas, agentes acionados, votos, lacunas) é insumo para KM B6 e B1; a citação válida por resposta, a abstenção correta e os votos vão para KM B5; a capacidade da ingestão entra no KM A4. Hoje há três definições de KM B4 (ADR-0030, SPEC-012 e IVI); vale a do guia. A SPEC-052 aponta, e a SPEC-012 realinha.
+
+**Ameaças à validade que o texto declara (guia, seção 6.2):** a ablação sem a classe Decisão mistura conteúdo e caminho; o golden foi preparado pelo autor com apoio de IA (validar uma amostra é **[ABERTO]**); o limiar precisa ser calibrado num conjunto separado do golden (**[ABERTO]**); o tratamento de `[geral]` pelo juiz está pendente (SPEC-011); a amostra é pequena (cerca de 50 perguntas, 3 projetos), então os resultados são descritivos; a unidade do recall é o ativo, não o chunk, e o tamanho do conjunto recuperado varia.
 
 **Cuidados de interpretação:**
 

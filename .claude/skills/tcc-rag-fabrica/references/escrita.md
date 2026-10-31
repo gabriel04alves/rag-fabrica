@@ -77,11 +77,12 @@ O detalhe está em `km-itcmf.md`.
   1. Apresente o IT-CMF e a KAM pelo livro (Curley, Kenneally e Carcary, 2016).
   2. Mostre a mudança para o KM em 2018 (portal do IVI; Thornley e Carcary, 2018) e o motivo: o conhecimento em uso.
   3. Feche ligando ao artefato: um RAG responde na hora da dúvida.
-- **Escopo:** use a crítica da própria literatura do IT-CMF, de que o KM falha quando vira só ferramenta. Ela justifica a cultura (KM A1) fora e A3, B1 e B6 como diagnóstico, não como código.
-- **Tabela no Cap. 3 ou 4:** CBB do KM → requisito → funcionalidade → métrica. Acrescente uma coluna discreta "na KAM" para quem conhece o livro.
-- **Nomes:** escreva sempre "CBB A2" ou "classe A2", por extenso. Com o KM, as letras colidem ainda mais (A1–A4 nos dois).
-- **Banca: "por que não a KAM do livro?"** O KM é a versão vigente, a mudança vai na direção do artefato, e a KAM aparece como origem. Confirme com o orientador que o portal e o white paper podem ser citados.
-- **Precedente:** Moura et al. (2021) avaliou a BPM, não a KAM. O TCC estende a linha do orientador para outra capacidade do mesmo framework.
+- **Escopo:** use a crítica da própria literatura do IT-CMF, de que o KM falha quando vira só ferramenta. Ela justifica a cultura (KM A1) fora, KM A3 e B1 como diagnóstico e KM B6 e B1 como destino do insumo, não como código.
+- **Verbo:** o artefato instrumenta KM B2, B3, B4, B5 e A4, apoia KM A2 e fornece insumo para KM B6 e B1; KM A3 e B1 são diagnosticados; KM A1 fica fora. Proibido: "CBB implementado", "o artefato implementa o B3", "seis CBBs implementados" (guia de conceitos, seção 2.4).
+- **Tabela no Cap. 3 ou 4:** CBB do KM → relação (instrumenta, apoia, insumo) → requisito → funcionalidade → métrica. A KAM aparece só na seção que explica a troca de referencial e a continuidade com Moura et al. (2021), com a tabela de correspondência conceitual (`kam-e-km.md`, seção 3), que compara definições, não funcionalidades.
+- **Nomes:** CBB sempre com o prefixo do sistema ("KM B5", "KAM C4"). Classe de ativo sempre pelo nome: Código, Documentação, Decisão, Processo, Autoria; se a sigla for indispensável numa tabela técnica, "classe A3 (Decisão)". As letras colidem nos dois sistemas e na taxonomia.
+- **Banca: "por que não a KAM do livro?"** (1) O IVI descontinuou a KAM na revisão 18.04 e a substituiu pelo KM; (2) o KM separa habilitadores (A) de processos (B), o que distingue o que a ferramenta faz do que a organização precisa fazer. A troca não é renumeração: o mapa foi redesenhado. Confirme com o orientador que o portal e o white paper podem ser citados.
+- **Precedente:** pelo levantamento da skill, Moura et al. (2021) avaliou a BPM, não a KAM; o guia de conceitos ainda marca a conferência como **[ABERTO]**. Se tiver sido a KAM, o texto precisa de um parágrafo de continuidade. O TCC estende a linha do orientador para outra capacidade do mesmo framework.
 
 ## Como descrever o artefato
 
@@ -91,6 +92,9 @@ O detalhe está em `km-itcmf.md`.
   - chame-o de "solução baseada em RAG" ou "RAG agêntico", nunca de "agente" sozinho;
   - descreva-o como orquestração planejada de agentes especializados por classe da taxonomia, com teto fixo de chamadas e ferramentas só de leitura;
   - o termo exato no texto fica com o orientador.
+- **Condições da avaliação:** a Base é piso de referência (o que um LLM genérico não sabe sobre a Fábrica), não o concorrente a superar; o modo simples é queda, nunca linha de base; a ablação sem a classe Decisão tira o conteúdo e o caminho, e o texto declara isso como ameaça à validade; o Cruzado é controle negativo.
+- **Conhecimento tácito:** o sistema não o captura; a classe Autoria aponta quem o detém.
+- **Linguagem acadêmica:** nada de jargão de processo ("decisão do humano", "o humano"); escreva "decisão do autor" ou "com o orientador".
 - **Desempenho:** a justificativa vem da literatura, transposta para o cenário da Fábrica (SPEC-047), não de comparação própria. Toda referência de ganho fica marcada "a conferir" até ser lida.
 - **Decisões técnicas:** dê o motivo de cada uma, a partir dos ADRs:
   - collection por repositório;
