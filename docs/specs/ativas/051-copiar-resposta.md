@@ -8,7 +8,7 @@
 - **Depende de:** nada
 - **Marco:** Complementos
 - **Branch:** feat/049-capacidade-ingestao (autorização expressa do humano)
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#52](https://github.com/gabriel04alves/rag-fabrica/pull/52)
 
 ## Objetivo
 
