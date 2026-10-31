@@ -20,5 +20,6 @@ Um arquivo por spec, com os passos, o que conferir e o resultado. Ao executar, p
 
 | Spec | Passo | Executado em | Resultado |
 | --- | --- | --- | --- |
+| SPEC-049 | Worker morto por falta de memória: job em erro e app de pé | 2026-10-31 | Passou ([049-capacidade.md](049-capacidade.md)) |
 | SPEC-016 | Envio real, indexação pelo worker e citação com nome e página no chat | 2026-10-21 | Passou ([016-documentos-upload.md](016-documentos-upload.md)) |
 | SPEC-016 | Vários arquivos, versão nova citada no chat e remoção | 2026-10-21 | Passou ([016-documentos-upload.md](016-documentos-upload.md)) |

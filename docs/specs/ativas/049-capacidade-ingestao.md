@@ -67,7 +67,7 @@ Parte B:
 - [ ] O coletor só lê o conteúdo dos blobs até um tamanho máximo, recebido da composição e igual ao `TAMANHO_MAXIMO` da seleção. Os arquivos maiores continuam na árvore do mapa, e as contagens do inventário e os chunks da ingestão não mudam (teste com um blob acima do limite).
 - [ ] O embedder local usa no máximo `RAG_EMBEDDER_THREADS` threads, lido só pela composição; sem a variável, fica o padrão do PyTorch (teste com o carregador falso).
 - [ ] O `compose.yaml` limita CPU e memória do worker e do app por variáveis com padrão (`RAG_WORKER_CPUS`, `RAG_WORKER_MEMORIA`, `RAG_APP_CPUS`, `RAG_APP_MEMORIA`), e o worker recebe as threads iguais às CPUs. `docker compose config` mostra os limites.
-- [ ] Com o worker morto por falta de memória, o job termina em erro com motivo, não fica em execução (RNF02): conferido no Compose com um limite baixo de propósito, e o app continua respondendo.
+- [x] Com o worker morto por falta de memória, o job termina em erro com motivo, não fica em execução (RNF02): conferido no Compose com um limite baixo de propósito, e o app continua respondendo.
 
 ### Parte A: limites da fila e visibilidade (pedido do humano no `/implementar` de 2026-10-31)
 
@@ -163,7 +163,7 @@ Parte A:
 - [x] 2. Teto de tamanho na leitura dos blobs, passado pela composição, com teste de contagens iguais (`fix:`)
 - [x] 3. `RAG_EMBEDDER_THREADS` no embedder local, na composição e no `.env.example` (`feat:`)
 - [x] 4. Limites de CPU e memória no `compose.yaml`, com padrões provisórios (`feat:`)
-- [ ] 5. Passo manual do OOM no Compose: job em erro com motivo, app de pé (`docs/testes-manuais/049-capacidade.md`)
+- [x] 5. Passo manual do OOM no Compose: job em erro com motivo, app de pé (`docs/testes-manuais/049-capacidade.md`)
 - [ ] 6. Estimativa nos 46, disco dos clones e escolha dos grandes; padrões dos limites ajustados pelas medidas
 - [ ] 7. Ingestões medidas (Painel refeito, um ou dois grandes, antes e depois das travas), latência e sincronização
 - [ ] 8. `docs/arquitetura/capacidade.md`
@@ -224,4 +224,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
   - `visao-geral.md`: sem as travas do Compose e da fila e sem a camada bruta sem checkout; ganhou também os links para `rag-agentico.md`, `capacidade.md` e `operacao-servidor.md`. `docs/README.md` ganhou os mesmos três na ordem de leitura.
   - `AGENTS.md` (Comandos e Stack) já estava coerente com o código; nada mudou.
   - Nota de nome: a tarefa 17 e os critérios falam em `EstadoDaIngestao`; o caso de uso no código é `PainelDaIngestao` (`aplicacao/jobs.py`). Não renomeei.
+- **`/implementar` de 2026-10-31 (sexto), tarefa 5:** o humano liberou a máquina ("Pode seguir") e escolheu o projeto Compose isolado (`-p rag-oom`), para não escrever no índice real. Resultado em [`testes-manuais/049-capacidade.md`](../../testes-manuais/049-capacidade.md): com o worker em 600 MB, o kernel o matou ao carregar o modelo (exit 137, evento `oom`), o `restart` o subiu, o job virou `erro` e o app seguiu saudável. O critério passou, mas o motivo do erro é genérico ("o worker parou durante a execução"), o que confirma o R6 de `capacidade.md`; fica como sugestão. A imagem local `rag-fabrica:latest` foi reconstruída com o código da branch. O download dos pesos num volume novo levou cerca de 25 minutos, dado útil para o guia de operação. O teto suave (`RAG_WORKER_MEMORIA_MAX_MB`) não foi exercitado.
 - Rende para o texto: a viabilidade operacional do artefato (RNF07), a justificativa da collection por repositório (ADR-0003) e do limite de ramos pela poupança medida (pendência "Limite de 5 ramos e relatório da rodada"), o custo de manter a memória organizacional atualizada (KM B2) e, da Parte B, a base do Cap. 4 (papéis, escolhas finas, rastreio CBB → métrica, delimitações e trabalhos futuros).
