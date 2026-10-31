@@ -155,7 +155,7 @@ Quatro códigos (A1, A2, A3, B2) existem nos dois sistemas com sentidos diferent
 
 ### 5.5 Conferência
 
-Os documentos vivos não têm código da KAM. O comando abaixo deve voltar vazio. Um acerto é um documento vivo a traduzir:
+Os documentos vivos não têm código da KAM. O comando abaixo só pode achar as linhas que guardam o histórico de propósito: a linha "CBB, códigos da KAM" do glossário e a nota "Até 2026-10-31 a spec usava a KAM" no cabeçalho de uma spec ativa. Qualquer outro acerto é um documento vivo a traduzir:
 
 ```sh
 grep -rnE '\b(C[1-4])\b|\bSuporte\b|\bKAM (B[1-4]|C[1-4])\b' \

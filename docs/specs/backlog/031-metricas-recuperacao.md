@@ -3,7 +3,7 @@
 - **Status:** Rascunho
 - **Tipo:** feat
 - **Requisitos:** RF19, RF08, RNF03, RNF09
-- **CBBs:** B2, B3, C4, Avaliação
+- **CBBs (KM):** B3, B4, B5, Avaliação
 - **ADRs relacionados:** ADR-0003, ADR-0004, ADR-0025 (Proposto)
 - **Depende de:** SPEC-010, `pendência: RF08`
 - **Marco:** Avaliação (cerca de 2026-11-08, a confirmar com o orientador)

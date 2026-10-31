@@ -3,7 +3,7 @@
 - **Status:** Rascunho
 - **Tipo:** feat
 - **Requisitos:** RF19, RNF03
-- **CBBs:** B2, B3, Avaliação
+- **CBBs (KM):** B3, B5, Avaliação
 - **ADRs relacionados:** ADR-0003, ADR-0004, ADR-0005, ADR-0028, [ADR-0025](../../adr/0025-modo-multiagente-implementacao-propria.md) e [ADR-0026](../../adr/0026-resposta-aberta-com-atribuicao-de-origem.md) (Propostos)
 - **Depende de:** SPEC-004, `pendência: Calibração do limiar sem vazamento`, `pendência: "RAG sem A3" no modo multiagente`, `pendência: Gerador final igual entre as configurações`
 - **Marco:** Avaliação (cerca de 2026-11-08, a confirmar com o orientador)
@@ -17,9 +17,9 @@ Uma CLI de avaliação roda o golden pelo mesmo `responder` do app, com históri
 | Configuração | Índice consultado | O que demonstra |
 | --- | --- | --- |
 | Base | Nenhum: LLM puro | O chat genérico que o artefato precisa superar |
-| RAG agêntico | Projeto certo, todas as classes | O artefato (B2) |
+| RAG agêntico | Projeto certo, todas as classes | O artefato (KM B5) |
 | RAG agêntico sem A3 | Projeto certo, sem a classe A3 | O resultado central |
-| Cruzado | Collections de outro projeto | Segregação (B3) e controle de assimetria de corpus |
+| Cruzado | Collections de outro projeto | Segregação (KM B3) e controle de assimetria de corpus |
 
 Repetições (decisão do humano, roadmap de 2026-10-30, segundo): as quatro configurações rodam uma vez, e o RAG agêntico e o sem A3 rodam mais duas, para a dispersão e o RF19.
 

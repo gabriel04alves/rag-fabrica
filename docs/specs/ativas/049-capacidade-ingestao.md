@@ -3,7 +3,7 @@
 - **Status:** Em andamento
 - **Tipo:** feat (era test; no `/plano` de 2026-10-31 ganhou as travas de recursos e absorveu a SPEC-047)
 - **Requisitos:** RNF02, RNF07, RNF09; toca RF02, RF03, RF06, RF12, RF13, RF14, RF16; objetivos específicos 2 (rastreio CBB → requisito) e 4 (recuperação com citação, proveniência e registro de uso)
-- **CBBs:** C1 e C3 (Parte A); B2, B4 e C4 (Parte B); Suporte. Códigos da KAM; no KM, B2, A4, B5, A2 e B4 (tabela de tradução da skill)
+- **CBBs (KM):** B2 e A4 (Parte A); B5, A2 e B4 (Parte B). Até 2026-10-31 a spec usava a KAM: C1, C3 e Suporte; B2, B4 e C4
 - **ADRs relacionados:** ADR-0003, ADR-0009, ADR-0011, ADR-0012, ADR-0023, ADR-0027 (Parte A); [ADR-0025](../../adr/0025-modo-multiagente-implementacao-propria.md) e [ADR-0026](../../adr/0026-resposta-aberta-com-atribuicao-de-origem.md) (Propostos), ADR-0018, ADR-0028 (Parte B)
 - **Depende de:** SPEC-048 no roadmap; antecipada pelo humano no `/plano` de 2026-10-31 (ver Desvios e notas)
 - **Marco:** Avaliação (cerca de 2026-11-08, a confirmar com o orientador), antes da rodada da SPEC-010; a Parte B serve ao marco Texto
@@ -90,7 +90,7 @@ Parte B:
 ### Parte B: explicabilidade e documentação
 
 - [ ] Para cada papel (orquestrador, especialistas de código e mapa, documentação, porquê e autoria, compositor e verificador), `docs/arquitetura/rag-agentico.md` traz a função, a entrada, a saída, o papel e o modelo no mapa do perfil, as chamadas que consome dentro do teto de 9 e o motivo de existir. Cada item aponta o arquivo e a função do código (conferência lado a lado na Verificação).
-- [ ] A divisão dos especialistas por classe da taxonomia (classes A1, A2, A3, A5) fica justificada como instanciação do constructo, com a ligação a cada CBB (KAM B2, B4, C4).
+- [ ] A divisão dos especialistas por classe da taxonomia (classes A1, A2, A3, A5) fica justificada como instanciação do constructo, com a ligação a cada CBB (KM B5, A2 e B4).
 - [ ] As escolhas finas têm o motivo e a origem (ADR, spec ou consulta do passo manual): o teto de 9 chamadas, as k vagas por especialista, a escalada única do verificador, `[n]` e `[geral]`, as duas vias de abstenção, o mapa como contexto fixo, a linha do tempo, a busca em duas etapas dos ramos, o ramo nomeado, o fallback só na sobrecarga e sem fallback na avaliação, e a queda para o modo simples com plano inválido.
 - [ ] Um diagrama mermaid mostra o caminho de uma pergunta no modo agêntico, do `Perguntar` ao registro em `consultas` e `consultas_etapas`.
 - [ ] Cada afirmação de ganho de desempenho aponta uma referência candidata da literatura marcada "a conferir". Nenhuma referência é inventada: sem fonte conhecida, o item fica como "procurar referência".
@@ -101,7 +101,7 @@ Parte B:
 
 ## Plano
 
-### Parte A: travas (KAM Suporte, KM A4; RNF02, RNF07)
+### Parte A: travas (KM A4; RNF02, RNF07)
 
 | Peça | Onde | O que muda | Teste |
 | --- | --- | --- | --- |
@@ -114,7 +114,7 @@ Antes de fixar o teto de blob, a tarefa confere se um texto acima de 200 KB entr
 
 Sem ADR: as quatro peças não mudam o índice nem o que é guardado de histórico. O clone continua completo no histórico (ADR-0011) e a camada bruta continua em disco (ADR-0009). Sem dependência nova. Nenhum contrato novo do import-linter: a composição já importa `aplicacao.selecao`, e o adaptador só recebe um inteiro.
 
-### Parte A: medidas (KAM C1 e C3; RNF02, RNF07, RNF09; RF03)
+### Parte A: medidas (KM B2 e A4; RNF02, RNF07, RNF09; RF03)
 
 - **Estimativa nos 46:** um script no scratchpad roda `rag-worker ingerir <repo> --estimar` em cada repositório do inventário e junta a saída com o `du` do `.git` e do checkout. Precisa de rede (discussões e identidades); os 4 repositórios vazios aparecem como falha, com a mensagem.
 - **Tempo por etapa sem mudar código:** a CLI já imprime `[progresso]` no stderr a cada etapa e lote; a medida põe a hora em cada linha no shell. Os jobs da fila guardam só o último progresso, então a medida pela CLI é a fonte do tempo por etapa.
@@ -128,17 +128,17 @@ A máquina da medida é a do humano (8 núcleos, 7,5 GB de RAM), da mesma classe
 
 Documentos da Parte A: `docs/arquitetura/capacidade.md` e `docs/processo/operacao-servidor.md` (novos; o `README.md` e o `AGENTS.md`, em Comandos, apontam para o guia); `pendencias.md` (dado de RAM e, se couber, uma pendência de clone parcial ou de apagar o clone, com o número); `aprendizados.md` (checkout que ninguém lê, blobs na memória, threads do PyTorch sob limite de CPU).
 
-### Parte B: explicabilidade e documentação (KAM B2, B4, C4; objetivos 2 e 4)
+### Parte B: explicabilidade e documentação (KM B5, A2 e B4; objetivos 2 e 4)
 
 Só documentos; nenhum módulo, porta, tabela ou contrato do import-linter muda.
 
 | Parte | Fonte no código | Serve a |
 | --- | --- | --- |
-| Papéis, entrada, saída, modelo e chamadas | `aplicacao/multiagente/` (`orquestrador.py`, `especialistas.py`, `ferramentas.py`, `compositor.py`, `verificador.py`, `fluxo.py`, `prompts.py`), `aplicacao/chamadas.py`, `dominio/agentes.py` (`ESFORCO_POR_PAPEL`), `aplicacao/modelos.py` | Objetivo 4; RF06, RF12, RF14; KAM B2 (KM B5) |
-| Divisão por classe da taxonomia | `ferramentas.py` (tipos por especialista), `dominio/taxonomia.py` | Constructo (classes A1 a A5); KAM C1, C2 |
+| Papéis, entrada, saída, modelo e chamadas | `aplicacao/multiagente/` (`orquestrador.py`, `especialistas.py`, `ferramentas.py`, `compositor.py`, `verificador.py`, `fluxo.py`, `prompts.py`), `aplicacao/chamadas.py`, `dominio/agentes.py` (`ESFORCO_POR_PAPEL`), `aplicacao/modelos.py` | Objetivo 4; RF06, RF12, RF14; KM B5 |
+| Divisão por classe da taxonomia | `ferramentas.py` (tipos por especialista), `dominio/taxonomia.py` | Constructo (classes A1 a A5); KM B2, B3 |
 | Escolhas finas | ADR-0018, 0025, 0026, 0027, 0028; SPEC-025, 038, 039, 042, 043, 044; consultas dos passos manuais | Objetivo 2 (rastreio) |
-| Caminho de uma pergunta (mermaid) | `aplicacao/conversas.py` (`Perguntar`), `aplicacao/responder.py`, registro em `consultas` e `consultas_etapas` | RF16, RNF09; KAM C4 (KM B4) |
-| Rastreio CBB → requisito → funcionalidade → métrica | `docs/requisitos/`, SPEC-004, 010, 011, 012, 031, a tradução KAM → KM da skill | Objetivo 2 |
+| Caminho de uma pergunta (mermaid) | `aplicacao/conversas.py` (`Perguntar`), `aplicacao/responder.py`, registro em `consultas` e `consultas_etapas` | RF16, RNF09; KM B4 |
+| Rastreio CBB → requisito → funcionalidade → métrica | `docs/requisitos/`, SPEC-004, 010, 011, 012, 031, a tradução KAM → KM da skill (para as specs finalizadas) | Objetivo 2 |
 | Delimitações e trabalhos futuros | `pendencias.md` ("declarar no texto"), `abandonadas/`, sugestões das specs | Cap. 4 e conclusão |
 | Revisão da documentação | Comandos do `pyproject.toml` e da CLI, `.env.example`, `composicao.py`, árvore de `src/` | RNF07 (subir e operar sem ler o código) |
 
@@ -182,7 +182,7 @@ Parte B (commits `docs:`):
 - [ ] 14. Revisão da documentação geral contra o código, com a lista de divergências em "Desvios e notas"
 - [ ] 15. Links em `visao-geral.md`, `docs/README.md` e `README.md`
 - [x] 20. Transição KAM → KM: atualização do ADR-0030, convenção e levantamento na skill (`km-itcmf.md`, seção 5), glossário, pendências, `AGENTS.md`, commands e template (pedido do humano no `/implementar` da Parte B)
-- [ ] 21. Códigos do KM nos documentos vivos: requisitos, roadmap, specs do backlog e ativas
+- [x] 21. Códigos do KM nos documentos vivos: requisitos, roadmap, specs do backlog e ativas
 - [ ] 22. Códigos do KM nas docstrings e comentários de `src/` e `tests/`
 
 ## Verificação

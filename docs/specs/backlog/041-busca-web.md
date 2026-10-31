@@ -3,7 +3,7 @@
 - **Status:** Rascunho
 - **Tipo:** feat
 - **Requisitos:** Bônus; toca RF12, RF18, RF19, RNF04, RNF05
-- **CBBs:** B2
+- **CBBs (KM):** B5
 - **ADRs relacionados:** ADR-0025 e ADR-0026 (Propostos); ADR novo a propor no `/plano`
 - **Depende de:** SPEC-039, SPEC-035 (ordem do Bônus), uso do modo didático pelo humano, `pendência: Provedores gratuitos e projetos restritos`
 - **Marco:** Bônus

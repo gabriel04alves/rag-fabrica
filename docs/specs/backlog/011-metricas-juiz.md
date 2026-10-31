@@ -3,7 +3,7 @@
 - **Status:** Rascunho
 - **Tipo:** feat
 - **Requisitos:** RF19, RNF03
-- **CBBs:** B2, Avaliação
+- **CBBs (KM):** B5, Avaliação
 - **ADRs relacionados:** ADR-0004
 - **Depende de:** SPEC-010, `pendência: Juiz do RAGAS`, `pendência: Conhecimento geral na avaliação`, `pendência: Diagrama no golden e nas métricas`, `pendência: Nota fixa de ramo em andamento e a fidelidade`
 - **Marco:** Avaliação (cerca de 2026-11-08, a confirmar com o orientador)
