@@ -1,4 +1,4 @@
-"""Painel de uso: o que o admin vê das consultas registradas (RF16, C4)."""
+"""Painel de uso: o que o admin vê das consultas registradas (RF16, KM B4)."""
 
 from dataclasses import dataclass, field
 from datetime import date, datetime

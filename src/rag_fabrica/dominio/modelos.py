@@ -333,7 +333,7 @@ class ResultadoIngestao:
     discussoes_truncadas: int
     parametros_indice: dict[str, Any]  # como o HNSW da collection (RNF03)
     blobs_distintos: int = 0  # versões de arquivo, pelo par caminho e blob
-    # Caminhos distintos por classe: o arquivo, não a versão (métrica C1).
+    # Caminhos distintos por classe: o arquivo, não a versão (métrica do KM B2).
     arquivos_por_classe: dict[ClasseAtivo, int] = field(default_factory=dict)
     textos_embeddados: int = 0  # o custo de embedding da ingestão
     commits_sem_handle: int = 0  # autor sem conta no GitHub ligada ao e-mail (RF13)
@@ -421,7 +421,7 @@ class Consulta:
     resposta: Resposta | None = None
     tokens_entrada: int | None = None
     tokens_saida: int | None = None
-    erro: str | None = None  # a falha também fica registrada (C4)
+    erro: str | None = None  # a falha também fica registrada (KM B4)
     projeto_id: int | None = None
     projeto: str | None = None  # o nome na hora da consulta: projetos podem ser renomeados
     conversa_id: int | None = None

@@ -305,6 +305,6 @@ class _Preparo:
 
     @property
     def arquivos_por_classe(self) -> dict[ClasseAtivo, int]:
-        """Caminhos distintos por classe, que é o que a métrica C1 conta como arquivo."""
+        """Caminhos distintos por classe, que é o que a métrica do KM B2 conta como arquivo."""
         caminhos = {(a.caminho, a.classe) for a in self.ativos if a.tipo_fonte.e_arquivo}
         return dict(Counter(classe for _, classe in caminhos))

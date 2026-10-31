@@ -206,7 +206,7 @@ class Responder:
                 # A recusa da política não aponta ninguém: o tema é o que ela proíbe (SPEC-017).
                 resposta = _com_sugestao(resposta, registro.trechos or registro.proximos)
         except Exception as erro:
-            # A falha também é dado de uso (C4): registra e deixa a exceção seguir.
+            # A falha também é dado de uso (KM B4): registra e deixa a exceção seguir.
             self._registrar(usuario, escopo, perfil, inicio, registro, erro=erro)
             if observador:
                 falhou = f"{type(erro).__name__}: {erro}"

@@ -1,4 +1,4 @@
-"""Casos de uso de projetos (RF01, CBB B3).
+"""Casos de uso de projetos (RF01, KM B3).
 
 O projeto é a unidade de escopo do chat: agrupa repositórios, e o escopo de uma
 conversa são os repositórios ingeridos de um projeto.

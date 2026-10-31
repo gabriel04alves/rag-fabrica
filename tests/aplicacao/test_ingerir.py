@@ -204,7 +204,7 @@ def test_estimar_conta_sem_embedding_nem_indice():
 
 
 def test_conta_caminhos_distintos_por_classe_alem_das_versoes():
-    """Métrica C1: arquivos (caminhos) e versões são contagens diferentes (revisão da SPEC-024)."""
+    """Métrica do KM B2: arquivos (caminhos) e versões são contagens diferentes (revisão da SPEC-024)."""
     caso = _caso_de_ramos({"main": MAIN, "dev": MAIN | {"src/app.py": "x = 1\ny = 3"}})
     resultado = caso(fakes.REPO)
     assert resultado.ativos_por_classe[ClasseAtivo.CODIGO] == 2  # duas versões do app.py
@@ -226,7 +226,7 @@ def test_mapa_do_repositorio_entra_no_indice_como_a1_citavel():
     assert resultado.indexado.chunks_por_classe[ClasseAtivo.CODIGO] == 1 + sum(
         c.caminho == "src/app.py" for c in chunks
     )
-    # o mapa não é arquivo: não conta nas versões nem nos caminhos da métrica C1
+    # o mapa não é arquivo: não conta nas versões nem nos caminhos da métrica do KM B2
     assert resultado.blobs_distintos == 2
     assert resultado.arquivos_por_classe[ClasseAtivo.CODIGO] == 1
 

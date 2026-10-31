@@ -183,7 +183,7 @@ Parte B (commits `docs:`):
 - [ ] 15. Links em `visao-geral.md`, `docs/README.md` e `README.md`
 - [x] 20. Transição KAM → KM: atualização do ADR-0030, convenção e levantamento na skill (`km-itcmf.md`, seção 5), glossário, pendências, `AGENTS.md`, commands e template (pedido do humano no `/implementar` da Parte B)
 - [x] 21. Códigos do KM nos documentos vivos: requisitos, roadmap, specs do backlog e ativas
-- [ ] 22. Códigos do KM nas docstrings e comentários de `src/` e `tests/`
+- [x] 22. Códigos do KM nas docstrings e comentários de `src/` e `tests/`
 
 ## Verificação
 

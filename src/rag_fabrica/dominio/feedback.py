@@ -1,4 +1,4 @@
-"""Avaliação de uma resposta pelo usuário (RF17, C4).
+"""Avaliação de uma resposta pelo usuário (RF17, KM B4).
 
 Uma consulta tem um voto só: votar de novo troca o voto, e desmarcar o retira.
 """

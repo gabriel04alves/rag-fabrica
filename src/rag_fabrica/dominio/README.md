@@ -14,4 +14,4 @@ Entidades e regras do negócio, sem tecnologia: nada de Streamlit, Chroma, Gemin
 | `documentos.py` | Documentos enviados pelo admin (RF04) |
 | `perfil.py` | Perfil versionado do `responder`: parâmetros, mapa de modelos e política de resposta (RF09, RF10, RNF03) |
 | `jobs.py` | Projetos e a fila do worker (RF01, RF02) |
-| `inventario.py`, `painel.py`, `feedback.py`, `consentimento.py`, `diagramas.py` | Inventário (C1), painel de uso (C4), voto nas respostas (RF17), termo (RNF04) e diagramas mermaid (RF07) |
+| `inventario.py`, `painel.py`, `feedback.py`, `consentimento.py`, `diagramas.py` | Inventário (KM B2), painel de uso (KM B4), voto nas respostas (RF17), termo (RNF04) e diagramas mermaid (RF07) |

@@ -79,7 +79,7 @@ class Historico(Protocol):
 
 @runtime_checkable
 class Organizacao(Protocol):
-    """Metadados da organização no GitHub, para o inventário (C1)."""
+    """Metadados da organização no GitHub, para o inventário (KM B2)."""
 
     def listar_repositorios(self, org: str) -> list[MetadadosRepositorio]: ...
 

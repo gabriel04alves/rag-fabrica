@@ -1,4 +1,4 @@
-"""Feedback nas respostas do chat (RF17, C4).
+"""Feedback nas respostas do chat (RF17, KM B4).
 
 O voto se liga à linha de `consultas`, e só quem fez a pergunta avalia a
 resposta: a mesma regra das conversas, conferida aqui, não na interface.

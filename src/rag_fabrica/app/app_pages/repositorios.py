@@ -1,4 +1,4 @@
-"""Admin › Repositórios: a organização, o índice e os pedidos ao worker (RF02, RF16, C1).
+"""Admin › Repositórios: a organização, o índice e os pedidos ao worker (RF02, RF16, KM B2).
 
 Desde a SPEC-030, o inventário fica aqui: uma tabela com todos os repositórios
 da organização e a situação de cada um no índice. Ingerir e sincronizar são as
