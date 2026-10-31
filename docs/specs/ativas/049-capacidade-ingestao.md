@@ -176,7 +176,7 @@ Parte A:
 
 Parte B (commits `docs:`):
 
-- [ ] 11. Papéis, divisão por classe e escolhas finas em `docs/arquitetura/rag-agentico.md`
+- [x] 11. Papéis, divisão por classe e escolhas finas em `docs/arquitetura/rag-agentico.md`
 - [ ] 12. Diagrama do caminho de uma pergunta e referências candidatas, marcadas "a conferir"
 - [ ] 13. Rastreio CBB → requisito → funcionalidade → métrica, delimitações e trabalhos futuros
 - [ ] 14. Revisão da documentação geral contra o código, com a lista de divergências em "Desvios e notas"

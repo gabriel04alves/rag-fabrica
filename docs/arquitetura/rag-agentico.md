@@ -1,0 +1,94 @@
+# RAG agêntico
+
+Como o modo agêntico responde, papel por papel, como está no código, e por que cada peça existe. É a base do Cap. 4 do TCC e o ponto de entrada de quem chega ao projeto: orientador, banca e a próxima equipe da Fábrica.
+
+- **O que é:** o modo multiagente do `responder` (`MODO_MULTIAGENTE=on`, padrão desde a SPEC-039). Um orquestrador planeja, especialistas por classe da taxonomia leem o índice, um compositor escreve a resposta e um verificador a confere. O modo simples, com uma busca e uma chamada, é só a queda (roadmap de 2026-10-30, segundo).
+- **Decisões:** [ADR-0025](../adr/0025-modo-multiagente-implementacao-propria.md) (implementação própria, teto de 9 chamadas) e [ADR-0026](../adr/0026-resposta-aberta-com-atribuicao-de-origem.md) (`[n]` e `[geral]`), os dois Propostos; [ADR-0018](../adr/0018-geracao-com-fallback-entre-provedores.md) e [ADR-0028](../adr/0028-cadeia-de-modelos-por-papel.md) (cadeia de modelos por papel), aceitos.
+- **Documentos vizinhos:** que modelo atende cada papel e o fluxograma com os modelos em uso estão em [`modelos.md`](modelos.md); a análise que escolheu o mapa, em [`analise-modelos.md`](analise-modelos.md); a arquitetura geral, em [`visao-geral.md`](visao-geral.md).
+- **CBBs:** os códigos são do KM do IT-CMF ([ADR-0030](../adr/0030-km-no-lugar-da-kam.md)). Nas specs finalizadas citadas aqui, os códigos são da KAM; a tradução está em `.claude/skills/tcc-rag-fabrica/references/km-itcmf.md`, seção 5.
+- **Caminhos de arquivo:** relativos a `src/rag_fabrica/`. Conferidos no commit da SPEC-049; a SPEC-034 (revisão da arquitetura) pode movê-los.
+
+## 1. Em uma página
+
+| Pergunta | Resposta curta |
+| --- | --- |
+| Quantas chamadas ao LLM? | De 2 a 9 por pergunta. Uma típica, sem histórico, faz 5: orquestrador, dois especialistas, compositor e verificador |
+| Quem decide o caminho? | O orquestrador escolhe os especialistas e as subperguntas num JSON. O resto é fluxo fixo no núcleo, sem laço decidido pelo modelo |
+| Quem escolhe o repositório? | O usuário, pelo escopo da conversa. Nenhum agente escolhe repositório nem ferramenta fora do plano |
+| O que os agentes leem? | Só o índice: a busca por classe, o mapa do repositório e a linha do tempo. Nenhum agente escreve no Chroma nem chama o GitHub |
+| E se algo falhar? | Plano inválido ou todos os especialistas com evidência em falha: modo simples. Um especialista em falha: a parte dele sai. Compositor em falha: as partes prontas. Verificador em falha: a resposta sai sem verificação. Tudo fica no registro |
+| Onde fica o que aconteceu? | `consultas` (modo, plano, veredito, chamadas, hash das instruções, marcas `[geral]`) e `consultas_etapas` (papel, nível, modelo, tokens, latência e situação de cada chamada) |
+
+## 2. Os papéis
+
+Cada papel tem um nível de esforço fixo no código (`ESFORCO_POR_PAPEL`, em `dominio/agentes.py`). O perfil versionado liga o papel a uma cadeia `provedor:modelo` (ADR-0028), e o núcleo não conhece nome de modelo (ADR-0021). Os modelos em uso estão na tabela de [`modelos.md`](modelos.md#modo-multiagente-modo_multiagenteon).
+
+| Papel | Função | Entrada | Saída | Nível; temperatura | Chamadas | Código |
+| --- | --- | --- | --- | --- | --- | --- |
+| Reescrita | Torna a pergunta autônoma quando há histórico, para a busca | Histórico da conversa e a pergunta | Texto da busca | Leve; 0 | 0 ou 1 | `aplicacao/responder.py` (`Responder.__call__`), `aplicacao/prompt.py` (`INSTRUCOES_REESCRITA`) |
+| Orquestrador | Escolhe de 1 a 4 especialistas, a subpergunta de cada um, se o compositor recebe o mapa, se a pergunta é de histórico e o risco (`versao`, `estrutura`) | A pergunta (ou a reescrita) e o resumo do escopo: repositórios e chunks por classe | `Plano` em JSON | Leve; 0 (fixa, `TEMPERATURA_PLANO`) | 1 | `aplicacao/multiagente/orquestrador.py` (`planejar`), `dominio/agentes.py` (`Plano.de_json`) |
+| Ferramentas de leitura | Buscam a evidência de cada especialista, o mapa e a linha do tempo, e numeram as fontes de 1 a N | Subpergunta, escopo, documentos do projeto, perfil (k e limiar) e ramo nomeado | Trechos numerados | Sem LLM | 0 | `aplicacao/multiagente/ferramentas.py` (`Ferramentas`, `Fontes`), `aplicacao/simples.py` (`buscar_nos_repositorios`) |
+| Especialista de código | Diz onde e como algo está implementado, com o ramo quando não é o padrão | Trechos de `codigo` e `mapa` (classe A1), o mapa como contexto, a nota de risco e o ramo | Parte em tópicos, com `[n]` | Médio; a do perfil | 0 ou 1 | `aplicacao/multiagente/especialistas.py` (`analisar`), `prompts.py` (`_REGRAS_ESPECIALISTA`) |
+| Especialista de documentação | Diz o que README, docs e documentos enviados afirmam | Trechos de `doc` e `documento` (classes A2 e A4) | Parte com `[n]` | Médio; a do perfil | 0 ou 1 | Idem |
+| Especialista do porquê | Explica decisões e motivos em ordem de data; em pergunta de histórico, resume por período | Trechos de `issue`, `pr`, `commit` e `linha_do_tempo` (classe A3), a linha do tempo inteira como contexto | Parte com `[n]` | Médio; a do perfil | 0 ou 1 | Idem; `fluxo.py` (`_com_historico`) |
+| Especialista de autoria | Diz quem trabalhou na área, só pelo handle | Trechos de `autoria` (classe A5) e os handles dos trechos dos outros especialistas | Parte com `[n]` | Médio; a do perfil | 0 ou 1 | Idem; `fluxo.py` (`_autores_de_outros`) |
+| Compositor | Junta as partes numa resposta didática, com `[n]` no que é do projeto e `[geral]` no que é do modelo; decide se um diagrama ajuda. Sem evidência, diz que não achou e ensina o geral | A pergunta, as partes prontas, as fontes numeradas, o mapa (se o plano pediu), a política do perfil | Resposta em markdown | Forte; a do perfil | 1 | `aplicacao/multiagente/compositor.py` (`compor`, `compor_sem_evidencia`), `prompts.py` (`instrucoes_compositor`) |
+| Verificador | Confere cada afirmação contra o trecho citado; corrige, ressalva ou remove; pode pedir uma revalidação | A resposta e só os trechos que ela cita | `Veredito` em JSON: situação, resposta, problemas, revalidar | Médio; 0 (fixa, `TEMPERATURA_VERIFICACAO`) | 0 ou 1 | `aplicacao/multiagente/verificador.py` (`verificar`), `dominio/agentes.py` (`Veredito`) |
+| Revalidação | O especialista da classe em dúvida, com uma busca dirigida, ajusta a resposta | A resposta, a dúvida, os trechos novos e os já citados | Resposta ajustada | Médio; 0 | 0 ou 1 | `verificador.py` (`_revalidar`) |
+| Núcleo, depois da resposta | Renumera as citações contra o que foi recuperado, acrescenta a nota de ramo em andamento, o aviso do ramo nomeado e a sugestão de quem trabalhou perto na abstenção; mascara segredos e registra | A resposta e o registro | `Resposta` e linhas em `consultas` e `consultas_etapas` | Sem LLM | 0 | `aplicacao/simples.py` (`com_fontes`), `aplicacao/responder.py` (`_com_sugestao`, `_registrar`) |
+
+O teto é a soma das vagas: reescrita (1), orquestrador (1), quatro especialistas (4), compositor (1), verificador (1) e revalidação (1), igual a 9 (`TETO_CHAMADAS`, em `fluxo.py`). A reserva da vaga é atômica, mesmo com os especialistas em paralelo, e cada tentativa de uma cadeia de modelos gasta uma vaga (`aplicacao/chamadas.py`, `Chamadas`).
+
+### Por que cada papel existe
+
+- **Orquestrador.** Uma busca única traz o top-k de todas as classes juntas, e uma classe abundante (código) toma as vagas das outras: na consulta 54, "Qual o histórico do projeto?" ficou sem a linha do tempo (ADR-0025, contexto). O plano decompõe a pergunta em subperguntas por classe. A temperatura 0 e o JSON tornam o plano uma escolha, não uma criação.
+- **Especialistas.** Cada um lê só a sua classe, com as suas k vagas, e tem uma regra própria: o de código separa versões de ramos, o do porquê ordena por data, o de autoria não inventa autor. A instrução curta e focada é mais fácil de seguir do que uma instrução única com todas as regras.
+- **Compositor.** Escreve o que o usuário lê, com um só tom (didático, para o bolsista que chega) e a origem de cada afirmação (ADR-0026). É o único papel de nível forte, porque é o único que escreve texto longo para pessoas.
+- **Verificador.** As respostas do modo simples misturavam versões de ramos, repetiam estrutura e desenhavam setas sem apoio no diagrama (revisão da SPEC-038, no contexto do ADR-0025). O verificador confere antes da entrega, contra os trechos que a resposta cita, e trata afirmação sobre o projeto sem `[n]` como erro.
+- **Revalidação.** Algumas dúvidas se resolvem com uma busca dirigida, como a versão de uma biblioteca no ramo padrão. A revalidação dá ao verificador uma única chance de buscar, sem abrir um laço.
+- **Núcleo depois da resposta.** As regras fixas (RF12, RF13, RF14, RF18) ficam no código, não no modelo: o número citado só vira link se apontar para um trecho recuperado, e a autoria sai pelo handle.
+
+## 3. Por que a divisão é por classe da taxonomia
+
+A taxonomia de ativos (classes A1 a A5) é o constructo do TCC: cada classe guarda um tipo de conhecimento e responde a um tipo de pergunta. O modo agêntico a instancia: cada classe tem um especialista que a lê, e o plano diz qual pergunta vai a qual classe. A divisão não foi escolhida por conveniência técnica; ela segue o constructo, e por isso a avaliação por categoria do golden (classes A1, A2, A3 e A5) mede também a divisão dos agentes.
+
+| Classe | Pergunta que responde | Tipos de fonte (`TipoFonte`) | Especialista | CBB do KM |
+| --- | --- | --- | --- | --- |
+| A1 executável | Onde está, como está feito | `codigo`, `mapa` | Código | B5 compartilhamento; B3 pela classificação |
+| A2 documentação deliberada | Como fazer | `doc`, `documento` | Documentação | B5; B2 pela captura (upload, RF04) |
+| A3 registro de decisão | Por que foi assim, o que mudou | `issue`, `pr`, `commit`, `linha_do_tempo` | Porquê | B5, com o conhecimento contextual que o KM pede para tornar acessível |
+| A4 processo | Atas e planos, só pelo upload (ADR-0022) | `documento` | Documentação | B5; B2 |
+| A5 proveniência | Quem trabalhou | `autoria` | Autoria | A2 relacionamentos (a conferir): aponta quem detém o conhecimento tácito |
+
+O mapa `ESPECIALIDADES` (`dominio/agentes.py`) liga cada especialista aos tipos de fonte, e juntos eles cobrem todos. A classe A4 não tem especialista próprio: só entra por upload, com o mesmo tipo `documento` da A2, e o especialista de documentação a lê.
+
+A classe A3 é o diferencial da tese: guarda o porquê, que é o que mais se perde com a rotatividade e o que um agente de código com checkout local não lê. Por isso o especialista do porquê é o único que recebe a linha do tempo inteira e é acrescentado ao plano sempre que a pergunta é de histórico, mesmo que o orquestrador o esqueça (`_com_historico`).
+
+Ligação com os CBBs implementados do KM:
+
+| CBB do KM | O que o modo agêntico faz por ele |
+| --- | --- |
+| B5 Compartilhamento | A resposta em linguagem natural, com citação, é o mecanismo de compartilhamento |
+| B3 Organização, classificação e acesso | A busca filtra pela classe e pelo projeto; os especialistas existem porque o índice é classificado |
+| A2 Relacionamentos (a conferir) | O especialista de autoria e a sugestão de quem trabalhou perto, na abstenção |
+| B4 Análise do conhecimento (a conferir) | O plano, as etapas, os agentes acionados e as marcas `[geral]` ficam registrados para analisar o uso |
+
+## 4. As escolhas finas
+
+| Escolha | Como está | Motivo | Origem |
+| --- | --- | --- | --- |
+| Teto de 9 chamadas | Constante `TETO_CHAMADAS`; a reserva é atômica e cada tentativa da cadeia gasta uma vaga. Ao estourar, a resposta sai com as partes prontas ou se abstém | Custo e latência previsíveis em planos gratuitos; a avaliação compara rodadas com o mesmo teto. A soma é uma vaga por papel | ADR-0025; SPEC-039, 042 |
+| k vagas por especialista | Cada especialista busca o top-k do perfil só nos seus tipos (`Ferramentas.buscar`), com o mesmo limiar do modo simples | Uma classe não disputa vaga com as outras: na consulta 54, a linha do tempo ficava fora do top-k único | ADR-0025; SPEC-039; consulta 54 |
+| Escalada única do verificador | O verificador roda uma vez e pede no máximo uma revalidação; sem vaga, não pede | Corrige a dúvida que uma busca resolve, sem laço decidido pelo modelo e dentro do teto | ADR-0025; SPEC-039 |
+| `[n]` e `[geral]` | `[n]` aponta o material da Fábrica e vira link; `[geral]` marca o conhecimento do modelo, aparece como selo e nunca vira fonte. Afirmação sobre o projeto sem `[n]` é erro do verificador | O bolsista aprende o conceito em volta sem confundir o que é do projeto com o que é do modelo; `marcas_gerais` mede quanto veio de fora | ADR-0026; SPEC-039 |
+| Duas vias de abstenção | `limiar`: nenhum trecho abaixo do limiar em nenhum especialista. `modelo`: havia trechos, mas nenhum especialista achou o que responder. Nas duas, o compositor diz que não achou e pode ensinar o geral, e o registro marca abstenção. A recusa pela política tem a origem `politica` | Distingue "o índice não tem" de "o que veio não responde"; a abstenção correta é métrica da SPEC-031 | ADR-0026; SPEC-007, 017, 039 (`consultas.origem_abstencao`) |
+| Mapa como contexto fixo | O mapa do repositório vai ao especialista de código sempre que ele é acionado, e ao compositor quando o plano pede (`mapa: true`). Lido inteiro depois da checagem de evidência, é contexto: sozinho não evita a abstenção. Um trecho do mapa também pode chegar pela busca do especialista de código, como evidência comum | Perguntas de estrutura precisavam do mapa e o perdiam no top-k; o diagrama só liga o que o mapa mostra | SPEC-038 |
+| Linha do tempo | Ativo da classe A3 gerado por regras na ingestão. Com `historico: true`, a linha do tempo inteira, em ordem de data, vai ao especialista do porquê como contexto | Perguntas de histórico pedem o período inteiro, que nenhuma busca por similaridade devolve | SPEC-025; consulta 54 |
+| Busca em duas etapas dos ramos | Sem ramo nomeado, a primeira busca fica nos ramos principais e de integração; os ramos em andamento só entram numa segunda busca, com o mesmo vetor, quando a primeira não traz arquivo abaixo do limiar. Fonte de ramo em andamento ganha uma nota fixa | O principal é a referência; o em andamento ajuda quando o principal não tem o conteúdo, sem misturar versões | SPEC-043; ADR-0027 |
+| Ramo nomeado | Um ramo citado na pergunta e presente no catálogo restringe a busca de arquivos a ele, e a citação aponta a ponta dele. O mapa, que é do ramo padrão, sai | Quem pergunta pela `dev` quer a `dev`, não o principal | SPEC-044 |
+| Fallback só na sobrecarga | Cada papel tem uma cadeia `provedor:modelo`; a sobrecarga do provedor passa ao próximo, e cada tentativa vira etapa `sobrecarga`. Outros erros não trocam de modelo | Mantém o chat de pé nos planos gratuitos sem esconder um erro de verdade | ADR-0018, ADR-0028; SPEC-042 |
+| Sem fallback na avaliação | Com `fallback=False`, só o primeiro modelo da cadeia responde, e a sobrecarga derruba a pergunta em vez de degradar a resposta (`propagar_sobrecarga`) | A rodada precisa do mesmo modelo em toda pergunta; uma resposta degradada mudaria o resultado sem aparecer | RF19; ADR-0028; SPEC-042 |
+| Queda para o modo simples | Plano inválido, vazio ou chamada do orquestrador em falha; ou todos os especialistas com evidência em falha. O registro marca `simples-por-falha` | Uma resposta com uma busca e uma chamada é melhor que nenhuma; a queda fica visível na métrica de falhas | ADR-0025; SPEC-039 |
+| Temperatura 0 no plano e na verificação | Fixas no código, fora do perfil | Planejar e conferir são escolhas, não criação; reduzem a variação entre rodadas | SPEC-039 |
+| Contexto como dado | Toda instrução diz que pergunta, trechos, partes e notas são dados; os blocos vêm escapados em tags | Os repositórios são escritos por terceiros e podem trazer texto que parece instrução | Regras fixas do `AGENTS.md`; SPEC-039 |
+| Paralelismo dos especialistas | `ThreadPoolExecutor`, só para os acionados com evidência; quem não tem evidência não chama o LLM | Latência de uma chamada em vez de quatro, e nenhuma vaga gasta sem material | SPEC-039 |
