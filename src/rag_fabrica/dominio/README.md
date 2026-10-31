@@ -13,5 +13,8 @@ Entidades e regras do negócio, sem tecnologia: nada de Streamlit, Chroma, Gemin
 | `conversa.py` | Conversa com escopo fixo e histórico (RF06) |
 | `documentos.py` | Documentos enviados pelo admin (RF04) |
 | `perfil.py` | Perfil versionado do `responder`: parâmetros, mapa de modelos e política de resposta (RF09, RF10, RNF03) |
-| `jobs.py` | Projetos e a fila do worker (RF01, RF02) |
+| `jobs.py` | Projetos, a fila do worker (RF01, RF02) e a situação da ingestão para o painel (`FilaCheia`, `SituacaoDaIngestao`; SPEC-049) |
+| `diferenca.py` | Diferença entre os chunks do índice e os da ingestão, para embeddar só o que mudou (SPEC-015) |
+| `ramos.py` | O ramo nomeado na pergunta: nome oficial e reconhecimento (SPEC-044) |
+| `sincronizacao.py` | A agenda da sincronização dos repositórios (SPEC-015, RF03) |
 | `inventario.py`, `painel.py`, `feedback.py`, `consentimento.py`, `diagramas.py` | Inventário (KM B2), painel de uso (KM B4), voto nas respostas (RF17), termo (RNF04) e diagramas mermaid (RF07) |

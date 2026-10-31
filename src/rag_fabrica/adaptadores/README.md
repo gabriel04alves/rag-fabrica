@@ -10,7 +10,8 @@ Implementam as portas. É o único lugar com SDK externo, além da interface com
 | `openai_compativel.py` | `Gerador` | Groq e Ollama pela API compatível com a OpenAI, só com `urllib`, repetição no 429 e no 5xx (ADR-0025) |
 | `modelos.py` | `ProvedoresGeracao` | Os provedores de geração configurados, um gerador por provedor, com a chave entregue pela composição (SPEC-026) |
 | `github.py` | `Organizacao`, `Rastreador`, `Identidades` | GraphQL do GitHub, com token só de leitura (ADR-0011, RNF05) |
-| `git.py` | `Coletor`, `Historico` | Clone completo na camada bruta (ADR-0009) |
+| `git.py` | `Coletor`, `Historico` | Clone com todo o histórico e sem cópia de trabalho (`--no-checkout`) na camada bruta; blob acima do teto de tamanho, que a composição entrega (o `TAMANHO_MAXIMO` da seleção), não é lido (ADR-0009, SPEC-049) |
 | `documentos.py` | `Extrator`, `ArmazemDocumentos` | Texto dos documentos enviados e o armazém em disco (RF04) |
 | [`sqlite/`](sqlite/README.md) | `Catalogo`, `Fila`, `Conversas`, `Perfis`, `Usuarios`, `Documentos`, `Feedbacks` | SQLite em WAL, com migrações (ADR-0008) |
 | `pseudonimo.py`, `relogio.py` | `Pseudonimizador`, `Relogio` | Id pseudônimo por HMAC (RNF04) e relógio do sistema |
+| `memoria.py` | — | RAM do processo do worker, lida do `/proc`, para o teto de memória do job (SPEC-049) |
