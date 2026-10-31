@@ -83,7 +83,7 @@ Parte B:
 - [x] Na ingestão de cada um, no Compose com as travas, ficam medidos o tempo total e de cada etapa, os textos por segundo, o pico de RAM do worker e o disco da camada bruta e do Chroma, antes e depois das travas no repositório com blobs grandes. O comando e a saída ficam no relatório.
 - [x] Com os índices grandes carregados, ficam medidas a latência do `responder` no modo agêntico, em ao menos 5 perguntas (`consultas`), e a RAM do app (RNF09).
 - [x] O custo de uma sincronização sem mudanças e, se houver commit novo no período, o de uma com mudanças, é medido num dos grandes (RF03).
-- [ ] `docs/arquitetura/capacidade.md` explica como os dados ficam guardados (camadas, volumes, tabelas, collections), quanto cada um cresce por repositório e por chunk, responde se é preciso clonar todos os repositórios e projeta tempo, disco, RAM e custo diário da sincronização para os 46. Declara a máquina usada e, se houve falha, a saída real (RNF02).
+- [x] `docs/arquitetura/capacidade.md` explica como os dados ficam guardados (camadas, volumes, tabelas, collections), quanto cada um cresce por repositório e por chunk, responde se é preciso clonar todos os repositórios e projeta tempo, disco, RAM e custo diário da sincronização para os 46. Declara a máquina usada e, se houve falha, a saída real (RNF02).
 - [ ] `docs/processo/operacao-servidor.md` documenta o Docker (imagem, serviços, volumes, variáveis, travas, healthcheck, logs, atualização, backup e restauração do volume `dados`), a ordem da ingestão inicial pela fila, a janela da agenda de sincronização e os recursos mínimos e recomendados do servidor (RNF07).
 - [x] O dado de RAM fica anotado na pendência "RAM do embedder local", sem decidi-la.
 
@@ -166,7 +166,7 @@ Parte A:
 - [x] 5. Passo manual do OOM no Compose: job em erro com motivo, app de pé (`docs/testes-manuais/049-capacidade.md`)
 - [x] 6. Estimativa nos 46, disco dos clones e escolha dos grandes (o ajuste dos padrões dos limites passou para a 7)
 - [x] 7. Ingestões medidas (Painel refeito, um ou dois grandes, antes e depois das travas), latência e sincronização; padrões dos limites ajustados pelas medidas
-- [ ] 8. `docs/arquitetura/capacidade.md`
+- [x] 8. `docs/arquitetura/capacidade.md`
 - [x] 9. `docs/processo/operacao-servidor.md`, com links no `README.md` e no `AGENTS.md`
 - [x] 10. Pendências e aprendizados da Parte A (o dado de RAM do worker na ingestão real entra quando a 7 terminar)
 - [x] 16. Limite de execuções simultâneas e de tamanho da fila, RAM do worker no progresso e teto de memória que para o job com erro legível (`feat:`; pedido do humano, feita antes da 1)
@@ -237,4 +237,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
   - Eu errei uma frase no commit anterior ("a economia de 426 MB vale também na ingestão real"); a medida completa deu 147 MB. Corrigi o texto.
   - **Defeito achado, fora do escopo:** na pergunta 4 o verificador devolveu JSON com escape inválido e a resposta saiu `nao-verificada`. Sugestão: leitura mais tolerante do veredito (`aplicacao/multiagente/verificador.py`), ou um `/hotfix`. Não mexi em código.
   - A latência é de 5 perguntas, todas sobre um único repositório; o compositor responde por quase toda ela.
+- **`/implementar` de 2026-10-31 (décimo primeiro), tarefa 8:** o `capacidade.md` virou o relatório final: status "medido", a máquina declarada, as estimativas trocadas por medidas (15 para 23,6 KB por chunk; ingestão 2 vezes mais lenta para 1,2 a 1,8 vez; R3 e R14), as falhas com a saída real, a projeção para os 46 e o estado de R1 a R3 e R8. O guia [`operacao-servidor.md`](../../processo/operacao-servidor.md) ainda diz que os números são estimativa e pode ter a tabela dos recursos desatualizada; a conferência dele fica na verificação.
 - Rende para o texto: a viabilidade operacional do artefato (RNF07), a justificativa da collection por repositório (ADR-0003) e do limite de ramos pela poupança medida (pendência "Limite de 5 ramos e relatório da rodada"), o custo de manter a memória organizacional atualizada (KM B2) e, da Parte B, a base do Cap. 4 (papéis, escolhas finas, rastreio CBB → métrica, delimitações e trabalhos futuros).
