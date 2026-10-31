@@ -162,7 +162,7 @@ Parte A:
 - [ ] 1. Clone com `--no-checkout` e teste de captura igual com e sem checkout (`fix:`)
 - [ ] 2. Teto de tamanho na leitura dos blobs, passado pela composição, com teste de contagens iguais (`fix:`)
 - [x] 3. `RAG_EMBEDDER_THREADS` no embedder local, na composição e no `.env.example` (`feat:`)
-- [ ] 4. Limites de CPU e memória no `compose.yaml`, com padrões provisórios (`feat:`)
+- [x] 4. Limites de CPU e memória no `compose.yaml`, com padrões provisórios (`feat:`)
 - [ ] 5. Passo manual do OOM no Compose: job em erro com motivo, app de pé (`docs/testes-manuais/049-capacidade.md`)
 - [ ] 6. Estimativa nos 46, disco dos clones e escolha dos grandes; padrões dos limites ajustados pelas medidas
 - [ ] 7. Ingestões medidas (Painel refeito, um ou dois grandes, antes e depois das travas), latência e sincronização
@@ -209,5 +209,6 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
     - rotação de logs no `compose.yaml`;
     - motivo de OOM no erro do job interrompido (R6);
     - worker que sai depois de um job acima do teto (R4).
+- **`/implementar` de 2026-10-31 (terceiro), pedido do humano ("pode seguir"):** a tarefa 3 foi feita antes da 4, porque a composição só lê do processo as chaves de `CHAVES` e o `RAG_EMBEDDER_THREADS` do Compose não valeria sem ela. A tarefa 4 trouxe, além dos limites: `memswap_limit` igual ao `mem_limit` (sem isso o contêiner paginaria no swap do host em vez de parar), `RAG_EMBEDDER_THREADS` também no app, `RAG_WORKER_MEMORIA_MAX_MB` com padrão de 3000 no worker (uns 15% abaixo dos 3.500 MB) e rotação dos logs (R8 de `capacidade.md`). O ambiente comum virou o anchor `x-ambiente`, porque o `environment` do serviço substitui o do `x-rag`. Padrões provisórios, para 8 GB: app 2 CPUs e 2.500 MB; worker 4 CPUs e 3.500 MB. A tarefa 6 os ajusta pelas medidas. R4, R6 e R7 seguem como sugestão. A SPEC-051 (copiar resposta), trabalho paralelo do humano, foi movida para `ativas/` e vai na mesma branch; ficou fora dos meus commits.
 - Critérios ajustados no `/plano`: a latência só no modo agêntico (o simples é só a queda desde 2026-10-30); a sincronização mede o caso sem mudanças, que é o custo diário, porque o token é somente leitura e não há como criar um commit para a medida.
 - Rende para o texto: a viabilidade operacional do artefato (RNF07), a justificativa da collection por repositório (ADR-0003) e do limite de ramos pela poupança medida (pendência "Limite de 5 ramos e relatório da rodada"), o custo de manter a memória organizacional atualizada (KM B2) e, da Parte B, a base do Cap. 4 (papéis, escolhas finas, rastreio CBB → métrica, delimitações e trabalhos futuros).
