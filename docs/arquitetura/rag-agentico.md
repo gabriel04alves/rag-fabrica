@@ -132,18 +132,18 @@ O que fica registrado (RF16, RNF03, RNF09; KM B4):
 | Tabela | Campos | Para quê |
 | --- | --- | --- |
 | `consultas` | Pergunta e resposta com segredos mascarados, usuário pseudônimo, projeto, repositórios, trechos, versão do perfil, embedder, `modo` (`multiagente` ou `simples-por-falha`), `plano` (com a revalidação e os problemas do verificador), `veredito`, `chamadas`, `instrucoes_hash`, `marcas_gerais`, abstenção e origem, ramo, latência, tokens e erro | Reproduzir a resposta, analisar o uso e medir abstenção, custo e latência (SPEC-031) |
-| `consultas_etapas` | Papel, nível, modelo, situação (`ok`, `falha`, `sem_evidencia`, `orcamento`, `invalida`, `sobrecarga`), tokens e latência de cada chamada | Custo e latência por papel; os agentes acionados por categoria de pergunta (SPEC-012) |
+| `consultas_etapas` | Papel, nível, modelo, situação (`ok`, `falha`, `sem-evidencia`, `orcamento`, `invalida`, `sobrecarga`), tokens e latência de cada chamada | Custo e latência por papel; os agentes acionados por categoria de pergunta (SPEC-012) |
 
 O modo desenvolvedor do admin mostra os mesmos passos ao vivo, sem mudar a resposta nem o registro (SPEC-039, SPEC-050).
 
 ## 6. O que a literatura sustenta
 
-O TCC não compara o modo agêntico com o simples (a SPEC-037 foi abandonada no roadmap de 2026-10-30, segundo). A justificativa de desempenho vem de trabalhos que já mostraram o ganho, e o texto a transpõe para a Fábrica. **Todas as referências abaixo são candidatas e estão marcadas "a conferir"**: antes de citar, confira autores, ano, veículo e se o resultado diz o que a linha afirma, e cadastre a chave no `.bib`. Onde não há fonte conhecida, a linha diz "procurar referência". Só as quatro marcadas "no `.bib`" já estão na bibliografia do TCC.
+O TCC não compara o modo agêntico com o simples (a SPEC-037 foi abandonada no roadmap de 2026-10-30, segundo). A justificativa de desempenho vem de trabalhos que já mostraram o ganho, e o texto a transpõe para a Fábrica. **Todas as referências abaixo são candidatas e estão marcadas "a conferir"**: antes de citar, confira autores, ano, veículo e se o resultado diz o que a linha afirma, e cadastre a chave no `.bib`. Onde não há fonte conhecida, a linha diz "procurar referência". Só Lewis et al. (2020) e Li et al. (2025) já têm chave no `.bib`; Gao et al. (2024) e Es et al. (2024) já são usadas pelo TCC, mas ainda sem chave (skill, `references/escrita.md`).
 
 | Afirmação do Cap. 4 | Peça do artefato | Referência candidata | Situação |
 | --- | --- | --- | --- |
 | Recuperar antes de gerar reduz a alucinação e dá fonte verificável | Todo o RAG | Lewis et al. (2020), *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks* | No `.bib` (`lewis2020retrieval`) |
-| O RAG agêntico (planejamento, agentes e verificação sobre a recuperação) é uma família reconhecida de RAG | O modo como um todo | Gao et al. (2024), panorama de RAG; Singh et al. (2025), *Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG* (arXiv) | Gao no `.bib`; Singh a conferir (preprint) |
+| O RAG agêntico (planejamento, agentes e verificação sobre a recuperação) é uma família reconhecida de RAG | O modo como um todo | Gao et al. (2024), panorama de RAG; Singh et al. (2025), *Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG* (arXiv) | Gao já usada no TCC, sem chave no `.bib`; Singh a conferir (preprint) |
 | Raciocínio e agentes sobre o RAG mitigam a alucinação | Especialistas, compositor, verificador | Li et al. (2025) | No `.bib` (`li2025mitigating`) |
 | Decompor a pergunta em subperguntas melhora as perguntas compostas | Orquestrador e subperguntas | Press et al. (2023), *Measuring and Narrowing the Compositionality Gap in Language Models* (self-ask); Khot et al. (2023), *Decomposed Prompting* | A conferir |
 | Planejar as ferramentas de uma vez, sem laço de observação, gasta menos chamadas com qualidade parecida | Plano único, ferramentas executadas pelo núcleo | Xu et al. (2023), *ReWOO: Decoupling Reasoning from Observations for Efficient Augmented Language Models* (arXiv); Wang et al. (2023), *Plan-and-Solve Prompting* | A conferir |
@@ -156,4 +156,4 @@ O TCC não compara o modo agêntico com o simples (a SPEC-037 foi abandonada no 
 | Encadear modelos e passar ao próximo reduz custo sem perder qualidade | Cadeia por papel e níveis leve, médio e forte | Chen, Zaharia e Zou (2023), *FrugalGPT* (arXiv) | A conferir; o nosso fallback é por sobrecarga, não por qualidade: citar só para os níveis |
 | Texto de terceiros no contexto pode virar instrução (injeção indireta) | Contexto como dado | Greshake et al. (2023), *Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection* | A conferir |
 | Dividir os agentes pelo tipo de conhecimento melhora a recuperação em memória organizacional | Especialistas por classe | Procurar referência. O argumento do texto é o constructo (classes A1 a A5) e o KM B3, não um ganho medido | Procurar referência |
-| Avaliar RAG com fidelidade e correção sem rótulo humano em toda resposta | Avaliação (SPEC-011) | Es et al. (2024), RAGAS | No `.bib` (citada pela skill) |
+| Avaliar RAG com fidelidade e correção sem rótulo humano em toda resposta | Avaliação (SPEC-011) | Es et al. (2024), RAGAS | Já usada no TCC, sem chave no `.bib` |
