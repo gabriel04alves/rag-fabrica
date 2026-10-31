@@ -58,7 +58,7 @@ from rag_fabrica.aplicacao.inventario import (
     ExportarRamosCsv,
     ListarInventario,
 )
-from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
+from rag_fabrica.aplicacao.jobs import ListarJobs, PainelDaIngestao, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
 from rag_fabrica.aplicacao.painel import PainelDeUso
 from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
@@ -249,6 +249,7 @@ class ServicosApp:
     solicitar_inventario: SolicitarInventario
     solicitar_ingestao: SolicitarIngestao
     listar_jobs: ListarJobs
+    painel_da_ingestao: PainelDaIngestao
     estado_dos_repositorios: EstadoDosRepositorios
     solicitar_sincronizacao: SolicitarSincronizacao
     ver_agenda: VerAgenda
@@ -603,6 +604,13 @@ def montar_app(config: Configuracao) -> ServicosApp:
         solicitar_inventario=SolicitarInventario(fila, relogio, config.github_org),
         solicitar_ingestao=SolicitarIngestao(fila, relogio, catalogo),
         listar_jobs=ListarJobs(fila),
+        painel_da_ingestao=PainelDaIngestao(
+            fila,
+            relogio,
+            ingestoes_simultaneas=config.ingestoes_simultaneas,
+            fila_maxima=config.fila_maxima,
+            memoria_maxima_mb=config.worker_memoria_max_mb,
+        ),
         estado_dos_repositorios=EstadoDosRepositorios(catalogo, fila),
         solicitar_sincronizacao=SolicitarSincronizacao(catalogo, fila, relogio),
         ver_agenda=VerAgenda(agenda),
