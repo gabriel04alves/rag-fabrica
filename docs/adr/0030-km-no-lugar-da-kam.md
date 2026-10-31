@@ -41,7 +41,7 @@ A permissão por projeto (ADR-0016) atende também o B3, que inclui respeitar co
 Detalhes que a implementação segue:
 
 - A proposta original mantinha os códigos da KAM nos documentos até o aceite; desde 2026-10-31 eles falam KM (ver Atualização). Toda saída nova que cite CBB escreve o sistema junto do código ("KM B5", "KAM C4").
-- A skill `tcc-rag-fabrica` usa o KM e traz a tabela de tradução e a convenção de escrita (`references/km-itcmf.md`, seção 5).
+- A skill `tcc-rag-fabrica` usa o KM e traz a convenção de escrita (`references/km-itcmf.md`, seção 5) e a tabela de tradução com o reflexo da troca (`references/kam-e-km.md`).
 - A troca dos códigos nos documentos vivos (`docs/requisitos/`, o glossário, o roadmap, as specs do backlog e ativas, as docstrings) foi feita na SPEC-049. As specs finalizadas e abandonadas ficam como estão, porque são registro histórico.
 
 ## Atualização (2026-10-31)

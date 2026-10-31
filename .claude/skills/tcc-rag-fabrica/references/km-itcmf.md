@@ -106,7 +106,7 @@ A divisão entre implementado e diagnosticado é, ela mesma, um resultado. Mostr
 | 30/10/2026 | ADR-0030 (Proposto) e skill no KM; o repositório mantinha a KAM até o aceite | SPEC-045 |
 | 31/10/2026 | O Gabriel decidiu migrar sem esperar o aceite: documentos vivos e código passam ao KM | SPEC-049, Parte B; "Atualização" do ADR-0030 |
 
-O ADR-0030 continua Proposto: só o Gabriel o marca como Aceito, e o orientador ainda confere a revisão do IT-CMF, a fonte e os três encaixes. Isso não bloqueia a troca. Se o orientador mudar um encaixe, muda a tabela 5.3 e a coluna "CBB (KM)" dos documentos vivos, não a convenção.
+O ADR-0030 continua Proposto: só o Gabriel o marca como Aceito, e o orientador ainda confere a revisão do IT-CMF, a fonte e os três encaixes. Isso não bloqueia a troca. Se o orientador mudar um encaixe, muda a seção 3 de `kam-e-km.md`, a seção 4 deste arquivo e a coluna "CBB (KM)" dos documentos vivos, não a convenção.
 
 ### 5.2 Que sistema cada arquivo fala
 
@@ -115,35 +115,18 @@ O ADR-0030 continua Proposto: só o Gabriel o marca como Aceito, e o orientador 
 | `docs/requisitos/`, `docs/memoria/glossario.md`, o roadmap (`docs/specs/README.md`), as specs em `backlog/` e `ativas/`, `docs/specs/template.md`, `AGENTS.md`, `.claude/commands/`, `docs/processo/`, `docs/arquitetura/` | KM | Código com "KM" no texto corrido ("KM B4"); em tabela, cabeçalho "CBB (KM)" e o código sozinho |
 | Itens abertos de `docs/memoria/pendencias.md` e `estado.md` | KM | Itens novos escrevem "KM B4". Um item aberto antigo que ainda diga "C4" é KAM: traduza ao tocá-lo |
 | Docstrings e comentários de `src/` e `tests/` | KM | "(RF16, KM B4)" |
-| Specs em `finalizadas/` e `abandonadas/` | KAM | Registro histórico; não edite. Leia pela tabela 5.3 |
+| Specs em `finalizadas/` e `abandonadas/` | KAM | Registro histórico; não edite. Leia pela tabela de `kam-e-km.md`, seção 3 |
 | `docs/contexto/` | KAM | Material de origem; não se edita |
-| ADRs anteriores ao 0030 (por exemplo, "análise de uso (C4)" nos ADR-0018, 0026 e 0028) | KAM | Registro de decisão; não edite. Leia pela tabela 5.3 |
+| ADRs anteriores ao 0030 (por exemplo, "análise de uso (C4)" nos ADR-0018, 0026 e 0028) | KAM | Registro de decisão; não edite. Leia pela tabela de `kam-e-km.md`, seção 3 |
 | Migrações SQL já aplicadas (`adaptadores/sqlite/migracoes/`) | KAM | Arquivo aplicado; não edite o comentário |
 | Itens fechados (`[x]`) das pendências, "Verificação", "Revisão acadêmica" e "Desvios e notas" de entregas passadas, mensagens de commit | KAM | Registro; não reescreva |
-| Esta skill | KM | Sempre com o prefixo; a KAM aparece só como origem e na tabela 5.3 |
+| Esta skill | KM | Sempre com o prefixo; a KAM aparece só como origem e em `kam-e-km.md` |
 
 O sistema em execução não fala nenhum dos dois. Levantamento de 31/10/2026: a interface, os gráficos do Admin › Painel, os prompts, as respostas, as tabelas do SQLite e os metadados do Chroma não guardam nem mostram código de CBB. O painel agrupa por classe da taxonomia (`codigo`, `documentacao`, `raciocinio`, `reunioes`, `autoria`), por projeto e por dia. Por isso a troca não pede migração de dados nem reindexação. Uma funcionalidade nova que mostre CBB na tela usa o KM.
 
 ### 5.3 Tradução dos códigos da KAM
 
-Quatro códigos (A1, A2, A3, B2) existem nos dois sistemas com sentidos diferentes, e o B3 e o B4 também. Não dá para adivinhar pelo código: o arquivo decide (tabela 5.2).
-
-| KAM | Nome na KAM | KM | Nome no KM |
-|---|---|---|---|
-| A1 | Estratégia de KAM | B1 | Estratégia, revisão e metas |
-| A2 | Papéis e competências | A3 | Desenvolvimento de habilidades |
-| A3 | Medição de impacto de valor | B6 ⚠️ | Governança |
-| B1 | Cultura de conhecimento | A1 | Cultura |
-| B2 | Métodos habilitadores | B5 | Compartilhamento |
-| B3 | Repositório de ativos | B3 | Organização, classificação e acesso |
-| B4 | Registro de especialistas | A2 ⚠️ | Relacionamentos |
-| C1 | Identificação e captura | B2 | Descoberta e captura |
-| C2 | Perfilamento e classificação | B3 | Organização, classificação e acesso |
-| C3 | Gestão do armazenamento | A4 | Ferramentas e tecnologias |
-| C4 | Analytics de uso | B4 ⚠️ | Análise do conhecimento |
-| Suporte (plataforma) | Sem CBB | A4 | Ferramentas e tecnologias |
-| Suporte (só documentação) | Sem CBB | — | Sem CBB; a entrega cita o objetivo que serve |
-| Avaliação | Sem CBB | Avaliação | Marca das specs do método (golden, rodada, métricas); continua igual |
+A tabela lado a lado (KAM → KM, com o escopo no TCC), o recorte antes e depois e a armadilha dos códigos iguais com sentidos diferentes estão em `kam-e-km.md`, seções 3 e 4. Pelo código não dá para saber o sistema: o arquivo decide (tabela 5.2).
 
 ### 5.4 Regras de escrita
 
@@ -187,7 +170,7 @@ O enquadramento exato do modo agêntico nos objetivos específicos, e o termo us
 
 Antes de planejar, implementar ou revisar algo, responda nesta ordem:
 
-1. **Que CBB do KM isto serve?** Ache o RF ou RNF em `docs/requisitos/`, que já traz o KM. Se o código vier de um registro histórico, traduza pela tabela 5.3.
+1. **Que CBB do KM isto serve?** Ache o RF ou RNF em `docs/requisitos/`, que já traz o KM. Se o código vier de um registro histórico, traduza pela tabela de `kam-e-km.md`, seção 3.
 2. **O CBB é implementado (A2, A4, B2, B3, B4, B5)?** Se for, a entrega precisa de uma métrica que a meça na avaliação, ou de um motivo registrado para não ter.
 3. **O CBB é diagnóstico (A3, B1, B6)?** Então o lugar é o texto: diagnóstico e recomendação. Não construa funcionalidade para ele sem pedido do Gabriel. Exemplo: um painel de governança.
 4. **O CBB é a cultura (A1)?** Fica fora; vira limitação.

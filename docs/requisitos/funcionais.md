@@ -28,7 +28,7 @@ Fonte: [especificação de 2026-10-04](../contexto/2026-10-04-especificacao-arte
 | RF18 | Segredos são filtrados na ingestão | Análise | Must | A4 |
 | RF19 | A avaliação roda com índice e perfil congelados | Análise | Must | Avaliação |
 
-A coluna CBB traz o código do KM do IT-CMF desde 2026-10-31 ([ADR-0030](../adr/0030-km-no-lugar-da-kam.md)); as specs finalizadas usam o da KAM, com a tradução em `.claude/skills/tcc-rag-fabrica/references/km-itcmf.md`, seção 5. "Avaliação" marca o requisito do método, sem CBB.
+A coluna CBB traz o código do KM do IT-CMF desde 2026-10-31 ([ADR-0030](../adr/0030-km-no-lugar-da-kam.md)); as specs finalizadas usam o da KAM, com a tradução em `.claude/skills/tcc-rag-fabrica/references/kam-e-km.md`, seção 3. "Avaliação" marca o requisito do método, sem CBB.
 
 RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-20: o login entra mesmo sem a avaliação com bolsistas, porque o sistema terá mais de um usuário (decisão do humano, SPEC-014).
 

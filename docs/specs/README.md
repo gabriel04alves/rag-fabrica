@@ -35,7 +35,7 @@ Uma decisão de arquitetura que surge durante a spec vira ADR; a spec só aponta
 - Os critérios vêm do "Aceite" dos requisitos em [`requisitos/funcionais.md`](../requisitos/funcionais.md), refinados se preciso.
 - Uma spec pequena é melhor que uma grande. Se passar de uns dez critérios, divida.
 - "Fora do escopo" é obrigatório; é o que impede o agente de expandir a entrega.
-- Toda spec cita os requisitos e os CBBs do KM que atende: é o rastreio CBB → requisito → funcionalidade → métrica do TCC. Desde 2026-10-31, a coluna CBBs do roadmap traz o KM em todas as linhas, inclusive as concluídas ([ADR-0030](../adr/0030-km-no-lugar-da-kam.md)); dentro das specs finalizadas e abandonadas fica o código da KAM, com a tradução em `.claude/skills/tcc-rag-fabrica/references/km-itcmf.md`, seção 5. "Avaliação" marca as specs do método, e "—", a entrega só de documentação.
+- Toda spec cita os requisitos e os CBBs do KM que atende: é o rastreio CBB → requisito → funcionalidade → métrica do TCC. Desde 2026-10-31, a coluna CBBs do roadmap traz o KM em todas as linhas, inclusive as concluídas ([ADR-0030](../adr/0030-km-no-lugar-da-kam.md)); dentro das specs finalizadas e abandonadas fica o código da KAM, com a tradução em `.claude/skills/tcc-rag-fabrica/references/kam-e-km.md`, seção 3. "Avaliação" marca as specs do método, e "—", a entrega só de documentação.
 
 ## Roadmap
 

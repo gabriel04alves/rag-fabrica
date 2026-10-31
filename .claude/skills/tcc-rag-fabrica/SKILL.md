@@ -33,7 +33,7 @@ Consolidado em 31/10/2026, depois do roadmap de 30/10 (segundo) e da troca da KA
 
 | Antes (até 25/10) | Agora |
 |---|---|
-| KAM do IT-CMF, 11 CBBs (A1–A3, B1–B4, C1–C4) | KM do IT-CMF, 10 CBBs (A1–A4, B1–B6). Desde 31/10, os documentos vivos e o código usam o KM; os registros históricos ficam com a KAM. Leia `references/km-itcmf.md`, seção 5 |
+| KAM do IT-CMF, 11 CBBs (A1–A3, B1–B4, C1–C4) | KM do IT-CMF, 10 CBBs (A1–A4, B1–B6). Desde 31/10, os documentos vivos e o código usam o KM; os registros históricos ficam com a KAM. Leia `references/kam-e-km.md` e `references/km-itcmf.md`, seção 5 |
 | "RAG, não agente": no máximo duas chamadas ao LLM | O RAG agêntico é o núcleo e a entrega; o modo simples é só o caminho de queda |
 | Ablação entre o modo simples e o agêntico (SPEC-037) | Abandonada em 30/10. A justificativa de desempenho vem da literatura (SPEC-047) |
 | Avaliação: Base, RAG, RAG sem A3, Cruzado, 3 rodadas cada | Base, RAG agêntico, agêntico sem A3, Cruzado; uma rodada completa e mais duas do agêntico e do sem A3 |
@@ -80,7 +80,8 @@ Gabriel tem pouco tempo diário e prazo curto. Comunique de forma direta, com ta
 
 | Precisa de | Leia |
 |---|---|
-| O IT-CMF e o KM, os 10 CBBs, o recorte, a transição no repositório (que arquivo fala KM, qual fala KAM), a tradução dos códigos, a lente de decisão, o que afirmar | `references/km-itcmf.md` |
+| O IT-CMF e o KM, os 10 CBBs, o recorte, a transição no repositório (que arquivo fala KM, qual fala KAM), a lente de decisão, o que afirmar | `references/km-itcmf.md` |
+| A diferença entre a KAM e o KM, por que o TCC trocou, a tabela lado a lado dos códigos, a armadilha dos códigos iguais e o reflexo da troca no repositório, na avaliação e no texto | `references/kam-e-km.md` |
 | Problema, pergunta de pesquisa, objetivos, DSR, fundamentação, memória organizacional, taxonomia A1–A5, levantamento dos repositórios | `references/contexto-academico.md` |
 | Os porquês da stack e da arquitetura, o fluxo agêntico, a ingestão em camadas, o índice | `references/arquitetura.md` (detalhes em `docs/arquitetura/`) |
 | RF01–RF19 e RNF01–RNF10 com o CBB do KM, o status e o critério de aceite | `references/requisitos.md` (vigentes em `docs/requisitos/`) |
@@ -109,7 +110,7 @@ Gabriel tem pouco tempo diário e prazo curto. Comunique de forma direta, com ta
 
 ## Manutenção desta skill
 
-Quando uma decisão mudar, atualize `references/decisoes.md` e o arquivo que ela afeta, e mude a data de consolidação. Quando o ADR-0030 for aceito, atualize a seção 5.1 de `references/km-itcmf.md`. Se o orientador mudar um encaixe, mude a tabela 5.3, a seção 4 e a coluna "CBB (KM)" dos documentos vivos. Depois de mexer em documento vivo, rode a conferência da seção 5.5.
+Quando uma decisão mudar, atualize `references/decisoes.md` e o arquivo que ela afeta, e mude a data de consolidação. Quando o ADR-0030 for aceito, atualize a seção 5.1 de `references/km-itcmf.md`. Se o orientador mudar um encaixe, mude a seção 3 de `references/kam-e-km.md`, a seção 4 de `references/km-itcmf.md` e a coluna "CBB (KM)" dos documentos vivos. Depois de mexer em documento vivo, rode a conferência da seção 5.5.
 
 Antes de fechar uma alteração, procure termos superados na skill. O comando abaixo deve achar só as menções históricas, nas tabelas de antes e agora e na tradução de códigos:
 

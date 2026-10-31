@@ -5,7 +5,7 @@ Como o modo agêntico responde, papel por papel, como está no código, e por qu
 - **O que é:** o modo multiagente do `responder` (`MODO_MULTIAGENTE=on`, padrão desde a SPEC-039). Um orquestrador planeja, especialistas por classe da taxonomia leem o índice, um compositor escreve a resposta e um verificador a confere. O modo simples, com uma busca e uma chamada, é só a queda (roadmap de 2026-10-30, segundo).
 - **Decisões:** [ADR-0025](../adr/0025-modo-multiagente-implementacao-propria.md) (implementação própria, teto de 9 chamadas) e [ADR-0026](../adr/0026-resposta-aberta-com-atribuicao-de-origem.md) (`[n]` e `[geral]`), os dois Propostos; [ADR-0018](../adr/0018-geracao-com-fallback-entre-provedores.md) e [ADR-0028](../adr/0028-cadeia-de-modelos-por-papel.md) (cadeia de modelos por papel), aceitos.
 - **Documentos vizinhos:** que modelo atende cada papel e o fluxograma com os modelos em uso estão em [`modelos.md`](modelos.md); a análise que escolheu o mapa, em [`analise-modelos.md`](analise-modelos.md); a arquitetura geral, em [`visao-geral.md`](visao-geral.md).
-- **CBBs:** os códigos são do KM do IT-CMF ([ADR-0030](../adr/0030-km-no-lugar-da-kam.md)). Nas specs finalizadas citadas aqui, os códigos são da KAM; a tradução está em `.claude/skills/tcc-rag-fabrica/references/km-itcmf.md`, seção 5.
+- **CBBs:** os códigos são do KM do IT-CMF ([ADR-0030](../adr/0030-km-no-lugar-da-kam.md)). Nas specs finalizadas citadas aqui, os códigos são da KAM; a tradução está em `.claude/skills/tcc-rag-fabrica/references/kam-e-km.md`, seção 3.
 - **Caminhos de arquivo:** relativos a `src/rag_fabrica/`. Conferidos no commit da SPEC-049; a SPEC-034 (revisão da arquitetura) pode movê-los.
 
 ## 1. Em uma página
