@@ -5,6 +5,7 @@ from datetime import datetime
 import streamlit as st
 
 from rag_fabrica.app import depurador, sessao
+from rag_fabrica.app.copiar import copiar_resposta
 from rag_fabrica.app.interface import (
     ESCOLHA,
     ESCOLHAS,
@@ -109,7 +110,8 @@ AVATAR = {PapelMensagem.USUARIO.value: ":material/person:", PapelMensagem.ASSIST
 
 
 def mostrar(
-    papel: str, texto: str, resposta: Resposta | None = None, feedback: Feedback | None = None
+    papel: str, texto: str, resposta: Resposta | None = None, feedback: Feedback | None = None,
+    *, chave: str = "mensagem",
 ) -> None:
     with st.chat_message(papel, avatar=AVATAR[papel]):
         if resposta and resposta.abstencao:
@@ -125,8 +127,15 @@ def mostrar(
                         st.caption("O modelo não citou trechos; estas são as fontes consultadas.")
                     st.markdown(fontes_em_markdown(resposta))
         # A abstenção também se avalia; as respostas de antes da SPEC-018 não têm consulta.
+        if papel == PapelMensagem.ASSISTENTE.value:
+            esquerda, direita = st.columns([1, 1], vertical_alignment="center")
+            with esquerda:
+                if resposta and resposta.consulta_id is not None:
+                    avaliacao(resposta.consulta_id, feedback)
+            with direita:
+                with st.container(horizontal=True, horizontal_alignment="right"):
+                    copiar_resposta(texto, key=f"copiar-{chave}")
         if resposta and resposta.consulta_id is not None:
-            avaliacao(resposta.consulta_id, feedback)
             # O rastro desta sessão, recolhido logo abaixo da resposta, só para admin (SPEC-039).
             if usuario.e_admin and (rastro := depurador.rastro(resposta.consulta_id)):
                 depurador.painel(rastro)
@@ -242,9 +251,12 @@ if conversa is not None:
             + ", ".join(r.nome_completo for r in conversa.repositorios)
         )
         votos = casos.feedback_da_conversa(usuario, conversa.id)
-        for mensagem in mensagens:
+        for posicao, mensagem in enumerate(mensagens):
             consulta_id = mensagem.resposta.consulta_id if mensagem.resposta else None
-            mostrar(mensagem.papel.value, mensagem.texto, mensagem.resposta, votos.get(consulta_id))
+            mostrar(
+                mensagem.papel.value, mensagem.texto, mensagem.resposta, votos.get(consulta_id),
+                chave=f"{conversa.id}-{posicao}",
+            )
     # Fora das colunas, a caixa fica presa ao pé da página.
     if pergunta := st.chat_input(**PERGUNTA):
         with principal:
