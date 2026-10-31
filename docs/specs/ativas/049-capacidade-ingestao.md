@@ -159,7 +159,7 @@ Cada tarefa é um commit. As tarefas 1 a 4 têm teste. A Parte B vem depois do c
 
 Parte A:
 
-- [ ] 1. Clone com `--no-checkout` e teste de captura igual com e sem checkout (`fix:`)
+- [x] 1. Clone com `--no-checkout` e teste de captura igual com e sem checkout (`fix:`)
 - [x] 2. Teto de tamanho na leitura dos blobs, passado pela composição, com teste de contagens iguais (`fix:`)
 - [x] 3. `RAG_EMBEDDER_THREADS` no embedder local, na composição e no `.env.example` (`feat:`)
 - [x] 4. Limites de CPU e memória no `compose.yaml`, com padrões provisórios (`feat:`)

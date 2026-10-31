@@ -307,3 +307,29 @@ def test_arquivo_no_teto_exato_ainda_e_lido(tmp_path, origem):
     tamanho = len((origem / "README.md").read_bytes())
     coletor = ColetorGit(tmp_path / "bruto", token=None, url_base=(tmp_path / "origem").as_uri(), tamanho_maximo=tamanho)
     assert "README.md" in {a.caminho for a in coletor.capturar(REPO).arquivos}
+
+
+def test_clone_novo_nao_faz_checkout_da_copia_de_trabalho(tmp_path, origem):
+    # Nada lê a cópia de trabalho: os arquivos saem das árvores dos ramos (SPEC-049).
+    _coletor(tmp_path).capturar(REPO)
+    clone = tmp_path / "bruto" / "fabrica-ifc" / "portal"
+    assert sorted(p.name for p in clone.iterdir()) == [".git"]
+
+
+def test_clone_antigo_com_checkout_continua_funcionando_com_a_mesma_captura(tmp_path, origem):
+    novo = _coletor(tmp_path).capturar(REPO)
+
+    antigo_raiz = tmp_path / "antigo"
+    destino = antigo_raiz / "bruto" / "fabrica-ifc" / "portal"
+    destino.parent.mkdir(parents=True)
+    _git(destino.parent, "clone", "-q", (tmp_path / "origem" / "fabrica-ifc" / "portal").as_uri(), "portal")
+    assert (destino / "README.md").exists()  # o clone antigo tem a cópia de trabalho
+    (origem / "NOVO.md").write_text("novo\n")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "novo")
+
+    antigo = ColetorGit(antigo_raiz / "bruto", token=None, url_base=(tmp_path / "origem").as_uri())
+    atualizado = antigo.capturar(REPO)
+    assert {a.caminho for a in atualizado.arquivos} == {a.caminho for a in novo.arquivos} | {"NOVO.md"}
+    sem_novo = [a for a in atualizado.arquivos if a.caminho != "NOVO.md"]
+    assert sem_novo == novo.arquivos

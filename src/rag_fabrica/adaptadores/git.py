@@ -1,7 +1,8 @@
 """Coletor por git: clone completo na camada bruta (ADR-0009, ADR-0011).
 
 O clone é completo, e não raso, porque a autoria (SPEC-008) lê o `git log`.
-Os arquivos saem da árvore de cada ramo do remoto, sem checkout (ADR-0017).
+Os arquivos saem da árvore de cada ramo do remoto, sem checkout (ADR-0017), e o clone novo
+nem cria a cópia de trabalho: só o `.git` fica em disco (SPEC-049).
 Com `tamanho_maximo`, o blob maior que ele não é lido: a RAM do worker não cresce
 com datasets e binários commitados, que a seleção descartaria depois (SPEC-049).
 """
@@ -74,7 +75,8 @@ class ColetorGit:
         else:
             destino.parent.mkdir(parents=True, exist_ok=True)
             url = f"{self._url_base}/{repositorio.nome_completo}"
-            self._git(destino.parent, "clone", "--quiet", url, destino.name)
+            # Sem checkout: nada lê a cópia de trabalho (54% da camada bruta, SPEC-049).
+            self._git(destino.parent, "clone", "--no-checkout", "--quiet", url, destino.name)
             self._exigir_commits(destino)
         ramos = self._ramos(destino)
         padrao = next(r for r in ramos if r.padrao)
