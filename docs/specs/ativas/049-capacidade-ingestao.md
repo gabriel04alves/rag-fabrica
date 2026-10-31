@@ -161,7 +161,7 @@ Parte A:
 
 - [ ] 1. Clone com `--no-checkout` e teste de captura igual com e sem checkout (`fix:`)
 - [ ] 2. Teto de tamanho na leitura dos blobs, passado pela composição, com teste de contagens iguais (`fix:`)
-- [ ] 3. `RAG_EMBEDDER_THREADS` no embedder local, na composição e no `.env.example` (`feat:`)
+- [x] 3. `RAG_EMBEDDER_THREADS` no embedder local, na composição e no `.env.example` (`feat:`)
 - [ ] 4. Limites de CPU e memória no `compose.yaml`, com padrões provisórios (`feat:`)
 - [ ] 5. Passo manual do OOM no Compose: job em erro com motivo, app de pé (`docs/testes-manuais/049-capacidade.md`)
 - [ ] 6. Estimativa nos 46, disco dos clones e escolha dos grandes; padrões dos limites ajustados pelas medidas

@@ -123,6 +123,7 @@ CHAVES = (
     "RAG_INGESTOES_SIMULTANEAS",
     "RAG_FILA_MAXIMA",
     "RAG_WORKER_MEMORIA_MAX_MB",
+    "RAG_EMBEDDER_THREADS",
     "MODO_MULTIAGENTE",
     "RAG_MODELO_LEVE",
     "RAG_MODELO_MEDIO",
@@ -227,6 +228,8 @@ class Configuracao:
     ingestoes_simultaneas: int = 1
     fila_maxima: int = 60
     worker_memoria_max_mb: int | None = None
+    # Threads do PyTorch no embedder local; sem valor, o padrão dele (um por núcleo) (SPEC-049).
+    embedder_threads: int | None = None
 
 
 @dataclass(frozen=True)
@@ -354,6 +357,7 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
         ingestoes_simultaneas=_inteiro_positivo(valores, "RAG_INGESTOES_SIMULTANEAS", 1),
         fila_maxima=_inteiro_positivo(valores, "RAG_FILA_MAXIMA", 60),
         worker_memoria_max_mb=_inteiro_positivo(valores, "RAG_WORKER_MEMORIA_MAX_MB", None),
+        embedder_threads=_inteiro_positivo(valores, "RAG_EMBEDDER_THREADS", None),
     )
 
 
@@ -482,7 +486,7 @@ def _embedder(config: Configuracao) -> Embedder:
         return EmbedderGemini(cliente_gemini(config.gemini_api_key))
     classe = EmbedderHarrier if config.embedder is TipoEmbedder.HARRIER else EmbedderEmbeddingGemma
     modelo, revisao, dimensao = MODELOS_LOCAIS[classe]
-    return classe(modelo, revisao, dimensao)
+    return classe(modelo, revisao, dimensao, threads=config.embedder_threads)
 
 
 def montar_worker(config: Configuracao) -> ServicosWorker:

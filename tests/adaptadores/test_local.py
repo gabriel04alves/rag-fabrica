@@ -81,6 +81,18 @@ def test_gemma_carrega_so_o_nucleo_de_texto_na_revisao_fixa_em_cpu_e_fp32():
     assert carga["precisao"] == "float32"
 
 
+def test_threads_vao_para_a_carga_do_modelo():
+    fabrica = FabricaFalsa(768)
+    _gemma(fabrica, threads=3).embeddar_consulta("a")
+    assert fabrica.cargas[0]["threads"] == 3
+
+
+def test_sem_threads_a_carga_deixa_o_padrao_do_pytorch():
+    fabrica = FabricaFalsa(768)
+    _gemma(fabrica).embeddar_consulta("a")
+    assert fabrica.cargas[0]["threads"] is None
+
+
 def test_gemma_usa_os_prompts_de_consulta_e_de_documento():
     fabrica = FabricaFalsa(768)
     embedder = _gemma(fabrica)

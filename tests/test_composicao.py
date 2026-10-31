@@ -523,6 +523,24 @@ def test_travas_invalidas_sao_recusadas_com_a_variavel_no_erro(tmp_path, variave
         _config_embedder(tmp_path, f"{variavel}={valor}\n")
 
 
+def test_threads_do_embedder_vem_do_env_e_chegam_ao_embedder_local(tmp_path):
+    assert _config_embedder(tmp_path).embedder_threads is None
+    config = _config_embedder(tmp_path, "RAG_EMBEDDER_THREADS=3\n")
+    assert config.embedder_threads == 3
+    assert composicao._embedder(config)._threads == 3
+
+
+@pytest.mark.parametrize("valor", ["0", "-1", "todas", "1.5"])
+def test_threads_invalidas_sao_recusadas_com_a_variavel_no_erro(tmp_path, valor):
+    with pytest.raises(composicao.ConfiguracaoInvalida, match="RAG_EMBEDDER_THREADS"):
+        _config_embedder(tmp_path, f"RAG_EMBEDDER_THREADS={valor}\n")
+
+
+def test_threads_do_conteiner_chegam_pelo_ambiente_do_processo(tmp_path, monkeypatch):
+    monkeypatch.setenv("RAG_EMBEDDER_THREADS", "2")
+    assert _config_embedder(tmp_path).embedder_threads == 2
+
+
 def test_fila_montada_respeita_os_limites(tmp_path):
     config = _config_embedder(tmp_path, f"RAG_DIR_DADOS={tmp_path}/d\nRAG_FILA_MAXIMA=1\n")
     fila = composicao._fila(config)
