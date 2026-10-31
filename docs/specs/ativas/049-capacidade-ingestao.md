@@ -69,6 +69,13 @@ Parte B:
 - [ ] O `compose.yaml` limita CPU e memória do worker e do app por variáveis com padrão (`RAG_WORKER_CPUS`, `RAG_WORKER_MEMORIA`, `RAG_APP_CPUS`, `RAG_APP_MEMORIA`), e o worker recebe as threads iguais às CPUs. `docker compose config` mostra os limites.
 - [ ] Com o worker morto por falta de memória, o job termina em erro com motivo, não fica em execução (RNF02): conferido no Compose com um limite baixo de propósito, e o app continua respondendo.
 
+### Parte A: limites da fila e visibilidade (pedido do humano no `/implementar` de 2026-10-31)
+
+- [ ] No máximo `RAG_INGESTOES_SIMULTANEAS` jobs executam ao mesmo tempo (padrão 1), mesmo com mais de um worker: a vaga é reservada no mesmo `UPDATE` que reserva o job (teste no SQLite e no fake).
+- [ ] A fila recusa pedidos acima de `RAG_FILA_MAXIMA` jobs pendentes ou em execução (padrão 60), com `FilaCheia`; a interface, a agenda e os botões tratam a recusa como pedido pulado, não como falha.
+- [ ] O worker grava a RAM do processo em cada progresso e, acima de `RAG_WORKER_MEMORIA_MAX_MB`, para o job com erro legível (variável, valor, etapa e o que fazer), antes do OOM do kernel.
+- [ ] Admin › Repositórios mostra, ao vivo (5 s): fila (pendentes, em execução e o limite), a RAM do worker contra o teto, cada job em execução com etapa, textos, tempo e RAM, o aviso de "sem sinal" quando um job em execução não grava progresso há mais de 5 min, e as falhas recentes com a mensagem inteira (inclusive memória e OOM).
+
 ### Parte A: armazenamento e capacidade (medida)
 
 - [ ] Uma tabela traz, para os 46 repositórios, os textos a embeddar (`rag-worker ingerir --estimar`), com e sem o limite de ramos, e o disco do clone (`.git` e checkout).
@@ -162,6 +169,10 @@ Parte A:
 - [ ] 8. `docs/arquitetura/capacidade.md`
 - [ ] 9. `docs/processo/operacao-servidor.md`, com links no `README.md` e no `AGENTS.md`
 - [ ] 10. Pendências e aprendizados da Parte A
+- [x] 16. Limite de execuções simultâneas e de tamanho da fila, RAM do worker no progresso e teto de memória que para o job com erro legível (`feat:`; pedido do humano, feita antes da 1)
+- [ ] 17. Caso de uso `EstadoDaIngestao` (fila, jobs em execução, sem sinal, falhas recentes) para o painel (`feat:`)
+- [ ] 18. Admin › Repositórios reorganizada: painel de ingestão ao vivo no topo, ações, tabela, detalhe e histórico (`feat:`)
+- [ ] 19. Pedido de inventário e de ingestão tratam `FilaCheia` na interface e na agenda (`fix:`)
 
 Parte B (commits `docs:`):
 
@@ -183,5 +194,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 - Criada no roadmap de 2026-10-30 (segundo). Cabe enquanto o humano monta o golden (SPEC-004).
 - **`/plano` de 2026-10-31, pedido do humano:** a SPEC-047 foi absorvida aqui como Parte B ("junta num documento só"), e o arquivo dela foi para `abandonadas/` com a nota. A entrega vem antes da SPEC-048 e ganhou sentido mais largo: além de medir, pôr travas de recursos, explicar o armazenamento, documentar o Docker, planejar os recursos mínimos do servidor e rever a documentação. Por isso o Tipo passou de `test` para `feat`, e a Natureza no roadmap, de M para F2 (não muda as respostas avaliadas). A medida do Painel feita à mão pelo humano (job 13) entra como primeira medida.
+- **`/implementar` de 2026-10-31, pedido do humano:** foco em limitar ingestões simultâneas e o crescimento da fila, ver na interface, em tempo de execução, travas por memória e erros, e reorganizar o painel de ingestão. Entraram os critérios "limites da fila e visibilidade" e as tarefas 16 a 19, executadas antes das 1 a 4. O limite de execuções fica no `UPDATE` da fila (atômico, vale para mais de um worker) e o de tamanho no `INSERT`, sem tabela nem migração nova. O teto de memória é um teto "suave" do próprio worker (confere a cada etapa e lote embeddado); o `mem_limit` do Compose (tarefa 4) continua sendo a trava dura. Sem ADR: não muda stack, índice nem portas além de `Fila.contar` e do parâmetro de construtor da fila.
+- **Limitações que ficam, a declarar no guia:** (1) `rag-worker ingerir` direto na CLI não passa pela fila e, por isso, não conta no limite de simultâneas nem tem o teto de memória; (2) o `recuperar_interrompidos` do início do worker marca como erro todo job em execução, o que mata o job de um segundo worker em pé; com `RAG_INGESTOES_SIMULTANEAS` maior que 1 e vários workers isso precisa de batimento por worker, sugestão para depois da avaliação; (3) os jobs de documento e de inventário contam no limite da fila, mas a página de Documentos não trata `FilaCheia`.
 - Critérios ajustados no `/plano`: a latência só no modo agêntico (o simples é só a queda desde 2026-10-30); a sincronização mede o caso sem mudanças, que é o custo diário, porque o token é somente leitura e não há como criar um commit para a medida.
 - Rende para o texto: a viabilidade operacional do artefato (RNF07), a justificativa da collection por repositório (ADR-0003) e do limite de ramos pela poupança medida (pendência "Limite de 5 ramos e relatório da rodada"), o custo de manter a memória organizacional atualizada (KM B2) e, da Parte B, a base do Cap. 4 (papéis, escolhas finas, rastreio CBB → métrica, delimitações e trabalhos futuros).

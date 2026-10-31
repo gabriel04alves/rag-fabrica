@@ -9,7 +9,7 @@ from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.jobs import SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
 from rag_fabrica.cli import worker
-from rag_fabrica.dominio import AgendaSincronizacao, StatusJob
+from rag_fabrica.dominio import AgendaSincronizacao, Papel, StatusJob, Usuario
 from tests import fakes
 
 
@@ -228,3 +228,43 @@ def test_falha_da_agenda_nao_derruba_o_worker(monkeypatch, capsys):
     monkeypatch.setattr(worker, "montar_worker", lambda _: servicos)
     assert worker.main(["executar", "--uma-vez"]) == 0
     assert "agenda de sincronização falhou: banco travado" in capsys.readouterr().err
+
+
+def _executar_com_memoria(leituras, maximo):
+    """Um worker cujo leitor de RAM devolve `leituras` em ordem; o último valor se repete."""
+    fila = fakes.FilaFalsa()
+    ingerir = _ingerir({f"a{i}.py": f"x = {i}\n" * 30 for i in range(5)})
+    catalogo = fakes.CatalogoFalso()
+    valores = iter(leituras)
+    ultimo = [leituras[0]]
+
+    def memoria():
+        ultimo[0] = next(valores, ultimo[0])
+        return ultimo[0]
+
+    executar = ExecutarProximoJob(
+        fila, fakes.RelogioFalso(), lambda org: {}, ingerir, catalogo,
+        RemoverRepositorio(fakes.IndiceFalso(), catalogo),
+        memoria_mb=memoria, memoria_maxima_mb=maximo,
+    )
+    SolicitarIngestao(fila, fakes.RelogioFalso(), catalogo)(Usuario("admin", Papel.ADMIN), [fakes.REPO])
+    return executar()
+
+
+def test_progresso_do_job_carrega_a_memoria_do_worker():
+    job = _executar_com_memoria([1200], maximo=None)
+    assert job.status is StatusJob.CONCLUIDO
+    assert job.progresso.memoria_mb == 1200
+
+
+def test_job_para_com_erro_legivel_acima_do_teto_de_memoria():
+    job = _executar_com_memoria([1200, 4800], maximo=4000)
+    assert job.status is StatusJob.ERRO
+    assert "4800 MB" in job.erro and "4000 MB" in job.erro
+    assert "RAG_WORKER_MEMORIA_MAX_MB" in job.erro
+    assert job.progresso.memoria_mb == 4800  # a página mostra o pico que parou o job
+
+
+def test_sem_teto_a_memoria_so_e_registrada():
+    job = _executar_com_memoria([9000], maximo=None)
+    assert job.status is StatusJob.CONCLUIDO

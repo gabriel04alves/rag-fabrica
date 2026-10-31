@@ -3,11 +3,13 @@
 import hashlib
 import math
 import re
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
 
 from rag_fabrica.dominio import (
+    FilaCheia,
     AgendaSincronizacao,
     Arquivo,
     Captura,
@@ -394,15 +396,25 @@ class HistoricoFalso:
 
 
 class FilaFalsa:
-    def __init__(self):
+    def __init__(self, max_executando: int = 1, limite_ativos: int | None = None):
         self.jobs: dict[int, Job] = {}
+        self._max_executando = max_executando
+        self._limite_ativos = limite_ativos
+
+    def contar(self) -> dict[StatusJob, int]:
+        contagem = Counter(j.status for j in self.jobs.values() if j.ativo)
+        return dict(contagem)
 
     def enfileirar(self, tipo, parametros, solicitado_por, criado_em) -> Job:
+        if self._limite_ativos is not None and sum(j.ativo for j in self.jobs.values()) >= self._limite_ativos:
+            raise FilaCheia(f"A fila já tem {self._limite_ativos} jobs pendentes ou em execução")
         job = Job(len(self.jobs) + 1, tipo, dict(parametros), StatusJob.PENDENTE, solicitado_por, criado_em)
         self.jobs[job.id] = job
         return job
 
     def proximo(self, iniciado_em) -> Job | None:
+        if self.contar().get(StatusJob.EXECUTANDO, 0) >= self._max_executando:
+            return None
         for job in sorted(self.jobs.values(), key=lambda j: j.id):
             if job.status is StatusJob.PENDENTE:
                 self.jobs[job.id] = replace(job, status=StatusJob.EXECUTANDO, iniciado_em=iniciado_em)

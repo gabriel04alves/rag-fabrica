@@ -46,6 +46,7 @@ from rag_fabrica.dominio import (
     VersaoDocumento,
     UsuarioCadastrado,
     Visibilidade,
+    StatusJob,
 )
 from rag_fabrica.dominio.depuracao import EventoDepuracao
 
@@ -343,7 +344,7 @@ class Fila(Protocol):
     ) -> Job: ...
 
     def proximo(self, iniciado_em: datetime) -> Job | None:
-        """Reserva o job pendente mais antigo, ou `None` se a fila está vazia."""
+        """Reserva o job pendente mais antigo, ou `None` se a fila está vazia ou o limite de execuções simultâneas foi atingido."""
         ...
 
     def concluir(self, job_id: int, resultado: dict[str, Any], concluido_em: datetime) -> None: ...
@@ -359,6 +360,10 @@ class Fila(Protocol):
 
     def interromper_executando(self, concluido_em: datetime) -> int:
         """Marca como erro os jobs que ficaram em execução; devolve quantos."""
+        ...
+
+    def contar(self) -> dict[StatusJob, int]:
+        """Quantos jobs estão pendentes e quantos em execução; o status sem job não aparece."""
         ...
 
     def obter(self, job_id: int) -> Job: ...

@@ -2,7 +2,7 @@
 
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Any
 
@@ -99,6 +99,7 @@ class ProgressoIngestao:
     ramos: int | None = None  # conhecido depois da leitura dos ramos
     textos_embeddados: int = 0
     textos_total: int | None = None  # conhecido depois dos chunks
+    memoria_mb: int | None = None  # RAM do worker neste instante (SPEC-049)
 
     @property
     def fracao(self) -> float | None:
@@ -144,6 +145,15 @@ class Job:
         """Ainda na fila ou em execução."""
         return self.status in (StatusJob.PENDENTE, StatusJob.EXECUTANDO)
 
+    def sem_sinal(self, agora: datetime) -> timedelta | None:
+        """Há quanto tempo um job em execução não dá sinal, se passou de `SEM_SINAL`."""
+        if self.status is not StatusJob.EXECUTANDO:
+            return None
+        ultimo = self.progresso_em or self.iniciado_em
+        if ultimo is None or agora - ultimo < SEM_SINAL:
+            return None
+        return agora - ultimo
+
 
 @dataclass(frozen=True)
 class EstadoRepositorio:
@@ -169,4 +179,17 @@ class RepositorioPausado(Exception):
 
 
 class RepositorioOcupado(Exception):
-    """O repositório já tem um job pendente ou em execução."""
+    """O pedido não pode entrar: o repositório já tem um job ativo, ou a fila está cheia."""
+
+
+class FilaCheia(RepositorioOcupado):
+    """A fila já tem o máximo de jobs pendentes e em execução (`RAG_FILA_MAXIMA`, SPEC-049)."""
+
+
+class MemoriaExcedida(RuntimeError):
+    """O worker passou do teto de memória e parou o job antes do kernel matá-lo (SPEC-049)."""
+
+
+# Um job em execução sem progresso há mais que isto é suspeito: o worker pode ter
+# morrido por falta de memória. A página avisa; só o reinício do worker o encerra.
+SEM_SINAL = timedelta(minutes=5)

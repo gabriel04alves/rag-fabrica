@@ -18,6 +18,7 @@ from rag_fabrica.dominio import (
     AgendaSincronizacao,
     Atividade,
     Chunk,
+    FilaCheia,
     ClasseAtivo,
     ClasseRamo,
     Consentimento,
@@ -639,7 +640,19 @@ class UsuariosSqlite(_Banco):
 
 
 class FilaSqlite(_Banco):
-    """A tabela `jobs`: a interface enfileira, o worker reserva e executa (RF02)."""
+    """A tabela `jobs`: a interface enfileira, o worker reserva e executa (RF02).
+
+    Duas travas (SPEC-049), ambas atômicas no próprio comando SQL: no máximo `max_executando`
+    jobs em execução ao mesmo tempo, mesmo com mais de um worker, e no máximo `limite_ativos`
+    jobs pendentes ou em execução, para a fila não crescer sem teto.
+    """
+
+    def __init__(self, caminho: Path, max_executando: int = 1, limite_ativos: int | None = None):
+        super().__init__(caminho)
+        if max_executando < 1 or (limite_ativos is not None and limite_ativos < 1):
+            raise ValueError("Os limites da fila precisam ser inteiros maiores que zero")
+        self._max_executando = max_executando
+        self._limite_ativos = limite_ativos
 
     def enfileirar(
         self, tipo: TipoJob, parametros: dict[str, Any], solicitado_por: str, criado_em: datetime
@@ -648,25 +661,47 @@ class FilaSqlite(_Banco):
             linha = conexao.execute(
                 """
                 INSERT INTO jobs (tipo, parametros, status, solicitado_por, criado_em)
-                VALUES (?, ?, ?, ?, ?) RETURNING *
+                SELECT ?, ?, ?, ?, ?
+                WHERE ? IS NULL OR (SELECT COUNT(*) FROM jobs WHERE status IN (?, ?)) < ?
+                RETURNING *
                 """,
                 (tipo.value, json.dumps(parametros), StatusJob.PENDENTE.value,
-                 solicitado_por, criado_em.isoformat()),
+                 solicitado_por, criado_em.isoformat(),
+                 self._limite_ativos, StatusJob.PENDENTE.value, StatusJob.EXECUTANDO.value,
+                 self._limite_ativos),
             ).fetchone()
+        if linha is None:
+            raise FilaCheia(
+                f"A fila já tem {self._limite_ativos} jobs pendentes ou em execução (RAG_FILA_MAXIMA); "
+                "espere o worker esvaziá-la"
+            )
         return self._job(linha)
 
     def proximo(self, iniciado_em: datetime) -> Job | None:
-        """Reserva o job pendente mais antigo. Um só UPDATE, então dois workers não pegam o mesmo."""
+        """Reserva o job pendente mais antigo, se há vaga de execução.
+
+        Um só UPDATE, então dois workers não pegam o mesmo job nem passam do limite.
+        """
         with closing(self._conectar()) as conexao, conexao:
             linha = conexao.execute(
                 """
                 UPDATE jobs SET status = ?, iniciado_em = ?
                 WHERE id = (SELECT id FROM jobs WHERE status = ? ORDER BY id LIMIT 1)
+                  AND (SELECT COUNT(*) FROM jobs WHERE status = ?) < ?
                 RETURNING *
                 """,
-                (StatusJob.EXECUTANDO.value, iniciado_em.isoformat(), StatusJob.PENDENTE.value),
+                (StatusJob.EXECUTANDO.value, iniciado_em.isoformat(), StatusJob.PENDENTE.value,
+                 StatusJob.EXECUTANDO.value, self._max_executando),
             ).fetchone()
         return self._job(linha) if linha else None
+
+    def contar(self) -> dict[StatusJob, int]:
+        with closing(self._conectar()) as conexao:
+            linhas = conexao.execute(
+                "SELECT status, COUNT(*) AS n FROM jobs WHERE status IN (?, ?) GROUP BY status",
+                (StatusJob.PENDENTE.value, StatusJob.EXECUTANDO.value),
+            ).fetchall()
+        return {StatusJob(l["status"]): l["n"] for l in linhas}
 
     def concluir(self, job_id: int, resultado: dict[str, Any], concluido_em: datetime) -> None:
         self._encerrar(job_id, StatusJob.CONCLUIDO, concluido_em, resultado=json.dumps(resultado))
@@ -768,6 +803,7 @@ def _progresso_json(progresso: ProgressoIngestao) -> dict[str, Any]:
         "ramos": progresso.ramos,
         "textos_embeddados": progresso.textos_embeddados,
         "textos_total": progresso.textos_total,
+        "memoria_mb": progresso.memoria_mb,
     }
 
 
@@ -780,6 +816,7 @@ def _progresso(bruto: str | None) -> ProgressoIngestao | None:
         ramos=dados["ramos"],
         textos_embeddados=dados["textos_embeddados"],
         textos_total=dados["textos_total"],
+        memoria_mb=dados.get("memoria_mb"),  # jobs gravados antes da SPEC-049 não têm
     )
 
 
