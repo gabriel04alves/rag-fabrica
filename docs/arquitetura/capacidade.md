@@ -97,9 +97,62 @@ Os maiores em disco são outros: `fabricaWeather` (140 MB, 56 textos), `fabricaH
 | `fabricaWeather` (três arquivos de 60 MB em texto) | 563 MB | 137 MB (−76%) | 8, 56, 56 nos dois |
 | `fabriCatraca_backEnd` (controle, sem blob grande) | 153 MB | 152 MB | 462, 1.684, 1.612 nos dois |
 
-A `Captura` fica viva durante todo o embedding, então a economia de cerca de 426 MB no `fabricaWeather` vale também na ingestão real, em cima dos cerca de 2,1 GB do embedder. O mesmo comando, `rag-worker ingerir ... --estimar --reprocessar` com o código antigo, foi rodado por `PYTHONPATH` apontando para uma worktree do commit anterior. Sobre o disco do `fabricaWeather`: a pasta tem 140 MB e o `.git` 18 MB, então cerca de 122 MB são a cópia de trabalho que o `--no-checkout` (tarefa 1) deixa de criar.
+Esta é a economia do preparo, sem o modelo. Na ingestão completa ela encolhe para 147 MB, porque o modelo domina o pico (veja a seção das medidas da tarefa 7); a economia grande que sobra é a do disco. O mesmo comando, `rag-worker ingerir ... --estimar --reprocessar` com o código antigo, foi rodado por `PYTHONPATH` apontando para uma worktree do commit anterior. Sobre o disco do `fabricaWeather`: a pasta tem 140 MB e o `.git` 18 MB, então cerca de 122 MB são a cópia de trabalho que o `--no-checkout` (tarefa 1) deixa de criar.
 
-**Projeção do tempo da ingestão inicial** (**estimativa**): 22.256 textos a 1,2 a 1,8 por segundo, em 8 núcleos, dão de 3 h 26 min a 5 h 9 min para os 43 repositórios com conteúdo, sem contar a espera dos limites da API do GitHub.
+**Projeção do tempo da ingestão inicial** (**estimativa**): 22.256 textos a 1,2 a 1,8 por segundo, em 8 núcleos, dariam de 3 h 26 min a 5 h 9 min. A vazão medida na tarefa 7 com 4 threads, no padrão do Compose, é de 1,0 texto por segundo, o que dá cerca de **6 h 13 min** para os 43 repositórios com conteúdo, sem contar a espera dos limites da API do GitHub. O Chroma chega a cerca de 0,55 GB (23,6 KB por chunk).
+
+## Medidas da ingestão e da resposta (tarefa 7)
+
+Medidas em 2026-10-31, no notebook de referência (8 núcleos, 7,5 GB de RAM; o Airflow e o Postgres foram parados para liberar a RAM), no Compose, num projeto isolado (`-p rag-med`, volumes novos, pesos copiados do volume `modelos`) para não escrever no índice real. Limites do worker: 4 CPUs, 3.000 MiB de memória e de swap, `RAG_EMBEDDER_THREADS=4`. Cada ingestão é `rag-worker ingerir fabricadesoftware-ifc/<repo>` dentro do contêiner, com a hora em cada linha de progresso e o pico de RSS lido de `resource.getrusage(RUSAGE_SELF).ru_maxrss` ao final. O `memory.peak` do cgroup não serve: ele soma o cache de página (clone e pesos) e bateu no limite de 3.000 MiB sem que o processo usasse tudo isso.
+
+### Tempo por etapa e pico de RAM
+
+| Etapa | `fabricaWeather` antes | `fabricaWeather` depois | `fabriCatraca_backEnd` depois |
+| --- | --- | --- | --- |
+| Partida do contêiner e imports | 2,3 s | 2,3 s | 2,9 s |
+| Issues e PRs | 1,0 s | 1,1 s | 1,5 s |
+| Ramos (clone ou fetch e árvores) | 14,4 s | 15,2 s | 2,6 s |
+| Commits e autores | 0,5 s | 0,6 s | 0,5 s |
+| Ativos e chunks | 0,2 s | 0,02 s | 1,1 s |
+| Embedding (inclui a carga do modelo) | 53,0 s | 49,5 s | 1.620 s (27 min) |
+| Gravação no índice | 0,2 s | 0,15 s | 1,6 s |
+| **Total** | **73,2 s** | **70,6 s** | **1.632 s (27 min 12 s)** |
+| Textos embeddados | 56 | 56 | 1.612 (1.684 chunks) |
+| Vazão do embedding | n/a (carga do modelo domina) | n/a | **1,0 texto por segundo** (4 threads) |
+| **Pico de RSS do worker** | **2.522 MB** | **2.375 MB** | **2.857 MB (2.790 MiB)** |
+| Camada bruta no volume | 139,8 MB | 17,9 MB | 19,8 MB |
+| Chroma no volume | 1,5 MB | 1,5 MB | 39,8 MB (23,6 KB por chunk) |
+
+"Antes" é o commit `0d9db63` (sem o teto de blob nem o `--no-checkout`), construído como imagem à parte com os mesmos limites; "depois" é o `bd2e358`. Leitura:
+
+- O teto de blob e o `--no-checkout` mexem pouco no tempo (−2,6 s) e pouco no pico de RAM da ingestão completa (−147 MB, −6%): o modelo, com cerca de 2 GB, domina o pico, e os blobs grandes já foram descartados antes do embedding. A economia grande está no preparo (563 para 137 MB, medida acima) e no disco: a camada bruta do `fabricaWeather` caiu de 139,8 MB para 17,9 MB (−87%).
+- O pico do `fabriCatraca_backEnd`, o repositório com mais textos entre os 46, foi de 2.790 MiB: fica 710 MiB (20%) abaixo do `mem_limit` de 3.500 MiB e 210 MiB abaixo do teto suave de 3.000 MB. Os padrões do Compose (worker 3.500 MiB, app 2.500 MiB) se confirmam; o teto suave tem pouca folga sobre o maior pico medido, o que é o risco R4.
+- A vazão com 4 threads é de 1,0 texto por segundo, abaixo dos 1,2 a 1,8 medidos com 8 núcleos.
+
+### Sincronização sem mudanças (custo diário, RF03)
+
+`rag-worker ingerir` de novo sobre um repositório já indexado, sem commit novo: não carrega o modelo, não embedda nada e só relê a collection.
+
+| Repositório | Tempo | Pico de RSS | Textos embeddados |
+| --- | --- | --- | --- |
+| `fabricaWeather` | 4,8 s | 147 MB | 0 |
+| `fabriCatraca_backEnd` | 6,9 s | 215 MB | 0 |
+
+Para os 43 repositórios com conteúdo, cerca de 6 s cada dão perto de 4 a 5 minutos por rodada diária. A medida com commit novo não foi feita: o token é somente leitura, e não havia como criar um commit para a medida.
+
+### Latência e RAM do app
+
+Cinco perguntas sobre o `fabriCatraca_backEnd`, no modo agêntico, feitas pelo mesmo `Perguntar` do chat (um script em Python dentro do contêiner `app`, com 2 CPUs e limite de 2.500 MiB), sobre o índice acima. Latências lidas de `consultas` e `consultas_etapas`:
+
+| Pergunta | Latência | Fontes | Veredito |
+| --- | --- | --- | --- |
+| Para que serve o projeto e quais tecnologias usa? | 57,8 s | 6 | aprovada |
+| Como instalo e rodo localmente? | 98,2 s | 1 | corrigida |
+| Como é feita a integração com a catraca e onde está no código? | 86,3 s | 13 | aprovada |
+| Por que a integração foi feita desse jeito? | 35,1 s | 15 | não verificada |
+| Quem trabalhou mais neste repositório? | 11,4 s | 1 | aprovada |
+
+Mediana de 57,8 s, máximo de 98,2 s. Média por papel, em todas as chamadas: compositor 48,9 s (5 chamadas, `gemini-3.6-flash`), verificador 3,4 s, código e documentação 2,0 s, orquestrador 0,7 s, reescrita 0,6 s. O tempo é do compositor, o LLM remoto de resposta final, e não do servidor. Na pergunta 4 o verificador devolveu um JSON com escape inválido (`Invalid \uXXXX escape`), a etapa ficou `invalida` e a resposta saiu como não verificada. Pico de RSS do app (embedder da pergunta, índice e o script): **2.170 MB**, com 2.500 MiB de limite. O primeiro pedido paga a carga do modelo no processo.
 
 ## Comportamento em diferentes infraestruturas
 
