@@ -157,3 +157,72 @@ O TCC não compara o modo agêntico com o simples (a SPEC-037 foi abandonada no 
 | Texto de terceiros no contexto pode virar instrução (injeção indireta) | Contexto como dado | Greshake et al. (2023), *Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection* | A conferir |
 | Dividir os agentes pelo tipo de conhecimento melhora a recuperação em memória organizacional | Especialistas por classe | Procurar referência. O argumento do texto é o constructo (classes A1 a A5) e o KM B3, não um ganho medido | Procurar referência |
 | Avaliar RAG com fidelidade e correção sem rótulo humano em toda resposta | Avaliação (SPEC-011) | Es et al. (2024), RAGAS | Já usada no TCC, sem chave no `.bib` |
+
+## 7. Rastreio CBB do KM → requisito → funcionalidade → métrica
+
+É o método do TCC (objetivo 2): todo CBB implementado chega a uma métrica medida na avaliação. A coluna "na KAM" serve para ler as specs finalizadas e para a coluna discreta do texto. Os encaixes marcados "a conferir" estão com o orientador ([ADR-0030](../adr/0030-km-no-lugar-da-kam.md)).
+
+| CBB (KM) | Na KAM | Requisitos | Funcionalidade | Métrica | Spec que mede |
+| --- | --- | --- | --- | --- | --- |
+| B2 Descoberta e captura | C1 | RF01, RF02, RF03, RF04 | Inventário da organização; ingestão de código, docs, issues, PRs e commits dos ramos do índice; sincronização incremental e agendada; upload de documentos | Ativos capturados por classe e por repositório, arquivos separados de versões, e ramos | [SPEC-012](../specs/backlog/012-metricas-cbb.md) |
+| B3 Organização, classificação e acesso | B3, C2 | RF15, RF01; RF11 na permissão por projeto (a conferir) | Classe da taxonomia em todo ativo; metadados (classe, ramo, SHA, autoria); uma collection por repositório; segregação e permissão por projeto | Acurácia da classificação numa amostra; abstenção na configuração Cruzado; recall do HNSW (opcional) | [SPEC-012](../specs/backlog/012-metricas-cbb.md), [SPEC-010](../specs/backlog/010-modo-avaliacao.md) |
+| B5 Compartilhamento | B2 | RF06, RF07, RF08, RF12, RF14 | O chat agêntico com citação, `[geral]`, abstenção, diagramas, ramo nomeado e histórico | Recall@k e MRR; abstenção correta; fidelidade e correção factual | [SPEC-031](../specs/backlog/031-metricas-recuperacao.md), [SPEC-011](../specs/backlog/011-metricas-juiz.md) |
+| A2 Relacionamentos (a conferir) | B4 | RF13 | Autoria pelo handle; "quem sabe sobre X"; especialista de autoria; sugestão de quem trabalhou perto na abstenção | Cobertura de proveniência; acerto nas perguntas de autoria do golden | [SPEC-012](../specs/backlog/012-metricas-cbb.md) |
+| B4 Análise do conhecimento (a conferir) | C4 | RF16, RF17 | Registro de toda consulta e de cada etapa; painel de uso; votos; consultas sem resposta | Classes recuperadas e agentes acionados por categoria do golden; taxa de votos positivos | [SPEC-012](../specs/backlog/012-metricas-cbb.md) |
+| A4 Ferramentas e tecnologias | C3, Suporte | RF09, RF10, RF11, RF18; RNF02, RNF07 | Login e papéis; perfis versionados; política de resposta; mapa de modelos por papel; embedder local; filtro de segredos; Docker Compose com travas de recursos | Custo por pergunta, latência e reprodutibilidade da rodada; capacidade medida da ingestão | [SPEC-031](../specs/backlog/031-metricas-recuperacao.md); [`capacidade.md`](capacidade.md) (SPEC-049) |
+
+Os CBBs que não viram código também entram no texto, como diagnóstico ou delimitação:
+
+| CBB (KM) | Na KAM | Escopo | Onde aparece |
+| --- | --- | --- | --- |
+| A3 Desenvolvimento de habilidades | A2 | Diagnóstico | Recomendação: o papel de curador da ingestão |
+| B1 Estratégia, revisão e metas | A1 | Diagnóstico | Recomendação, com o inventário como estado atual (objetivos 1 e 6) |
+| B6 Governança (a conferir) | A3 | Diagnóstico | Recomendação apoiada nas regras fixas e nos números da avaliação |
+| A1 Cultura | B1 | Fora | Delimitação: um artefato técnico não muda cultura |
+
+## 8. Delimitações a declarar no texto
+
+Cada item vem de uma pendência que manda declará-lo no texto. Os detalhes e a decisão, quando houver, estão em [`pendencias.md`](../memoria/pendencias.md), pelo título entre aspas.
+
+| Delimitação | O que o texto declara | Pendência |
+| --- | --- | --- |
+| Gerador final diferente entre as configurações | A Base e o modo simples geram com outro modelo que o compositor do agêntico; a comparação mistura arquitetura e modelo, se o mapa da rodada não igualar | "Gerador final igual entre as configurações" |
+| Classes presentes em cada configuração | A classe A5 e o mapa disputam vaga e entram no contexto; o relatório diz quais classes cada configuração tem | "Classes presentes em cada configuração" |
+| Conhecimento geral fora da fidelidade | As frases com `[geral]` não têm fonte por desenho; a SPEC-011 decide se saem antes do juiz | "Conhecimento geral na avaliação" |
+| Nota fixa de ramo em andamento | A nota do núcleo não tem fonte e pode pesar na fidelidade | "Nota fixa de ramo em andamento e a fidelidade" |
+| Linha do tempo conta todos os ramos | O texto conta os commits de todos os ramos, e o link abre o ramo padrão | "Contagem de commits e link da linha do tempo" |
+| Limite de 5 ramos em andamento | Parâmetro fixo, justificado pela precisão, com a tabela de poupança | "Limite de 5 ramos e relatório da rodada" |
+| Política de resposta | Barreira que reduz, não garante; sem taxa de recusa medida, se o mini-conjunto não sair. A rodada usa política vazia ou declarada | "Obediência à política sem número"; "Política não vazia na rodada" |
+| Classe A4 só pelo upload | Sem coleta de atas e planos em outras ferramentas | "Com o Fábio, classe A4 pelo upload" |
+| Lacunas sem o texto da pergunta | O painel mostra onde faltou resposta, não sobre o quê (objetivo 6) | "Com o Fábio, lacunas sem o texto da pergunta" |
+| Usabilidade sem medida própria | Só a taxa de votos positivos, indireta | "Medida de usabilidade da interface" |
+| RAM mínima | O app e o worker carregam o embedder cada um; a máquina mínima vem de [`capacidade.md`](capacidade.md) | "RAM do embedder local" |
+| Ingestão pela CLI fora da fila | `rag-worker ingerir` direto não conta no limite de execuções nem tem o teto de memória | SPEC-049, "Desvios e notas" |
+| Enquadramento do modo agêntico | Como o modo entra nos objetivos específicos fica com o orientador | "Modo multiagente com o orientador" |
+| Referencial KM | Revisão do IT-CMF, portal do IVI e white paper como fonte, e os três encaixes a conferir | "Com o Fábio, KM no lugar da KAM" |
+
+## 9. Trabalhos futuros
+
+Specs abandonadas (roadmap de 2026-10-30, segundo, ou antes), com o motivo no arquivo de cada uma:
+
+| Spec | Tema |
+| --- | --- |
+| [020](../specs/abandonadas/020-busca-hibrida.md) | Busca híbrida, BM25 com vetorial |
+| [021](../specs/abandonadas/021-mcp.md) | Exposição via MCP |
+| [023](../specs/abandonadas/023-chunking-configuravel.md) | Chunking configurável pelo admin |
+| [027](../specs/abandonadas/027-provedor-embeddings.md) | Embedder trocável pelo admin |
+| [033](../specs/abandonadas/033-nao-regressao-embedder.md) | Não regressão do embedder local |
+| [036](../specs/abandonadas/036-roteamento-consultas.md) | Roteamento de consultas por tipo de fonte, superado pelo modo agêntico |
+| [037](../specs/abandonadas/037-ablacao-multiagente.md) | Comparação entre o modo simples e o agêntico, e ablação por etapa |
+| [040](../specs/abandonadas/040-persona-usuario.md) | Persona do usuário: didática para o aluno, técnica para o professor |
+
+Bônus sem data: a API FastAPI com a CLI dos alunos ([SPEC-035](../specs/backlog/035-api-fastapi.md)) e o agente de referência externa com busca na web ([SPEC-041](../specs/backlog/041-busca-web.md)).
+
+Outras sugestões registradas:
+
+- chave de modelo por usuário (BYOK) e chaves de provedor cifradas no banco (ADR-0029, Proposto);
+- avaliação com bolsistas, se não sair no prazo;
+- ingestão por webhook a cada commit, no lugar da agenda;
+- embedder servido num processo só (pendência "RAM do embedder local");
+- batimento por worker, para mais de um worker com `RAG_INGESTOES_SIMULTANEAS` maior que 1, e as sugestões R4, R6 e R7 de [`capacidade.md`](capacidade.md) (SPEC-049);
+- as sugestões em "Desvios e notas" das specs finalizadas, que o `/roadmap` reúne.

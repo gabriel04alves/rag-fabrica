@@ -178,7 +178,7 @@ Parte B (commits `docs:`):
 
 - [x] 11. Papéis, divisão por classe e escolhas finas em `docs/arquitetura/rag-agentico.md`
 - [x] 12. Diagrama do caminho de uma pergunta e referências candidatas, marcadas "a conferir"
-- [ ] 13. Rastreio CBB → requisito → funcionalidade → métrica, delimitações e trabalhos futuros
+- [x] 13. Rastreio CBB → requisito → funcionalidade → métrica, delimitações e trabalhos futuros
 - [ ] 14. Revisão da documentação geral contra o código, com a lista de divergências em "Desvios e notas"
 - [ ] 15. Links em `visao-geral.md`, `docs/README.md` e `README.md`
 - [x] 20. Transição KAM → KM: atualização do ADR-0030, convenção e levantamento na skill (`km-itcmf.md`, seção 5), glossário, pendências, `AGENTS.md`, commands e template (pedido do humano no `/implementar` da Parte B)
