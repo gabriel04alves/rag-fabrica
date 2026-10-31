@@ -90,6 +90,15 @@ Os maiores em disco são outros: `fabricaWeather` (140 MB, 56 textos), `fabricaH
 - `fabricaWeather`: tem os três arquivos de 60 MB em texto (`ALL.csv` e `ALL.txt`) que o coletor carregava inteiros na RAM; serve para o antes e depois do teto de blob (tarefa 2). Poucos textos (56), então a ingestão é rápida.
 - `fabriCatraca_backEnd`: o maior em textos (1.612), o pior caso de tempo e de RAM de embedding entre os 46, com 4 ramos e só 5 MB em disco, o que isola o custo do embedder do custo dos blobs.
 
+**Medida do teto de blob (tarefa 2), 2026-10-31.** O pico de RAM de `rag-worker ingerir <repo> --estimar --reprocessar` (monta a `Captura` da camada bruta, sem carregar o embedder), com `/usr/bin/time -v`, no commit `0d9db63` (antes do teto) e no `bd2e358` (depois), com o mesmo clone e as mesmas contagens:
+
+| Repositório | Pico antes | Pico depois | Contagens (blobs, chunks, textos) |
+| --- | --- | --- | --- |
+| `fabricaWeather` (três arquivos de 60 MB em texto) | 563 MB | 137 MB (−76%) | 8, 56, 56 nos dois |
+| `fabriCatraca_backEnd` (controle, sem blob grande) | 153 MB | 152 MB | 462, 1.684, 1.612 nos dois |
+
+A `Captura` fica viva durante todo o embedding, então a economia de cerca de 426 MB no `fabricaWeather` vale também na ingestão real, em cima dos cerca de 2,1 GB do embedder. O mesmo comando, `rag-worker ingerir ... --estimar --reprocessar` com o código antigo, foi rodado por `PYTHONPATH` apontando para uma worktree do commit anterior. Sobre o disco do `fabricaWeather`: a pasta tem 140 MB e o `.git` 18 MB, então cerca de 122 MB são a cópia de trabalho que o `--no-checkout` (tarefa 1) deixa de criar.
+
 **Projeção do tempo da ingestão inicial** (**estimativa**): 22.256 textos a 1,2 a 1,8 por segundo, em 8 núcleos, dão de 3 h 26 min a 5 h 9 min para os 43 repositórios com conteúdo, sem contar a espera dos limites da API do GitHub.
 
 ## Comportamento em diferentes infraestruturas
