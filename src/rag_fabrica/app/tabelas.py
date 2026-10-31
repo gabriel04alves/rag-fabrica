@@ -193,6 +193,10 @@ def tabela_repositorios(estados: list[EstadoRepositorio]) -> list[dict]:
     return linhas
 
 
+# O que o levantamento leu sem erro e ainda não está no índice: pode ser ingerido (SPEC-049).
+DISPONIVEL = "disponível para ingerir"
+
+
 def tabela_da_organizacao(inventario: list[LinhaInventario], estados: list[EstadoRepositorio]) -> list[dict]:
     """Toda a organização numa tabela: o índice primeiro, depois o resto, por nome (SPEC-030).
 
@@ -208,7 +212,9 @@ def tabela_da_organizacao(inventario: list[LinhaInventario], estados: list[Estad
         linhas.append(
             {
                 "Repositório": nome,
-                "Situação": estado.get("Situação", "fora do índice"),
+                "Situação": estado.get("Situação") or (
+                    "fora do índice" if l is None or l.erro else DISPONIVEL
+                ),
                 "Linguagem": (l.linguagem or "") if l else "",
                 "Linhas de código": l.linhas_codigo if l else None,
                 "Último commit": l.ultimo_commit if l and l.ultimo_commit else None,

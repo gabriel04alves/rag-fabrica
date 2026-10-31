@@ -18,10 +18,11 @@ import streamlit as st
 
 from rag_fabrica.app import sessao
 from rag_fabrica.app.interface import (
-    ESCOLHA, ESCOLHAS, ICONES, confirmar_remocao, estado_vazio, rotulo, tabela,
+    ESCOLHA, ICONES, confirmar_remocao, destacar_linhas, estado_vazio, rotulo, tabela,
 )
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import (
+    DISPONIVEL,
     acao_do_job,
     duracao,
     resumo_do_erro,
@@ -77,7 +78,12 @@ def painel_ingestao() -> None:
     """A fila, a RAM e os jobs do worker ao vivo; o que parou e por quê fica à vista."""
     situacao = casos.painel_da_ingestao(usuario)
     ram = situacao.memoria_mb
+    indexados = sum(1 for e in casos.estado_dos_repositorios(usuario) if e.indexado)
     with st.container(horizontal=True):
+        st.metric(
+            "No índice", f"{indexados} de {len(inventario)}" if inventario else str(indexados), border=True,
+            help="Repositórios que o chat já consulta, do total levantado na organização.",
+        )
         st.metric(
             "Em execução", f"{situacao.executando} de {situacao.simultaneas}", border=True,
             help="Jobs que o worker executa agora, de quantos podem rodar juntos (RAG_INGESTOES_SIMULTANEAS).",
@@ -170,7 +176,6 @@ def _ingerir(nomes: list[str]) -> None:
     pulados = len(nomes) - len(jobs)
     aviso = f"; {pulados} ignorado(s): pausados ou já na fila" if pulados else ""
     st.session_state.aviso_repositorio = ("toast", f"{len(jobs)} pedido(s) de ingestão gravado(s){aviso}.")
-    st.session_state["ingerir"] = []
 
 
 def _remover(repositorio: Repositorio) -> None:
@@ -184,7 +189,7 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
         try:
             casos.solicitar_inventario(usuario)
         except FilaCheia as erro:
-            st.warning(str(erro), title="Fila cheia")
+            st.session_state.fila_cheia = str(erro)
         else:
             st.toast("Pedido gravado. O worker atualiza o inventário em segundo plano.", icon=ICONES["na_fila"])
     st.download_button(
@@ -205,6 +210,9 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
         disabled=not inventario,
         help="A ponta de cada ramo no levantamento, para refazer as contagens de commits.",
     )
+# Fora da linha de botões, para o aviso não ficar espremido entre eles.
+if recusa := st.session_state.pop("fila_cheia", None):
+    st.warning(recusa, title="Fila cheia")
 
 
 @st.fragment(run_every="5s")
@@ -229,36 +237,29 @@ if not inventario and not estados:
     painel_jobs()
     st.stop()
 
-# Ingerir e sincronizar em destaque, antes da tabela: é o que o admin mais faz aqui.
-with st.container(horizontal=True, vertical_alignment="bottom"):
-    para_ingerir = st.multiselect(
-        rotulo("repositorio", "Repositórios para ingerir"),
-        [l.repositorio.nome_completo for l in inventario if not l.erro],
-        key="ingerir",
-        placeholder=ESCOLHAS,
-        help="Os que já estão no índice são sincronizados: o worker busca o remoto e embedda só o que mudou.",
-    )
-    st.button(
-        "Ingerir selecionados", type="primary", icon=ICONES["ingerir"], key="pedir_ingestao",
-        disabled=not para_ingerir, on_click=_ingerir, args=(para_ingerir,),
-    )
+por_nome = {e.repositorio.nome_completo: e for e in estados}
+levantamento = {l.repositorio.nome_completo: l for l in inventario}
+nomes = [linha["Repositório"] for linha in tabela_da_organizacao(inventario, estados)]
+nome = st.selectbox(
+    rotulo("repositorio", "Repositório"), nomes, key="repositorio", placeholder=ESCOLHA,
+    help="Escolha um repositório para ingerir, sincronizar, reindexar, pausar ou remover no cartão abaixo da tabela. "
+    "Os destacados em verde estão disponíveis para ingerir.",
+)
 
 
 @st.fragment(run_every="5s")
 def painel_estado() -> None:
     atuais = casos.estado_dos_repositorios(usuario)
     st.dataframe(
-        **tabela(tabela_da_organizacao(inventario, atuais), "Ingerido em", "Último commit"),
+        **destacar_linhas(
+            tabela(tabela_da_organizacao(inventario, atuais), "Ingerido em", "Último commit"), "Situação", DISPONIVEL
+        ),
         alt="Repositórios da organização com a situação no índice, o tamanho, a contagem por classe e o último job",
     )
 
 
 painel_estado()
 
-por_nome = {e.repositorio.nome_completo: e for e in estados}
-levantamento = {l.repositorio.nome_completo: l for l in inventario}
-nomes = [linha["Repositório"] for linha in tabela_da_organizacao(inventario, estados)]
-nome = st.selectbox(rotulo("repositorio", "Repositório"), nomes, key="repositorio", placeholder=ESCOLHA)
 repositorio = Repositorio.de_nome_completo(nome)
 estado = por_nome.get(nome) or EstadoRepositorio(repositorio)
 job = estado.ultimo_job

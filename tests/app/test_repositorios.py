@@ -297,7 +297,7 @@ def test_indice_vem_antes_e_o_resto_por_nome():
         [_linha(outro), _linha(fakes.REPO)], [EstadoRepositorio(fakes.REPO, _indexado())]
     )
     assert [l["Repositório"] for l in linhas] == ["fabrica-ifc/portal", "fabrica-ifc/aaa"]
-    assert linhas[1]["Ramos"] is None and linhas[1]["Situação"] == "fora do índice"
+    assert linhas[1]["Ramos"] is None and linhas[1]["Situação"] == "disponível para ingerir"
 
 
 def test_atualizar_inventario_e_csvs_ficam_no_topo(app, organizacao):
@@ -310,29 +310,29 @@ def test_atualizar_inventario_e_csvs_ficam_no_topo(app, organizacao):
     assert (job.tipo, job.parametros) == (TipoJob.INVENTARIO, {"org": "fabrica-ifc"})
 
 
-def test_ingerir_selecionados_e_a_acao_principal(app, organizacao):
+LIVRE = Repositorio("fabrica-ifc", "livre")
+
+
+def test_sem_lista_de_selecao_duplicada_e_disponiveis_em_destaque(app, organizacao):
     catalogo, fila = organizacao
+    catalogo.salvar_inventario([_linha(fakes.REPO), _linha(FRONT, erro="repositório vazio"), _linha(LIVRE)])
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    botao = at.button(key="pedir_ingestao")
-    assert botao.proto.type == "primary" and botao.disabled
-    # O que está com erro no levantamento não se oferece.
-    assert at.multiselect(key="ingerir").options == ["fabrica-ifc/portal"]
-    at.multiselect(key="ingerir").set_value(["fabrica-ifc/portal"]).run()
-    at.button(key="pedir_ingestao").click().run()
+    assert not at.exception
+    assert len(at.multiselect) == 0  # o seletor "Repositório" basta
+    tabela = at.dataframe[0].value
+    assert list(tabela["Situação"]) == ["ativo", "disponível para ingerir", "fora do índice"]
+
+
+def test_ingerir_pelo_cartao(app, organizacao):
+    catalogo, fila = organizacao
+    catalogo.salvar_inventario([_linha(fakes.REPO), _linha(LIVRE)])
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    at.selectbox(key="repositorio").set_value("fabrica-ifc/livre").run()
+    at.button(key="ingerir-um").click().run()
     assert not at.exception
     assert [(j.tipo, j.parametros) for j in fila.listar(10)] == [
-        (TipoJob.INGESTAO, {"repositorio": "fabrica-ifc/portal"})
+        (TipoJob.INGESTAO, {"repositorio": "fabrica-ifc/livre"})
     ]
-
-
-def test_ingestao_avisa_os_repositorios_pulados(app, organizacao):
-    catalogo, fila = organizacao
-    catalogo.pausar(fakes.REPO, True)
-    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    at.multiselect(key="ingerir").set_value(["fabrica-ifc/portal"]).run()
-    at.button(key="pedir_ingestao").click().run()
-    assert fila.listar(10) == []
-    assert "pausados ou já na fila" in at.toast[0].value
 
 
 def test_cartao_de_repositorio_fora_do_indice_oferece_ingerir(app, estado):
@@ -380,7 +380,7 @@ def test_painel_mostra_fila_vazia_e_limites(app, estado):
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     assert not at.exception
     metricas = {m.label: m.value for m in at.metric}
-    assert metricas == {"Em execução": "0 de 1", "Na fila": "0 de 60", "RAM do worker": "—"}
+    assert metricas == {"No índice": "1", "Em execução": "0 de 1", "Na fila": "0 de 60", "RAM do worker": "—"}
 
 
 def test_painel_mostra_job_em_execucao_com_ram_e_tempo(app, estado):
@@ -391,7 +391,7 @@ def test_painel_mostra_job_em_execucao_com_ram_e_tempo(app, estado):
     fila.registrar_progresso(job.id, replace(PROGRESSO, memoria_mb=2100), INSTANTE)
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     metricas = {m.label: m.value for m in at.metric}
-    assert metricas == {"Em execução": "1 de 1", "Na fila": "1 de 60", "RAM do worker": "2.100 MB"}
+    assert metricas == {"No índice": "1", "Em execução": "1 de 1", "Na fila": "1 de 60", "RAM do worker": "2.100 MB"}
     assert "RAM 2.100 MB" in _textos(at.caption)
     assert len(at.get("progress")) == 1
 

@@ -136,6 +136,23 @@ def tabela(linhas: list[dict], *datas: str) -> dict:
     }
 
 
+# Fundo translúcido: lê bem no tema claro e no escuro. O texto da célula repete o sinal (cor não é o único).
+DESTAQUE = "background-color: rgba(33, 195, 84, 0.18)"
+
+
+def destacar_linhas(argumentos: dict, coluna: str, valor: str) -> dict:
+    """Os argumentos de `tabela` com as linhas em que `coluna` vale `valor` em destaque de cor."""
+    import pandas as pd
+
+    quadro = pd.DataFrame(argumentos["data"])
+    if quadro.empty or coluna not in quadro:
+        return argumentos
+    estilo = quadro.style.apply(
+        lambda linha: [DESTAQUE if linha[coluna] == valor else "" for _ in linha], axis=1
+    )
+    return argumentos | {"data": estilo}
+
+
 def falha(acao: str) -> str:
     """A falha inesperada, sem o nome nem o texto da exceção (RF18, RNF06)."""
     return f"Não consegui {acao} agora. Tente de novo em instantes; se continuar, avise um admin."
