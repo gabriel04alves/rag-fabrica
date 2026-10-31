@@ -81,9 +81,9 @@ A coluna Natureza separa o ajuste na ferramenta do método de avaliação (roadm
 | 27 | [017](finalizadas/017-perfis-politica.md) | Perfis editáveis e política de resposta | F2 | RF09, RF10 | Suporte | SPEC-002, SPEC-006, SPEC-026 | Complementos | Concluída (2026-10-30) |
 | 28 | [015](finalizadas/015-sincronizacao-incremental.md) | Sincronização incremental e agendada | F2 | RF03 | C1 | SPEC-005, SPEC-024, SPEC-043 | Complementos | Concluída (2026-10-30) |
 | 29 | [045](finalizadas/045-alinhamento-documentos-rag-agentico.md) | Skill e documentos alinhados ao RAG agêntico como núcleo | Docs | Rastreio CBB → requisito (objetivo 2); toca RF02, RF07, RF09, RF11, RF14, RF16 | Suporte | — | Texto (meados de novembro) | Concluída |
-| 30 | [047](backlog/047-explicabilidade-rag-agentico.md) | Explicabilidade do RAG agêntico: papel e motivo de cada agente e das escolhas finas, rastreio CBB → métrica e delimitações | Docs | Objetivos 2 e 4; toca RF06, RF12, RF13, RF14, RF16, RNF09 | B2, B4, C4, Suporte | — | Texto (meados de novembro) | Rascunho |
+| 30 | [047](abandonadas/047-explicabilidade-rag-agentico.md) | Explicabilidade do RAG agêntico: absorvida pela 049 (Parte B) em 2026-10-31 | Docs | Objetivos 2 e 4; toca RF06, RF12, RF13, RF14, RF16, RNF09 | B2, B4, C4, Suporte | — | Texto (meados de novembro) | Abandonada (absorvida pela 049) |
 | 31 | [048](backlog/048-polimento-antes-do-congelamento.md) | Polimento antes do congelamento: citação dentro de código, linha do tempo e trechos da abstenção | F1 | RF12, RF14, RF16, RNF03 | B2, C4 | `pendência: Contagem de commits e link da linha do tempo` | Avaliação (cerca de 2026-11-08) | Rascunho |
-| 32 | [049](backlog/049-capacidade-ingestao.md) | Capacidade de ingestão em repositórios grandes e dimensionamento do servidor da Fábrica | M | RNF02, RNF07, RNF09; toca RF02, RF03 | C1, Suporte | SPEC-048 | Avaliação (cerca de 2026-11-08) | Rascunho |
+| 32 | [049](ativas/049-capacidade-ingestao.md) | Prontidão para o deploy: travas da ingestão, armazenamento, capacidade e explicabilidade (absorveu a 047) | F2 | RNF02, RNF07, RNF09; objetivos 2 e 4; toca RF02, RF03, RF06, RF12, RF13, RF14, RF16 | B2, B4, C1, C3, C4, Suporte | SPEC-048 (antecipada pelo humano em 2026-10-31) | Avaliação (cerca de 2026-11-08) | Aprovada (2026-10-31) |
 | 33 | [004](backlog/004-golden.md) | Golden: formato, validador, ingestão final dos três projetos e importação do golden do humano | M | RF08 | B2, Avaliação | SPEC-048, SPEC-049, golden escrito pelo humano, `pendência: Golden`, `pendência: RF08` | Avaliação (cerca de 2026-11-08) | Rascunho |
 | 34 | [010](backlog/010-modo-avaliacao.md) | Modo avaliação: rodada congelada e retomável nas quatro configurações (Base, RAG agêntico, agêntico sem A3, Cruzado) | M | RF19, RNF03 | B2, B3, Avaliação | SPEC-004, `pendência: Calibração do limiar sem vazamento`, `pendência: "RAG sem A3" no modo multiagente`, `pendência: Gerador final igual entre as configurações` | Avaliação (cerca de 2026-11-08) | Rascunho |
 | 35 | [031](backlog/031-metricas-recuperacao.md) | Métricas sem juiz: recuperação, abstenção, custo, latência e reprodutibilidade | M | RF19, RF08, RNF03, RNF09 | B2, B3, C4, Avaliação | SPEC-010, `pendência: RF08` | Avaliação (cerca de 2026-11-08) | Rascunho |
@@ -103,7 +103,7 @@ Marcos:
 | Melhoria das respostas | 2026-10-26 | Fechado com as SPEC-038, 032 e 025. A busca híbrida (SPEC-020) não começou e voltou ao Bônus (roadmap de 2026-10-25, segundo) |
 | Lapidação do RAG agêntico | 2026-10-28 | SPEC-042 e 044: o modo agêntico responde sem esbarrar na sobrecarga do provedor e acerta as perguntas que nomeiam um ramo. Depois disso, o índice, o perfil e o mapa de modelos congelam para a avaliação |
 | Avaliação | Cerca de 2026-11-08 (era 2026-11-05; a confirmar com o orientador) | O polimento (SPEC-048), a capacidade de ingestão (049), o golden validado, a tabela de resultados das quatro configurações e uma métrica por CBB |
-| Texto | Meados de novembro | As SPEC-045 (skill) e 047 (explicabilidade do RAG agêntico) e os Caps. 4 e 5 com os números, entregues ao orientador |
+| Texto | Meados de novembro | As SPEC-045 (skill) e 047 (explicabilidade do RAG agêntico, desde 2026-10-31 a Parte B da 049) e os Caps. 4 e 5 com os números, entregues ao orientador |
 | Complementos | Depois da avaliação | A revisão da arquitetura (SPEC-034), indispensável para o humano |
 | Bônus | Sem data | API com a CLI dos alunos (SPEC-035) e busca na web (041), nesta ordem, só com sobra depois do núcleo |
 
@@ -114,7 +114,7 @@ Se atrasar, corte nesta ordem (roadmap de 2026-10-30, segundo):
 3. O RAGAS só na rodada completa, sem as repetições (SPEC-011).
 4. A revisão da arquitetura (SPEC-034) se reduz ao adaptador SQLite e à composição.
 
-Não se cortam a SPEC-047, que é o foco da escrita, nem as SPEC-048, 004, 010, 031, 012 e 011, que fazem a tabela CBB → métrica. Histórico: a não regressão do embedder (SPEC-033) e a comparação entre os modos (SPEC-037) saíram no roadmap de 2026-10-30 (segundo); as SPEC-024, 008, 025, 042 e 044 saíram da ordem de corte entregues inteiras.
+Não se cortam a SPEC-047 (desde 2026-10-31 a Parte B da 049), que é o foco da escrita, nem as SPEC-048, 004, 010, 031, 012 e 011, que fazem a tabela CBB → métrica. Histórico: a não regressão do embedder (SPEC-033) e a comparação entre os modos (SPEC-037) saíram no roadmap de 2026-10-30 (segundo); as SPEC-024, 008, 025, 042 e 044 saíram da ordem de corte entregues inteiras.
 
 ### Ordem de execução
 

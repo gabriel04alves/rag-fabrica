@@ -1,0 +1,187 @@
+# SPEC-049: Prontidão para o deploy: travas da ingestão, armazenamento, capacidade e explicabilidade
+
+- **Status:** Aprovada (2026-10-31)
+- **Tipo:** feat (era test; no `/plano` de 2026-10-31 ganhou as travas de recursos e absorveu a SPEC-047)
+- **Requisitos:** RNF02, RNF07, RNF09; toca RF02, RF03, RF06, RF12, RF13, RF14, RF16; objetivos específicos 2 (rastreio CBB → requisito) e 4 (recuperação com citação, proveniência e registro de uso)
+- **CBBs:** C1 e C3 (Parte A); B2, B4 e C4 (Parte B); Suporte. Códigos da KAM; no KM, B2, A4, B5, A2 e B4 (tabela de tradução da skill)
+- **ADRs relacionados:** ADR-0003, ADR-0009, ADR-0011, ADR-0012, ADR-0023, ADR-0027 (Parte A); [ADR-0025](../../adr/0025-modo-multiagente-implementacao-propria.md) e [ADR-0026](../../adr/0026-resposta-aberta-com-atribuicao-de-origem.md) (Propostos), ADR-0018, ADR-0028 (Parte B)
+- **Depende de:** SPEC-048 no roadmap; antecipada pelo humano no `/plano` de 2026-10-31 (ver Desvios e notas)
+- **Marco:** Avaliação (cerca de 2026-11-08, a confirmar com o orientador), antes da rodada da SPEC-010; a Parte B serve ao marco Texto
+- **Absorveu:** a [SPEC-047](../abandonadas/047-explicabilidade-rag-agentico.md), que virou a Parte B, por pedido do humano
+- **Branch:** `feat/049-capacidade-ingestao`
+- **PR:** preenchido pelo `/implementar`
+
+## Objetivo
+
+Deixar o artefato pronto para subir no servidor da Fábrica sem derrubá-lo, saber quanto ele custa e deixá-lo explicável para quem chega: orientador, banca e a próxima equipe da Fábrica. Pedido do humano no `/plano` de 2026-10-31, que juntou as SPEC-047 e 049 numa entrega e num documento só.
+
+**Parte A: travas, armazenamento e capacidade.**
+
+1. **Travas.** A ingestão tem teto de CPU e de memória, e o consumo do worker não cresce com o tamanho dos binários do repositório. Uma ingestão grande pode ficar lenta, mas não derruba a máquina nem o app.
+2. **Armazenamento.** Como os dados ficam guardados (camada bruta, Chroma, SQLite, volumes), quanto cresceram até aqui e se é mesmo preciso guardar o clone inteiro de cada repositório.
+3. **Capacidade e operação.** Medidas em repositórios grandes, a projeção para os 46 repositórios e um guia de operação com o Docker documentado e os recursos mínimos do servidor.
+
+Parte da medida já foi feita à mão pelo humano: a ingestão do `fabricaPainel_frontEnd` no Compose (job 13, 2026-10-30: 75 ramos, 1.365 textos, 18 min 40 s, EmbeddingGemma 2 em CPU). Ela entra no relatório como a primeira medida, e esta spec completa o que faltou nela (pico de RAM, tempo por etapa, disco).
+
+**Parte B: explicabilidade do RAG agêntico e revisão da documentação.**
+
+4. **RAG agêntico explicado.** Um documento em `docs/arquitetura/` explica o RAG agêntico como ele está no código: o que cada agente faz, com que entrada, saída e modelo, por que existe e por que a divisão é essa, o motivo de cada escolha fina e o ponto da literatura que a sustenta. É a base do Cap. 4: a justificativa de desempenho vem de trabalhos que já mostraram o ganho, e o texto a transpõe para o cenário da Fábrica (roadmap de 2026-10-30, segundo: o foco é a explicabilidade, não a comparação entre os modos).
+5. **Documentação coerente com o código.** A documentação do repositório é conferida contra o código, para que se ache, sem ler o código, o que o sistema faz, como os dados andam e como operá-lo.
+
+## Achados do `/plano` (2026-10-31)
+
+Medidos nos 46 clones que o inventário (SPEC-002) já deixou em `dados/bruto/` e no volume `rag-fabrica_dados`:
+
+| Achado | Medida | Consequência |
+| --- | --- | --- |
+| O clone faz checkout do ramo padrão, e nada lê a cópia de trabalho | 203 MB de checkout contra 174 MB de `.git` nos 46 clones (54%); `fabricaWeather`: 137 MB, só 18 MB de `.git` | Clonar com `--no-checkout` corta mais da metade da camada bruta sem mudar o índice |
+| `ColetorGit._blobs` lê todos os blobs de todos os ramos na memória, de uma vez, antes de qualquer filtro | `fabricaWeather`: 4 blobs maiores que 200 KB somam 249 MB descomprimidos | A RAM do worker cresce com os binários e arquivos gigantes, que a seleção descarta depois (`TAMANHO_MAXIMO` de 200 KB, `selecao.py`) |
+| O PyTorch usa todos os núcleos, e o Compose não limita CPU nem memória | 8 núcleos, sem `cpus` nem `mem_limit` no `compose.yaml` | Uma ingestão disputa a CPU com o app; um pico de RAM derruba a máquina (já aconteceu na SPEC-032, pendência "RAM do embedder local") |
+| O worker roda um job por vez | `ExecutarProximoJob` consome a fila em série | A concorrência já tem trava; falta a de recursos |
+| Volumes no Compose de teste | `dados` 446 MB (Chroma 55 MB, camada bruta com 46 clones), `modelos` 1,5 GB, imagem 3,96 GB | O disco não é o gargalo; RAM e tempo de CPU são |
+
+## Fora do escopo
+
+Parte A:
+
+- Otimizar a velocidade da ingestão ou da busca (lote, quantização, outro embedder, ONNX). Um gargalo vira sugestão nesta spec ou pendência.
+- Servir o embedder num processo só (SPEC-035) e decidir a pendência "RAM do embedder local": aqui só entra o dado.
+- Clone parcial (`--filter=blob:limit`) ou apagar o clone depois da ingestão: mudam o ADR-0009 ou o ADR-0011. Se as medidas o justificarem, viram um ADR Proposto e uma pendência, sem implementação.
+- Mudar o embedder, o chunking, o `TAMANHO_MAXIMO` ou o limite de ramos (ADR-0023, ADR-0027).
+- Instalar ou configurar o servidor da Fábrica, e o HTTPS (pendência "HTTPS no endereço público").
+- Mexer nas collections dos três projetos do golden: a medida usa outros repositórios.
+- Rodar a medida durante a rodada da SPEC-010, porque as duas disputariam a CPU.
+
+Parte B:
+
+- Comparar o modo simples com o agêntico por experimento (a SPEC-037 foi abandonada).
+- Mudar código, prompts ou o teto de chamadas. Uma inconsistência achada entre o documento e o código vira sugestão nesta spec ou um `/hotfix`.
+- Escrever o capítulo no Overleaf.
+- Aceitar os ADR-0025 e 0026: é decisão do humano.
+
+## Pronto quando
+
+### Parte A: travas (código, com teste)
+
+- [ ] O coletor clona com `--no-checkout`, e um clone antigo com cópia de trabalho continua funcionando. Ingestão e inventário dão as mesmas contagens com e sem checkout (teste com repositório git de verdade).
+- [ ] O coletor só lê o conteúdo dos blobs até um tamanho máximo, recebido da composição e igual ao `TAMANHO_MAXIMO` da seleção. Os arquivos maiores continuam na árvore do mapa, e as contagens do inventário e os chunks da ingestão não mudam (teste com um blob acima do limite).
+- [ ] O embedder local usa no máximo `RAG_EMBEDDER_THREADS` threads, lido só pela composição; sem a variável, fica o padrão do PyTorch (teste com o carregador falso).
+- [ ] O `compose.yaml` limita CPU e memória do worker e do app por variáveis com padrão (`RAG_WORKER_CPUS`, `RAG_WORKER_MEMORIA`, `RAG_APP_CPUS`, `RAG_APP_MEMORIA`), e o worker recebe as threads iguais às CPUs. `docker compose config` mostra os limites.
+- [ ] Com o worker morto por falta de memória, o job termina em erro com motivo, não fica em execução (RNF02): conferido no Compose com um limite baixo de propósito, e o app continua respondendo.
+
+### Parte A: armazenamento e capacidade (medida)
+
+- [ ] Uma tabela traz, para os 46 repositórios, os textos a embeddar (`rag-worker ingerir --estimar`), com e sem o limite de ramos, e o disco do clone (`.git` e checkout).
+- [ ] Além do `fabricaPainel_frontEnd`, um ou dois repositórios grandes são escolhidos pela tabela, com o motivo registrado.
+- [ ] Na ingestão de cada um, no Compose com as travas, ficam medidos o tempo total e de cada etapa, os textos por segundo, o pico de RAM do worker e o disco da camada bruta e do Chroma, antes e depois das travas no repositório com blobs grandes. O comando e a saída ficam no relatório.
+- [ ] Com os índices grandes carregados, ficam medidas a latência do `responder` no modo agêntico, em ao menos 5 perguntas (`consultas`), e a RAM do app (RNF09).
+- [ ] O custo de uma sincronização sem mudanças e, se houver commit novo no período, o de uma com mudanças, é medido num dos grandes (RF03).
+- [ ] `docs/arquitetura/capacidade.md` explica como os dados ficam guardados (camadas, volumes, tabelas, collections), quanto cada um cresce por repositório e por chunk, responde se é preciso clonar todos os repositórios e projeta tempo, disco, RAM e custo diário da sincronização para os 46. Declara a máquina usada e, se houve falha, a saída real (RNF02).
+- [ ] `docs/processo/operacao-servidor.md` documenta o Docker (imagem, serviços, volumes, variáveis, travas, healthcheck, logs, atualização, backup e restauração do volume `dados`), a ordem da ingestão inicial pela fila, a janela da agenda de sincronização e os recursos mínimos e recomendados do servidor (RNF07).
+- [ ] O dado de RAM fica anotado na pendência "RAM do embedder local", sem decidi-la.
+
+### Parte B: explicabilidade e documentação
+
+- [ ] Para cada papel (orquestrador, especialistas de código e mapa, documentação, porquê e autoria, compositor e verificador), `docs/arquitetura/rag-agentico.md` traz a função, a entrada, a saída, o papel e o modelo no mapa do perfil, as chamadas que consome dentro do teto de 9 e o motivo de existir. Cada item aponta o arquivo e a função do código (conferência lado a lado na Verificação).
+- [ ] A divisão dos especialistas por classe da taxonomia (classes A1, A2, A3, A5) fica justificada como instanciação do constructo, com a ligação a cada CBB (KAM B2, B4, C4).
+- [ ] As escolhas finas têm o motivo e a origem (ADR, spec ou consulta do passo manual): o teto de 9 chamadas, as k vagas por especialista, a escalada única do verificador, `[n]` e `[geral]`, as duas vias de abstenção, o mapa como contexto fixo, a linha do tempo, a busca em duas etapas dos ramos, o ramo nomeado, o fallback só na sobrecarga e sem fallback na avaliação, e a queda para o modo simples com plano inválido.
+- [ ] Um diagrama mermaid mostra o caminho de uma pergunta no modo agêntico, do `Perguntar` ao registro em `consultas` e `consultas_etapas`.
+- [ ] Cada afirmação de ganho de desempenho aponta uma referência candidata da literatura marcada "a conferir". Nenhuma referência é inventada: sem fonte conhecida, o item fica como "procurar referência".
+- [ ] Uma tabela de rastreio CBB → requisito → funcionalidade → métrica cobre os seis CBBs implementados e aponta a spec de avaliação que mede cada métrica.
+- [ ] Uma seção reúne as delimitações que as pendências mandam "declarar no texto", cada uma com o link para a pendência, e outra reúne os trabalhos futuros (as specs abandonadas no roadmap de 2026-10-30, segundo, e as sugestões das specs).
+- [ ] A documentação geral foi conferida contra o código e corrigida onde divergia: `README.md`, `AGENTS.md` (Comandos e Stack), `docs/README.md`, `docs/arquitetura/visao-geral.md` e os `README.md` dos pacotes de `src/rag_fabrica/`. Cada divergência achada e a correção ficam listadas em "Desvios e notas"; a que exige mudar código vira sugestão ou pendência, não correção.
+- [ ] `visao-geral.md`, `docs/README.md` e o `README.md` apontam para os documentos novos (`rag-agentico.md`, `capacidade.md`, `operacao-servidor.md`).
+
+## Plano
+
+### Parte A: travas (KAM Suporte, KM A4; RNF02, RNF07)
+
+| Peça | Onde | O que muda | Teste |
+| --- | --- | --- | --- |
+| Clone sem checkout | `adaptadores/git.py` (`capturar`) | `git clone --no-checkout --quiet`. Os clones antigos ficam como estão; o guia traz o comando que apaga a cópia de trabalho de um clone antigo | `tests/adaptadores/` com repositório git real: captura igual com e sem checkout |
+| Blobs com teto | `adaptadores/git.py` (`_versoes`, `_blobs`) | `ls-tree -r -l -z` dá o tamanho; blob acima do teto não é lido (fica na árvore do padrão, não vira `Arquivo`). O teto entra no construtor de `ColetorGit`, e a composição passa o `TAMANHO_MAXIMO` de `aplicacao/selecao.py` | Blob acima do teto: fora dos arquivos e dentro da árvore; inventário e chunks iguais aos de antes |
+| Threads do embedder | `adaptadores/local.py`, `composicao.py`, `.env.example` | `torch.set_num_threads(n)` na carga, com `n` de `RAG_EMBEDDER_THREADS`; sem a variável, nada muda | Carregador falso registra as threads; composição rejeita valor não inteiro ou menor que 1 |
+| Limites do Compose | `docker/compose.yaml` | `cpus` e `mem_limit` por serviço, com padrão; `RAG_EMBEDDER_THREADS` do worker igual a `RAG_WORKER_CPUS`. Os padrões saem das medidas (tarefa 6) | `docker compose config`; passo manual do OOM |
+
+Antes de fixar o teto de blob, a tarefa confere se um texto acima de 200 KB entra hoje em alguma contagem do inventário (`levantamento.py`). Se entrar, o coletor devolve o arquivo grande com o tamanho e sem conteúdo, e a seleção o descarta como hoje; o critério "contagens iguais" decide.
+
+Sem ADR: as quatro peças não mudam o índice nem o que é guardado de histórico. O clone continua completo no histórico (ADR-0011) e a camada bruta continua em disco (ADR-0009). Sem dependência nova. Nenhum contrato novo do import-linter: a composição já importa `aplicacao.selecao`, e o adaptador só recebe um inteiro.
+
+### Parte A: medidas (KAM C1 e C3; RNF02, RNF07, RNF09; RF03)
+
+- **Estimativa nos 46:** um script no scratchpad roda `rag-worker ingerir <repo> --estimar` em cada repositório do inventário e junta a saída com o `du` do `.git` e do checkout. Precisa de rede (discussões e identidades); os 4 repositórios vazios aparecem como falha, com a mensagem.
+- **Tempo por etapa sem mudar código:** a CLI já imprime `[progresso]` no stderr a cada etapa e lote; a medida põe a hora em cada linha no shell. Os jobs da fila guardam só o último progresso, então a medida pela CLI é a fonte do tempo por etapa.
+- **Pico de RAM:** no Compose, `memory.peak` do cgroup do contêiner (ou `docker stats` amostrado), com `docker compose run --rm worker rag-worker ingerir <repo>`; no host, `/usr/bin/time -v`. O Painel é refeito com `--reprocessar` (sem rede) para ganhar pico e etapas.
+- **Antes e depois das travas:** o repositório com blobs grandes (provavelmente `fabricaWeather`) é medido no commit de antes da tarefa 2 e depois dela.
+- **Latência:** 5 perguntas no chat do Compose sobre os repositórios grandes, lidas de `consultas` (latência e etapas em `consultas_etapas`). O modo simples não é medido: desde 2026-10-30 é só a queda do agêntico.
+- **Sincronização:** `rag-worker ingerir` sem `--reprocessar` num repositório já indexado mede o custo diário sem mudanças; com commit novo no período, mede-se também a diferença.
+- **Crescimento do Chroma:** bytes por chunk a partir do tamanho da collection (pasta HNSW e linhas no `chroma.sqlite3`) e do número de chunks.
+
+A máquina da medida é a do humano (8 núcleos, 7,5 GB de RAM), da mesma classe da que caiu na SPEC-032. As travas vêm antes das medidas para que a medida não derrube a máquina.
+
+Documentos da Parte A: `docs/arquitetura/capacidade.md` e `docs/processo/operacao-servidor.md` (novos; o `README.md` e o `AGENTS.md`, em Comandos, apontam para o guia); `pendencias.md` (dado de RAM e, se couber, uma pendência de clone parcial ou de apagar o clone, com o número); `aprendizados.md` (checkout que ninguém lê, blobs na memória, threads do PyTorch sob limite de CPU).
+
+### Parte B: explicabilidade e documentação (KAM B2, B4, C4; objetivos 2 e 4)
+
+Só documentos; nenhum módulo, porta, tabela ou contrato do import-linter muda.
+
+| Parte | Fonte no código | Serve a |
+| --- | --- | --- |
+| Papéis, entrada, saída, modelo e chamadas | `aplicacao/multiagente/` (`orquestrador.py`, `especialistas.py`, `ferramentas.py`, `compositor.py`, `verificador.py`, `fluxo.py`, `prompts.py`), `aplicacao/chamadas.py`, `dominio/agentes.py` (`ESFORCO_POR_PAPEL`), `aplicacao/modelos.py` | Objetivo 4; RF06, RF12, RF14; KAM B2 (KM B5) |
+| Divisão por classe da taxonomia | `ferramentas.py` (tipos por especialista), `dominio/taxonomia.py` | Constructo (classes A1 a A5); KAM C1, C2 |
+| Escolhas finas | ADR-0018, 0025, 0026, 0027, 0028; SPEC-025, 038, 039, 042, 043, 044; consultas dos passos manuais | Objetivo 2 (rastreio) |
+| Caminho de uma pergunta (mermaid) | `aplicacao/conversas.py` (`Perguntar`), `aplicacao/responder.py`, registro em `consultas` e `consultas_etapas` | RF16, RNF09; KAM C4 (KM B4) |
+| Rastreio CBB → requisito → funcionalidade → métrica | `docs/requisitos/`, SPEC-004, 010, 011, 012, 031, a tradução KAM → KM da skill | Objetivo 2 |
+| Delimitações e trabalhos futuros | `pendencias.md` ("declarar no texto"), `abandonadas/`, sugestões das specs | Cap. 4 e conclusão |
+| Revisão da documentação | Comandos do `pyproject.toml` e da CLI, `.env.example`, `composicao.py`, árvore de `src/` | RNF07 (subir e operar sem ler o código) |
+
+O documento novo é `docs/arquitetura/rag-agentico.md`. As referências candidatas saem da skill (`references/contexto-academico.md`, `references/escrita.md`) e do que já está citado nos ADRs; o que não tiver fonte conhecida fica "procurar referência". A tabela de rastreio traz duas colunas de CBB, KAM (como o repositório fala) e KM (como o texto vai falar), enquanto o ADR-0030 não for aceito.
+
+### Riscos
+
+- A máquina de 7,5 GB pode não aguentar um repositório grande mesmo com as travas: a falha é resultado e entra no relatório com a saída real.
+- O limite de memória do Compose mata o worker por OOM no meio do job; o `recuperar_interrompidos` marca o job como erro no reinício. Se o contêiner reiniciar em laço, o guia diz como pausar o repositório.
+- `torch.set_num_threads` é global ao processo; no app, vale para todas as sessões, o que é o desejado.
+- A medida começa antes da SPEC-048. A 048 mexe em citação, linha do tempo e trechos da abstenção, não no custo da ingestão; a diferença, se houver, fica declarada.
+- O `rag-agentico.md` envelhece se a SPEC-034 mudar caminhos de arquivo; o `/plano` da 034 atualiza os apontamentos.
+- Citar referência inexistente: mitigado pela marca "a conferir" e pela regra de não inventar.
+
+## Tarefas
+
+Cada tarefa é um commit. As tarefas 1 a 4 têm teste. A Parte B vem depois do código da Parte A, para a revisão da documentação já ver as variáveis novas.
+
+Parte A:
+
+- [ ] 1. Clone com `--no-checkout` e teste de captura igual com e sem checkout (`fix:`)
+- [ ] 2. Teto de tamanho na leitura dos blobs, passado pela composição, com teste de contagens iguais (`fix:`)
+- [ ] 3. `RAG_EMBEDDER_THREADS` no embedder local, na composição e no `.env.example` (`feat:`)
+- [ ] 4. Limites de CPU e memória no `compose.yaml`, com padrões provisórios (`feat:`)
+- [ ] 5. Passo manual do OOM no Compose: job em erro com motivo, app de pé (`docs/testes-manuais/049-capacidade.md`)
+- [ ] 6. Estimativa nos 46, disco dos clones e escolha dos grandes; padrões dos limites ajustados pelas medidas
+- [ ] 7. Ingestões medidas (Painel refeito, um ou dois grandes, antes e depois das travas), latência e sincronização
+- [ ] 8. `docs/arquitetura/capacidade.md`
+- [ ] 9. `docs/processo/operacao-servidor.md`, com links no `README.md` e no `AGENTS.md`
+- [ ] 10. Pendências e aprendizados da Parte A
+
+Parte B (commits `docs:`):
+
+- [ ] 11. Papéis, divisão por classe e escolhas finas em `docs/arquitetura/rag-agentico.md`
+- [ ] 12. Diagrama do caminho de uma pergunta e referências candidatas, marcadas "a conferir"
+- [ ] 13. Rastreio CBB → requisito → funcionalidade → métrica, delimitações e trabalhos futuros
+- [ ] 14. Revisão da documentação geral contra o código, com a lista de divergências em "Desvios e notas"
+- [ ] 15. Links em `visao-geral.md`, `docs/README.md` e `README.md`
+
+## Verificação
+
+Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+
+## Revisão acadêmica
+
+Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+
+## Desvios e notas
+
+- Criada no roadmap de 2026-10-30 (segundo). Cabe enquanto o humano monta o golden (SPEC-004).
+- **`/plano` de 2026-10-31, pedido do humano:** a SPEC-047 foi absorvida aqui como Parte B ("junta num documento só"), e o arquivo dela foi para `abandonadas/` com a nota. A entrega vem antes da SPEC-048 e ganhou sentido mais largo: além de medir, pôr travas de recursos, explicar o armazenamento, documentar o Docker, planejar os recursos mínimos do servidor e rever a documentação. Por isso o Tipo passou de `test` para `feat`, e a Natureza no roadmap, de M para F2 (não muda as respostas avaliadas). A medida do Painel feita à mão pelo humano (job 13) entra como primeira medida.
+- Critérios ajustados no `/plano`: a latência só no modo agêntico (o simples é só a queda desde 2026-10-30); a sincronização mede o caso sem mudanças, que é o custo diário, porque o token é somente leitura e não há como criar um commit para a medida.
+- Rende para o texto: a viabilidade operacional do artefato (RNF07), a justificativa da collection por repositório (ADR-0003) e do limite de ramos pela poupança medida (pendência "Limite de 5 ramos e relatório da rodada"), o custo de manter a memória organizacional atualizada (KM B2) e, da Parte B, a base do Cap. 4 (papéis, escolhas finas, rastreio CBB → métrica, delimitações e trabalhos futuros).

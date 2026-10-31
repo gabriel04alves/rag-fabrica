@@ -1,8 +1,10 @@
 # Estado do projeto
 
-**Atualizado em:** 2026-10-30
+**Atualizado em:** 2026-10-31
 
 ## Agora
+
+- **SPEC-049** (prontidão para o deploy: travas da ingestão, armazenamento, capacidade e explicabilidade): **aprovada** em 2026-10-31, branch `feat/049-capacidade-ingestao`. Absorveu a SPEC-047 como Parte B, por pedido do humano (a 047 foi para `abandonadas/`), e vem antes da SPEC-048. Achados do `/plano`: 54% da camada bruta é cópia de trabalho que nada lê; o coletor carrega todos os blobs na RAM antes de filtrar (249 MB no `fabricaWeather`); o Compose não limita CPU nem memória. Parte A: travas (clone sem checkout, teto de blob, threads do embedder, limites no Compose), medidas e os guias `capacidade.md` e `operacao-servidor.md`; Parte B: `rag-agentico.md` e revisão da documentação contra o código. 15 tarefas.
 
 - **SPEC-050** (apresentação do login): **concluída** em 2026-10-30, em [`finalizadas/`](../specs/finalizadas/050-login-depurador.md), verificada em `48810de` e revisada; [PR #51](https://github.com/gabriel04alves/rag-fabrica/pull/51) pronto para revisão. Login refeito, menu nativo de tema e Configurações do admin recolhidas no chat. Disposição e estados do depurador saíram da spec e viraram pendência.
 
@@ -41,7 +43,7 @@
 
 ## Próximo passo
 
-Nesta branch: revisão do PR #51 no GitHub e, depois, `/merge`. A ordem geral da avaliação permanece a do roadmap, com a 047, a 048 e a 049 enquanto o humano escreve o golden.
+Na branch `feat/049-capacidade-ingestao`: `/implementar` a SPEC-049, travas primeiro (tarefas 1 a 5), depois as medidas e os documentos. O PR #51 (SPEC-050) segue para revisão e `/merge`. A ordem geral da avaliação permanece a do roadmap, com a 047, a 048 e a 049 enquanto o humano escreve o golden.
 
 ## Prazos conhecidos
 
@@ -170,3 +172,4 @@ Nesta branch: revisão do PR #51 no GitHub e, depois, `/merge`. A ordem geral da
 | 2026-10-30 | SPEC-050: quatro tarefas de implementação concluídas; login, disposição do depurador, acabamento e documentação; próxima etapa `/verificar` |
 | 2026-10-30 | SPEC-050 planejada e aprovada por solicitação do humano; login e depurador, com Codex como apoio adicional (ADR-0031 Proposto) |
 | 2026-10-30 | SPEC-050 concluída: verificada em `48810de` e revisada; depurador fora da entrega, com pendência aberta; PR #51 pronto para revisão |
+| 2026-10-31 | SPEC-049 planejada e aprovada; absorveu a SPEC-047 (Parte B) e foi antecipada antes da 048 por pedido do humano |
