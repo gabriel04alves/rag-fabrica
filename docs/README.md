@@ -5,6 +5,7 @@ Mapa da pasta `docs/`. Cada pasta tem um papel diferente, e o que muda com frequ
 | Pasta | O que guarda | Quem atualiza | Muda? |
 | --- | --- | --- | --- |
 | [`contexto/`](contexto/) | Documentos de origem: especificações, análises, atas, e-mails do orientador | Humano | Não. Cada arquivo é um retrato datado |
+| [`identidade/`](identidade/) | Brand book e referências da identidade verbal e visual do produto | Humano e agente | Sim, conforme a identidade evolui |
 | [`arquitetura/`](arquitetura/) | Visão atual da arquitetura: contêineres, módulos, fluxos e regras | Humano e agente | Sim, acompanha o código |
 | [`requisitos/`](requisitos/) | RFs e RNFs vigentes, com critério de aceite | Humano e agente | Sim, só com decisão registrada |
 | [`adr/`](adr/) | Decisões de arquitetura, uma por arquivo, numeradas | Humano e agente | Só o status; a decisão nova vira outro ADR |
