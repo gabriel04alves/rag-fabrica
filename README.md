@@ -102,6 +102,7 @@ O app fica em <http://localhost:8501>, só na própria máquina. Se a porta esti
 - **Worker:** `docker compose logs -f worker` acompanha a fila. A CLI do worker roda no contêiner: `docker compose run --rm worker rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]`.
 - **Dados que já existem em `dados/`:** com a pilha parada, copie-os para o volume com `docker compose run --rm -v "$PWD/dados:/origem:ro" worker cp -a /origem/. /dados/`.
 - **Atualizar:** depois de um `git pull`, `docker compose up --build -d` reconstrói a imagem com o `uv.lock` novo.
+- **Servidor:** limites de CPU e memória, recursos mínimos, primeira ingestão, backup e o que fazer quando o worker morre estão em [`docs/processo/operacao-servidor.md`](docs/processo/operacao-servidor.md); a análise de capacidade, em [`docs/arquitetura/capacidade.md`](docs/arquitetura/capacidade.md).
 
 O volume nomeado é de propósito: o SQLite em modo WAL precisa de lock compartilhado entre os dois contêineres, o que falha numa pasta do host em `/mnt/c` (WSL) ou com dono diferente.
 

@@ -68,6 +68,7 @@ docker compose -f docker/compose.yaml up --build -d  # app (localhost:8501) e wo
 docker compose -f docker/compose.yaml run --rm worker rag-worker ingerir <owner/repo>  # CLI do worker no contêiner
 docker compose -f docker/compose.yaml logs -f worker  # acompanha o worker
 docker compose -f docker/compose.yaml down       # para; os dados ficam no volume (down -v apaga)
+# Limites do Compose, backup e operação no servidor: docs/processo/operacao-servidor.md
 ```
 
 ## Fluxo de trabalho (SDD)
