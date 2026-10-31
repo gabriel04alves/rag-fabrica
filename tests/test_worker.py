@@ -9,7 +9,7 @@ from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.jobs import SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
 from rag_fabrica.cli import worker
-from rag_fabrica.dominio import AgendaSincronizacao, Papel, StatusJob, Usuario
+from rag_fabrica.dominio import AgendaSincronizacao, Papel, Repositorio, StatusJob, Usuario
 from tests import fakes
 
 
@@ -268,3 +268,28 @@ def test_job_para_com_erro_legivel_acima_do_teto_de_memoria():
 def test_sem_teto_a_memoria_so_e_registrada():
     job = _executar_com_memoria([9000], maximo=None)
     assert job.status is StatusJob.CONCLUIDO
+
+
+def test_fila_cheia_pula_os_pedidos_em_excesso_sem_falhar():
+    catalogo = fakes.CatalogoFalso()
+    fila = fakes.FilaFalsa(limite_ativos=1)
+    outro = Repositorio("fabrica-ifc", "portal-back")
+    jobs = SolicitarIngestao(fila, fakes.RelogioFalso(), catalogo)(Usuario("admin", Papel.ADMIN), [fakes.REPO, outro])
+    assert [j.parametros["repositorio"] for j in jobs] == [fakes.REPO.nome_completo]
+
+
+def test_agenda_com_fila_cheia_registra_os_pulados():
+    from rag_fabrica.aplicacao.sincronizacao import SincronizarAgora
+
+    catalogo = fakes.CatalogoFalso()
+    for repo in (fakes.REPO, Repositorio("fabrica-ifc", "portal-back")):
+        catalogo.registrar_repositorio(_indexado_falso(repo))
+    fila = fakes.FilaFalsa(limite_ativos=1)
+    resultado = SincronizarAgora(catalogo, fila, fakes.RelogioFalso())(Usuario("admin", Papel.ADMIN))
+    assert len(resultado.jobs) == 1 and len(resultado.pulados) == 1
+
+
+def _indexado_falso(repo):
+    from rag_fabrica.dominio import RepositorioIndexado
+
+    return RepositorioIndexado(repo, "a" * 40, f"col-{repo.nome}", {}, fakes.RelogioFalso().agora(), [])

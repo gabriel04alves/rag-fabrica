@@ -38,17 +38,16 @@ def _enfileirar_todos(catalogo: Catalogo, fila: Fila, relogio: Relogio, solicita
         repositorio = indexado.repositorio
         try:
             conferir_livre(catalogo, fila, repositorio)
-        except (RepositorioPausado, RepositorioOcupado):
-            pulados.append(repositorio)
-            continue
-        jobs.append(
-            fila.enfileirar(
-                TipoJob.INGESTAO,
-                {"repositorio": repositorio.nome_completo, "reprocessar": False},
-                solicitante,
-                relogio.agora(),
+            jobs.append(
+                fila.enfileirar(
+                    TipoJob.INGESTAO,
+                    {"repositorio": repositorio.nome_completo, "reprocessar": False},
+                    solicitante,
+                    relogio.agora(),
+                )
             )
-        )
+        except (RepositorioPausado, RepositorioOcupado):  # inclui a fila cheia (SPEC-049)
+            pulados.append(repositorio)
     return Enfileirados(jobs, pulados)
 
 

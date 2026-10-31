@@ -43,7 +43,7 @@ class SolicitarIngestao:
     def __call__(self, usuario: Usuario, repositorios: Sequence[Repositorio]) -> list[Job]:
         """Um job por repositório, para que a falha de um não esconda os outros.
 
-        Pula o repositório pausado e o que já tem job ativo (SPEC-005); a
+        Pula o repositório pausado, o que já tem job ativo (SPEC-005) e o que não cabe na fila (SPEC-049); a
         interface compara o número de jobs com o de pedidos.
         """
         exigir_admin(usuario)
@@ -51,13 +51,13 @@ class SolicitarIngestao:
         for r in repositorios:
             try:
                 conferir_livre(self._catalogo, self._fila, r)
-            except (RepositorioPausado, RepositorioOcupado):
-                continue
-            jobs.append(
-                self._fila.enfileirar(
-                    TipoJob.INGESTAO, {"repositorio": r.nome_completo}, usuario.id, self._relogio.agora()
+                jobs.append(
+                    self._fila.enfileirar(
+                        TipoJob.INGESTAO, {"repositorio": r.nome_completo}, usuario.id, self._relogio.agora()
+                    )
                 )
-            )
+            except (RepositorioPausado, RepositorioOcupado):  # inclui a fila cheia (SPEC-049)
+                continue
         return jobs
 
 
