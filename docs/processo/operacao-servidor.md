@@ -4,7 +4,7 @@ Guia para subir, vigiar e manter o RAG da Fábrica no Docker (SPEC-049, RNF07). 
 
 Os comandos supõem `export COMPOSE_FILE=docker/compose.yaml`, rodado na raiz do repositório.
 
-**Status:** escrito antes das medidas da SPEC-049 (tarefas 6 e 7). O que vem de estimativa está marcado, e os padrões dos limites são provisórios.
+**Status:** conferido contra as medidas da SPEC-049 (2026-10-31, [`capacidade.md`](../arquitetura/capacidade.md)): os padrões dos limites do Compose se confirmaram. O que ainda vem de estimativa está marcado.
 
 ## O que roda
 
@@ -25,7 +25,7 @@ Os comandos supõem `export COMPOSE_FILE=docker/compose.yaml`, rodado na raiz do
 | Disco livre | 15 GB | 30 GB |
 | Rede | Saída para GitHub, Hugging Face e as APIs de LLM | Idem, mais um proxy com HTTPS na frente do app |
 
-O piso de RAM vem de o app e o worker carregarem o embedder cada um, com cerca de 2,1 GB (EmbeddingGemma 2). Com o Harrier, some de 0,8 a 0,9 GB por processo (**estimativa**). Com 4 GB não cabe. Veja os perfis em [`capacidade.md`](../arquitetura/capacidade.md).
+O piso de RAM vem de o app e o worker carregarem o embedder cada um, com cerca de 2,1 GB (EmbeddingGemma 2). Picos medidos: 2,86 GB no worker (o repositório com mais textos, 1.612) e 2,17 GB no app depois de 5 perguntas, 5,1 GB juntos. Com o Harrier, some de 0,8 a 0,9 GB por processo (**estimativa**). Com 4 GB não cabe. Veja os perfis em [`capacidade.md`](../arquitetura/capacidade.md).
 
 ## Variáveis
 
@@ -83,16 +83,16 @@ O `.env` precisa existir antes do `up`. O primeiro `up` com o EmbeddingGemma bai
 2. Clique em "Atualizar inventário". Ele clona os 46 repositórios e conta os ramos.
 3. Ingira **um repositório pequeno** primeiro e confira o painel de ingestão: etapa, textos, RAM contra o teto e tempo.
 4. Ingira os demais pelo cartão, um por vez, começando pelos que o projeto usa. Com `RAG_INGESTOES_SIMULTANEAS=1`, os pedidos esperam na fila e o painel mostra quantos restam.
-5. Deixe os repositórios de datasets e binários (o `fabricaWeather` tem três CSV de 60 MB) para quando a máquina estiver livre. O coletor não lê os blobs acima de 200 KB, mas o clone continua baixando o histórico.
+5. Os repositórios de datasets e binários (o `fabricaWeather` tem três CSV de 60 MB) não pesam mais: o coletor não lê os blobs acima de 200 KB e o clone vem sem cópia de trabalho. O `fabricaWeather` levou 71 s e ocupou 17,9 MB na camada bruta, com pico de 2,4 GB de RAM; o clone ainda baixa o histórico.
 6. Só depois ligue a sincronização agendada.
 
-O tempo da ingestão depende da CPU: 348 textos levaram 3 min 12 s e 1.365 textos levaram 18 min 40 s em 8 núcleos (SPEC-032 e job 13). Para o servidor, a projeção do total está em [`capacidade.md`](../arquitetura/capacidade.md) e depende da tarefa 6 da SPEC-049.
+O tempo da ingestão depende da CPU. Medido com 4 threads, no padrão do Compose: 1,0 texto por segundo, ou 27 min para os 1.612 textos do `fabriCatraca_backEnd`. Em 8 núcleos, 348 textos levaram 3 min 12 s e 1.365 textos levaram 18 min 40 s (SPEC-032 e job 13). Os 43 repositórios com conteúdo somam 22.256 textos: cerca de 6 h 13 min com 4 threads. Programe a ingestão inicial para uma noite ou um fim de semana; a projeção está em [`capacidade.md`](../arquitetura/capacidade.md).
 
 ## Sincronização agendada
 
 Admin › Sincronização liga a agenda e escolhe o intervalo: 1, 6, 12, 24 ou 168 horas. O intervalo conta da última execução, e a agenda é uma só para todos os repositórios indexados e não pausados.
 
-- A agenda enfileira um job por repositório. Cada um embedda só o que mudou. Sem mudanças, o job não carrega o modelo, mas refaz a leitura do clone e chama o GitHub.
+- A agenda enfileira um job por repositório. Cada um embedda só o que mudou. Sem mudanças, o job não carrega o modelo, mas refaz a leitura do clone e chama o GitHub: medido, 4,8 a 6,9 s e 147 a 215 MB por repositório, cerca de 4 a 5 minutos para os 43.
 - Escolha uma janela em que ninguém faz perguntas, para a ingestão não disputar a CPU com o chat. O intervalo de 24 horas, disparado à noite, é o ponto de partida.
 - Mantenha `RAG_FILA_MAXIMA` maior ou igual ao número de indexados mais 10. Sem isso, os últimos da lista ficam sempre de fora da agenda (pedido recusado e pulado).
 - **Não ligue a agenda durante uma rodada de avaliação:** a sincronização muda o índice congelado (SPEC-010).
