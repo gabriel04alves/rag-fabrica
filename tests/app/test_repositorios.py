@@ -1,6 +1,7 @@
 """Admin › Repositórios com AppTest e serviços falsos (SPEC-005, RF02)."""
 
-from datetime import UTC, datetime
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -365,3 +366,96 @@ def test_pedidos_ao_worker_no_fim_sem_token(app, organizacao):
     assert at.subheader[-1].value == "Pedidos ao worker"
     tela = _tela(at)
     assert "GitHub respondeu 401" in tela and "ghp_" not in tela
+
+
+# SPEC-049: painel de ingestão ao vivo no topo da página.
+
+
+def _textos(elementos) -> str:
+    return " ".join(str(e.value) for e in elementos)
+
+
+def test_painel_mostra_fila_vazia_e_limites(app, estado):
+    catalogo, fila = estado
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert not at.exception
+    metricas = {m.label: m.value for m in at.metric}
+    assert metricas == {"Em execução": "0 de 1", "Na fila": "0 de 60", "RAM do worker": "—"}
+
+
+def test_painel_mostra_job_em_execucao_com_ram_e_tempo(app, estado):
+    catalogo, fila = estado
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": FRONT.nome_completo}, "admin-local", INSTANTE)
+    job = fila.proximo(INSTANTE)
+    fila.registrar_progresso(job.id, replace(PROGRESSO, memoria_mb=2100), INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    metricas = {m.label: m.value for m in at.metric}
+    assert metricas == {"Em execução": "1 de 1", "Na fila": "1 de 60", "RAM do worker": "2.100 MB"}
+    assert "RAM 2.100 MB" in _textos(at.caption)
+    assert len(at.get("progress")) == 1
+
+
+def test_ram_perto_do_teto_avisa(app, estado):
+    catalogo, fila = estado
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    job = fila.proximo(INSTANTE)
+    fila.registrar_progresso(job.id, replace(PROGRESSO, memoria_mb=4000), INSTANTE)  # 89% do teto de 4500
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert any("teto" in w.value for w in at.warning)
+
+
+def test_job_sem_sinal_vira_alerta_com_o_que_fazer(app, estado):
+    catalogo, fila = estado
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    job = fila.proximo(INSTANTE - timedelta(minutes=30))
+    fila.registrar_progresso(job.id, PROGRESSO, INSTANTE - timedelta(minutes=12))
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    [alerta] = [e for e in at.error if e.proto.title == "Sem sinal do worker"]
+    assert "12 min" in alerta.value and "memória" in alerta.value
+
+
+def test_falha_por_memoria_aparece_inteira_no_painel(app, estado):
+    catalogo, fila = estado
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    job = fila.proximo(INSTANTE)
+    mensagem = "O worker usou 4800 MB de memória, acima do teto de 4000 MB (RAG_WORKER_MEMORIA_MAX_MB)."
+    fila.falhar(job.id, mensagem, INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert any(e.value == mensagem and e.proto.title == fakes.REPO.nome_completo for e in at.error)
+    assert len(at.get("progress")) == 0
+
+
+def test_inventario_com_fila_cheia_avisa_em_vez_de_quebrar(app, estado, monkeypatch):
+    catalogo, _ = estado
+    fila = fakes.FilaFalsa(limite_ativos=1)
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila, org="fabrica-ifc"))
+    at.button(key="atualizar").click().run()
+    assert not at.exception
+    assert any("fila" in w.value for w in at.warning)
+
+
+def test_painel_ocioso_diz_que_o_worker_esta_livre(app, estado):
+    catalogo, fila = estado
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert "Worker ocioso" in _textos(at.caption)
+
+
+def test_fila_quase_cheia_avisa(app, estado):
+    catalogo, _ = estado
+    fila = fakes.FilaFalsa(max_executando=1)
+    for i in range(52):  # 52 de 60 é mais que 85%
+        fila.enfileirar(TipoJob.INGESTAO, {"repositorio": f"o/r{i}"}, "admin-local", INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert any(w.proto.title == "Fila quase cheia" for w in at.warning)
+
+
+def test_falha_antiga_fica_recolhida_e_a_recente_aberta(app, estado):
+    catalogo, fila = estado
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    job = fila.proximo(INSTANTE)
+    fila.falhar(job.id, "boom", INSTANTE)  # 2026-10-18, muito antes de agora
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    [falhas] = [e for e in at.expander if e.label.startswith("Falhas recentes")]
+    assert falhas.proto.expanded is False

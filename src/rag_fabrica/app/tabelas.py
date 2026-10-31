@@ -6,7 +6,7 @@ rótulo da tela, com acento (RNF06, SPEC-030).
 
 import unicodedata
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from rag_fabrica.aplicacao.documentos import EstadoDocumento
 
@@ -77,6 +77,18 @@ TAMANHO_DO_ERRO = 160
 def rotulo_classe(classe: ClasseAtivo) -> str:
     """O nome da classe e o código da tese (A1 a A5, na ordem do `Enum`; ADR-0015)."""
     return f"{NOME_CLASSE[classe]} (A{list(ClasseAtivo).index(classe) + 1})"
+
+
+def duracao(valor: timedelta) -> str:
+    """Uma duração curta para o painel de ingestão: segundos, minutos ou horas."""
+    segundos = max(int(valor.total_seconds()), 0)
+    horas, resto = divmod(segundos, 3600)
+    minutos, segundos = divmod(resto, 60)
+    if horas:
+        return f"{horas} h {minutos} min"
+    if minutos:
+        return f"{minutos} min {segundos} s"
+    return f"{segundos} s"
 
 
 def resumo_do_erro(erro: str | None) -> str:

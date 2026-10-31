@@ -6,9 +6,13 @@ ações principais. As ações rodam em callbacks, antes do script, para que a
 página já mostre o estado depois do pedido. O worker executa; a tabela e os
 pedidos se atualizam a cada 5 s, com o progresso que o worker grava em `jobs`
 (SPEC-029). A página só lê.
+
+No topo, o painel de ingestão (SPEC-049) mostra ao vivo a fila, a RAM do worker, cada
+job em execução e as falhas recentes, inclusive a parada por memória.
 """
 
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 
 import streamlit as st
 
@@ -19,6 +23,7 @@ from rag_fabrica.app.interface import (
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import (
     acao_do_job,
+    duracao,
     resumo_do_erro,
     tabela_da_organizacao,
     tabela_jobs,
@@ -28,6 +33,7 @@ from rag_fabrica.app.tabelas import (
 from rag_fabrica.dominio import (
     AcessoNegado,
     EstadoRepositorio,
+    FilaCheia,
     Repositorio,
     RepositorioOcupado,
     RepositorioPausado,
@@ -59,6 +65,94 @@ else:
     st.warning("Defina GITHUB_ORG no .env para levantar o inventário.", title="Organização ausente")
 
 
+# Perto do teto de RAM ou de fila cheia, a página avisa antes do worker parar o job (SPEC-049).
+LIMIAR_RAM = 0.85
+LIMIAR_FILA = 0.85
+# Uma falha mais antiga que isto continua na lista, mas recolhida: não chama a atenção para o que já passou.
+FALHA_RECENTE = timedelta(hours=24)
+
+
+@st.fragment(run_every="5s")
+def painel_ingestao() -> None:
+    """A fila, a RAM e os jobs do worker ao vivo; o que parou e por quê fica à vista."""
+    situacao = casos.painel_da_ingestao(usuario)
+    ram = situacao.memoria_mb
+    with st.container(horizontal=True):
+        st.metric(
+            "Em execução", f"{situacao.executando} de {situacao.simultaneas}", border=True,
+            help="Jobs que o worker executa agora, de quantos podem rodar juntos (RAG_INGESTOES_SIMULTANEAS).",
+        )
+        st.metric(
+            "Na fila", f"{situacao.pendentes} de {situacao.fila_maxima}", border=True,
+            help="Pedidos esperando o worker, de quantos a fila aceita somando os em execução (RAG_FILA_MAXIMA).",
+        )
+        st.metric(
+            "RAM do worker", f"{ram:,} MB".replace(",", ".") if ram else "—", border=True,
+            help=(
+                f"Teto de {situacao.memoria_maxima_mb} MB (RAG_WORKER_MEMORIA_MAX_MB): acima dele o job para com erro."
+                if situacao.memoria_maxima_mb
+                else "Sem teto: defina RAG_WORKER_MEMORIA_MAX_MB para o worker parar o job antes do kernel."
+            ),
+        )
+    teto = situacao.memoria_maxima_mb
+    if ram and teto and ram >= LIMIAR_RAM * teto:
+        st.warning(
+            f"O worker usa {ram} MB, perto do teto de {teto} MB. Acima dele o job para com erro; "
+            "ingira este repositório sozinho ou suba o teto.",
+            title="Memória perto do teto",
+        )
+    ocupacao = situacao.pendentes + situacao.executando
+    if ocupacao >= LIMIAR_FILA * situacao.fila_maxima:
+        st.warning(
+            f"A fila tem {ocupacao} de {situacao.fila_maxima} pedidos. Acima disso, novos pedidos são recusados "
+            "até o worker esvaziá-la.",
+            title="Fila quase cheia",
+        )
+    if not ocupacao and not situacao.falhas:
+        st.caption("Worker ocioso: nenhum pedido na fila.")
+    for execucao in situacao.em_execucao:
+        job = execucao.job
+        nome = job.parametros.get("repositorio") or acao_do_job(job)
+        with st.container(border=True):
+            if job.progresso:
+                hora = job.progresso_em.astimezone().strftime("%H:%M:%S") if job.progresso_em else "?"
+                st.progress(
+                    job.progresso.fracao or 0.0,
+                    text=f"{nome}: {job.progresso.descricao} (atualizado às {hora})",
+                )
+            else:
+                st.progress(0.0, text=f"{nome}: iniciando")
+            detalhes = [f"job {job.id}", f"há {duracao(execucao.decorrido)}"]
+            if job.progresso and job.progresso.memoria_mb:
+                detalhes.append(f"RAM {job.progresso.memoria_mb:,} MB".replace(",", "."))
+            st.caption(" · ".join(detalhes))
+            if execucao.sem_sinal:
+                st.error(
+                    f"O job {job.id} não grava progresso há {duracao(execucao.sem_sinal)}. O worker pode ter sido "
+                    "encerrado por falta de memória (OOM) ou estar numa etapa longa. Veja `docker compose logs worker` "
+                    "e, se ele reiniciou, o job vira erro sozinho.",
+                    title="Sem sinal do worker",
+                    icon=ICONES["erro"],
+                )
+    if situacao.pendentes and not situacao.executando:
+        st.caption(
+            f"{situacao.pendentes} pedido(s) esperando. O worker pega o próximo em segundos; "
+            "se a fila não andar, o worker não está rodando."
+        )
+    if situacao.falhas:
+        agora = datetime.now(UTC)
+        recente = any(j.concluido_em and agora - j.concluido_em < FALHA_RECENTE for j in situacao.falhas)
+        with st.expander(f"Falhas recentes ({len(situacao.falhas)})", icon=ICONES["erro"], expanded=recente):
+            for job in situacao.falhas:
+                nome = job.parametros.get("repositorio") or acao_do_job(job)
+                quando = job.concluido_em.astimezone().strftime("%d/%m %H:%M") if job.concluido_em else "?"
+                st.error(job.erro or "sem mensagem", title=nome, icon=ICONES["erro"])
+                st.caption(f"job {job.id} · {acao_do_job(job)} · {quando}")
+
+
+painel_ingestao()
+
+
 def _pedir(acao: Callable[[], object], mensagem: str) -> None:
     """Callback: grava o pedido e guarda o aviso para mostrar abaixo dos botões."""
     try:
@@ -87,8 +181,12 @@ def _remover(repositorio: Repositorio) -> None:
 # As ações da página: levantar a organização e baixar o levantamento.
 with st.container(horizontal=True, vertical_alignment="bottom"):
     if st.button("Atualizar inventário", icon=ICONES["reindexar"], key="atualizar", disabled=not casos.org):
-        casos.solicitar_inventario(usuario)
-        st.toast("Pedido gravado. O worker atualiza o inventário em segundo plano.", icon=ICONES["na_fila"])
+        try:
+            casos.solicitar_inventario(usuario)
+        except FilaCheia as erro:
+            st.warning(str(erro), title="Fila cheia")
+        else:
+            st.toast("Pedido gravado. O worker atualiza o inventário em segundo plano.", icon=ICONES["na_fila"])
     st.download_button(
         "Baixar CSV",
         data=casos.exportar_inventario_csv(usuario),
@@ -153,14 +251,6 @@ def painel_estado() -> None:
         **tabela(tabela_da_organizacao(inventario, atuais), "Ingerido em", "Último commit"),
         alt="Repositórios da organização com a situação no índice, o tamanho, a contagem por classe e o último job",
     )
-    for e in atuais:
-        job = e.ultimo_job
-        if job and job.status is StatusJob.EXECUTANDO and job.progresso:
-            hora = job.progresso_em.astimezone().strftime("%H:%M:%S") if job.progresso_em else "?"
-            st.progress(
-                job.progresso.fracao or 0.0,
-                text=f"{e.repositorio.nome_completo}: {job.progresso.descricao} (atualizado às {hora})",
-            )
 
 
 painel_estado()

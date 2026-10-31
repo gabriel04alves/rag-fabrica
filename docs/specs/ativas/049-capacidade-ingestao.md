@@ -171,7 +171,7 @@ Parte A:
 - [ ] 10. Pendências e aprendizados da Parte A
 - [x] 16. Limite de execuções simultâneas e de tamanho da fila, RAM do worker no progresso e teto de memória que para o job com erro legível (`feat:`; pedido do humano, feita antes da 1)
 - [x] 17. Caso de uso `EstadoDaIngestao` (fila, jobs em execução, sem sinal, falhas recentes) para o painel (`feat:`)
-- [ ] 18. Admin › Repositórios reorganizada: painel de ingestão ao vivo no topo, ações, tabela, detalhe e histórico (`feat:`)
+- [x] 18. Admin › Repositórios reorganizada: painel de ingestão ao vivo no topo, ações, tabela, detalhe e histórico (`feat:`)
 - [x] 19. Pedido de inventário e de ingestão tratam `FilaCheia` na interface e na agenda (`fix:`)
 
 Parte B (commits `docs:`):
