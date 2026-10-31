@@ -1,6 +1,6 @@
 # SPEC-049: Prontidão para o deploy: travas da ingestão, armazenamento, capacidade e explicabilidade
 
-- **Status:** Aprovada (2026-10-31)
+- **Status:** Em andamento
 - **Tipo:** feat (era test; no `/plano` de 2026-10-31 ganhou as travas de recursos e absorveu a SPEC-047)
 - **Requisitos:** RNF02, RNF07, RNF09; toca RF02, RF03, RF06, RF12, RF13, RF14, RF16; objetivos específicos 2 (rastreio CBB → requisito) e 4 (recuperação com citação, proveniência e registro de uso)
 - **CBBs:** C1 e C3 (Parte A); B2, B4 e C4 (Parte B); Suporte. Códigos da KAM; no KM, B2, A4, B5, A2 e B4 (tabela de tradução da skill)
@@ -9,7 +9,7 @@
 - **Marco:** Avaliação (cerca de 2026-11-08, a confirmar com o orientador), antes da rodada da SPEC-010; a Parte B serve ao marco Texto
 - **Absorveu:** a [SPEC-047](../abandonadas/047-explicabilidade-rag-agentico.md), que virou a Parte B, por pedido do humano
 - **Branch:** `feat/049-capacidade-ingestao`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#52](https://github.com/gabriel04alves/rag-fabrica/pull/52)
 
 ## Objetivo
 
