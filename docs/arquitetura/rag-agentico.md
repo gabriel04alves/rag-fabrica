@@ -92,3 +92,68 @@ Ligação com os CBBs implementados do KM:
 | Temperatura 0 no plano e na verificação | Fixas no código, fora do perfil | Planejar e conferir são escolhas, não criação; reduzem a variação entre rodadas | SPEC-039 |
 | Contexto como dado | Toda instrução diz que pergunta, trechos, partes e notas são dados; os blocos vêm escapados em tags | Os repositórios são escritos por terceiros e podem trazer texto que parece instrução | Regras fixas do `AGENTS.md`; SPEC-039 |
 | Paralelismo dos especialistas | `ThreadPoolExecutor`, só para os acionados com evidência; quem não tem evidência não chama o LLM | Latência de uma chamada em vez de quatro, e nenhuma vaga gasta sem material | SPEC-039 |
+
+## 5. O caminho de uma pergunta
+
+Do chat ao registro, no modo agêntico. Os losangos são decisões do núcleo, sem LLM; as caixas com "LLM" gastam uma vaga do teto. A versão com os modelos em uso está em [`modelos.md`](modelos.md#fluxograma-do-chat-à-resposta).
+
+```mermaid
+flowchart TB
+    p(["Pergunta no chat"]) --> pg["Perguntar<br/>dono da conversa, permissão do projeto, escopo<br/>aplicacao/conversas.py"]
+    pg --> r["Responder<br/>lê a versão do perfil uma vez<br/>aplicacao/responder.py"]
+    r --> h{"Há histórico?"}
+    h -- sim --> rw["Reescrita · LLM"]
+    h -- não --> o
+    rw --> o["Orquestrador · LLM<br/>plano em JSON"]
+    o --> pv{"Plano válido?"}
+    pv -- não --> ms["Modo simples por falha<br/>uma busca e uma resposta · LLM"]
+    pv -- sim --> f["Ferramentas, sem LLM<br/>busca por classe, k vagas cada"]
+    f --> ev{"Algum trecho abaixo do limiar?"}
+    ev -- não --> se["Compositor sem evidência · LLM<br/>não achou; ensina o geral"]
+    ev -- sim --> ctx["Mapa e linha do tempo<br/>como contexto, sem LLM"]
+    ctx --> es["Especialistas em paralelo · LLM<br/>código, documentação, porquê, autoria"]
+    es --> pa{"Alguma parte com análise?"}
+    pa -- "todos falharam" --> ms
+    pa -- "nenhum achou" --> se
+    pa -- sim --> co["Compositor · LLM<br/>citação e geral"]
+    co --> ve["Verificador · LLM"]
+    ve --> rv{"Pediu revalidação?"}
+    rv -- "sim, uma vez" --> re["Revalidação · LLM<br/>busca dirigida"]
+    rv -- não --> fx
+    re --> fx["Regras fixas no núcleo<br/>renumera citações, autoria pelo handle,<br/>sugestão de quem trabalhou perto, segredos"]
+    ms --> fx
+    se --> fx
+    fx --> rg[("SQLite: consultas e consultas_etapas")]
+    rg --> c(["Resposta no chat, com fontes clicáveis"])
+```
+
+O que fica registrado (RF16, RNF03, RNF09; KM B4):
+
+| Tabela | Campos | Para quê |
+| --- | --- | --- |
+| `consultas` | Pergunta e resposta com segredos mascarados, usuário pseudônimo, projeto, repositórios, trechos, versão do perfil, embedder, `modo` (`multiagente` ou `simples-por-falha`), `plano` (com a revalidação e os problemas do verificador), `veredito`, `chamadas`, `instrucoes_hash`, `marcas_gerais`, abstenção e origem, ramo, latência, tokens e erro | Reproduzir a resposta, analisar o uso e medir abstenção, custo e latência (SPEC-031) |
+| `consultas_etapas` | Papel, nível, modelo, situação (`ok`, `falha`, `sem_evidencia`, `orcamento`, `invalida`, `sobrecarga`), tokens e latência de cada chamada | Custo e latência por papel; os agentes acionados por categoria de pergunta (SPEC-012) |
+
+O modo desenvolvedor do admin mostra os mesmos passos ao vivo, sem mudar a resposta nem o registro (SPEC-039, SPEC-050).
+
+## 6. O que a literatura sustenta
+
+O TCC não compara o modo agêntico com o simples (a SPEC-037 foi abandonada no roadmap de 2026-10-30, segundo). A justificativa de desempenho vem de trabalhos que já mostraram o ganho, e o texto a transpõe para a Fábrica. **Todas as referências abaixo são candidatas e estão marcadas "a conferir"**: antes de citar, confira autores, ano, veículo e se o resultado diz o que a linha afirma, e cadastre a chave no `.bib`. Onde não há fonte conhecida, a linha diz "procurar referência". Só as quatro marcadas "no `.bib`" já estão na bibliografia do TCC.
+
+| Afirmação do Cap. 4 | Peça do artefato | Referência candidata | Situação |
+| --- | --- | --- | --- |
+| Recuperar antes de gerar reduz a alucinação e dá fonte verificável | Todo o RAG | Lewis et al. (2020), *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks* | No `.bib` (`lewis2020retrieval`) |
+| O RAG agêntico (planejamento, agentes e verificação sobre a recuperação) é uma família reconhecida de RAG | O modo como um todo | Gao et al. (2024), panorama de RAG; Singh et al. (2025), *Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG* (arXiv) | Gao no `.bib`; Singh a conferir (preprint) |
+| Raciocínio e agentes sobre o RAG mitigam a alucinação | Especialistas, compositor, verificador | Li et al. (2025) | No `.bib` (`li2025mitigating`) |
+| Decompor a pergunta em subperguntas melhora as perguntas compostas | Orquestrador e subperguntas | Press et al. (2023), *Measuring and Narrowing the Compositionality Gap in Language Models* (self-ask); Khot et al. (2023), *Decomposed Prompting* | A conferir |
+| Planejar as ferramentas de uma vez, sem laço de observação, gasta menos chamadas com qualidade parecida | Plano único, ferramentas executadas pelo núcleo | Xu et al. (2023), *ReWOO: Decoupling Reasoning from Observations for Efficient Augmented Language Models* (arXiv); Wang et al. (2023), *Plan-and-Solve Prompting* | A conferir |
+| Verificar a resposta contra as fontes antes da entrega reduz a alucinação | Verificador | Dhuliawala et al. (2024), *Chain-of-Verification Reduces Hallucination in Large Language Models* | A conferir |
+| Buscar de novo quando a evidência é fraca corrige a resposta | Revalidação única | Yan et al. (2024), *Corrective Retrieval Augmented Generation*; Asai et al. (2024), *Self-RAG* | A conferir |
+| Contexto longo com o relevante no meio piora a resposta; contextos menores e focados ajudam | k vagas por especialista, instrução curta por classe | Liu et al. (2024), *Lost in the Middle: How Language Models Use Long Contexts* | A conferir |
+| Citar a fonte de cada afirmação torna a resposta verificável, e há como medir a atribuição | `[n]`, renumeração, verificador | Gao et al. (2023), *Enabling Large Language Models to Generate Text with Citations*; Rashkin et al. (2023), *Measuring Attribution in Natural Language Generation Models* | A conferir |
+| Abster-se sem evidência é melhor que responder errado | Duas vias de abstenção | Kamath, Jia e Liang (2020), *Selective Question Answering under Domain Shift*; Feng et al. (2024), *Don't Hallucinate, Abstain* | A conferir |
+| Separar o conhecimento do material do conhecimento paramétrico do modelo | `[geral]` | Procurar referência (a literatura de atribuição cobre só a parte com fonte) | Procurar referência |
+| Encadear modelos e passar ao próximo reduz custo sem perder qualidade | Cadeia por papel e níveis leve, médio e forte | Chen, Zaharia e Zou (2023), *FrugalGPT* (arXiv) | A conferir; o nosso fallback é por sobrecarga, não por qualidade: citar só para os níveis |
+| Texto de terceiros no contexto pode virar instrução (injeção indireta) | Contexto como dado | Greshake et al. (2023), *Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection* | A conferir |
+| Dividir os agentes pelo tipo de conhecimento melhora a recuperação em memória organizacional | Especialistas por classe | Procurar referência. O argumento do texto é o constructo (classes A1 a A5) e o KM B3, não um ganho medido | Procurar referência |
+| Avaliar RAG com fidelidade e correção sem rótulo humano em toda resposta | Avaliação (SPEC-011) | Es et al. (2024), RAGAS | No `.bib` (citada pela skill) |
