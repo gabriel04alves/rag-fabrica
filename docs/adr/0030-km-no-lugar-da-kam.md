@@ -40,9 +40,25 @@ A permissão por projeto (ADR-0016) atende também o B3, que inclui respeitar co
 
 Detalhes que a implementação segue:
 
-- Enquanto este ADR for Proposto, os documentos do repositório mantêm os códigos da KAM. Toda saída nova que cite CBB escreve o sistema junto do código ("KM B5", "KAM C4").
-- A skill `tcc-rag-fabrica` já usa o KM e traz a tabela de tradução (`references/km-itcmf.md`).
-- Depois do aceite, uma spec troca os códigos nos documentos vivos: `docs/requisitos/`, o glossário, o roadmap, as specs do backlog e as docstrings. As specs finalizadas ficam como estão, porque são registro histórico.
+- A proposta original mantinha os códigos da KAM nos documentos até o aceite; desde 2026-10-31 eles falam KM (ver Atualização). Toda saída nova que cite CBB escreve o sistema junto do código ("KM B5", "KAM C4").
+- A skill `tcc-rag-fabrica` usa o KM e traz a tabela de tradução e a convenção de escrita (`references/km-itcmf.md`, seção 5).
+- A troca dos códigos nos documentos vivos (`docs/requisitos/`, o glossário, o roadmap, as specs do backlog e ativas, as docstrings) foi feita na SPEC-049. As specs finalizadas e abandonadas ficam como estão, porque são registro histórico.
+
+## Atualização (2026-10-31)
+
+No `/implementar` da Parte B da SPEC-049, o humano decidiu não esperar o aceite para trocar os códigos: "KM é a evolução do KAM e trocamos a abordagem para trabalhar com isso". O sistema e a documentação passam a falar KM, a documentação registra a transição, e o trabalho daqui em diante usa o KM.
+
+O que mudou na prática:
+
+| Onde | Antes | Depois |
+| --- | --- | --- |
+| Documentos vivos (requisitos, glossário, roadmap, specs do backlog e ativas, pendências abertas, template, commands, `AGENTS.md`) | Códigos da KAM sem prefixo | Códigos do KM, com "KM" no texto corrido ou "CBB (KM)" no cabeçalho da tabela |
+| Docstrings e comentários de `src/` e `tests/` | "(RF16, C4)" | "(RF16, KM B4)" |
+| "Suporte" | Entrega de plataforma ou de documentação, sem CBB | Plataforma vira KM A4; entrega só de documentação fica sem CBB ("—") |
+| Sistema em execução: interface, gráficos do painel, prompts, respostas, SQLite e metadados do Chroma | Nenhum CBB (levantamento de 2026-10-31) | Nada a migrar nem reindexar |
+| Registros históricos: specs finalizadas e abandonadas, `docs/contexto/`, ADRs anteriores a este, migrações SQL já aplicadas, itens fechados das pendências, mensagens de commit | Códigos da KAM | Ficam como estão; leia pela tabela da Decisão |
+
+Segue aberto com o orientador, sem bloquear a troca: a revisão do IT-CMF adotada, a aceitação do portal do IVI e do white paper como fonte e os três encaixes a conferir. O status continua Proposto até o humano marcá-lo como Aceito.
 
 ## Alternativas consideradas
 
@@ -56,4 +72,4 @@ Detalhes que a implementação segue:
 - Os códigos colidem entre os dois sistemas e com a taxonomia A1–A5: o risco de leitura errada sobe até a renomeação.
 - O KM vive no portal do IVI e num white paper (Thornley e Carcary, 2018), ou seja, literatura cinzenta. Isso depende da pendência sobre preprints e literatura cinzenta.
 - Três encaixes ficam a conferir: o registro de especialistas no A2, o painel de uso no B4 e a medição de impacto no B6.
-- Para verificar: depois da renomeação, um `grep` pelos códigos C1, C2, C3 e C4 nos documentos vivos não acha nada fora do histórico.
+- Para verificar: depois da renomeação, um `grep` pelos códigos C1, C2, C3 e C4 nos documentos vivos não acha nada fora do histórico (comando em `references/km-itcmf.md`, seção 5, da skill).

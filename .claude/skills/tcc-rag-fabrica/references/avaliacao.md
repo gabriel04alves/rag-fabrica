@@ -56,7 +56,7 @@ O RAG agêntico é o artefato avaliado. O modo simples não entra em nenhuma con
 | Uso | Classes recuperadas e agentes acionados por categoria de pergunta; taxa de votos positivos | Não | 012 | B4 (C4) |
 | Índice | Recall do HNSW contra o top-k exato por busca exaustiva, meta acima de 0,95 | Não | 012, opcional | B3 (B3) |
 
-As SPEC-012 e 031 ainda nomeiam os CBBs pela KAM. Ao planejá-las, use o KM no texto da revisão e mantenha a KAM no documento até o ADR-0030 (`km-itcmf.md`, seção 5). A métrica do KM A4 já sai da SPEC-031; não precisa de spec nova.
+Desde 31/10/2026, as SPEC-012 e 031 nomeiam os CBBs pelo KM (`km-itcmf.md`, seção 5). A métrica do KM A4 já sai da SPEC-031; não precisa de spec nova.
 
 O que o C4 da KAM (KM B4) mostra para a tese: se as perguntas de "por quê" de fato acionam o especialista do porquê e trazem a classe A3. Isso liga a análise do uso ao resultado central.
 

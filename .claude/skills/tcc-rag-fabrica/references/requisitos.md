@@ -1,6 +1,6 @@
 # Requisitos
 
-Consolidado em 30/10/2026. São 19 requisitos funcionais (11 levantados por Gabriel e 8 acrescentados na análise) e 10 não funcionais. A versão vigente, com o "como" detalhado e o critério de aceite, está em `docs/requisitos/funcionais.md` e `docs/requisitos/nao-funcionais.md`; se divergirem daqui, valem eles. Este arquivo dá o CBB do KM de cada requisito, o motivo acadêmico e o estado.
+Consolidado em 31/10/2026. São 19 requisitos funcionais (11 levantados por Gabriel e 8 acrescentados na análise) e 10 não funcionais. A versão vigente, com o "como" detalhado e o critério de aceite, está em `docs/requisitos/funcionais.md` e `docs/requisitos/nao-funcionais.md`; se divergirem daqui, valem eles. Este arquivo dá o CBB do KM de cada requisito, o motivo acadêmico e o estado.
 
 Prioridade (MoSCoW):
 
@@ -9,7 +9,7 @@ Prioridade (MoSCoW):
 - **Could:** só com folga;
 - **Won't:** fora do TCC.
 
-A coluna "KAM" é o código que os documentos do repositório usam até o ADR-0030 ser aceito (`km-itcmf.md`, seção 5). Os ⚠️ são encaixes a conferir com o orientador.
+Desde 31/10/2026, `docs/requisitos/funcionais.md` traz a coluna "CBB (KM)" igual à coluna KM daqui. A coluna "KAM" fica como origem, para ler as specs finalizadas (`km-itcmf.md`, seção 5). Os ⚠️ são encaixes a conferir com o orientador.
 
 ## Sumário
 

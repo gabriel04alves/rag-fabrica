@@ -1,8 +1,8 @@
 # KM do IT-CMF: a lente teórica do TCC
 
-Consolidado em 30/10/2026. O agente de código não vê o texto da tese, só o repositório. Este arquivo dá a ele a lente de gestão que justifica cada requisito. Leia sempre que a tarefa tocar escopo, CBB, métrica, avaliação ou texto.
+Consolidado em 31/10/2026. O agente de código não vê o texto da tese, só o repositório. Este arquivo dá a ele a lente de gestão que justifica cada requisito. Leia sempre que a tarefa tocar escopo, CBB, métrica, avaliação ou texto.
 
-**Situação em uma frase:** o TCC trocou a capacidade Knowledge Asset Management (KAM) pela Knowledge Management (KM) do IT-CMF em outubro de 2026. O repositório ainda usa os códigos da KAM em cerca de 50 arquivos. A troca está registrada no [ADR-0030](../../../../docs/adr/0030-km-no-lugar-da-kam.md), ainda Proposto, e a renomeação nos documentos só acontece depois do aval do orientador.
+**Situação em uma frase:** o TCC trocou a capacidade Knowledge Asset Management (KAM) pela Knowledge Management (KM) do IT-CMF em outubro de 2026. Em 31/10/2026, por decisão do Gabriel, o repositório passou a falar KM nos documentos vivos e no código; os registros históricos continuam com a KAM. A troca está no [ADR-0030](../../../../docs/adr/0030-km-no-lugar-da-kam.md), ainda Proposto, porque a revisão do IT-CMF, a fonte e três encaixes seguem com o orientador. A seção 5 diz o que fala KM, o que fala KAM e como ler cada um.
 
 ## Sumário
 
@@ -10,7 +10,7 @@ Consolidado em 30/10/2026. O agente de código não vê o texto da tese, só o r
 2. Da KAM ao KM: o que mudou e por quê
 3. Os 10 CBBs do KM
 4. O recorte do TCC: 6 implementados, 3 diagnosticados, 1 fora
-5. Tradução dos códigos: o repositório ainda fala KAM
+5. A transição no repositório: o que fala KM, o que fala KAM
 6. Como o RAG agêntico instancia o KM
 7. A lente de decisão para código e specs
 8. O que afirmar e o que não afirmar
@@ -95,11 +95,40 @@ Recorte remapeado em 28/10/2026 a partir do recorte de agosto, feito sobre a KAM
 
 A divisão entre implementado e diagnosticado é, ela mesma, um resultado. Mostra o que um artefato técnico faz por uma capacidade de gestão e o que fica com a organização. A própria literatura do IT-CMF diz que o KM falha quando vira só ferramenta. Esse é o argumento para deixar a cultura de fora e tratar A3, B1 e B6 como diagnóstico, não como código.
 
-## 5. Tradução dos códigos: o repositório ainda fala KAM
+## 5. A transição no repositório: o que fala KM, o que fala KAM
 
-Até o ADR-0030 ser aceito, todo código de CBB sem prefixo nos documentos do repositório é da KAM. Isso vale para `docs/requisitos/`, as specs, `pendencias.md`, `estado.md`, o roadmap e as docstrings de `src/`. Quatro códigos (A1, A2, A3, B2) existem nos dois sistemas com significados diferentes, e o B3 e o B4 também. Não dá para adivinhar pelo código.
+### 5.1 Linha do tempo
 
-| No repositório (KAM) | Nome na KAM | No KM | Nome no KM |
+| Data | O que aconteceu | Onde está |
+|---|---|---|
+| Agosto de 2026 | Enquadramento na KAM (livro de 2016), com o recorte B2, B3, B4, C1, C2, C4 implementados | `docs/contexto/` |
+| 28/10/2026 | Correspondência KAM → KM proposta no fichário "Ahead no TCC" | Seção 4 |
+| 30/10/2026 | ADR-0030 (Proposto) e skill no KM; o repositório mantinha a KAM até o aceite | SPEC-045 |
+| 31/10/2026 | O Gabriel decidiu migrar sem esperar o aceite: documentos vivos e código passam ao KM | SPEC-049, Parte B; "Atualização" do ADR-0030 |
+
+O ADR-0030 continua Proposto: só o Gabriel o marca como Aceito, e o orientador ainda confere a revisão do IT-CMF, a fonte e os três encaixes. Isso não bloqueia a troca. Se o orientador mudar um encaixe, muda a tabela 5.3 e a coluna "CBB (KM)" dos documentos vivos, não a convenção.
+
+### 5.2 Que sistema cada arquivo fala
+
+| Arquivo | Fala | Como ler ou escrever |
+|---|---|---|
+| `docs/requisitos/`, `docs/memoria/glossario.md`, o roadmap (`docs/specs/README.md`), as specs em `backlog/` e `ativas/`, `docs/specs/template.md`, `AGENTS.md`, `.claude/commands/`, `docs/processo/`, `docs/arquitetura/` | KM | Código com "KM" no texto corrido ("KM B4"); em tabela, cabeçalho "CBB (KM)" e o código sozinho |
+| Itens abertos de `docs/memoria/pendencias.md` e `estado.md` | KM | Itens novos escrevem "KM B4". Um item aberto antigo que ainda diga "C4" é KAM: traduza ao tocá-lo |
+| Docstrings e comentários de `src/` e `tests/` | KM | "(RF16, KM B4)" |
+| Specs em `finalizadas/` e `abandonadas/` | KAM | Registro histórico; não edite. Leia pela tabela 5.3 |
+| `docs/contexto/` | KAM | Material de origem; não se edita |
+| ADRs anteriores ao 0030 (por exemplo, "análise de uso (C4)" nos ADR-0018, 0026 e 0028) | KAM | Registro de decisão; não edite. Leia pela tabela 5.3 |
+| Migrações SQL já aplicadas (`adaptadores/sqlite/migracoes/`) | KAM | Arquivo aplicado; não edite o comentário |
+| Itens fechados (`[x]`) das pendências, "Verificação", "Revisão acadêmica" e "Desvios e notas" de entregas passadas, mensagens de commit | KAM | Registro; não reescreva |
+| Esta skill | KM | Sempre com o prefixo; a KAM aparece só como origem e na tabela 5.3 |
+
+O sistema em execução não fala nenhum dos dois. Levantamento de 31/10/2026: a interface, os gráficos do Admin › Painel, os prompts, as respostas, as tabelas do SQLite e os metadados do Chroma não guardam nem mostram código de CBB. O painel agrupa por classe da taxonomia (`codigo`, `documentacao`, `raciocinio`, `reunioes`, `autoria`), por projeto e por dia. Por isso a troca não pede migração de dados nem reindexação. Uma funcionalidade nova que mostre CBB na tela usa o KM.
+
+### 5.3 Tradução dos códigos da KAM
+
+Quatro códigos (A1, A2, A3, B2) existem nos dois sistemas com sentidos diferentes, e o B3 e o B4 também. Não dá para adivinhar pelo código: o arquivo decide (tabela 5.2).
+
+| KAM | Nome na KAM | KM | Nome no KM |
 |---|---|---|---|
 | A1 | Estratégia de KAM | B1 | Estratégia, revisão e metas |
 | A2 | Papéis e competências | A3 | Desenvolvimento de habilidades |
@@ -112,16 +141,31 @@ Até o ADR-0030 ser aceito, todo código de CBB sem prefixo nos documentos do re
 | C2 | Perfilamento e classificação | B3 | Organização, classificação e acesso |
 | C3 | Gestão do armazenamento | A4 | Ferramentas e tecnologias |
 | C4 | Analytics de uso | B4 ⚠️ | Análise do conhecimento |
-| Suporte | Sem CBB | A4 | Ferramentas e tecnologias |
+| Suporte (plataforma) | Sem CBB | A4 | Ferramentas e tecnologias |
+| Suporte (só documentação) | Sem CBB | — | Sem CBB; a entrega cita o objetivo que serve |
+| Avaliação | Sem CBB | Avaliação | Marca das specs do método (golden, rodada, métricas); continua igual |
 
-"Suporte" nos documentos do repositório também marca entregas de documentação (como a SPEC-045). Só traduza para A4 quando a entrega for da plataforma.
+### 5.4 Regras de escrita
 
-**Regra de escrita:**
+1. **CBB sempre com o sistema.** No texto corrido, "KM B5". Em tabela, o cabeçalho diz "CBB (KM)" e a célula traz só "B5". Ao citar o histórico, "KAM C4 (KM B4)".
+2. **Classe da taxonomia sempre como classe.** Escreva "classe A3" (ADR-0015). Nos documentos vivos, um A1–A5 sozinho é classe da taxonomia, nunca CBB, porque o CBB sempre tem "KM" ao lado ou um cabeçalho que o diga. O golden mantém as categorias `A1`, `A2`, `A3` e `A5`, que são classes.
+3. **"Suporte" não se usa mais.** Plataforma é KM A4; documentação pura fica sem CBB.
+4. **Não reescreva o histórico.** Para corrigir uma spec finalizada, acrescente uma nota em "Desvios e notas"; o código da KAM fica.
+5. **Na tese**, use só o KM. A KAM aparece como origem, na §2.5, e numa coluna discreta "na KAM" da tabela de rastreio (`escrita.md`).
 
-- **Em toda saída que você escrever** (plano, revisão, resumo, rascunho do texto), escreva sempre o sistema junto do código: "KM B5" ou "KAM C4". Nunca escreva o código sozinho.
-- **Na classe de ativo**, escreva "classe A3", nunca "A3" sozinho (ADR-0015).
-- **Nos documentos do repositório**, enquanto o ADR-0030 for Proposto, mantenha os códigos da KAM para não misturar sistemas no mesmo arquivo. Onde ajudar, acrescente o KM entre parênteses: "C4 (KM B4)".
-- **Não renomeie em massa** sem uma spec aprovada depois do aceite do ADR.
+### 5.5 Conferência
+
+Os documentos vivos não têm código da KAM. O comando abaixo deve voltar vazio. Um acerto é um documento vivo a traduzir:
+
+```sh
+grep -rnE '\b(C[1-4])\b|\bSuporte\b|\bKAM (B[1-4]|C[1-4])\b' \
+  AGENTS.md docs/requisitos docs/specs/README.md docs/specs/template.md \
+  docs/specs/backlog docs/specs/ativas docs/processo docs/arquitetura \
+  docs/memoria/glossario.md .claude/commands src/rag_fabrica tests \
+  --include='*.md' --include='*.py' | grep -vE 'KAM (C[1-4]|B[1-4]|A[1-3])[^|]*\(KM'
+```
+
+O filtro final deixa passar "KAM C4 (KM B4)", a forma de citar o histórico. As pendências e o `estado.md` ficam fora do comando, porque misturam itens abertos e registro.
 
 ## 6. Como o RAG agêntico instancia o KM
 
@@ -143,7 +187,7 @@ O enquadramento exato do modo agêntico nos objetivos específicos, e o termo us
 
 Antes de planejar, implementar ou revisar algo, responda nesta ordem:
 
-1. **Que CBB do KM isto serve?** Ache o RF ou RNF em `docs/requisitos/` e traduza o código pela seção 5.
+1. **Que CBB do KM isto serve?** Ache o RF ou RNF em `docs/requisitos/`, que já traz o KM. Se o código vier de um registro histórico, traduza pela tabela 5.3.
 2. **O CBB é implementado (A2, A4, B2, B3, B4, B5)?** Se for, a entrega precisa de uma métrica que a meça na avaliação, ou de um motivo registrado para não ter.
 3. **O CBB é diagnóstico (A3, B1, B6)?** Então o lugar é o texto: diagnóstico e recomendação. Não construa funcionalidade para ele sem pedido do Gabriel. Exemplo: um painel de governança.
 4. **O CBB é a cultura (A1)?** Fica fora; vira limitação.
@@ -178,4 +222,4 @@ O diagnóstico dos CBBs A3, B1 e B6 ainda não tem instrumento de coleta. O Cap.
 - dizer se o laboratório de Moura et al. (2021) é a própria Fábrica (se for, há uma baseline publicada);
 - definir como o modo agêntico entra nos objetivos específicos.
 
-Enquanto estiverem abertas, siga este arquivo e marque `PENDENTE:` no que depender delas.
+Enquanto estiverem abertas, siga este arquivo e marque `PENDENTE:` no que depender delas. Elas não bloqueiam o uso do KM no repositório (seção 5.1).

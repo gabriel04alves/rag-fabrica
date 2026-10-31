@@ -7,7 +7,7 @@ description: Contexto e regras do TCC de Gabriel Alves (BSI, IFC Araquari), um R
 
 Esta skill dá o contexto do TCC para que cada decisão de código ou de texto sirva à pesquisa. O sistema não é um chatbot sobre repositórios. É a instanciação de um método, o rastreio CBB → requisito → funcionalidade → métrica, e é avaliado por esse método. Tudo o que for construído precisa caber nessa cadeia.
 
-Consolidado em 30/10/2026, depois do roadmap de 30/10 (segundo) e da troca da KAM pelo KM. Esta skill dá o porquê acadêmico. Nos detalhes de implementação mandam os documentos do repositório, nesta ordem: `AGENTS.md`, os ADRs aceitos, a spec ativa, `docs/arquitetura/visao-geral.md` e `docs/requisitos/`. Se divergirem da skill, aponte a divergência em vez de escolher em silêncio.
+Consolidado em 31/10/2026, depois do roadmap de 30/10 (segundo) e da troca da KAM pelo KM no repositório. Esta skill dá o porquê acadêmico. Nos detalhes de implementação mandam os documentos do repositório, nesta ordem: `AGENTS.md`, os ADRs aceitos, a spec ativa, `docs/arquitetura/visao-geral.md` e `docs/requisitos/`. Se divergirem da skill, aponte a divergência em vez de escolher em silêncio.
 
 ## O trabalho em um minuto
 
@@ -33,7 +33,7 @@ Consolidado em 30/10/2026, depois do roadmap de 30/10 (segundo) e da troca da KA
 
 | Antes (até 25/10) | Agora |
 |---|---|
-| KAM do IT-CMF, 11 CBBs (A1–A3, B1–B4, C1–C4) | KM do IT-CMF, 10 CBBs (A1–A4, B1–B6). O repositório ainda usa os códigos da KAM. Leia `references/km-itcmf.md` |
+| KAM do IT-CMF, 11 CBBs (A1–A3, B1–B4, C1–C4) | KM do IT-CMF, 10 CBBs (A1–A4, B1–B6). Desde 31/10, os documentos vivos e o código usam o KM; os registros históricos ficam com a KAM. Leia `references/km-itcmf.md`, seção 5 |
 | "RAG, não agente": no máximo duas chamadas ao LLM | O RAG agêntico é o núcleo e a entrega; o modo simples é só o caminho de queda |
 | Ablação entre o modo simples e o agêntico (SPEC-037) | Abandonada em 30/10. A justificativa de desempenho vem da literatura (SPEC-047) |
 | Avaliação: Base, RAG, RAG sem A3, Cruzado, 3 rodadas cada | Base, RAG agêntico, agêntico sem A3, Cruzado; uma rodada completa e mais duas do agêntico e do sem A3 |
@@ -49,7 +49,7 @@ Cada regra tem um motivo. Se uma tarefa parecer exigir quebrar uma delas, pare e
    - **Comparações:** nenhuma entre os modos, nem com agentes de código autônomos.
    - **Mudanças:** acrescentar chamada, papel ou ferramenta exige ADR, porque muda custo, latência, avaliação e enquadramento.
 2. **Toda entrega rastreia um requisito e um CBB do KM.** Antes de implementar, ache o RF ou RNF e o CBB que ele atende (`references/requisitos.md`, `docs/requisitos/`) e aplique a lente de decisão de `references/km-itcmf.md`, seção 7. Pedido sem requisito fica fora do escopo até o Gabriel dizer o contrário.
-3. **Escreva o sistema junto do código de CBB.** Escreva "KM B5" ou "KAM C4", nunca "B4" sozinho: quatro códigos têm sentidos diferentes nos dois sistemas. Nos documentos do repositório, código sem prefixo é da KAM até o ADR-0030 ser aceito. Para a taxonomia, escreva "classe A3", nunca "A3" sozinho.
+3. **Escreva o sistema junto do código de CBB.** Escreva "KM B5" ou, ao citar o histórico, "KAM C4 (KM B4)"; nunca "B4" sozinho, porque quatro códigos têm sentidos diferentes nos dois sistemas. Em tabela, o cabeçalho "CBB (KM)" basta. Documentos vivos e código falam KM; specs finalizadas e abandonadas, `docs/contexto/`, ADRs anteriores ao 0030 e migrações aplicadas falam KAM e não se reescrevem (`references/km-itcmf.md`, seção 5). "Suporte" não se usa mais: plataforma é KM A4. Para a taxonomia, escreva "classe A3", nunca "A3" sozinho.
 4. **O núcleo não conhece tecnologia nem modelo.** Usa portas e adaptadores: `dominio/`, `aplicacao/` e `portas/` não importam Streamlit, Chroma, SDK de provedor nem SQLite. Provedor é adaptador e modelo é configuração (ADR-0021); o mapa papel → cadeia `provedor:modelo` fica no perfil versionado (ADR-0028). O import-linter confere.
 5. **Só o worker escreve no índice.** O app e a CLI de avaliação só leem o Chroma. A interface enfileira trabalho longo na tabela `jobs`.
 6. **A avaliação chama o mesmo `responder` do chat**, com histórico vazio, índice conferido, versão do perfil fixada e sem fallback entre modelos (RF19, ADR-0028). Nunca crie um caminho de resposta paralelo para avaliar.
@@ -80,7 +80,7 @@ Gabriel tem pouco tempo diário e prazo curto. Comunique de forma direta, com ta
 
 | Precisa de | Leia |
 |---|---|
-| O IT-CMF e o KM, os 10 CBBs, o recorte, a tradução dos códigos da KAM, a lente de decisão, o que afirmar | `references/km-itcmf.md` |
+| O IT-CMF e o KM, os 10 CBBs, o recorte, a transição no repositório (que arquivo fala KM, qual fala KAM), a tradução dos códigos, a lente de decisão, o que afirmar | `references/km-itcmf.md` |
 | Problema, pergunta de pesquisa, objetivos, DSR, fundamentação, memória organizacional, taxonomia A1–A5, levantamento dos repositórios | `references/contexto-academico.md` |
 | Os porquês da stack e da arquitetura, o fluxo agêntico, a ingestão em camadas, o índice | `references/arquitetura.md` (detalhes em `docs/arquitetura/`) |
 | RF01–RF19 e RNF01–RNF10 com o CBB do KM, o status e o critério de aceite | `references/requisitos.md` (vigentes em `docs/requisitos/`) |
@@ -94,7 +94,7 @@ Gabriel tem pouco tempo diário e prazo curto. Comunique de forma direta, com ta
 |---|---|
 | IT-CMF | IT Capability Maturity Framework, do Innovation Value Institute (IVI) |
 | KM | Knowledge Management, a capacidade crítica do IT-CMF usada no TCC, com 10 CBBs (revisão 18.04 em diante) |
-| KAM | Knowledge Asset Management, a capacidade que o KM substituiu (livro de 2016, 11 CBBs). É a origem; os documentos do repositório ainda usam os códigos dela |
+| KAM | Knowledge Asset Management, a capacidade que o KM substituiu (livro de 2016, 11 CBBs). É a origem; só os registros históricos do repositório usam os códigos dela |
 | CBB | Capability Building Block. No KM: implementados A2, A4, B2, B3, B4, B5; diagnosticados A3, B1, B6; fora A1 |
 | Classe de ativo | A1 executável, A2 documentação deliberada, A3 registro de decisão, A4 processo (só por upload), A5 proveniência. No código: `codigo`, `documentacao`, `raciocinio`, `reunioes`, `autoria` (ADR-0015) |
 | RAG agêntico | O modo multiagente (`MODO_MULTIAGENTE=on`): orquestrador, especialistas por classe, compositor e verificador, teto de 9 chamadas. É o artefato avaliado |
@@ -109,7 +109,7 @@ Gabriel tem pouco tempo diário e prazo curto. Comunique de forma direta, com ta
 
 ## Manutenção desta skill
 
-Quando uma decisão mudar, atualize `references/decisoes.md` e o arquivo que ela afeta, e mude a data de consolidação. Quando o ADR-0030 for aceito e os documentos do repositório passarem para o KM, simplifique a seção 5 de `references/km-itcmf.md` e a regra 3.
+Quando uma decisão mudar, atualize `references/decisoes.md` e o arquivo que ela afeta, e mude a data de consolidação. Quando o ADR-0030 for aceito, atualize a seção 5.1 de `references/km-itcmf.md`. Se o orientador mudar um encaixe, mude a tabela 5.3, a seção 4 e a coluna "CBB (KM)" dos documentos vivos. Depois de mexer em documento vivo, rode a conferência da seção 5.5.
 
 Antes de fechar uma alteração, procure termos superados na skill. O comando abaixo deve achar só as menções históricas, nas tabelas de antes e agora e na tradução de códigos:
 

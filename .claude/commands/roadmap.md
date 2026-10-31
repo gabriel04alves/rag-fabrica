@@ -41,7 +41,7 @@ Regras:
 - **Primeira entrega:** scaffold com a fatia vertical (uv, import-linter, pytest, CI no GitHub Actions rodando `uv run pytest` e `uv run lint-imports` em PR para `dev` e `main`, ingestão de um repositório e uma pergunta respondida com citação), a menos que o roadmap já tenha passado dela.
 - **Caminho crítico primeiro:** requisitos Must, golden e avaliação. Ordene por dependência e risco; cada spec lista em "Depende de" as anteriores de que precisa.
 - **Marcos:** associe cada entrega a um marco de `estado.md` e do cronograma da skill (por exemplo, "Núcleo (2026-10-25)"). O bônus fica por último, no marco "Bônus", na ordem da skill. Respeite a ordem de corte.
-- **Rastreio:** cada spec cita os RFs e RNFs e os CBBs que eles atendem. Todo RF e RNF vigente cai em ao menos uma spec ou entra em "Fora do roadmap" com motivo. O que está em "Fora do escopo" dos requisitos não entra.
+- **Rastreio:** cada spec cita os RFs e RNFs e os CBBs do KM que eles atendem. Todo RF e RNF vigente cai em ao menos uma spec ou entra em "Fora do roadmap" com motivo. O que está em "Fora do escopo" dos requisitos não entra.
 - **Critérios:** "Pronto quando" vem do "Aceite" dos requisitos e precisa ser verificável (teste, comando ou passo manual descrito).
 - **Pendências:** pendência que bloqueia uma entrega entra em "Depende de" como `pendência: <nome>`. Não decida a pendência.
 - **Replanejamento:**
@@ -52,9 +52,9 @@ Regras:
 
 Mostre ao humano:
 
-- a tabela Ordem | Spec | Título | Tipo | Requisitos | CBBs | Depende de | Marco;
+- a tabela Ordem | Spec | Título | Tipo | Requisitos | CBBs (KM) | Depende de | Marco;
 - a lista "Fora do roadmap", com motivos;
-- a conferência de cobertura (RFs e RNFs sem spec, CBBs implementados sem entrega);
+- a conferência de cobertura (RFs e RNFs sem spec, CBBs do KM implementados sem entrega);
 - os riscos de prazo segundo o cronograma.
 
 Pergunte com `AskUserQuestion`: Aprovar / Ajustar / Parar. Em "Ajustar", revise e mostre de novo. Nada é gravado antes de "Aprovar".
