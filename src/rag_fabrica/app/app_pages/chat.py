@@ -127,6 +127,9 @@ def mostrar(
         # A abstenção também se avalia; as respostas de antes da SPEC-018 não têm consulta.
         if resposta and resposta.consulta_id is not None:
             avaliacao(resposta.consulta_id, feedback)
+            # O rastro desta sessão, recolhido logo abaixo da resposta, só para admin (SPEC-039).
+            if usuario.e_admin and (rastro := depurador.rastro(resposta.consulta_id)):
+                depurador.painel(rastro)
 
 
 def abrir(conversa_id: int | None) -> None:
@@ -136,17 +139,16 @@ def abrir(conversa_id: int | None) -> None:
 def perguntar(conversa_id: int, pergunta: str) -> None:
     """Responde e recarrega a página, que redesenha o histórico a partir do banco.
 
-    No modo desenvolvedor, o painel à direita mostra cada passo enquanto a resposta é feita.
+    No modo desenvolvedor, o depurador mostra cada passo, recolhido, enquanto a resposta é feita.
     """
     try:
-        if lateral is not None:
-            lateral.empty()
-            depurador.ao_vivo(
-                lambda observador: casos.perguntar(usuario, conversa_id, pergunta, observador=observador),
-                pergunta,
-                lateral.container(),
-                conversa_id,
-            )
+        if usuario.e_admin:
+            assistente = PapelMensagem.ASSISTENTE.value
+            with principal, st.chat_message(assistente, avatar=AVATAR[assistente]):
+                depurador.ao_vivo(
+                    lambda observador: casos.perguntar(usuario, conversa_id, pergunta, observador=observador),
+                    pergunta,
+                )
         else:
             with st.spinner("Buscando nas fontes e escrevendo a resposta..."):
                 casos.perguntar(usuario, conversa_id, pergunta)
@@ -229,17 +231,7 @@ with st.sidebar:
     lista_de_conversas()
     menu_da_conta(sessao.nome_atual(), casos.modo_login is ModoLogin.GOOGLE)
 
-# No modo desenvolvedor, o chat fica largo e ganha o painel do depurador à direita (SPEC-039).
-lateral = None
 principal = st.container()
-if usuario.e_admin and depurador.ligado():
-    st.set_page_config(layout="wide")
-    principal, coluna = st.columns([3, 2], gap="large")
-    with coluna:
-        # Um espaço só: o rastro guardado sai para dar lugar ao da pergunta nova.
-        lateral = st.empty()
-        with lateral.container():
-            depurador.painel(conversa.id if conversa is not None else None)
 
 if conversa is not None:
     with principal:

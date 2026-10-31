@@ -124,7 +124,7 @@ def test_sem_projeto_o_usuario_comum_pede_acesso_sem_link_de_admin(app):
     at = app(_servicos("x", projeto=False, papel=Papel.USUARIO))
     assert not at.exception
     assert "Peça acesso a um admin" in at.info[0].value
-    assert len(at.page_link) == 0
+    assert len(at.main.get("page_link")) == 0
 
 
 def test_configuracao_invalida_mostra_erro(app, monkeypatch):
@@ -158,11 +158,11 @@ def test_falha_da_geracao_mostra_erro_e_fica_registrada(app):
     """SPEC-006: a falha vira linha em `consultas`, e o chat não mostra traceback."""
     gerador = fakes.GeradorFalso("")
     gerador.erro = RuntimeError("429 RESOURCE_EXHAUSTED")
-    servicos = _servicos("", gerador=gerador)
+    servicos = _servicos("", gerador=gerador, papel=Papel.USUARIO)
     at = app(servicos)
     at.chat_input[0].set_value("Onde fica o login?").run()
     assert not at.exception
-    # A tela não mostra o tipo nem o texto da exceção (RF18, SPEC-030).
+    # A tela de quem não é admin, sem o depurador, não mostra o tipo nem o texto da exceção (RF18, SPEC-030).
     assert at.error[0].value.startswith("Não consegui responder agora.")
     assert "RuntimeError" not in at.error[0].value and "429" not in at.error[0].value
     [consulta] = servicos.responder._catalogo.consultas
@@ -364,7 +364,7 @@ def test_abstencao_que_ensina_mostra_o_selo():
 
 
 def test_diagrama_valido_aparece_desenhado_sem_codigo(app):
-    at = app(_servicos(f"O fluxo do login [1].\n\n```mermaid\n{DIAGRAMA}```\n\nDepois, o token."))
+    at = app(_servicos(f"O fluxo do login [1].\n\n```mermaid\n{DIAGRAMA}```\n\nDepois, o token.", papel=Papel.USUARIO))
     at.chat_input[0].set_value("Qual o fluxo do login?").run()
     assert not at.exception
     textos = [m.value for m in at.markdown]
@@ -379,7 +379,7 @@ def test_diagrama_valido_aparece_desenhado_sem_codigo(app):
 
 def test_diagrama_com_erro_aparece_como_codigo_sem_quebrar_a_resposta(app):
     invalido = "flowchart LR\n  A[Login --> B\n"
-    at = app(_servicos(f"O fluxo do login [1].\n\n```mermaid\n{invalido}```"))
+    at = app(_servicos(f"O fluxo do login [1].\n\n```mermaid\n{invalido}```", papel=Papel.USUARIO))
     at.chat_input[0].set_value("Qual o fluxo do login?").run()
     assert not at.exception
     assert [c.value for c in at.code] == [invalido.rstrip()]

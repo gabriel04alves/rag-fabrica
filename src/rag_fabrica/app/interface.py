@@ -9,7 +9,6 @@ from collections.abc import Callable
 
 import streamlit as st
 
-from rag_fabrica.app import depurador
 from rag_fabrica.composicao import FUSO
 
 # Material Symbols por ação; o mesmo ícone para a mesma ação em todas as telas.
@@ -222,21 +221,15 @@ def configuracoes(aberta: bool) -> None:
     with st.expander("Configurações", icon=":material/settings:", expanded=aberta):
         for caminho, titulo, icone in PAGINAS_ADMIN:
             st.page_link(caminho, label=titulo, icon=icone)
-        depurador.interruptor()  # o modo desenvolvedor, para a sessão (SPEC-039)
 
 
 def menu_da_conta(nome: str, pode_sair: bool) -> None:
-    """O fim da barra lateral, como nas interfaces de chat conhecidas: o perfil e a saída (SPEC-030).
+    """O fim da barra lateral: o perfil e a saída, num expander recolhido como o de Configurações (SPEC-030).
 
     Quem chama desenha antes de qualquer `st.stop()`, que descartaria o que viesse depois.
     """
     st.divider()
-    opcoes = {"Perfil": ":material/account_circle:"} | ({"Sair": ":material/logout:"} if pode_sair else {})
-    escolha = st.menu_button(
-        nome, list(opcoes), key="menu-conta", icon=":material/account_circle:",
-        type="tertiary", format_func=lambda o: f"{opcoes[o]} {o}",
-    )
-    if escolha == "Perfil":
-        st.switch_page(PERFIL)
-    elif escolha == "Sair":
-        st.logout()
+    with st.expander(nome, icon=":material/account_circle:"):
+        st.page_link(PERFIL, label="Perfil", icon=":material/badge:")
+        if pode_sair and st.button("Sair", key="sair", icon=":material/logout:", type="tertiary"):
+            st.logout()

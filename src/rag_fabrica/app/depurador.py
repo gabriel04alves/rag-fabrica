@@ -1,8 +1,7 @@
-"""Modo desenvolvedor: o rastro de cada pergunta no painel à direita do chat, só para admin (SPEC-039).
+"""Modo desenvolvedor: o rastro de cada pergunta abaixo da resposta, recolhido, só para admin (SPEC-039).
 
-O interruptor fica em Configurações e vale para a sessão. Com ele ligado, a
-pergunta roda numa thread: os especialistas rodam em paralelo, em threads sem
-o contexto do Streamlit, e por isso o observador só põe os eventos numa fila, que
+Todo admin vê o depurador, sem interruptor. A pergunta roda numa thread: os
+especialistas rodam em paralelo, em threads sem o contexto do Streamlit, e por isso o observador só põe os eventos numa fila, que
 o script desenha conforme chegam. O rastro fica na sessão, nunca no banco.
 O núcleo confere o papel de quem passa o observador (RF11).
 """
@@ -16,11 +15,11 @@ import streamlit as st
 
 from rag_fabrica.dominio.agentes import Etapa, SituacaoEtapa
 from rag_fabrica.dominio.depuracao import EventoDepuracao, TipoEvento
+from rag_fabrica.dominio.modelos import Resposta
 
-CHAVE = "modo-desenvolvedor"
 RASTROS = "rastros"
-# As perguntas mais recentes de cada conversa que o painel guarda.
-MAXIMO_RASTROS = 10
+# As perguntas mais recentes da sessão cujo rastro fica guardado.
+MAXIMO_RASTROS = 50
 
 ICONE = {
     TipoEvento.INICIO: ":material/smart_toy:",
@@ -48,86 +47,64 @@ class ObservadorDaFila:
         self.fila.put(evento)
 
 
-def interruptor() -> None:
-    """Sob Configurações, só para admin; o valor segue entre as páginas, até o fim da sessão."""
-    st.toggle(
-        ":material/bug_report: Modo desenvolvedor",
-        key=CHAVE,
-        persist_state="session",
-        help="Mostra à direita do chat cada passo da pergunta: buscas, agentes, entradas e saídas.",
-    )
+def rastro(consulta_id: int) -> Rastro | None:
+    return st.session_state.setdefault(RASTROS, {}).get(consulta_id)
 
 
-def ligado() -> bool:
-    return bool(st.session_state.get(CHAVE))
-
-
-def rastros(conversa_id: int) -> list[Rastro]:
-    return st.session_state.setdefault(RASTROS, {}).get(conversa_id, [])
-
-
-def guardar(conversa_id: int, rastro: Rastro) -> None:
+def guardar(consulta_id: int, rastro: Rastro) -> None:
     todos = st.session_state.setdefault(RASTROS, {})
-    todos[conversa_id] = ([rastro] + todos.get(conversa_id, []))[:MAXIMO_RASTROS]
+    todos[consulta_id] = rastro
+    for antigo in list(todos)[:-MAXIMO_RASTROS]:
+        del todos[antigo]
 
 
-def ao_vivo(perguntar: Callable, pergunta: str, painel, conversa_id: int) -> None:
-    """Roda `perguntar(observador)` numa thread e desenha cada passo no painel conforme chega.
+def ao_vivo(perguntar: Callable[..., Resposta], pergunta: str) -> Resposta:
+    """Roda `perguntar(observador)` numa thread e desenha cada passo, recolhido, conforme chega.
 
-    O rastro vai para a sessão mesmo na falha; a exceção segue para quem chamou.
+    Guarda o rastro pela consulta da resposta; a exceção segue para quem chamou.
     """
     observador, rastro, resultado = ObservadorDaFila(), Rastro(pergunta), {}
 
     def rodar() -> None:
         try:
-            perguntar(observador)
+            resultado["resposta"] = perguntar(observador)
         except Exception as erro:  # volta à thread do script, que decide o que mostrar
             resultado["erro"] = erro
 
     thread = threading.Thread(target=rodar, daemon=True)
     # As chamadas em andamento, pela ordem da etapa: o passo abre no início e fecha na volta.
     abertas: dict[int, tuple] = {}
-    with painel:
-        st.caption(f":material/help: {pergunta}")
-        with st.status(":shimmer[Respondendo]", type="compact", expanded=True) as andamento:
-            thread.start()
-            while thread.is_alive() or not observador.fila.empty():
-                try:
-                    evento = observador.fila.get(timeout=0.1)
-                except queue.Empty:
-                    continue
-                rastro.eventos.append(evento)
-                if evento.tipo is TipoEvento.INICIO:
-                    andamento.update(label=f":shimmer[Respondendo · {evento.titulo}]")
-                    abertas[evento.etapa.ordem] = _em_andamento(evento)
-                elif evento.tipo is TipoEvento.CHAMADA and evento.etapa.ordem in abertas:
-                    status, espaco = abertas.pop(evento.etapa.ordem)
-                    status.update(label=_rotulo(evento), state=_estado(evento))
-                    with espaco.container():
-                        _conteudo(evento)
-                else:
-                    passo(evento)
-            andamento.update(label=_resumo(rastro), state="error" if "erro" in resultado else "complete")
-    guardar(conversa_id, rastro)
+    with st.status(":shimmer[Respondendo]", type="compact", expanded=False) as andamento:
+        thread.start()
+        while thread.is_alive() or not observador.fila.empty():
+            try:
+                evento = observador.fila.get(timeout=0.1)
+            except queue.Empty:
+                continue
+            rastro.eventos.append(evento)
+            if evento.tipo is TipoEvento.INICIO:
+                andamento.update(label=f":shimmer[Respondendo · {evento.titulo}]")
+                abertas[evento.etapa.ordem] = _em_andamento(evento)
+            elif evento.tipo is TipoEvento.CHAMADA and evento.etapa.ordem in abertas:
+                status, espaco = abertas.pop(evento.etapa.ordem)
+                status.update(label=_rotulo(evento), state=_estado(evento))
+                with espaco.container():
+                    _conteudo(evento)
+            else:
+                passo(evento)
+        andamento.update(label=_resumo(rastro), state="error" if "erro" in resultado else "complete")
     if "erro" in resultado:
         raise resultado["erro"]
+    resposta = resultado["resposta"]
+    if resposta.consulta_id is not None:
+        guardar(resposta.consulta_id, rastro)
+    return resposta
 
 
-def painel(conversa_id: int | None) -> None:
-    """O rastro das perguntas desta conversa feitas nesta sessão, da mais recente."""
-    st.subheader(":material/bug_report: Depurador", divider="gray")
-    guardados = rastros(conversa_id) if conversa_id is not None else []
-    if not guardados:
-        st.caption("Faça uma pergunta: cada passo aparece aqui, na ordem em que acontece.")
-        return
-    escolhido = st.selectbox(
-        ":material/history: Pergunta",
-        range(len(guardados)),
-        format_func=lambda i: guardados[i].pergunta,
-        key=f"rastro-{conversa_id}",
-    )
-    rastro = guardados[escolhido]
-    with st.status(_resumo(rastro), type="compact", expanded=True, state="complete"):
+def painel(rastro: Rastro) -> None:
+    """O rastro guardado de uma resposta, recolhido logo abaixo dela."""
+    rotulo = f":material/bug_report: Depurador · {_resumo(rastro)}"
+    with st.status(rotulo, type="compact", expanded=False, state="complete"):
         for evento in rastro.eventos:
             if evento.tipo is not TipoEvento.INICIO:  # o fim da chamada já traz tudo do início
                 passo(evento)
