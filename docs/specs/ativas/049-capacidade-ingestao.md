@@ -78,8 +78,8 @@ Parte B:
 
 ### Parte A: armazenamento e capacidade (medida)
 
-- [ ] Uma tabela traz, para os 46 repositórios, os textos a embeddar (`rag-worker ingerir --estimar`), com e sem o limite de ramos, e o disco do clone (`.git` e checkout).
-- [ ] Além do `fabricaPainel_frontEnd`, um ou dois repositórios grandes são escolhidos pela tabela, com o motivo registrado.
+- [x] Uma tabela traz, para os 46 repositórios, os textos a embeddar (`rag-worker ingerir --estimar`), com e sem o limite de ramos, e o disco do clone (`.git` e checkout).
+- [x] Além do `fabricaPainel_frontEnd`, um ou dois repositórios grandes são escolhidos pela tabela, com o motivo registrado.
 - [ ] Na ingestão de cada um, no Compose com as travas, ficam medidos o tempo total e de cada etapa, os textos por segundo, o pico de RAM do worker e o disco da camada bruta e do Chroma, antes e depois das travas no repositório com blobs grandes. O comando e a saída ficam no relatório.
 - [ ] Com os índices grandes carregados, ficam medidas a latência do `responder` no modo agêntico, em ao menos 5 perguntas (`consultas`), e a RAM do app (RNF09).
 - [ ] O custo de uma sincronização sem mudanças e, se houver commit novo no período, o de uma com mudanças, é medido num dos grandes (RF03).
@@ -164,8 +164,8 @@ Parte A:
 - [x] 3. `RAG_EMBEDDER_THREADS` no embedder local, na composição e no `.env.example` (`feat:`)
 - [x] 4. Limites de CPU e memória no `compose.yaml`, com padrões provisórios (`feat:`)
 - [x] 5. Passo manual do OOM no Compose: job em erro com motivo, app de pé (`docs/testes-manuais/049-capacidade.md`)
-- [ ] 6. Estimativa nos 46, disco dos clones e escolha dos grandes; padrões dos limites ajustados pelas medidas
-- [ ] 7. Ingestões medidas (Painel refeito, um ou dois grandes, antes e depois das travas), latência e sincronização
+- [x] 6. Estimativa nos 46, disco dos clones e escolha dos grandes (o ajuste dos padrões dos limites passou para a 7)
+- [ ] 7. Ingestões medidas (Painel refeito, um ou dois grandes, antes e depois das travas), latência e sincronização; padrões dos limites ajustados pelas medidas
 - [ ] 8. `docs/arquitetura/capacidade.md`
 - [x] 9. `docs/processo/operacao-servidor.md`, com links no `README.md` e no `AGENTS.md`
 - [ ] 10. Pendências e aprendizados da Parte A
@@ -225,4 +225,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
   - `AGENTS.md` (Comandos e Stack) já estava coerente com o código; nada mudou.
   - Nota de nome: a tarefa 17 e os critérios falam em `EstadoDaIngestao`; o caso de uso no código é `PainelDaIngestao` (`aplicacao/jobs.py`). Não renomeei.
 - **`/implementar` de 2026-10-31 (sexto), tarefa 5:** o humano liberou a máquina ("Pode seguir") e escolheu o projeto Compose isolado (`-p rag-oom`), para não escrever no índice real. Resultado em [`testes-manuais/049-capacidade.md`](../../testes-manuais/049-capacidade.md): com o worker em 600 MB, o kernel o matou ao carregar o modelo (exit 137, evento `oom`), o `restart` o subiu, o job virou `erro` e o app seguiu saudável. O critério passou, mas o motivo do erro é genérico ("o worker parou durante a execução"), o que confirma o R6 de `capacidade.md`; fica como sugestão. A imagem local `rag-fabrica:latest` foi reconstruída com o código da branch. O download dos pesos num volume novo levou cerca de 25 minutos, dado útil para o guia de operação. O teto suave (`RAG_WORKER_MEMORIA_MAX_MB`) não foi exercitado.
+- **`/implementar` de 2026-10-31 (sétimo), tarefa 6:** o `--estimar` nos 46 está em [`capacidade.md`](../../arquitetura/capacidade.md) e no CSV ao lado. Três repositórios falharam por estarem vazios, não quatro como o `/plano` previu. Escolhidos para a tarefa 7: `fabricaWeather` (blobs de 60 MB, antes e depois do teto) e `fabriCatraca_backEnd` (o maior em textos, 1.612). O `--estimar` com `atualizar` fez `git fetch` e baixou issues e PRs dos 46 para a camada bruta real (`dados/bruto` foi de 369 para 372 MB, e todos passaram a ter `discussoes.json`; antes só 4 tinham). Isso não toca no índice nem no catálogo. O ajuste dos padrões dos limites, que era da tarefa 6, depende da RAM medida na 7 e foi para ela.
 - Rende para o texto: a viabilidade operacional do artefato (RNF07), a justificativa da collection por repositório (ADR-0003) e do limite de ramos pela poupança medida (pendência "Limite de 5 ramos e relatório da rodada"), o custo de manter a memória organizacional atualizada (KM B2) e, da Parte B, a base do Cap. 4 (papéis, escolhas finas, rastreio CBB → métrica, delimitações e trabalhos futuros).

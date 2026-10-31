@@ -54,6 +54,44 @@ Leitura: nos repositórios típicos, os blobs somam menos de 30 MB e pesam pouco
 
 Pico esperado do worker, por **estimativa**: cerca de 2,1 GB num repositório típico com o EmbeddingGemma 2, e de 2,6 a 2,8 GB no `fabricaWeather` sem a tarefa 2. Com o Harrier, some de 0,8 a 0,9 GB.
 
+## Estimativa nos 46 repositórios (tarefa 6)
+
+Medida em 2026-10-31, no commit `aa07dcb`, no notebook de referência (8 núcleos, 7,5 GB de RAM, com outros contêineres no ar). Para cada pasta de `dados/bruto/fabricadesoftware-ifc/`, `uv run rag-worker ingerir fabricadesoftware-ifc/<repo> --estimar`, que conta chunks e textos sem embedding e sem gravar no índice, mas atualiza a camada bruta (fetch e JSON de issues e PRs, pela rede). Junto, o `du -sk` do `.git` e da pasta inteira. Os 46 levaram 293 s no total, cerca de 6 s cada. Os dados completos estão em [`capacidade-estimativa-46.csv`](capacidade-estimativa-46.csv).
+
+| Grandeza | Valor |
+| --- | --- |
+| Repositórios que estimaram | 43 de 46; 3 falharam com "repositório vazio, sem commits" (`fabricaEgressos_backend`, `fabricaEgressos_frontend`, `fabricaPCLudico`) |
+| Textos a embeddar, com o limite de ramos (ADR-0027) | 22.256 |
+| Textos a embeddar, sem o limite | 27.201 |
+| Poupado pelo limite de ramos | 4.945 textos (18,2%) |
+| Caracteres a embeddar | 23,7 milhões, em média 1.065 por texto |
+| Textos por repositório | mediana 356, máximo 1.612 |
+| Disco da camada bruta (clones) | 369 MB antes da estimativa; 171 MB de `.git` |
+
+Validação: o `--estimar` deu 1.365 textos para o `fabricaPainel_frontEnd`, o mesmo número da ingestão real do job 13.
+
+Maiores repositórios:
+
+| Repositório | Ramos | Textos (com limite) | Textos (sem limite) | `.git` (MB) | Pasta (MB) |
+| --- | --- | --- | --- | --- | --- |
+| `fabriCatraca_backEnd` | 4 | 1.612 | 1.612 | 2 | 5 |
+| `fabricaPatologia` | 1 | 1.585 | 1.585 | 4 | 12 |
+| `fabricaPainel_frontEnd` | 75 | 1.365 | 2.792 | 12 | 17 |
+| `fabricaNUPE_backEnd` | 4 | 1.330 | 1.330 | 45 | 56 |
+| `Fabroku_BackEnd` | 4 | 1.207 | 1.207 | 2 | 4 |
+| `fabriCatraca_frontEnd` | 8 | 1.191 | 1.233 | 1 | 3 |
+| `fabricaHistologia_frontend` | 78 | 1.066 | 2.514 | 5 | 9 |
+| `fabricaHackathon_frontEnd` | 7 | 1.005 | 1.005 | 2 | 2 |
+
+Os maiores em disco são outros: `fabricaWeather` (140 MB, 56 textos), `fabricaHistologia_backend` (59 MB) e `fabricaNUPE_backEnd` (57 MB, dos quais 46 MB de `.git`).
+
+**Escolha dos grandes para a tarefa 7**, além do `fabricaPainel_frontEnd` (já medido à mão):
+
+- `fabricaWeather`: tem os três arquivos de 60 MB em texto (`ALL.csv` e `ALL.txt`) que o coletor carregava inteiros na RAM; serve para o antes e depois do teto de blob (tarefa 2). Poucos textos (56), então a ingestão é rápida.
+- `fabriCatraca_backEnd`: o maior em textos (1.612), o pior caso de tempo e de RAM de embedding entre os 46, com 4 ramos e só 5 MB em disco, o que isola o custo do embedder do custo dos blobs.
+
+**Projeção do tempo da ingestão inicial** (**estimativa**): 22.256 textos a 1,2 a 1,8 por segundo, em 8 núcleos, dão de 3 h 26 min a 5 h 9 min para os 43 repositórios com conteúdo, sem contar a espera dos limites da API do GitHub.
+
 ## Comportamento em diferentes infraestruturas
 
 O app carrega o embedder para a consulta, e o worker carrega o seu para a ingestão. Os dois juntos são o piso de RAM (pendência "RAM do embedder local"; a SPEC-035 resolveria com um processo só).
@@ -74,7 +112,7 @@ O app carrega o embedder para a consulta, e o worker carrega o seu para a ingest
 
 Vazão medida em 8 núcleos e fp32: 348 textos em 3 min 12 s no `fabricaTransparencia` (1,8 por segundo, só a reindexação) e 1.365 textos em 18 min 40 s no `fabricaPainel_frontEnd` (1,2 por segundo, com todas as etapas e 75 ramos).
 
-- Ingestão inicial: o tempo é o total de textos dividido por 1,2 a 1,8 por segundo, multiplicado por 8 / `RAG_EMBEDDER_THREADS` (**estimativa**). O total de textos dos 46 sai do `--estimar` da tarefa 6.
+- Ingestão inicial: o tempo é o total de textos dividido por 1,2 a 1,8 por segundo, multiplicado por 8 / `RAG_EMBEDDER_THREADS` (**estimativa**). O total de textos dos 46 é 22.256 (seção acima).
 - Sincronização sem mudanças: não carrega o modelo (lista vazia não chama o embedding), mas refaz a preparação inteira de cada repositório (fetch, `ls-tree` e `cat-file` de todos os ramos, `git log`, ativos, chunks e leitura de toda a collection) e chama o GitHub. O custo é de CPU leve e rede, por repositório; a medida dele é a tarefa 7.
 - Resposta: mediana de 9,2 s, p90 de 95 s e máximo de 209 s nas 55 consultas do catálogo local (modos misturados, banco anterior à SPEC-039). O tempo é do LLM remoto e das filas dele, não do servidor.
 
