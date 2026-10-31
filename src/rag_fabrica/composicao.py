@@ -62,6 +62,7 @@ from rag_fabrica.aplicacao.jobs import ListarJobs, PainelDaIngestao, SolicitarIn
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
 from rag_fabrica.aplicacao.painel import PainelDeUso
 from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
+from rag_fabrica.aplicacao.selecao import TAMANHO_MAXIMO
 from rag_fabrica.aplicacao.sincronizacao import (
     AgendarSincronizacao,
     ConfigurarAgenda,
@@ -490,7 +491,7 @@ def _embedder(config: Configuracao) -> Embedder:
 
 
 def montar_worker(config: Configuracao) -> ServicosWorker:
-    coletor = ColetorGit(config.dir_dados / "bruto", token=config.github_token)
+    coletor = ColetorGit(config.dir_dados / "bruto", token=config.github_token, tamanho_maximo=TAMANHO_MAXIMO)
     catalogo = _catalogo(config)
     relogio = RelogioSistema()
     indice = IndiceChroma(config.dir_dados / "chroma")

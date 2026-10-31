@@ -547,3 +547,11 @@ def test_fila_montada_respeita_os_limites(tmp_path):
     fila.enfileirar(TipoJob.INGESTAO, {}, "a", datetime(2026, 10, 31, tzinfo=UTC))
     with pytest.raises(FilaCheia):
         fila.enfileirar(TipoJob.INGESTAO, {}, "a", datetime(2026, 10, 31, tzinfo=UTC))
+
+
+def test_coletor_do_worker_recebe_o_teto_da_selecao(tmp_path):
+    # O coletor não lê o blob que a seleção descartaria (SPEC-049): o teto é o mesmo.
+    from rag_fabrica.aplicacao.selecao import TAMANHO_MAXIMO
+
+    config = _config_embedder(tmp_path, f"RAG_DIR_DADOS={tmp_path}/d\n")
+    assert composicao.montar_worker(config).ingerir._coletor._tamanho_maximo == TAMANHO_MAXIMO
