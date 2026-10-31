@@ -65,6 +65,11 @@ def app(monkeypatch):
     return iniciar
 
 
+def _organizacao(at):
+    """A tabela da organização: a que tem a coluna Situação."""
+    return next(d.value for d in at.dataframe if "Situação" in d.value.columns)
+
+
 def _tela(at) -> str:
     return " ".join(str(d.value.to_dict()) for d in at.dataframe)
 
@@ -75,13 +80,13 @@ def test_mostra_pontas_contagem_e_erro(app, estado):
     fila.falhar(job.id, "collection travada", INSTANTE)
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     assert not at.exception
-    tabela = at.dataframe[0].value
+    tabela = _organizacao(at)
     assert list(tabela["Repositório"]) == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
     assert tabela.iloc[0]["Chunks por classe"] == "Código: 5 · Raciocínio: 2"
     assert tabela.iloc[0]["Ramos"] == "2"  # a coluna tem vazio: vira texto, com "—" (SPEC-030)
     assert tabela.iloc[1]["Ramos"] == "—"
     assert tabela.iloc[1]["Erro"] == "collection travada"
-    ramos = at.dataframe[1].value  # o selecionado é o primeiro
+    ramos = at.dataframe[0].value  # o cartão do selecionado vem antes da tabela
     assert list(ramos["Ramo"]) == ["main", "dev"]
     assert list(ramos["SHA da ponta"]) == ["a" * 40, "b" * 40]
 
@@ -122,7 +127,7 @@ def test_pausar_e_retomar(app, estado):
     assert catalogo.pausados() == {fakes.REPO}
     assert at.button(key="pausar").label == "Retomar"
     assert at.button(key="sincronizar").disabled and at.button(key="reindexar").disabled
-    assert "pausado" in at.dataframe[0].value.iloc[0]["Situação"]
+    assert "pausado" in _organizacao(at).iloc[0]["Situação"]
 
     at.button(key="pausar").click().run()
     assert catalogo.pausados() == set()
@@ -221,7 +226,7 @@ def test_job_em_execucao_mostra_barra_e_progresso(app, estado):
     _ingestao_em_execucao(fila)
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     assert not at.exception
-    assert at.dataframe[0].value.iloc[0]["Progresso"] == "embedding 300/1.200 textos · 2 ramos"
+    assert _organizacao(at).iloc[0]["Progresso"] == "embedding 300/1.200 textos · 2 ramos"
     barras = at.get("progress")
     assert len(barras) == 1
     assert barras[0].proto.value == 25
@@ -235,7 +240,7 @@ def test_job_que_falhou_mantem_progresso_e_erro_sem_barra(app, estado):
     job = _ingestao_em_execucao(fila)
     fila.falhar(job.id, "429: cota diária esgotada", INSTANTE)
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    linha = at.dataframe[0].value.iloc[0]
+    linha = _organizacao(at).iloc[0]
     assert linha["Progresso"] == "embedding 300/1.200 textos · 2 ramos"
     assert linha["Erro"] == "Cota da API esgotada (429): o pedido volta a funcionar quando a cota renovar."
     assert len(at.get("progress")) == 0
@@ -281,7 +286,7 @@ def test_tabela_une_o_inventario_e_o_indice(app, organizacao):
     catalogo, fila = organizacao
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     assert not at.exception
-    tabela = at.dataframe[0].value
+    tabela = _organizacao(at)
     assert list(tabela["Repositório"]) == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
     assert list(tabela["Situação"]) == ["ativo", "fora do índice"]
     assert tabela.iloc[0]["Linhas de código"] == 340
@@ -319,7 +324,7 @@ def test_sem_lista_de_selecao_duplicada_e_disponiveis_em_destaque(app, organizac
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     assert not at.exception
     assert len(at.multiselect) == 0  # o seletor "Repositório" basta
-    tabela = at.dataframe[0].value
+    tabela = _organizacao(at)
     assert list(tabela["Situação"]) == ["ativo", "disponível para ingerir", "fora do índice"]
 
 

@@ -195,6 +195,7 @@ def tabela_repositorios(estados: list[EstadoRepositorio]) -> list[dict]:
 
 # O que o levantamento leu sem erro e ainda não está no índice: pode ser ingerido (SPEC-049).
 DISPONIVEL = "disponível para ingerir"
+FORA_DO_INDICE = "fora do índice"
 
 
 def tabela_da_organizacao(inventario: list[LinhaInventario], estados: list[EstadoRepositorio]) -> list[dict]:
@@ -213,7 +214,7 @@ def tabela_da_organizacao(inventario: list[LinhaInventario], estados: list[Estad
             {
                 "Repositório": nome,
                 "Situação": estado.get("Situação") or (
-                    "fora do índice" if l is None or l.erro else DISPONIVEL
+                    FORA_DO_INDICE if l is None or l.erro else DISPONIVEL
                 ),
                 "Linguagem": (l.linguagem or "") if l else "",
                 "Linhas de código": l.linhas_codigo if l else None,

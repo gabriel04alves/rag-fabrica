@@ -18,11 +18,10 @@ import streamlit as st
 
 from rag_fabrica.app import sessao
 from rag_fabrica.app.interface import (
-    ESCOLHA, ICONES, confirmar_remocao, destacar_linhas, estado_vazio, rotulo, tabela,
+    ESCOLHA, ICONES, confirmar_remocao, colorir_situacao, estado_vazio, rotulo, tabela,
 )
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.tabelas import (
-    DISPONIVEL,
     acao_do_job,
     duracao,
     resumo_do_erro,
@@ -145,15 +144,6 @@ def painel_ingestao() -> None:
             f"{situacao.pendentes} pedido(s) esperando. O worker pega o próximo em segundos; "
             "se a fila não andar, o worker não está rodando."
         )
-    if situacao.falhas:
-        agora = datetime.now(UTC)
-        recente = any(j.concluido_em and agora - j.concluido_em < FALHA_RECENTE for j in situacao.falhas)
-        with st.expander(f"Falhas recentes ({len(situacao.falhas)})", icon=ICONES["erro"], expanded=recente):
-            for job in situacao.falhas:
-                nome = job.parametros.get("repositorio") or acao_do_job(job)
-                quando = job.concluido_em.astimezone().strftime("%d/%m %H:%M") if job.concluido_em else "?"
-                st.error(job.erro or "sem mensagem", title=nome, icon=ICONES["erro"])
-                st.caption(f"job {job.id} · {acao_do_job(job)} · {quando}")
 
 
 painel_ingestao()
@@ -216,6 +206,22 @@ if recusa := st.session_state.pop("fila_cheia", None):
 
 
 @st.fragment(run_every="5s")
+def painel_falhas() -> None:
+    """As falhas recentes, com a mensagem inteira, no fim da página (SPEC-049)."""
+    situacao = casos.painel_da_ingestao(usuario)
+    if situacao.falhas:
+        agora = datetime.now(UTC)
+        recente = any(j.concluido_em and agora - j.concluido_em < FALHA_RECENTE for j in situacao.falhas)
+        with st.expander(f"Falhas recentes ({len(situacao.falhas)})", icon=ICONES["erro"], expanded=recente):
+            for job in situacao.falhas:
+                nome = job.parametros.get("repositorio") or acao_do_job(job)
+                quando = job.concluido_em.astimezone().strftime("%d/%m %H:%M") if job.concluido_em else "?"
+                st.error(job.erro or "sem mensagem", title=nome, icon=ICONES["erro"])
+                st.caption(f"job {job.id} · {acao_do_job(job)} · {quando}")
+
+
+
+@st.fragment(run_every="5s")
 def painel_jobs() -> None:
     st.subheader("Pedidos ao worker", anchor=False)
     jobs = casos.listar_jobs(usuario, limite=10)
@@ -235,6 +241,7 @@ if not inventario and not estados:
         "rodando (`uv run rag-worker executar`).",
     )
     painel_jobs()
+    painel_falhas()
     st.stop()
 
 por_nome = {e.repositorio.nome_completo: e for e in estados}
@@ -242,23 +249,11 @@ levantamento = {l.repositorio.nome_completo: l for l in inventario}
 nomes = [linha["Repositório"] for linha in tabela_da_organizacao(inventario, estados)]
 nome = st.selectbox(
     rotulo("repositorio", "Repositório"), nomes, key="repositorio", placeholder=ESCOLHA,
-    help="Escolha um repositório para ingerir, sincronizar, reindexar, pausar ou remover no cartão abaixo da tabela. "
-    "Os destacados em verde estão disponíveis para ingerir.",
+    help="Escolha um repositório para ingerir, sincronizar, reindexar, pausar ou remover no cartão abaixo. "
+    "Na tabela, verde está no índice, amarelo está disponível para ingerir e cinza ficou fora (erro no levantamento).",
 )
 
 
-@st.fragment(run_every="5s")
-def painel_estado() -> None:
-    atuais = casos.estado_dos_repositorios(usuario)
-    st.dataframe(
-        **destacar_linhas(
-            tabela(tabela_da_organizacao(inventario, atuais), "Ingerido em", "Último commit"), "Situação", DISPONIVEL
-        ),
-        alt="Repositórios da organização com a situação no índice, o tamanho, a contagem por classe e o último job",
-    )
-
-
-painel_estado()
 
 repositorio = Repositorio.de_nome_completo(nome)
 estado = por_nome.get(nome) or EstadoRepositorio(repositorio)
@@ -342,4 +337,18 @@ if aviso := st.session_state.pop("aviso_repositorio", None):
     else:
         st.error(texto, title="Acesso negado")
 
+@st.fragment(run_every="5s")
+def painel_estado() -> None:
+    atuais = casos.estado_dos_repositorios(usuario)
+    st.dataframe(
+        **colorir_situacao(tabela(tabela_da_organizacao(inventario, atuais), "Ingerido em", "Último commit")),
+        alt="Repositórios da organização com a situação no índice, o tamanho, a contagem por classe e o último job",
+    )
+
+
+painel_estado()
+
 painel_jobs()
+
+
+painel_falhas()

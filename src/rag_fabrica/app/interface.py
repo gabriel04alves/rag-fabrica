@@ -136,20 +136,31 @@ def tabela(linhas: list[dict], *datas: str) -> dict:
     }
 
 
-# Fundo translúcido: lê bem no tema claro e no escuro. O texto da célula repete o sinal (cor não é o único).
-DESTAQUE = "background-color: rgba(33, 195, 84, 0.18)"
+# Cor da linha pela situação no índice (SPEC-049). Fundo translúcido: lê bem no tema claro e no escuro,
+# e a coluna Situação repete o sinal em texto (a cor nunca é o único sinal).
+COR_NO_INDICE = "background-color: rgba(33, 195, 84, 0.16)"
+COR_DISPONIVEL = "background-color: rgba(255, 189, 69, 0.22)"
+COR_FORA = "background-color: rgba(128, 132, 149, 0.16)"
+DISPONIVEL = "disponível para ingerir"
+FORA_DO_INDICE = "fora do índice"
 
 
-def destacar_linhas(argumentos: dict, coluna: str, valor: str) -> dict:
-    """Os argumentos de `tabela` com as linhas em que `coluna` vale `valor` em destaque de cor."""
+def cor_da_situacao(situacao: str) -> str:
+    if situacao == DISPONIVEL:
+        return COR_DISPONIVEL
+    if situacao == FORA_DO_INDICE:
+        return COR_FORA
+    return COR_NO_INDICE
+
+
+def colorir_situacao(argumentos: dict) -> dict:
+    """Os argumentos de `tabela` com cada linha na cor da coluna Situação."""
     import pandas as pd
 
     quadro = pd.DataFrame(argumentos["data"])
-    if quadro.empty or coluna not in quadro:
+    if quadro.empty or "Situação" not in quadro:
         return argumentos
-    estilo = quadro.style.apply(
-        lambda linha: [DESTAQUE if linha[coluna] == valor else "" for _ in linha], axis=1
-    )
+    estilo = quadro.style.apply(lambda linha: [cor_da_situacao(linha["Situação"])] * len(linha), axis=1)
     return argumentos | {"data": estilo}
 
 
