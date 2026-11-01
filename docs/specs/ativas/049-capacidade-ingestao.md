@@ -228,7 +228,7 @@ Contracts: 9 kept, 0 broken.
 
 ## Revisão acadêmica
 
-**2026-11-01, commit `9b3eb47`.**
+**2026-11-01, commit `9b3eb47`; segunda rodada em `3d094f7`, depois das tarefas 23 e 24.**
 
 **CBBs e objetivo.** A Parte A instrumenta o KM A4, porque o artefato é uma ferramenta de KM, e cobre o RNF02, o RNF07 e o RNF09 com travas, medidas e o guia de operação. A Parte B documenta como o modo agêntico instrumenta o KM B5 e o B3, apoia o KM A2 e alimenta o KM B4 (provisório). Avança o objetivo 2 (rastreio) e a etapa de demonstração da DSR. Não muda o `responder`, o fluxo agêntico, a classe A3, o registro de consultas nem a avaliação (RF19 intacto).
 
@@ -236,6 +236,7 @@ Contracts: 9 kept, 0 broken.
 | --- | --- | --- |
 | `rag-agentico.md` diz "CBB implementado" e a coluna "Na KAM" do rastreio usa correspondências que o guia de conceitos marca como erradas (KAM B2 → KM B5, C3 → A4, C4 → B4) | Ajustar nesta entrega | Tarefa 23 |
 | Delimitações da seção 8 com um link só para `pendencias.md` (ressalva da verificação) | Ajustar nesta entrega | Tarefa 24 |
+| Linha do KM B4 do rastreio ainda lista log, painel e votos (RF16, RF17), que o guia põe como insumo do KM B6 e do B1 | Registrar como pendência | "Definição de KM B4" em `pendencias.md` (nota acrescentada; a linha não muda até a decisão) |
 | Rastreio, métrica, teto de 9 chamadas, taxonomia, avaliação honesta, segredos, escopo e prazo | Sem ressalva | — |
 
 **Para o texto.**
