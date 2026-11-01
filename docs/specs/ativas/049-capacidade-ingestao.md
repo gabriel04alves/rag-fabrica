@@ -94,7 +94,7 @@ Parte B:
 - [x] As escolhas finas têm o motivo e a origem (ADR, spec ou consulta do passo manual): o teto de 9 chamadas, as k vagas por especialista, a escalada única do verificador, `[n]` e `[geral]`, as duas vias de abstenção, o mapa como contexto fixo, a linha do tempo, a busca em duas etapas dos ramos, o ramo nomeado, o fallback só na sobrecarga e sem fallback na avaliação, e a queda para o modo simples com plano inválido.
 - [x] Um diagrama mermaid mostra o caminho de uma pergunta no modo agêntico, do `Perguntar` ao registro em `consultas` e `consultas_etapas`.
 - [x] Cada afirmação de ganho de desempenho aponta uma referência candidata da literatura marcada "a conferir". Nenhuma referência é inventada: sem fonte conhecida, o item fica como "procurar referência".
-- [x] Uma tabela de rastreio CBB → requisito → funcionalidade → métrica cobre os seis CBBs implementados e aponta a spec de avaliação que mede cada métrica.
+- [x] Uma tabela de rastreio CBB → requisito → funcionalidade → métrica cobre os seis CBBs que o artefato instrumenta ou apoia (KM B2, B3, B5, A2, B4 e A4) e aponta a spec de avaliação que mede cada métrica.
 - [x] Uma seção reúne as delimitações que as pendências mandam "declarar no texto", cada uma com o link para a pendência, e outra reúne os trabalhos futuros (as specs abandonadas no roadmap de 2026-10-30, segundo, e as sugestões das specs).
 - [x] A documentação geral foi conferida contra o código e corrigida onde divergia: `README.md`, `AGENTS.md` (Comandos e Stack), `docs/README.md`, `docs/arquitetura/visao-geral.md` e os `README.md` dos pacotes de `src/rag_fabrica/`. Cada divergência achada e a correção ficam listadas em "Desvios e notas"; a que exige mudar código vira sugestão ou pendência, não correção.
 - [x] `visao-geral.md`, `docs/README.md` e o `README.md` apontam para os documentos novos (`rag-agentico.md`, `capacidade.md`, `operacao-servidor.md`).
@@ -187,8 +187,8 @@ Parte B (commits `docs:`):
 
 Da revisão acadêmica de 2026-11-01:
 
-- [ ] 23. `rag-agentico.md` alinhado ao guia de conceitos: "instrumenta", "apoia" ou "dá insumo" no lugar de "implementa" (seções 3 e 7) e coluna "Na KAM" do rastreio refeita pela correspondência do guia, seção 2.2 (KAM B2 → KM A4; KAM C3 e C4 sem equivalente direto); o mesmo verbo no critério da spec (`docs:`)
-- [ ] 24. Seção 8 do `rag-agentico.md`: um link com âncora para cada pendência citada (`docs:`)
+- [x] 23. `rag-agentico.md` alinhado ao guia de conceitos: "instrumenta", "apoia" ou "dá insumo" no lugar de "implementa" (seções 3 e 7) e coluna "Na KAM" do rastreio refeita pela correspondência do guia, seção 2.2 (KAM B2 → KM A4; KAM C3 e C4 sem equivalente direto); o mesmo verbo no critério da spec (`docs:`)
+- [x] 24. Seção 8 do `rag-agentico.md`: um link com âncora para cada pendência citada (`docs:`)
 
 ## Verificação
 
@@ -289,3 +289,4 @@ Contracts: 9 kept, 0 broken.
   - A latência é de 5 perguntas, todas sobre um único repositório; o compositor responde por quase toda ela.
 - **`/implementar` de 2026-10-31 (décimo primeiro), tarefa 8:** o `capacidade.md` virou o relatório final: status "medido", a máquina declarada, as estimativas trocadas por medidas (15 para 23,6 KB por chunk; ingestão 2 vezes mais lenta para 1,2 a 1,8 vez; R3 e R14), as falhas com a saída real, a projeção para os 46 e o estado de R1 a R3 e R8. O guia [`operacao-servidor.md`](../../processo/operacao-servidor.md) foi conferido na mesma sessão: o status, o piso de RAM, a primeira ingestão e a sincronização agora citam os números medidos.
 - Rende para o texto: a viabilidade operacional do artefato (RNF07), a justificativa da collection por repositório (ADR-0003) e do limite de ramos pela poupança medida (pendência "Limite de 5 ramos e relatório da rodada"), o custo de manter a memória organizacional atualizada (KM B2) e, da Parte B, a base do Cap. 4 (papéis, escolhas finas, rastreio CBB → métrica, delimitações e trabalhos futuros).
+- **`/implementar` de 2026-11-01 (tarefas 23 e 24):** o rastreio do `rag-agentico.md` passou a dizer o tipo de relação de cada CBB do KM (instrumenta, apoia) e a coluna "Na KAM" virou "Origem na KAM", refeita pelo guia (seção 2.2): KM B5 e B4 são novos, o KAM C3 e o C4 não têm equivalente direto e o KM A4 vem do KAM B2. Os links da seção 8 abrem a seção de `pendencias.md` que traz cada pendência, porque os itens de lá são listas sem título próprio, e não têm âncora. **Divergência que fica para a SPEC-052:** o guia (seção 2.3) põe o log de consultas, o painel de uso e os votos como insumo do KM B6 e do B1, e a linha do KM B4 do rastreio ainda os lista como funcionalidade (RF16, RF17); como o KM B4 é padrão provisório e "a conferir", não mexi na linha.

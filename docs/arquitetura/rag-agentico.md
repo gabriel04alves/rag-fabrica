@@ -64,14 +64,14 @@ O mapa `ESPECIALIDADES` (`dominio/agentes.py`) liga cada especialista aos tipos 
 
 A classe A3 é o diferencial da tese: guarda o porquê, que é o que mais se perde com a rotatividade e o que um agente de código com checkout local não lê. Por isso o especialista do porquê é o único que recebe a linha do tempo inteira e é acrescentado ao plano sempre que a pergunta é de histórico, mesmo que o orquestrador o esqueça (`_com_historico`).
 
-Ligação com os CBBs implementados do KM:
+Relação com os CBBs do KM (o artefato instrumenta, apoia ou dá insumo; não implementa CBB):
 
-| CBB do KM | O que o modo agêntico faz por ele |
+| CBB do KM | Relação e o que o modo agêntico faz por ele |
 | --- | --- |
-| B5 Compartilhamento | A resposta em linguagem natural, com citação, é o mecanismo de compartilhamento |
-| B3 Organização, classificação e acesso | A busca filtra pela classe e pelo projeto; os especialistas existem porque o índice é classificado |
-| A2 Relacionamentos (a conferir) | O especialista de autoria e a sugestão de quem trabalhou perto, na abstenção |
-| B4 Análise do conhecimento (a conferir) | O plano, as etapas, os agentes acionados e as marcas `[geral]` ficam registrados para analisar o uso |
+| B5 Compartilhamento | Instrumenta: a resposta em linguagem natural, com citação, é o mecanismo de compartilhamento |
+| B3 Organização, classificação e acesso | Instrumenta: a busca filtra pela classe e pelo projeto; os especialistas existem porque o índice é classificado |
+| A2 Relacionamentos | Apoia: o especialista de autoria e a sugestão de quem trabalhou perto, na abstenção |
+| B4 Análise do conhecimento (padrão provisório) | Instrumenta: o plano, as etapas, os agentes acionados e as marcas `[geral]` ficam registrados para analisar o uso |
 
 ## 4. As escolhas finas
 
@@ -160,46 +160,46 @@ O TCC não compara o modo agêntico com o simples (a SPEC-037 foi abandonada no 
 
 ## 7. Rastreio CBB do KM → requisito → funcionalidade → métrica
 
-É o método do TCC (objetivo 2): todo CBB implementado chega a uma métrica medida na avaliação. A coluna "na KAM" serve para ler as specs finalizadas e para a coluna discreta do texto. Os encaixes marcados "a conferir" estão com o orientador ([ADR-0030](../adr/0030-km-no-lugar-da-kam.md)).
+É o método do TCC (objetivo 2): todo CBB que o artefato instrumenta, apoia ou para o qual dá insumo chega a uma métrica medida na avaliação. A coluna "Origem na KAM" serve para ler as specs finalizadas e compara definições, não funcionalidades (guia de conceitos, seção 2.2). Os encaixes marcados "a conferir" estão com o orientador ([ADR-0030](../adr/0030-km-no-lugar-da-kam.md)).
 
-| CBB (KM) | Na KAM | Requisitos | Funcionalidade | Métrica | Spec que mede |
+| CBB (KM) | Origem na KAM | Requisitos | Funcionalidade | Métrica | Spec que mede |
 | --- | --- | --- | --- | --- | --- |
-| B2 Descoberta e captura | C1 | RF01, RF02, RF03, RF04 | Inventário da organização; ingestão de código, docs, issues, PRs e commits dos ramos do índice; sincronização incremental e agendada; upload de documentos | Ativos capturados por classe e por repositório, arquivos separados de versões, e ramos | [SPEC-012](../specs/backlog/012-metricas-cbb.md) |
-| B3 Organização, classificação e acesso | B3, C2 | RF15, RF01; RF11 na permissão por projeto (a conferir) | Classe da taxonomia em todo ativo; metadados (classe, ramo, SHA, autoria); uma collection por repositório; segregação e permissão por projeto | Acurácia da classificação numa amostra; abstenção na configuração Cruzado; recall do HNSW (opcional) | [SPEC-012](../specs/backlog/012-metricas-cbb.md), [SPEC-010](../specs/backlog/010-modo-avaliacao.md) |
-| B5 Compartilhamento | B2 | RF06, RF07, RF08, RF12, RF14 | O chat agêntico com citação, `[geral]`, abstenção, diagramas, ramo nomeado e histórico | Recall@k e MRR; abstenção correta; fidelidade e correção factual | [SPEC-031](../specs/backlog/031-metricas-recuperacao.md), [SPEC-011](../specs/backlog/011-metricas-juiz.md) |
-| A2 Relacionamentos (a conferir) | B4 | RF13 | Autoria pelo handle; "quem sabe sobre X"; especialista de autoria; sugestão de quem trabalhou perto na abstenção | Cobertura de proveniência; acerto nas perguntas de autoria do golden | [SPEC-012](../specs/backlog/012-metricas-cbb.md) |
-| B4 Análise do conhecimento (a conferir) | C4 | RF16, RF17 | Registro de toda consulta e de cada etapa; painel de uso; votos; consultas sem resposta | Classes recuperadas e agentes acionados por categoria do golden; taxa de votos positivos | [SPEC-012](../specs/backlog/012-metricas-cbb.md) |
-| A4 Ferramentas e tecnologias | C3, Suporte | RF09, RF10, RF11, RF18; RNF02, RNF07 | Login e papéis; perfis versionados; política de resposta; mapa de modelos por papel; embedder local; filtro de segredos; Docker Compose com travas de recursos | Custo por pergunta, latência e reprodutibilidade da rodada; capacidade medida da ingestão | [SPEC-031](../specs/backlog/031-metricas-recuperacao.md); [`capacidade.md`](capacidade.md) (SPEC-049) |
+| B2 Descoberta e captura | C1 (direta) | RF01, RF02, RF03, RF04 | Inventário da organização; ingestão de código, docs, issues, PRs e commits dos ramos do índice; sincronização incremental e agendada; upload de documentos | Ativos capturados por classe e por repositório, arquivos separados de versões, e ramos | [SPEC-012](../specs/backlog/012-metricas-cbb.md) |
+| B3 Organização, classificação e acesso | B3 e C2 (fundidos) | RF15, RF01; RF11 na permissão por projeto (a conferir) | Classe da taxonomia em todo ativo; metadados (classe, ramo, SHA, autoria); uma collection por repositório; segregação e permissão por projeto | Acurácia da classificação numa amostra; abstenção na configuração Cruzado; recall do HNSW (opcional) | [SPEC-012](../specs/backlog/012-metricas-cbb.md), [SPEC-010](../specs/backlog/010-modo-avaliacao.md) |
+| B5 Compartilhamento | Novo no KM (parte do antigo B2) | RF06, RF07, RF08, RF12, RF14 | O chat agêntico com citação, `[geral]`, abstenção, diagramas, ramo nomeado e histórico | Recall@k e MRR; abstenção correta; fidelidade e correção factual | [SPEC-031](../specs/backlog/031-metricas-recuperacao.md), [SPEC-011](../specs/backlog/011-metricas-juiz.md) |
+| A2 Relacionamentos (a conferir) | B4 (parcial) e A2, papéis (dividida) | RF13 | Autoria pelo handle; "quem sabe sobre X"; especialista de autoria; sugestão de quem trabalhou perto na abstenção | Cobertura de proveniência; acerto nas perguntas de autoria do golden | [SPEC-012](../specs/backlog/012-metricas-cbb.md) |
+| B4 Análise do conhecimento (a conferir) | Novo no KM; o C4 não tem equivalente direto | RF16, RF17 | Registro de toda consulta e de cada etapa; painel de uso; votos; consultas sem resposta | Classes recuperadas e agentes acionados por categoria do golden; taxa de votos positivos | [SPEC-012](../specs/backlog/012-metricas-cbb.md) |
+| A4 Ferramentas e tecnologias | B2, Métodos habilitadores (direta) | RF09, RF10, RF11, RF18; RNF02, RNF07 | Login e papéis; perfis versionados; política de resposta; mapa de modelos por papel; embedder local; filtro de segredos; Docker Compose com travas de recursos | Custo por pergunta, latência e reprodutibilidade da rodada; capacidade medida da ingestão | [SPEC-031](../specs/backlog/031-metricas-recuperacao.md); [`capacidade.md`](capacidade.md) (SPEC-049) |
 
-Os CBBs que não viram código também entram no texto, como diagnóstico ou delimitação:
+Os CBBs para os quais o artefato dá só insumo, ou que não viram código, entram no texto como diagnóstico ou delimitação. O KAM C3 (armazenamento) e o C4 (análise de uso) não têm equivalente direto no KM; o log de consultas e o painel de uso são insumo do KM B6 e do B1, não instrumento do KM B4:
 
-| CBB (KM) | Na KAM | Escopo | Onde aparece |
+| CBB (KM) | Origem na KAM | Escopo | Onde aparece |
 | --- | --- | --- | --- |
-| A3 Desenvolvimento de habilidades | A2 | Diagnóstico | Recomendação: o papel de curador da ingestão |
-| B1 Estratégia, revisão e metas | A1 | Diagnóstico | Recomendação, com o inventário como estado atual (objetivos 1 e 6) |
-| B6 Governança (a conferir) | A3 | Diagnóstico | Recomendação apoiada nas regras fixas e nos números da avaliação |
-| A1 Cultura | B1 | Fora | Delimitação: um artefato técnico não muda cultura |
+| A3 Desenvolvimento de habilidades | A2 (dividida) | Diagnóstico | Recomendação: o papel de curador da ingestão |
+| B1 Estratégia, revisão e metas | A1 (direta) | Diagnóstico | Recomendação, com o inventário como estado atual (objetivos 1 e 6) |
+| B6 Governança (a conferir) | A3 (parcial) | Insumo e diagnóstico | Recomendação apoiada nas regras fixas e nos números da avaliação |
+| A1 Cultura | B1 (direta) | Fora | Delimitação: um artefato técnico não muda cultura |
 
 ## 8. Delimitações a declarar no texto
 
-Cada item vem de uma pendência que manda declará-lo no texto. Os detalhes e a decisão, quando houver, estão em [`pendencias.md`](../memoria/pendencias.md), pelo título entre aspas.
+Cada item vem de uma pendência que manda declará-lo no texto. Os detalhes e a decisão, quando houver, estão em [`pendencias.md`](../memoria/pendencias.md). Os itens de lá são listas sem título próprio, então cada link abre a seção que traz a pendência; procure o título em negrito.
 
 | Delimitação | O que o texto declara | Pendência |
 | --- | --- | --- |
-| Gerador final diferente entre as configurações | A Base e o modo simples geram com outro modelo que o compositor do agêntico; a comparação mistura arquitetura e modelo, se o mapa da rodada não igualar | "Gerador final igual entre as configurações" |
-| Classes presentes em cada configuração | A classe A5 e o mapa disputam vaga e entram no contexto; o relatório diz quais classes cada configuração tem | "Classes presentes em cada configuração" |
-| Conhecimento geral fora da fidelidade | As frases com `[geral]` não têm fonte por desenho; a SPEC-011 decide se saem antes do juiz | "Conhecimento geral na avaliação" |
-| Nota fixa de ramo em andamento | A nota do núcleo não tem fonte e pode pesar na fidelidade | "Nota fixa de ramo em andamento e a fidelidade" |
-| Linha do tempo conta todos os ramos | O texto conta os commits de todos os ramos, e o link abre o ramo padrão | "Contagem de commits e link da linha do tempo" |
-| Limite de 5 ramos em andamento | Parâmetro fixo, justificado pela precisão, com a tabela de poupança | "Limite de 5 ramos e relatório da rodada" |
-| Política de resposta | Barreira que reduz, não garante; sem taxa de recusa medida, se o mini-conjunto não sair. A rodada usa política vazia ou declarada | "Obediência à política sem número"; "Política não vazia na rodada" |
-| Classe A4 só pelo upload | Sem coleta de atas e planos em outras ferramentas | "Com o Fábio, classe A4 pelo upload" |
-| Lacunas sem o texto da pergunta | O painel mostra onde faltou resposta, não sobre o quê (objetivo 6) | "Com o Fábio, lacunas sem o texto da pergunta" |
-| Usabilidade sem medida própria | Só a taxa de votos positivos, indireta | "Medida de usabilidade da interface" |
-| RAM mínima | O app e o worker carregam o embedder cada um; a máquina mínima vem de [`capacidade.md`](capacidade.md) | "RAM do embedder local" |
+| Gerador final diferente entre as configurações | A Base e o modo simples geram com outro modelo que o compositor do agêntico; a comparação mistura arquitetura e modelo, se o mapa da rodada não igualar | [Gerador final igual entre as configurações](../memoria/pendencias.md#bloqueiam-a-avaliação) |
+| Classes presentes em cada configuração | A classe A5 e o mapa disputam vaga e entram no contexto; o relatório diz quais classes cada configuração tem | [Classes presentes em cada configuração](../memoria/pendencias.md#bloqueiam-a-avaliação) |
+| Conhecimento geral fora da fidelidade | As frases com `[geral]` não têm fonte por desenho; a SPEC-011 decide se saem antes do juiz | [Conhecimento geral na avaliação](../memoria/pendencias.md#escopo) |
+| Nota fixa de ramo em andamento | A nota do núcleo não tem fonte e pode pesar na fidelidade | [Nota fixa de ramo em andamento e a fidelidade](../memoria/pendencias.md#escopo) |
+| Linha do tempo conta todos os ramos | O texto conta os commits de todos os ramos, e o link abre o ramo padrão | [Contagem de commits e link da linha do tempo](../memoria/pendencias.md#bloqueiam-a-avaliação) |
+| Limite de 5 ramos em andamento | Parâmetro fixo, justificado pela precisão, com a tabela de poupança | [Limite de 5 ramos e relatório da rodada](../memoria/pendencias.md#escopo) |
+| Política de resposta | Barreira que reduz, não garante; sem taxa de recusa medida, se o mini-conjunto não sair. A rodada usa política vazia ou declarada | [Obediência à política sem número](../memoria/pendencias.md#bloqueiam-a-avaliação); [Política não vazia na rodada](../memoria/pendencias.md#bloqueiam-a-avaliação) |
+| Classe A4 só pelo upload | Sem coleta de atas e planos em outras ferramentas | [Com o Fábio, classe A4 pelo upload](../memoria/pendencias.md#escopo) |
+| Lacunas sem o texto da pergunta | O painel mostra onde faltou resposta, não sobre o quê (objetivo 6) | [Com o Fábio, lacunas sem o texto da pergunta](../memoria/pendencias.md#escopo) |
+| Usabilidade sem medida própria | Só a taxa de votos positivos, indireta | [Medida de usabilidade da interface](../memoria/pendencias.md#cronograma) |
+| RAM mínima | O app e o worker carregam o embedder cada um; a máquina mínima vem de [`capacidade.md`](capacidade.md) | [RAM do embedder local](../memoria/pendencias.md#ambiente-e-verificação-adiada) |
 | Ingestão pela CLI fora da fila | `rag-worker ingerir` direto não conta no limite de execuções nem tem o teto de memória | SPEC-049, "Desvios e notas" |
-| Enquadramento do modo agêntico | Como o modo entra nos objetivos específicos fica com o orientador | "Modo multiagente com o orientador" |
-| Referencial KM | Revisão do IT-CMF, portal do IVI e white paper como fonte, e os três encaixes a conferir | "Com o Fábio, KM no lugar da KAM" |
+| Enquadramento do modo agêntico | Como o modo entra nos objetivos específicos fica com o orientador | [Modo multiagente com o orientador](../memoria/pendencias.md#escopo) |
+| Referencial KM | Revisão do IT-CMF, portal do IVI e white paper como fonte, e os três encaixes a conferir | [Com o Fábio, KM no lugar da KAM](../memoria/pendencias.md#escopo) |
 
 ## 9. Trabalhos futuros
 
