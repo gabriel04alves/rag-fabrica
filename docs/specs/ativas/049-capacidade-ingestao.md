@@ -192,7 +192,7 @@ Da revisão acadêmica de 2026-11-01:
 
 ## Verificação
 
-**2026-11-01, commit `e6a078c`.** Todos os critérios passaram. Os critérios de medida e o do OOM foram conferidos em 2026-10-31; desde então só mudaram documentos e docstrings, e o humano aceitou esses resultados nesta rodada.
+**2026-11-01, commit `2310451`** (segunda rodada, depois das tarefas 23 e 24 da revisão acadêmica; a primeira foi no `e6a078c`). Todos os critérios passaram. Os critérios de medida e o do OOM foram conferidos em 2026-10-31; desde então só mudaram documentos e docstrings, e o humano aceitou esses resultados.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
@@ -213,14 +213,15 @@ Da revisão acadêmica de 2026-11-01:
 | Diagrama mermaid | Seção 5, do `Perguntar` a `consultas` e `consultas_etapas` | Passou |
 | Referências "a conferir" | Seção 6: 11 marcas "a conferir", 2 "procurar referência"; só Lewis et al. (2020) e Li et al. (2025) dadas como no `.bib` | Passou |
 | Rastreio CBB → métrica | Seção 7: seis CBBs implementados, cada um com a spec que mede | Passou |
-| Delimitações e trabalhos futuros | Seções 8 e 9. Ressalva: um link para `pendencias.md` e o título de cada pendência entre aspas, não um link por item | Passou, com ressalva |
+| Delimitações e trabalhos futuros | Seções 8 e 9: cada pendência tem link para a seção de `pendencias.md` que a traz (13 linhas com link), e os trabalhos futuros apontam as specs abandonadas (tarefa 24) | Passou |
+| Rastreio alinhado ao guia de conceitos | `rag-agentico.md`: sem "CBB implementado" (busca sem achados), coluna "Origem na KAM" nas duas tabelas e relação de cada CBB do KM na seção 3 (tarefa 23) | Passou |
 | Documentação geral e links | Conferidos em 2026-10-31 (tarefas 14 e 15) | Passou |
 | Suíte e fronteiras | `uv run pytest`, `uv run lint-imports` | Passou |
 
 Saída real:
 
 ```
-1484 passed, 4 deselected, 5 warnings in 74.46s (0:01:14)
+1484 passed, 4 deselected, 5 warnings in 73.18s (0:01:13)
 
 Contracts: 9 kept, 0 broken.
 ```
