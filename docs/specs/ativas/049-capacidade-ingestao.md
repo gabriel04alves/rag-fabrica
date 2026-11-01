@@ -185,6 +185,11 @@ Parte B (commits `docs:`):
 - [x] 21. Códigos do KM nos documentos vivos: requisitos, roadmap, specs do backlog e ativas
 - [x] 22. Códigos do KM nas docstrings e comentários de `src/` e `tests/`
 
+Da revisão acadêmica de 2026-11-01:
+
+- [ ] 23. `rag-agentico.md` alinhado ao guia de conceitos: "instrumenta", "apoia" ou "dá insumo" no lugar de "implementa" (seções 3 e 7) e coluna "Na KAM" do rastreio refeita pela correspondência do guia, seção 2.2 (KAM B2 → KM A4; KAM C3 e C4 sem equivalente direto); o mesmo verbo no critério da spec (`docs:`)
+- [ ] 24. Seção 8 do `rag-agentico.md`: um link com âncora para cada pendência citada (`docs:`)
+
 ## Verificação
 
 **2026-11-01, commit `e6a078c`.** Todos os critérios passaram. Os critérios de medida e o do OOM foram conferidos em 2026-10-31; desde então só mudaram documentos e docstrings, e o humano aceitou esses resultados nesta rodada.
@@ -222,7 +227,21 @@ Contracts: 9 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-11-01, commit `9b3eb47`.**
+
+**CBBs e objetivo.** A Parte A instrumenta o KM A4, porque o artefato é uma ferramenta de KM, e cobre o RNF02, o RNF07 e o RNF09 com travas, medidas e o guia de operação. A Parte B documenta como o modo agêntico instrumenta o KM B5 e o B3, apoia o KM A2 e alimenta o KM B4 (provisório). Avança o objetivo 2 (rastreio) e a etapa de demonstração da DSR. Não muda o `responder`, o fluxo agêntico, a classe A3, o registro de consultas nem a avaliação (RF19 intacto).
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| `rag-agentico.md` diz "CBB implementado" e a coluna "Na KAM" do rastreio usa correspondências que o guia de conceitos marca como erradas (KAM B2 → KM B5, C3 → A4, C4 → B4) | Ajustar nesta entrega | Tarefa 23 |
+| Delimitações da seção 8 com um link só para `pendencias.md` (ressalva da verificação) | Ajustar nesta entrega | Tarefa 24 |
+| Rastreio, métrica, teto de 9 chamadas, taxonomia, avaliação honesta, segredos, escopo e prazo | Sem ressalva | — |
+
+**Para o texto.**
+- **Cap. 4 (artefato):** os papéis, a divisão por classe como instanciação do constructo, as escolhas finas com origem e o diagrama do caminho de uma pergunta, todos do `rag-agentico.md`; as referências candidatas "a conferir", que justificam o desenho pela literatura, sem comparar os modos.
+- **Cap. 4 (implantação, RNF07):** perfil mínimo de 4 vCPU e 8 GB e recomendado de 8 vCPU e 16 GB; ingestão inicial dos 46 repositórios estimada em cerca de 6 h com 4 threads (22.256 textos); sincronização sem mudanças de 5 a 7 s por repositório; mediana de 57,8 s por pergunta no modo agêntico.
+- **Cap. 5 (delimitações):** a seção 8 do `rag-agentico.md` e as limitações da ingestão pela CLI.
+- **Pergunta da banca:** "por que um RAG agêntico se não há comparação com o simples?" A resposta é a seção 6, com a literatura, e a latência medida como custo assumido.
 
 ## Desvios e notas
 
