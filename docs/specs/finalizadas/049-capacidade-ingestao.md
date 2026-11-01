@@ -1,6 +1,6 @@
 # SPEC-049: Prontidão para o deploy: travas da ingestão, armazenamento, capacidade e explicabilidade
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-11-01)
 - **Tipo:** feat (era test; no `/plano` de 2026-10-31 ganhou as travas de recursos e absorveu a SPEC-047)
 - **Requisitos:** RNF02, RNF07, RNF09; toca RF02, RF03, RF06, RF12, RF13, RF14, RF16; objetivos específicos 2 (rastreio CBB → requisito) e 4 (recuperação com citação, proveniência e registro de uso)
 - **CBBs (KM):** B2 e A4 (Parte A); B5, A2 e B4 (Parte B). Até 2026-10-31 a spec usava a KAM: C1, C3 e Suporte; B2, B4 e C4

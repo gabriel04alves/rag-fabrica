@@ -1,6 +1,6 @@
 # SPEC-047: Explicabilidade do RAG agêntico: papel e motivo de cada agente e das escolhas finas
 
-- **Status:** Abandonada (2026-10-31): absorvida pela [SPEC-049](../ativas/049-capacidade-ingestao.md) como Parte B, por pedido do humano
+- **Status:** Abandonada (2026-10-31): absorvida pela [SPEC-049](../finalizadas/049-capacidade-ingestao.md) como Parte B, por pedido do humano
 - **Tipo:** docs
 - **Requisitos:** objetivos específicos 2 (rastreio CBB → requisito) e 4 (recuperação com citação, proveniência e registro de uso); toca RF06, RF12, RF13, RF14, RF16, RNF09
 - **CBBs:** B2, B4, C4, Suporte
