@@ -9,7 +9,7 @@ from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.jobs import SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
 from rag_fabrica.cli import worker
-from rag_fabrica.dominio import AgendaSincronizacao, StatusJob
+from rag_fabrica.dominio import AgendaSincronizacao, Papel, Repositorio, StatusJob, Usuario
 from tests import fakes
 
 
@@ -228,3 +228,68 @@ def test_falha_da_agenda_nao_derruba_o_worker(monkeypatch, capsys):
     monkeypatch.setattr(worker, "montar_worker", lambda _: servicos)
     assert worker.main(["executar", "--uma-vez"]) == 0
     assert "agenda de sincronização falhou: banco travado" in capsys.readouterr().err
+
+
+def _executar_com_memoria(leituras, maximo):
+    """Um worker cujo leitor de RAM devolve `leituras` em ordem; o último valor se repete."""
+    fila = fakes.FilaFalsa()
+    ingerir = _ingerir({f"a{i}.py": f"x = {i}\n" * 30 for i in range(5)})
+    catalogo = fakes.CatalogoFalso()
+    valores = iter(leituras)
+    ultimo = [leituras[0]]
+
+    def memoria():
+        ultimo[0] = next(valores, ultimo[0])
+        return ultimo[0]
+
+    executar = ExecutarProximoJob(
+        fila, fakes.RelogioFalso(), lambda org: {}, ingerir, catalogo,
+        RemoverRepositorio(fakes.IndiceFalso(), catalogo),
+        memoria_mb=memoria, memoria_maxima_mb=maximo,
+    )
+    SolicitarIngestao(fila, fakes.RelogioFalso(), catalogo)(Usuario("admin", Papel.ADMIN), [fakes.REPO])
+    return executar()
+
+
+def test_progresso_do_job_carrega_a_memoria_do_worker():
+    job = _executar_com_memoria([1200], maximo=None)
+    assert job.status is StatusJob.CONCLUIDO
+    assert job.progresso.memoria_mb == 1200
+
+
+def test_job_para_com_erro_legivel_acima_do_teto_de_memoria():
+    job = _executar_com_memoria([1200, 4800], maximo=4000)
+    assert job.status is StatusJob.ERRO
+    assert "4800 MB" in job.erro and "4000 MB" in job.erro
+    assert "RAG_WORKER_MEMORIA_MAX_MB" in job.erro
+    assert job.progresso.memoria_mb == 4800  # a página mostra o pico que parou o job
+
+
+def test_sem_teto_a_memoria_so_e_registrada():
+    job = _executar_com_memoria([9000], maximo=None)
+    assert job.status is StatusJob.CONCLUIDO
+
+
+def test_fila_cheia_pula_os_pedidos_em_excesso_sem_falhar():
+    catalogo = fakes.CatalogoFalso()
+    fila = fakes.FilaFalsa(limite_ativos=1)
+    outro = Repositorio("fabrica-ifc", "portal-back")
+    jobs = SolicitarIngestao(fila, fakes.RelogioFalso(), catalogo)(Usuario("admin", Papel.ADMIN), [fakes.REPO, outro])
+    assert [j.parametros["repositorio"] for j in jobs] == [fakes.REPO.nome_completo]
+
+
+def test_agenda_com_fila_cheia_registra_os_pulados():
+    from rag_fabrica.aplicacao.sincronizacao import SincronizarAgora
+
+    catalogo = fakes.CatalogoFalso()
+    for repo in (fakes.REPO, Repositorio("fabrica-ifc", "portal-back")):
+        catalogo.registrar_repositorio(_indexado_falso(repo))
+    fila = fakes.FilaFalsa(limite_ativos=1)
+    resultado = SincronizarAgora(catalogo, fila, fakes.RelogioFalso())(Usuario("admin", Papel.ADMIN))
+    assert len(resultado.jobs) == 1 and len(resultado.pulados) == 1
+
+
+def _indexado_falso(repo):
+    from rag_fabrica.dominio import RepositorioIndexado
+
+    return RepositorioIndexado(repo, "a" * 40, f"col-{repo.nome}", {}, fakes.RelogioFalso().agora(), [])

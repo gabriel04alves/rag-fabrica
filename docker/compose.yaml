@@ -5,18 +5,27 @@
 
 name: rag-fabrica
 
+# Ambiente comum; cada serviço o estende (a chave `environment` do serviço substitui a do anchor).
+x-ambiente: &ambiente
+  # Sobrepõe o `dados` relativo do .env do desenvolvimento.
+  RAG_DIR_DADOS: /dados
+  # Os pesos do embedder local (ADR-0023) baixam uma vez para o volume
+  # `modelos`, que o app e o worker dividem; a revisão fica fixada na composição.
+  HF_HOME: /modelos
+
+# Rotação dos logs do Docker: sem ela, o `json-file` cresce sem teto (SPEC-049).
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 x-rag: &rag
   # O contexto é a raiz: a imagem precisa de src/, pyproject.toml e uv.lock.
   build:
     context: ..
     dockerfile: docker/Dockerfile
   image: rag-fabrica
-  environment:
-    # Sobrepõe o `dados` relativo do .env do desenvolvimento.
-    RAG_DIR_DADOS: /dados
-    # Os pesos do embedder local (ADR-0023) baixam uma vez para o volume
-    # `modelos`, que o app e o worker dividem; a revisão fica fixada na composição.
-    HF_HOME: /modelos
   volumes:
     - dados:/dados
     - modelos:/modelos
@@ -30,10 +39,22 @@ x-rag: &rag
       bind:
         create_host_path: false
   restart: unless-stopped
+  logging: *logs
 
+# Limites de CPU e de memória (SPEC-049). O `mem_limit` é a trava dura: o contêiner que o
+# passa morre sozinho, e o app e o host seguem de pé. O `memswap_limit` igual impede que ele
+# pagine para o swap do host. Os padrões são provisórios, para uma máquina de 8 GB (veja
+# docs/arquitetura/capacidade.md). Mude por variável do shell, por exemplo RAG_WORKER_MEMORIA=5g.
+# As threads do PyTorch acompanham as CPUs: o PyTorch conta os núcleos do host, não o limite.
 services:
   app:
     <<: *rag
+    cpus: ${RAG_APP_CPUS:-2}
+    mem_limit: ${RAG_APP_MEMORIA:-2500m}
+    memswap_limit: ${RAG_APP_MEMORIA:-2500m}
+    environment:
+      <<: *ambiente
+      RAG_EMBEDDER_THREADS: ${RAG_APP_CPUS:-2}
     command:
       - streamlit
       - run
@@ -57,6 +78,15 @@ services:
 
   worker:
     <<: *rag
+    cpus: ${RAG_WORKER_CPUS:-4}
+    mem_limit: ${RAG_WORKER_MEMORIA:-3500m}
+    memswap_limit: ${RAG_WORKER_MEMORIA:-3500m}
+    environment:
+      <<: *ambiente
+      RAG_EMBEDDER_THREADS: ${RAG_WORKER_CPUS:-4}
+      # Teto suave do worker, uns 15% abaixo do mem_limit: o job para com erro legível antes
+      # de o kernel matar o contêiner. Suba os dois juntos.
+      RAG_WORKER_MEMORIA_MAX_MB: ${RAG_WORKER_MEMORIA_MAX_MB:-3000}
     command: ["rag-worker", "executar"]
 
 # Camada bruta (bruto/), Chroma (chroma/) e catálogo SQLite (catalogo.db).

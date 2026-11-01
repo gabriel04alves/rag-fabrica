@@ -19,7 +19,7 @@ from rag_fabrica.aplicacao.documentos import (
     VincularDocumento,
 )
 from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
-from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
+from rag_fabrica.aplicacao.jobs import ListarJobs, PainelDaIngestao, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.modelos import DefinirModelos, MapaDeModelos
 from rag_fabrica.aplicacao.painel import PainelDeUso
 from rag_fabrica.aplicacao.perfil import ConfiguracaoResposta, CriarVersaoPerfil, DefinirConfiguracao
@@ -112,6 +112,9 @@ def servicos_falsos(
         solicitar_inventario=SolicitarInventario(fila, relogio, org),
         solicitar_ingestao=SolicitarIngestao(fila, relogio, catalogo),
         listar_jobs=ListarJobs(fila),
+        painel_da_ingestao=PainelDaIngestao(
+            fila, relogio, ingestoes_simultaneas=1, fila_maxima=60, memoria_maxima_mb=4500
+        ),
         estado_dos_repositorios=EstadoDosRepositorios(catalogo, fila),
         solicitar_sincronizacao=SolicitarSincronizacao(catalogo, fila, relogio),
         ver_agenda=VerAgenda(agenda),

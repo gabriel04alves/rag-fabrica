@@ -19,6 +19,7 @@ from rag_fabrica.adaptadores.chroma import IndiceChroma
 from rag_fabrica.adaptadores.documentos import ArmazemEmDisco, ExtratorDocumentos
 from rag_fabrica.adaptadores.gemini import EmbedderGemini, GeradorGemini, cliente_gemini
 from rag_fabrica.adaptadores.git import ColetorGit
+from rag_fabrica.adaptadores.memoria import memoria_do_processo_mb
 from rag_fabrica.adaptadores.local import EmbedderEmbeddingGemma, EmbedderHarrier
 from rag_fabrica.adaptadores.modelos import ProvedoresConfigurados
 from rag_fabrica.adaptadores.openai_compativel import URL_GROQ, URL_OLLAMA, GeradorOpenAICompativel
@@ -57,10 +58,11 @@ from rag_fabrica.aplicacao.inventario import (
     ExportarRamosCsv,
     ListarInventario,
 )
-from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
+from rag_fabrica.aplicacao.jobs import ListarJobs, PainelDaIngestao, SolicitarIngestao, SolicitarInventario
 from rag_fabrica.aplicacao.levantamento import LevantarInventario
 from rag_fabrica.aplicacao.painel import PainelDeUso
 from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
+from rag_fabrica.aplicacao.selecao import TAMANHO_MAXIMO
 from rag_fabrica.aplicacao.sincronizacao import (
     AgendarSincronizacao,
     ConfigurarAgenda,
@@ -119,6 +121,10 @@ CHAVES = (
     "RAG_URL_PUBLICA",
     "RAG_ADMINS",
     "RAG_EMBEDDER",
+    "RAG_INGESTOES_SIMULTANEAS",
+    "RAG_FILA_MAXIMA",
+    "RAG_WORKER_MEMORIA_MAX_MB",
+    "RAG_EMBEDDER_THREADS",
     "MODO_MULTIAGENTE",
     "RAG_MODELO_LEVE",
     "RAG_MODELO_MEDIO",
@@ -218,6 +224,13 @@ class Configuracao:
     modelos: dict[PapelAgente, tuple[str, ...]] = field(default_factory=dict)
     groq_api_key: str | None = field(default=None, repr=False)
     ollama_url: str = URL_OLLAMA
+    # Travas da ingestão (SPEC-049): quantos jobs executam ao mesmo tempo, quantos cabem na
+    # fila e o teto de RAM do worker, acima do qual o job para com erro em vez de ser morto.
+    ingestoes_simultaneas: int = 1
+    fila_maxima: int = 60
+    worker_memoria_max_mb: int | None = None
+    # Threads do PyTorch no embedder local; sem valor, o padrão dele (um por núcleo) (SPEC-049).
+    embedder_threads: int | None = None
 
 
 @dataclass(frozen=True)
@@ -240,6 +253,7 @@ class ServicosApp:
     solicitar_inventario: SolicitarInventario
     solicitar_ingestao: SolicitarIngestao
     listar_jobs: ListarJobs
+    painel_da_ingestao: PainelDaIngestao
     estado_dos_repositorios: EstadoDosRepositorios
     solicitar_sincronizacao: SolicitarSincronizacao
     ver_agenda: VerAgenda
@@ -341,7 +355,21 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
         modelos=modelos,
         groq_api_key=valores.get("GROQ_API_KEY"),
         ollama_url=valores.get("OLLAMA_URL", URL_OLLAMA),
+        ingestoes_simultaneas=_inteiro_positivo(valores, "RAG_INGESTOES_SIMULTANEAS", 1),
+        fila_maxima=_inteiro_positivo(valores, "RAG_FILA_MAXIMA", 60),
+        worker_memoria_max_mb=_inteiro_positivo(valores, "RAG_WORKER_MEMORIA_MAX_MB", None),
+        embedder_threads=_inteiro_positivo(valores, "RAG_EMBEDDER_THREADS", None),
     )
+
+
+def _inteiro_positivo(valores: dict[str, str], variavel: str, padrao: int | None) -> int | None:
+    """Inteiro maior que zero; a mensagem diz a variável, nunca o valor (RNF05)."""
+    bruto = valores.get(variavel, "").strip()
+    if not bruto:
+        return padrao
+    if not bruto.isdecimal() or int(bruto) < 1:
+        raise ConfiguracaoInvalida(f"{variavel} precisa ser um inteiro maior que zero (veja o .env.example)")
+    return int(bruto)
 
 
 def _cadeia(valores: dict[str, str], variavel: str) -> tuple[str, ...]:
@@ -437,7 +465,11 @@ def _catalogo(config: Configuracao) -> CatalogoSqlite:
 
 
 def _fila(config: Configuracao) -> FilaSqlite:
-    return FilaSqlite(config.dir_dados / "catalogo.db")
+    return FilaSqlite(
+        config.dir_dados / "catalogo.db",
+        max_executando=config.ingestoes_simultaneas,
+        limite_ativos=config.fila_maxima,
+    )
 
 
 def _documentos(config: Configuracao) -> DocumentosSqlite:
@@ -455,11 +487,11 @@ def _embedder(config: Configuracao) -> Embedder:
         return EmbedderGemini(cliente_gemini(config.gemini_api_key))
     classe = EmbedderHarrier if config.embedder is TipoEmbedder.HARRIER else EmbedderEmbeddingGemma
     modelo, revisao, dimensao = MODELOS_LOCAIS[classe]
-    return classe(modelo, revisao, dimensao)
+    return classe(modelo, revisao, dimensao, threads=config.embedder_threads)
 
 
 def montar_worker(config: Configuracao) -> ServicosWorker:
-    coletor = ColetorGit(config.dir_dados / "bruto", token=config.github_token)
+    coletor = ColetorGit(config.dir_dados / "bruto", token=config.github_token, tamanho_maximo=TAMANHO_MAXIMO)
     catalogo = _catalogo(config)
     relogio = RelogioSistema()
     indice = IndiceChroma(config.dir_dados / "chroma")
@@ -501,6 +533,8 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
             RemoverRepositorio(indice, catalogo),
             indexar_documento=indexar_documento,
             remover_documento=RemoverDocumento(documentos, _armazem(config), indice),
+            memoria_mb=memoria_do_processo_mb,
+            memoria_maxima_mb=config.worker_memoria_max_mb,
         ),
     )
 
@@ -575,6 +609,13 @@ def montar_app(config: Configuracao) -> ServicosApp:
         solicitar_inventario=SolicitarInventario(fila, relogio, config.github_org),
         solicitar_ingestao=SolicitarIngestao(fila, relogio, catalogo),
         listar_jobs=ListarJobs(fila),
+        painel_da_ingestao=PainelDaIngestao(
+            fila,
+            relogio,
+            ingestoes_simultaneas=config.ingestoes_simultaneas,
+            fila_maxima=config.fila_maxima,
+            memoria_maxima_mb=config.worker_memoria_max_mb,
+        ),
         estado_dos_repositorios=EstadoDosRepositorios(catalogo, fila),
         solicitar_sincronizacao=SolicitarSincronizacao(catalogo, fila, relogio),
         ver_agenda=VerAgenda(agenda),

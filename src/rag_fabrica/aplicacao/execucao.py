@@ -7,10 +7,12 @@ indexa um documento enviado pelo admin (SPEC-016).
 """
 
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
 from rag_fabrica.dominio import (
     Job,
+    MemoriaExcedida,
     ProgressoIngestao,
     Repositorio,
     RepositorioPausado,
@@ -33,6 +35,8 @@ class ExecutarProximoJob:
         *,
         indexar_documento: Callable[[int], dict[str, Any]] | None = None,
         remover_documento: Callable[[int], dict[str, Any]] | None = None,
+        memoria_mb: Callable[[], int] | None = None,
+        memoria_maxima_mb: int | None = None,
     ):
         self._fila = fila
         self._relogio = relogio
@@ -42,6 +46,8 @@ class ExecutarProximoJob:
         self._remover = remover
         self._indexar_documento = indexar_documento
         self._remover_documento = remover_documento
+        self._memoria_mb = memoria_mb
+        self._memoria_maxima_mb = memoria_maxima_mb
 
     def recuperar_interrompidos(self) -> int:
         """Chamado ao iniciar o worker: nenhum job fica em execução para sempre."""
@@ -84,10 +90,24 @@ class ExecutarProximoJob:
                 return self._remover_documento(int(job.parametros["documento_id"]))
 
     def _gravar_progresso(self, job: Job) -> Callable[[ProgressoIngestao], None]:
-        """O único caminho que escreve o progresso em `jobs`: só o worker (SPEC-029)."""
+        """O único caminho que escreve o progresso em `jobs`: só o worker (SPEC-029).
+
+        Cada aviso também grava a RAM do worker e a confere contra o teto (SPEC-049): acima
+        dele, o job para com um erro que a página mostra, antes de o kernel matar o processo.
+        O aviso sai a cada etapa e a cada lote embeddado, então o teto é conferido nesse ritmo.
+        """
 
         def gravar(progresso: ProgressoIngestao) -> None:
-            self._fila.registrar_progresso(job.id, progresso, self._relogio.agora())
+            memoria = self._memoria_mb() if self._memoria_mb else None
+            self._fila.registrar_progresso(
+                job.id, replace(progresso, memoria_mb=memoria), self._relogio.agora()
+            )
+            if memoria is not None and self._memoria_maxima_mb and memoria > self._memoria_maxima_mb:
+                raise MemoriaExcedida(
+                    f"O worker usou {memoria} MB de memória, acima do teto de {self._memoria_maxima_mb} MB "
+                    f"(RAG_WORKER_MEMORIA_MAX_MB), e o job foi parado na etapa {progresso.etapa.rotulo}. "
+                    "Suba o teto, reduza RAG_EMBEDDER_THREADS ou ingira este repositório sozinho."
+                )
 
         return gravar
 

@@ -3,7 +3,7 @@
 - **Status:** Rascunho
 - **Tipo:** feat
 - **Requisitos:** Bônus (mais uma entrada do núcleo); toca RF06, RF11, RF12, RF16, RNF01, RNF04, RNF05, RNF07
-- **CBBs:** B2, Suporte
+- **CBBs (KM):** A4, B5
 - **ADRs relacionados:** ADR-0002, ADR-0005, ADR-0012, ADR-0016
 - **Depende de:** SPEC-034, `pendência: ADR-0024`
 - **Marco:** Bônus

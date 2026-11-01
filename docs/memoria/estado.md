@@ -1,8 +1,16 @@
 # Estado do projeto
 
-**Atualizado em:** 2026-10-30
+**Atualizado em:** 2026-11-01
 
 ## Agora
+
+- **Guia de conceitos (2026-10-31):** o guia de consolidação trazido pelo Gabriel virou [`conceitos.md`](conceitos.md), nível 0 da hierarquia de verdade para conceitos do TCC. Disseminado em `AGENTS.md` (seção "Conceitos do TCC"), `docs/README.md`, skill `tcc-rag-fabrica` (todas as referências: correspondência KAM → KM corrigida, "instrumenta" no lugar de "implementa", classes pelo nome, condições da avaliação), glossário e pendências (seção nova com os itens **[ABERTO]**). A conferência do resto do projeto é a [SPEC-052](../specs/backlog/052-revisao-consistencia-conceitos.md), em Rascunho no backlog; nenhum ADR, requisito ou spec além dela foi editado. Commit próprio na branch `feat/049-capacidade-ingestao`, por decisão do Gabriel.
+
+- **Brand book:** identidade verbal e visual consolidada em [`identidade/brand-book.md`](../identidade/brand-book.md), criada em 2026-10-31 para orientar a consistência do restante do projeto. Revisado para a versão 1.2 com as skills de frontend e UI/UX: escopo inclui documentos, regras distinguem recomendações e exceções do login, mensagens por estado, acessibilidade e representação de `[geral]` corrigidas contra o código. Os 44 testes do tema passaram; revisão documental, sem certificação visual em navegador.
+
+- **SPEC-051** (copiar resposta): **concluída** em 2026-11-01, em [`finalizadas/`](../specs/finalizadas/051-copiar-resposta.md), no mesmo PR da 049 ([#52](https://github.com/gabriel04alves/rag-fabrica/pull/52)), por autorização do humano. Verificada com o passo manual no navegador e revisada, sem ajustes.
+
+- **SPEC-049** (prontidão para o deploy: travas da ingestão, armazenamento, capacidade e explicabilidade): **concluída** em 2026-11-01, em [`finalizadas/`](../specs/finalizadas/049-capacidade-ingestao.md), [PR #52](https://github.com/gabriel04alves/rag-fabrica/pull/52) pronto para revisão, junto com a SPEC-051. Verificada duas vezes (`e6a078c`, `2310451`) e revisada duas vezes: a primeira revisão pediu as tarefas 23 e 24 (rastreio do `rag-agentico.md` alinhado ao guia de conceitos, links das pendências); a segunda registrou a linha do KM B4 na pendência "Definição de KM B4". Travas (clone sem checkout, teto de blob, threads do embedder, limites no Compose, limite de execuções e de fila, teto de memória do worker), painel de ingestão ao vivo, medidas em [`capacidade.md`](../arquitetura/capacidade.md), guia [`operacao-servidor.md`](../processo/operacao-servidor.md) e [`rag-agentico.md`](../arquitetura/rag-agentico.md).
 
 - **SPEC-050** (apresentação do login): **concluída** em 2026-10-30, em [`finalizadas/`](../specs/finalizadas/050-login-depurador.md), verificada em `48810de` e revisada; [PR #51](https://github.com/gabriel04alves/rag-fabrica/pull/51) pronto para revisão. Login refeito, menu nativo de tema e Configurações do admin recolhidas no chat. Disposição e estados do depurador saíram da spec e viraram pendência.
 
@@ -41,7 +49,7 @@
 
 ## Próximo passo
 
-Nesta branch: revisão do PR #51 no GitHub e, depois, `/merge`. A ordem geral da avaliação permanece a do roadmap, com a 047, a 048 e a 049 enquanto o humano escreve o golden.
+PR #52 (SPEC-049 e 051) e PR #51 (SPEC-050) aguardam revisão e `/merge`. Depois, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano. O humano decide as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
 
 ## Prazos conhecidos
 
@@ -170,3 +178,6 @@ Nesta branch: revisão do PR #51 no GitHub e, depois, `/merge`. A ordem geral da
 | 2026-10-30 | SPEC-050: quatro tarefas de implementação concluídas; login, disposição do depurador, acabamento e documentação; próxima etapa `/verificar` |
 | 2026-10-30 | SPEC-050 planejada e aprovada por solicitação do humano; login e depurador, com Codex como apoio adicional (ADR-0031 Proposto) |
 | 2026-10-30 | SPEC-050 concluída: verificada em `48810de` e revisada; depurador fora da entrega, com pendência aberta; PR #51 pronto para revisão |
+| 2026-10-31 | SPEC-049 planejada e aprovada; absorveu a SPEC-047 (Parte B) e foi antecipada antes da 048 por pedido do humano |
+| 2026-11-01 | SPEC-049 concluída: verificada e revisada duas vezes, com as tarefas 23 e 24 da revisão |
+| 2026-11-01 | SPEC-051 concluída, no mesmo PR da 049 |

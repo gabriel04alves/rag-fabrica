@@ -3,7 +3,7 @@
 - **Status:** Rascunho | Aprovada (AAAA-MM-DD) | Em andamento | Concluída (AAAA-MM-DD) | Abandonada (motivo)
 - **Tipo:** feat | fix | docs | chore | refactor | test
 - **Requisitos:** RFxx, RNFxx
-- **CBBs:** B2, B3, B4, C1, C2, C4 ou Suporte
+- **CBBs (KM):** A2, A4, B2, B3, B4, B5 ou Avaliação; entrega só de documentação, "—" e o objetivo
 - **ADRs relacionados:** ADR-NNNN
 - **Depende de:** SPEC-NNN, `pendência: nome` ou nada
 - **Marco:** nome do marco (AAAA-MM-DD), Bônus ou Hotfix

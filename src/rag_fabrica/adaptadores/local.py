@@ -15,10 +15,14 @@ PRECISAO = "float32"
 LOTE = 4
 
 
-def carregar_sentence_transformer(precisao: str, **argumentos: Any):
+def carregar_sentence_transformer(precisao: str, threads: int | None = None, **argumentos: Any):
     import torch
     from sentence_transformers import SentenceTransformer
 
+    if threads is not None:
+        # Global ao processo: sem isso o PyTorch abre uma thread por núcleo do host,
+        # mesmo sob o limite de CPU do contêiner (SPEC-049).
+        torch.set_num_threads(threads)
     return SentenceTransformer(model_kwargs={"dtype": getattr(torch, precisao)}, **argumentos)
 
 
@@ -33,12 +37,14 @@ class _EmbedderLocal:
         revisao: str,
         dimensao: int,
         lote: int = LOTE,
+        threads: int | None = None,
         carregar: Callable[..., Any] = carregar_sentence_transformer,
     ):
         self._modelo = modelo
         self._revisao = revisao
         self._dimensao = dimensao
         self._lote = lote
+        self._threads = threads
         self._carregar = carregar
         self._carregado = None
         self._trava = threading.Lock()  # o Streamlit atende sessões em threads
@@ -75,6 +81,7 @@ class _EmbedderLocal:
                         revision=self._revisao,
                         device="cpu",
                         precisao=PRECISAO,
+                        threads=self._threads,
                         **self._argumentos_carga,
                     )
                 except Exception as erro:

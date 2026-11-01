@@ -30,7 +30,7 @@ Siga o `AGENTS.md` e `docs/processo/fluxo-de-entrega.md`.
 
 1. Invoque a skill `tcc-rag-fabrica`.
 2. Leia as referências que a entrega pede:
-   - `km-itcmf.md` (o KM do IT-CMF, o recorte de CBBs e a tradução dos códigos da KAM que os documentos do repositório ainda usam) sempre;
+   - `km-itcmf.md` (o KM do IT-CMF, o recorte de CBBs e a transição: os documentos vivos falam KM, o histórico fala KAM) sempre;
    - `contexto-academico.md` (objetivos, DSR, memória organizacional, taxonomia) sempre;
    - `requisitos.md` (CBB do KM de cada requisito) e `decisoes.md` (fechadas, propostas, pendentes, fora do escopo e ordem de corte) sempre;
    - `avaliacao.md` se a entrega toca recuperação, resposta, log, golden ou avaliação;
@@ -44,7 +44,7 @@ Para cada item, procure evidência no diff e na spec, e não no que a spec prome
 
 | # | Pergunta | Onde olhar |
 | --- | --- | --- |
-| 1 | **Rastreio:** cada funcionalidade entregue serve a um RF ou RNF e a um CBB do KM (traduza o código da KAM da spec)? Há código sem requisito? CBB diagnosticado (KM A3, B1, B6) virou código sem pedido? | Spec, diff, `requisitos.md`, `km-itcmf.md` |
+| 1 | **Rastreio:** cada funcionalidade entregue serve a um RF ou RNF e a um CBB do KM? Há código sem requisito? CBB diagnosticado (KM A3, B1, B6) virou código sem pedido? | Spec, diff, `requisitos.md`, `km-itcmf.md` |
 | 2 | **Métrica:** que métrica da avaliação mede o que foi entregue, e os dados para ela já são registrados (por exemplo, campos de `consultas`, classes, SHAs, versão do perfil)? | `avaliacao.md`, diff |
 | 3 | **RAG agêntico planejado:** no máximo 9 chamadas ao LLM por pergunta, sem tool calling nativo, sem laço decidido pelo modelo e sem framework de agentes; as ferramentas só leem o índice e nenhum agente escolhe o repositório; o modo simples continua como queda. Papel, chamada ou ferramenta nova tem ADR? | Diff do `responder`, de `aplicacao/multiagente/`, de `aplicacao/chamadas.py` e dos adaptadores; ADR-0025 |
 | 4 | **Taxonomia e A3:** a classe vem do `Enum` único? A entrega preserva o diferencial A3 e a configuração "agêntico sem A3" (metadado de classe e `tipo_fonte` em cada chunk)? | Diff, `contexto-academico.md` |

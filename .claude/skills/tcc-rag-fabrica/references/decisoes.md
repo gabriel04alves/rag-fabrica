@@ -26,10 +26,10 @@ Se divergirem daqui, valem elas; aponte a divergência. Quando uma pendência fe
 | Nenhuma comparação entre o modo simples e o agêntico | SPEC-037 abandonada em 30/10: a justificativa de desempenho vem da literatura (SPEC-047) |
 | Nenhuma comparação com agentes de código autônomos, no texto ou no código | Descartada em definitivo |
 | O sistema pode vir a ser componente do harness de um agente de código (API, MCP), mas não é um agente de código autônomo | Os agentes internos só leem o índice, num pipeline planejado com teto de 9 chamadas |
-| O referencial é a capacidade KM do IT-CMF, no lugar da KAM | Decisão do autor em outubro de 2026. O KM é a versão vigente, e a ênfase no conhecimento em uso vai na direção do artefato. O ADR-0030 (Proposto) registra a tabela de correspondência. A revisão e a fonte seguem com o orientador |
-| Recorte de CBBs do KM: A2, A4, B2, B3, B4 e B5 implementados; A3, B1 e B6 diagnosticados; A1 fora | Remapeado em 28/10 do recorte de agosto, feito sobre a KAM. Três encaixes ainda a conferir (`km-itcmf.md`, seção 4) |
-| A classe A3 é o diferencial da taxonomia | Registra o porquê das decisões, que agentes de código não acessam |
-| Classes com nomes descritivos no código; A1–A5 só no texto | ADR-0015 |
+| O referencial é a capacidade KM do IT-CMF, no lugar da KAM | Decisão do autor em outubro de 2026. O KM é a versão vigente, e a ênfase no conhecimento em uso vai na direção do artefato. O ADR-0030 (Proposto) registra a tabela de correspondência. Em 31/10, o repositório passou ao KM sem esperar o aceite (SPEC-049). A revisão e a fonte seguem com o orientador |
+| Relação com os CBBs do KM: o artefato instrumenta A4, B2, B3, B4 (provisório) e B5, apoia A2 e dá insumo para B6 e B1 (provisório); A3 e B1 são diagnóstico; A1 fica fora | Guia de conceitos de 31/10 (`docs/memoria/conceitos.md`, seção 2.3), que corrigiu o remapeamento de 28/10 ("seis implementados"). O KM B4 e o insumo seguem provisórios (`km-itcmf.md`, seção 4) |
+| A classe Decisão (A3) é o diferencial da taxonomia | Registra o porquê das decisões, que agentes de código não acessam |
+| Classes com nomes descritivos no código; nos documentos técnicos, "classe A3 (Decisão)"; no texto do TCC, só o nome da classe | ADR-0015; guia de conceitos, seção 3.1 |
 | Uma collection do Chroma por repositório | ADR-0003: o filtro por metadado numa collection única, com HNSW grande, estourava a RAM |
 | O controle negativo Cruzado é obrigatório | Sem ele, a vantagem do RAG fica confundida com a assimetria de corpus |
 | Interface em Streamlit puro, sem Django | ADR-0001. Escolhido em outubro depois de comparar Gradio, Streamlit + Django, Django com templates, DRF + Vue e DRF + Astro |
@@ -59,7 +59,7 @@ Só o humano marca um ADR como Aceito. Enquanto for Proposto, siga a decisão e 
 | 0025 | Modo multiagente com implementação própria, teto de 9 chamadas, adaptador compatível com a OpenAI (Groq, Ollama) |
 | 0026 | Resposta aberta com atribuição de origem: `[n]` e `[geral]`; a abstenção segue marcada no registro |
 | 0029 | Conexões com provedores de geração no SQLite, com a chave cifrada; muda o RNF05 |
-| 0030 | KM do IT-CMF no lugar da KAM, com a tabela de correspondência; a renomeação dos códigos no repositório vem depois do aceite |
+| 0030 | KM do IT-CMF no lugar da KAM, com a tabela de correspondência; os documentos vivos e o código passaram ao KM em 31/10, por decisão do Gabriel |
 
 ## 3. Pendentes com o Gabriel
 

@@ -1,4 +1,4 @@
-"""Admin › Painel: uso do assistente, avaliações das respostas e consultas sem resposta (RF16, RF17, C4).
+"""Admin › Painel: uso do assistente, avaliações das respostas e consultas sem resposta (RF16, RF17, KM B4).
 
 As abstenções apontam lacunas de documentação da Fábrica. O texto da pergunta não aparece.
 """

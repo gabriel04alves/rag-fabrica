@@ -3,7 +3,7 @@
 - **Status:** Rascunho
 - **Tipo:** fix
 - **Requisitos:** RF12, RF14, RF16, RNF03
-- **CBBs:** B2, C4
+- **CBBs (KM):** B4, B5
 - **ADRs relacionados:** ADR-0017, ADR-0026 (Proposto)
 - **Depende de:** `pendência: Contagem de commits e link da linha do tempo`
 - **Marco:** Avaliação (cerca de 2026-11-08, a confirmar com o orientador)

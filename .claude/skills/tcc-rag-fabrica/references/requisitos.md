@@ -1,6 +1,6 @@
 # Requisitos
 
-Consolidado em 30/10/2026. São 19 requisitos funcionais (11 levantados por Gabriel e 8 acrescentados na análise) e 10 não funcionais. A versão vigente, com o "como" detalhado e o critério de aceite, está em `docs/requisitos/funcionais.md` e `docs/requisitos/nao-funcionais.md`; se divergirem daqui, valem eles. Este arquivo dá o CBB do KM de cada requisito, o motivo acadêmico e o estado.
+Consolidado em 31/10/2026. São 19 requisitos funcionais (11 levantados por Gabriel e 8 acrescentados na análise) e 10 não funcionais. A versão vigente, com o "como" detalhado e o critério de aceite, está em `docs/requisitos/funcionais.md` e `docs/requisitos/nao-funcionais.md`; se divergirem daqui, valem eles. Este arquivo dá o CBB do KM de cada requisito, o motivo acadêmico e o estado.
 
 Prioridade (MoSCoW):
 
@@ -9,7 +9,7 @@ Prioridade (MoSCoW):
 - **Could:** só com folga;
 - **Won't:** fora do TCC.
 
-A coluna "KAM" é o código que os documentos do repositório usam até o ADR-0030 ser aceito (`km-itcmf.md`, seção 5). Os ⚠️ são encaixes a conferir com o orientador.
+Desde 31/10/2026, `docs/requisitos/funcionais.md` traz a coluna "CBB (KM)" igual à coluna KM daqui. A coluna "KAM" fica como origem, para ler as specs finalizadas (`km-itcmf.md`, seção 5). Onde o guia de conceitos (`docs/memoria/conceitos.md`, seção 2.3) lê diferente da coluna vigente, a célula traz as duas leituras; a SPEC-052 aponta a divergência em `docs/requisitos/`, e o Gabriel decide. O artefato instrumenta, apoia ou dá insumo a um CBB; não o implementa.
 
 ## Sumário
 
@@ -28,16 +28,16 @@ A coluna "KAM" é o código que os documentos do repositório usam até o ADR-00
 | RF05 | Base técnica externa, com livros em PDF | Won't | — | Nenhum | Fora; confirmação pendente |
 | RF06 | O usuário conversa com histórico salvo, num escopo de projeto e repositórios | Must | B5 | B2 | Feito (SPEC-007, 039, 044) |
 | RF07 | As respostas saem em markdown, com mermaid quando cabe | Could | B5 | B2 | Feito (SPEC-019, 038) |
-| RF08 | O sistema responde aos tipos de pergunta da taxonomia | A confirmar | B5 | B2 | Pendente: leitura a confirmar; medido pelo golden |
+| RF08 | O sistema responde aos tipos de pergunta da taxonomia | A confirmar | B5 | B2 | Pendente: leitura a confirmar; medido pelo golden, que não tem categoria para a classe Processo (A4), **[ABERTO]** no guia, seção 3.3 |
 | RF09 | O admin ajusta os modelos e os parâmetros em perfis versionados; as chaves ficam no `.env` | Should | A4 | Suporte | Feito (SPEC-006, 026, 017) |
 | RF10 | O admin escreve a política de resposta; as regras fixas ficam no código | Should | A4 | Suporte | Feito (SPEC-017); passo manual adiado |
-| RF11 | Login pelo Google, dois papéis e permissão por projeto | Must | A4; a permissão também B3 ⚠️ | Suporte | Feito (SPEC-014, 022) |
+| RF11 | Login pelo Google, dois papéis e permissão por projeto | Must | A4; a permissão também B3 (está na definição do B3) | Suporte | Feito (SPEC-014, 022) |
 | RF12 | Toda resposta cita as fontes com link | Must | B5 | B2 | Feito |
-| RF13 | A resposta mostra a autoria e o sistema responde "quem sabe sobre X" | Must | A2 ⚠️ | B4 | Feito (SPEC-008); passo manual pendente, bloqueia a SPEC-012 |
+| RF13 | A resposta mostra a autoria e o sistema responde "quem sabe sobre X" | Must | A2 (apoio) | B4 | Feito (SPEC-008); passo manual pendente, bloqueia a SPEC-012 |
 | RF14 | Sem evidência, o sistema se abstém | Must | B5 | B2 | Feito (SPEC-007, 039, 017) |
 | RF15 | Todo ativo é classificado na taxonomia | Must | B3 | C2 | Feito (SPEC-003, 024, 016, 025, 038) |
-| RF16 | Toda consulta é registrada, com painel de uso | Must | B4 ⚠️ | C4 | Feito (SPEC-006, 013) |
-| RF17 | O usuário avalia cada resposta | Should | B4 ⚠️ | C4 | Feito (SPEC-018) |
+| RF16 | Toda consulta é registrada, com painel de uso | Must | B4 vigente; pelo guia, insumo para B6 e B1 | C4 | Feito (SPEC-006, 013) |
+| RF17 | O usuário avalia cada resposta | Should | B4 vigente; pelo guia, B5 (votos) e insumo para B6 | C4 | Feito (SPEC-018) |
 | RF18 | Segredos são filtrados na ingestão e mascarados antes de gravar | Must | A4 | Suporte | Feito (SPEC-003, 014) |
 | RF19 | A avaliação roda com índice conferido e perfil fixado | Must | Avaliação | Avaliação | Não iniciado (SPEC-010) |
 

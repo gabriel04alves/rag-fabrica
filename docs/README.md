@@ -5,6 +5,7 @@ Mapa da pasta `docs/`. Cada pasta tem um papel diferente, e o que muda com frequ
 | Pasta | O que guarda | Quem atualiza | Muda? |
 | --- | --- | --- | --- |
 | [`contexto/`](contexto/) | Documentos de origem: especificações, análises, atas, e-mails do orientador | Humano | Não. Cada arquivo é um retrato datado |
+| [`identidade/`](identidade/) | Brand book e referências da identidade verbal e visual do produto | Humano e agente | Sim, conforme a identidade evolui |
 | [`arquitetura/`](arquitetura/) | Visão atual da arquitetura: contêineres, módulos, fluxos e regras | Humano e agente | Sim, acompanha o código |
 | [`requisitos/`](requisitos/) | RFs e RNFs vigentes, com critério de aceite | Humano e agente | Sim, só com decisão registrada |
 | [`adr/`](adr/) | Decisões de arquitetura, uma por arquivo, numeradas | Humano e agente | Só o status; a decisão nova vira outro ADR |
@@ -16,8 +17,8 @@ Mapa da pasta `docs/`. Cada pasta tem um papel diferente, e o que muda com frequ
 
 ## Ordem de leitura para quem chega
 
-1. [`memoria/estado.md`](memoria/estado.md): onde o projeto está agora.
-2. [`arquitetura/visao-geral.md`](arquitetura/visao-geral.md): como o sistema se organiza.
+1. [`memoria/estado.md`](memoria/estado.md): onde o projeto está agora. Para escrever sobre o TCC, leia também [`memoria/conceitos.md`](memoria/conceitos.md).
+2. [`arquitetura/visao-geral.md`](arquitetura/visao-geral.md): como o sistema se organiza. Depois, conforme o interesse: [`arquitetura/rag-agentico.md`](arquitetura/rag-agentico.md) (o RAG agêntico explicado), [`arquitetura/capacidade.md`](arquitetura/capacidade.md) (armazenamento, memória e custo) e [`processo/operacao-servidor.md`](processo/operacao-servidor.md) (subir e operar no servidor).
 3. [`requisitos/funcionais.md`](requisitos/funcionais.md) e [`requisitos/nao-funcionais.md`](requisitos/nao-funcionais.md).
 4. [`adr/README.md`](adr/README.md): o índice das decisões.
 5. A spec ativa em [`specs/`](specs/), se houver.
@@ -27,6 +28,7 @@ Mapa da pasta `docs/`. Cada pasta tem um papel diferente, e o que muda com frequ
 
 Quando dois documentos discordam, vale nesta ordem:
 
+0. Para conceitos do TCC (IT-CMF, KAM e KM, relação dos CBBs com o artefato, taxonomia, condições de avaliação, convenções de escrita), o guia [`memoria/conceitos.md`](memoria/conceitos.md), exceto no que ele marca como **[ABERTO]**. Ele não decide arquitetura nem código.
 1. ADR aceito mais recente sobre o assunto.
 2. Requisitos e arquitetura vigentes (`requisitos/`, `arquitetura/`).
 3. Spec ativa, dentro do escopo dela.

@@ -1,4 +1,4 @@
-"""Painel de uso: consultas por dia, projeto e classe, as abstenções e o feedback (RF16, RF17, C4).
+"""Painel de uso: consultas por dia, projeto e classe, as abstenções e o feedback (RF16, RF17, KM B4).
 
 As abstenções apontam lacunas de documentação da Fábrica (objetivo específico 6),
 por projeto, escopo e classe; o texto da pergunta não chega ao admin.
@@ -32,7 +32,7 @@ class PainelDeUso:
         inicio = hoje - timedelta(days=dias - 1) if dias else None
         desde = datetime.combine(inicio, time(), self._fuso) if inicio else None
         # PENDENTE: sem a coluna `origem`, as consultas da avaliação entrariam aqui e
-        # distorceriam o C4. O filtro chega com a SPEC-010.
+        # distorceriam o KM B4. O filtro chega com a SPEC-010.
         consultas = [
             replace(c, criada_em=c.criada_em.astimezone(self._fuso))
             for c in self._catalogo.listar_consultas(desde)

@@ -44,7 +44,7 @@ Leia:
 - `docs/arquitetura/visao-geral.md`, os ADRs relacionados e `docs/memoria/aprendizados.md`;
 - as specs finalizadas de que esta depende e o código existente nas áreas tocadas, para reaproveitar o que já existe.
 
-Use as skills conforme a tabela do `AGENTS.md`: `tcc-rag-fabrica` sempre (requisitos, CBBs e regras do trabalho), `python-patterns` para código, `rag-implementation` para chunking, recuperação, prompt ou abstenção, e `developing-with-streamlit` para a interface.
+Use as skills conforme a tabela do `AGENTS.md`: `tcc-rag-fabrica` sempre (requisitos, CBBs do KM e regras do trabalho), `python-patterns` para código, `rag-implementation` para chunking, recuperação, prompt ou abstenção, e `developing-with-streamlit` para a interface.
 
 Preencha a spec:
 

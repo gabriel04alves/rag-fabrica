@@ -3,7 +3,7 @@
 - **Status:** Rascunho
 - **Tipo:** refactor
 - **Requisitos:** RNF01, RNF08
-- **CBBs:** Suporte
+- **CBBs (KM):** A4
 - **ADRs relacionados:** ADR-0005, ADR-0021
 - **Depende de:** SPEC-011 (depois da rodada e das métricas)
 - **Marco:** Complementos (indispensável para o humano; depois do marco Avaliação)

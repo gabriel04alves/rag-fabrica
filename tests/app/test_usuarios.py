@@ -95,7 +95,7 @@ def test_minha_conta_mostra_os_dados_e_o_termo(entrar):
     assert "pseudônimo" in texto
     assert at.title[0].value == "Perfil"
     # Sair fica no menu "Minha conta", não na página (SPEC-030, R9).
-    assert not at.button
+    assert not at.main.button
 
 
 def test_tabela_de_usuarios_mostra_o_consentimento_pendente():

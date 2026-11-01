@@ -1,4 +1,4 @@
-"""Gestão dos repositórios pela interface: estado e ações por `jobs` (RF02, C1).
+"""Gestão dos repositórios pela interface: estado e ações por `jobs` (RF02, KM B2).
 
 Sincronizar, reindexar e remover gravam um job, e o worker executa. Pausar só
 muda uma marca no catálogo, porque não toca o índice. Cada repositório tem no

@@ -1,4 +1,4 @@
-"""Inventário da organização: a parte de identificação do C1.
+"""Inventário da organização: a parte de descoberta do KM B2.
 
 As métricas alimentam o diagnóstico do Cap. 5. Nada aqui guarda e-mail ou nome
 de pessoa: o autor de um commit é um id opaco, e os contribuidores entram só

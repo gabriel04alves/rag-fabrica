@@ -1,7 +1,10 @@
 """Coletor por git: clone completo na camada bruta (ADR-0009, ADR-0011).
 
 O clone é completo, e não raso, porque a autoria (SPEC-008) lê o `git log`.
-Os arquivos saem da árvore de cada ramo do remoto, sem checkout (ADR-0017).
+Os arquivos saem da árvore de cada ramo do remoto, sem checkout (ADR-0017), e o clone novo
+nem cria a cópia de trabalho: só o `.git` fica em disco (SPEC-049).
+Com `tamanho_maximo`, o blob maior que ele não é lido: a RAM do worker não cresce
+com datasets e binários commitados, que a seleção descartaria depois (SPEC-049).
 """
 
 import base64
@@ -40,8 +43,15 @@ def ambiente_com_token(base: Mapping[str, str], token: str | None) -> dict[str, 
 
 
 class ColetorGit:
-    def __init__(self, dir_bruto: Path, token: str | None, url_base: str = "https://github.com"):
+    def __init__(
+        self,
+        dir_bruto: Path,
+        token: str | None,
+        url_base: str = "https://github.com",
+        tamanho_maximo: int | None = None,
+    ):
         self._dir_bruto = dir_bruto
+        self._tamanho_maximo = tamanho_maximo
         self._url_base = url_base.rstrip("/")
         # Herda PATH e afins do processo; o token entra só como cabeçalho.
         self._ambiente = ambiente_com_token(dict(os.environ), token)
@@ -65,7 +75,8 @@ class ColetorGit:
         else:
             destino.parent.mkdir(parents=True, exist_ok=True)
             url = f"{self._url_base}/{repositorio.nome_completo}"
-            self._git(destino.parent, "clone", "--quiet", url, destino.name)
+            # Sem checkout: nada lê a cópia de trabalho (54% da camada bruta, SPEC-049).
+            self._git(destino.parent, "clone", "--no-checkout", "--quiet", url, destino.name)
             self._exigir_commits(destino)
         ramos = self._ramos(destino)
         padrao = next(r for r in ramos if r.padrao)
@@ -165,19 +176,24 @@ class ColetorGit:
             raise RuntimeError("repositório vazio, sem commits")
 
     def _versoes(self, raiz: Path, ramos: list[Ramo]) -> tuple[list[Arquivo], tuple[str, ...]]:
-        """Os pares caminho e blob de todos os ramos, lidos sem checkout, e a árvore do padrão."""
+        """Os pares caminho e blob de todos os ramos, lidos sem checkout, e a árvore do padrão.
+
+        O blob acima do `tamanho_maximo` fica na árvore, mas não vira `Arquivo` nem é lido.
+        """
         ramos_da_versao: dict[tuple[str, str], list[str]] = {}
         do_padrao: list[str] = []
         for ramo in sorted(ramos, key=lambda r: r.nome):
-            arvore = self._git(raiz, "ls-tree", "-r", "-z", f"refs/remotes/origin/{ramo.nome}")
+            arvore = self._git(raiz, "ls-tree", "-r", "-l", "-z", f"refs/remotes/origin/{ramo.nome}")
             for entrada in filter(None, arvore.split("\0")):
                 meta, caminho = entrada.split("\t", 1)
-                modo, tipo, blob = meta.split()
+                modo, tipo, blob, tamanho = meta.split()
                 # link simbólico e submódulo não são arquivos do repositório
                 if tipo == "blob" and modo != MODO_LINK:
-                    ramos_da_versao.setdefault((caminho, blob), []).append(ramo.nome)
                     if ramo.padrao:
                         do_padrao.append(caminho)
+                    if self._tamanho_maximo is not None and int(tamanho) > self._tamanho_maximo:
+                        continue
+                    ramos_da_versao.setdefault((caminho, blob), []).append(ramo.nome)
         conteudos = self._blobs(raiz, {blob for _, blob in ramos_da_versao})
         versoes = []
         for (caminho, blob), nomes in sorted(ramos_da_versao.items()):

@@ -1,4 +1,5 @@
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -9,7 +10,7 @@ from rag_fabrica.adaptadores.sqlite import FilaSqlite, PerfisSqlite
 from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
 from rag_fabrica.aplicacao.ingerir import Ingerir
 from rag_fabrica.aplicacao.responder import Responder
-from rag_fabrica.dominio import ClasseAtivo, Papel, Repositorio, RepositorioPausado, StatusJob
+from rag_fabrica.dominio import ClasseAtivo, FilaCheia, Papel, Repositorio, RepositorioPausado, StatusJob, TipoJob
 from tests.adaptadores.test_github import Servidor
 
 
@@ -499,3 +500,58 @@ def test_groq_sem_chave_diz_o_que_falta(tmp_path):
 def test_chave_da_groq_nao_aparece_no_repr(tmp_path):
     config = _config_app(tmp_path, "RAG_MODELO_LEVE=groq:llama\nGROQ_API_KEY=gsk_segredo\n")
     assert "gsk_segredo" not in repr(config)
+
+
+def test_travas_da_ingestao_tem_padrao_conservador(tmp_path):
+    config = _config_embedder(tmp_path)
+    assert config.ingestoes_simultaneas == 1
+    assert config.fila_maxima == 60
+    assert config.worker_memoria_max_mb is None
+
+
+def test_travas_da_ingestao_vem_do_env(tmp_path):
+    config = _config_embedder(
+        tmp_path, "RAG_INGESTOES_SIMULTANEAS=2\nRAG_FILA_MAXIMA=10\nRAG_WORKER_MEMORIA_MAX_MB=4500\n"
+    )
+    assert (config.ingestoes_simultaneas, config.fila_maxima, config.worker_memoria_max_mb) == (2, 10, 4500)
+
+
+@pytest.mark.parametrize("variavel", ["RAG_INGESTOES_SIMULTANEAS", "RAG_FILA_MAXIMA", "RAG_WORKER_MEMORIA_MAX_MB"])
+@pytest.mark.parametrize("valor", ["0", "-1", "muitos", "1.5"])
+def test_travas_invalidas_sao_recusadas_com_a_variavel_no_erro(tmp_path, variavel, valor):
+    with pytest.raises(composicao.ConfiguracaoInvalida, match=variavel):
+        _config_embedder(tmp_path, f"{variavel}={valor}\n")
+
+
+def test_threads_do_embedder_vem_do_env_e_chegam_ao_embedder_local(tmp_path):
+    assert _config_embedder(tmp_path).embedder_threads is None
+    config = _config_embedder(tmp_path, "RAG_EMBEDDER_THREADS=3\n")
+    assert config.embedder_threads == 3
+    assert composicao._embedder(config)._threads == 3
+
+
+@pytest.mark.parametrize("valor", ["0", "-1", "todas", "1.5"])
+def test_threads_invalidas_sao_recusadas_com_a_variavel_no_erro(tmp_path, valor):
+    with pytest.raises(composicao.ConfiguracaoInvalida, match="RAG_EMBEDDER_THREADS"):
+        _config_embedder(tmp_path, f"RAG_EMBEDDER_THREADS={valor}\n")
+
+
+def test_threads_do_conteiner_chegam_pelo_ambiente_do_processo(tmp_path, monkeypatch):
+    monkeypatch.setenv("RAG_EMBEDDER_THREADS", "2")
+    assert _config_embedder(tmp_path).embedder_threads == 2
+
+
+def test_fila_montada_respeita_os_limites(tmp_path):
+    config = _config_embedder(tmp_path, f"RAG_DIR_DADOS={tmp_path}/d\nRAG_FILA_MAXIMA=1\n")
+    fila = composicao._fila(config)
+    fila.enfileirar(TipoJob.INGESTAO, {}, "a", datetime(2026, 10, 31, tzinfo=UTC))
+    with pytest.raises(FilaCheia):
+        fila.enfileirar(TipoJob.INGESTAO, {}, "a", datetime(2026, 10, 31, tzinfo=UTC))
+
+
+def test_coletor_do_worker_recebe_o_teto_da_selecao(tmp_path):
+    # O coletor não lê o blob que a seleção descartaria (SPEC-049): o teto é o mesmo.
+    from rag_fabrica.aplicacao.selecao import TAMANHO_MAXIMO
+
+    config = _config_embedder(tmp_path, f"RAG_DIR_DADOS={tmp_path}/d\n")
+    assert composicao.montar_worker(config).ingerir._coletor._tamanho_maximo == TAMANHO_MAXIMO

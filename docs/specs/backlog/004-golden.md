@@ -3,7 +3,7 @@
 - **Status:** Rascunho
 - **Tipo:** feat
 - **Requisitos:** RF08
-- **CBBs:** B2, Avaliação
+- **CBBs (KM):** B5, Avaliação
 - **ADRs relacionados:** ADR-0004
 - **Depende de:** SPEC-048, SPEC-049 (para a rodada não disputar a máquina), golden escrito pelo humano, `pendência: Golden`, `pendência: RF08`
 - **Marco:** Avaliação (cerca de 2026-11-08, a confirmar com o orientador)

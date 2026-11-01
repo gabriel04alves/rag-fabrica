@@ -1,13 +1,13 @@
 # SPEC-047: Explicabilidade do RAG agêntico: papel e motivo de cada agente e das escolhas finas
 
-- **Status:** Rascunho
+- **Status:** Abandonada (2026-10-31): absorvida pela [SPEC-049](../finalizadas/049-capacidade-ingestao.md) como Parte B, por pedido do humano
 - **Tipo:** docs
 - **Requisitos:** objetivos específicos 2 (rastreio CBB → requisito) e 4 (recuperação com citação, proveniência e registro de uso); toca RF06, RF12, RF13, RF14, RF16, RNF09
 - **CBBs:** B2, B4, C4, Suporte
 - **ADRs relacionados:** [ADR-0025](../../adr/0025-modo-multiagente-implementacao-propria.md) e [ADR-0026](../../adr/0026-resposta-aberta-com-atribuicao-de-origem.md) (Propostos), ADR-0018, ADR-0027, ADR-0028
 - **Depende de:** nada (a SPEC-045 ajuda, mas não bloqueia)
 - **Marco:** Texto (meados de novembro de 2026)
-- **Branch:** preenchida pelo `/plano`
+- **Branch:** nenhuma; o trabalho segue na `feat/049-capacidade-ingestao`
 - **PR:** preenchido pelo `/implementar`
 
 ## Objetivo
@@ -59,3 +59,4 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 - Criada no roadmap de 2026-10-30 (segundo). Só mexe em documentos e cabe numa sessão com pouco recurso de máquina.
 - Se a SPEC-034 mudar caminhos de arquivo depois, o `/plano` da 034 atualiza os apontamentos deste documento.
+- **`/plano` da SPEC-049 (2026-10-31), pedido do humano:** as SPEC-047 e 049 viraram uma entrega e um documento só. Os critérios, o plano e as tarefas desta spec estão na Parte B da SPEC-049, ampliados com a revisão da documentação geral contra o código. Esta spec não tem branch nem PR próprios.

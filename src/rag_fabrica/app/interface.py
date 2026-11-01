@@ -9,7 +9,6 @@ from collections.abc import Callable
 
 import streamlit as st
 
-from rag_fabrica.app import depurador
 from rag_fabrica.composicao import FUSO
 
 # Material Symbols por ação; o mesmo ícone para a mesma ação em todas as telas.
@@ -136,6 +135,34 @@ def tabela(linhas: list[dict], *datas: str) -> dict:
     }
 
 
+# Cor da linha pela situação no índice (SPEC-049). Fundo translúcido: lê bem no tema claro e no escuro,
+# e a coluna Situação repete o sinal em texto (a cor nunca é o único sinal).
+COR_NO_INDICE = "background-color: rgba(33, 195, 84, 0.16)"
+COR_DISPONIVEL = "background-color: rgba(255, 189, 69, 0.22)"
+COR_FORA = "background-color: rgba(128, 132, 149, 0.16)"
+DISPONIVEL = "disponível para ingerir"
+FORA_DO_INDICE = "fora do índice"
+
+
+def cor_da_situacao(situacao: str) -> str:
+    if situacao == DISPONIVEL:
+        return COR_DISPONIVEL
+    if situacao == FORA_DO_INDICE:
+        return COR_FORA
+    return COR_NO_INDICE
+
+
+def colorir_situacao(argumentos: dict) -> dict:
+    """Os argumentos de `tabela` com cada linha na cor da coluna Situação."""
+    import pandas as pd
+
+    quadro = pd.DataFrame(argumentos["data"])
+    if quadro.empty or "Situação" not in quadro:
+        return argumentos
+    estilo = quadro.style.apply(lambda linha: [cor_da_situacao(linha["Situação"])] * len(linha), axis=1)
+    return argumentos | {"data": estilo}
+
+
 def falha(acao: str) -> str:
     """A falha inesperada, sem o nome nem o texto da exceção (RF18, RNF06)."""
     return f"Não consegui {acao} agora. Tente de novo em instantes; se continuar, avise um admin."
@@ -194,21 +221,15 @@ def configuracoes(aberta: bool) -> None:
     with st.expander("Configurações", icon=":material/settings:", expanded=aberta):
         for caminho, titulo, icone in PAGINAS_ADMIN:
             st.page_link(caminho, label=titulo, icon=icone)
-        depurador.interruptor()  # o modo desenvolvedor, para a sessão (SPEC-039)
 
 
 def menu_da_conta(nome: str, pode_sair: bool) -> None:
-    """O fim da barra lateral, como nas interfaces de chat conhecidas: o perfil e a saída (SPEC-030).
+    """O fim da barra lateral: o perfil e a saída, num expander recolhido como o de Configurações (SPEC-030).
 
     Quem chama desenha antes de qualquer `st.stop()`, que descartaria o que viesse depois.
     """
     st.divider()
-    opcoes = {"Perfil": ":material/account_circle:"} | ({"Sair": ":material/logout:"} if pode_sair else {})
-    escolha = st.menu_button(
-        nome, list(opcoes), key="menu-conta", icon=":material/account_circle:",
-        type="tertiary", format_func=lambda o: f"{opcoes[o]} {o}",
-    )
-    if escolha == "Perfil":
-        st.switch_page(PERFIL)
-    elif escolha == "Sair":
-        st.logout()
+    with st.expander(nome, icon=":material/account_circle:"):
+        st.page_link(PERFIL, label="Perfil", icon=":material/badge:")
+        if pode_sair and st.button("Sair", key="sair", icon=":material/logout:", type="tertiary"):
+            st.logout()

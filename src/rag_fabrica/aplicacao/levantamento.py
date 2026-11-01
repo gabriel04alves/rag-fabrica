@@ -1,4 +1,4 @@
-"""Caso de uso `LevantarInventario`: a parte de identificação do C1.
+"""Caso de uso `LevantarInventario`: a parte de descoberta do KM B2.
 
 Só o worker chama este caso de uso. Ele clona cada repositório na camada bruta
 (ADR-0009) para medir e não escreve no índice: o inventário só conta

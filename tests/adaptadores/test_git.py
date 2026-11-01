@@ -265,3 +265,71 @@ def test_arvore_e_o_ramo_padrao_inteiro_com_binarios_e_sem_links(tmp_path, orige
     assert captura.arvore == (".gitignore", "README.md", "logo.bin", "src/app.py")
     # o reprocessamento lê a mesma árvore do clone, sem rede
     assert _coletor(tmp_path).capturar(REPO, atualizar=False).arvore == captura.arvore
+
+
+def _origem_com_arquivo_grande(origem: Path) -> str:
+    """Um arquivo de texto de 5 KB no ramo padrão e noutro ramo; devolve o blob."""
+    (origem / "dados.csv").write_text("a,b\n" * 1280)
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "dados")
+    _git(origem, "branch", "outro")
+    return _git(origem, "rev-parse", "HEAD:dados.csv")
+
+
+def test_blob_acima_do_teto_nao_e_lido_e_continua_na_arvore(tmp_path, origem):
+    blob = _origem_com_arquivo_grande(origem)
+    coletor = ColetorGit(tmp_path / "bruto", token=None, url_base=(tmp_path / "origem").as_uri(), tamanho_maximo=2048)
+    lidos = []
+    executar = coletor._executar
+    coletor._executar = lambda cwd, args, entrada=None: (
+        lidos.append(entrada) if args[:1] == ["cat-file"] else None
+    ) or executar(cwd, args, entrada)
+
+    captura = coletor.capturar(REPO)
+
+    assert "dados.csv" not in {a.caminho for a in captura.arquivos}
+    assert "dados.csv" in captura.arvore
+    assert all(blob.encode() not in entrada for entrada in lidos)
+
+
+def test_teto_nao_muda_o_resto_da_captura(tmp_path, origem):
+    _origem_com_arquivo_grande(origem)
+    url = (tmp_path / "origem").as_uri()
+    sem_teto = ColetorGit(tmp_path / "a", token=None, url_base=url).capturar(REPO)
+    com_teto = ColetorGit(tmp_path / "b", token=None, url_base=url, tamanho_maximo=2048).capturar(REPO)
+
+    assert [a for a in sem_teto.arquivos if a.caminho != "dados.csv"] == com_teto.arquivos
+    assert "dados.csv" in {a.caminho for a in sem_teto.arquivos}  # sem teto, nada muda
+    assert (sem_teto.sha, sem_teto.ramos, sem_teto.arvore) == (com_teto.sha, com_teto.ramos, com_teto.arvore)
+
+
+def test_arquivo_no_teto_exato_ainda_e_lido(tmp_path, origem):
+    tamanho = len((origem / "README.md").read_bytes())
+    coletor = ColetorGit(tmp_path / "bruto", token=None, url_base=(tmp_path / "origem").as_uri(), tamanho_maximo=tamanho)
+    assert "README.md" in {a.caminho for a in coletor.capturar(REPO).arquivos}
+
+
+def test_clone_novo_nao_faz_checkout_da_copia_de_trabalho(tmp_path, origem):
+    # Nada lê a cópia de trabalho: os arquivos saem das árvores dos ramos (SPEC-049).
+    _coletor(tmp_path).capturar(REPO)
+    clone = tmp_path / "bruto" / "fabrica-ifc" / "portal"
+    assert sorted(p.name for p in clone.iterdir()) == [".git"]
+
+
+def test_clone_antigo_com_checkout_continua_funcionando_com_a_mesma_captura(tmp_path, origem):
+    novo = _coletor(tmp_path).capturar(REPO)
+
+    antigo_raiz = tmp_path / "antigo"
+    destino = antigo_raiz / "bruto" / "fabrica-ifc" / "portal"
+    destino.parent.mkdir(parents=True)
+    _git(destino.parent, "clone", "-q", (tmp_path / "origem" / "fabrica-ifc" / "portal").as_uri(), "portal")
+    assert (destino / "README.md").exists()  # o clone antigo tem a cópia de trabalho
+    (origem / "NOVO.md").write_text("novo\n")
+    _git(origem, "add", ".")
+    _git(origem, "commit", "-q", "-m", "novo")
+
+    antigo = ColetorGit(antigo_raiz / "bruto", token=None, url_base=(tmp_path / "origem").as_uri())
+    atualizado = antigo.capturar(REPO)
+    assert {a.caminho for a in atualizado.arquivos} == {a.caminho for a in novo.arquivos} | {"NOVO.md"}
+    sem_novo = [a for a in atualizado.arquivos if a.caminho != "NOVO.md"]
+    assert sem_novo == novo.arquivos

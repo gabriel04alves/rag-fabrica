@@ -6,7 +6,7 @@ rótulo da tela, com acento (RNF06, SPEC-030).
 
 import unicodedata
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from rag_fabrica.aplicacao.documentos import EstadoDocumento
 
@@ -77,6 +77,18 @@ TAMANHO_DO_ERRO = 160
 def rotulo_classe(classe: ClasseAtivo) -> str:
     """O nome da classe e o código da tese (A1 a A5, na ordem do `Enum`; ADR-0015)."""
     return f"{NOME_CLASSE[classe]} (A{list(ClasseAtivo).index(classe) + 1})"
+
+
+def duracao(valor: timedelta) -> str:
+    """Uma duração curta para o painel de ingestão: segundos, minutos ou horas."""
+    segundos = max(int(valor.total_seconds()), 0)
+    horas, resto = divmod(segundos, 3600)
+    minutos, segundos = divmod(resto, 60)
+    if horas:
+        return f"{horas} h {minutos} min"
+    if minutos:
+        return f"{minutos} min {segundos} s"
+    return f"{segundos} s"
 
 
 def resumo_do_erro(erro: str | None) -> str:
@@ -181,6 +193,11 @@ def tabela_repositorios(estados: list[EstadoRepositorio]) -> list[dict]:
     return linhas
 
 
+# O que o levantamento leu sem erro e ainda não está no índice: pode ser ingerido (SPEC-049).
+DISPONIVEL = "disponível para ingerir"
+FORA_DO_INDICE = "fora do índice"
+
+
 def tabela_da_organizacao(inventario: list[LinhaInventario], estados: list[EstadoRepositorio]) -> list[dict]:
     """Toda a organização numa tabela: o índice primeiro, depois o resto, por nome (SPEC-030).
 
@@ -196,7 +213,9 @@ def tabela_da_organizacao(inventario: list[LinhaInventario], estados: list[Estad
         linhas.append(
             {
                 "Repositório": nome,
-                "Situação": estado.get("Situação", "fora do índice"),
+                "Situação": estado.get("Situação") or (
+                    FORA_DO_INDICE if l is None or l.erro else DISPONIVEL
+                ),
                 "Linguagem": (l.linguagem or "") if l else "",
                 "Linhas de código": l.linhas_codigo if l else None,
                 "Último commit": l.ultimo_commit if l and l.ultimo_commit else None,
