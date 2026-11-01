@@ -63,18 +63,18 @@ Parte B:
 
 ### Parte A: travas (código, com teste)
 
-- [ ] O coletor clona com `--no-checkout`, e um clone antigo com cópia de trabalho continua funcionando. Ingestão e inventário dão as mesmas contagens com e sem checkout (teste com repositório git de verdade).
-- [ ] O coletor só lê o conteúdo dos blobs até um tamanho máximo, recebido da composição e igual ao `TAMANHO_MAXIMO` da seleção. Os arquivos maiores continuam na árvore do mapa, e as contagens do inventário e os chunks da ingestão não mudam (teste com um blob acima do limite).
-- [ ] O embedder local usa no máximo `RAG_EMBEDDER_THREADS` threads, lido só pela composição; sem a variável, fica o padrão do PyTorch (teste com o carregador falso).
-- [ ] O `compose.yaml` limita CPU e memória do worker e do app por variáveis com padrão (`RAG_WORKER_CPUS`, `RAG_WORKER_MEMORIA`, `RAG_APP_CPUS`, `RAG_APP_MEMORIA`), e o worker recebe as threads iguais às CPUs. `docker compose config` mostra os limites.
+- [x] O coletor clona com `--no-checkout`, e um clone antigo com cópia de trabalho continua funcionando. Ingestão e inventário dão as mesmas contagens com e sem checkout (teste com repositório git de verdade).
+- [x] O coletor só lê o conteúdo dos blobs até um tamanho máximo, recebido da composição e igual ao `TAMANHO_MAXIMO` da seleção. Os arquivos maiores continuam na árvore do mapa, e as contagens do inventário e os chunks da ingestão não mudam (teste com um blob acima do limite).
+- [x] O embedder local usa no máximo `RAG_EMBEDDER_THREADS` threads, lido só pela composição; sem a variável, fica o padrão do PyTorch (teste com o carregador falso).
+- [x] O `compose.yaml` limita CPU e memória do worker e do app por variáveis com padrão (`RAG_WORKER_CPUS`, `RAG_WORKER_MEMORIA`, `RAG_APP_CPUS`, `RAG_APP_MEMORIA`), e o worker recebe as threads iguais às CPUs. `docker compose config` mostra os limites.
 - [x] Com o worker morto por falta de memória, o job termina em erro com motivo, não fica em execução (RNF02): conferido no Compose com um limite baixo de propósito, e o app continua respondendo.
 
 ### Parte A: limites da fila e visibilidade (pedido do humano no `/implementar` de 2026-10-31)
 
-- [ ] No máximo `RAG_INGESTOES_SIMULTANEAS` jobs executam ao mesmo tempo (padrão 1), mesmo com mais de um worker: a vaga é reservada no mesmo `UPDATE` que reserva o job (teste no SQLite e no fake).
-- [ ] A fila recusa pedidos acima de `RAG_FILA_MAXIMA` jobs pendentes ou em execução (padrão 60), com `FilaCheia`; a interface, a agenda e os botões tratam a recusa como pedido pulado, não como falha.
-- [ ] O worker grava a RAM do processo em cada progresso e, acima de `RAG_WORKER_MEMORIA_MAX_MB`, para o job com erro legível (variável, valor, etapa e o que fazer), antes do OOM do kernel.
-- [ ] Admin › Repositórios mostra, ao vivo (5 s): fila (pendentes, em execução e o limite), a RAM do worker contra o teto, cada job em execução com etapa, textos, tempo e RAM, o aviso de "sem sinal" quando um job em execução não grava progresso há mais de 5 min, e as falhas recentes com a mensagem inteira (inclusive memória e OOM).
+- [x] No máximo `RAG_INGESTOES_SIMULTANEAS` jobs executam ao mesmo tempo (padrão 1), mesmo com mais de um worker: a vaga é reservada no mesmo `UPDATE` que reserva o job (teste no SQLite e no fake).
+- [x] A fila recusa pedidos acima de `RAG_FILA_MAXIMA` jobs pendentes ou em execução (padrão 60), com `FilaCheia`; a interface, a agenda e os botões tratam a recusa como pedido pulado, não como falha.
+- [x] O worker grava a RAM do processo em cada progresso e, acima de `RAG_WORKER_MEMORIA_MAX_MB`, para o job com erro legível (variável, valor, etapa e o que fazer), antes do OOM do kernel.
+- [x] Admin › Repositórios mostra, ao vivo (5 s): fila (pendentes, em execução e o limite), a RAM do worker contra o teto, cada job em execução com etapa, textos, tempo e RAM, o aviso de "sem sinal" quando um job em execução não grava progresso há mais de 5 min, e as falhas recentes com a mensagem inteira (inclusive memória e OOM).
 
 ### Parte A: armazenamento e capacidade (medida)
 
@@ -84,18 +84,18 @@ Parte B:
 - [x] Com os índices grandes carregados, ficam medidas a latência do `responder` no modo agêntico, em ao menos 5 perguntas (`consultas`), e a RAM do app (RNF09).
 - [x] O custo de uma sincronização sem mudanças e, se houver commit novo no período, o de uma com mudanças, é medido num dos grandes (RF03).
 - [x] `docs/arquitetura/capacidade.md` explica como os dados ficam guardados (camadas, volumes, tabelas, collections), quanto cada um cresce por repositório e por chunk, responde se é preciso clonar todos os repositórios e projeta tempo, disco, RAM e custo diário da sincronização para os 46. Declara a máquina usada e, se houve falha, a saída real (RNF02).
-- [ ] `docs/processo/operacao-servidor.md` documenta o Docker (imagem, serviços, volumes, variáveis, travas, healthcheck, logs, atualização, backup e restauração do volume `dados`), a ordem da ingestão inicial pela fila, a janela da agenda de sincronização e os recursos mínimos e recomendados do servidor (RNF07).
+- [x] `docs/processo/operacao-servidor.md` documenta o Docker (imagem, serviços, volumes, variáveis, travas, healthcheck, logs, atualização, backup e restauração do volume `dados`), a ordem da ingestão inicial pela fila, a janela da agenda de sincronização e os recursos mínimos e recomendados do servidor (RNF07).
 - [x] O dado de RAM fica anotado na pendência "RAM do embedder local", sem decidi-la.
 
 ### Parte B: explicabilidade e documentação
 
-- [ ] Para cada papel (orquestrador, especialistas de código e mapa, documentação, porquê e autoria, compositor e verificador), `docs/arquitetura/rag-agentico.md` traz a função, a entrada, a saída, o papel e o modelo no mapa do perfil, as chamadas que consome dentro do teto de 9 e o motivo de existir. Cada item aponta o arquivo e a função do código (conferência lado a lado na Verificação).
-- [ ] A divisão dos especialistas por classe da taxonomia (classes A1, A2, A3, A5) fica justificada como instanciação do constructo, com a ligação a cada CBB (KM B5, A2 e B4).
-- [ ] As escolhas finas têm o motivo e a origem (ADR, spec ou consulta do passo manual): o teto de 9 chamadas, as k vagas por especialista, a escalada única do verificador, `[n]` e `[geral]`, as duas vias de abstenção, o mapa como contexto fixo, a linha do tempo, a busca em duas etapas dos ramos, o ramo nomeado, o fallback só na sobrecarga e sem fallback na avaliação, e a queda para o modo simples com plano inválido.
-- [ ] Um diagrama mermaid mostra o caminho de uma pergunta no modo agêntico, do `Perguntar` ao registro em `consultas` e `consultas_etapas`.
-- [ ] Cada afirmação de ganho de desempenho aponta uma referência candidata da literatura marcada "a conferir". Nenhuma referência é inventada: sem fonte conhecida, o item fica como "procurar referência".
-- [ ] Uma tabela de rastreio CBB → requisito → funcionalidade → métrica cobre os seis CBBs implementados e aponta a spec de avaliação que mede cada métrica.
-- [ ] Uma seção reúne as delimitações que as pendências mandam "declarar no texto", cada uma com o link para a pendência, e outra reúne os trabalhos futuros (as specs abandonadas no roadmap de 2026-10-30, segundo, e as sugestões das specs).
+- [x] Para cada papel (orquestrador, especialistas de código e mapa, documentação, porquê e autoria, compositor e verificador), `docs/arquitetura/rag-agentico.md` traz a função, a entrada, a saída, o papel e o modelo no mapa do perfil, as chamadas que consome dentro do teto de 9 e o motivo de existir. Cada item aponta o arquivo e a função do código (conferência lado a lado na Verificação).
+- [x] A divisão dos especialistas por classe da taxonomia (classes A1, A2, A3, A5) fica justificada como instanciação do constructo, com a ligação a cada CBB (KM B5, A2 e B4).
+- [x] As escolhas finas têm o motivo e a origem (ADR, spec ou consulta do passo manual): o teto de 9 chamadas, as k vagas por especialista, a escalada única do verificador, `[n]` e `[geral]`, as duas vias de abstenção, o mapa como contexto fixo, a linha do tempo, a busca em duas etapas dos ramos, o ramo nomeado, o fallback só na sobrecarga e sem fallback na avaliação, e a queda para o modo simples com plano inválido.
+- [x] Um diagrama mermaid mostra o caminho de uma pergunta no modo agêntico, do `Perguntar` ao registro em `consultas` e `consultas_etapas`.
+- [x] Cada afirmação de ganho de desempenho aponta uma referência candidata da literatura marcada "a conferir". Nenhuma referência é inventada: sem fonte conhecida, o item fica como "procurar referência".
+- [x] Uma tabela de rastreio CBB → requisito → funcionalidade → métrica cobre os seis CBBs implementados e aponta a spec de avaliação que mede cada métrica.
+- [x] Uma seção reúne as delimitações que as pendências mandam "declarar no texto", cada uma com o link para a pendência, e outra reúne os trabalhos futuros (as specs abandonadas no roadmap de 2026-10-30, segundo, e as sugestões das specs).
 - [x] A documentação geral foi conferida contra o código e corrigida onde divergia: `README.md`, `AGENTS.md` (Comandos e Stack), `docs/README.md`, `docs/arquitetura/visao-geral.md` e os `README.md` dos pacotes de `src/rag_fabrica/`. Cada divergência achada e a correção ficam listadas em "Desvios e notas"; a que exige mudar código vira sugestão ou pendência, não correção.
 - [x] `visao-geral.md`, `docs/README.md` e o `README.md` apontam para os documentos novos (`rag-agentico.md`, `capacidade.md`, `operacao-servidor.md`).
 
@@ -187,7 +187,38 @@ Parte B (commits `docs:`):
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**2026-11-01, commit `e6a078c`.** Todos os critérios passaram. Os critérios de medida e o do OOM foram conferidos em 2026-10-31; desde então só mudaram documentos e docstrings, e o humano aceitou esses resultados nesta rodada.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Clone com `--no-checkout`; clone antigo igual | `tests/adaptadores/test_git.py` (`test_clone_novo_nao_faz_checkout_da_copia_de_trabalho`, `test_clone_antigo_com_checkout_continua_funcionando_com_a_mesma_captura`, `test_captura_le_todos_os_ramos_sem_checkout`), repositório git real | Passou |
+| Teto de blob, árvore e contagens iguais | `test_git.py` (`test_blob_acima_do_teto_nao_e_lido_e_continua_na_arvore`, `test_teto_nao_muda_o_resto_da_captura`, `test_arquivo_no_teto_exato_ainda_e_lido`) | Passou |
+| `RAG_EMBEDDER_THREADS` | `tests/adaptadores/test_local.py` (threads com e sem a variável), `tests/test_composicao.py` (lida do `.env` e do ambiente; inválidas recusadas) | Passou |
+| Limites no `compose.yaml` | `docker compose config`: app `cpus: 2`, `mem_limit` 2,5 GB, threads 2; worker `cpus: 4`, `mem_limit` 3,5 GB, threads 4 | Passou |
+| OOM: job em erro com motivo, app de pé | Passo manual de 2026-10-31 em [`testes-manuais/049-capacidade.md`](../../testes-manuais/049-capacidade.md), aceito nesta rodada | Passou |
+| Execuções simultâneas | `tests/adaptadores/test_fila_limites.py` (SQLite e fake); a vaga é reservada no mesmo `UPDATE` do job (`adaptadores/sqlite/__init__.py`, subconsulta `COUNT(*)` no `WHERE`) | Passou |
+| Fila cheia como pedido pulado | `test_fila_limites.py` (`test_fila_cheia_recusa_o_pedido`), `tests/test_worker.py` (`test_fila_cheia_pula_os_pedidos_em_excesso_sem_falhar`, `test_agenda_com_fila_cheia_registra_os_pulados`), `tests/app/test_repositorios.py` (`test_inventario_com_fila_cheia_avisa_em_vez_de_quebrar`) | Passou |
+| RAM no progresso e teto com erro legível | `test_worker.py` (`test_progresso_do_job_carrega_a_memoria_do_worker`, `test_job_para_com_erro_legivel_acima_do_teto_de_memoria`, `test_sem_teto_a_memoria_so_e_registrada`) | Passou |
+| Painel ao vivo em Admin › Repositórios | `tests/aplicacao/test_painel_ingestao.py` e `tests/app/test_repositorios.py` (fila e limites, RAM e tempo, sem sinal, falha por memória inteira, falhas recentes) | Passou |
+| Estimativa nos 46, escolha dos grandes, ingestões, latência, sincronização, `capacidade.md`, dado de RAM | Medidas de 2026-10-31 em [`capacidade.md`](../../arquitetura/capacidade.md), aceitas nesta rodada | Passou |
+| `operacao-servidor.md` | Leitura: imagem e serviços, volumes, variáveis, travas em camadas, healthcheck, logs, atualização, backup e restauração, primeira ingestão em ordem, janela da agenda, recursos mínimos (4 vCPU, 8 GB) e recomendados (8 vCPU, 16 GB) | Passou |
+| Papéis no `rag-agentico.md`, lado a lado com o código | As 26 referências de arquivo e função da seção 2 e da 4 conferidas por busca no `src/`: todas existem | Passou |
+| Divisão por classe e CBBs | Seção 3: tabela classe → tipos → especialista → CBB, e ligação a KM B5, A2 e B4 (mais B3) | Passou |
+| Escolhas finas com motivo e origem | Seção 4: as 12 escolhas do critério, mais três, cada uma com ADR, spec ou consulta | Passou |
+| Diagrama mermaid | Seção 5, do `Perguntar` a `consultas` e `consultas_etapas` | Passou |
+| Referências "a conferir" | Seção 6: 11 marcas "a conferir", 2 "procurar referência"; só Lewis et al. (2020) e Li et al. (2025) dadas como no `.bib` | Passou |
+| Rastreio CBB → métrica | Seção 7: seis CBBs implementados, cada um com a spec que mede | Passou |
+| Delimitações e trabalhos futuros | Seções 8 e 9. Ressalva: um link para `pendencias.md` e o título de cada pendência entre aspas, não um link por item | Passou, com ressalva |
+| Documentação geral e links | Conferidos em 2026-10-31 (tarefas 14 e 15) | Passou |
+| Suíte e fronteiras | `uv run pytest`, `uv run lint-imports` | Passou |
+
+Saída real:
+
+```
+1484 passed, 4 deselected, 5 warnings in 74.46s (0:01:14)
+
+Contracts: 9 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
