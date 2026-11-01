@@ -4,6 +4,8 @@
 
 ## Agora
 
+- **SPEC-034** (revisão da arquitetura): **aprovada** em 2026-11-01, em [`ativas/`](../specs/ativas/034-revisao-arquitetura.md), branch `refactor/034-revisao-arquitetura`. Antecipada pelo humano para antes da SPEC-004, com a dependência da SPEC-011 dispensada, e ampliada no `/plano`: 13 regras de projeto (tamanho de módulo, classe e função, responsabilidade, privado, `__init__` que só reexporta, portas estreitas, README por pacote), testes de arquitetura com catraca em `tests/arquitetura/`, cinco contratos novos do import-linter e 16 tarefas em 8 fases (guardas, domínio, portas, adaptadores, aplicação, composição, borda, fechamento), com corte possível no fim de cada fase. Cerca de 9 h; o mínimo útil são as Fases 0 a 3. Sem mudança de comportamento, de prompt nem de hash.
+
 - **Guia de conceitos (2026-10-31):** o guia de consolidação trazido pelo Gabriel virou [`conceitos.md`](conceitos.md), nível 0 da hierarquia de verdade para conceitos do TCC. Disseminado em `AGENTS.md` (seção "Conceitos do TCC"), `docs/README.md`, skill `tcc-rag-fabrica` (todas as referências: correspondência KAM → KM corrigida, "instrumenta" no lugar de "implementa", classes pelo nome, condições da avaliação), glossário e pendências (seção nova com os itens **[ABERTO]**). A conferência do resto do projeto é a [SPEC-052](../specs/backlog/052-revisao-consistencia-conceitos.md), em Rascunho no backlog; nenhum ADR, requisito ou spec além dela foi editado. Commit próprio na branch `feat/049-capacidade-ingestao`, por decisão do Gabriel.
 
 - **Brand book:** identidade verbal e visual consolidada em [`identidade/brand-book.md`](../identidade/brand-book.md), criada em 2026-10-31 para orientar a consistência do restante do projeto. Revisado para a versão 1.2 com as skills de frontend e UI/UX: escopo inclui documentos, regras distinguem recomendações e exceções do login, mensagens por estado, acessibilidade e representação de `[geral]` corrigidas contra o código. Os 44 testes do tema passaram; revisão documental, sem certificação visual em navegador.
@@ -49,7 +51,7 @@
 
 ## Próximo passo
 
-PR #52 (SPEC-049 e 051) e PR #51 (SPEC-050) aguardam revisão e `/merge`. Depois, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano. O humano decide as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
+`/implementar` da SPEC-034, a partir da Fase 0 (medida e testes de arquitetura). Depois do merge dela, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
 
 ## Prazos conhecidos
 
@@ -181,3 +183,4 @@ PR #52 (SPEC-049 e 051) e PR #51 (SPEC-050) aguardam revisão e `/merge`. Depois
 | 2026-10-31 | SPEC-049 planejada e aprovada; absorveu a SPEC-047 (Parte B) e foi antecipada antes da 048 por pedido do humano |
 | 2026-11-01 | SPEC-049 concluída: verificada e revisada duas vezes, com as tarefas 23 e 24 da revisão |
 | 2026-11-01 | SPEC-051 concluída, no mesmo PR da 049 |
+| 2026-11-01 | SPEC-034 (revisão da arquitetura) antecipada, planejada em fases e aprovada |
