@@ -77,6 +77,7 @@ Entrega só de documentação: nenhum pacote, porta, adaptador, tabela, migraç�
 4. [x] Escrever o ciclo de vida: sincronização, reindexação, remoção de repositório e de documento, expurgo de ramos.
 5. [x] Reduzir "Camadas de dados" de `visao-geral.md` a resumo com link; ligar `capacidade.md`, `operacao-servidor.md` e `docs/README.md`.
 6. [x] Rodar a conferência contra o código, o `grep` de termos e o `git diff --stat dev`.
+7. [x] Correção da verificação de 2026-11-02: acrescentar **Para quê** à camada prata, aos pesos do embedder e aos logs.
 
 ## Verificação
 

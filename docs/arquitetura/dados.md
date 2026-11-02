@@ -97,6 +97,7 @@ A camada bruta guarda o que veio de fora como veio, para que a ingestão possa s
 - **Onde:** na memória do worker, durante a ingestão. Não fica em disco.
 - **Formato:** objetos `Ativo` (`dominio/ingestao/ativo.py`): versões de arquivo dos ramos do índice, issues, PRs, commits, ativos de autoria, o mapa do repositório e a linha do tempo, cada um com a classe (RF15), o texto com segredos mascarados (RF18) e os autores pelo handle. O detalhe de cada tipo de ativo está em [`visao-geral.md`](visao-geral.md#camadas-de-dados).
 - **Escreve e lê:** o worker, entre a camada bruta e o índice.
+- **Para quê:** dar classe (RF15), máscara de segredos (RF18) e autoria pelo handle (RF13) a cada ativo antes do chunking e do embedding, sem gravar em disco nada que ainda não foi mascarado.
 - **Refeito:** sim, a cada ingestão.
 - **Dado sensível:** nenhum; é aqui que a máscara de segredos é aplicada.
 
@@ -187,6 +188,7 @@ O detalhe das colunas está nas migrações, com um comentário por coluna.
 - **Onde:** volume `modelos`, montado em `/modelos` (`HF_HOME`), dividido pelo app e pelo worker.
 - **Formato:** cache do Hugging Face, com a revisão fixada na composição ([ADR-0023](../adr/0023-embedder-local-embeddinggemma-2.md)).
 - **Escreve e lê:** quem carrega o embedder primeiro baixa; os dois leem. Com `RAG_EMBEDDER=gemini`, nada vai para cá.
+- **Para quê:** calcular os embeddings em CPU, no worker para indexar e no app para a pergunta, sem depender de API externa (ADR-0023).
 - **Refeito:** sim, baixa de novo. A revisão fixada garante o mesmo vetor (RNF03).
 - **Dado sensível:** nenhum.
 
@@ -194,6 +196,7 @@ O detalhe das colunas está nas migrações, com um comentário por coluna.
 
 - **Onde:** no Docker, com o driver `json-file` e rotação de 3 arquivos de 10 MB por contêiner (`docker/compose.yaml`). Lidos com `docker compose logs`.
 - **Escreve:** o app e o worker (progresso da ingestão no stderr, erros). **Lê:** o operador.
+- **Para quê:** acompanhar o worker e diagnosticar falhas na operação ([`operacao-servidor.md`](../processo/operacao-servidor.md)); o registro de cada pergunta fica em `consultas`, não aqui.
 - **Refeito:** não precisa; não é dado do sistema.
 - **Dado sensível:** nenhum por regra: segredos são mascarados antes de qualquer registro e o token não aparece (RF18, RNF05).
 
