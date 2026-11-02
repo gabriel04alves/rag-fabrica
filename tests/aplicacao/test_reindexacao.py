@@ -5,8 +5,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.aplicacao.ingerir import Ingerir
-from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
+from rag_fabrica.aplicacao.ingestao.reindexacao import ReindexarTudo
 from rag_fabrica.dominio import ClasseAtivo, Documento, FormatoDocumento
 from tests import fakes
 

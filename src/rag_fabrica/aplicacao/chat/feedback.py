@@ -4,7 +4,7 @@ O voto se liga à linha de `consultas`, e só quem fez a pergunta avalia a
 resposta: a mesma regra das conversas, conferida aqui, não na interface.
 """
 
-from rag_fabrica.aplicacao.conversas import _da_pessoa
+from rag_fabrica.aplicacao.chat.conversas import _da_pessoa
 from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.dominio import AcessoNegado, Feedback, Usuario, Voto
 from rag_fabrica.portas import Conversas, Feedbacks, Pseudonimizador, Relogio

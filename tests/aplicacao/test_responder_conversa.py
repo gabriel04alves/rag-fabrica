@@ -5,8 +5,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.aplicacao.prompt import INSTRUCOES, INSTRUCOES_REESCRITA
-from rag_fabrica.aplicacao.responder import RESPOSTA_SEM_TRECHOS, Responder
+from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES, INSTRUCOES_REESCRITA
+from rag_fabrica.aplicacao.resposta.responder import RESPOSTA_SEM_TRECHOS, Responder
 from rag_fabrica.dominio import Mensagem, PapelMensagem, Papel, Projeto, Usuario
 from tests.aplicacao.test_responder import ambiente  # noqa: F401
 from tests import fakes
@@ -129,7 +129,7 @@ def test_fonte_de_outro_ramo_sai_com_o_ramo(ambiente):  # noqa: F811
 
 
 def test_marcador_do_modelo_vira_abstencao_sem_fontes(ambiente):  # noqa: F811
-    from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO
+    from rag_fabrica.aplicacao.resposta.prompt import MARCADOR_ABSTENCAO
 
     gerador = GeradorRoteiro("", f"{MARCADOR_ABSTENCAO}\nOs trechos não falam do projeto Zeppelin.")
     caso, catalogo = _caso(ambiente, gerador)
@@ -143,7 +143,7 @@ def test_marcador_do_modelo_vira_abstencao_sem_fontes(ambiente):  # noqa: F811
 
 
 def test_marcador_no_meio_da_resposta_nao_e_abstencao(ambiente):  # noqa: F811
-    from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO
+    from rag_fabrica.aplicacao.resposta.prompt import MARCADOR_ABSTENCAO
 
     gerador = GeradorRoteiro("", f"O login chama autenticar [1]. {MARCADOR_ABSTENCAO}")
     caso, catalogo = _caso(ambiente, gerador)
@@ -151,7 +151,7 @@ def test_marcador_no_meio_da_resposta_nao_e_abstencao(ambiente):  # noqa: F811
 
 
 def test_origem_da_abstencao_fica_registrada(ambiente):  # noqa: F811
-    from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO
+    from rag_fabrica.aplicacao.resposta.prompt import MARCADOR_ABSTENCAO
     from rag_fabrica.dominio import OrigemAbstencao
 
     gerador = GeradorRoteiro("", f"{MARCADOR_ABSTENCAO} nada")
@@ -200,7 +200,7 @@ def test_abstencao_pelo_limiar_sugere_quem_trabalhou_na_area(ambiente):  # noqa:
 
 
 def test_abstencao_pelo_modelo_tambem_sugere(ambiente):  # noqa: F811
-    from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO
+    from rag_fabrica.aplicacao.resposta.prompt import MARCADOR_ABSTENCAO
 
     _com_autores(ambiente, ("@ana",))
     gerador = GeradorRoteiro("", f"{MARCADOR_ABSTENCAO} falta o deploy")

@@ -24,7 +24,7 @@ e o painel usam `RegistroConsultas`; ingestão e gestão dos repositórios usam
 a projetos usam `CatalogoProjetos`. `EscopoDoProjeto` só lê os repositórios
 indexados e usa `CatalogoRepositorios`. O `Perguntar` usa a soma de projetos
 e repositórios, declarada como `CatalogoDaConversa` no consumidor
-`aplicacao/conversas.py`, sem inventário nem registro de consultas.
+`aplicacao/chat/conversas.py`, sem inventário nem registro de consultas.
 Construtores, adaptadores e fakes continuam recebendo os mesmos objetos.
 
 Nenhuma porta conhece nome de modelo ou de provedor (ADR-0021).

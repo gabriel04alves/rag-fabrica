@@ -3,28 +3,27 @@
 EXCECOES = {
     "modulos": {
         "composicao.py": (655, "Dividir configuração e montagens na tarefa 16."),
-        "aplicacao/ativos.py": (412, "Separar a camada prata na tarefa 14."),
+        "aplicacao/ingestao/ativos.py": (412, "Separar a camada prata na tarefa 14."),
         "app/tabelas.py": (401, "Separar formatters na tarefa 17."),
     },
     "classes": {
-        "aplicacao/responder.py:Responder": (256, "Extrair passos e registro na tarefa 12."),
+        "aplicacao/resposta/responder.py:Responder": (256, "Extrair passos e registro na tarefa 12."),
     },
     "funcoes": {
         "composicao.py:montar_app": (91, "Montagens por área na tarefa 16."),
-        "aplicacao/ingerir.py:Ingerir.__call__": (66, "Extrair passos na tarefa 14."),
-        "aplicacao/responder.py:Responder.__call__": (105, "Extrair passos na tarefa 12."),
-        "aplicacao/multiagente/fluxo.py:EstrategiaMultiagente.__call__": (131, "Extrair passos na tarefa 13."),
+        "aplicacao/ingestao/ingerir.py:Ingerir.__call__": (66, "Extrair passos na tarefa 14."),
+        "aplicacao/resposta/responder.py:Responder.__call__": (105, "Extrair passos na tarefa 12."),
+        "aplicacao/resposta/multiagente/fluxo.py:EstrategiaMultiagente.__call__": (131, "Extrair passos na tarefa 13."),
         "app/app_pages/repositorios.py:painel_ingestao": (72, "Extrair funções na tarefa 17."),
     },
     "pastas": {
-        "aplicacao": (29, "Mover para contextos na tarefa 9; sem contar __init__."),
     },
     "init": {
     },
     "all": {
     },
     "privados": {
-        "aplicacao/feedback.py -> rag_fabrica.aplicacao.conversas._da_pessoa": "Mover para acesso na tarefa 10.",
+        "aplicacao/chat/feedback.py -> rag_fabrica.aplicacao.chat.conversas._da_pessoa": "Mover para acesso na tarefa 10.",
     },
     "type_checking": {
     },

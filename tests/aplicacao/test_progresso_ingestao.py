@@ -2,7 +2,7 @@
 
 from dataclasses import asdict
 
-from rag_fabrica.aplicacao.ingerir import Ingerir
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
 from rag_fabrica.dominio import EtapaIngestao
 from tests import fakes
 

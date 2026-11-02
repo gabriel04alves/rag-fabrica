@@ -91,3 +91,12 @@ def test_nomes_proibidos():
         if partes[-1] == "modelos" and partes[0] in {"dominio", "adaptadores"} and len(partes) == 2:
             encontrados.add(arquivo)
     conferir("nomes", encontrados)
+
+
+def test_contextos_espelhados():
+    """R16: o domínio e a aplicação têm as mesmas pastas de contexto."""
+    def contextos(camada):
+        return {c.name for c in (PACOTE / camada).iterdir() if c.is_dir() and (c / "__init__.py").is_file()}
+
+    dominio, aplicacao = contextos("dominio"), contextos("aplicacao")
+    assert dominio == aplicacao, f"R16: só no domínio={sorted(dominio - aplicacao)}; só na aplicação={sorted(aplicacao - dominio)}"

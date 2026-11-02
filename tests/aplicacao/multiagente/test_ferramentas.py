@@ -7,8 +7,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.aplicacao.chamadas import Chamadas, OrcamentoEsgotado
-from rag_fabrica.aplicacao.multiagente.ferramentas import Ferramentas, Fontes
+from rag_fabrica.aplicacao.resposta.chamadas import Chamadas, OrcamentoEsgotado
+from rag_fabrica.aplicacao.resposta.multiagente.ferramentas import Ferramentas, Fontes
 from rag_fabrica.dominio import ClasseAtivo, Documento, FormatoDocumento, TipoFonte, Trecho
 from rag_fabrica.dominio.resposta.agentes import PapelAgente, SituacaoEtapa
 from rag_fabrica.portas import ModeloEscolhido

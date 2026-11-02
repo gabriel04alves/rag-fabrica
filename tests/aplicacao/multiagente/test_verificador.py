@@ -2,9 +2,9 @@
 
 import json
 
-from rag_fabrica.aplicacao.chamadas import Chamadas
-from rag_fabrica.aplicacao.multiagente.prompts import INSTRUCOES_REVALIDACAO, INSTRUCOES_VERIFICADOR
-from rag_fabrica.aplicacao.multiagente.verificador import citados, verificar
+from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
+from rag_fabrica.aplicacao.resposta.multiagente.prompts import INSTRUCOES_REVALIDACAO, INSTRUCOES_VERIFICADOR
+from rag_fabrica.aplicacao.resposta.multiagente.verificador import citados, verificar
 from rag_fabrica.dominio import Geracao, Trecho
 from rag_fabrica.dominio.resposta.agentes import PapelAgente, SituacaoEtapa, SituacaoVeredito, TarefaAgente
 from rag_fabrica.portas import ModeloEscolhido

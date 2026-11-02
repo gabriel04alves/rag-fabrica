@@ -3,7 +3,7 @@
 from dataclasses import replace
 from datetime import UTC, datetime
 
-from rag_fabrica.aplicacao.responder import Responder, juntar_trechos
+from rag_fabrica.aplicacao.resposta.responder import Responder, juntar_trechos
 from rag_fabrica.dominio import Papel, Repositorio, RepositorioIndexado, Trecho, Usuario
 from tests import fakes
 

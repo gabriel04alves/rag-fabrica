@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.aplicacao.ingerir import Ingerir, nome_colecao
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir, nome_colecao
 from rag_fabrica.dominio import (
     ClasseAtivo,
     Comentario,

@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.aplicacao.usuarios import (
+from rag_fabrica.aplicacao.contas.usuarios import (
     Entrar,
     ListarUsuarios,
     RegistrarConsentimento,

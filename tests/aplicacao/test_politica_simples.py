@@ -4,9 +4,9 @@ from dataclasses import replace
 
 import pytest
 
-from rag_fabrica.aplicacao.prompt import INSTRUCOES, MARCADOR_POLITICA, com_politica
-from rag_fabrica.aplicacao.responder import Responder
-from rag_fabrica.aplicacao.simples import HASH_SIMPLES, RECUSA_DA_POLITICA
+from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES, MARCADOR_POLITICA, com_politica
+from rag_fabrica.aplicacao.resposta.responder import Responder
+from rag_fabrica.aplicacao.resposta.simples import HASH_SIMPLES, RECUSA_DA_POLITICA
 from rag_fabrica.dominio import OrigemAbstencao, Papel, Usuario
 from tests import fakes
 from tests.aplicacao.test_responder import ambiente  # noqa: F401
@@ -45,7 +45,7 @@ def test_politica_vai_nas_instrucoes_depois_das_regras_fixas(ambiente):  # noqa:
 
 
 def test_politica_nao_entra_na_reescrita(ambiente):  # noqa: F811
-    from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA
+    from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES_REESCRITA
     from tests.aplicacao.test_responder_conversa import HISTORICO, GeradorRoteiro
 
     gerador = GeradorRoteiro("Como rodar o portal com docker?", "Use docker compose up [1].")
@@ -95,7 +95,7 @@ def test_sem_trecho_abaixo_do_limiar_continua_abstencao_do_limiar(ambiente):  # 
 
 def test_consulta_depois_de_definir_a_configuracao_registra_a_versao_nova(ambiente):  # noqa: F811
     """RF09: salvar cria a versão seguinte, e a consulta seguinte registra e usa essa versão."""
-    from rag_fabrica.aplicacao.perfil import DefinirConfiguracao
+    from rag_fabrica.aplicacao.perfil.parametros import DefinirConfiguracao
     from rag_fabrica.dominio import Papel, Usuario
 
     embedder, indice, catalogo = ambiente

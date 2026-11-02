@@ -35,10 +35,10 @@ from rag_fabrica.adaptadores.sqlite import (
     PerfisSqlite,
     UsuariosSqlite,
 )
-from rag_fabrica.aplicacao.catalogo import ListarRepositorios
-from rag_fabrica.aplicacao.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
-from rag_fabrica.aplicacao.feedback import AvaliarResposta, FeedbackDaConversa
-from rag_fabrica.aplicacao.documentos import (
+from rag_fabrica.aplicacao.gestao.catalogo import ListarRepositorios
+from rag_fabrica.aplicacao.chat.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
+from rag_fabrica.aplicacao.chat.feedback import AvaliarResposta, FeedbackDaConversa
+from rag_fabrica.aplicacao.gestao.documentos import (
     AbrirDocumento,
     BaixarOriginal,
     DesvincularDocumento,
@@ -50,35 +50,35 @@ from rag_fabrica.aplicacao.documentos import (
     SolicitarRemocaoDocumento,
     VincularDocumento,
 )
-from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
-from rag_fabrica.aplicacao.indexacao_documentos import IndexarDocumento, RemoverDocumento
-from rag_fabrica.aplicacao.ingerir import Ingerir
-from rag_fabrica.aplicacao.inventario import (
+from rag_fabrica.aplicacao.ingestao.execucao import ExecutarProximoJob
+from rag_fabrica.aplicacao.ingestao.indexacao_documentos import IndexarDocumento, RemoverDocumento
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
+from rag_fabrica.aplicacao.gestao.inventario import (
     ExportarInventarioCsv,
     ExportarRamosCsv,
     ListarInventario,
 )
-from rag_fabrica.aplicacao.jobs import ListarJobs, PainelDaIngestao, SolicitarIngestao, SolicitarInventario
-from rag_fabrica.aplicacao.levantamento import LevantarInventario
-from rag_fabrica.aplicacao.painel import PainelDeUso
-from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
-from rag_fabrica.aplicacao.selecao import TAMANHO_MAXIMO
-from rag_fabrica.aplicacao.sincronizacao import (
+from rag_fabrica.aplicacao.gestao.jobs import ListarJobs, PainelDaIngestao, SolicitarIngestao, SolicitarInventario
+from rag_fabrica.aplicacao.ingestao.levantamento import LevantarInventario
+from rag_fabrica.aplicacao.gestao.painel import PainelDeUso
+from rag_fabrica.aplicacao.ingestao.reindexacao import ReindexarTudo
+from rag_fabrica.aplicacao.ingestao.selecao import TAMANHO_MAXIMO
+from rag_fabrica.aplicacao.gestao.sincronizacao import (
     AgendarSincronizacao,
     ConfigurarAgenda,
     SincronizarAgora,
     UltimasSincronizacoes,
     VerAgenda,
 )
-from rag_fabrica.aplicacao.modelos import DefinirModelos, MapaDeModelos, SemearModelos
-from rag_fabrica.aplicacao.perfil import (
+from rag_fabrica.aplicacao.perfil.modelos import DefinirModelos, MapaDeModelos, SemearModelos
+from rag_fabrica.aplicacao.perfil.parametros import (
     ConfiguracaoResposta,
     CriarVersaoPerfil,
     DefinirConfiguracao,
     SemearPerfil,
     parametros_iniciais,
 )
-from rag_fabrica.aplicacao.projetos import (
+from rag_fabrica.aplicacao.gestao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
     DefinirAcessoProjeto,
@@ -87,16 +87,16 @@ from rag_fabrica.aplicacao.projetos import (
     RemoverProjeto,
     RenomearProjeto,
 )
-from rag_fabrica.aplicacao.remocao import RemoverRepositorio
-from rag_fabrica.aplicacao.repositorios import (
+from rag_fabrica.aplicacao.ingestao.remocao import RemoverRepositorio
+from rag_fabrica.aplicacao.gestao.repositorios import (
     EstadoDosRepositorios,
     PausarRepositorio,
     SolicitarReindexacao,
     SolicitarRemocao,
     SolicitarSincronizacao,
 )
-from rag_fabrica.aplicacao.responder import Responder
-from rag_fabrica.aplicacao.usuarios import (
+from rag_fabrica.aplicacao.resposta.responder import Responder
+from rag_fabrica.aplicacao.contas.usuarios import (
     Entrar,
     ListarUsuarios,
     RegistrarConsentimento,

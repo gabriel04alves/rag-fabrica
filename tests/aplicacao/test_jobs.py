@@ -1,10 +1,10 @@
 import pytest
 
-from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
-from rag_fabrica.aplicacao.ingerir import Ingerir
-from rag_fabrica.aplicacao.remocao import RemoverRepositorio
-from rag_fabrica.aplicacao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
-from rag_fabrica.aplicacao.repositorios import (
+from rag_fabrica.aplicacao.ingestao.execucao import ExecutarProximoJob
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
+from rag_fabrica.aplicacao.ingestao.remocao import RemoverRepositorio
+from rag_fabrica.aplicacao.gestao.jobs import ListarJobs, SolicitarIngestao, SolicitarInventario
+from rag_fabrica.aplicacao.gestao.repositorios import (
     SolicitarReindexacao,
     SolicitarRemocao,
     SolicitarSincronizacao,

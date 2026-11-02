@@ -12,8 +12,8 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 
-from rag_fabrica.aplicacao.chamadas import Chamadas
-from rag_fabrica.aplicacao.prompt import (
+from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
+from rag_fabrica.aplicacao.resposta.prompt import (
     INSTRUCOES,
     INSTRUCOES_REESCRITA,
     MARCADOR_ABSTENCAO,

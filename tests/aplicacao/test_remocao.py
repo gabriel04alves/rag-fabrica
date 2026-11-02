@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-from rag_fabrica.aplicacao.remocao import RemoverRepositorio
+from rag_fabrica.aplicacao.ingestao.remocao import RemoverRepositorio
 from rag_fabrica.dominio import ClasseAtivo, RepositorioIndexado
 from tests import fakes
 

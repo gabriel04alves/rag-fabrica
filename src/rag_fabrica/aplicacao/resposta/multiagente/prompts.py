@@ -7,7 +7,7 @@ hash de todas as instruções vai para o registro de cada consulta (RNF03).
 
 from collections.abc import Mapping, Sequence
 
-from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO, bloco_trecho, escapar, nota_do_ramo
+from rag_fabrica.aplicacao.resposta.prompt import MARCADOR_ABSTENCAO, bloco_trecho, escapar, nota_do_ramo
 from rag_fabrica.dominio import Documento, RepositorioIndexado, Trecho
 from rag_fabrica.dominio.resposta.agentes import MARCA_GERAL, Estilo, PapelAgente, Risco
 

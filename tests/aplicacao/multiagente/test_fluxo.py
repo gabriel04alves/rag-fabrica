@@ -5,16 +5,16 @@ from dataclasses import replace
 
 import pytest
 
-from rag_fabrica.aplicacao.multiagente.compositor import ABERTURA_SEM_EVIDENCIA
-from rag_fabrica.aplicacao.multiagente.fluxo import TETO_CHAMADAS
-from rag_fabrica.aplicacao.multiagente.prompts import (
+from rag_fabrica.aplicacao.resposta.multiagente.compositor import ABERTURA_SEM_EVIDENCIA
+from rag_fabrica.aplicacao.resposta.multiagente.fluxo import TETO_CHAMADAS
+from rag_fabrica.aplicacao.resposta.multiagente.prompts import (
     INSTRUCOES_ESPECIALISTA,
     INSTRUCOES_ORQUESTRADOR,
     INSTRUCOES_REVALIDACAO,
     INSTRUCOES_VERIFICADOR,
 )
-from rag_fabrica.aplicacao.prompt import INSTRUCOES, INSTRUCOES_REESCRITA
-from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES, INSTRUCOES_REESCRITA
+from rag_fabrica.aplicacao.resposta.responder import Responder
 from rag_fabrica.dominio import Geracao, MapaModelos, Mensagem, OrigemAbstencao, Papel, PapelMensagem, Usuario
 from rag_fabrica.dominio.resposta.agentes import ModoResposta, PapelAgente
 from rag_fabrica.portas import ProvedorIndisponivel

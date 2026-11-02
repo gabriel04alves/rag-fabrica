@@ -1,4 +1,4 @@
-from rag_fabrica.aplicacao.chunking import JANELA_PADRAO, Janela, janelas, janelas_com_cabecalho
+from rag_fabrica.aplicacao.ingestao.chunking import JANELA_PADRAO, Janela, janelas, janelas_com_cabecalho
 
 
 def _texto(n: int, largura: int = 10) -> str:

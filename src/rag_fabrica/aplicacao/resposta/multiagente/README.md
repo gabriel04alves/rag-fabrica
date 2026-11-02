@@ -1,4 +1,4 @@
-# `aplicacao/multiagente`
+# `aplicacao/resposta/multiagente`
 
 O modo multiagente do `responder` (SPEC-039, ADR-0025): implementação própria, sem framework de agentes e sem tool calling, com teto de 9 chamadas ao LLM por pergunta.
 
@@ -12,4 +12,4 @@ O modo multiagente do `responder` (SPEC-039, ADR-0025): implementação própria
 | `verificador.py` | Confere a resposta contra os trechos e pede, uma vez, uma revalidação | médio |
 | `prompts.py` | As instruções de cada papel, com as regras fixas | — |
 
-Cada papel tem uma cadeia de modelos, lida do `.env` só pela composição: `RAG_MODELO_<PAPEL>` e, abaixo dele, `RAG_MODELO_LEVE`, `MEDIO` e `FORTE`. Na sobrecarga do provedor, as `Chamadas` passam ao próximo da cadeia; no modo avaliação (`fallback=False`), não (SPEC-042, ADR-0028). A tabela atual e o fluxograma estão em [`docs/arquitetura/modelos.md`](../../../../docs/arquitetura/modelos.md).
+Cada papel tem uma cadeia de modelos, lida do `.env` só pela composição: `RAG_MODELO_<PAPEL>` e, abaixo dele, `RAG_MODELO_LEVE`, `MEDIO` e `FORTE`. Na sobrecarga do provedor, as `Chamadas` passam ao próximo da cadeia; no modo avaliação (`fallback=False`), não (SPEC-042, ADR-0028). A tabela atual e o fluxograma estão em [`docs/arquitetura/modelos.md`](../../../../../docs/arquitetura/modelos.md).

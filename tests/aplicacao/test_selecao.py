@@ -1,6 +1,6 @@
 import pytest
 
-from rag_fabrica.aplicacao.selecao import TAMANHO_MAXIMO, classe_da_fonte, classificar, tipo_do_arquivo
+from rag_fabrica.aplicacao.ingestao.selecao import TAMANHO_MAXIMO, classe_da_fonte, classificar, tipo_do_arquivo
 from rag_fabrica.dominio import ClasseAtivo, TipoFonte
 
 

@@ -11,7 +11,7 @@ from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
 
 from rag_fabrica.aplicacao.segredos import mascarar
-from rag_fabrica.aplicacao.selecao import (
+from rag_fabrica.aplicacao.ingestao.selecao import (
     DIRETORIOS_IGNORADOS,
     classe_da_fonte,
     classificar,

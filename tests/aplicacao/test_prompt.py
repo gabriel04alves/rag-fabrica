@@ -1,4 +1,4 @@
-from rag_fabrica.aplicacao.prompt import montar_conteudo
+from rag_fabrica.aplicacao.resposta.prompt import montar_conteudo
 from rag_fabrica.dominio import ClasseAtivo, TipoFonte, Trecho
 from tests import fakes
 
@@ -16,7 +16,7 @@ def test_origem_do_trecho_usa_o_rotulo_da_fonte():
 from dataclasses import replace  # noqa: E402
 from datetime import UTC, datetime  # noqa: E402
 
-from rag_fabrica.aplicacao.prompt import (  # noqa: E402
+from rag_fabrica.aplicacao.resposta.prompt import (  # noqa: E402
     INSTRUCOES,
     INSTRUCOES_REESCRITA,
     N_MENSAGENS,
@@ -80,7 +80,7 @@ def test_reescrita_leva_historico_e_pergunta_e_pede_pergunta_autonoma():
 
 
 def test_instrucoes_pedem_o_marcador_quando_os_trechos_nao_respondem():
-    from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO
+    from rag_fabrica.aplicacao.resposta.prompt import MARCADOR_ABSTENCAO
 
     assert MARCADOR_ABSTENCAO in INSTRUCOES
 
@@ -134,13 +134,13 @@ def test_instrucoes_fixas_do_resumo_cronologico():
 
 # Política de resposta (SPEC-017, RF10, RNF03).
 
-from rag_fabrica.aplicacao.prompt import (  # noqa: E402
+from rag_fabrica.aplicacao.resposta.prompt import (  # noqa: E402
     MARCADOR_POLITICA,
     MOLDURA_POLITICA,
     com_politica,
     hash_instrucoes,
 )
-from rag_fabrica.aplicacao.simples import HASH_SIMPLES, recusa_da_politica  # noqa: E402
+from rag_fabrica.aplicacao.resposta.simples import HASH_SIMPLES, recusa_da_politica  # noqa: E402
 from rag_fabrica.dominio import OrigemAbstencao  # noqa: E402
 
 
@@ -150,7 +150,7 @@ def test_sem_politica_as_instrucoes_ficam_como_estao():
 
 def test_sem_politica_os_hashes_sao_os_de_antes():
     """Valores gravados antes da SPEC-017: sem política, o comportamento é o mesmo (RNF03)."""
-    from rag_fabrica.aplicacao.multiagente.fluxo import hash_multiagente
+    from rag_fabrica.aplicacao.resposta.multiagente.fluxo import hash_multiagente
     from rag_fabrica.dominio.resposta.agentes import Estilo
 
     assert HASH_SIMPLES == "cf1a4b09ffa87796"

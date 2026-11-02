@@ -4,8 +4,8 @@ from dataclasses import replace
 
 import pytest
 
-from rag_fabrica.aplicacao.chamadas import Chamadas
-from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
+from rag_fabrica.aplicacao.resposta.responder import Responder
 from rag_fabrica.dominio import AcessoNegado, Papel, Usuario
 from rag_fabrica.dominio.resposta.agentes import ModoResposta, PapelAgente, SituacaoEtapa
 from rag_fabrica.dominio.resposta.depuracao import TipoEvento

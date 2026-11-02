@@ -2,8 +2,8 @@
 
 from datetime import UTC, datetime
 
-from rag_fabrica.aplicacao.execucao import resultado_da_ingestao
-from rag_fabrica.aplicacao.ingerir import Ingerir
+from rag_fabrica.aplicacao.ingestao.execucao import resultado_da_ingestao
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
 from rag_fabrica.dominio import Ramo
 from tests import fakes
 

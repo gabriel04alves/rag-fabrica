@@ -7,9 +7,9 @@ import pytest
 from rag_fabrica import composicao
 from rag_fabrica.adaptadores import github
 from rag_fabrica.adaptadores.sqlite import FilaSqlite, PerfisSqlite
-from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
-from rag_fabrica.aplicacao.ingerir import Ingerir
-from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.aplicacao.ingestao.execucao import ExecutarProximoJob
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
+from rag_fabrica.aplicacao.resposta.responder import Responder
 from rag_fabrica.dominio import ClasseAtivo, FilaCheia, Papel, Repositorio, RepositorioPausado, StatusJob, TipoJob
 from tests.adaptadores.test_github import Servidor
 
@@ -551,7 +551,7 @@ def test_fila_montada_respeita_os_limites(tmp_path):
 
 def test_coletor_do_worker_recebe_o_teto_da_selecao(tmp_path):
     # O coletor não lê o blob que a seleção descartaria (SPEC-049): o teto é o mesmo.
-    from rag_fabrica.aplicacao.selecao import TAMANHO_MAXIMO
+    from rag_fabrica.aplicacao.ingestao.selecao import TAMANHO_MAXIMO
 
     config = _config_embedder(tmp_path, f"RAG_DIR_DADOS={tmp_path}/d\n")
     assert composicao.montar_worker(config).ingerir._coletor._tamanho_maximo == TAMANHO_MAXIMO

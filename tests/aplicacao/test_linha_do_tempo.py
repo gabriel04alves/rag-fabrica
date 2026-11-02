@@ -2,8 +2,8 @@
 
 from datetime import UTC, datetime
 
-from rag_fabrica.aplicacao.ativos import MAXIMO_TITULOS_MES, montar_ativos
-from rag_fabrica.aplicacao.chunking import JANELA_PADRAO, janelas_com_cabecalho
+from rag_fabrica.aplicacao.ingestao.ativos import MAXIMO_TITULOS_MES, montar_ativos
+from rag_fabrica.aplicacao.ingestao.chunking import JANELA_PADRAO, janelas_com_cabecalho
 from rag_fabrica.aplicacao.segredos import MASCARA
 from rag_fabrica.dominio import Captura, ClasseAtivo, Discussao, MensagemCommit, TipoFonte
 from tests import fakes

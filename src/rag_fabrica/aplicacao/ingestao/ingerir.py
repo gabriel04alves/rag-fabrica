@@ -16,8 +16,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Any
 
-from rag_fabrica.aplicacao.ativos import montar_ativos
-from rag_fabrica.aplicacao.chunking import JANELA_PADRAO, Janela, janelas_com_cabecalho
+from rag_fabrica.aplicacao.ingestao.ativos import montar_ativos
+from rag_fabrica.aplicacao.ingestao.chunking import JANELA_PADRAO, Janela, janelas_com_cabecalho
 from rag_fabrica.dominio import (
     Ativo,
     Captura,

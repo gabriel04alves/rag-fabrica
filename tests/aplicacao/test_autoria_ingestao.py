@@ -2,8 +2,8 @@
 
 from datetime import UTC, datetime
 
-from rag_fabrica.aplicacao.ativos import montar_ativos
-from rag_fabrica.aplicacao.ingerir import Ingerir
+from rag_fabrica.aplicacao.ingestao.ativos import montar_ativos
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
 from rag_fabrica.dominio import (
     Arquivo,
     Captura,

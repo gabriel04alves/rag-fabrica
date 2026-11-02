@@ -4,8 +4,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
-from rag_fabrica.aplicacao.levantamento import MINIMO_COMENTARIOS, LevantarInventario
+from rag_fabrica.aplicacao.gestao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
+from rag_fabrica.aplicacao.ingestao.levantamento import MINIMO_COMENTARIOS, LevantarInventario
 from rag_fabrica.dominio import (
     AcessoNegado,
     Atividade,

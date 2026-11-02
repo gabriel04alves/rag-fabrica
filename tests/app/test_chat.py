@@ -10,7 +10,7 @@ from streamlit.proto.ChatInput_pb2 import ChatInput
 from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
-from rag_fabrica.aplicacao.ingerir import Ingerir
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
 from rag_fabrica.dominio import Discussao, Papel, Repositorio, TipoFonte, Visibilidade
 from tests import fakes
 from tests.app.servicos import servicos_falsos
@@ -196,7 +196,7 @@ def test_conversa_fica_na_barra_lateral_e_reabre_com_o_historico(app):
 
 
 def test_acompanhamento_reescreve_com_o_historico_e_o_escopo_fica_fixo(app):
-    from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA
+    from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES_REESCRITA
 
     gerador = fakes.GeradorFalso("ok [1]")
     servicos = _servicos("", gerador=gerador)

@@ -2,14 +2,14 @@
 
 import pytest
 
-from rag_fabrica.aplicacao.chamadas import Chamadas
-from rag_fabrica.aplicacao.multiagente.compositor import (
+from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
+from rag_fabrica.aplicacao.resposta.multiagente.compositor import (
     ABERTURA_SEM_EVIDENCIA,
     compor,
     compor_sem_evidencia,
 )
-from rag_fabrica.aplicacao.multiagente.especialistas import Parte
-from rag_fabrica.aplicacao.multiagente.prompts import ESTILOS, instrucoes_compositor, instrucoes_sem_evidencia
+from rag_fabrica.aplicacao.resposta.multiagente.especialistas import Parte
+from rag_fabrica.aplicacao.resposta.multiagente.prompts import ESTILOS, instrucoes_compositor, instrucoes_sem_evidencia
 from rag_fabrica.dominio import Trecho
 from rag_fabrica.dominio.resposta.agentes import Esforco, Estilo, PapelAgente, SituacaoEtapa, TarefaAgente
 from rag_fabrica.portas import ModeloEscolhido

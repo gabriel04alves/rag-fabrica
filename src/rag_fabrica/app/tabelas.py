@@ -8,7 +8,7 @@ import unicodedata
 from collections.abc import Sequence
 from datetime import datetime, timedelta
 
-from rag_fabrica.aplicacao.documentos import EstadoDocumento
+from rag_fabrica.aplicacao.gestao.documentos import EstadoDocumento
 
 from rag_fabrica.dominio import (
     ClasseAtivo,

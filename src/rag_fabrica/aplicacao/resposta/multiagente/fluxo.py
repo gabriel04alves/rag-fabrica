@@ -13,11 +13,11 @@ Nenhuma chamada passa do teto, e nenhum agente escolhe o repositório (B2).
 
 import json
 
-from rag_fabrica.aplicacao.multiagente.compositor import compor, compor_sem_evidencia
-from rag_fabrica.aplicacao.multiagente.especialistas import Encomenda, analisar
-from rag_fabrica.aplicacao.multiagente.ferramentas import Ferramentas, Fontes
-from rag_fabrica.aplicacao.multiagente.orquestrador import planejar
-from rag_fabrica.aplicacao.multiagente.prompts import (
+from rag_fabrica.aplicacao.resposta.multiagente.compositor import compor, compor_sem_evidencia
+from rag_fabrica.aplicacao.resposta.multiagente.especialistas import Encomenda, analisar
+from rag_fabrica.aplicacao.resposta.multiagente.ferramentas import Ferramentas, Fontes
+from rag_fabrica.aplicacao.resposta.multiagente.orquestrador import planejar
+from rag_fabrica.aplicacao.resposta.multiagente.prompts import (
     INSTRUCOES_ESPECIALISTA,
     INSTRUCOES_ORQUESTRADOR,
     INSTRUCOES_REVALIDACAO,
@@ -25,10 +25,10 @@ from rag_fabrica.aplicacao.multiagente.prompts import (
     instrucoes_compositor,
     instrucoes_sem_evidencia,
 )
-from rag_fabrica.aplicacao.multiagente.verificador import verificar
-from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA, hash_instrucoes
+from rag_fabrica.aplicacao.resposta.multiagente.verificador import verificar
+from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES_REESCRITA, hash_instrucoes
 from rag_fabrica.aplicacao.segredos import contem_segredo
-from rag_fabrica.aplicacao.simples import (
+from rag_fabrica.aplicacao.resposta.simples import (
     EstrategiaSimples,
     Pedido,
     Registro,

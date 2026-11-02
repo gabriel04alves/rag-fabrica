@@ -10,8 +10,8 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
-from rag_fabrica.aplicacao.chamadas import Chamadas
-from rag_fabrica.aplicacao.multiagente.prompts import (
+from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
+from rag_fabrica.aplicacao.resposta.multiagente.prompts import (
     INSTRUCOES_REVALIDACAO,
     INSTRUCOES_VERIFICADOR,
     montar_revalidacao,

@@ -2,12 +2,12 @@ from dataclasses import replace
 from datetime import timedelta
 
 from rag_fabrica import composicao
-from rag_fabrica.aplicacao.sincronizacao import AgendarSincronizacao
-from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
-from rag_fabrica.aplicacao.remocao import RemoverRepositorio
-from rag_fabrica.aplicacao.ingerir import Ingerir
-from rag_fabrica.aplicacao.jobs import SolicitarIngestao, SolicitarInventario
-from rag_fabrica.aplicacao.reindexacao import ReindexarTudo
+from rag_fabrica.aplicacao.gestao.sincronizacao import AgendarSincronizacao
+from rag_fabrica.aplicacao.ingestao.execucao import ExecutarProximoJob
+from rag_fabrica.aplicacao.ingestao.remocao import RemoverRepositorio
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
+from rag_fabrica.aplicacao.gestao.jobs import SolicitarIngestao, SolicitarInventario
+from rag_fabrica.aplicacao.ingestao.reindexacao import ReindexarTudo
 from rag_fabrica.cli import worker
 from rag_fabrica.dominio import AgendaSincronizacao, Papel, Repositorio, StatusJob, Usuario
 from tests import fakes
@@ -279,7 +279,7 @@ def test_fila_cheia_pula_os_pedidos_em_excesso_sem_falhar():
 
 
 def test_agenda_com_fila_cheia_registra_os_pulados():
-    from rag_fabrica.aplicacao.sincronizacao import SincronizarAgora
+    from rag_fabrica.aplicacao.gestao.sincronizacao import SincronizarAgora
 
     catalogo = fakes.CatalogoFalso()
     for repo in (fakes.REPO, Repositorio("fabrica-ifc", "portal-back")):

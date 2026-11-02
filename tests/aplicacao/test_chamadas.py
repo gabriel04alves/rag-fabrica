@@ -2,9 +2,9 @@
 
 import pytest
 
-from rag_fabrica.aplicacao.chamadas import Chamadas
+from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
 from rag_fabrica.dominio.resposta.agentes import Esforco, PapelAgente, SituacaoEtapa
-from rag_fabrica.aplicacao.chamadas import OrcamentoEsgotado
+from rag_fabrica.aplicacao.resposta.chamadas import OrcamentoEsgotado
 from rag_fabrica.portas import CadeiaModelos, ModeloEscolhido, ProvedorIndisponivel
 from tests import fakes
 
@@ -71,8 +71,8 @@ def test_sem_relogio_a_etapa_fica_sem_latencia():
 
 
 def test_modo_simples_registra_o_modo_o_hash_e_as_etapas():
-    from rag_fabrica.aplicacao.responder import Responder
-    from rag_fabrica.aplicacao.simples import HASH_SIMPLES
+    from rag_fabrica.aplicacao.resposta.responder import Responder
+    from rag_fabrica.aplicacao.resposta.simples import HASH_SIMPLES
     from rag_fabrica.dominio import Papel, Usuario
     from tests.aplicacao.multiagente import mundo
 

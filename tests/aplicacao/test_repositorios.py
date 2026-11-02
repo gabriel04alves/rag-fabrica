@@ -4,8 +4,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.aplicacao.jobs import SolicitarIngestao
-from rag_fabrica.aplicacao.repositorios import (
+from rag_fabrica.aplicacao.gestao.jobs import SolicitarIngestao
+from rag_fabrica.aplicacao.gestao.repositorios import (
     EstadoDosRepositorios,
     PausarRepositorio,
     SolicitarReindexacao,

@@ -4,14 +4,14 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.aplicacao.conversas import (
+from rag_fabrica.aplicacao.chat.conversas import (
     AbrirConversa,
     IniciarConversa,
     ListarConversas,
     Perguntar,
 )
-from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA
-from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES_REESCRITA
+from rag_fabrica.aplicacao.resposta.responder import Responder
 from rag_fabrica.dominio import (
     AcessoNegado,
     PapelMensagem,

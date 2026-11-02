@@ -98,6 +98,15 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
+name = "Ordem dos contextos da aplicação (R16, SPEC-034)"
+type = "layers"
+containers = ["rag_fabrica.aplicacao"]
+layers = [
+    "chat",
+    "resposta | ingestao | gestao | contas | perfil",
+]
+
+[[tool.importlinter.contracts]]
 name = "Só a composição lê o .env (RNF05)"
 type = "forbidden"
 source_modules = [
@@ -128,22 +137,15 @@ allow_indirect_imports = true
 [[tool.importlinter.contracts]]
 name = "A interface não executa trabalho do worker (RF02)"
 type = "forbidden"
-source_modules = ["rag_fabrica.app"]
-forbidden_modules = [
-    "rag_fabrica.aplicacao.ingerir",
-    "rag_fabrica.aplicacao.levantamento",
-    "rag_fabrica.aplicacao.execucao",
-    "rag_fabrica.aplicacao.remocao",
-    "rag_fabrica.aplicacao.indexacao_documentos",
-    "rag_fabrica.aplicacao.reindexacao",
-]
+source_modules = ["rag_fabrica.app", "rag_fabrica.cli"]
+forbidden_modules = ["rag_fabrica.aplicacao.ingestao"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "A interface pergunta por Perguntar, que confere a permissão do projeto (ADR-0016)"
 type = "forbidden"
-source_modules = ["rag_fabrica.app"]
-forbidden_modules = ["rag_fabrica.aplicacao.responder"]
+source_modules = ["rag_fabrica.app", "rag_fabrica.cli"]
+forbidden_modules = ["rag_fabrica.aplicacao.resposta"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]

@@ -5,10 +5,10 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.aplicacao.conversas import IniciarConversa, Perguntar
-from rag_fabrica.aplicacao.documentos import EnviarDocumento
-from rag_fabrica.aplicacao.indexacao_documentos import IndexarDocumento
-from rag_fabrica.aplicacao.responder import Responder, juntar_trechos
+from rag_fabrica.aplicacao.chat.conversas import IniciarConversa, Perguntar
+from rag_fabrica.aplicacao.gestao.documentos import EnviarDocumento
+from rag_fabrica.aplicacao.ingestao.indexacao_documentos import IndexarDocumento
+from rag_fabrica.aplicacao.resposta.responder import Responder, juntar_trechos
 from rag_fabrica.dominio import (
     ORIGEM_DOCUMENTOS,
     ClasseAtivo,

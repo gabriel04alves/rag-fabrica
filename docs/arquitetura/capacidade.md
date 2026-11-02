@@ -28,7 +28,7 @@
 
 ## Como a memória do worker se forma
 
-O consumo de cada etapa, lido de `aplicacao/ingerir.py` e `adaptadores/git.py`:
+O consumo de cada etapa, lido de `aplicacao/ingestao/ingerir.py` e `adaptadores/git.py`:
 
 | Etapa (progresso) | O que fica na RAM | Escala com |
 | --- | --- | --- |

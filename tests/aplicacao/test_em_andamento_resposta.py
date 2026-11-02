@@ -5,8 +5,8 @@ from dataclasses import replace
 
 import pytest
 
-from rag_fabrica.aplicacao.prompt import bloco_trecho
-from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.aplicacao.resposta.prompt import bloco_trecho
+from rag_fabrica.aplicacao.resposta.responder import Responder
 from rag_fabrica.dominio import Trecho
 from rag_fabrica.dominio.resposta.agentes import ModoResposta
 from tests import fakes

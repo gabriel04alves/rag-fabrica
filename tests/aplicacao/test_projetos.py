@@ -1,8 +1,8 @@
 import pytest
 
 from rag_fabrica.aplicacao.acesso import exigir_admin, exigir_permissao
-from rag_fabrica.aplicacao.ingerir import Ingerir
-from rag_fabrica.aplicacao.projetos import (
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
+from rag_fabrica.aplicacao.gestao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
     DefinirAcessoProjeto,

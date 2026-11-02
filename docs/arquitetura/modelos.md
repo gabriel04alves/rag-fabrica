@@ -12,13 +12,13 @@ flowchart TB
     classDef nucleo fill:#eef7ee,stroke:#4c9a52,color:#1a1a1a
     classDef dado fill:#fff6e5,stroke:#c9962b,color:#1a1a1a
 
-    u(["Pergunta no chat<br/>app/app_pages/chat.py"]) --> pg["Perguntar<br/>confere dono da conversa e permissão do projeto<br/>aplicacao/conversas.py · SQLite"]:::nucleo
+    u(["Pergunta no chat<br/>app/app_pages/chat.py"]) --> pg["Perguntar<br/>confere dono da conversa e permissão do projeto<br/>aplicacao/chat/conversas.py · SQLite"]:::nucleo
     pg --> h{"Histórico na conversa?"}
     h -- sim --> rw["Reescrita · nível leve<br/>groq:qwen/qwen3.8-27b · temperatura 0<br/>pergunta autônoma para a busca"]:::llm
     h -- não --> orq
     rw --> orq["Orquestrador · nível leve<br/>groq:qwen/qwen3.8-27b · temperatura 0 · JSON<br/>especialistas, subperguntas, mapa, histórico, risco<br/>multiagente/orquestrador.py"]:::llm
     orq --> pv{"Plano válido?"}
-    pv -- não --> ms["Modo simples por falha<br/>busca única e resposta com o modelo do perfil<br/>gemini-3.8-flash · aplicacao/simples.py"]:::llm
+    pv -- não --> ms["Modo simples por falha<br/>busca única e resposta com o modelo do perfil<br/>gemini-3.8-flash · aplicacao/resposta/simples.py"]:::llm
     pv -- sim --> bu["Ferramentas de leitura · sem LLM<br/>EmbeddingGemma 2 em CPU vetoriza cada subpergunta<br/>ChromaDB: busca por tipo_fonte, k vagas por especialista, limiar do perfil<br/>mapa e linha do tempo como contexto<br/>multiagente/ferramentas.py · adaptadores/chroma.py"]:::nucleo
     bu --> ev{"Algum trecho abaixo do limiar?"}
     ev -- não --> se["Compositor sem evidência · nível forte<br/>groq:openai/gpt-oss-120b<br/>diz que não achou e ensina o geral com a marca geral<br/>o registro marca abstenção"]:::llm
@@ -38,7 +38,7 @@ flowchart TB
     rg --> r(["Resposta no chat<br/>fontes clicáveis e o selo conhecimento geral<br/>com o modo desenvolvedor, cada passo no painel à direita"])
 ```
 
-Teto de 9 chamadas ao LLM por pergunta (`aplicacao/chamadas.py`). Se o teto acaba no meio, a resposta sai com as partes já prontas ou se abstém.
+Teto de 9 chamadas ao LLM por pergunta (`aplicacao/resposta/chamadas.py`). Se o teto acaba no meio, a resposta sai com as partes já prontas ou se abstém.
 
 ## De onde vem a escolha
 

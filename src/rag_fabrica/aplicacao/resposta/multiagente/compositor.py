@@ -9,16 +9,16 @@ resposta sai com as partes já prontas.
 import re
 from collections.abc import Mapping, Sequence
 
-from rag_fabrica.aplicacao.chamadas import Chamadas
-from rag_fabrica.aplicacao.multiagente.especialistas import Parte
-from rag_fabrica.aplicacao.multiagente.prompts import (
+from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
+from rag_fabrica.aplicacao.resposta.multiagente.especialistas import Parte
+from rag_fabrica.aplicacao.resposta.multiagente.prompts import (
     ROTULOS_PARTES,
     instrucoes_compositor,
     instrucoes_sem_evidencia,
     montar_composicao,
     montar_sem_evidencia,
 )
-from rag_fabrica.aplicacao.prompt import MARCADOR_POLITICA, com_politica
+from rag_fabrica.aplicacao.resposta.prompt import MARCADOR_POLITICA, com_politica
 from rag_fabrica.dominio import Trecho
 from rag_fabrica.dominio.resposta.agentes import ESFORCO_POR_PAPEL, Estilo, PapelAgente
 from rag_fabrica.portas import ModeloEscolhido

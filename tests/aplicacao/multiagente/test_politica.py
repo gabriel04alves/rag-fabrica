@@ -1,9 +1,9 @@
 """A política de resposta no modo multiagente: só quem escreve a resposta final a recebe (SPEC-017)."""
 
-from rag_fabrica.aplicacao.multiagente.fluxo import TETO_CHAMADAS, hash_multiagente
-from rag_fabrica.aplicacao.multiagente.prompts import instrucoes_compositor, instrucoes_sem_evidencia
-from rag_fabrica.aplicacao.prompt import MARCADOR_POLITICA, com_politica
-from rag_fabrica.aplicacao.simples import RECUSA_DA_POLITICA
+from rag_fabrica.aplicacao.resposta.multiagente.fluxo import TETO_CHAMADAS, hash_multiagente
+from rag_fabrica.aplicacao.resposta.multiagente.prompts import instrucoes_compositor, instrucoes_sem_evidencia
+from rag_fabrica.aplicacao.resposta.prompt import MARCADOR_POLITICA, com_politica
+from rag_fabrica.aplicacao.resposta.simples import RECUSA_DA_POLITICA
 from rag_fabrica.dominio import OrigemAbstencao
 from rag_fabrica.dominio.resposta.agentes import Estilo
 from tests.aplicacao.multiagente.test_fluxo import (

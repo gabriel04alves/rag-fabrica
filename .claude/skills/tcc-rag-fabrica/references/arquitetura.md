@@ -68,7 +68,7 @@ O app nunca escreve no Chroma: quem indexa é sempre o worker. Isso evita escrit
 ```
 src/rag_fabrica/
 ├── dominio/       entidades, taxonomia (Enum), TipoFonte, agentes, ramos, diagramas, consentimento
-├── aplicacao/     casos de uso: ingerir, sincronizacao, responder, conversas (Perguntar), painel...; simples.py, chamadas.py e multiagente/
+├── aplicacao/     casos de uso em contextos: ingestao/ (ingerir, execucao...), resposta/ (responder, simples.py, chamadas.py, multiagente/), chat/ (Perguntar), gestao/ (painel, sincronizacao...), contas/, perfil/; acesso.py e segredos.py na raiz
 ├── portas/        Protocols: IndiceVetorial, Embedder, Gerador, ProvedoresGeracao, Catalogo, Coletor, Fila, Perfis, Conversas, Observador...
 ├── adaptadores/   chroma, gemini, openai_compativel (Groq, Ollama), embedder_local (embedders em CPU), provedores, github/, git, documentos/, sistema/, sqlite/
 ├── composicao.py  lê o .env e liga cada adaptador à sua porta

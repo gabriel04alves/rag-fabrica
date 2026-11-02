@@ -5,9 +5,9 @@ from dataclasses import replace
 
 import pytest
 
-from rag_fabrica.aplicacao.chamadas import Chamadas
-from rag_fabrica.aplicacao.multiagente.orquestrador import planejar
-from rag_fabrica.aplicacao.multiagente.prompts import INSTRUCOES_ORQUESTRADOR
+from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
+from rag_fabrica.aplicacao.resposta.multiagente.orquestrador import planejar
+from rag_fabrica.aplicacao.resposta.multiagente.prompts import INSTRUCOES_ORQUESTRADOR
 from rag_fabrica.dominio import ClasseAtivo
 from rag_fabrica.dominio.resposta.agentes import Esforco, PapelAgente, SituacaoEtapa
 from rag_fabrica.portas import ModeloEscolhido

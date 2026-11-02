@@ -2,9 +2,9 @@
 
 import pytest
 
-from rag_fabrica.aplicacao.documentos import EnviarDocumento
-from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
-from rag_fabrica.aplicacao.indexacao_documentos import (
+from rag_fabrica.aplicacao.gestao.documentos import EnviarDocumento
+from rag_fabrica.aplicacao.ingestao.execucao import ExecutarProximoJob
+from rag_fabrica.aplicacao.ingestao.indexacao_documentos import (
     IndexarDocumento,
     RemoverDocumento,
     nome_colecao_documentos,
@@ -153,7 +153,7 @@ def test_descricao_vai_no_cabecalho_e_a_versao_no_metadado(amb):
 
 
 def test_versao_nova_troca_os_chunks(amb):
-    from rag_fabrica.aplicacao.documentos import EnviarVersao
+    from rag_fabrica.aplicacao.gestao.documentos import EnviarVersao
 
     envio = amb.enviar("Plano.md", "texto velho")
     amb.indexar(envio.documento.id)
@@ -166,7 +166,7 @@ def test_versao_nova_troca_os_chunks(amb):
 
 
 def test_remover_tira_do_indice_do_catalogo_e_do_disco(amb):
-    from rag_fabrica.aplicacao.documentos import EnviarVersao
+    from rag_fabrica.aplicacao.gestao.documentos import EnviarVersao
 
     envio = amb.enviar("Plano.md", "um")
     fica = amb.enviar("Outro.md", "dois")
@@ -184,7 +184,7 @@ def test_remover_tira_do_indice_do_catalogo_e_do_disco(amb):
 
 
 def test_worker_executa_a_remocao(amb):
-    from rag_fabrica.aplicacao.documentos import SolicitarRemocaoDocumento
+    from rag_fabrica.aplicacao.gestao.documentos import SolicitarRemocaoDocumento
 
     envio = amb.enviar("Plano.md", "um")
     executar = ExecutarProximoJob(

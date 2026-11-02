@@ -9,7 +9,7 @@ ativo fica de fora, pela agenda e pelo botão (`conferir_livre`).
 from dataclasses import dataclass, replace
 
 from rag_fabrica.aplicacao.acesso import exigir_admin
-from rag_fabrica.aplicacao.repositorios import conferir_livre
+from rag_fabrica.aplicacao.gestao.repositorios import conferir_livre
 from rag_fabrica.dominio import (
     INTERVALOS_HORAS,
     SOLICITANTE_AGENDA,

@@ -1,8 +1,8 @@
 """Especialistas: análise com citação, falta de evidência e falha isolada (SPEC-039)."""
 
-from rag_fabrica.aplicacao.chamadas import Chamadas
-from rag_fabrica.aplicacao.multiagente.especialistas import Encomenda, analisar
-from rag_fabrica.aplicacao.multiagente.prompts import INSTRUCOES_ESPECIALISTA
+from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
+from rag_fabrica.aplicacao.resposta.multiagente.especialistas import Encomenda, analisar
+from rag_fabrica.aplicacao.resposta.multiagente.prompts import INSTRUCOES_ESPECIALISTA
 from rag_fabrica.dominio import Geracao, Trecho
 from rag_fabrica.dominio.resposta.agentes import ESPECIALISTAS, Esforco, PapelAgente, Risco, SituacaoEtapa, TarefaAgente
 from rag_fabrica.portas import ModeloEscolhido

@@ -6,8 +6,8 @@ plano vazio ou orçamento esgotado dão `None`, e a etapa fica no registro.
 
 from collections.abc import Sequence
 
-from rag_fabrica.aplicacao.chamadas import Chamadas
-from rag_fabrica.aplicacao.multiagente.prompts import INSTRUCOES_ORQUESTRADOR, montar_plano
+from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
+from rag_fabrica.aplicacao.resposta.multiagente.prompts import INSTRUCOES_ORQUESTRADOR, montar_plano
 from rag_fabrica.dominio import Documento, RepositorioIndexado
 from rag_fabrica.dominio.resposta.agentes import ESFORCO_POR_PAPEL, PapelAgente, Plano, PlanoInvalido, SituacaoEtapa
 from rag_fabrica.portas import ModeloEscolhido

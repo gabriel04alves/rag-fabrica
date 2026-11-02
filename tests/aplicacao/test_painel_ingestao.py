@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from rag_fabrica.aplicacao.jobs import PainelDaIngestao
+from rag_fabrica.aplicacao.gestao.jobs import PainelDaIngestao
 from rag_fabrica.dominio import (
     AcessoNegado,
     EtapaIngestao,

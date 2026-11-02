@@ -13,7 +13,7 @@ from dataclasses import replace
 from typing import Protocol
 
 from rag_fabrica.aplicacao.acesso import exigir_admin, exigir_permissao
-from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.aplicacao.resposta.responder import Responder
 from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.dominio import (
     AcessoNegado,

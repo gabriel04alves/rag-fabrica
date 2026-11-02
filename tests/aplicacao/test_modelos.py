@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import pytest
 
-from rag_fabrica.aplicacao.modelos import DefinirModelos, MapaDeModelos, SemearModelos
+from rag_fabrica.aplicacao.perfil.modelos import DefinirModelos, MapaDeModelos, SemearModelos
 from rag_fabrica.dominio import AcessoNegado, MapaModelos, Papel, ProvedorGeracao, Usuario
 from rag_fabrica.dominio.resposta.agentes import PapelAgente
 from tests import fakes

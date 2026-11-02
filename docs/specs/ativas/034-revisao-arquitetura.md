@@ -598,8 +598,8 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 **Fase 4, aplicação**
 
-- [ ] 9. Aplicação em contextos, só movendo (`git mv` e imports por script); contratos de ordem da aplicação e da interface atualizados, com os testes de quebra; `test_contextos_espelhados`
-- [ ] 10. Acoplamento pequeno: `acesso.conversa_da_pessoa` e `ingestao/colecoes.py`; `perfil.py` → `perfil/parametros.py`
+- [x] 9. Aplicação em contextos, só movendo (`git mv` e imports por script); contratos de ordem da aplicação e da interface atualizados, com os testes de quebra; `test_contextos_espelhados`
+- [ ] 10. Acoplamento pequeno: `acesso.conversa_da_pessoa` e `ingestao/colecoes.py` (o `perfil.py` → `perfil/parametros.py` já saiu na tarefa 9)
 - [ ] 11. `resposta/recuperacao.py`, `saida.py` e `estrategia.py` saem do `simples`; contrato do multiagente com o teste de quebra
 - [ ] 12. `Responder` em passos; `registro_consulta.py`; o aviso do ramo para `resposta/ramos.py`
 - [ ] 13. Fluxo multiagente em passos; `multiagente/prompts/` com um módulo por papel
@@ -1254,3 +1254,41 @@ nenhum caminho antigo fora de specs e retratos históricos. Única
 inconsistência, de processo: o passo "Comece" do `/implementar` não fora
 feito. O Status passou a `Em andamento` e a linha do roadmap acompanhou
 (`9e22c8d`). O PR já estava preenchido (#53).
+
+
+### Tarefa 9 — aplicação em contextos (2026-11-01)
+
+Retomada na branch correta, árvore limpa; as tarefas 1 a 8 conferidas em
+`git log dev..HEAD`. Verificação inicial: `1512 passed, 4 deselected, 5 warnings
+in 81.18s`; `Contracts: 14 kept, 0 broken.` Nenhuma inconsistência de código
+achada nas tarefas anteriores do Codex.
+
+- 28 movimentos com `git mv` para os seis contextos (`ingestao/`, `resposta/`,
+  `chat/`, `gestao/`, `contas/`, `perfil/`), imports reescritos por script em 78
+  arquivos de `src/`, `tests/` e `scripts/`. `acesso.py` e `segredos.py` ficam na
+  raiz. Nenhum corpo de módulo mudou. `ativos.py` e `documentos.py` seguem como
+  módulos até as tarefas 14 e 15; o `multiagente/` foi inteiro para `resposta/`.
+- **Desvio:** `perfil.py` e `modelos.py` foram direto para `perfil/parametros.py`
+  e `perfil/modelos.py`. Um módulo `perfil.py` não convive com a pasta `perfil/`,
+  então o movimento da primeira metade da tarefa 10 foi feito aqui. A tarefa 10
+  fica só com `conversa_da_pessoa` e `colecoes.py`.
+- **Contratos:** o de ordem da aplicação (`chat` acima; `resposta`, `ingestao`,
+  `gestao`, `contas` e `perfil` independentes) passou de primeira, sem camada
+  extra. Os dois contratos da interface (RF02 e ADR-0016) passam a vetar
+  `aplicacao.ingestao` e `aplicacao.resposta` inteiros, para a interface e as
+  CLIs (R4); hoje a interface só importa `aplicacao.gestao.documentos`.
+  Quinze contratos mantidos; testes de quebra novos: seis violações de ordem
+  da aplicação e quatro importações proibidas pelas entradas.
+- **Teste novo de arquitetura:** `test_contextos_espelhados` (R16). Catraca: a
+  exceção `pastas: aplicacao` saiu; os caminhos das outras acompanham os módulos.
+- **Mudanças em testes existentes**, só as permitidas: imports e `monkeypatch`
+  por caminho de módulo; em `test_fronteiras.py`, os dois conjuntos de caminhos
+  esperados e o caminho do infrator do multiagente. Nas duas asserções que
+  comparam `infratora -> aplicacao.<contexto>.<módulo>`, o caminho novo é mais
+  longo e o `lint-imports` quebra a linha no meio; a comparação passou a ser
+  feita sobre o texto com os espaços normalizados (`" ".join(stdout.split())`),
+  sem mudar o que se afirma.
+- Documentos: `aplicacao/README.md` e um README por contexto (novos),
+  `multiagente/README.md`, `portas/README.md`, `visao-geral.md` (linha de
+  `aplicacao/` e os caminhos), `rag-agentico.md`, `modelos.md`, `capacidade.md`,
+  `pendencias.md` (um caminho) e `references/arquitetura.md` da skill.

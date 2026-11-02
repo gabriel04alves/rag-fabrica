@@ -7,10 +7,10 @@ import chromadb
 
 from rag_fabrica.adaptadores.chroma import IndiceChroma
 from rag_fabrica.adaptadores.sqlite import CatalogoSqlite, FilaSqlite, PerfisSqlite
-from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
-from rag_fabrica.aplicacao.remocao import RemoverRepositorio
-from rag_fabrica.aplicacao.ingerir import Ingerir
-from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.aplicacao.ingestao.execucao import ExecutarProximoJob
+from rag_fabrica.aplicacao.ingestao.remocao import RemoverRepositorio
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
+from rag_fabrica.aplicacao.resposta.responder import Responder
 from rag_fabrica.dominio import Discussao, MensagemCommit, Papel, StatusJob, TipoFonte, TipoJob, Usuario
 from tests import fakes
 

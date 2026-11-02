@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from rag_fabrica.aplicacao.painel import PainelDeUso
+from rag_fabrica.aplicacao.gestao.painel import PainelDeUso
 from rag_fabrica.dominio import (
     AcessoNegado,
     ClasseAtivo,

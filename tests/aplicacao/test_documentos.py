@@ -4,7 +4,7 @@ import hashlib
 
 import pytest
 
-from rag_fabrica.aplicacao.documentos import (
+from rag_fabrica.aplicacao.gestao.documentos import (
     TAMANHO_MAXIMO,
     AbrirDocumento,
     BaixarOriginal,

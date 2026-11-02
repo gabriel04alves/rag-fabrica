@@ -7,7 +7,7 @@ parâmetros de um job nunca levam segredo, só nomes (RNF05).
 from collections.abc import Sequence
 
 from rag_fabrica.aplicacao.acesso import exigir_admin
-from rag_fabrica.aplicacao.repositorios import conferir_livre
+from rag_fabrica.aplicacao.gestao.repositorios import conferir_livre
 from rag_fabrica.dominio import (
     Job,
     JobEmExecucao,

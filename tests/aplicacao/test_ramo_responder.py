@@ -6,8 +6,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA
-from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES_REESCRITA
+from rag_fabrica.aplicacao.resposta.responder import Responder
 from rag_fabrica.dominio import ClasseRamo, Mensagem, PapelMensagem, Ramo
 from rag_fabrica.dominio.resposta.agentes import ModoResposta
 from tests import fakes

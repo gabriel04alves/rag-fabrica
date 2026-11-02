@@ -9,7 +9,7 @@ import re
 from pathlib import PurePosixPath
 from typing import Any
 
-from rag_fabrica.aplicacao.selecao import DIRETORIOS_ADR, DIRETORIOS_DOCS, classificar
+from rag_fabrica.aplicacao.ingestao.selecao import DIRETORIOS_ADR, DIRETORIOS_DOCS, classificar
 from rag_fabrica.dominio import (
     Arquivo,
     Captura,

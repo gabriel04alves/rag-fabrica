@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from rag_fabrica.aplicacao.feedback import AvaliarResposta, FeedbackDaConversa
+from rag_fabrica.aplicacao.chat.feedback import AvaliarResposta, FeedbackDaConversa
 from rag_fabrica.dominio import (
     TAMANHO_COMENTARIO,
     AcessoNegado,

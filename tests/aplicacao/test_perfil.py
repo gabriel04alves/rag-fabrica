@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import pytest
 
-from rag_fabrica.aplicacao.perfil import CriarVersaoPerfil, SemearPerfil
+from rag_fabrica.aplicacao.perfil.parametros import CriarVersaoPerfil, SemearPerfil
 from rag_fabrica.dominio import AcessoNegado, Papel, Usuario
 from tests import fakes
 
@@ -45,7 +45,7 @@ def test_so_admin_cria_versao():
 
 def test_limiar_inicial_corta_o_fora_do_dominio_e_mantem_as_legitimas():
     """Calibrado na verificação da SPEC-007: legítimas até 0,371, bolo de cenoura a 0,420."""
-    from rag_fabrica.aplicacao.perfil import parametros_iniciais
+    from rag_fabrica.aplicacao.perfil.parametros import parametros_iniciais
 
     limiar = parametros_iniciais("gerador-x").limiar
     assert 0.371 < limiar < 0.420
@@ -53,7 +53,7 @@ def test_limiar_inicial_corta_o_fora_do_dominio_e_mantem_as_legitimas():
 
 # Configuração da resposta: temperatura, top-k, limiar e política (SPEC-017: RF09, RF10, RF11, RNF05).
 
-from rag_fabrica.aplicacao.perfil import ConfiguracaoResposta, DefinirConfiguracao  # noqa: E402
+from rag_fabrica.aplicacao.perfil.parametros import ConfiguracaoResposta, DefinirConfiguracao  # noqa: E402
 from rag_fabrica.dominio import MapaModelos, ProvedorGeracao  # noqa: E402
 from rag_fabrica.dominio.resposta.agentes import PapelAgente  # noqa: E402
 

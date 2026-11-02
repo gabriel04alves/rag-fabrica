@@ -49,29 +49,29 @@ def test_app_importando_adaptador_quebra_o_contrato(tmp_path):
 def test_pagina_executando_trabalho_do_worker_quebra_o_contrato(tmp_path):
     shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
     (tmp_path / "rag_fabrica" / "app" / "app_pages" / "infratora.py").write_text(
-        "from rag_fabrica.aplicacao.ingerir import Ingerir\n"
+        "from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir\n"
     )
     resultado = _lint_imports(tmp_path)
     assert resultado.returncode != 0
-    assert "rag_fabrica.app.app_pages.infratora -> rag_fabrica.aplicacao.ingerir" in resultado.stdout
+    assert "rag_fabrica.app.app_pages.infratora -> rag_fabrica.aplicacao.ingestao.ingerir" in " ".join(resultado.stdout.split())
 
 
 def test_pagina_importando_o_responder_quebra_o_contrato(tmp_path):
     """ADR-0016: a interface pergunta por `Perguntar`, que confere a permissão."""
     shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
     (tmp_path / "rag_fabrica" / "app" / "app_pages" / "infratora.py").write_text(
-        "from rag_fabrica.aplicacao.responder import Responder\n"
+        "from rag_fabrica.aplicacao.resposta.responder import Responder\n"
     )
     resultado = _lint_imports(tmp_path)
     assert resultado.returncode != 0
-    assert "rag_fabrica.app.app_pages.infratora -> rag_fabrica.aplicacao.responder" in resultado.stdout
+    assert "rag_fabrica.app.app_pages.infratora -> rag_fabrica.aplicacao.resposta.responder" in " ".join(resultado.stdout.split())
 
 
 @pytest.mark.parametrize("modulo", ["langgraph.graph", "crewai", "llama_index.core", "openai"])
 def test_framework_de_agentes_no_nucleo_quebra_o_contrato(tmp_path, modulo):
     """ADR-0025: o modo multiagente é implementação própria, só com portas."""
     shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
-    (tmp_path / "rag_fabrica" / "aplicacao" / "multiagente" / "infrator.py").write_text(f"import {modulo}\n")
+    (tmp_path / "rag_fabrica" / "aplicacao" / "resposta" / "multiagente" / "infrator.py").write_text(f"import {modulo}\n")
     resultado = _lint_imports(tmp_path)
     assert resultado.returncode != 0
     assert "Modo multiagente sem framework de agentes" in resultado.stdout
@@ -102,7 +102,7 @@ def test_so_o_worker_escreve_o_progresso_do_job():
         for caminho in pacote.rglob("*.py")
         if caminho not in definem and "registrar_progresso" in caminho.read_text(encoding="utf-8")
     }
-    assert chamam == {"aplicacao/execucao.py"}
+    assert chamam == {"aplicacao/ingestao/execucao.py"}
 
 
 def test_so_o_worker_grava_documento_no_indice():
@@ -115,7 +115,7 @@ def test_so_o_worker_grava_documento_no_indice():
         if caminho not in definem
         and re.search(r"\.(gravar|remover)_documento\(", caminho.read_text(encoding="utf-8"))
     }
-    assert chamam == {"aplicacao/indexacao_documentos.py"}
+    assert chamam == {"aplicacao/ingestao/indexacao_documentos.py"}
 
 
 def test_adaptador_importando_outro_quebra_independencia(tmp_path):
@@ -181,3 +181,34 @@ def test_import_contrario_a_ordem_do_dominio_quebra_contrato(tmp_path, origem, d
     resultado = _lint_imports(tmp_path)
     assert resultado.returncode != 0
     assert "Ordem dos contextos do domínio (R16, SPEC-034) BROKEN" in resultado.stdout
+
+
+@pytest.mark.parametrize("origem,destino", [
+    ("ingestao", "resposta"), ("resposta", "gestao"), ("gestao", "contas"),
+    ("contas", "perfil"), ("perfil", "ingestao"), ("resposta", "chat"),
+])
+def test_import_contrario_a_ordem_da_aplicacao_quebra_contrato(tmp_path, origem, destino):
+    """R16: o chat fica acima; os demais contextos não se importam entre si."""
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    (tmp_path / "rag_fabrica" / "aplicacao" / origem / "infrator.py").write_text(
+        f"import rag_fabrica.aplicacao.{destino}\n"
+    )
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "Ordem dos contextos da aplicação (R16, SPEC-034) BROKEN" in resultado.stdout
+
+
+@pytest.mark.parametrize("pacote,modulo", [
+    ("app", "rag_fabrica.aplicacao.ingestao.execucao"),
+    ("cli", "rag_fabrica.aplicacao.ingestao.ingerir"),
+    ("app", "rag_fabrica.aplicacao.resposta.simples"),
+    ("cli", "rag_fabrica.aplicacao.resposta.responder"),
+])
+def test_entradas_importando_ingestao_ou_resposta_quebram_contrato(tmp_path, pacote, modulo):
+    """R4: as entradas pedem trabalho longo pela fila e perguntam por `Perguntar`."""
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    (tmp_path / "rag_fabrica" / pacote / "infrator.py").write_text(f"import {modulo}\n")
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "BROKEN" in resultado.stdout
+    assert f"rag_fabrica.{pacote}.infrator -> {modulo}" in " ".join(resultado.stdout.split())

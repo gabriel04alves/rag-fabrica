@@ -8,7 +8,7 @@ não no projeto, desde a SPEC-030: é onde o admin procura os documentos.
 
 import streamlit as st
 
-from rag_fabrica.aplicacao.documentos import FORMATOS_ACEITOS, TAMANHO_MAXIMO
+from rag_fabrica.aplicacao.gestao.documentos import FORMATOS_ACEITOS, TAMANHO_MAXIMO
 from rag_fabrica.app import sessao
 from rag_fabrica.app.interface import (
     ESCOLHA, ESCOLHAS, ICONES, confirmar_remocao, estado_vazio, rotulo, tabela,

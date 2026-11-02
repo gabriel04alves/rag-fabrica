@@ -19,11 +19,11 @@ repositórios, buscados na collection de documentos com o filtro (SPEC-016).
 from collections.abc import Sequence
 from dataclasses import replace
 
-from rag_fabrica.aplicacao.chamadas import Chamadas
-from rag_fabrica.aplicacao.multiagente.ferramentas import Ferramentas
-from rag_fabrica.aplicacao.multiagente.fluxo import TETO_CHAMADAS, EstrategiaMultiagente
-from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA, montar_reescrita
-from rag_fabrica.aplicacao.ramos import (
+from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
+from rag_fabrica.aplicacao.resposta.multiagente.ferramentas import Ferramentas
+from rag_fabrica.aplicacao.resposta.multiagente.fluxo import TETO_CHAMADAS, EstrategiaMultiagente
+from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES_REESCRITA, montar_reescrita
+from rag_fabrica.aplicacao.resposta.ramos import (
     aviso_em_outros,
     aviso_falta_em,
     aviso_fora_do_indice,
@@ -37,7 +37,7 @@ from rag_fabrica.aplicacao.ramos import (
     sem_o_ramo,
 )
 from rag_fabrica.aplicacao.segredos import sem_segredos
-from rag_fabrica.aplicacao.simples import (
+from rag_fabrica.aplicacao.resposta.simples import (
     RESPOSTA_SEM_TRECHOS,
     EstrategiaSimples,
     Pedido,

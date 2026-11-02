@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from rag_fabrica.aplicacao.ingerir import Ingerir, Progresso
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir, Progresso
 from rag_fabrica.portas import CatalogoRepositorios, Documentos, Embedder
 
 

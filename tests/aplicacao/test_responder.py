@@ -4,8 +4,8 @@ from dataclasses import replace
 
 import pytest
 
-from rag_fabrica.aplicacao.ingerir import Ingerir
-from rag_fabrica.aplicacao.responder import RESPOSTA_SEM_TRECHOS, Responder
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
+from rag_fabrica.aplicacao.resposta.responder import RESPOSTA_SEM_TRECHOS, Responder
 from rag_fabrica.dominio import ClasseAtivo, Papel, Repositorio, RepositorioIndexado, TipoFonte, Usuario
 from tests import fakes
 
@@ -319,7 +319,7 @@ def _a3(caminho, tipo, data, distancia):
 
 
 def test_em_ordem_cronologica_reordena_so_as_posicoes_dos_a3():
-    from rag_fabrica.aplicacao.responder import em_ordem_cronologica
+    from rag_fabrica.aplicacao.resposta.responder import em_ordem_cronologica
     from rag_fabrica.dominio import Trecho
 
     codigo = Trecho(fakes.chunk("src/login.py", "def login(): ..."), 0.1)

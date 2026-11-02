@@ -4,9 +4,9 @@ from dataclasses import replace
 
 import pytest
 
-from rag_fabrica.aplicacao.ingerir import Ingerir
-from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA
-from rag_fabrica.aplicacao.responder import Responder
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
+from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES_REESCRITA
+from rag_fabrica.aplicacao.resposta.responder import Responder
 from rag_fabrica.dominio import MapaModelos, Mensagem, Papel, PapelMensagem, Usuario
 from rag_fabrica.dominio.resposta.agentes import PapelAgente
 from rag_fabrica.portas import ProvedorIndisponivel

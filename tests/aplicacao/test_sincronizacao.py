@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from rag_fabrica.aplicacao.sincronizacao import (
+from rag_fabrica.aplicacao.gestao.sincronizacao import (
     AgendarSincronizacao,
     ConfigurarAgenda,
     SincronizarAgora,
