@@ -8,37 +8,46 @@
 - **Depende de:** nenhuma; antecipada pelo humano em 2026-11-01, antes da SPEC-004 (era SPEC-011)
 - **Marco:** Complementos (indispensável para o humano; antecipada para antes da rodada)
 - **Branch:** `refactor/034-revisao-arquitetura`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** [#53](https://github.com/gabriel04alves/rag-fabrica/pull/53), em rascunho
 
 ## Objetivo
 
-O código fica mais fácil de ler, de manter e de descrever no Cap. 4, sem mudar o comportamento. A entrega fixa regras de projeto, conferidas por teste, e leva o código até elas, numa ordem de execução que deixa a suíte verde a cada passo. Pedido do humano no roadmap de 2026-10-21, confirmado como indispensável no de 2026-10-30 (segundo) e antecipado e ampliado no `/plano` de 2026-11-01.
+A arquitetura fica **interpretável**: quem abre `src/rag_fabrica/` entende o sistema pela árvore, sem ler código. A leitura tem três níveis:
 
-1. **Regras de projeto escritas e conferidas.** Tamanho de módulo, classe e função; responsabilidade e nome de módulo; forma dos pacotes; símbolo privado; ciclos; direção das dependências. Cada regra tem um teste ou um contrato do import-linter, e as exceções ficam numa lista que só pode encolher (catraca).
-2. **Módulos por responsabilidade.** Os módulos extensos são divididos dentro das camadas de portas e adaptadores: o domínio por etapa do dado, as portas por área, o adaptador SQLite por agregado, o GitHub por consulta, a aplicação por caso de uso e por papel, a composição por processo.
-3. **Menos acoplamento.** Somem os dois ciclos do domínio. O modo multiagente deixa de importar auxiliares do modo simples, que passa a ser só a queda. Nenhum módulo importa símbolo privado de outro. Os casos de uso dependem da porta mais estreita que usam.
-4. **Funções legíveis.** As orquestrações longas (`Responder`, `EstrategiaMultiagente`, `Ingerir`, `registrar_consulta`, `montar_app`, o painel de ingestão) viram passos nomeados, na mesma ordem de hoje.
-5. **Dependências revisadas.** Cada dependência do `pyproject.toml` tem o uso conferido, e a importada direto pelo código, mas só presente como dependência de outra, passa a ser declarada.
-6. **Documentação acompanha o código.** Cada tarefa atualiza os documentos que citam o que ela mexe, no mesmo commit, e um teste confere que o README de cada pacote cita cada módulo dele.
+1. a **camada** (domínio, portas, aplicação, adaptadores, composição, interface);
+2. o **contexto**, isto é, a capacidade do sistema (ingestão, resposta, chat, gestão, contas, perfil), com os mesmos nomes no domínio e na aplicação;
+3. o **módulo**, pequeno e explicável numa frase, que o README da pasta lista.
 
-O que mudou no `/plano` (2026-11-01), com a liberdade dada pelo humano para refletir a arquitetura nova e o pedido de um plano mais completo que o padrão:
+A entrega não muda o comportamento. Pedido do humano no roadmap de 2026-10-21, confirmado como indispensável no de 2026-10-30 (segundo) e antecipado e ampliado no `/plano` de 2026-11-01.
 
-- O levantamento mostrou dois ciclos no domínio, o multiagente preso ao `simples.py` por seis auxiliares, um símbolo privado importado por outro caso de uso, seis funções acima de 60 linhas e duas bibliotecas importadas direto sem estar declaradas (`pandas`, `altair`).
-- A spec passou a ter regras de projeto, testes de arquitetura com catraca, fases de execução, estrutura esperada de `src/` e documentação por tarefa.
-- O escopo cresceu: GitHub, documentos, `Responder`, fluxo multiagente, `Ingerir`, tabelas da interface e a segregação da porta `Catalogo` em portas estreitas, sem mudar construtor nem fake.
-- O `dominio/modelos.py` sai, em vez de só encolher: o nome "modelos" colide com os modelos de LLM (`aplicacao/modelos.py`, `adaptadores/modelos.py`, Admin › Modelos).
-- A spec passou de dez critérios. A nota que mandava dividir em duas foi trocada por fases dentro de uma spec só, com corte possível no fim de qualquer fase.
+Para isso:
+
+1. **Arquivos grandes viram pastas** de módulos menores, cada um com uma responsabilidade: o adaptador SQLite, o GitHub, os documentos, a composição, as portas, o domínio de `modelos.py` e `agentes.py`, a camada prata, os documentos da aplicação, os prompts do multiagente, a interface e as tabelas do app.
+2. **Contextos nomeados.** O domínio e a aplicação, hoje planos (19 e 30 módulos), passam a ter os seis contextos como pastas. Um contrato do import-linter diz a ordem entre eles, e a árvore dos testes os espelha.
+3. **Convenção de nomes.** O domínio e os conceitos do TCC ficam em português. Os papéis técnicos consagrados (`database`, `client`, `queries`, `mappers`, `settings`, `factories`, `prompts`, `components`, `formatters`, `utils`) ficam em inglês, para seguir o vocabulário comum de engenharia. A estrutura é híbrida, escolhida pelo humano entre três (seção "Estrutura avaliada").
+4. **Regras de projeto conferidas por teste.** Tamanho de módulo, classe e função, responsabilidade, docstring, forma dos pacotes, símbolo privado, ciclos e direção das dependências. As exceções ficam numa lista que só pode encolher (catraca).
+5. **Menos acoplamento.** Somem os ciclos do domínio, o multiagente deixa de importar auxiliares do modo simples, nenhum módulo importa privado de outro e os casos de uso dependem da porta mais estreita.
+6. **Funções legíveis.** As orquestrações longas viram passos nomeados, na mesma ordem de hoje.
+7. **Dependências revisadas** e **documentação atualizada a cada tarefa**, no mesmo commit.
+
+O que mudou no `/plano` (2026-11-01):
+
+- **Primeira versão:** o levantamento achou dois ciclos no domínio, o multiagente preso ao `simples.py`, um privado importado de outro módulo, seis funções acima de 60 linhas e `pandas` e `altair` sem declaração.
+- **Segunda versão,** pedida pelo humano: regras de projeto, catraca, fases de execução, estrutura esperada e documentação por tarefa.
+- **Terceira versão,** pedida pelo humano: arquivos transformados em pastas de módulos explicáveis, nomes técnicos em inglês e uma arquitetura interpretável pela árvore. Entram os contextos no domínio e na aplicação, a convenção de nomes, a docstring obrigatória, os pacotes da interface e dos documentos, os prompts do multiagente e o espelho dos testes. O `Projeto` sai de `dominio/jobs.py`, onde estava fora de lugar.
+- **Quarta versão,** pedida pelo humano: avaliar uma estrutura por padrões de projeto (components, domain, infra, view) e permitir `utils` e `helpers`. Com o trade-off levantado, o humano escolheu a estrutura híbrida: as camadas ficam com os nomes de hoje, e dentro delas entram os padrões em inglês. Na interface, `components/` e `formatters/`; `utils` e `helpers` são permitidos com escopo (R17).
+- A nota "se passar de dez critérios, dividir em duas" foi trocada por fases numa spec só, com corte no fim de qualquer fase (aprovado pelo humano na segunda versão).
 
 ## Fora do escopo
 
 - Mudar comportamento, interface, layout, esquema do SQLite, collections, prompts, `INSTRUCOES` ou hashes. Um defeito achado vira sugestão nesta spec ou um `/hotfix`.
-- Trocar a arquitetura de portas e adaptadores, a stack ou o banco (exigiriam ADR).
-- Mudar construtor de caso de uso, de adaptador ou de serviço, ou os fakes dos testes. A segregação da porta `Catalogo` é só de tipo: o `Catalogo` continua existindo como a soma das portas estreitas.
-- Renomear casos de uso, portas, entidades ou funções públicas usadas fora do módulo. Só módulos mudam de lugar; símbolo privado que passa a ser compartilhado perde o `_`.
-- Mover arquivos de teste ou reorganizar `tests/`. Os testes de SQLite já estão por agregado; o espelho completo de `src/` em `tests/` fica como sugestão.
+- Trocar a arquitetura de portas e adaptadores, a stack ou o banco (exigiriam ADR). Os contextos organizam a mesma arquitetura; não criam camada nova.
+- Renomear as camadas (`dominio`, `portas`, `aplicacao`, `adaptadores`, `composicao`, `app`, `cli`) ou pastas existentes só por idioma (`migracoes/`, `app_pages/`). Elas estão nos ADRs, no import-linter e no texto.
+- Renomear classes e funções públicas usadas fora do módulo. Só módulos e pastas mudam; um privado que passa a ser compartilhado perde o `_`.
+- Mudar construtor de caso de uso, de adaptador ou de serviço, ou os fakes dos testes. A segregação da porta `Catalogo` é só de tipo.
+- Mudar o conteúdo dos testes, além do que o critério "Em toda a entrega" permite. Mover arquivo de teste é permitido: só `git mv`.
 - Dividir as páginas de `app/app_pages/` em vários arquivos; nelas, só extração de função no mesmo arquivo.
-- Expor o núcleo por API (SPEC-035).
-- Otimização de desempenho (os dados da SPEC-049 viram sugestão).
+- Expor o núcleo por API (SPEC-035) e otimizar desempenho (os dados da SPEC-049 viram sugestão).
 - Ferramenta de análise nova como dependência. A medida e os testes de arquitetura usam `ast` e o `grimp`, que já vem com o import-linter.
 
 ## Pronto quando
@@ -47,39 +56,70 @@ Agrupados pela fase que os fecha.
 
 **Fase 0, guardas**
 
-- [ ] O relatório `docs/arquitetura/revisao-2026.md` traz, antes e depois, as linhas por módulo, as funções e classes acima do limite, as importações entre pacotes, os ciclos e as dependências do `pyproject.toml`, com a decisão de cada ponto. Os números saem de `scripts/medir_arquitetura.py`.
-- [ ] `tests/arquitetura/` confere as regras de projeto: tamanho de módulo, classe e função; `__init__.py` que só reexporta, com `__all__` coerente; nenhum símbolo privado importado de outro módulo em `src/`; nenhum `TYPE_CHECKING` no núcleo; README de cada pacote citando cada módulo. As exceções ficam numa lista com motivo, que cada fase encolhe; um teste falha se uma exceção listada já não é necessária. No fim, a lista só tem exceções permanentes justificadas no relatório.
+- [ ] O relatório `docs/arquitetura/revisao-2026.md` traz a convenção de nomes, as regras de projeto e, antes e depois, as linhas por módulo, as funções e classes acima do teto, as importações entre pacotes e contextos, os ciclos e as dependências, com a decisão de cada ponto. Os números saem de `scripts/medir_arquitetura.py`.
+- [ ] `tests/arquitetura/` confere as regras R5 a R15. As exceções ficam numa lista com motivo, que cada fase encolhe, e um teste falha se uma exceção listada já não é necessária. No fim, a lista só tem exceções permanentes justificadas no relatório.
 
-**Fases 1 e 2, núcleo**
+**Fase 1, domínio**
 
-- [ ] O `dominio/modelos.py` (439 linhas) fica dividido em `repositorio`, `fontes`, `captura`, `indice` e `resposta`, sem ciclo e sem `TYPE_CHECKING`, e `from rag_fabrica.dominio import X` continua valendo.
-- [ ] As portas (`portas/__init__.py`, 608) ficam em módulos por área. O `Catalogo` passa a ser a soma de quatro portas estreitas (`CatalogoRepositorios`, `CatalogoInventario`, `CatalogoProjetos`, `RegistroConsultas`), e cada caso de uso anota a porta mais estreita que usa. `from rag_fabrica.portas import X` continua valendo.
+- [ ] O domínio fica organizado nos seis contextos e no `taxonomia.py`, na raiz. Os detalhes:
+  - `modelos.py` (439 linhas) se divide em `repositorio`, `captura`, `fontes`, `ativo` e `chunk` (ingestão) e em `trecho`, `resposta` e `consulta` (resposta);
+  - `agentes.py` (241) vira o pacote `resposta/agentes/`;
+  - o `Projeto` sai de `jobs.py` para `gestao/projetos.py`;
+  - não fica ciclo nem `TYPE_CHECKING`;
+  - `from rag_fabrica.dominio import X` continua valendo.
+
+**Fase 2, portas**
+
+- [ ] As portas (`portas/__init__.py`, 608) ficam em módulos por área. O `Catalogo` passa a ser a soma de quatro portas estreitas, e cada caso de uso anota a porta mais estreita que usa. `from rag_fabrica.portas import X` continua valendo.
 
 **Fase 3, adaptadores**
 
-- [ ] O adaptador SQLite (`adaptadores/sqlite/__init__.py`, 1.211) fica dividido por agregado: banco e migrações, repositórios, inventário, projetos, consultas, perfis, agenda, usuários, fila, conversas, feedback e documentos. O `CatalogoSqlite` é a composição das quatro partes que implementam as portas estreitas, e `registrar_consulta` (95 linhas) vira passos.
-- [ ] O adaptador GitHub (`adaptadores/github.py`, 398) vira pacote: cliente, textos GraphQL, organização, rastreador, identidades e conversão dos nós.
+- [ ] Os adaptadores ficam por tecnologia:
+  - `sqlite/` por agregado, com `database.py` e `mappers.py`; o `CatalogoSqlite` é composto das partes que implementam as portas estreitas, e `registrar_consulta` vira passos;
+  - `github/` com `client.py`, `queries.py`, `mappers.py` e um módulo por adaptador;
+  - `documentos/` com o extrator e o armazém;
+  - `sistema/` com relógio, memória do processo e pseudônimo;
+  - `modelos.py` passa a se chamar `provedores.py`, e `local.py`, `embedder_local.py`.
 
 **Fase 4, aplicação**
 
-- [ ] Os auxiliares comuns aos dois modos saem de `aplicacao/simples.py`: busca e junção dos trechos para `recuperacao.py`, citações e marcadores da saída para `saida.py`, `Pedido` e `Registro` para `estrategia.py`. No multiagente, só `fluxo.py` importa `simples`, para a queda. `_da_pessoa` vira `acesso.conversa_da_pessoa`; `identificacao` e `nome_colecao` vão para `colecoes.py`.
-- [ ] A camada prata (`aplicacao/ativos.py`, 412) e os documentos (`aplicacao/documentos.py`, 336) viram pacotes. O `Responder`, a `EstrategiaMultiagente` e o `Ingerir` ficam com a orquestração em passos nomeados, cada passo abaixo do teto de função, e o registro da consulta sai do `Responder` para `registro_consulta.py`.
+- [ ] A aplicação fica organizada nos seis contextos, com `acesso.py` e `segredos.py`, que são transversais, na raiz. Um contrato do import-linter fixa a ordem entre os contextos, e a interface não importa `aplicacao.ingestao` nem `aplicacao.resposta`.
+- [ ] No contexto da resposta, os auxiliares comuns saem do `simples.py` para `recuperacao.py`, `saida.py` e `estrategia.py`, e o multiagente só importa `simples` em `fluxo.py`, para a queda. O `Responder` e o fluxo multiagente ficam com a orquestração em passos, e o registro da consulta sai para `registro_consulta.py`. Os prompts do multiagente (332 linhas) viram o pacote `prompts/`, com um módulo por papel.
+- [ ] A camada prata (`ativos.py`, 412) vira pacote, e o `Ingerir` vira passos. Os documentos (`documentos.py`, 336) viram pacote. `_da_pessoa` passa a ser `acesso.conversa_da_pessoa`, e `identificacao` e `nome_colecao` vão para `ingestao/colecoes.py`.
 
-**Fases 5 e 6, composição e borda**
+**Fases 5 e 6, composição e interface**
 
-- [ ] A composição (`composicao.py`, 655) vira pacote (configuração, login, provedores, serviços do app, serviços do worker), e `montar_app` vira montagens por área. `composicao.montar_app`, `carregar_configuracao`, `montar_worker` e os demais nomes usados pelo app e pela CLI continuam valendo.
-- [ ] Na interface, `app/tabelas.py` (401) fica dividido entre rótulos e tabelas, e `painel_ingestao` (71 linhas) vira funções no mesmo arquivo, sem mudar o que a página desenha.
+- [ ] A composição (`composicao.py`, 655) vira pacote, com `settings.py`, `login.py`, `factories.py`, `servicos_app.py` e `servicos_worker.py`, e `montar_app` vira montagens por área. Os nomes que o app e a CLI usam continuam valendo.
+- [ ] Na interface (a camada de view), `interface.py` (235) vira `app/components/`, com as peças reutilizáveis do Streamlit, e `tabelas.py` (401) vira `app/formatters/`, com a transformação dos dados em linhas e rótulos de exibição, sem Streamlit. As funções genéricas vão para `app/utils.py`, e `painel_ingestao` (71 linhas) vira funções no mesmo arquivo. O que as páginas desenham não muda.
 
-**Fase 7, fronteiras e dependências**
+**Fase 7, fechamento**
 
-- [ ] Contratos novos do import-linter (RNF01): sem ciclos entre módulos irmãos (`acyclic_siblings`); adaptadores independentes entre si (`independence`) e importados só pela composição (`protected`); interface e CLIs sem importar portas; multiagente sem o modo simples, salvo o `fluxo`. `uv run lint-imports` passa, e cada contrato novo tem em `tests/test_fronteiras.py` um teste que planta um infrator e espera a quebra.
-- [ ] Dependências: o relatório confere o uso de cada uma; a sem uso sai; `pandas` e `altair` passam a ser declaradas com o piso da versão do lock. O `uv.lock` é atualizado, `uv sync --locked` passa e as bibliotecas críticas continuam importando (RNF08).
+- [ ] Contratos novos do import-linter (RNF01), cada um com um teste de quebra em `tests/test_fronteiras.py`:
+  - sem ciclos entre módulos irmãos;
+  - ordem dos contextos no domínio e na aplicação;
+  - adaptadores independentes entre si e importados só pela composição;
+  - interface e CLIs sem importar portas, `aplicacao.ingestao` e `aplicacao.resposta`;
+  - multiagente sem o modo simples, salvo o `fluxo`.
+- [ ] Os testes de domínio e de aplicação ficam nas pastas dos contextos (`tests/dominio/<contexto>/`, `tests/aplicacao/<contexto>/`), movidos só com `git mv`.
+- [ ] Dependências:
+  - o relatório confere o uso de cada uma, e a sem uso sai;
+  - `pandas` e `altair` passam a ser declaradas com o piso da versão do lock;
+  - o `uv.lock` é atualizado e `uv sync --locked` passa;
+  - as bibliotecas críticas continuam importando (RNF08).
 
 **Em toda a entrega**
 
-- [ ] `uv run pytest` e `uv run lint-imports` passam no fim de cada tarefa. No diff dos testes que já existiam, só mudam import, caminho de arquivo nos testes de fronteira e o alvo de `monkeypatch` ou de chamada (módulo e nome) de um símbolo que mudou de lugar ou perdeu o `_`; nenhuma asserção muda. Os testes novos são só os de `tests/arquitetura/` e os dos contratos novos. O `/verificar` lê o diff de `tests/` linha a linha.
-- [ ] Cada tarefa atualiza, no mesmo commit, os documentos que citam o que ela mexe (tabela "Documentação por tarefa"). No fim, um `grep` dos caminhos antigos não acha nada nos documentos vivos: `visao-geral.md`, `rag-agentico.md`, `modelos.md`, os READMEs dos pacotes, o `AGENTS.md` e `references/arquitetura.md` da skill.
-- [ ] Passo manual: o app e o `rag-worker` sobem pelo Compose e respondem uma pergunta com fonte clicável, nos dois modos.
+- [ ] `uv run pytest` e `uv run lint-imports` passam no fim de cada tarefa. Nos testes que já existiam, só pode mudar:
+  - import;
+  - caminho de módulo ou de arquivo, inclusive dentro de uma asserção que só compara caminhos (testes de fronteira);
+  - o alvo de `monkeypatch` ou de chamada (módulo e nome) de um símbolo que mudou de lugar ou perdeu o `_`;
+  - o lugar do arquivo de teste.
+
+  Nenhuma asserção de comportamento muda. Os testes novos são só os de `tests/arquitetura/` e os dos contratos novos. O `/verificar` lê o diff de `tests/` linha a linha.
+- [ ] Cada tarefa atualiza, no mesmo commit, os documentos que citam o que ela mexe (tabela "Documentação por tarefa"). No fim:
+  - `visao-geral.md` traz o mapa dos contextos e as regras;
+  - um `grep` dos caminhos antigos não acha nada nos documentos vivos (`visao-geral.md`, `rag-agentico.md`, `modelos.md`, `interface.md`, READMEs dos pacotes, `AGENTS.md` e `references/arquitetura.md` da skill).
+- [ ] Passo manual: o app e o `rag-worker` sobem pelo Compose e respondem uma pergunta com fonte clicável, com `MODO_MULTIAGENTE` ligado e desligado.
 
 ## Plano
 
@@ -87,11 +127,63 @@ Agrupados pela fase que os fecha.
 
 | Parte | Requisito | CBB (KM) | Métrica |
 | --- | --- | --- | --- |
-| Regras de projeto, divisão dos módulos e contratos | RNF01 (portas e adaptadores conferidos pelo import-linter) | KM A4 (o artefato como plataforma de KM, mantida e descrita) | Linhas por módulo, funções e classes acima do teto, ciclos e contratos, antes e depois |
+| Contextos, pastas, regras de projeto e contratos | RNF01 (portas e adaptadores conferidos pelo import-linter) | KM A4 (o artefato como plataforma de KM, mantida e descrita) | Linhas por módulo, funções e classes acima do teto, ciclos e contratos, antes e depois |
 | Revisão das dependências | RNF08 (stack declarada e reprodutível) | KM A4 | Dependências com uso conferido; `uv sync --locked` |
-| Sem mudança de comportamento | RF19 e RNF03 (a rodada usa o mesmo `responder`) | — | Suíte inteira sem mudança de asserção; hashes das `INSTRUCOES` iguais |
+| Sem mudança de comportamento | RF19 e RNF03 (a rodada usa o mesmo `responder`) | — | Suíte inteira sem mudança de asserção de comportamento; hashes das `INSTRUCOES` iguais |
 
-A entrega não mexe em métrica da avaliação. Antecipada, ela entra antes da rodada: o commit avaliado já é o código revisado.
+A entrega não mexe em métrica da avaliação. Antecipada, ela entra antes da rodada: o commit avaliado já é o código revisado. O mapa dos contextos rende uma figura do Cap. 4.
+
+### Estrutura avaliada
+
+O humano pediu uma estrutura por padrões de projeto (components, domain, infra, view). Três foram comparadas no `/plano`, com os números do código:
+
+| Opção | Estrutura | Custo | Por que não, ou por que sim |
+| --- | --- | --- | --- |
+| **A. Híbrida (escolhida)** | Camadas como hoje; dentro delas, padrões em inglês | O do plano | As camadas já são o padrão Ports & Adapters (ADR-0005) em português e batem 1:1 com o texto do TCC e com os ADRs. O papel de cada camada no vocabulário comum: `dominio` (domain), `portas` (ports), `aplicacao` (application), `adaptadores` (adapters, a infraestrutura), `composicao` (composition root), `app` (view, com `components/` e `formatters/`) |
+| B. Camadas em inglês | `domain/`, `ports/`, `application/`, `adapters/` ou `infra/`, `bootstrap/`, `ui/` | Cerca de 627 linhas de import em 183 arquivos, 29 linhas de contrato, 10 documentos vivos, a skill e o texto | Os 5 ADRs que citam as pastas e o texto deixam de bater com o código; `infra` vem de outra escola (DDD/Clean) e confunde ao lado de `ports` e `adapters`; os contextos dariam caminhos com dois idiomas (`domain/ingestao/`) |
+| C. Módulos por funcionalidade | `modulos/<contexto>/{domain, application, infra}` mais `shared/` | Toda a árvore, acima das 12 h, e um ADR (muda a arquitetura) | As portas são compartilhadas entre contextos (`IndiceVetorial`, `Catalogo`, `Gerador`), e o SQLite e o Chroma servem a todos; quase tudo cairia em `shared/`, e o acoplamento só mudaria de nome |
+
+A tabela vai para o relatório como decisão registrada. A figura do Cap. 4 pode mostrar o nome do padrão ao lado de cada camada.
+
+### Contextos
+
+Os mesmos seis nomes no domínio e na aplicação. O contexto diz que capacidade do sistema o módulo atende; a camada diz o papel dele na arquitetura.
+
+| Contexto | O que guarda | Requisitos | Quem usa |
+| --- | --- | --- | --- |
+| `ingestao` | Do repositório e do documento ao índice: camada bruta, prata (ativos e classes), chunks, autoria, inventário da organização, sincronização incremental, segredos mascarados | RF02, RF03, RF04, RF13, RF15, RF18 | Só o worker (RF02) |
+| `resposta` | Da pergunta à resposta registrada: busca, limiar, abstenção, citação, modo simples e multiagente, ramo nomeado, prompts, chamadas ao LLM | RF06, RF07, RF10, RF12, RF14, RF19 | O chat pelo `Perguntar` e a CLI de avaliação |
+| `chat` | A conversa do usuário: escopo fixo, histórico, feedback | RF06, RF17 | O app |
+| `gestao` | O que o admin opera: repositórios, projetos e permissão, inventário, jobs e progresso, sincronização, documentos enviados, painel de uso | RF01 a RF04, RF16, ADR-0016 | O app (admin) e o worker |
+| `contas` | Usuários, papéis, entrada e consentimento | RF11, RNF04 | O app |
+| `perfil` | Configuração versionada: parâmetros da resposta, política e mapa de modelos por papel | RF09, RF10 | O app (admin) e a resposta, pela porta `Perfis` |
+
+A ordem entre eles, conferida por contrato (R16), lê-se de baixo para cima. No domínio, o contexto de cima pode importar o de baixo, nunca o contrário:
+
+```text
+dominio:    gestao
+            chat | perfil | contas      (independentes entre si)
+            resposta
+            ingestao
+            taxonomia.py                (o constructo do TCC, na raiz)
+
+aplicacao:  chat
+            resposta | ingestao | gestao | contas | perfil   (independentes entre si)
+            acesso.py, segredos.py      (transversais, na raiz)
+```
+
+A ordem foi tirada das importações de hoje, medidas no `/plano`. Uma importação legítima que a contrarie, achada na tarefa, vira camada explícita no contrato e linha no relatório, nunca exceção silenciosa.
+
+### Convenção de nomes
+
+| # | Regra | Exemplos |
+| --- | --- | --- |
+| N1 | Camadas, contextos, entidades, casos de uso e agregados em português, no vocabulário da spec, do glossário e dos ADRs | `dominio/`, `ingestao/`, `repositorio.py`, `consultas.py`, `Responder`, `Ingerir` |
+| N2 | Papéis técnicos consagrados em inglês, porque são o vocabulário comum de engenharia e o leitor os reconhece sem glossário | `database.py` (conexão e migrações), `client.py` (cliente HTTP ou GraphQL), `queries.py` (texto SQL ou GraphQL), `mappers.py` (linha ou nó ↔ entidade), `settings.py` (leitura da configuração), `factories.py` (fábricas de adaptadores), `components/` (peças reutilizáveis da interface), `formatters/` (dados → texto e linhas de exibição), `utils.py` e `helpers.py` (R17), `prompts/`, `scripts/` |
+| N3 | O nome diz a responsabilidade. Proibidos: `comum`, `misc`, `geral`, `modelos` ambíguo (entidade ou LLM?). `utils` e `helpers` só com o escopo da R17 | `dominio/modelos.py` sai; `adaptadores/modelos.py` passa a ser `provedores.py` |
+| N4 | Nome existente só muda quando o módulo é dividido, é ambíguo ou não diz a tecnologia. Não se renomeia só por idioma | `migracoes/`, `app_pages/`, `prompt.py` e `servicos.py` ficam; `local.py` passa a ser `embedder_local.py` |
+| N5 | Adaptador tem o nome da tecnologia com que fala; quando tem mais de uma peça, vira pasta com o nome dela | `sqlite/`, `github/`, `chroma.py`, `git.py`, `gemini.py`, `openai_compativel.py` |
+| N6 | Classes e funções mantêm os nomes de hoje (fora do escopo); as novas seguem o idioma do módulo | `ClienteGraphQL` em `client.py`; `montar_ativos` em `ativos/montagem.py` |
 
 ### Regras de projeto
 
@@ -100,196 +192,335 @@ Valem para esta entrega e para todo código novo depois dela. O relatório as re
 | # | Regra | Por quê | Conferida por |
 | --- | --- | --- | --- |
 | R1 | Dependências apontam para o núcleo: `app` e `cli` → `composicao` → `adaptadores` → `aplicacao` → `portas` → `dominio` (ADR-0005) | Trocar tecnologia é trocar adaptador (RNF01) | Contrato de camadas (já existe) |
-| R2 | A composição é o único ponto que conhece adaptador concreto e o único que lê `.env` e ambiente | Raiz de composição única; segredos não saem dali (RNF05) | Contrato `protected` (novo); `test_segredos.py` |
+| R2 | A composição é o único ponto que conhece adaptador concreto, e só `composicao/settings.py` lê `.env` e ambiente | Raiz de composição única; segredos não saem dali (RNF05) | Contrato `protected` (novo); `test_segredos.py` |
 | R3 | Adaptadores não se importam entre si | Um adaptador cai sem levar outro | Contrato `independence` (novo) |
-| R4 | Interface e CLIs importam só aplicação, domínio e composição | Elas chamam casos de uso, não portas (RNF01) | Contrato `forbidden` (novo) |
-| R5 | Sem ciclo entre módulos irmãos, nem disfarçado por `TYPE_CHECKING` no núcleo | Ciclo é responsabilidade mal cortada | Contrato `acyclic_siblings` (novo); `tests/arquitetura/` |
-| R6 | Um módulo, uma responsabilidade: um agregado, uma família de casos de uso, uma área de portas ou um papel. O nome do módulo diz qual; nada de `modelos`, `utils`, `comum` ou `helpers` | O leitor acha o código pelo nome | Revisão no `/verificar`; relatório |
-| R7 | Módulo com alvo de 300 linhas e teto de 400; classe com teto de 200; função ou método com alvo de 40 e teto de 60 | Cabe numa tela de leitura; o teto de 400 é o do roadmap de 2026-10-30 | `tests/arquitetura/`, com catraca |
-| R8 | Símbolo com `_` não sai do módulo. O que é compartilhado é público, sem `_`, no módulo da sua responsabilidade | O privado pode mudar sem aviso | `tests/arquitetura/` (só `src/`; o teste de um módulo pode ler o privado dele) |
-| R9 | `__init__.py` de pacote só tem docstring, imports e `__all__`; o `__all__` lista exatamente o que ele reexporta | API pública num lugar só; lógica nunca escondida no `__init__` | `tests/arquitetura/` |
+| R4 | Interface e CLIs importam só a aplicação (menos `ingestao` e `resposta`), o domínio e a composição | Elas chamam casos de uso; a resposta passa pelo `Perguntar` (ADR-0016), e o trabalho longo passa pela fila (RF02) | Contratos `forbidden` |
+| R5 | Sem ciclo entre módulos irmãos, nem disfarçado por `TYPE_CHECKING` no núcleo | Ciclo é responsabilidade mal cortada | Contrato `acyclic_siblings`; `tests/arquitetura/` |
+| R6 | Um módulo, uma responsabilidade, que cabe numa frase do README da pasta | O leitor acha o código pelo nome | `tests/arquitetura/` (R12); revisão no `/verificar` |
+| R7 | Módulo com alvo de 300 linhas e teto de 400; classe com teto de 200; função ou método com alvo de 40 e teto de 60 | Cabe numa leitura; o teto de 400 é o do roadmap de 2026-10-30 | `tests/arquitetura/`, com catraca |
+| R8 | Símbolo com `_` não sai do módulo; o que é compartilhado é público, no módulo da sua responsabilidade | O privado pode mudar sem aviso | `tests/arquitetura/` (só `src/`) |
+| R9 | `__init__.py` de pacote só tem docstring, imports e `__all__`, e o `__all__` lista exatamente o que ele reexporta | API pública num lugar só; nenhuma lógica escondida no `__init__` | `tests/arquitetura/` |
 | R10 | Todo pacote tem `__init__.py` | O import-linter só confere pacotes com `__init__.py` (aprendizados, 2026-10-18) | `tests/arquitetura/` |
-| R11 | Portas são `Protocol`s estreitos, por papel; quem usa várias recebe a soma. Entidades são `dataclass`; caso de uso recebe dependências pelo construtor | Segregação de interface; teste com fake | Revisão; tipo anotado nos casos de uso |
-| R12 | O README de cada pacote tem uma linha por módulo e subpacote | A documentação acompanha a divisão | `tests/arquitetura/` |
-| R13 | Mover não muda comportamento: o texto de prompt, as `INSTRUCOES`, as consultas SQL e GraphQL e as mensagens ao usuário mudam de arquivo sem mudar de conteúdo | A rodada e os hashes registrados continuam valendo (RNF03) | Testes de hash e suíte sem mudança de asserção |
+| R11 | Portas são `Protocol`s estreitos, por papel, e quem usa várias recebe a soma. Entidades são `dataclass`. O caso de uso recebe as dependências pelo construtor | Segregação de interface; teste com fake | Revisão; tipo anotado nos casos de uso |
+| R12 | Todo pacote tem um `README.md` com uma linha por módulo e subpacote | A documentação acompanha a divisão | `tests/arquitetura/` |
+| R13 | Mover não muda texto: prompt, `INSTRUCOES`, SQL, GraphQL e mensagens ao usuário mudam de arquivo sem mudar de conteúdo | A rodada e os hashes registrados continuam valendo (RNF03) | Testes de hash; suíte sem mudança de asserção |
+| R14 | Todo módulo começa com uma docstring de uma ou duas frases: o que ele faz e, quando houver, o requisito ou ADR | O módulo se explica sozinho | `tests/arquitetura/` |
+| R15 | Pasta com até cerca de 12 módulos; acima disso, um subcontexto | A pasta continua legível | `tests/arquitetura/`, com catraca |
+| R16 | Contextos com os mesmos nomes no domínio e na aplicação e na ordem da seção "Contextos" | A árvore conta a arquitetura | Contratos `layers` com `containers`; `tests/arquitetura/` |
+| R17 | `utils.py` e `helpers.py` só dentro de um pacote, nunca na raiz de uma camada; só com funções genéricas, que não importam domínio, portas nem aplicação; e só com o que 2 ou mais módulos do pacote usam | Padrão comum, sem virar gaveta de tudo, que é o risco conhecido do nome | `tests/arquitetura/` |
 
-Exceções permanentes previstas: nenhuma de módulo. Se uma aparecer, o motivo vai para a lista da catraca e para o relatório.
+Exceções permanentes previstas: nenhuma. Se uma aparecer, o motivo vai para a catraca e para o relatório.
 
 ### Estado de partida
 
-Medido no `/plano` com `ast` e `grimp` (2026-11-01, `dev` em `964e358`): 14.505 linhas em `src/`, 790 funções, 6 delas acima de 60 linhas, e 1.383 testes no último registro.
+Medido no `/plano` com `ast` e `grimp` (2026-11-01, `dev` em `964e358`):
+
+- 14.505 linhas em `src/` e 790 funções, 6 delas acima de 60 linhas;
+- domínio plano com 19 módulos e aplicação plana com 30;
+- um módulo sem docstring (`adaptadores/relogio.py`);
+- 1.383 testes no último registro.
 
 | Módulo | Linhas | Problema |
 | --- | --- | --- |
 | `adaptadores/sqlite/__init__.py` | 1.211 | Nove classes num arquivo; `CatalogoSqlite` com 373 linhas e quatro agregados; `registrar_consulta` com 95 |
-| `composicao.py` | 655 | Configuração, login, provedores e montagem dos dois processos juntos; `montar_app` com 91 |
+| `composicao.py` | 655 | Configuração, login, fábricas e montagem dos dois processos juntos; `montar_app` com 91 |
 | `portas/__init__.py` | 608 | Todas as portas no `__init__`; `Catalogo` com quatro papéis |
 | `dominio/modelos.py` | 439 | Da camada bruta à resposta num arquivo; dois ciclos por `TYPE_CHECKING`; nome confunde com LLM |
 | `aplicacao/ativos.py` | 412 | Arquivo, discussão, commit, autoria, mapa e linha do tempo juntos |
-| `app/tabelas.py` | 401 | Rótulos e tabelas juntos |
+| `app/tabelas.py` | 401 | Rótulos e tabelas de oito páginas juntos |
 | `adaptadores/github.py` | 398 | Cliente, consultas, três adaptadores e conversão juntos |
 | `aplicacao/simples.py` | 392 | Estratégia simples e auxiliares que o multiagente usa |
 | `aplicacao/responder.py` | 366 | `Responder` com 256 linhas; `__call__` com 105 |
 | `aplicacao/documentos.py` | 336 | Dez casos de uso e a validação do formato |
-| `aplicacao/ingerir.py` | 310 | `__call__` com 66 linhas; `identificacao` e `nome_colecao` usados fora |
-| `aplicacao/multiagente/fluxo.py` | 264 | `__call__` com 131 linhas |
+| `aplicacao/multiagente/prompts.py` | 332 | Prompts dos quatro papéis e do verificador num arquivo |
+| `aplicacao/ingerir.py` | 310 | `__call__` com 66; `identificacao` e `nome_colecao` usados fora |
+| `aplicacao/multiagente/fluxo.py` | 264 | `__call__` com 131 |
+| `dominio/agentes.py` | 241 | Papéis, plano, veredito, etapa e marcas juntos |
+| `app/interface.py` | 235 | Ícones, campos, navegação, tabela e estados juntos |
+| `dominio/jobs.py` | 218 | Guarda também `Projeto` e `Visibilidade` |
+| `adaptadores/documentos.py` | 161 | Dois adaptadores (extrator e armazém) |
 | `app/app_pages/repositorios.py` | 354 | `painel_ingestao` com 71 linhas |
 
-Acoplamento: ciclos `dominio.modelos` ↔ `agentes` e `modelos` ↔ `inventario`; `multiagente.ferramentas` e `fluxo` importam auxiliares de `simples`; `feedback` importa `conversas._da_pessoa`; `indexacao_documentos` importa do `ingerir`. Já certo: adaptadores não se importam, interface não importa portas, aplicação sem ciclo, e o README de cada pacote cita cada módulo (só `app/app_pages/` não tem README).
+Acoplamento: ciclos `dominio.modelos` ↔ `agentes` e `modelos` ↔ `inventario`; `multiagente.ferramentas` e `fluxo` importam auxiliares de `simples`; `feedback` importa `conversas._da_pessoa`; `indexacao_documentos` importa do `ingerir`.
 
-Testado no `/plano` contra o código de hoje, com uma cópia do `pyproject.toml` (os nove contratos atuais e quatro dos novos): 12 passam e só o de ciclos quebra, nos dois pontos do domínio. O contrato do multiagente não entrou no teste; quebra hoje por construção.
+O que já está certo:
+
+- os adaptadores não se importam entre si;
+- a interface não importa portas nem a resposta;
+- a aplicação não tem ciclo;
+- a resposta não importa nada da ingestão;
+- o README de cada pacote cita cada módulo (só `app/app_pages/` não tem README).
+
+Testado no `/plano` com uma cópia do `pyproject.toml` (os nove contratos atuais e quatro dos novos): 12 passam, e só o de ciclos quebra, nos dois pontos do domínio.
 
 ### Estrutura esperada
 
-Só o que muda; o resto de `src/rag_fabrica/` fica como está. `*` marca pacote cujo `__init__.py` só reexporta.
+A árvore inteira de `src/rag_fabrica/` depois da entrega. `*` marca a pasta cujo `__init__.py` só reexporta; o comentário é a linha do README.
 
 ```text
-dominio/
-  repositorio.py        Repositorio
-  fontes.py             TipoFonte, Fonte (rótulo e link da citação)
-  captura.py            Arquivo, Captura, Comentario, Discussao, MensagemCommit (camada bruta)
-  indice.py             Ativo, RepositorioIndexado, Chunk, ResultadoIngestao, Estimativa
-  resposta.py           Trecho, OrigemAbstencao, Resposta, Geracao, Consulta
-  (modelos.py sai; agentes → fontes; inventario → repositorio)
-portas/ *
-  coleta.py             Coletor, Historico, Organizacao, Rastreador, Identidades
-  indice.py             Vetor, Embedder, IndiceVetorial
-  geracao.py            Gerador, ModeloEscolhido, ProvedorIndisponivel, CadeiaModelos, ProvedoresGeracao, Observador
-  catalogo.py           CatalogoRepositorios, CatalogoInventario, CatalogoProjetos, RegistroConsultas, Catalogo (a soma)
-  perfis.py             Perfis
-  agenda.py             Agenda
-  fila.py               Fila
-  conversas.py          Conversas, Feedbacks
-  usuarios.py           Usuarios, Pseudonimizador
-  documentos.py         Documentos, ArmazemDocumentos, Extrator
-  relogio.py            Relogio
-adaptadores/
-  sqlite/ *
-    banco.py            Banco (conexão, WAL, migrações), data e iso, id_repositorio
-    repositorios.py     RepositoriosSqlite (repositórios, ramos, pausa, remoção)
-    inventario.py       InventarioSqlite
-    projetos.py         ProjetosSqlite (projetos, membros, acesso)
-    consultas.py        ConsultasSqlite (registrar em passos, listar, consulta registrada)
-    catalogo.py         CatalogoSqlite(RepositoriosSqlite, InventarioSqlite, ProjetosSqlite, ConsultasSqlite)
-    perfis.py           PerfisSqlite
-    agenda.py           AgendaSqlite
-    usuarios.py         UsuariosSqlite
-    fila.py             FilaSqlite e o JSON do progresso
-    conversas.py        ConversasSqlite e o JSON da resposta
-    feedback.py         FeedbacksSqlite
-    documentos.py       DocumentosSqlite
-    migracoes/          sem mudança
-  github/ *
-    cliente.py          URL_GRAPHQL, ErroGitHub, ClienteGraphQL
-    graphql.py          textos das consultas GraphQL, sem mudar o conteúdo (o nome evita confusão com o log `consultas`)
-    conversao.py        nós do GraphQL → Discussao, Comentario, datas e login
-    organizacao.py      OrganizacaoGitHub
-    rastreador.py       RastreadorGitHub e a camada bruta das discussões
-    identidades.py      IdentidadesGitHub
-aplicacao/
-  acesso.py             + conversa_da_pessoa
-  colecoes.py           identificacao, nome_colecao
-  estrategia.py         Pedido, Registro (o contrato entre o Responder e as estratégias)
-  recuperacao.py        buscar_nos_repositorios, no_ramo, com_mapa, abaixo_do_limiar, por_colecao, em_ordem_cronologica, juntar_trechos
-  saida.py              citações, com_fontes, abstencao_do_modelo, recusa_da_politica, RECUSA_DA_POLITICA, RESPOSTA_SEM_TRECHOS
-  simples.py            EstrategiaSimples, hash_simples, HASH_SIMPLES
-  registro_consulta.py  monta a Consulta do registro (sai do Responder)
-  responder.py          Responder: perfil, escopo, reescrita, estratégia, sugestão e registro, em passos
-  ramos.py              + o aviso do ramo, sem LLM (sai do Responder)
-  ingerir.py            Ingerir em passos; selecionar_ramos
-  ativos/ *
-    montagem.py         montar_ativos, Mascara, ativos de arquivo, discussão e commit
-    autoria.py          ativos A5
-    mapa.py             mapa do repositório
-    linha_do_tempo.py   linha do tempo por período
-  documentos/ *
-    formato.py          formato_do_arquivo, TAMANHO_MAXIMO, FORMATOS_ACEITOS
-    regras.py           exigir_documento, exigir_projeto, enfileirar, descricao, exigir_sem_remocao
-    envio.py            Envio, EnviarDocumento, EnviarVersao
-    gestao.py           VincularDocumento, DesvincularDocumento, EditarDescricao, SolicitarRemocaoDocumento, ReindexarDocumento
-    leitura.py          EstadoDocumento, ListarDocumentos, AbrirDocumento, BaixarOriginal
-  multiagente/fluxo.py  EstrategiaMultiagente em passos: planejar, buscar, especialistas, compor, verificar
-composicao/ *
-  configuracao.py       CHAVES, Configuracao, ConfiguracaoInvalida, TipoEmbedder, Provedor, carregar_configuracao (único que lê .env e ambiente)
-  login.py              ModoLogin, ID_LOCAL, usuario_local, segredos_do_login, conferência das credenciais
-  provedores.py         MODELOS_LOCAIS, embedder, provedores de geração
-  servicos_worker.py    ServicosWorker, montar_worker, fila, catálogo, documentos, armazém
-  servicos_app.py       ServicosApp, montar_app em montagens por área, FUSO
-app/
-  rotulos.py            rótulos de papel, classe, visibilidade, status e duração
-  tabelas.py            tabelas das páginas
-  app_pages/README.md   novo: uma linha por página
+src/rag_fabrica/
+  dominio/ *
+    taxonomia.py            ClasseAtivo: as cinco classes do constructo (ADR-0015)
+    ingestao/ *
+      repositorio.py        Repositorio: dono e nome, a identidade de um repositório
+      inventario.py         LinhaInventario, Ramo e classificar_ramos (ADR-0027)
+      captura.py            Arquivo, Captura, Comentario, Discussao, MensagemCommit: a camada bruta
+      fontes.py             TipoFonte e Fonte: a origem de um ativo e a citação clicável que ele gera
+      ativo.py              Ativo: a unidade da camada prata, com classe e autores
+      chunk.py              Chunk, RepositorioIndexado, ResultadoIngestao, Estimativa: o índice
+      autoria.py            handle, autores_por_caminho, contribuicoes (RF13)
+      diferenca.py          DiferencaIndice: o que a sincronização troca (SPEC-015)
+      documentos.py         Documento enviado, formatos e versões (RF04)
+    resposta/ *
+      trecho.py             Trecho: chunk recuperado com a distância
+      resposta.py           Resposta, OrigemAbstencao, Geracao
+      consulta.py           Consulta: o que o registro guarda (RF16)
+      ramos.py              Ramo nomeado na pergunta (SPEC-044)
+      diagramas.py          Segmentos e conferência do mermaid (RF07)
+      depuracao.py          EventoDepuracao do modo desenvolvedor
+      agentes/ *
+        papeis.py           PapelAgente, ESPECIALISTAS, Esforco, Estilo, Risco, ModoResposta
+        leitura.py          Leitura tolerante do JSON do modelo
+        plano.py            TarefaAgente, Plano, PlanoInvalido
+        veredito.py         Veredito, SituacaoVeredito, VereditoInvalido
+        etapa.py            Etapa, SituacaoEtapa: uma chamada ao LLM
+        marcas.py           MARCA_GERAL e contar_marcas_gerais (ADR-0026)
+    chat/ *
+      conversa.py           Conversa, Mensagem, PapelMensagem
+      feedback.py           Feedback, Voto (RF17)
+    gestao/ *
+      projetos.py           Projeto, Visibilidade, expostos (ADR-0016; sai de jobs.py)
+      jobs.py               TipoJob, StatusJob, Job, JobEmExecucao e as recusas da fila
+      progresso.py          EtapaIngestao, ProgressoIngestao, SituacaoDaIngestao (SPEC-029)
+      estado.py             EstadoRepositorio da gestão
+      sincronizacao.py      AgendaSincronizacao (SPEC-015)
+      painel.py             ConsultaRegistrada, Painel (RF16)
+    contas/ *
+      acesso.py             Papel, Usuario, UsuarioCadastrado e as recusas de AcessoNegado
+      consentimento.py      Termo versionado
+    perfil/ *
+      parametros.py         Perfil, ParametrosPerfil, DISTANCIA_MAXIMA
+      modelos.py            MapaModelos, ProvedorGeracao: o mapa papel → cadeia (ADR-0028)
+  portas/ *
+    coleta.py               Coletor, Historico, Organizacao, Rastreador, Identidades
+    indice.py               Vetor, Embedder, IndiceVetorial
+    geracao.py              Gerador, ModeloEscolhido, ProvedorIndisponivel, CadeiaModelos, ProvedoresGeracao, Observador
+    catalogo.py             CatalogoRepositorios, CatalogoInventario, CatalogoProjetos, RegistroConsultas e Catalogo (a soma)
+    perfis.py               Perfis
+    agenda.py               Agenda
+    fila.py                 Fila
+    conversas.py            Conversas, Feedbacks
+    usuarios.py             Usuarios, Pseudonimizador
+    documentos.py           Documentos, ArmazemDocumentos, Extrator
+    relogio.py              Relogio
+  aplicacao/
+    acesso.py               exigir_admin, exigir_permissao, conversa_da_pessoa (RF11, ADR-0016)
+    segredos.py             mascarar e conferir segredos (RF18)
+    ingestao/ *
+      ingerir.py            Ingerir, em passos; selecionar_ramos
+      selecao.py            Quais arquivos entram e com que classe (RF15)
+      chunking.py           Ativo → chunks
+      colecoes.py           identificacao e nome_colecao (ADR-0003)
+      ativos/ *
+        montagem.py         montar_ativos, Mascara, ativos de arquivo, discussão e commit
+        autoria.py          Ativos da classe A5 (Autoria)
+        mapa.py             Mapa do repositório (SPEC-038)
+        linha_do_tempo.py   Linha do tempo por período (SPEC-025)
+      levantamento.py       Inventário da organização (RF01)
+      execucao.py           ExecutarProximoJob: o laço do worker
+      reindexacao.py        ReindexarTudo
+      remocao.py            RemoverRepositorio
+      indexacao_documentos.py  IndexarDocumento, RemoverDocumento
+    resposta/ *
+      responder.py          Responder: perfil, escopo, reescrita, estratégia, sugestão e registro, em passos
+      estrategia.py         Pedido, Registro: o contrato entre o Responder e as estratégias
+      recuperacao.py        Busca nos repositórios, limiar, junção dos trechos, ordem cronológica
+      saida.py              Citações, abstenção do modelo e recusa da política
+      simples.py            EstrategiaSimples: uma busca e uma chamada; a queda do multiagente
+      registro_consulta.py  Monta a Consulta do registro (RF16)
+      ramos.py              Aviso do ramo nomeado, sem LLM (SPEC-044)
+      prompt.py             INSTRUCOES, reescrita, política e montagem do conteúdo
+      chamadas.py           Chamadas: teto, etapas e fallback da cadeia (ADR-0025, ADR-0028)
+      multiagente/ *
+        fluxo.py            EstrategiaMultiagente, em passos: planejar, buscar, especialistas, compor, verificar
+        orquestrador.py     O plano
+        ferramentas.py      Busca por classe, mapa e linha do tempo
+        especialistas.py    Os quatro especialistas em paralelo
+        compositor.py       A resposta com [n] e [geral]
+        verificador.py      O veredito e a revalidação
+        prompts/ *
+          orquestrador.py, especialistas.py, compositor.py, verificador.py, trechos.py
+    chat/ *
+      conversas.py          IniciarConversa, ListarConversas, AbrirConversa, Perguntar
+      feedback.py           AvaliarResposta, FeedbackDaConversa
+    gestao/ *
+      catalogo.py           ListarRepositorios
+      repositorios.py       Estado, sincronizar, reindexar, pausar e remover
+      projetos.py           ListarProjetos, DefinirAcessoProjeto e a gestão dos projetos
+      inventario.py         Inventário na interface
+      jobs.py               ListarJobs, PainelDaIngestao, SolicitarIngestao, SolicitarInventario
+      sincronizacao.py      Agenda e "sincronizar todos"
+      painel.py             PainelDeUso
+      documentos/ *
+        formato.py          formato_do_arquivo, TAMANHO_MAXIMO, FORMATOS_ACEITOS
+        regras.py           Conferências comuns: documento, projeto, fila, descrição
+        envio.py            EnviarDocumento, EnviarVersao
+        edicao.py           Vincular, Desvincular, EditarDescricao, SolicitarRemocao, Reindexar
+        leitura.py          EstadoDocumento, ListarDocumentos, AbrirDocumento, BaixarOriginal
+    contas/ *
+      usuarios.py           Entrar, RegistrarConsentimento, ListarUsuarios, SalvarUsuario, SemearAdmins
+    perfil/ *
+      parametros.py         Semente, versão nova, ConfiguracaoResposta, DefinirConfiguracao (sai de perfil.py)
+      modelos.py            MapaDeModelos, DefinirModelos, SemearModelos (SPEC-026)
+  adaptadores/
+    sqlite/ *
+      database.py           Banco: conexão, WAL e migrações
+      mappers.py            Linha ↔ entidade e os JSON guardados (resposta, progresso, atividades)
+      repositorios.py       RepositoriosSqlite
+      inventario.py         InventarioSqlite
+      projetos.py           ProjetosSqlite
+      consultas.py          ConsultasSqlite, com o registro em passos
+      catalogo.py           CatalogoSqlite: a soma das quatro partes
+      perfis.py, agenda.py, usuarios.py, fila.py, conversas.py, feedback.py, documentos.py
+      migracoes/            sem mudança
+    github/ *
+      client.py             ClienteGraphQL, ErroGitHub, URL_GRAPHQL
+      queries.py            Textos GraphQL, sem mudar o conteúdo
+      mappers.py            Nó do GraphQL → Discussao e Comentario
+      organizacao.py        OrganizacaoGitHub
+      rastreador.py         RastreadorGitHub e a camada bruta das discussões
+      identidades.py        IdentidadesGitHub
+    documentos/ *
+      extrator.py           ExtratorDocumentos: PDF, DOCX e Markdown
+      armazem.py            ArmazemEmDisco
+    sistema/ *
+      relogio.py            RelogioSistema
+      memoria.py            Memória do processo
+      pseudonimo.py         PseudonimizadorHmac
+    chroma.py               IndiceChroma
+    git.py                  ColetorGit
+    gemini.py               Gerador e embedder Gemini
+    openai_compativel.py    Groq e Ollama
+    embedder_local.py       EmbeddingGemma 2 e Harrier em CPU (ADR-0023; era local.py)
+    provedores.py           ProvedoresConfigurados: a cadeia por papel (era modelos.py)
+  composicao/ *
+    settings.py             Configuracao, carregar_configuracao: o único que lê .env e ambiente (RNF05)
+    login.py                ModoLogin, usuario_local, segredos_do_login (SPEC-014)
+    factories.py            embedder, geradores, provedores e armazéns
+    servicos_worker.py      ServicosWorker, montar_worker
+    servicos_app.py         ServicosApp, montar_app em montagens por área, FUSO
+  app/
+    main.py, servidor.py, servicos.py, sessao.py, depurador.py, copiar.py   sem mudança (app/ é a camada de view)
+    components/ *           Peças reutilizáveis do Streamlit (era interface.py)
+      icones.py             ICONES e o selo [geral]
+      campos.py             CAMPOS, rotulo, ESCOLHA(S)
+      navegacao.py          Páginas de admin, configuracoes, menu_da_conta
+      tabela.py             tabela, colunas_de_data, VAZIO, cores da situação
+      estados.py            falha, estado_vazio, confirmar_remocao, aviso_modo_local
+    formatters/ *           Dados → linhas e rótulos de exibição, sem Streamlit (era tabelas.py)
+      rotulos.py            Rótulos de papel, classe, visibilidade e status
+      repositorios.py, jobs.py, documentos.py, projetos.py, painel.py, usuarios.py, conversas.py
+    utils.py                Genérico, sem domínio: sem_acento, duracao, faixa_de_data (R17)
+    app_pages/              sem mudança de arquivo; README novo
+    login/                  sem mudança
+  cli/                      sem mudança
 scripts/
-  medir_arquitetura.py  medida do relatório
-tests/arquitetura/      testes das regras R5, R7 a R10 e R12, com a catraca
+  medir_arquitetura.py      A medida do relatório
+tests/
+  arquitetura/              Regras R5 a R16, com a catraca
+  dominio/<contexto>/       Espelho do domínio (só git mv)
+  aplicacao/<contexto>/     Espelho da aplicação (só git mv)
 ```
 
-Detalhes que a árvore não mostra:
+O que a árvore não mostra:
 
+- **Imports que continuam valendo.** `rag_fabrica.dominio`, `portas`, `adaptadores.sqlite`, `adaptadores.github`, `aplicacao.ingestao.ativos` e `composicao` reexportam a API de hoje. `app.interface` (14 imports) e `app.tabelas` (17) passam a ser `app.components` e `app.formatters`. Mudam os imports de módulo que saiu do lugar (por exemplo, `dominio.agentes` passa a ser `dominio.resposta.agentes`, e `aplicacao.ingerir` passa a ser `aplicacao.ingestao.ingerir`). A troca é mecânica, feita por script na tarefa e conferida pela suíte.
 - **SQLite.** Cada parte do catálogo implementa uma porta estreita sozinha, sobre o mesmo `Banco`. As migrações continuam achadas por `importlib.resources` sobre o pacote `adaptadores.sqlite`, que não muda.
-- **Composição.** `montar_worker` e `montar_app` chamam o embedder pelo módulo (`provedores.embedder(config)`), não por um nome importado, para que o `monkeypatch` dos testes o alcance.
-- **Interface.** O app chama `composicao.montar_app(composicao.carregar_configuracao())` pelo atributo do pacote, então o `monkeypatch` das páginas segue igual.
-- **Hashes.** `hash_simples` e as `INSTRUCOES` não mudam de texto. Os testes de hash que já existem conferem.
+- **Composição.** `servicos_app` e `servicos_worker` chamam as fábricas pelo módulo (`factories.embedder(config)`), não por um nome importado, para que o `monkeypatch` dos testes alcance.
+- **Interface.** O app chama `composicao.montar_app(composicao.carregar_configuracao())` pelo atributo do pacote, então o `monkeypatch` das páginas segue igual. Os caminhos das páginas (`app_pages/chat.py`) são relativos ao script principal e não mudam.
+- **Hashes.** `hash_simples`, `hash_instrucoes` e os textos das instruções não mudam. Os testes de hash que já existem conferem.
 
 ### Ordem de execução
 
-De dentro para fora, depois das guardas. O núcleo vem primeiro porque tudo depende dele: com o `__init__` reexportando, as camadas de fora não precisam mudar de import a cada passo, e cada fase termina com a suíte e os contratos verdes. A catraca da Fase 0 faz de cada fase um número que só cai.
+De dentro para fora, depois das guardas. O núcleo vem primeiro porque tudo depende dele: com o `__init__` reexportando, as camadas de fora mudam pouco a cada passo, e cada fase termina com a suíte e os contratos verdes. Dentro de cada contexto, primeiro se **move** (só `git mv` e imports, sem mexer no código) e depois se **divide**. Assim cada commit faz uma coisa só e o diff se lê.
 
 | Fase | Tarefas | Ataca | Por que nesta ordem | Fecha com |
 | --- | --- | --- | --- | --- |
-| 0. Guardas | 1, 2 | Medida, testes de arquitetura com a catraca, README de `app_pages`, três contratos que já passam | Primeiro trava, depois mexe: nenhum passo seguinte piora o que já está certo | Relatório "antes"; catraca com 6 módulos acima de 400 linhas, 2 classes acima de 200 (`CatalogoSqlite`, `Responder`) e 6 funções acima de 60 |
-| 1. Domínio | 3 | `dominio/modelos.py`, ciclos | Base de tudo; libera o contrato de ciclos | Contrato `acyclic_siblings` entra |
-| 2. Portas | 4 | `portas/`, `Catalogo` estreito, anotações nos casos de uso | Os adaptadores e a aplicação se dividem contra portas já estreitas | Casos de uso com a porta mais estreita |
-| 3. Adaptadores | 5, 6 | SQLite, GitHub | O maior módulo; as partes do SQLite seguem as portas da Fase 2 | Catraca sem `sqlite` e `github` |
-| 4. Aplicação | 7 a 12 | Acoplamento pequeno, `simples`, `Responder`, fluxo, prata, documentos, `Ingerir` | Depende das portas e do domínio prontos; o `simples` antes do `Responder` e do fluxo, que importam dele | Contrato do multiagente entra |
-| 5. Composição | 13 | `composicao/` | Importa tudo; dividi-la por último evita refazer os imports dela | Catraca sem `composicao` |
-| 6. Borda | 14 | `tabelas`, `painel_ingestao` | Só a interface; não afeta o núcleo | Catraca só com exceções permanentes |
-| 7. Fechamento | 15, 16 | Dependências, relatório "depois", conferência dos documentos | Mede o resultado de tudo | Todos os critérios |
+| 0. Guardas | 1, 2 | Medida, convenção, regras, testes de arquitetura com a catraca, README de `app_pages`, docstring do `relogio`, três contratos que já passam | Primeiro trava, depois mexe: nenhum passo seguinte piora o que já está certo | Relatório "antes"; catraca com 6 módulos, 2 classes, 6 funções, 2 pastas acima do limite (`dominio`, `aplicacao`) e as formas de pacote de hoje |
+| 1. Domínio | 3, 4 | Contextos, `modelos.py`, `jobs.py`, `agentes.py`, ciclos | Base de tudo; libera os contratos de ciclo e de ordem no domínio | Contratos `acyclic_siblings` e ordem do domínio |
+| 2. Portas | 5 | Portas por área, `Catalogo` estreito, anotações | Os adaptadores e a aplicação se dividem contra portas já estreitas | Casos de uso com a porta mais estreita |
+| 3. Adaptadores | 6, 7, 8 | SQLite, GitHub, documentos, sistema, nomes | O maior módulo; as partes do SQLite seguem as portas da Fase 2 | Contratos `independence` e `protected` com as pastas novas |
+| 4. Aplicação | 9 a 15 | Contextos (mover), acoplamento, `simples`, `Responder`, fluxo e prompts, prata e `Ingerir`, documentos | Depende do domínio e das portas; mover antes de dividir; o `simples` antes do `Responder` e do fluxo, que importam dele | Contratos de ordem da aplicação, da interface e do multiagente |
+| 5. Composição | 16 | `composicao/` | Importa tudo; dividi-la por último evita refazer os imports dela | Catraca sem `composicao` |
+| 6. Interface | 17 | `components/`, `formatters/`, `utils.py`, `painel_ingestao` | Só a borda; não afeta o núcleo | Catraca só com exceções permanentes |
+| 7. Fechamento | 18, 19, 20 | Espelho dos testes, dependências, relatório final e conferência dos documentos | Mede e documenta o resultado de tudo | Todos os critérios |
 
 ### Como os testes preservam a arquitetura
 
-Três camadas de proteção, todas no `uv run pytest`:
+Quatro camadas de proteção, todas no `uv run pytest`:
 
-1. **Contratos do import-linter** (`pyproject.toml`), conferidos por `test_contratos_passam`. Cobrem direção (R1), proteção (R2), independência (R3), borda (R4), ciclos (R5) e o multiagente. Cada contrato novo ganha um teste de quebra em `test_fronteiras.py`, no padrão dos que existem: copia o pacote para `tmp_path`, planta um infrator e espera a falha. Assim também é pego um contrato que deixa de valer por erro de configuração.
+1. **Contratos do import-linter** (`pyproject.toml`), conferidos por `test_contratos_passam`:
+
+   | Contrato | Tipo | Regra | Hoje |
+   | --- | --- | --- | --- |
+   | Camadas (já existe) | `layers` | R1 | Passa |
+   | Os nove contratos de hoje | `forbidden` | RNF01, RNF05, RF02, ADR-0016, ADR-0023, ADR-0025 | Passam; os que citam `aplicacao.ingerir`, `levantamento`, `execucao`, `remocao`, `indexacao_documentos`, `reindexacao` e `responder` passam a citar `aplicacao.ingestao` e `aplicacao.resposta` |
+   | Sem ciclos entre irmãos (`dominio`, `portas`, `aplicacao`, `adaptadores`, `app`) | `acyclic_siblings` | R5 | Quebra no domínio; passa depois da tarefa 3 |
+   | Ordem dos contextos no domínio | `layers` com `containers = ["rag_fabrica.dominio"]` | R16 | Entra na tarefa 3 |
+   | Ordem dos contextos na aplicação | `layers` com `containers = ["rag_fabrica.aplicacao"]` | R16 | Entra na tarefa 9 |
+   | Adaptadores independentes | `independence` | R3 | Passa |
+   | Adaptadores só pela composição | `protected` | R2 | Passa |
+   | Interface e CLIs sem portas, `aplicacao.ingestao` e `aplicacao.resposta` | `forbidden` | R4 | Passa |
+   | Multiagente sem o modo simples, salvo o `fluxo` | `forbidden` | Acoplamento | Quebra hoje; passa depois da tarefa 11 |
+
+   Cada contrato novo ganha um teste de quebra em `test_fronteiras.py`, no padrão dos que existem: copia o pacote para `tmp_path`, planta um infrator e espera a falha. Assim também é pego um contrato que deixa de valer por erro de configuração.
 2. **Testes de arquitetura** (`tests/arquitetura/`, novos, só com `ast` e `pathlib`):
 
-   | Teste | Regra | Catraca |
+   | Teste | Regra | Catraca inicial |
    | --- | --- | --- |
-   | `test_tamanho_dos_modulos`, `test_tamanho_das_classes`, `test_tamanho_das_funcoes` | R7 | Dicionário `EXCECOES = {caminho: motivo}`. Falha se algo novo passa do teto e se uma exceção listada já cabe no teto, para a lista só encolher |
-   | `test_init_so_reexporta`, `test_all_coerente` | R9 | Começa com `portas/__init__.py` e `adaptadores/sqlite/__init__.py` listados |
-   | `test_privado_nao_sai_do_modulo` | R8 | Começa com `aplicacao/feedback.py → conversas._da_pessoa` |
-   | `test_sem_type_checking_no_nucleo` | R5 | Começa com `dominio/modelos.py` |
-   | `test_todo_pacote_tem_init` | R10 | Sem exceção |
-   | `test_readme_cita_cada_modulo` | R12 | Sem exceção, depois do README de `app_pages` |
+   | `test_tamanho_dos_modulos`, `_das_classes`, `_das_funcoes` | R7 | 6 módulos, 2 classes (`CatalogoSqlite`, `Responder`) e 6 funções. Falha se algo novo passa do teto e se uma exceção listada já cabe nele |
+   | `test_tamanho_das_pastas` | R15 | `dominio/` (19) e `aplicacao/` (30) |
+   | `test_init_so_reexporta`, `test_all_coerente` | R9 | `portas/__init__.py`, `adaptadores/sqlite/__init__.py` |
+   | `test_privado_nao_sai_do_modulo` | R8 | `aplicacao/feedback.py → conversas._da_pessoa` |
+   | `test_sem_type_checking_no_nucleo` | R5 | `dominio/modelos.py` |
+   | `test_todo_pacote_tem_init`, `test_todo_pacote_tem_readme`, `test_readme_cita_cada_modulo` | R10, R12 | Nenhuma, depois do README de `app_pages` |
+   | `test_todo_modulo_tem_docstring` | R14 | Nenhuma, depois da docstring do `relogio` |
+   | `test_nomes_proibidos` | N3 | `dominio/modelos.py`, `adaptadores/modelos.py` |
+   | `test_contextos_espelhados` | R16 | Entra na tarefa 9, quando os dois lados existem |
+   | `test_utils_com_escopo` | R17 | Nenhuma: hoje não há `utils` nem `helpers` |
 
-3. **A suíte de comportamento**, sem mudança de asserção. É ela que prova que a divisão não mudou o que o sistema faz: o `responder`, a ingestão, o SQLite, a interface pelo `AppTest` e os hashes das instruções. O que pode mudar num teste existente está no critério "Em toda a entrega". Os casos já mapeados:
+3. **A suíte de comportamento**, sem mudança de asserção de comportamento. É ela que prova que a divisão não mudou o que o sistema faz: o `responder`, a ingestão, o SQLite, a interface pelo `AppTest` e os hashes das instruções.
+4. **A leitura do diff de `tests/`** no `/verificar`, contra a tabela abaixo. As mudanças já mapeadas:
 
    | Teste | Muda | Tarefa |
    | --- | --- | --- |
-   | `test_fronteiras.py` (`test_so_o_worker_escreve_o_progresso_do_job`, `test_so_o_worker_grava_documento_no_indice`) | Caminho de quem define o método: `portas/fila.py`, `portas/indice.py`, `adaptadores/sqlite/fila.py` | 4, 5 |
-   | `test_segredos.py`, `test_composicao.py` (filtros de nome de modelo) | `composicao.py` vira `composicao/configuracao.py` ou o pacote `composicao/` | 13 |
-   | `test_composicao.py` | `composicao._embedder` → `composicao.provedores.embedder`; `composicao._fila` → `composicao.servicos_worker.fila` | 13 |
-   | Testes do GitHub | `monkeypatch` de `github.URL_GRAPHQL` → `github.cliente.URL_GRAPHQL` | 6 |
-   | `test_em_andamento_resposta.py` | `_resposta`, `_resposta_json` de `adaptadores.sqlite` → `adaptadores.sqlite.conversas` | 5 |
-   | Imports de `dominio.modelos`, `aplicacao.simples`, `aplicacao.responder` (`juntar_trechos`, `em_ordem_cronologica`) e `aplicacao.ingerir` (`nome_colecao`) | Módulo novo | 3, 8, 7 |
+   | Imports de `dominio.modelos`, `dominio.agentes` (45 linhas), `dominio.jobs` e de cada módulo da aplicação que vai para um contexto (`aplicacao.ingerir`, 21; `responder`, 20; `prompt`, 24; e os demais) | Caminho do módulo, por script | 3, 4, 9 |
+   | `test_fronteiras.py`: código plantado e mensagem esperada que citam `aplicacao.ingerir` e `aplicacao.responder`; conjuntos esperados `{"aplicacao/execucao.py"}` e `{"aplicacao/indexacao_documentos.py"}`; arquivos que definem o método (`portas/__init__.py`, `adaptadores/sqlite/__init__.py`) | Só o caminho dentro da asserção | 5, 6, 9 |
+   | `test_segredos.py`; filtros de nome de modelo em `test_composicao.py` | `composicao.py` passa a ser `composicao/settings.py` ou o pacote `composicao/`; `parent.name != "adaptadores"` passa a ser "dentro de `adaptadores/`" | 16, 8 |
+   | `test_composicao.py` | `composicao._embedder` → `composicao.factories.embedder`; `composicao._fila` → `composicao.servicos_worker.fila`; `monkeypatch` de `github.URL_GRAPHQL` → `github.client.URL_GRAPHQL` | 16, 7 |
+   | `adaptadores/test_documentos.py` | `monkeypatch` de `documentos.MAXIMO_XML` → `documentos.extrator.MAXIMO_XML` | 8 |
+   | `test_em_andamento_resposta.py` | `_resposta`, `_resposta_json` de `adaptadores.sqlite` → `adaptadores.sqlite.mappers` | 6 |
+   | Imports de `app.interface` e `app.tabelas` nos testes da interface | `app.components`, `app.formatters` ou `app.utils` | 17 |
+   | `tests/dominio/*`, `tests/aplicacao/*` | Lugar do arquivo, por `git mv` | 18 |
 
-Cada tarefa roda `uv run pytest` e `uv run lint-imports` antes do commit. Se um teste existente pedir mudança fora dessa lista, a tarefa para e a mudança vai para "Desvios e notas" antes de seguir.
+Cada tarefa roda `uv run pytest` e `uv run lint-imports` antes do commit, e a catraca perde as exceções que a tarefa resolveu. Se um teste existente pedir mudança fora dessa lista, a tarefa para e a mudança vai para "Desvios e notas" antes de seguir.
 
 ### Documentação por tarefa
 
-A documentação muda junto com o código, no mesmo commit, e o `test_readme_cita_cada_modulo` impede o README do pacote de ficar para trás. O relatório ganha, a cada fase, a linha "depois" dela.
+A documentação muda junto com o código, no mesmo commit. O `test_readme_cita_cada_modulo` e o `test_todo_modulo_tem_docstring` impedem o README e a docstring de ficarem para trás. O relatório ganha, a cada fase, a linha "depois" dela.
 
 | Tarefa | Documentos |
 | --- | --- |
-| 1, 2 | `revisao-2026.md` (antes, regras), `app/app_pages/README.md` (novo), `AGENTS.md` (comando da medida e de `tests/arquitetura/`) |
-| 3 | `dominio/README.md`; `visao-geral.md` (linha `dominio/`) |
-| 4 | `portas/README.md`; `visao-geral.md` (linha `portas/`) |
-| 5, 6 | `adaptadores/README.md`, `adaptadores/sqlite/README.md`, `adaptadores/github/README.md` (novo); `visao-geral.md` (linha `adaptadores/`) |
-| 7 a 12 | `aplicacao/README.md`, `aplicacao/multiagente/README.md`, `aplicacao/ativos/README.md` e `aplicacao/documentos/README.md` (novos); `visao-geral.md` (linha `aplicacao/`, "Fluxo de uma pergunta", "Modo multiagente"); `rag-agentico.md` e `modelos.md` (apontamentos de código) |
-| 13 | `composicao/README.md` (novo); `src/rag_fabrica/README.md`; `visao-geral.md` (linha `composicao.py`); `AGENTS.md` ("Só o módulo de composição lê o `.env`" passa a citar `composicao/configuracao.py`) |
-| 14 | `app/README.md`; `docs/arquitetura/interface.md`, se citar `tabelas.py` |
-| 15 | `revisao-2026.md` (dependências) |
-| 16 | `revisao-2026.md` (depois, decisões, exceções); `visao-geral.md` ("Regras de arquitetura" com R1 a R13); `references/arquitetura.md` da skill; `grep` final dos caminhos antigos; `docs/memoria/aprendizados.md`, se surgir armadilha |
+| 1, 2 | `revisao-2026.md` (convenção, regras, antes); `app/app_pages/README.md` (novo); `AGENTS.md` (comando da medida, `tests/arquitetura/` e as convenções N1 a N6 em "Idioma e estilo") |
+| 3, 4 | `dominio/README.md` e os READMEs dos contextos (novos); `visao-geral.md` (linha `dominio/` e o mapa dos contextos, que nasce aqui) |
+| 5 | `portas/README.md`; `visao-geral.md` (linha `portas/`) |
+| 6, 7, 8 | `adaptadores/README.md`, `adaptadores/sqlite/README.md` e os READMEs de `github/`, `documentos/` e `sistema/` (novos); `visao-geral.md` (linha `adaptadores/`) |
+| 9 a 15 | `aplicacao/README.md` e os READMEs dos contextos, de `ativos/`, `documentos/`, `multiagente/` e `prompts/`; `visao-geral.md` (linha `aplicacao/`, "Fluxo de uma pergunta", "Modo multiagente", "Documentos enviados", "Gestão dos repositórios"); `rag-agentico.md` e `modelos.md` (apontamentos de código) |
+| 16 | `composicao/README.md` (novo); `src/rag_fabrica/README.md`; `visao-geral.md` (linha da composição); `AGENTS.md` (regra do `.env` cita `composicao/settings.py`); `docker/README.md`, se citar o caminho |
+| 17 | `app/README.md` e os READMEs de `components/` e `formatters/`; `interface.md` (que hoje cita `app/interface.py` como lugar das peças que se repetem) |
+| 18 | `tests/README.md`, se existir, ou a seção de testes do relatório |
+| 19 | `revisao-2026.md` (dependências) |
+| 20 | `revisao-2026.md` (depois, decisões, exceções); `visao-geral.md` ("Regras de arquitetura" com R1 a R16 e o diagrama de pacotes por contexto); `references/arquitetura.md` da skill; `grep` final dos caminhos antigos; `aprendizados.md`, se surgir armadilha |
 
 Specs finalizadas e abandonadas, ADRs e `docs/contexto/` não se reescrevem: citam os caminhos da época.
 
@@ -299,15 +530,15 @@ Specs finalizadas e abandonadas, ADRs e `docs/contexto/` não se reescrevem: cit
 | --- | --- | --- |
 | `chromadb` | `adaptadores/chroma.py` | Fica |
 | `google-genai` | `adaptadores/gemini.py` (geração e `RAG_EMBEDDER=gemini`) | Fica |
-| `pypdf` | `adaptadores/documentos.py` | Fica |
-| `python-dotenv` | composição | Fica |
-| `sentence-transformers`, `torch` | `adaptadores/local.py` | Ficam |
+| `pypdf` | `adaptadores/documentos/extrator.py` | Fica |
+| `python-dotenv` | `composicao/settings.py` | Fica |
+| `sentence-transformers`, `torch` | `adaptadores/embedder_local.py` | Ficam |
 | `torchvision` | Sem import direto; o processador do EmbeddingGemma 2 o exige | Fica, com o comentário que já existe |
 | `streamlit[auth]` | Interface; o extra traz o `authlib` do `st.login` | Fica |
-| `pandas`, `altair` | Importadas direto em `app/interface.py` e `app_pages/painel.py`, mas só presentes como dependência do Streamlit | Passam a ser declaradas, com o piso do lock (`pandas>=3.0.6`, `altair>=6.3.0`). Não entram no ambiente, porque já estão nele; declarar evita que uma versão nova do Streamlit as tire sem aviso |
+| `pandas`, `altair` | Importadas direto em `app/interface` e `app_pages/painel.py`, mas só presentes como dependência do Streamlit | Passam a ser declaradas, com o piso do lock (`pandas>=3.0.6`, `altair>=6.3.0`). Já estão no ambiente; declarar evita que uma versão nova do Streamlit as tire sem aviso |
 | `import-linter`, `pytest` (dev) | CI | Ficam; o `grimp` da medida vem com o import-linter |
 
-Se a medida achar uma dependência sem uso, ela sai e o relatório diz por quê.
+Os contratos que citam `torch`, `transformers` e `sentence_transformers` continuam iguais; o caminho do adaptador muda, a regra não.
 
 ### Verificação de cada critério
 
@@ -315,69 +546,77 @@ Se a medida achar uma dependência sem uso, ela sai e o relatório diz por quê.
 | --- | --- |
 | Relatório | `uv run python scripts/medir_arquitetura.py` antes e depois, com a saída no relatório |
 | Regras de projeto | `uv run pytest tests/arquitetura -v`; a lista de exceções no fim |
-| Domínio, portas, adaptadores, aplicação, composição, borda | Árvore de `src/`; `grep` de `dominio.modelos`, `_da_pessoa`, `TYPE_CHECKING` e de `simples` em `multiagente/`; a suíte |
+| Domínio, portas, adaptadores, aplicação, composição, interface | `tree src/rag_fabrica` comparada com "Estrutura esperada"; `grep` de `streamlit` em `app/formatters/` (não pode haver); `grep` de `dominio.modelos`, `_da_pessoa`, `TYPE_CHECKING` e de `simples` em `multiagente/`; a suíte |
 | Contratos | `uv run lint-imports`; os testes de quebra |
+| Espelho dos testes | `tree tests`; `git log --follow` num teste movido |
 | Dependências | `uv lock`; `uv sync --locked`; um `python -c` que importa `chromadb`, `google.genai`, `pypdf`, `dotenv`, `sentence_transformers`, `torch`, `torchvision`, `streamlit`, `authlib`, `pandas` e `altair` |
-| Testes | `uv run pytest`; `git diff dev -- tests/` lido linha a linha contra a tabela de mudanças previstas |
-| Documentação | `grep` dos caminhos antigos nos documentos vivos; `test_readme_cita_cada_modulo` |
+| Testes | `uv run pytest`; `git diff dev -M -- tests/` lido linha a linha contra a tabela de mudanças previstas |
+| Documentação | `grep` dos caminhos antigos nos documentos vivos; os testes de README e docstring |
 | Passo manual | `docker compose -f docker/compose.yaml up --build -d` e uma pergunta no chat com `MODO_MULTIAGENTE` ligado e desligado |
 
 ### Riscos
 
 | Risco | Mitigação |
 | --- | --- |
-| Tempo: cerca de 9 h, a maior parte das cerca de 12 h de desenvolvimento que restam, antes do golden e da rodada | Corte no fim de qualquer fase: o que fica pronto é coerente (suíte verde, documentos em dia, catraca com o que sobrou). As fases que faltarem viram sugestão. Mínimo útil: Fases 0 a 3 (cerca de 4 h) |
-| Extrair passos do `Responder` e do fluxo multiagente muda comportamento sem querer | Só extração de método, na mesma ordem de hoje e com os mesmos argumentos; a suíte do `responder` e do multiagente roda a cada passo; nenhuma regra fixa muda de texto |
-| `monkeypatch` num nome reexportado não alcança quem chama pelo módulo novo, e o teste carrega o embedder real | Chamada pelo módulo (`provedores.embedder`); o teste falha alto se o alvo errar (sem rede, sem pesos) |
-| Import circular em tempo de execução ao dividir o domínio e as portas | Ordem dos imports no `__init__`; contrato de ciclos; suíte a cada tarefa |
+| Tempo: cerca de 12 h, quase todas as horas de desenvolvimento que restam, antes do golden e da rodada | Corte no fim de qualquer fase: o que fica pronto é coerente (suíte verde, documentos em dia, catraca com o que sobrou). As fases que faltarem viram sugestão. Mínimo útil: Fases 0 a 3, cerca de 5 h. O humano decide o corte no fim de cada fase |
+| Mover módulos quebra imports em lugares não óbvios (strings de caminho, `importlib`, páginas do Streamlit) | Mover por script com `git mv` e substituição de import; `grep` das strings `rag_fabrica.` e `app_pages/`; suíte a cada tarefa |
+| A ordem dos contextos não bate com uma importação legítima | O contrato é escrito a partir da medida; a importação vira camada explícita e linha no relatório, decidida com o humano se mudar a figura |
+| Extrair passos do `Responder` e do fluxo multiagente muda comportamento sem querer | Só extração de método, na mesma ordem e com os mesmos argumentos; a suíte do `responder` e do multiagente roda a cada passo; nenhum texto de regra muda |
+| `monkeypatch` num nome reexportado não alcança quem chama pelo módulo novo | Chamada pelo módulo (`factories.embedder`); o teste falha alto se o alvo errar (sem rede, sem pesos) |
+| Import circular em tempo de execução ao dividir domínio e portas | Ordem dos imports nos `__init__`; contrato de ciclos; suíte a cada tarefa |
 | As migrações deixam de ser achadas | `importlib.resources` sobre o pacote, que não muda; os testes de SQLite migram um banco novo |
 | A anotação estreita num caso de uso esconde um método que ele usa | O tipo é só anotação; o fake e o `CatalogoSqlite` continuam completos; a revisão confere cada anotação contra os métodos chamados |
 | A entrega toca quase todos os arquivos e conflita com outra branch | Nenhuma branch nem PR aberto em 2026-11-01; a 048 e a 052 começam depois do merge |
-| Teste novo de arquitetura frágil, que quebra por motivo bobo | Só `ast` e caminhos; mensagens que dizem a regra e o arquivo; a catraca aceita motivo escrito |
+| Teste novo de arquitetura frágil | Só `ast` e caminhos; mensagens que dizem a regra e o arquivo; a catraca aceita motivo escrito |
+| A figura da arquitetura no Cap. 4 fica desatualizada | O mapa dos contextos nasce em `visao-geral.md` na tarefa 3 e é revisto na 20; o texto usa esse mapa |
 
 ## Tarefas
 
-Cada tarefa é um commit, com o código, os testes que mudam de caminho e os documentos da tabela "Documentação por tarefa". Antes de cada commit, `uv run pytest` e `uv run lint-imports` passam, e a catraca perde as exceções que a tarefa resolveu.
+Cada tarefa é um commit, com o código, os testes que mudam de caminho e os documentos da tabela "Documentação por tarefa". Antes de cada commit, `uv run pytest` e `uv run lint-imports` passam, e a catraca perde as exceções que a tarefa resolveu. No fim de cada fase, o humano decide se segue ou corta.
 
 **Fase 0, guardas**
 
-- [ ] 1. Medida: `scripts/medir_arquitetura.py` e `docs/arquitetura/revisao-2026.md` com as regras R1 a R13 e o retrato de antes
-- [ ] 2. Testes de arquitetura em `tests/arquitetura/` com a catraca do estado de hoje; `app/app_pages/README.md`; contratos `independence`, `protected` e interface sem portas, com os testes de quebra
+- [ ] 1. Medida: `scripts/medir_arquitetura.py` e `docs/arquitetura/revisao-2026.md` com a convenção N1 a N6, as regras R1 a R16 e o retrato de antes
+- [ ] 2. Testes de arquitetura em `tests/arquitetura/` com a catraca do estado de hoje; `app/app_pages/README.md`; docstring do `relogio`; contratos `independence`, `protected` e interface sem portas, com os testes de quebra
 
 **Fase 1, domínio**
 
-- [ ] 3. `dominio/modelos.py` dividido em `repositorio`, `fontes`, `captura`, `indice` e `resposta`, sem ciclo nem `TYPE_CHECKING`; contrato `acyclic_siblings` com o teste de quebra
+- [ ] 3. Domínio em contextos: `modelos.py` dividido, `Projeto` fora de `jobs.py`, progresso e estado em módulos próprios, `perfil.py` em `perfil/`, imports por script; contratos `acyclic_siblings` e ordem do domínio, com os testes de quebra; mapa dos contextos em `visao-geral.md`
+- [ ] 4. `dominio/resposta/agentes/` em pacote: papéis, leitura, plano, veredito, etapa e marcas
 
 **Fase 2, portas**
 
-- [ ] 4. `portas/` em módulos por área; `Catalogo` como soma de quatro portas estreitas; casos de uso anotados com a porta mais estreita
+- [ ] 5. `portas/` em módulos por área; `Catalogo` como soma de quatro portas estreitas; casos de uso anotados com a porta mais estreita
 
 **Fase 3, adaptadores**
 
-- [ ] 5. Adaptador SQLite por agregado, com o `CatalogoSqlite` composto e `registrar_consulta` em passos
-- [ ] 6. Adaptador GitHub em pacote
+- [ ] 6. `adaptadores/sqlite/` por agregado, com `database.py`, `mappers.py`, o `CatalogoSqlite` composto e `registrar_consulta` em passos
+- [ ] 7. `adaptadores/github/` com `client.py`, `queries.py`, `mappers.py` e um módulo por adaptador
+- [ ] 8. `adaptadores/documentos/` e `adaptadores/sistema/`; `modelos.py` → `provedores.py`; `local.py` → `embedder_local.py`
 
 **Fase 4, aplicação**
 
-- [ ] 7. Acoplamento pequeno: `acesso.conversa_da_pessoa` e `colecoes.py`
-- [ ] 8. `recuperacao.py`, `saida.py` e `estrategia.py` saem do `simples`; contrato do multiagente com o teste de quebra
-- [ ] 9. `Responder` em passos; `registro_consulta.py`; o aviso do ramo para `ramos.py`
-- [ ] 10. `EstrategiaMultiagente.__call__` em passos
-- [ ] 11. Camada prata em `aplicacao/ativos/`
-- [ ] 12. Documentos em `aplicacao/documentos/`; `Ingerir.__call__` em passos
+- [ ] 9. Aplicação em contextos, só movendo (`git mv` e imports por script); contratos de ordem da aplicação e da interface atualizados, com os testes de quebra; `test_contextos_espelhados`
+- [ ] 10. Acoplamento pequeno: `acesso.conversa_da_pessoa` e `ingestao/colecoes.py`; `perfil.py` → `perfil/parametros.py`
+- [ ] 11. `resposta/recuperacao.py`, `saida.py` e `estrategia.py` saem do `simples`; contrato do multiagente com o teste de quebra
+- [ ] 12. `Responder` em passos; `registro_consulta.py`; o aviso do ramo para `resposta/ramos.py`
+- [ ] 13. Fluxo multiagente em passos; `multiagente/prompts/` com um módulo por papel
+- [ ] 14. `ingestao/ativos/` em pacote; `Ingerir.__call__` em passos
+- [ ] 15. `gestao/documentos/` em pacote
 
 **Fase 5, composição**
 
-- [ ] 13. `composicao/` em pacote; `montar_app` em montagens por área
+- [ ] 16. `composicao/` em pacote; `montar_app` em montagens por área
 
-**Fase 6, borda**
+**Fase 6, interface**
 
-- [ ] 14. `app/rotulos.py` sai de `tabelas.py`; `painel_ingestao` em funções
+- [ ] 17. `app/components/` (de `interface.py`), `app/formatters/` (de `tabelas.py`) e `app/utils.py`; `painel_ingestao` em funções
 
 **Fase 7, fechamento**
 
-- [ ] 15. Dependências: `pandas` e `altair` declaradas, o que estiver sem uso sai, `uv.lock` atualizado e importação das bibliotecas críticas conferida
-- [ ] 16. Relatório final (depois, decisão de cada ponto, exceções permanentes), regras em `visao-geral.md`, `references/arquitetura.md` da skill e `grep` final dos caminhos antigos
+- [ ] 18. Testes de domínio e de aplicação nas pastas dos contextos, só com `git mv`
+- [ ] 19. Dependências: `pandas` e `altair` declaradas, o que estiver sem uso sai, `uv.lock` atualizado e importação das bibliotecas críticas conferida
+- [ ] 20. Relatório final (depois, decisão de cada ponto, exceções permanentes), regras e diagrama em `visao-geral.md`, `references/arquitetura.md` da skill e `grep` final dos caminhos antigos
 
 ## Verificação
 
@@ -391,7 +630,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 - A entrega mexe em quase todos os arquivos. Rodar sem outra branch aberta.
 - Roadmap de 2026-10-30 (segundo): vinha depois da rodada e das métricas, para o commit avaliado não mudar no meio e para não conflitar com as SPEC-031, 012 e 011. A ordem era dinâmica: se o golden atrasasse, ela podia subir para antes da SPEC-004. O limite passou de 300 para cerca de 400 linhas.
-- **`/plano` de 2026-11-01:** antecipada pelo humano para antes da SPEC-004, com a dependência da SPEC-011 dispensada. Como não muda comportamento, a rodada roda sobre o código revisado. O humano liberou mudar o plano para refletir a arquitetura nova e pediu um plano mais completo que o padrão: regras de projeto, ordem de execução, estrutura esperada, testes que preservam a arquitetura e documentação ao longo da execução.
-- A nota antiga "se passar de dez critérios, dividir em duas" foi trocada por fases numa spec só, com corte no fim de qualquer fase (aprovado pelo humano em 2026-11-01).
+- **`/plano` de 2026-11-01:** antecipada pelo humano para antes da SPEC-004, com a dependência da SPEC-011 dispensada. Como não muda comportamento, a rodada roda sobre o código revisado. O humano liberou mudar o plano para refletir a arquitetura nova e pediu, em duas rodadas, um plano mais completo que o padrão: regras de projeto, ordem de execução, estrutura esperada, testes que preservam a arquitetura, documentação ao longo da execução, arquivos transformados em pastas, nomes técnicos em inglês e uma arquitetura interpretável.
+- A nota antiga "se passar de dez critérios, dividir em duas" foi trocada por fases numa spec só, com corte no fim de qualquer fase.
 - Na ordem de corte, o mínimo são as Fases 0 a 3; depois, a Fase 5 (composição) vem antes da 4.
-- Sugestões, fora do escopo: espelhar `src/` em `tests/`; a versão do `pyproject.toml` (`0.1.0`) não acompanha as tags (`v0.2.0`).
+- Sugestão, fora do escopo: a versão do `pyproject.toml` (`0.1.0`) não acompanha as tags (`v0.2.0`).

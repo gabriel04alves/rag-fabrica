@@ -4,7 +4,13 @@
 
 ## Agora
 
-- **SPEC-034** (revisão da arquitetura): **aprovada** em 2026-11-01, em [`ativas/`](../specs/ativas/034-revisao-arquitetura.md), branch `refactor/034-revisao-arquitetura`. Antecipada pelo humano para antes da SPEC-004, com a dependência da SPEC-011 dispensada, e ampliada no `/plano`: 13 regras de projeto (tamanho de módulo, classe e função, responsabilidade, privado, `__init__` que só reexporta, portas estreitas, README por pacote), testes de arquitetura com catraca em `tests/arquitetura/`, cinco contratos novos do import-linter e 16 tarefas em 8 fases (guardas, domínio, portas, adaptadores, aplicação, composição, borda, fechamento), com corte possível no fim de cada fase. Cerca de 9 h; o mínimo útil são as Fases 0 a 3. Sem mudança de comportamento, de prompt nem de hash.
+- **SPEC-034** (revisão da arquitetura): **aprovada** em 2026-11-01, em [`ativas/`](../specs/ativas/034-revisao-arquitetura.md), branch `refactor/034-revisao-arquitetura`, [PR #53](https://github.com/gabriel04alves/rag-fabrica/pull/53) em rascunho. Antecipada pelo humano para antes da SPEC-004, com a dependência da SPEC-011 dispensada. O plano passou por quatro versões no `/plano`; a aprovada é uma arquitetura interpretável pela árvore, sem mudança de comportamento:
+  - estrutura híbrida: as camadas ficam com os nomes de hoje (Ports & Adapters, ADR-0005), e dentro delas entram os padrões em inglês (`database`, `client`, `queries`, `mappers`, `settings`, `factories`, `components`, `formatters`, `utils` com escopo);
+  - os mesmos seis contextos no domínio e na aplicação (`ingestao`, `resposta`, `chat`, `gestao`, `contas`, `perfil`), com a ordem conferida por contrato;
+  - 13 arquivos viram pastas;
+  - 17 regras (R1 a R17), conferidas por `tests/arquitetura/` com catraca e por contratos novos do import-linter;
+  - documentação no mesmo commit de cada tarefa;
+  - 20 tarefas em 8 fases, cerca de 12 h; o humano decide o corte no fim de cada fase, e o mínimo útil são as Fases 0 a 3.
 
 - **Guia de conceitos (2026-10-31):** o guia de consolidação trazido pelo Gabriel virou [`conceitos.md`](conceitos.md), nível 0 da hierarquia de verdade para conceitos do TCC. Disseminado em `AGENTS.md` (seção "Conceitos do TCC"), `docs/README.md`, skill `tcc-rag-fabrica` (todas as referências: correspondência KAM → KM corrigida, "instrumenta" no lugar de "implementa", classes pelo nome, condições da avaliação), glossário e pendências (seção nova com os itens **[ABERTO]**). A conferência do resto do projeto é a [SPEC-052](../specs/backlog/052-revisao-consistencia-conceitos.md), em Rascunho no backlog; nenhum ADR, requisito ou spec além dela foi editado. Commit próprio na branch `feat/049-capacidade-ingestao`, por decisão do Gabriel.
 
@@ -183,4 +189,4 @@
 | 2026-10-31 | SPEC-049 planejada e aprovada; absorveu a SPEC-047 (Parte B) e foi antecipada antes da 048 por pedido do humano |
 | 2026-11-01 | SPEC-049 concluída: verificada e revisada duas vezes, com as tarefas 23 e 24 da revisão |
 | 2026-11-01 | SPEC-051 concluída, no mesmo PR da 049 |
-| 2026-11-01 | SPEC-034 (revisão da arquitetura) antecipada, planejada em fases e aprovada |
+| 2026-11-01 | SPEC-034 (revisão da arquitetura) antecipada, planejada em fases, com contextos e estrutura híbrida, e aprovada |
