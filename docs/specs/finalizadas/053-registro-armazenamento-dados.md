@@ -1,6 +1,6 @@
 # SPEC-053: Registro do armazenamento de dados
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-11-02)
 - **Tipo:** docs
 - **Requisitos:** RNF07, RNF04, RNF05, RF18; toca RF03, RF15, RF16 e RF19 (entrega só de documentação)
 - **CBBs (KM):** —; objetivo: descrever a instanciação (onde cada dado vive, para que serve e quem o usa) para a operação no servidor e para o Cap. 4

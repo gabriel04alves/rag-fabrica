@@ -4,7 +4,7 @@
 
 ## Agora
 
-- **SPEC-053, tarefas concluídas (2026-11-02):** `docs/arquitetura/dados.md` registra cada armazenamento (camada bruta, camada prata, Chroma com o chunk e os metadados, as 19 tabelas do SQLite, modelos, logs, `.env`), os dados sensíveis e o ciclo de vida, com o diagrama do fluxo. `visao-geral.md` ganhou o resumo com link; `capacidade.md`, `operacao-servidor.md` e `docs/README.md` apontam para lá. A conferência contra o código não acusa falta, e o `grep` de termos não acha violação. Divergências anotadas na spec, sem correção: `agenda_sincronizacao.alterada_por` guarda e-mail; remover um repositório não apaga o clone; a reindexação deixa as collections do embedder anterior. A verificação de `7587613` falhou só no critério 3 (faltava "Para quê" na camada prata, nos pesos e nos logs); a tarefa 7 corrigiu. Próximo passo: `/verificar` de novo.
+- **SPEC-053 concluída (2026-11-02):** spec em `finalizadas/`, PR #55 pronto para revisão. `docs/arquitetura/dados.md` registra cada armazenamento, o chunk com os metadados, os dados sensíveis e o ciclo de vida, conferido contra o código. Verificada em `9137c81` (a primeira rodada falhou no critério 3, corrigido na tarefa 7) e revisada uma vez. Abertas, em `pendencias.md`: retenção dos dados pessoais, `dados.md` e a avaliação, e três divergências do código.
 
 - **SPEC-034 concluída (2026-11-02):** spec em `finalizadas/`, PR #53 pronto para revisão. Verificada em `5b80bf1` e revisada duas vezes (a segunda sem ajuste). Abertas: ADR-0032 para aceite e as pendências "Números da arquitetura no texto" e "SPEC-034 antes da rodada".
 
@@ -220,7 +220,7 @@
 
 ## Próximo passo
 
-`/pr` do roadmap de 2026-11-02 (branch `docs/roadmap-2026-11-02`), depois `/merge`. A SPEC-053 (registro do armazenamento de dados, Docs, sem dependências) já pode entrar com `/plano 053` numa sessão com pouca máquina; ela não está no caminho crítico. O PR #53 (SPEC-034) já está na `dev`. Continua valendo o que segue: um `/roadmap` para pôr a SPEC-034 antes da rodada (pendência "SPEC-034 antes da rodada") e escolher entre a SPEC-048 (polimento) e a SPEC-052 (consistência dos conceitos), e então o golden (SPEC-004). A tag do commit avaliado vem depois deste merge. Seguem com o humano: o aceite do ADR-0032, as sugestões R4, R6 e R7 de `capacidade.md` e o defeito do verificador com JSON inválido.
+`/merge` do PR #55 (SPEC-053) depois da revisão. Em seguida, um `/roadmap` para pôr a SPEC-034 antes da rodada (pendência "SPEC-034 antes da rodada") e escolher entre a SPEC-048 (polimento) e a SPEC-052 (consistência dos conceitos), e então o golden (SPEC-004). A tag do commit avaliado vem depois. Seguem com o humano: o aceite do ADR-0032, as sugestões R4, R6 e R7 de `capacidade.md`, o defeito do verificador com JSON inválido e as três pendências novas da SPEC-053.
 
 ## Prazos conhecidos
 
@@ -356,3 +356,4 @@
 | 2026-11-01 | SPEC-034: tarefas 1 a 20 concluídas; próxima etapa `/verificar` |
 | 2026-11-02 | SPEC-034 concluída: núcleo em seis contextos, regras R1 a R17 conferidas por 16 contratos e 15 guardas, catraca vazia, ADR-0032 Proposto (PR #53) |
 | 2026-11-02 | Roadmap revisado: Postgres e armazenamento de objetos avaliados e deixados como trabalhos futuros; SPEC-053 (registro do armazenamento de dados) no backlog |
+| 2026-11-02 | SPEC-053 concluída: `docs/arquitetura/dados.md` registra onde cada dado vive, para que serve e quem o usa (PR #55) |
