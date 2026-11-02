@@ -4,6 +4,8 @@
 
 ## Agora
 
+- **SPEC-034, tarefa 23 concluída (2026-11-02):** a verificação de `5d03c50` falhou só na documentação (`visao-geral.md:99` citava `app/utils.py`, removido na tarefa 22). A linha foi corrigida, e o `grep` nos documentos vivos não acha mais o caminho. Próximo passo: `/verificar` e `/revisar` de novo.
+
 - **SPEC-034, ajustes do `/revisar` concluídos (2026-11-02), tarefas 21 e 22:** a revisão
   acadêmica (commit `6b88ced`) abriu duas pendências: os números da arquitetura no Cap. 4 e a
   SPEC-034 antes da rodada no roadmap e na skill, esta para o próximo `/roadmap`. Também pediu
@@ -214,7 +216,7 @@
 
 ## Próximo passo
 
-`/verificar` da SPEC-034 (tarefas 21 e 22, dos ajustes do `/revisar`) e depois `/revisar` de novo. O passo manual pelo Compose já passou e não depende das tarefas novas. A tarefa 22 só mexe em funções de texto da interface; um olhar rápido na página Repositórios e na barra lateral do chat basta. Depois do merge, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). O próximo `/roadmap` resolve a pendência "SPEC-034 antes da rodada". Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
+`/verificar` da SPEC-034 (tarefas 21 a 23: os ajustes do `/revisar` e a correção da verificação) e depois `/revisar` de novo. O passo manual pelo Compose já passou e não depende das tarefas novas. A tarefa 22 só mexe em funções de texto da interface; um olhar rápido na página Repositórios e na barra lateral do chat basta. Depois do merge, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). O próximo `/roadmap` resolve a pendência "SPEC-034 antes da rodada". Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
 
 ## Prazos conhecidos
 
