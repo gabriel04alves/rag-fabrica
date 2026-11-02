@@ -214,3 +214,29 @@ O detalhe das colunas está nas migrações e na seção "Camadas de dados" de [
 | Usuário pseudônimo | `consultas`, `conversas`, `feedback` | HMAC-SHA256 com o sal do `.env` (`adaptadores/sistema/pseudonimo.py`) |
 | Segredo em código, issue ou documento | Clone, `.discussoes.json` e original do documento, como vieram | Mascarado na camada prata, antes do embedding; nunca no índice nem na resposta (RF18) |
 | Chaves e token | `.env` | Só `composicao/settings.py` lê (RNF05) |
+
+## Ciclo de vida
+
+O que cada operação do worker apaga ou mantém. Todas rodam como job da fila (RF02) ou pela CLI do worker.
+
+| Operação | Camada bruta | Índice | SQLite |
+| --- | --- | --- | --- |
+| Primeira ingestão | Clona e coleta issues, PRs e autores | Cria a collection | Grava `repositorios` e `repositorios_ramos` |
+| Sincronização (job `ingestao`, manual ou pela agenda) | `fetch` no clone; mescla o que mudou no `.discussoes.json`; acrescenta SHAs novos ao `.autores.json` | Aplica só a diferença: acrescenta, substitui e apaga pelo id do chunk. O que só estava em ramo que saiu do conjunto sai (expurgo, [ADR-0027](../adr/0027-ramos-principais-e-em-andamento.md)). Se a collection não existe, é criada | Atualiza SHA, ramos, contagens e data |
+| Reprocessamento (`ingerir --reprocessar`) | Só lê, sem o GitHub | Refaz a collection inteira (`substituir`) | Idem |
+| Reindexação (`rag-worker reindexar`) | Só lê | Grava as collections do embedder novo para cada repositório e documento. As do embedder anterior **ficam** (SPEC-033) e ocupam disco até uma remoção manual | Atualiza `colecao` em `repositorios` e `documentos` |
+| Remoção de repositório (job `remocao`) | **Fica** no disco; a limpeza é manual | Apaga a collection | A linha de `repositorios` fica, sem SHA, collection nem data, porque o `inventario` aponta para ela; saem `repositorios_ramos` e `projeto_repositorios`. `consultas` e `mensagens` antigas ficam |
+| Envio de nova versão de documento | O app grava o original da versão; os anteriores ficam | O worker troca os chunks do documento | Linha nova em `documentos_versoes`; `documentos.versao` sobe |
+| Remoção de documento (job `remocao_documento`) | Apaga o original e as partes de **todas** as versões | Apaga os chunks do documento | Apaga `documentos` e, em cascata, `documentos_versoes` e `documentos_projetos` |
+| Expurgo de ramos | Fica no clone (o histórico é do git) | Sai na próxima sincronização, como na linha acima | `repositorios_ramos.no_indice` vira 0 |
+
+Nada apaga `consultas`, `consultas_etapas`, `feedback`, `conversas` nem `mensagens`: o registro é a base da avaliação e do painel (RNF03, RF19). `perfis` também não se apaga, por gatilho.
+
+## Manter este documento
+
+Ao criar uma migração, um metadado de chunk ou um arquivo novo no volume, atualize este documento. A conferência da SPEC-053 diz o que falta:
+
+```sh
+for t in $(grep -hoP "CREATE TABLE \K\w+" src/rag_fabrica/adaptadores/sqlite/migracoes/*.sql | grep -v _nova | sort -u); do grep -q "\`$t\`" docs/arquitetura/dados.md || echo "falta tabela $t"; done
+for m in $(sed -n '/^def _metadados/,/return metadados/p' src/rag_fabrica/adaptadores/chroma.py | grep -oP '"\K[a-z_]+(?=")' | sort -u); do grep -q "\`$m\`" docs/arquitetura/dados.md || echo "falta metadado $m"; done
+```
