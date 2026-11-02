@@ -721,3 +721,371 @@ Diff dos testes existentes: só acréscimo de três testes de quebra em
 `test_fronteiras.py`. Guardas novas detectaram também seis infrações sintéticas
 sem alterar src; a catraca recusou exceções resolvidas. Sem exceções removidas.
 Nenhuma fase posterior foi iniciada. O humano decide se segue ou corta.
+
+## Depois da Fase 1 — domínio (2026-11-01)
+
+Fonte: tarefas 3 e 4, após `178a924` (movimentos) e `c95153f` (divisão).
+A medição abaixo inclui o pacote dos agentes, antes do commit da tarefa 4.
+
+| Medida | Depois da Fase 0 | Depois da Fase 1 |
+| --- | --- | --- |
+| Linhas em src | 14.511 | 15.000 |
+| Módulos / classes / funções | 96 / 237 / 790 | 120 / 237 / 790 |
+| Módulos / classes / funções acima do teto | 6 / 2 / 6 | 5 / 2 / 6 |
+| Pastas acima de 12 módulos sem __init__ | 2 | 1 |
+| Imports internos diretos | 303 | 376 |
+| Componentes cíclicas | 1 | 0 |
+| Contratos mantidos | 12 | 14 |
+| Contextos físicos no domínio | 0 | 6 |
+| Módulos sem docstring / pacotes sem README | 0 / 0 | 0 / 0 |
+
+A contagem de classes e funções permaneceu igual. As linhas adicionais são
+imports, docstrings e reexportações dos novos módulos e pacotes. Os imports
+internos cresceram com a divisão dos agregados e suas APIs; as dependências
+entre contextos seguem a ordem aprovada, sem exceções no contrato.
+
+### Decisões e correspondência dos arquivos
+
+| Origem | Destino / decisão |
+| --- | --- |
+| Entidades centrais planas | `ingestao/repositorio.py`, `captura.py`, `fontes.py`, `ativo.py`, `chunk.py`; `resposta/trecho.py`, `resposta.py`, `consulta.py` |
+| Projetos, jobs e progresso juntos | `gestao/projetos.py`, `jobs.py`, `progresso.py`, `situacao.py` e `estado.py` |
+| Perfil e mapa juntos | `perfil/parametros.py` e `perfil/modelos.py` |
+| Agentes juntos | `resposta/agentes/`: `papeis.py`, `leitura.py`, `plano.py`, `veredito.py`, `etapa.py`, `marcas.py` |
+| Demais módulos planos do domínio | Movidos com `git mv` para os seis contextos; `taxonomia.py` permanece na raiz |
+| API pública | Reexportações de `rag_fabrica.dominio` preservam o conjunto anterior, retirando apenas duplicatas; cada contexto tem sua API |
+| Auxiliares compartilhados dos agentes | `leitura.ler_json` e `leitura.especialista` perdem somente o prefixo privado, conforme R8 |
+| Ciclos antigos | Tipos `Ramo` e `Etapa` importados diretamente nos módulos que os usam; sem TYPE_CHECKING |
+
+**Ajuste aprovado por Gabriel:** a árvore original punha os tipos do painel
+junto de `ProgressoIngestao`. Isso criaria `jobs ↔ progresso`, porque o job
+contém progresso e a situação contém jobs. O humano escolheu criar
+`gestao/situacao.py` para `JobEmExecucao` e `SituacaoDaIngestao`.
+A direção final é `situacao` → `jobs` → `progresso`; `estado` também lê `jobs`.
+A pendência foi fechada, e a árvore da spec acompanha a decisão.
+
+O contrato `acyclic_siblings` confere recursivamente `dominio`, `portas`,
+`aplicacao`, `adaptadores` e `app`. O contrato `layers`, com o domínio como
+container, confere `gestao` → `chat | perfil | contas` → `resposta` →
+`ingestao` → `taxonomia`. Cada contrato ganhou um teste de quebra:
+cinco locais para ciclos e seis violações de ordem ou independência.
+A aplicação só ganha os contextos e o espelho dos testes nas tarefas futuras.
+
+### Catraca depois da Fase 1
+
+Cinco exceções retiradas, todas na tarefa 3:
+
+- `modulos:dominio/modelos.py`;
+- `pastas:dominio`;
+- `all:dominio/__init__.py`;
+- `type_checking:dominio/modelos.py`;
+- `nomes:dominio/modelos.py`.
+
+A tarefa 4 não remove outras exceções: o módulo dos agentes já cabia nos
+limites e foi dividido por responsabilidade. Nenhuma exceção foi acrescentada.
+Continuam as previstas para portas, adaptadores, aplicação, composição e
+interface; a lista completa é `tests/arquitetura/catraca.py`.
+
+### Saída integral depois da Fase 1
+
+## Medição da arquitetura (SPEC-034)
+
+Total: 15000 linhas em 120 módulos; 237 classes; 790 funções e métodos.
+
+### Linhas por módulo
+
+| Módulo (relativo a src/rag_fabrica) | Linhas |
+| --- | --- |
+| __init__.py | 1 |
+| adaptadores/__init__.py | 1 |
+| adaptadores/chroma.py | 214 |
+| adaptadores/documentos.py | 161 |
+| adaptadores/gemini.py | 157 |
+| adaptadores/git.py | 231 |
+| adaptadores/github.py | 398 |
+| adaptadores/local.py | 124 |
+| adaptadores/memoria.py | 23 |
+| adaptadores/modelos.py | 37 |
+| adaptadores/openai_compativel.py | 124 |
+| adaptadores/pseudonimo.py | 23 |
+| adaptadores/relogio.py | 12 |
+| adaptadores/sqlite/__init__.py | 1211 |
+| aplicacao/__init__.py | 1 |
+| aplicacao/acesso.py | 18 |
+| aplicacao/ativos.py | 412 |
+| aplicacao/catalogo.py | 12 |
+| aplicacao/chamadas.py | 214 |
+| aplicacao/chunking.py | 72 |
+| aplicacao/conversas.py | 162 |
+| aplicacao/documentos.py | 336 |
+| aplicacao/execucao.py | 150 |
+| aplicacao/feedback.py | 47 |
+| aplicacao/indexacao_documentos.py | 159 |
+| aplicacao/ingerir.py | 310 |
+| aplicacao/inventario.py | 123 |
+| aplicacao/jobs.py | 118 |
+| aplicacao/levantamento.py | 129 |
+| aplicacao/modelos.py | 93 |
+| aplicacao/multiagente/__init__.py | 1 |
+| aplicacao/multiagente/compositor.py | 102 |
+| aplicacao/multiagente/especialistas.py | 99 |
+| aplicacao/multiagente/ferramentas.py | 103 |
+| aplicacao/multiagente/fluxo.py | 264 |
+| aplicacao/multiagente/orquestrador.py | 44 |
+| aplicacao/multiagente/prompts.py | 332 |
+| aplicacao/multiagente/verificador.py | 126 |
+| aplicacao/painel.py | 98 |
+| aplicacao/perfil.py | 113 |
+| aplicacao/projetos.py | 110 |
+| aplicacao/prompt.py | 165 |
+| aplicacao/ramos.py | 98 |
+| aplicacao/reindexacao.py | 63 |
+| aplicacao/remocao.py | 23 |
+| aplicacao/repositorios.py | 116 |
+| aplicacao/responder.py | 366 |
+| aplicacao/segredos.py | 63 |
+| aplicacao/selecao.py | 115 |
+| aplicacao/simples.py | 392 |
+| aplicacao/sincronizacao.py | 134 |
+| aplicacao/usuarios.py | 109 |
+| app/__init__.py | 1 |
+| app/app_pages/__init__.py | 4 |
+| app/app_pages/chat.py | 324 |
+| app/app_pages/conta.py | 24 |
+| app/app_pages/documento.py | 61 |
+| app/app_pages/documentos.py | 208 |
+| app/app_pages/modelos.py | 68 |
+| app/app_pages/painel.py | 126 |
+| app/app_pages/projetos.py | 213 |
+| app/app_pages/repositorios.py | 354 |
+| app/app_pages/resposta.py | 89 |
+| app/app_pages/sincronizacao.py | 122 |
+| app/app_pages/usuarios.py | 86 |
+| app/copiar.py | 41 |
+| app/depurador.py | 184 |
+| app/interface.py | 235 |
+| app/main.py | 58 |
+| app/servicos.py | 10 |
+| app/servidor.py | 22 |
+| app/sessao.py | 158 |
+| app/tabelas.py | 401 |
+| cli/__init__.py | 1 |
+| cli/worker.py | 173 |
+| composicao.py | 655 |
+| dominio/__init__.py | 187 |
+| dominio/chat/__init__.py | 23 |
+| dominio/chat/conversa.py | 51 |
+| dominio/chat/feedback.py | 29 |
+| dominio/contas/__init__.py | 39 |
+| dominio/contas/acesso.py | 86 |
+| dominio/contas/consentimento.py | 25 |
+| dominio/gestao/__init__.py | 63 |
+| dominio/gestao/estado.py | 26 |
+| dominio/gestao/jobs.py | 76 |
+| dominio/gestao/painel.py | 49 |
+| dominio/gestao/progresso.py | 61 |
+| dominio/gestao/projetos.py | 49 |
+| dominio/gestao/sincronizacao.py | 37 |
+| dominio/gestao/situacao.py | 29 |
+| dominio/ingestao/__init__.py | 117 |
+| dominio/ingestao/ativo.py | 26 |
+| dominio/ingestao/autoria.py | 77 |
+| dominio/ingestao/captura.py | 94 |
+| dominio/ingestao/chunk.py | 127 |
+| dominio/ingestao/diferenca.py | 69 |
+| dominio/ingestao/documentos.py | 93 |
+| dominio/ingestao/fontes.py | 117 |
+| dominio/ingestao/inventario.py | 194 |
+| dominio/ingestao/repositorio.py | 24 |
+| dominio/perfil/__init__.py | 21 |
+| dominio/perfil/modelos.py | 74 |
+| dominio/perfil/parametros.py | 51 |
+| dominio/resposta/__init__.py | 89 |
+| dominio/resposta/agentes/__init__.py | 51 |
+| dominio/resposta/agentes/etapa.py | 31 |
+| dominio/resposta/agentes/leitura.py | 22 |
+| dominio/resposta/agentes/marcas.py | 14 |
+| dominio/resposta/agentes/papeis.py | 70 |
+| dominio/resposta/agentes/plano.py | 65 |
+| dominio/resposta/agentes/veredito.py | 63 |
+| dominio/resposta/consulta.py | 45 |
+| dominio/resposta/depuracao.py | 33 |
+| dominio/resposta/diagramas.py | 92 |
+| dominio/resposta/ramos.py | 112 |
+| dominio/resposta/resposta.py | 35 |
+| dominio/resposta/trecho.py | 14 |
+| dominio/taxonomia.py | 15 |
+| portas/__init__.py | 608 |
+
+### Módulos acima de 400 linhas
+
+| Módulo | Linhas |
+| --- | --- |
+| adaptadores/sqlite/__init__.py | 1211 |
+| aplicacao/ativos.py | 412 |
+| app/tabelas.py | 401 |
+| composicao.py | 655 |
+| portas/__init__.py | 608 |
+
+### Classes e funções acima do teto
+
+| Arquivo | Tipo | Símbolo | Início | Linhas | Teto |
+| --- | --- | --- | --- | --- | --- |
+| adaptadores/sqlite/__init__.py | classe | CatalogoSqlite | 128 | 373 | 200 |
+| adaptadores/sqlite/__init__.py | função | CatalogoSqlite.registrar_consulta | 228 | 95 | 60 |
+| aplicacao/ingerir.py | função | Ingerir.__call__ | 118 | 66 | 60 |
+| aplicacao/multiagente/fluxo.py | função | EstrategiaMultiagente.__call__ | 78 | 131 | 60 |
+| aplicacao/responder.py | classe | Responder | 87 | 256 | 200 |
+| aplicacao/responder.py | função | Responder.__call__ | 116 | 105 | 60 |
+| app/app_pages/repositorios.py | função | painel_ingestao | 75 | 72 | 60 |
+| composicao.py | função | montar_app | 565 | 91 | 60 |
+
+### Módulos imediatos por pasta (sem __init__)
+
+| Pasta | Módulos | Acima de 12 |
+| --- | --- | --- |
+| . | 1 | não |
+| adaptadores | 11 | não |
+| aplicacao | 29 | sim |
+| aplicacao/multiagente | 7 | não |
+| app | 8 | não |
+| app/app_pages | 11 | não |
+| cli | 1 | não |
+| dominio | 1 | não |
+| dominio/chat | 2 | não |
+| dominio/contas | 2 | não |
+| dominio/gestao | 7 | não |
+| dominio/ingestao | 9 | não |
+| dominio/perfil | 2 | não |
+| dominio/resposta | 6 | não |
+| dominio/resposta/agentes | 6 | não |
+
+### Importações entre camadas
+
+| Origem | Destino | Arestas diretas |
+| --- | --- | --- |
+| adaptadores | dominio | 8 |
+| adaptadores | portas | 3 |
+| aplicacao | dominio | 56 |
+| aplicacao | portas | 27 |
+| app | aplicacao | 2 |
+| app | composicao | 6 |
+| app | dominio | 20 |
+| cli | composicao | 1 |
+| cli | dominio | 1 |
+| composicao | adaptadores | 12 |
+| composicao | aplicacao | 21 |
+| composicao | dominio | 2 |
+| composicao | portas | 1 |
+| portas | dominio | 2 |
+
+### Importações entre contextos físicos
+
+| Origem | Destino | Arestas diretas |
+| --- | --- | --- |
+| adaptadores | dominio.(raiz sem contexto) | 8 |
+| adaptadores | portas | 3 |
+| aplicacao.(raiz sem contexto) | aplicacao.multiagente | 2 |
+| aplicacao.(raiz sem contexto) | dominio.(raiz sem contexto) | 26 |
+| aplicacao.(raiz sem contexto) | dominio.contas | 1 |
+| aplicacao.(raiz sem contexto) | dominio.ingestao | 2 |
+| aplicacao.(raiz sem contexto) | dominio.resposta | 10 |
+| aplicacao.(raiz sem contexto) | portas | 22 |
+| aplicacao.multiagente | aplicacao.(raiz sem contexto) | 11 |
+| aplicacao.multiagente | dominio.(raiz sem contexto) | 7 |
+| aplicacao.multiagente | dominio.ingestao | 1 |
+| aplicacao.multiagente | dominio.resposta | 9 |
+| aplicacao.multiagente | portas | 5 |
+| app | aplicacao.(raiz sem contexto) | 2 |
+| app | composicao | 6 |
+| app | dominio.(raiz sem contexto) | 13 |
+| app | dominio.contas | 2 |
+| app | dominio.perfil | 1 |
+| app | dominio.resposta | 4 |
+| cli | composicao | 1 |
+| cli | dominio.(raiz sem contexto) | 1 |
+| composicao | adaptadores | 12 |
+| composicao | aplicacao.(raiz sem contexto) | 21 |
+| composicao | dominio.(raiz sem contexto) | 1 |
+| composicao | dominio.resposta | 1 |
+| composicao | portas | 1 |
+| dominio.(raiz sem contexto) | dominio.chat | 4 |
+| dominio.(raiz sem contexto) | dominio.contas | 3 |
+| dominio.(raiz sem contexto) | dominio.gestao | 14 |
+| dominio.(raiz sem contexto) | dominio.ingestao | 17 |
+| dominio.(raiz sem contexto) | dominio.perfil | 4 |
+| dominio.(raiz sem contexto) | dominio.resposta | 11 |
+| dominio.chat | dominio.ingestao | 1 |
+| dominio.chat | dominio.resposta | 1 |
+| dominio.gestao | dominio.(raiz sem contexto) | 1 |
+| dominio.gestao | dominio.chat | 1 |
+| dominio.gestao | dominio.contas | 1 |
+| dominio.gestao | dominio.ingestao | 3 |
+| dominio.gestao | dominio.resposta | 1 |
+| dominio.ingestao | dominio.(raiz sem contexto) | 4 |
+| dominio.perfil | dominio.resposta | 1 |
+| dominio.resposta | dominio.ingestao | 3 |
+| portas | dominio.(raiz sem contexto) | 1 |
+| portas | dominio.resposta | 1 |
+
+### Ciclos (componentes fortemente conexas)
+
+| Módulos |
+| --- |
+
+### Arestas dentro dos ciclos
+
+| Origem | Destino |
+| --- | --- |
+
+Grafo: 120 módulos, 376 imports internos diretos; 0 componentes cíclicas.
+
+### Dependências declaradas
+
+| Grupo | Declaração |
+| --- | --- |
+| produção | chromadb>=1.5.9 |
+| produção | google-genai>=2.31.0 |
+| produção | pypdf>=6.21.1 |
+| produção | python-dotenv>=1.2.4 |
+| produção | sentence-transformers>=6.2 |
+| produção | torch>=2.14 |
+| produção | torchvision>=0.29 |
+| produção | streamlit[auth]>=1.59 |
+| dev | import-linter>=2.15 |
+| dev | pytest>=9.1.1 |
+
+### Raízes externas importadas em src
+
+| Import |
+| --- |
+| altair |
+| chromadb |
+| dotenv |
+| google |
+| pandas |
+| pypdf |
+| sentence_transformers |
+| streamlit |
+| torch |
+
+### Verificação do fechamento da Fase 1
+
+```text
+uv run pytest tests/arquitetura -v
+14 passed in 1.51s
+uv run pytest -q
+1512 passed, 4 deselected, 5 warnings in 79.34s (0:01:19)
+uv run lint-imports
+Contracts: 14 kept, 0 broken.
+```
+
+Os testes existentes mudaram apenas de caminho de import (36 arquivos).
+Dois testes novos de contrato, parametrizados em 11 casos, preservam ciclos
+e ordem. Nenhuma asserção existente mudou. A tarefa 4 não alterou testes.
+Auditoria de AST confirmou as 162 definições e constantes e a API raiz,
+salvo o prefixo dos dois auxiliares compartilhados. Tipos `Ramo` e `Etapa`
+resolvem sem TYPE_CHECKING. Hashes conferidos pela suíte sem alteração.
+`git diff --check` sem saída. Nenhuma dependência nova.
+
+Fim da Fase 1: o humano decide se segue ou corta.

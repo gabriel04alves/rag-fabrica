@@ -203,7 +203,7 @@ flowchart TB
 
 | Peça | Módulo | O que faz |
 | --- | --- | --- |
-| Domínio | `dominio/resposta/agentes.py` | Papéis, especialidades (papel → tipos de fonte), esforço por papel, `Plano` e `Veredito` com leitura tolerante do JSON, `Etapa`, `ModoResposta`, `Estilo` e a contagem das marcas `[geral]` |
+| Domínio | `dominio/resposta/agentes/` | Papéis, especialidades (papel → tipos de fonte), esforço por papel, `Plano` e `Veredito` com leitura tolerante do JSON, `Etapa`, `ModoResposta`, `Estilo` e a contagem das marcas `[geral]` |
 | Chamadas | `aplicacao/chamadas.py` | Cada chamada ao LLM vira uma etapa (papel, esforço, modelo, situação, tokens, latência); com teto, a vaga é reservada sob trava, também entre threads. Com uma cadeia, `ProvedorIndisponivel` passa ao próximo modelo, e a tentativa que caiu fica como etapa `sobrecarga`, com vaga no teto; sem fallback (modo avaliação), só o primeiro responde e a sobrecarga propaga (SPEC-042, ADR-0028) |
 | Ferramentas | `multiagente/ferramentas.py` | Busca por classe com `IndiceVetorial.buscar(..., tipos=...)`, k vagas por especialista; mapa e linha do tempo inteiros por `por_tipo`, como contexto, fora da evidência; numeração global sem repetir chunk (`Fontes`) |
 | Papéis | `orquestrador.py`, `especialistas.py`, `compositor.py`, `verificador.py`, `prompts.py` | O plano escolhe agentes, subperguntas, `mapa`, `historico` e `risco`, sem repositório; especialistas em paralelo com `concurrent.futures`; compositor com as partes prontas como saída quando o teto acaba; verificador com uma revalidação |

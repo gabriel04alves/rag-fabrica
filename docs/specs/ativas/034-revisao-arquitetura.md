@@ -61,7 +61,7 @@ Agrupados pela fase que os fecha.
 
 **Fase 1, domínio**
 
-- [ ] O domínio fica organizado nos seis contextos e no `taxonomia.py`, na raiz. Os detalhes:
+- [x] O domínio fica organizado nos seis contextos e no `taxonomia.py`, na raiz. Os detalhes:
   - `modelos.py` (439 linhas) se divide em `repositorio`, `captura`, `fontes`, `ativo` e `chunk` (ingestão) e em `trecho`, `resposta` e `consulta` (resposta);
   - `agentes.py` (241) vira o pacote `resposta/agentes/`;
   - o `Projeto` sai de `jobs.py` para `gestao/projetos.py`;
@@ -583,7 +583,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 **Fase 1, domínio**
 
 - [x] 3. Domínio em contextos: `modelos.py` dividido, `Projeto` fora de `jobs.py`, progresso e estado em módulos próprios, `perfil.py` em `perfil/`, imports por script; contratos `acyclic_siblings` e ordem do domínio, com os testes de quebra; mapa dos contextos em `visao-geral.md`
-- [ ] 4. `dominio/resposta/agentes/` em pacote: papéis, leitura, plano, veredito, etapa e marcas
+- [x] 4. `dominio/resposta/agentes/` em pacote: papéis, leitura, plano, veredito, etapa e marcas
 
 **Fase 2, portas**
 
@@ -819,3 +819,56 @@ anterior mudou. AST das 162 definições e constantes originais do domínio
 idêntico e conjunto da API raiz preservado. Busca de `dominio.modelos` em
 `src` e `tests` sem ocorrências; TYPE_CHECKING ausente no domínio.
 `git diff --check` sem saída; dependências e hashes preservados.
+
+### Tarefa 4 — agentes
+
+- `resposta/agentes.py` virou `resposta/agentes/`: `papeis.py`, `leitura.py`,
+  `plano.py`, `veredito.py`, `etapa.py` e `marcas.py`, com README e API
+  reexportada pelo `__init__.py`. Movimento feito com `git mv` antes da
+  extração; os consumidores mantêm `dominio.resposta.agentes`.
+- `_ler_json` e `_especialista` passaram a `ler_json` e `especialista` em
+  `leitura.py`, pois plano e veredito os compartilham (R8). Apenas o nome
+  muda; corpos, mensagens e ordem das validações preservados.
+- Nenhum teste existente mudou nesta tarefa; nenhuma exceção adicional da
+  catraca precisou sair. As cinco exceções do domínio saíram na tarefa 3.
+- Único ajuste da árvore nesta fase: `gestao/situacao.py`, aprovado pelo
+  humano para evitar `jobs ↔ progresso`. Nenhuma pendência nova de escopo.
+
+### Evidência da tarefa 4 e fechamento da Fase 1
+
+```text
+uv run pytest tests/arquitetura tests/dominio/test_agentes.py tests/test_fronteiras.py -q
+63 passed in 4.96s
+uv run pytest tests/arquitetura -v
+14 passed in 1.51s
+uv run pytest -q
+1512 passed, 4 deselected, 5 warnings in 79.34s (0:01:19)
+uv run lint-imports
+Analyzed 163 files, 634 dependencies.
+Contracts: 14 kept, 0 broken.
+uv run python scripts/medir_arquitetura.py
+Total: 15000 linhas em 120 módulos; 237 classes; 790 funções e métodos.
+Grafo: 120 módulos, 376 imports internos diretos; 0 componentes cíclicas.
+```
+
+Saída integral da medição registrada no relatório, na seção depois da Fase 1.
+`git diff -M HEAD -- tests/` sem saída na tarefa 4. Na fase inteira, 36
+arquivos de testes existentes só mudaram caminhos de import; a catraca perdeu
+cinco exceções e `test_fronteiras.py` recebeu os dois testes de quebra.
+O conteúdo anterior dos testes de fronteira é um prefixo intacto. AST de
+comportamento conferido após normalizar só o caminho do import.
+
+As 162 definições e constantes originais do domínio permanecem iguais,
+normalizando apenas os nomes dos dois auxiliares que perderam o prefixo
+privado. A API raiz mantém o conjunto de nomes. Os tipos de `Ramo` e `Etapa`
+resolvem com `get_type_hints` nas três entidades que antes usavam
+TYPE_CHECKING. Nenhum hash, texto de prompt, SQL, GraphQL, mensagem ou
+construtor mudou, e nenhuma dependência foi adicionada.
+
+Busca dos caminhos antigos sem ocorrências em `src`, `tests` e documentos
+vivos; o relatório e a spec conservam os caminhos nos retratos e no histórico
+das transformações. Apontamentos vivos do termo e do diagrama na memória e
+o exemplo de N3 em AGENTS.md acompanham a árvore atual. `git diff --check`
+sem saída. Nenhum teste pediu mudança fora da lista permitida.
+
+**Fim da Fase 1: o humano decide se segue ou corta.** Tarefa 5 não iniciada.

@@ -4,13 +4,18 @@
 
 ## Agora
 
-- **SPEC-034, tarefa 3:** movimentos em `178a924`, verificados com 1.501
-  testes e 12 contratos. Domínio agora nos seis contextos; divisão das
-  entidades, da gestão e do perfil concluída: 1.512 testes passaram,
-  14 guardas de arquitetura e 14 contratos mantidos; zero ciclos. `situacao.py` aprovado por
-  Gabriel, separado de `progresso.py` para evitar ciclo. Contratos de ciclos
-  e ordem do domínio e seus testes de quebra acrescentados. A tarefa 4
-  (dividir agentes) segue após verificar e commitar a tarefa 3.
+- **SPEC-034, tarefas 3 e 4 concluídas (2026-11-01), fim da Fase 1:**
+  domínio nos seis contextos, entidades, gestão e perfil divididos e agentes
+  em seis módulos. `gestao/situacao.py` foi escolhido por Gabriel para
+  evitar o ciclo com o progresso; pendência fechada. API raiz preservada,
+  sem ciclos nem TYPE_CHECKING. Contratos de ciclos e ordem do domínio,
+  com dois testes de quebra (11 casos). Cinco exceções do domínio retiradas.
+  Verificação: 1512 passed, 4 deselected, 5 warnings in 79.34s (0:01:19); 14 guardas de arquitetura e
+  14 contratos mantidos. Relatório com o retrato depois da fase, READMEs e
+  apontamentos vivos atualizados. Nenhuma asserção existente, comportamento,
+  hash ou dependência mudou. Movimentos e divisão da tarefa 3 em `178a924`
+  e `c95153f`; tarefa 4 em commit próprio. Próximo passo: o humano decide
+  se segue ou corta; tarefa 5 não iniciada.
 
 - **SPEC-034, tarefa 2 concluída (2026-11-01), fim da Fase 0:** guardas em
   `tests/arquitetura/`, catraca com motivos e limites que não crescem, README
@@ -73,7 +78,7 @@
   - Projeto aberto ou restrito, com `projetos_usuarios` (migração 16) editada só pelo admin. A conferência fica em `IniciarConversa`, `AbrirConversa`, `Perguntar` e `AbrirDocumento`, a cada chamada; o `responder` não mudou (RF19), e um contrato impede o app de importá-lo.
 - **SPEC-019** (diagramas mermaid nas respostas) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/019-mermaid.md). O [PR #29](https://github.com/gabriel04alves/rag-fabrica/pull/29) está pronto para revisão.
   - Verificada em `1b50422` (797 testes, 6 contratos e o passo manual do diagrama no app) e revisada: sem ajuste de código, três pendências novas (nota do diagrama e fidelidade, diagrama no golden e nas métricas, mapa do repositório).
-  - Gatilho fixo por termos de estrutura ou fluxo (`pede_diagrama`), nota didática no conteúdo do prompt (as `INSTRUCOES` não mudam), conferência do diagrama em `dominio/diagramas.py`, citações só fora dos blocos mermaid e `st.mermaid_chart` no chat, com o inválido como código.
+  - Gatilho fixo por termos de estrutura ou fluxo (`pede_diagrama`), nota didática no conteúdo do prompt (as `INSTRUCOES` não mudam), conferência do diagrama em `dominio/resposta/diagramas.py`, citações só fora dos blocos mermaid e `st.mermaid_chart` no chat, com o inválido como código.
 - **SPEC-018** (feedback nas respostas) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/018-feedback.md). O [PR #26](https://github.com/gabriel04alves/rag-fabrica/pull/26) está pronto para revisão.
   - Verificada em `dd4e2d9` (747 testes, 6 contratos e o passo manual de votar, comentar, trocar, desmarcar e reabrir) e revisada duas vezes.
   - Cada resposta do chat, inclusive a abstenção, tem o polegar e um comentário opcional. O voto fica na tabela `feedback` (migração 15), ligado à consulta, com o id pseudônimo; o núcleo confere o dono e mascara o comentário. O termo de consentimento está na versão 2, e todos aceitam de novo.
