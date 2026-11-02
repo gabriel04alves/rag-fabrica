@@ -660,6 +660,10 @@ grep -rn "app/utils" (documentos vivos, src/, tests/)
 
 ## Revisão acadêmica
 
+**Segunda rodada, 2026-11-02, commit `f015c03`.** Conferidos os ajustes da primeira rodada (tarefas 21 a 23). O ADR-0032 está Proposto e no índice, com a linha de aceite em `pendencias.md`; não muda o ADR-0005 nem fala em CBB. A tarefa 22 deixou a catraca vazia, e as duas funções movidas continuam cobertas pelos mesmos testes, só com o import trocado. A tarefa 23 tirou a última menção a `app/utils.py` dos documentos vivos. Os itens 3 a 7 continuam sem ressalva: as tarefas novas não tocam resposta, multiagente, taxonomia, avaliação nem segredos. As duas pendências da primeira rodada (os números da arquitetura no Cap. 4 e a SPEC-034 antes da rodada no roadmap e na skill) continuam abertas, como decidido. Nenhum ponto novo, e nenhum ajuste.
+
+**Primeira rodada:**
+
 **2026-11-02, commit `fca6664`** (a verificação foi em `1fb5ea5`; o commit seguinte só registra a verificação).
 
 **CBBs e objetivo.** A entrega instrumenta o KM A4 (o artefato como ferramenta de KM, mantida e legível), por RNF01 e RNF08. Não avança diretamente nenhum dos objetivos 1 a 6: entra na etapa de projeto e desenvolvimento da DSR, como qualidade do artefato que os objetivos 3 e 4 entregam.
