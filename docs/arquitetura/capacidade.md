@@ -16,6 +16,8 @@
 
 ## Como os dados ficam guardados
 
+Aqui ficam os tamanhos. O que cada armazenamento guarda, quem o usa e se pode ser refeito está em [`dados.md`](dados.md).
+
 | Camada | Onde (Compose) | O que guarda | Tamanho hoje | Cresce com |
 | --- | --- | --- | --- | --- |
 | Bruta (ADR-0009) | volume `dados`, `/dados/bruto/<owner>/<repo>` | Clone com todo o histórico (ADR-0011), sem cópia de trabalho desde a SPEC-049, e JSON de issues, PRs e identidades | Os clones antigos: 369 MB nos 46, com 171 MB de `.git` e cerca de 200 MB de cópia de trabalho que nada lê. Um clone novo do `fabricaWeather` ocupa 17,9 MB, contra 139,8 MB antes. | O histórico do repositório. Os binários commitados também entram. |

@@ -18,7 +18,7 @@ Mapa da pasta `docs/`. Cada pasta tem um papel diferente, e o que muda com frequ
 ## Ordem de leitura para quem chega
 
 1. [`memoria/estado.md`](memoria/estado.md): onde o projeto está agora. Para escrever sobre o TCC, leia também [`memoria/conceitos.md`](memoria/conceitos.md).
-2. [`arquitetura/visao-geral.md`](arquitetura/visao-geral.md): como o sistema se organiza. Depois, conforme o interesse: [`arquitetura/rag-agentico.md`](arquitetura/rag-agentico.md) (o RAG agêntico explicado), [`arquitetura/capacidade.md`](arquitetura/capacidade.md) (armazenamento, memória e custo) e [`processo/operacao-servidor.md`](processo/operacao-servidor.md) (subir e operar no servidor).
+2. [`arquitetura/visao-geral.md`](arquitetura/visao-geral.md): como o sistema se organiza. Depois, conforme o interesse: [`arquitetura/rag-agentico.md`](arquitetura/rag-agentico.md) (o RAG agêntico explicado), [`arquitetura/dados.md`](arquitetura/dados.md) (onde cada dado fica, para que serve e quem o usa), [`arquitetura/capacidade.md`](arquitetura/capacidade.md) (tamanho, memória e custo) e [`processo/operacao-servidor.md`](processo/operacao-servidor.md) (subir e operar no servidor).
 3. [`requisitos/funcionais.md`](requisitos/funcionais.md) e [`requisitos/nao-funcionais.md`](requisitos/nao-funcionais.md).
 4. [`adr/README.md`](adr/README.md): o índice das decisões.
 5. A spec ativa em [`specs/`](specs/), se houver.

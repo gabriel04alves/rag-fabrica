@@ -94,7 +94,7 @@ A coluna Natureza separa o ajuste na ferramenta do método de avaliação (roadm
 | 40 | [041](backlog/041-busca-web.md) | Agente de referência externa: busca na internet com fonte marcada (`[web n]`), opt-in e desligada na avaliação | F1 | Bônus; toca RF12, RF18, RF19, RNF04, RNF05 | B5 | SPEC-039, SPEC-035, `pendência: Provedores gratuitos e projetos restritos` | Bônus | Rascunho |
 | 41 | [050](finalizadas/050-login-depurador.md) | Apresentação do login e disposição do depurador | F2 | RF06, RF11, RNF01, RNF06, RNF08 | A4, B5 | SPEC-014, SPEC-030, SPEC-039 | Complementos; antecipada pelo humano | Concluída (2026-10-30) |
 | 42 | [052](backlog/052-revisao-consistencia-conceitos.md) | Revisão de consistência dos conceitos do TCC contra o guia de 2026-10-31: relatório classificado e correções aprovadas | Docs | — (objetivo: coerência do método e do constructo) | — | Guia `docs/memoria/conceitos.md`, `pendência: Definição de KM B4`, `pendência: Classe Processo (A4) sem categoria de pergunta` | Avaliação (cerca de 2026-11-08), antes do realinhamento da SPEC-012 e do Cap. 4 | Rascunho |
-| 43 | [053](backlog/053-registro-armazenamento-dados.md) | Registro do armazenamento de dados: o que se guarda, onde, para quê e quem usa | Docs | RNF07, RNF04, RNF05, RF18; toca RF03, RF15, RF16, RF19 | — | — | Texto (meados de novembro) | Rascunho |
+| 43 | [053](finalizadas/053-registro-armazenamento-dados.md) | Registro do armazenamento de dados: o que se guarda, onde, para quê e quem usa | Docs | RNF07, RNF04, RNF05, RF18; toca RF03, RF15, RF16, RF19 | — | — | Texto (meados de novembro) | Concluída |
 
 Marcos:
 
