@@ -75,7 +75,7 @@ Entrega só de documentação: nenhum pacote, porta, adaptador, tabela, migraç�
 2. [x] Escrever `docs/arquitetura/dados.md`: visão geral, tabela-resumo e diagrama.
 3. [x] Escrever as seções por armazenamento: camada bruta, camada prata, Chroma com o chunk, SQLite, modelos, logs e `.env`, dados sensíveis.
 4. [x] Escrever o ciclo de vida: sincronização, reindexação, remoção de repositório e de documento, expurgo de ramos.
-5. [ ] Reduzir "Camadas de dados" de `visao-geral.md` a resumo com link; ligar `capacidade.md`, `operacao-servidor.md` e `docs/README.md`.
+5. [x] Reduzir "Camadas de dados" de `visao-geral.md` a resumo com link; ligar `capacidade.md`, `operacao-servidor.md` e `docs/README.md`.
 6. [ ] Rodar a conferência contra o código, o `grep` de termos e o `git diff --stat dev`.
 
 ## Verificação
@@ -93,3 +93,4 @@ Preenchida pelo `/revisar`.
   - `agenda_sincronizacao.alterada_por` guarda o `usuario.id`, que é o e-mail do admin (`aplicacao/gestao/sincronizacao.py:83`). A seção "Camadas de dados" de `visao-geral.md` dizia que o e-mail só fica em `usuarios`, `jobs.solicitado_por` e `projetos_usuarios`. `dados.md` registra os quatro. Sugestão: gravar o pseudônimo, ou aceitar como auditoria, como em `jobs`.
   - `inventario` e `inventario_ramos` ficam depois da remoção do repositório, e a linha de `repositorios` também fica, com `sha`, `colecao` e `ingerido_em` nulos (`catalogo/repositorios.py:89`). A camada bruta fica no disco (`remocao.py`). Não há caso de uso que apague o clone; a limpeza é manual.
   - A reindexação não apaga as collections do embedder anterior (`reindexacao.py`, SPEC-033). Elas ocupam disco até uma remoção manual.
+- Tarefa 5: a linha da camada prata de `visao-geral.md` ficou inteira, porque detalha os ativos e `dados.md` aponta para ela; as linhas da bruta, do índice e do operacional viraram resumo com link. Em `operacao-servidor.md`, a frase do backup dizia que toda a camada bruta se refaz; passou a ressalvar o original dos documentos enviados, que só existe no volume.

@@ -180,7 +180,7 @@ Collections anteriores à SPEC-024, à SPEC-043, à SPEC-008 e à SPEC-025 podem
 | `consultas_etapas` | uma linha por chamada ao LLM no modo multiagente | app | app | Explicar o caminho da resposta (SPEC-039) | erro mascarado |
 | `feedback` | um voto por consulta, com o comentário | app | app | Avaliação pelo usuário (SPEC-018) | usuário pseudônimo; comentário mascarado |
 
-O detalhe das colunas está nas migrações e na seção "Camadas de dados" de [`visao-geral.md`](visao-geral.md#camadas-de-dados).
+O detalhe das colunas está nas migrações, com um comentário por coluna.
 
 ## Pesos do embedder
 

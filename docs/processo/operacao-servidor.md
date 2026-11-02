@@ -126,7 +126,7 @@ docker compose logs --tail 100 worker
 
 ## Backup e restauração
 
-O volume `dados` é o que importa: o `catalogo.db` (usuários, consultas, perfis, conversas) não se refaz de lugar nenhum. O Chroma e a camada bruta se refazem com horas de ingestão. Os pesos do volume `modelos` baixam de novo.
+O volume `dados` é o que importa: o `catalogo.db` (usuários, consultas, perfis, conversas) não se refaz de lugar nenhum. O Chroma e a camada bruta se refazem com horas de ingestão, exceto o original dos documentos enviados, que só existe em `bruto/documentos/`. Os pesos do volume `modelos` baixam de novo. O que cada arquivo do volume guarda e se pode ser refeito está em [`dados.md`](../arquitetura/dados.md).
 
 Copie com o **worker parado**, porque o SQLite está em WAL e o Chroma pode estar no meio de uma escrita:
 
