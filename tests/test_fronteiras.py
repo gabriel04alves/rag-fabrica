@@ -122,24 +122,24 @@ def test_adaptador_importando_outro_quebra_independencia(tmp_path):
     """R3: até um import entre adaptadores da mesma camada é recusado."""
     shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
     (tmp_path / "rag_fabrica" / "adaptadores" / "infrator.py").write_text(
-        "from rag_fabrica.adaptadores.relogio import RelogioSistema\n"
+        "from rag_fabrica.adaptadores.sistema.relogio import RelogioSistema\n"
     )
     resultado = _lint_imports(tmp_path)
     assert resultado.returncode != 0
     assert "Adaptadores independentes (R3, SPEC-034) BROKEN" in resultado.stdout
-    assert "rag_fabrica.adaptadores.infrator -> rag_fabrica.adaptadores.relogio" in resultado.stdout
+    assert "rag_fabrica.adaptadores.infrator -> rag_fabrica.adaptadores.sistema.relogio" in resultado.stdout
 
 
 def test_modulo_fora_da_composicao_importando_adaptador_quebra_protecao(tmp_path):
     """R2: módulo novo na raiz também não pode conhecer adaptador concreto."""
     shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
     (tmp_path / "rag_fabrica" / "infrator.py").write_text(
-        "from rag_fabrica.adaptadores.relogio import RelogioSistema\n"
+        "from rag_fabrica.adaptadores.sistema.relogio import RelogioSistema\n"
     )
     resultado = _lint_imports(tmp_path)
     assert resultado.returncode != 0
     assert "Adaptadores só pela composição (R2, SPEC-034) BROKEN" in resultado.stdout
-    assert "rag_fabrica.infrator -> rag_fabrica.adaptadores.relogio" in resultado.stdout
+    assert "rag_fabrica.infrator -> rag_fabrica.adaptadores.sistema.relogio" in resultado.stdout
 
 
 def test_interface_ou_cli_importando_porta_quebra_contrato(tmp_path):

@@ -74,7 +74,7 @@ Agrupados pela fase que os fecha.
 
 **Fase 3, adaptadores**
 
-- [ ] Os adaptadores ficam por tecnologia:
+- [x] Os adaptadores ficam por tecnologia:
   - `sqlite/` por agregado, com `database.py` e `mappers.py`; o `CatalogoSqlite` é composto das partes que implementam as portas estreitas, e `registrar_consulta` vira passos;
   - `github/` com `client.py`, `queries.py`, `mappers.py` e um módulo por adaptador;
   - `documentos/` com o extrator e o armazém;
@@ -594,7 +594,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 - [x] 6. `adaptadores/sqlite/` por agregado, com `database.py`, `mappers.py`, o `CatalogoSqlite` composto e `registrar_consulta` em passos
 - [x] 7. `adaptadores/github/` com `client.py`, `queries.py`, `mappers.py` e um módulo por adaptador
-- [ ] 8. `adaptadores/documentos/` e `adaptadores/sistema/`; `modelos.py` → `provedores.py`; `local.py` → `embedder_local.py`
+- [x] 8. `adaptadores/documentos/` e `adaptadores/sistema/`; `modelos.py` → `provedores.py`; `local.py` → `embedder_local.py`
 
 **Fase 4, aplicação**
 
@@ -1171,3 +1171,63 @@ Busca de `github.py`, `github.URL_GRAPHQL` e imports privados antigos em src,
 testes e documentos vivos sem referências de código obsoletas. Specs e
 relatório conservam o histórico; nomes de arquivos de teste não mudam.
 READMEs, visão geral e memória atualizados. Fase 3 aberta, tarefa 8 a seguir.
+
+
+### Tarefa 8 e fechamento da Fase 3 (2026-11-01)
+
+- `documentos.py` movido com `git mv` e separado em `documentos/extrator.py`
+  e `armazem.py`; API raiz e constante pública preservadas. Pacotes novos
+  `documentos/` e `sistema/` com inicializadores e READMEs.
+- `memoria.py`, `pseudonimo.py` e `relogio.py` movidos para `sistema/`;
+  `local.py` renomeado para `embedder_local.py`, `modelos.py` para
+  `provedores.py`. Os cinco movimentos preservam o conteúdo byte a byte.
+  As 14 definições e constantes dos documentos também são idênticas.
+- Imports atualizados por script. Testes existentes só mudam imports,
+  caminhos dos infratores e das mensagens de fronteira, o alvo de
+  `documentos.extrator.MAXIMO_XML` e os dois filtros de caminho de
+  `test_composicao.py` previstos para adaptadores agora aninhados.
+  Nenhuma asserção de comportamento mudou; nenhum teste novo.
+- Retirada a exceção de nome `adaptadores/modelos.py`. Na fase inteira,
+  seis exceções retiradas e nenhuma adicionada. `independence` e
+  `protected` mantidos sem alteração: curinga e pacote já alcançam as pastas.
+- READMEs, visão geral, apontamento de provedores em `modelos.md`, exemplos
+  vivos de AGENTS.md, referência de arquitetura da skill, memória e
+  relatório com o retrato depois da fase atualizados no mesmo commit.
+  O único ajuste da árvore foi o catálogo SQLite decidido pelo humano.
+
+```text
+uv run pytest tests/arquitetura tests/adaptadores/test_documentos.py tests/adaptadores/test_memoria.py tests/adaptadores/test_pseudonimo.py tests/adaptadores/test_local.py tests/adaptadores/test_modelos.py tests/test_composicao.py tests/test_fronteiras.py -q
+153 passed, 2 deselected, 1 warning in 8.54s
+uv run pytest tests/arquitetura -v
+14 passed in 1.56s
+uv run pytest -q
+1512 passed, 4 deselected, 5 warnings in 78.73s (0:01:18)
+uv run lint-imports
+Analyzed 198 files, 789 dependencies.
+Contracts: 14 kept, 0 broken.
+uv run python scripts/medir_arquitetura.py
+Total: 15344 linhas em 155 módulos; 246 classes; 794 funções e métodos.
+Grafo: 155 módulos, 463 imports internos diretos; 0 componentes cíclicas.
+```
+
+Os cinco avisos são as depreciações conhecidas do Chroma; os testes de
+integração continuam desmarcados. Medição com código 0 e saída integral
+no relatório. Os quatro agregados SQLite cumprem as portas estreitas;
+as anotações de 129 funções e métodos dos pacotes divididos resolvem.
+
+`git diff -M -- tests/` e a versão staged lidos linha a linha. Auditoria
+textual integral dos dez arquivos de teste alterados desde `5a79a0c`:
+idênticos depois de aplicar apenas as substituições permitidas e retirar
+as seis exceções da catraca. Nenhuma asserção de comportamento mudou.
+`git diff --check` sem saída; `pyproject.toml` e `uv.lock` intactos.
+Busca dos sete caminhos antigos em src, testes e documentos vivos sem
+ocorrências; specs, ADRs, contexto e retratos históricos foram excluídos.
+Nenhum prompt, mensagem, SQL, GraphQL, hash, construtor ou dependência mudou.
+
+**Fim da Fase 3: o humano decide se segue ou corta.** Tarefa 9 não iniciada.
+
+Resumo real de `git diff --stat HEAD`, antes deste registro:
+`29 files changed, 564 insertions(+), 67 deletions(-)`.
+Diff staged de testes idêntico ao diff já lido; `git diff --stat` e
+`git diff -M -- tests/` sem saída após stage. Evidência de push conferida
+no encerramento, sem merge ou início de outra tarefa.

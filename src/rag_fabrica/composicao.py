@@ -19,12 +19,12 @@ from rag_fabrica.adaptadores.chroma import IndiceChroma
 from rag_fabrica.adaptadores.documentos import ArmazemEmDisco, ExtratorDocumentos
 from rag_fabrica.adaptadores.gemini import EmbedderGemini, GeradorGemini, cliente_gemini
 from rag_fabrica.adaptadores.git import ColetorGit
-from rag_fabrica.adaptadores.memoria import memoria_do_processo_mb
-from rag_fabrica.adaptadores.local import EmbedderEmbeddingGemma, EmbedderHarrier
-from rag_fabrica.adaptadores.modelos import ProvedoresConfigurados
+from rag_fabrica.adaptadores.sistema.memoria import memoria_do_processo_mb
+from rag_fabrica.adaptadores.embedder_local import EmbedderEmbeddingGemma, EmbedderHarrier
+from rag_fabrica.adaptadores.provedores import ProvedoresConfigurados
 from rag_fabrica.adaptadores.openai_compativel import URL_GROQ, URL_OLLAMA, GeradorOpenAICompativel
-from rag_fabrica.adaptadores.pseudonimo import PseudonimizadorHmac
-from rag_fabrica.adaptadores.relogio import RelogioSistema
+from rag_fabrica.adaptadores.sistema.pseudonimo import PseudonimizadorHmac
+from rag_fabrica.adaptadores.sistema.relogio import RelogioSistema
 from rag_fabrica.adaptadores.sqlite import (
     AgendaSqlite,
     CatalogoSqlite,

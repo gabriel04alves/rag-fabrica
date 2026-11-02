@@ -50,7 +50,7 @@ Teto de 9 chamadas ao LLM por pergunta (`aplicacao/chamadas.py`). Se o teto acab
 | Chaves | `GEMINI_API_KEY`, `GROQ_API_KEY`; o Ollama não tem chave (`OLLAMA_URL`) | O provedor sem chave não pode entrar no mapa: o núcleo recusa e diz a variável (RNF05) |
 | Embedder | `RAG_EMBEDDER` (padrão `embeddinggemma`) | Busca: vetor da pergunta e de cada subpergunta, local em CPU (ADR-0023) |
 
-Na semente, o papel vale acima do nível, e o mapa papel → nível é fixo no código (`ESFORCO_POR_PAPEL`, em `dominio/resposta/agentes/papeis.py`). Cada cadeia aceita `gemini:<modelo>`, `groq:<modelo>` ou `ollama:<modelo>`, separados por vírgula na ordem de tentativa. A Groq e o Ollama entram pelo `GeradorOpenAICompativel`, e a Gemini pelo adaptador próprio, todos pelos `ProvedoresConfigurados` (`adaptadores/modelos.py`). A rodada de avaliação fixa a versão do perfil (`versao_perfil` no `responder`), e com ela o mapa (RF19).
+Na semente, o papel vale acima do nível, e o mapa papel → nível é fixo no código (`ESFORCO_POR_PAPEL`, em `dominio/resposta/agentes/papeis.py`). Cada cadeia aceita `gemini:<modelo>`, `groq:<modelo>` ou `ollama:<modelo>`, separados por vírgula na ordem de tentativa. A Groq e o Ollama entram pelo `GeradorOpenAICompativel`, e a Gemini pelo adaptador próprio, todos pelos `ProvedoresConfigurados` (`adaptadores/provedores.py`). A rodada de avaliação fixa a versão do perfil (`versao_perfil` no `responder`), e com ela o mapa (RF19).
 
 ## Modo multiagente (`MODO_MULTIAGENTE=on`)
 

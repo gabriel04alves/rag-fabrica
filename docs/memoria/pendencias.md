@@ -5,7 +5,7 @@
   e a catraca não permite violação nova. Decidir entre agrupar os quatro
   agregados em `sqlite/catalogo/`, preservando a API pública, ou autorizar
   uma exceção permanente de 14 módulos com justificativa no relatório.
-  Nenhuma alternativa aplicada; tarefas 6 a 8 aguardam essa decisão.
+  Alternativa aplicada na tarefa 6, sem exceção nova na catraca.
   Fechada em 2026-11-01: agrupar em `sqlite/catalogo/`, registrado em
   "Desvios e notas" da spec.
 

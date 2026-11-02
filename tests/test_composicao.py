@@ -301,7 +301,7 @@ def _config_embedder(tmp_path, linha: str = ""):
 
 
 def test_embedder_padrao_e_o_embeddinggemma_local(tmp_path):
-    from rag_fabrica.adaptadores.local import EmbedderEmbeddingGemma
+    from rag_fabrica.adaptadores.embedder_local import EmbedderEmbeddingGemma
 
     config = _config_embedder(tmp_path)
     assert config.embedder is composicao.TipoEmbedder.EMBEDDINGGEMMA
@@ -346,7 +346,7 @@ def test_nome_de_modelo_de_embedding_so_nos_adaptadores_e_na_composicao():
     achados = [
         str(arquivo.relative_to(raiz))
         for arquivo in raiz.rglob("*.py")
-        if arquivo.parent.name != "adaptadores" and arquivo.name != "composicao.py"
+        if raiz / "adaptadores" not in arquivo.parents and arquivo.name != "composicao.py"
         and any(n in arquivo.read_text().lower() for n in nomes)
     ]
     assert achados == []
@@ -359,7 +359,7 @@ def test_nome_de_provedor_ou_modelo_de_geracao_so_nos_adaptadores_e_na_composica
     achados = [
         str(arquivo.relative_to(raiz))
         for arquivo in raiz.rglob("*.py")
-        if arquivo.parent.name != "adaptadores" and arquivo.name != "composicao.py"
+        if raiz / "adaptadores" not in arquivo.parents and arquivo.name != "composicao.py"
         and any(n in arquivo.read_text(encoding="utf-8").lower() for n in nomes)
     ]
     assert achados == []

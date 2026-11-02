@@ -4,6 +4,19 @@
 
 ## Agora
 
+- **SPEC-034, tarefas 6, 7 e 8 concluídas (2026-11-01), fim da Fase 3:**
+  adaptadores SQLite por agregado, GitHub por responsabilidade, documentos
+  e sistema em pacotes; `embedder_local.py` e `provedores.py` renomeados.
+  Catálogo em `sqlite/catalogo/`, conforme decisão de `5a79a0c`, mantém a
+  raiz abaixo de 12 módulos. APIs e construtores preservados; consulta e
+  etapas continuam na mesma transação. Seis exceções retiradas, nenhuma nova.
+  Verificação final: 1512 passed, 4 deselected, 5 warnings in 78.73s;
+  14 guardas e 14 contratos; zero ciclos. Auditorias de AST, SQL, GraphQL,
+  módulos movidos e diff dos dez arquivos de teste confirmam preservação.
+  READMEs, visão geral, referências vivas e retrato depois da fase atualizados.
+  Sem mudança de dependências ou hashes, nenhuma pendência nova. Próximo
+  passo: o humano decide se segue ou corta. Tarefa 9 não iniciada.
+
 - **SPEC-034, tarefa 7 concluída (2026-11-01):** `github/` separado em
   cliente, textos GraphQL, mappers, organização, rastreador e identidades.
   API e textos preservados; seis nomes compartilhados perdem `_` (R8).

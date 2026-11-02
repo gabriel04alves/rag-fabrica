@@ -7,11 +7,8 @@ a extração só roda no worker, e o XML do DOCX tem limite de tamanho.
 """
 
 import io
-import json
 import re
 import zipfile
-from collections.abc import Sequence
-from pathlib import Path
 from xml.etree import ElementTree
 
 from pypdf import PdfReader
@@ -128,34 +125,3 @@ def _numerar(secoes) -> list[Parte]:
             continue
         partes.append(Parte(len(partes) + 1, texto, titulo=titulo))
     return partes
-
-
-class ArmazemEmDisco:
-    """Original e partes em `<bruto>/documentos/`, pelo hash do original."""
-
-    def __init__(self, raiz: Path):
-        self._dir = raiz / "documentos"
-
-    def guardar_original(self, hash: str, formato: FormatoDocumento, conteudo: bytes) -> None:
-        self._dir.mkdir(parents=True, exist_ok=True)
-        (self._dir / f"{hash}{formato.extensao}").write_bytes(conteudo)
-
-    def ler_original(self, hash: str, formato: FormatoDocumento) -> bytes:
-        return (self._dir / f"{hash}{formato.extensao}").read_bytes()
-
-    def guardar_partes(self, hash: str, partes: Sequence[Parte]) -> None:
-        self._dir.mkdir(parents=True, exist_ok=True)
-        dados = [
-            {"numero": p.numero, "texto": p.texto, "pagina": p.pagina, "titulo": p.titulo} for p in partes
-        ]
-        (self._dir / f"{hash}.partes.json").write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
-
-    def apagar(self, hash: str, formato: FormatoDocumento) -> None:
-        (self._dir / f"{hash}{formato.extensao}").unlink(missing_ok=True)
-        (self._dir / f"{hash}.partes.json").unlink(missing_ok=True)
-
-    def ler_partes(self, hash: str) -> list[Parte]:
-        arquivo = self._dir / f"{hash}.partes.json"
-        if not arquivo.exists():
-            return []
-        return [Parte(**p) for p in json.loads(arquivo.read_text(encoding="utf-8"))]

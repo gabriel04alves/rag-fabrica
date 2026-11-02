@@ -5,13 +5,12 @@ Implementam as portas. É o único lugar com SDK externo, além da interface com
 | Arquivo | Porta | Tecnologia |
 | --- | --- | --- |
 | `chroma.py` | `IndiceVetorial` | ChromaDB local, uma collection por repositório e uma de documentos, com filtro por `tipo_fonte` (ADR-0003) |
-| `local.py` | `Embedder` | EmbeddingGemma 2 ou Harrier em CPU, com `sentence-transformers` (ADR-0023) |
+| `embedder_local.py` | `Embedder` | EmbeddingGemma 2 ou Harrier em CPU, com `sentence-transformers` (ADR-0023) |
 | `gemini.py` | `Embedder`, `Gerador` | Gemini API, com modo JSON (ADR-0020) |
 | `openai_compativel.py` | `Gerador` | Groq e Ollama pela API compatível com a OpenAI, só com `urllib`, repetição no 429 e no 5xx (ADR-0025) |
-| `modelos.py` | `ProvedoresGeracao` | Os provedores de geração configurados, um gerador por provedor, com a chave entregue pela composição (SPEC-026) |
+| `provedores.py` | `ProvedoresGeracao` | Os provedores de geração configurados, um gerador por provedor, com a chave entregue pela composição (SPEC-026) |
 | [`github/`](github/README.md) | `Organizacao`, `Rastreador`, `Identidades` | GraphQL do GitHub, com token só de leitura (ADR-0011, RNF05) |
 | `git.py` | `Coletor`, `Historico` | Clone com todo o histórico e sem cópia de trabalho (`--no-checkout`) na camada bruta; blob acima do teto de tamanho, que a composição entrega (o `TAMANHO_MAXIMO` da seleção), não é lido (ADR-0009, SPEC-049) |
-| `documentos.py` | `Extrator`, `ArmazemDocumentos` | Texto dos documentos enviados e o armazém em disco (RF04) |
+| [`documentos/`](documentos/README.md) | `Extrator`, `ArmazemDocumentos` | Texto dos documentos enviados e o armazém em disco (RF04) |
 | [`sqlite/`](sqlite/README.md) | `Catalogo`, `Fila`, `Conversas`, `Perfis`, `Usuarios`, `Documentos`, `Feedbacks` | SQLite em WAL, com `catalogo/` por agregado, conversões em `mappers.py`, conexão em `database.py` e migrações (ADR-0008) |
-| `pseudonimo.py`, `relogio.py` | `Pseudonimizador`, `Relogio` | Id pseudônimo por HMAC (RNF04) e relógio do sistema |
-| `memoria.py` | — | RAM do processo do worker, lida do `/proc`, para o teto de memória do job (SPEC-049) |
+| [`sistema/`](sistema/README.md) | `Pseudonimizador`, `Relogio` | Id pseudônimo por HMAC (RNF04), relógio e memória do processo do worker (SPEC-049) |

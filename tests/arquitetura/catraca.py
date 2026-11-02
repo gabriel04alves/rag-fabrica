@@ -29,7 +29,6 @@ EXCECOES = {
     "type_checking": {
     },
     "nomes": {
-        "adaptadores/modelos.py": "Renomear para provedores na tarefa 8.",
     },
 }
 
