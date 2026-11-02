@@ -602,7 +602,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 - [x] 10. Acoplamento pequeno: `acesso.conversa_da_pessoa` e `ingestao/colecoes.py` (o `perfil.py` → `perfil/parametros.py` já saiu na tarefa 9)
 - [x] 11. `resposta/recuperacao.py`, `saida.py` e `estrategia.py` saem do `simples`; contrato do multiagente com o teste de quebra
 - [x] 12. `Responder` em passos; `registro_consulta.py`; o aviso do ramo para `resposta/ramos.py`
-- [ ] 13. Fluxo multiagente em passos; `multiagente/prompts/` com um módulo por papel
+- [x] 13. Fluxo multiagente em passos; `multiagente/prompts/` com um módulo por papel
 - [ ] 14. `ingestao/ativos/` em pacote; `Ingerir.__call__` em passos
 - [ ] 15. `gestao/documentos/` em pacote
 
@@ -1352,3 +1352,22 @@ achada nas tarefas anteriores do Codex.
 - Nenhum teste existente mudou nesta tarefa. A catraca perdeu duas exceções.
 - Verificação: `1526 passed, 4 deselected, 5 warnings in 79.30s`;
   `Contracts: 16 kept, 0 broken.` Pyflakes sem aviso novo.
+
+### Tarefa 13 — fluxo multiagente em passos e prompts por papel (2026-11-01)
+
+- `EstrategiaMultiagente.__call__` (131 linhas) virou 38, com os passos `_planejar`,
+  `_buscar`, `_ler_contexto`, `_analisar`, `_compor` e `_verificar`; o registro do
+  veredito saiu para a função `_registrar_veredito`. A ordem das chamadas ao
+  LLM, dos avisos ao depurador e das mudanças no `Registro` é a de antes. A
+  classe tem 194 linhas. A exceção do fluxo saiu da catraca.
+- `multiagente/prompts.py` (332 linhas) virou o pacote `prompts/`: `orquestrador`,
+  `especialistas`, `compositor`, `verificador` e `trechos`, com o `__init__.py`
+  só reexportando a API que os papéis usam (as 14 importações de antes continuam
+  valendo). Os textos foram movidos por script, sem editar. Conferência: todas as
+  constantes de texto idênticas (só mudam as docstrings dos módulos) e as 21
+  definições com a mesma AST, a menos dos três nomes que perderam o `_` (R8):
+  `_rotulo` → `trechos.rotulo` (usado pelo compositor) e `_REGRAS_FIXAS` e
+  `_REGRAS_ORIGEM` → `compositor.REGRAS_FIXAS` e `REGRAS_ORIGEM` (o verificador
+  os reaproveita na revalidação). Os hashes dos testes de instruções não mudaram.
+- Nenhum teste existente mudou.
+- Verificação: `1526 passed, 4 deselected, 5 warnings in 79.36s`; `Contracts: 16 kept, 0 broken.`

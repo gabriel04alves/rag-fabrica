@@ -14,7 +14,7 @@ Nenhuma chamada passa do teto, e nenhum agente escolhe o repositório (B2).
 import json
 
 from rag_fabrica.aplicacao.resposta.multiagente.compositor import compor, compor_sem_evidencia
-from rag_fabrica.aplicacao.resposta.multiagente.especialistas import Encomenda, analisar
+from rag_fabrica.aplicacao.resposta.multiagente.especialistas import Encomenda, Parte, analisar
 from rag_fabrica.aplicacao.resposta.multiagente.ferramentas import Ferramentas, Fontes
 from rag_fabrica.aplicacao.resposta.multiagente.orquestrador import planejar
 from rag_fabrica.aplicacao.resposta.multiagente.prompts import (
@@ -25,7 +25,7 @@ from rag_fabrica.aplicacao.resposta.multiagente.prompts import (
     instrucoes_compositor,
     instrucoes_sem_evidencia,
 )
-from rag_fabrica.aplicacao.resposta.multiagente.verificador import verificar
+from rag_fabrica.aplicacao.resposta.multiagente.verificador import Verificacao, verificar
 from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES_REESCRITA, hash_instrucoes
 from rag_fabrica.aplicacao.segredos import contem_segredo
 from rag_fabrica.aplicacao.resposta.estrategia import Pedido, Registro
@@ -75,17 +75,57 @@ class EstrategiaMultiagente:
         registro.modo = ModoResposta.MULTIAGENTE
         politica = pedido.perfil.parametros.politica
         registro.instrucoes_hash = hash_multiagente(pedido.estilo, politica)
-        chamadas = registro.chamadas
         escolher = pedido.modelo  # o mapa da versão do perfil lida no início da pergunta (SPEC-026)
-        plano = planejar(
-            chamadas, escolher(PapelAgente.ORQUESTRADOR), pedido.busca, pedido.escopo, pedido.documentos
-        )
+        plano = self._planejar(pedido, registro, escolher)
         if plano is None:
             return self._no_modo_simples(pedido, registro, "O plano veio inválido ou vazio, ou a chamada falhou.")
+        fontes, evidencias = self._buscar(plano, pedido, registro)
+        if not registro.trechos:
+            registro.avisar(
+                TipoEvento.DECISAO, "Sem evidência",
+                detalhe="Nenhum trecho abaixo do limiar: o compositor diz que não achou e ensina o geral.",
+            )
+            return self._sem_evidencia(pedido, registro, escolher, OrigemAbstencao.LIMIAR, politica)
+        mapa, linha = self._ler_contexto(plano, fontes, pedido, registro)
+        contextos = {PapelAgente.CODIGO: mapa, PapelAgente.PORQUE: linha}
+        partes = self._analisar(plano, evidencias, contextos, pedido, registro, escolher)
+        if not any(p.analise for p in partes):
+            if all(p.situacao is SituacaoEtapa.FALHA for p in partes if p.numerados):
+                # Todos os especialistas com evidência falharam: o modo simples ainda pode responder.
+                return self._no_modo_simples(pedido, registro, "Todos os especialistas com evidência falharam.")
+            registro.avisar(
+                TipoEvento.DECISAO, "Sem evidência",
+                detalhe="Nenhum especialista achou o que responder nos trechos.",
+            )
+            return self._sem_evidencia(pedido, registro, escolher, OrigemAbstencao.MODELO, politica)
+        texto, composta = self._compor(plano, partes, mapa, fontes, pedido, registro, escolher)
+        # A recusa da política dispensa o verificador: não há afirmação para conferir (SPEC-017).
+        if composta and politica and (recusa := recusa_da_politica(texto)):
+            registro.veredito = SituacaoVeredito.SEM_VERIFICACAO.value
+            registro.avisar(TipoEvento.DECISAO, "Recusa pela política", PapelAgente.COMPOSITOR)
+            return recusa
+        if not composta:
+            registro.veredito = SituacaoVeredito.NAO_VERIFICADA.value
+            registro.avisar(TipoEvento.DECISAO, "Veredito", PapelAgente.VERIFICADOR, detalhe=registro.veredito)
+            return com_fontes(texto, fontes.trechos, pedido.ramos_padrao)
+        return self._verificar(texto, fontes, pedido, registro, escolher)
+
+    def _planejar(self, pedido: Pedido, registro: Registro, escolher) -> Plano | None:
+        """O orquestrador planeja; o histórico acrescenta o especialista do porquê (SPEC-025)."""
+        plano = planejar(
+            registro.chamadas, escolher(PapelAgente.ORQUESTRADOR), pedido.busca, pedido.escopo, pedido.documentos
+        )
+        if plano is None:
+            return None
         plano = _com_historico(plano, pedido.busca)
         registro.plano = plano.como_dict()
         registro.avisar(TipoEvento.DECISAO, "Plano", PapelAgente.ORQUESTRADOR, saida=_json(registro.plano))
+        return plano
 
+    def _buscar(
+        self, plano: Plano, pedido: Pedido, registro: Registro
+    ) -> tuple[Fontes, dict[PapelAgente, list[tuple[int, Trecho]]]]:
+        """A busca de cada tarefa; só a evidência entra no registro, na ordem dos agentes (SPEC-038)."""
         fontes = Fontes()
         evidencias: dict[PapelAgente, list[tuple[int, Trecho]]] = {}
         proximos: list[Trecho] = []
@@ -100,18 +140,14 @@ class EstrategiaMultiagente:
                 detalhe=f"{tarefa.subpergunta} · {abaixo_do_limiar(evidencia, pedido.perfil)}",
                 trechos=tuple(evidencia),
             )
-        # Só a evidência entra no registro, na ordem dos agentes; o resto é contexto (SPEC-038).
         registro.trechos = fontes.trechos
         registro.proximos = sorted(proximos, key=lambda t: t.distancia)
-        temperatura = pedido.perfil.parametros.temperatura
-        segredo = contem_segredo(pedido.pergunta)
-        if not registro.trechos:
-            registro.avisar(
-                TipoEvento.DECISAO, "Sem evidência",
-                detalhe="Nenhum trecho abaixo do limiar: o compositor diz que não achou e ensina o geral.",
-            )
-            return self._sem_evidencia(pedido, registro, escolher, OrigemAbstencao.LIMIAR, politica)
+        return fontes, evidencias
 
+    def _ler_contexto(
+        self, plano: Plano, fontes: Fontes, pedido: Pedido, registro: Registro
+    ) -> tuple[list[tuple[int, Trecho]], list[tuple[int, Trecho]]]:
+        """O mapa e a linha do tempo, quando o plano os pede: contexto, não evidência (SPEC-038)."""
         acionados = {t.papel for t in plano.tarefas}
         mapa = (
             fontes.acrescentar(self._ferramentas.mapa(pedido.escopo, pedido.ramo))
@@ -124,7 +160,18 @@ class EstrategiaMultiagente:
                 registro.avisar(
                     TipoEvento.BUSCA, titulo, detalhe="contexto, não evidência", trechos=tuple(t for _, t in lidos)
                 )
-        contextos = {PapelAgente.CODIGO: mapa, PapelAgente.PORQUE: linha}
+        return mapa, linha
+
+    def _analisar(
+        self,
+        plano: Plano,
+        evidencias: dict[PapelAgente, list[tuple[int, Trecho]]],
+        contextos: dict[PapelAgente, list[tuple[int, Trecho]]],
+        pedido: Pedido,
+        registro: Registro,
+        escolher,
+    ) -> list[Parte]:
+        """Os especialistas analisam em paralelo, cada um com a sua evidência e o seu contexto."""
         encomendas = [
             Encomenda(
                 tarefa,
@@ -135,41 +182,37 @@ class EstrategiaMultiagente:
             )
             for tarefa in plano.tarefas
         ]
-        partes = analisar(chamadas, escolher, encomendas, pedido.ramos_padrao, temperatura, plano.risco)
-        if not any(p.analise for p in partes):
-            if all(p.situacao is SituacaoEtapa.FALHA for p in partes if p.numerados):
-                # Todos os especialistas com evidência falharam: o modo simples ainda pode responder.
-                return self._no_modo_simples(pedido, registro, "Todos os especialistas com evidência falharam.")
-            registro.avisar(
-                TipoEvento.DECISAO, "Sem evidência",
-                detalhe="Nenhum especialista achou o que responder nos trechos.",
-            )
-            return self._sem_evidencia(pedido, registro, escolher, OrigemAbstencao.MODELO, politica)
+        temperatura = pedido.perfil.parametros.temperatura
+        return analisar(registro.chamadas, escolher, encomendas, pedido.ramos_padrao, temperatura, plano.risco)
 
-        numerados = list(enumerate(fontes.trechos, start=1))
-        texto, composta = compor(
-            chamadas,
+    def _compor(
+        self,
+        plano: Plano,
+        partes: list[Parte],
+        mapa: list[tuple[int, Trecho]],
+        fontes: Fontes,
+        pedido: Pedido,
+        registro: Registro,
+        escolher,
+    ) -> tuple[str, bool]:
+        """O compositor junta as partes sobre as fontes numeradas, com `[n]` e `[geral]` (ADR-0026)."""
+        return compor(
+            registro.chamadas,
             escolher(PapelAgente.COMPOSITOR),
             pedido.busca,
             partes,
-            numerados,
+            list(enumerate(fontes.trechos, start=1)),
             pedido.ramos_padrao,
             pedido.estilo,
-            temperatura,
+            pedido.perfil.parametros.temperatura,
             mapa=mapa if plano.mapa else (),
-            segredo_na_pergunta=segredo,
+            segredo_na_pergunta=contem_segredo(pedido.pergunta),
             ramo=pedido.ramo,
-            politica=politica,
+            politica=pedido.perfil.parametros.politica,
         )
-        # A recusa da política dispensa o verificador: não há afirmação para conferir (SPEC-017).
-        if composta and politica and (recusa := recusa_da_politica(texto)):
-            registro.veredito = SituacaoVeredito.SEM_VERIFICACAO.value
-            registro.avisar(TipoEvento.DECISAO, "Recusa pela política", PapelAgente.COMPOSITOR)
-            return recusa
-        if not composta:
-            registro.veredito = SituacaoVeredito.NAO_VERIFICADA.value
-            registro.avisar(TipoEvento.DECISAO, "Veredito", PapelAgente.VERIFICADOR, detalhe=registro.veredito)
-            return com_fontes(texto, fontes.trechos, pedido.ramos_padrao)
+
+    def _verificar(self, texto: str, fontes: Fontes, pedido: Pedido, registro: Registro, escolher) -> Resposta:
+        """O verificador confere a resposta e pode pedir uma revalidação, com busca dirigida."""
 
         def buscar(tarefa: TarefaAgente) -> list[tuple[int, Trecho]]:
             evidencia, _ = self._ferramentas.buscar(
@@ -185,22 +228,9 @@ class EstrategiaMultiagente:
             return fontes.acrescentar(evidencia)
 
         verificacao = verificar(
-            chamadas, escolher, texto, list(enumerate(fontes.trechos, start=1)), pedido.ramos_padrao, buscar
+            registro.chamadas, escolher, texto, list(enumerate(fontes.trechos, start=1)), pedido.ramos_padrao, buscar
         )
-        registro.veredito = verificacao.situacao.value
-        if verificacao.revalidada is not None:
-            registro.plano = registro.plano | {
-                "revalidacao": {
-                    "agente": verificacao.revalidada.papel.value,
-                    "subpergunta": verificacao.revalidada.subpergunta,
-                }
-            }
-        if verificacao.problemas:
-            registro.plano = registro.plano | {"problemas": list(verificacao.problemas)}
-        registro.avisar(
-            TipoEvento.DECISAO, "Veredito", PapelAgente.VERIFICADOR, detalhe=registro.veredito,
-            saida=_json({k: registro.plano[k] for k in ("problemas", "revalidacao") if k in registro.plano}),
-        )
+        _registrar_veredito(registro, verificacao)
         return com_fontes(verificacao.texto, fontes.trechos, pedido.ramos_padrao)
 
     def _no_modo_simples(self, pedido: Pedido, registro: Registro, motivo: str) -> Resposta:
@@ -258,3 +288,20 @@ def _autores_de_outros(
                     autores.append(autor)
     return tuple(autores)
 
+
+def _registrar_veredito(registro: Registro, verificacao: Verificacao) -> None:
+    """A situação, a revalidação e os problemas do verificador vão para o registro e o depurador."""
+    registro.veredito = verificacao.situacao.value
+    if verificacao.revalidada is not None:
+        registro.plano = registro.plano | {
+            "revalidacao": {
+                "agente": verificacao.revalidada.papel.value,
+                "subpergunta": verificacao.revalidada.subpergunta,
+            }
+        }
+    if verificacao.problemas:
+        registro.plano = registro.plano | {"problemas": list(verificacao.problemas)}
+    registro.avisar(
+        TipoEvento.DECISAO, "Veredito", PapelAgente.VERIFICADOR, detalhe=registro.veredito,
+        saida=_json({k: registro.plano[k] for k in ("problemas", "revalidacao") if k in registro.plano}),
+    )
