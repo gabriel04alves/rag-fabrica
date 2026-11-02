@@ -7,12 +7,10 @@ EXCECOES = {
         "app/tabelas.py": (401, "Separar formatters na tarefa 17."),
     },
     "classes": {
-        "aplicacao/resposta/responder.py:Responder": (256, "Extrair passos e registro na tarefa 12."),
     },
     "funcoes": {
         "composicao.py:montar_app": (91, "Montagens por área na tarefa 16."),
         "aplicacao/ingestao/ingerir.py:Ingerir.__call__": (66, "Extrair passos na tarefa 14."),
-        "aplicacao/resposta/responder.py:Responder.__call__": (105, "Extrair passos na tarefa 12."),
         "aplicacao/resposta/multiagente/fluxo.py:EstrategiaMultiagente.__call__": (131, "Extrair passos na tarefa 13."),
         "app/app_pages/repositorios.py:painel_ingestao": (72, "Extrair funções na tarefa 17."),
     },

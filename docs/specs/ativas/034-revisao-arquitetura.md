@@ -601,7 +601,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 - [x] 9. Aplicação em contextos, só movendo (`git mv` e imports por script); contratos de ordem da aplicação e da interface atualizados, com os testes de quebra; `test_contextos_espelhados`
 - [x] 10. Acoplamento pequeno: `acesso.conversa_da_pessoa` e `ingestao/colecoes.py` (o `perfil.py` → `perfil/parametros.py` já saiu na tarefa 9)
 - [x] 11. `resposta/recuperacao.py`, `saida.py` e `estrategia.py` saem do `simples`; contrato do multiagente com o teste de quebra
-- [ ] 12. `Responder` em passos; `registro_consulta.py`; o aviso do ramo para `resposta/ramos.py`
+- [x] 12. `Responder` em passos; `registro_consulta.py`; o aviso do ramo para `resposta/ramos.py`
 - [ ] 13. Fluxo multiagente em passos; `multiagente/prompts/` com um módulo por papel
 - [ ] 14. `ingestao/ativos/` em pacote; `Ingerir.__call__` em passos
 - [ ] 15. `gestao/documentos/` em pacote
@@ -1330,3 +1330,25 @@ achada nas tarefas anteriores do Codex.
   e `resposta/README.md` atualizados.
 - Verificação: `1526 passed, 4 deselected, 5 warnings in 78.29s`;
   `Contracts: 16 kept, 0 broken.`
+
+### Tarefa 12 — `Responder` em passos (2026-11-01)
+
+- `Responder.__call__` (105 linhas) virou 34, com os passos `_perfil_da_pergunta`,
+  `_abrir_registro`, `_pedido` (com `_reescrever`), `_resposta` e o fechamento.
+  Mesma ordem de hoje: perfil, relógio, registro, modelos do perfil, reescrita,
+  ramo, estratégia, nota de ramo em andamento, aviso do ramo, sugestão, registro.
+  A classe passou de 256 para 193 linhas; saíram da catraca a classe e a função.
+- `registro_consulta.py` (novo): `montar_consulta`, que monta a `Consulta` com os
+  segredos mascarados, e o `Registrador`, que grava a consulta e avisa o fim ao
+  observador, com sucesso ou com erro. O `Responder` o cria no construtor com as
+  mesmas dependências, então o construtor, os fakes e `_catalogo` (usado em
+  `tests/app/test_chat.py`) continuam iguais. A ordem das leituras do relógio e
+  do pseudônimo no registro é a de antes.
+- `_com_aviso_do_ramo` virou `ramos.com_aviso_do_ramo`, função do núcleo sem LLM;
+  a busca sem filtro entra como o parâmetro `recuperar` (o método da
+  `EstrategiaSimples`), para o `ramos.py` não importar o `simples`.
+- **Nota:** o ramo padrão por repositório (`_ramos_padrao`, pura) passou a ser
+  calculado dentro de `_pedido`, e não antes do `try`; não há como falhar.
+- Nenhum teste existente mudou nesta tarefa. A catraca perdeu duas exceções.
+- Verificação: `1526 passed, 4 deselected, 5 warnings in 79.30s`;
+  `Contracts: 16 kept, 0 broken.` Pyflakes sem aviso novo.

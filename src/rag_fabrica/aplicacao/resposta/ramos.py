@@ -4,10 +4,12 @@ O reconhecimento fica no núcleo, como o escopo: nenhum agente escolhe o ramo
 (ADR-0025). O catálogo é a lista de ramos do escopo na última ingestão.
 """
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from dataclasses import replace
 
-from rag_fabrica.dominio import LIMITE_EM_ANDAMENTO, Fonte, RepositorioIndexado, Trecho
-from rag_fabrica.dominio.resposta.ramos import RamoReconhecido, reconhecer_ramo
+from rag_fabrica.aplicacao.resposta.estrategia import Pedido, Registro
+from rag_fabrica.dominio import LIMITE_EM_ANDAMENTO, Fonte, RepositorioIndexado, Resposta, Trecho
+from rag_fabrica.dominio.resposta.ramos import RamoReconhecido, SituacaoRamo, reconhecer_ramo, sem_ramo_no_texto
 
 # Quantos ramos o aviso lista por repositório, para não virar inventário.
 MAXIMO_RAMOS_NO_AVISO = 8
@@ -96,3 +98,44 @@ def nota_em_andamento(fontes: Sequence[Fonte]) -> str | None:
 
 def aviso_sem_conteudo(ramo: str) -> str:
     return f"O ramo {ramo} existe, mas não encontrei esse conteúdo nele nem nos outros ramos."
+
+
+def com_aviso_do_ramo(
+    resposta: Resposta,
+    reconhecido: RamoReconhecido,
+    pedido: Pedido,
+    registro: Registro,
+    recuperar: Callable[..., tuple[list[Trecho], list[Trecho]]],
+) -> Resposta:
+    """Diz onde está o conteúdo do ramo pedido, sem chamar o LLM (RF14, SPEC-044).
+
+    Na abstenção, uma busca sem o filtro (só embedding e índice, por `recuperar`)
+    diz em que ramos o conteúdo aparece; a abstenção continua no registro.
+    """
+    registro.ramo = reconhecido.nome
+    if not reconhecido.no_catalogo:
+        registro.ramo_situacao = SituacaoRamo.INEXISTENTE
+        aviso = aviso_inexistente(reconhecido.nome, pedido.escopo)
+        return replace(resposta, texto=f"{aviso}\n\n{resposta.texto}")
+    texto = resposta.texto
+    if faltam := sem_o_ramo(reconhecido.nome, pedido.escopo):
+        texto = f"{aviso_falta_em(reconhecido.nome, faltam)}\n\n{texto}"
+    # O ramo existe e a regra do ADR-0027 o deixou fora: só os commits e PRs dele estão no índice.
+    fora, so_fora = fora_do_indice(reconhecido.nome, pedido.escopo)
+    if fora:
+        texto = f"{aviso_fora_do_indice(reconhecido.nome, fora)}\n\n{texto}"
+    if so_fora:
+        registro.ramo_situacao = SituacaoRamo.FORA_DO_INDICE
+        return replace(resposta, texto=texto)
+    if not resposta.abstencao:
+        registro.ramo_situacao = SituacaoRamo.NO_RAMO
+        return replace(resposta, texto=texto)
+    busca = sem_ramo_no_texto(pedido.busca, reconhecido.nome)
+    evidencia, _ = recuperar(busca, pedido.escopo, pedido.documentos, pedido.perfil)
+    if outros := ramos_com_conteudo(evidencia, reconhecido.nome, catalogo_de_ramos(pedido.escopo)):
+        registro.ramo_situacao = SituacaoRamo.EM_OUTRO_RAMO
+        aviso = aviso_em_outros(reconhecido.nome, outros)
+    else:
+        registro.ramo_situacao = SituacaoRamo.SEM_CONTEUDO
+        aviso = aviso_sem_conteudo(reconhecido.nome)
+    return replace(resposta, texto=f"{texto}\n\n{aviso}")
