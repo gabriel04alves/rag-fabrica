@@ -233,7 +233,6 @@ Revisão do PR #53 e `/merge`. Depois, um `/roadmap` para pôr a SPEC-034 antes 
 
 | Data | Marco |
 | --- | --- |
-| 2026-11-02 | SPEC-034 concluída: núcleo em seis contextos, regras R1 a R17 conferidas por 16 contratos e 15 guardas, catraca vazia, ADR-0032 Proposto (PR #53) |
 | 2026-10-04 | Especificação do artefato escrita |
 | 2026-10-14 | Estrutura `docs/` criada para o desenvolvimento com agentes |
 | 2026-10-14 | Guia de uso das skills de `.claude/skills/` adicionado ao `AGENTS.md` |
@@ -353,3 +352,4 @@ Revisão do PR #53 e `/merge`. Depois, um `/roadmap` para pôr a SPEC-034 antes 
 | 2026-11-01 | SPEC-051 concluída, no mesmo PR da 049 |
 | 2026-11-01 | SPEC-034 (revisão da arquitetura) antecipada, planejada em fases, com contextos e estrutura híbrida, e aprovada |
 | 2026-11-01 | SPEC-034: tarefas 1 a 20 concluídas; próxima etapa `/verificar` |
+| 2026-11-02 | SPEC-034 concluída: núcleo em seis contextos, regras R1 a R17 conferidas por 16 contratos e 15 guardas, catraca vazia, ADR-0032 Proposto (PR #53) |
