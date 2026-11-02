@@ -82,7 +82,7 @@ Entrega só de documentação: nenhum pacote, porta, adaptador, tabela, migraç�
 
 ## Verificação
 
-**2026-11-02, commit `1c63180`.** Resultado: **todos os critérios passaram.** A rodada anterior (`7587613`) falhou no critério 3, corrigido na tarefa 7.
+**2026-11-02, commit `9137c81`** (refeita depois da revisão acadêmica, que corrigiu a frase sobre `feedback`). Resultado: **todos os critérios passaram.** A rodada anterior (`7587613`) falhou no critério 3, corrigido na tarefa 7.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
@@ -97,7 +97,7 @@ Entrega só de documentação: nenhum pacote, porta, adaptador, tabela, migraç�
 | 9. Só `docs/` | `git diff --name-only dev \| grep -vc '^docs/'` | Passou: 0 |
 
 ```text
-1526 passed, 4 deselected, 5 warnings in 80.88s (0:01:20)
+1526 passed, 4 deselected, 5 warnings in 84.80s (0:01:24)
 Contracts: 16 kept, 0 broken.
 ```
 
