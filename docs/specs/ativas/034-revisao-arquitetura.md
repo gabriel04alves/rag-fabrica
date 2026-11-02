@@ -116,7 +116,7 @@ Agrupados pela fase que os fecha.
   - o lugar do arquivo de teste.
 
   Nenhuma asserção de comportamento muda. Os testes novos são só os de `tests/arquitetura/` e os dos contratos novos. O `/verificar` lê o diff de `tests/` linha a linha.
-- [ ] Cada tarefa atualiza, no mesmo commit, os documentos que citam o que ela mexe (tabela "Documentação por tarefa"). No fim:
+- [x] Cada tarefa atualiza, no mesmo commit, os documentos que citam o que ela mexe (tabela "Documentação por tarefa"). No fim:
   - `visao-geral.md` traz o mapa dos contextos e as regras;
   - um `grep` dos caminhos antigos não acha nada nos documentos vivos (`visao-geral.md`, `rag-agentico.md`, `modelos.md`, `interface.md`, READMEs dos pacotes, `AGENTS.md` e `references/arquitetura.md` da skill).
 - [x] Passo manual: o app e o `rag-worker` sobem pelo Compose e respondem uma pergunta com fonte clicável, com `MODO_MULTIAGENTE` ligado e desligado.
@@ -628,7 +628,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 ## Verificação
 
-**2026-11-02, commit `5d03c50`** (depois das tarefas 21 e 22, dos ajustes do `/revisar`). **Um critério falhou:** a documentação.
+**2026-11-02, commit `5b80bf1`** (depois da tarefa 23). Todos os critérios passaram. Desde a rodada anterior (`5d03c50`) só mudaram documentos (`visao-geral.md`, `estado.md`, a spec); o código é o mesmo. Por isso as linhas abaixo valem com a suíte, os contratos e as guardas rodados de novo neste commit, e o passo manual de `5d03c50` continua valendo.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
@@ -641,21 +641,21 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 | Testes nas pastas dos contextos | Árvore sem mudança desde a verificação anterior | Passou |
 | Dependências | `uv sync --locked` sem erro; `pandas>=3.0.6` e `altair>=6.3.0` no `pyproject.toml`; import de `chromadb`, `google.genai`, `pypdf`, `dotenv`, `sentence_transformers`, `torch`, `torchvision`, `streamlit`, `authlib`, `pandas`, `altair` | Passou |
 | `pytest` e `lint-imports` em toda a entrega; diff de `tests/` só com mudanças permitidas | Os dois passam no HEAD. `git diff fca6664 HEAD -- tests/` lido inteiro: só o import de `faixa_de_data` (`test_chat.py`) e de `duracao` (`test_duracao.py`) e as três exceções tiradas da catraca. Nenhuma asserção mudou | Passou |
-| Documentos atualizados; `grep` dos caminhos antigos nos documentos vivos | `grep` de `app/utils` e `app.utils` em `AGENTS.md`, `visao-geral.md`, `rag-agentico.md`, `modelos.md`, `interface.md`, na skill, nos READMEs dos pacotes, em `src/` e em `tests/` | **Falhou:** `docs/arquitetura/visao-geral.md:99` ainda diz "as funções genéricas em `app/utils.py` (SPEC-034)", e a tarefa 22 removeu esse arquivo |
+| Documentos atualizados; `grep` dos caminhos antigos nos documentos vivos | `grep` de `app/utils` e `app.utils` em `AGENTS.md`, `visao-geral.md`, `rag-agentico.md`, `modelos.md`, `interface.md`, na skill, nos READMEs dos pacotes, em `src/` e em `tests/` | Passou: nenhuma menção, depois da tarefa 23 corrigir `visao-geral.md:99` |
 | Passo manual: Compose com `MODO_MULTIAGENTE` ligado e desligado | O humano subiu o app pelo Compose, perguntou nos dois modos e conferiu as faixas de data na barra lateral do chat | Passou (humano) |
 
 ```text
 uv run pytest
-1526 passed, 4 deselected, 5 warnings in 88.84s (0:01:28)
+1526 passed, 4 deselected, 5 warnings in 79.98s (0:01:19)
 
 uv run lint-imports
 Contracts: 16 kept, 0 broken.
 
 uv run pytest tests/arquitetura -q
-15 passed in 1.49s
+15 passed in 1.82s
 
-grep -rn "app/utils" (documentos vivos)
-docs/arquitetura/visao-geral.md:99: ... e as funções genéricas em `app/utils.py` (SPEC-034).
+grep -rn "app/utils" (documentos vivos, src/, tests/)
+(nenhum resultado)
 ```
 
 ## Revisão acadêmica
