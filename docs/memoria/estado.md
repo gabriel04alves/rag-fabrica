@@ -4,6 +4,22 @@
 
 ## Agora
 
+- **SPEC-034, tarefas 9 a 15 concluídas (2026-11-01), fim da Fase 4:**
+  aplicação nos seis contextos (`ingestao`, `resposta`, `chat`, `gestao`,
+  `contas`, `perfil`), `conversa_da_pessoa` e `colecoes.py` fora dos acoplamentos,
+  `simples.py` dividido em `estrategia`, `recuperacao` e `saida`, `Responder`,
+  fluxo multiagente e `Ingerir` em passos, prompts em pacote por papel, camada
+  prata em `ativos/` e documentos em `gestao/documentos/`. Nenhuma inconsistência
+  de código achada nas tarefas 1 a 8 do Codex. Dois módulos fora da árvore aprovada
+  (`ativos/mascara.py`, para não fazer ciclo, e `ativos/utils.py`, pela R17), e
+  `perfil.py` já foi para `perfil/parametros.py` na tarefa 9. Contratos novos: ordem da
+  aplicação, entradas sem `ingestao` e `resposta` e multiagente sem o `simples`, cada um
+  com teste de quebra. Verificação: 1526 passed, 4 deselected, 5 warnings in 78.18s;
+  15 guardas e 16 contratos; zero ciclos. Catraca: restam `composicao.py`,
+  `montar_app`, `app/tabelas.py` e `painel_ingestao`. Sem mudança de dependências,
+  hashes ou comportamento; nenhuma pendência nova. Relatório com o retrato depois da
+  Fase 4. Próximo passo: o humano decide se segue para a Fase 5 (tarefa 16) ou corta.
+
 - **SPEC-034, tarefas 6, 7 e 8 concluídas (2026-11-01), fim da Fase 3:**
   adaptadores SQLite por agregado, GitHub por responsabilidade, documentos
   e sistema em pacotes; `embedder_local.py` e `provedores.py` renomeados.
@@ -147,7 +163,7 @@
 
 ## Próximo passo
 
-O humano decide se a SPEC-034 segue para a Fase 4 (tarefa 9, aplicação em contextos) ou corta no fim da Fase 3, o mínimo útil; a Fase 5 (composição) vem antes da 4 na ordem de corte. Depois do merge dela, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
+O humano decide se a SPEC-034 segue para a Fase 5 (tarefa 16, composição em pacote) ou corta no fim da Fase 4; a Fase 3 já era o mínimo útil. Depois do merge dela, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
 
 ## Prazos conhecidos
 
