@@ -175,8 +175,9 @@ previstas; não autorizam renomeações fora da tarefa.
 | N5 | Adaptador tem o nome da tecnologia com que fala; quando tem mais de uma peça, vira pasta com o nome dela | `sqlite/`, `github/`, `chroma.py`, `git.py`, `gemini.py`, `openai_compativel.py` |
 | N6 | Classes e funções mantêm os nomes de hoje (fora do escopo); as novas seguem o idioma do módulo | `ClienteGraphQL` em `client.py`; `montar_ativos` em `ativos/montagem.py` |
 
-As guardas com catraca em `tests/arquitetura/` serão criadas na tarefa 2 da
-SPEC-034. A medição e as regras R1 a R17 estão em
+As guardas com catraca em `tests/arquitetura/` conferem tamanhos, pacotes,
+documentação e imports privados. Execute `uv run pytest tests/arquitetura -v`;
+exceções resolvidas devem sair de `EXCECOES` (`tests/arquitetura/catraca.py`). A medição e as regras R1 a R17 estão em
 [`docs/arquitetura/revisao-2026.md`](docs/arquitetura/revisao-2026.md).
 
 - Documentação, mensagens ao usuário e respostas do sistema em português.

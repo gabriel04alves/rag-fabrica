@@ -577,7 +577,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 **Fase 0, guardas**
 
 - [x] 1. Medida: `scripts/medir_arquitetura.py` e `docs/arquitetura/revisao-2026.md` com a convenção N1 a N6, as regras R1 a R16 e o retrato de antes
-- [ ] 2. Testes de arquitetura em `tests/arquitetura/` com a catraca do estado de hoje; `app/app_pages/README.md`; docstring do `relogio`; contratos `independence`, `protected` e interface sem portas, com os testes de quebra
+- [x] 2. Testes de arquitetura em `tests/arquitetura/` com a catraca do estado de hoje; `app/app_pages/README.md`; docstring do `relogio`; contratos `independence`, `protected` e interface sem portas, com os testes de quebra
 
 **Fase 1, domínio**
 
@@ -666,3 +666,72 @@ conferidas, assim como os tetos do script (156 linhas, funções abaixo de 60).
 sem saída. `git diff --check` sem saída. Não há caminho antigo removido para
 buscar. `tests/arquitetura/` e a catraca ainda não existem (tarefa 2).
 A Fase 0 continua aberta; nenhum critério global foi marcado antecipadamente.
+
+
+### Notas da tarefa 2 (2026-11-01)
+
+- Ajuste do levantamento: quatro `__init__.py` estavam vazios e também sem
+  docstring (`adaptadores`, `aplicacao`, `app`, `cli`). Receberam somente
+  docstrings, além da prevista no relógio, para R14 conferir todos os módulos.
+  AST conferido contra HEAD, retirando só as docstrings: código idêntico.
+- A guarda de __all__ detectou `JobEmExecucao` e `SituacaoDaIngestao`
+  duplicados em `dominio/__init__.py`. Registrado na catraca com motivo,
+  para resolver na tarefa 3; não se alterou a API do domínio nesta tarefa.
+- Catraca inicial: seis módulos, duas classes, seis funções, duas pastas,
+  dois inicializadores com lógica, três __all__ incoerentes, um import privado,
+  um módulo com TYPE_CHECKING e dois nomes ambíguos. Nenhuma exceção retirada.
+  As contagens seguem a convenção da tarefa 1. O retrato depois e a lista
+  completa, com motivos, estão no relatório.
+- Testes existentes preservados: apenas três funções de teste novas foram
+  acrescentadas ao fim de `tests/test_fronteiras.py`, uma por contrato novo.
+  Nenhuma asserção, import ou função anterior mudou. Os outros testes novos
+  ficam exclusivamente em `tests/arquitetura/`.
+
+
+### Evidência da tarefa 2
+
+Antes de editar, árvore limpa na branch prevista e tarefa 1 em `1093905`:
+
+```text
+1484 passed, 4 deselected, 5 warnings in 76.03s (0:01:16)
+Contracts: 9 kept, 0 broken.
+```
+
+Na primeira execução das guardas novas, o __all__ duplicado do domínio
+foi detectado: `1 failed, 29 passed in 3.25s`. Incluído como exceção inicial
+com motivo, sem alterar teste existente nem API. Depois:
+
+```text
+uv run pytest tests/arquitetura -v
+============================== 14 passed in 1.23s ==============================
+
+uv run pytest -q
+1501 passed, 4 deselected, 5 warnings in 76.42s (0:01:16)
+
+uv run lint-imports
+Analyzed 139 files, 537 dependencies.
+Contracts: 12 kept, 0 broken.
+```
+
+`uv run python scripts/medir_arquitetura.py`: código 0; saída integral do
+retrato depois registrada no relatório. `git diff --check`: sem saída.
+`git diff -M -- tests/`: lido; apenas os três testes de quebra foram
+acrescentados ao arquivo anterior. Novos módulos somente em `tests/arquitetura/`.
+O conteúdo anterior de `test_fronteiras.py` foi conferido como prefixo intacto.
+Não houve movimento de arquivo ou caminho antigo removido para buscar.
+
+Verificações auxiliares: AST de src idêntico ao HEAD após retirar as cinco
+docstrings; tetos dos módulos de teste novos conferidos; seis infrações
+sintéticas detectadas pelas guardas e exceções obsoletas recusadas.
+Nenhuma exceção foi retirada; esta tarefa cria a catraca inicial.
+
+**Fim da Fase 0:** guardas prontas; o humano decide se segue ou corta.
+Os critérios globais que exigem a eliminação das exceções e os contratos de
+fases futuras continuam desmarcados. A tarefa 3 não foi iniciada.
+
+
+Resumo real de `git diff --stat HEAD`, antes de acrescentar este registro:
+
+```text
+20 files changed, 861 insertions(+), 8 deletions(-)
+```

@@ -4,6 +4,18 @@
 
 ## Agora
 
+- **SPEC-034, tarefa 2 concluída (2026-11-01), fim da Fase 0:** guardas em
+  `tests/arquitetura/`, catraca com motivos e limites que não crescem, README
+  de `app_pages` e docstrings ausentes. Três contratos novos (adaptadores
+  independentes, protegidos pela composição e entradas sem portas), cada um
+  com teste de quebra. Verificação: 1.501 testes passaram, quatro desmarcados,
+  cinco avisos; 14 guardas de arquitetura e 12 contratos mantidos.
+  Desvios registrados na spec: quatro inicializadores vazios também sem
+  docstring; __all__ do domínio com dois nomes duplicados, na catraca até a
+  tarefa 3. Nenhuma asserção existente ou comportamento mudou.
+  Próximo passo: o humano decide se segue ou corta; não iniciar tarefa 3
+  sem solicitação.
+
 - **SPEC-034, tarefa 1 concluída (2026-11-01):** `scripts/medir_arquitetura.py`
   e [`revisao-2026.md`](../arquitetura/revisao-2026.md) registram nomes, regras
   e o retrato de antes: 14.505 linhas, 96 módulos, 790 funções; seis módulos,
@@ -11,7 +23,7 @@
   os dois ciclos por pares do domínio. Convenções de contagem no relatório.
   Verificação: 1.484 testes passaram, quatro desmarcados, cinco avisos;
   nove contratos mantidos. Nenhuma mudança em `src`, testes ou dependências.
-  Próximo passo: tarefa 2, somente quando solicitada; a Fase 0 segue aberta.
+  Ao fim da tarefa 1, a Fase 0 ainda estava aberta.
 
 - **SPEC-034** (revisão da arquitetura): **aprovada** em 2026-11-01, em [`ativas/`](../specs/ativas/034-revisao-arquitetura.md), branch `refactor/034-revisao-arquitetura`, [PR #53](https://github.com/gabriel04alves/rag-fabrica/pull/53) em rascunho. Antecipada pelo humano para antes da SPEC-004, com a dependência da SPEC-011 dispensada. O plano passou por quatro versões no `/plano`; a aprovada é uma arquitetura interpretável pela árvore, sem mudança de comportamento:
   - estrutura híbrida: as camadas ficam com os nomes de hoje (Ports & Adapters, ADR-0005), e dentro delas entram os padrões em inglês (`database`, `client`, `queries`, `mappers`, `settings`, `factories`, `components`, `formatters`, `utils` com escopo);

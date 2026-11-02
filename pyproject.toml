@@ -159,3 +159,21 @@ forbidden_modules = [
     "groq",
 ]
 allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Adaptadores independentes (R3, SPEC-034)"
+type = "independence"
+modules = ["rag_fabrica.adaptadores.*"]
+
+[[tool.importlinter.contracts]]
+name = "Adaptadores só pela composição (R2, SPEC-034)"
+type = "protected"
+protected_modules = ["rag_fabrica.adaptadores"]
+allowed_importers = ["rag_fabrica.composicao"]
+
+[[tool.importlinter.contracts]]
+name = "Interface e CLIs sem portas (R4, SPEC-034)"
+type = "forbidden"
+source_modules = ["rag_fabrica.app", "rag_fabrica.cli"]
+forbidden_modules = ["rag_fabrica.portas"]
+allow_indirect_imports = true

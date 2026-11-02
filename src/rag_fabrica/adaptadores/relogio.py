@@ -1,3 +1,5 @@
+"""Relógio do sistema para instantes UTC e duração monotônica."""
+
 import time
 from datetime import UTC, datetime
 

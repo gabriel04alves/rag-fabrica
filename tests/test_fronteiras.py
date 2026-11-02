@@ -116,3 +116,41 @@ def test_so_o_worker_grava_documento_no_indice():
         and re.search(r"\.(gravar|remover)_documento\(", caminho.read_text(encoding="utf-8"))
     }
     assert chamam == {"aplicacao/indexacao_documentos.py"}
+
+
+def test_adaptador_importando_outro_quebra_independencia(tmp_path):
+    """R3: até um import entre adaptadores da mesma camada é recusado."""
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    (tmp_path / "rag_fabrica" / "adaptadores" / "infrator.py").write_text(
+        "from rag_fabrica.adaptadores.relogio import RelogioSistema\n"
+    )
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "Adaptadores independentes (R3, SPEC-034) BROKEN" in resultado.stdout
+    assert "rag_fabrica.adaptadores.infrator -> rag_fabrica.adaptadores.relogio" in resultado.stdout
+
+
+def test_modulo_fora_da_composicao_importando_adaptador_quebra_protecao(tmp_path):
+    """R2: módulo novo na raiz também não pode conhecer adaptador concreto."""
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    (tmp_path / "rag_fabrica" / "infrator.py").write_text(
+        "from rag_fabrica.adaptadores.relogio import RelogioSistema\n"
+    )
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "Adaptadores só pela composição (R2, SPEC-034) BROKEN" in resultado.stdout
+    assert "rag_fabrica.infrator -> rag_fabrica.adaptadores.relogio" in resultado.stdout
+
+
+def test_interface_ou_cli_importando_porta_quebra_contrato(tmp_path):
+    """R4: entradas chamam casos de uso, sem depender diretamente das portas."""
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    for pacote in ("app", "cli"):
+        (tmp_path / "rag_fabrica" / pacote / "infrator.py").write_text(
+            "from rag_fabrica.portas import Relogio\n"
+        )
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "Interface e CLIs sem portas (R4, SPEC-034) BROKEN" in resultado.stdout
+    assert "rag_fabrica.app.infrator -> rag_fabrica.portas" in resultado.stdout
+    assert "rag_fabrica.cli.infrator -> rag_fabrica.portas" in resultado.stdout
