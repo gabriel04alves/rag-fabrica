@@ -4,6 +4,14 @@
 
 ## Agora
 
+- **SPEC-034, tarefa 7 concluída (2026-11-01):** `github/` separado em
+  cliente, textos GraphQL, mappers, organização, rastreador e identidades.
+  API e textos preservados; seis nomes compartilhados perdem `_` (R8).
+  Verificação: 1512 passed, 4 deselected, 5 warnings in 79.01s;
+  14 guardas e 14 contratos; 146 testes dirigidos. Teste existente só muda
+  o alvo de `monkeypatch` da URL. Nenhuma exceção ou dependência nova.
+  Próximo passo autorizado: tarefa 8 e fechamento da Fase 3.
+
 - **SPEC-034, tarefa 6 concluída (2026-11-01):** SQLite separado em
   `database.py`, `mappers.py`, sete adaptadores por agregado e `catalogo/`
   com quatro partes e `completo.py`, conforme decisão de `5a79a0c`.

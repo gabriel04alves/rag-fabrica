@@ -512,7 +512,7 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
         # erro no job, e a ingestão de repositório público segue sem ele.
         if not config.github_token:
             raise ConfiguracaoInvalida("Defina GITHUB_TOKEN no .env para levantar o inventário")
-        organizacao = github.OrganizacaoGitHub(config.github_token, url=github.URL_GRAPHQL)
+        organizacao = github.OrganizacaoGitHub(config.github_token, url=github.client.URL_GRAPHQL)
         return LevantarInventario(organizacao, coletor, coletor, catalogo, relogio)(org)
 
     documentos = _documentos(config)

@@ -105,7 +105,7 @@ def test_token_nao_vaza_para_jobs_quando_a_api_falha(tmp_path, monkeypatch):
     token = "ghp_tokenDoEnvQueNaoPodeVazar"
     servidor = Servidor(lambda corpo, cab: (401, {"message": f"Bad credentials {cab['Authorization']}"}))
     try:
-        monkeypatch.setattr(github, "URL_GRAPHQL", servidor.url)
+        monkeypatch.setattr(github.client, "URL_GRAPHQL", servidor.url)
         config = composicao.carregar_configuracao(
             _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nGITHUB_TOKEN={token}\n"
                            f"GITHUB_ORG=fabrica-ifc\nRAG_DIR_DADOS={tmp_path}/d\n")

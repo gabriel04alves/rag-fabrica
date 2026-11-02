@@ -1,6 +1,6 @@
 """Geração por qualquer API compatível com a da OpenAI: Groq e Ollama (SPEC-039, ADR-0025).
 
-Usa só a biblioteca padrão (`urllib`), como o `github.py`. A chave entra no
+Usa só a biblioteca padrão (`urllib`), como o pacote `github/`. A chave entra no
 cabeçalho e não sai daqui: as mensagens de erro levam o provedor, o status e o
 modelo, nunca o corpo da resposta nem os cabeçalhos (RNF05). OpenRouter, LM
 Studio e vLLM entram pelo mesmo adaptador, só com outra URL.

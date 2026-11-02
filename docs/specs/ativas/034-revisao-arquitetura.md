@@ -593,7 +593,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 **Fase 3, adaptadores**
 
 - [x] 6. `adaptadores/sqlite/` por agregado, com `database.py`, `mappers.py`, o `CatalogoSqlite` composto e `registrar_consulta` em passos
-- [ ] 7. `adaptadores/github/` com `client.py`, `queries.py`, `mappers.py` e um módulo por adaptador
+- [x] 7. `adaptadores/github/` com `client.py`, `queries.py`, `mappers.py` e um módulo por adaptador
 - [ ] 8. `adaptadores/documentos/` e `adaptadores/sistema/`; `modelos.py` → `provedores.py`; `local.py` → `embedder_local.py`
 
 **Fase 4, aplicação**
@@ -1131,3 +1131,43 @@ foi repetida junto da árvore do GitHub em preparação:
 14 guardas e 14 contratos passaram. `git diff --cached -M -- tests/` lido.
 Resumo real do diff staged contra a tarefa 5, antes deste parágrafo:
 `26 files changed, 1457 insertions(+), 1223 deletions(-)`.
+
+
+### Tarefa 7 — GitHub por responsabilidade (2026-11-01)
+
+- `github.py` movido com `git mv` antes da extração para `github/client.py`;
+  cliente, consultas, conversões, organização, rastreador e identidades
+  separados nos seis módulos previstos, com README e API raiz reexportada.
+- `ClienteGraphQL`, `consultar`, `paginar`, `comentarios_do_pr`, `issue` e
+  `pr` perdem o prefixo privado porque agora são compartilhados. Os demais
+  auxiliares permanecem locais. Auditoria do AST das 27 definições e
+  atribuições originais confirmou corpos, constantes, GraphQL e mensagens
+  idênticos após normalizar apenas esses seis nomes.
+- Composição usa `github.client.URL_GRAPHQL`; em teste existente só muda
+  o alvo do `monkeypatch` dessa URL, como previsto na tabela. Diff lido
+  linha a linha; nenhuma asserção de comportamento mudou. Sem teste novo.
+- Nenhuma exceção retirada ou acrescentada nesta tarefa. `independence`
+  e `protected`, já escritos com o curinga e o pacote, cobrem a nova árvore
+  sem mudar configuração. Nenhuma dependência ou hash mudou.
+
+```text
+uv run pytest tests/arquitetura tests/adaptadores/test_github.py tests/adaptadores/test_rastreador.py tests/adaptadores/test_identidades.py tests/test_composicao.py tests/test_fronteiras.py -q
+146 passed, 1 warning in 18.46s
+uv run pytest tests/arquitetura -v
+14 passed in 1.54s
+uv run pytest -q
+1512 passed, 4 deselected, 5 warnings in 79.01s (0:01:19)
+uv run lint-imports
+Analyzed 195 files, 786 dependencies.
+Contracts: 14 kept, 0 broken.
+uv run python scripts/medir_arquitetura.py
+Total: 15333 linhas em 152 módulos; 246 classes; 794 funções e métodos.
+```
+
+A suíte completa também passou antes da conferência final da R8:
+`1512 passed, 4 deselected, 5 warnings in 78.41s (0:01:18)`.
+Medição executada com código 0, sem ciclos. `git diff --check` sem saída.
+Busca de `github.py`, `github.URL_GRAPHQL` e imports privados antigos em src,
+testes e documentos vivos sem referências de código obsoletas. Specs e
+relatório conservam o histórico; nomes de arquivos de teste não mudam.
+READMEs, visão geral e memória atualizados. Fase 3 aberta, tarefa 8 a seguir.
