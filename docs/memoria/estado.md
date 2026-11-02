@@ -218,7 +218,7 @@
 
 ## Próximo passo
 
-Revisão do PR #53 e `/merge`. Depois, um `/roadmap` para pôr a SPEC-034 antes da rodada (pendência "SPEC-034 antes da rodada") e escolher entre a SPEC-048 (polimento) e a SPEC-052 (consistência dos conceitos), e então o golden (SPEC-004). A tag do commit avaliado vem depois deste merge. Seguem com o humano: o aceite do ADR-0032, as sugestões R4, R6 e R7 de `capacidade.md` e o defeito do verificador com JSON inválido.
+`/pr` do roadmap de 2026-11-02 (branch `docs/roadmap-2026-11-02`), depois `/merge`. A SPEC-053 (registro do armazenamento de dados, Docs, sem dependências) já pode entrar com `/plano 053` numa sessão com pouca máquina; ela não está no caminho crítico. O PR #53 (SPEC-034) já está na `dev`. Continua valendo o que segue: um `/roadmap` para pôr a SPEC-034 antes da rodada (pendência "SPEC-034 antes da rodada") e escolher entre a SPEC-048 (polimento) e a SPEC-052 (consistência dos conceitos), e então o golden (SPEC-004). A tag do commit avaliado vem depois deste merge. Seguem com o humano: o aceite do ADR-0032, as sugestões R4, R6 e R7 de `capacidade.md` e o defeito do verificador com JSON inválido.
 
 ## Prazos conhecidos
 
@@ -353,3 +353,4 @@ Revisão do PR #53 e `/merge`. Depois, um `/roadmap` para pôr a SPEC-034 antes 
 | 2026-11-01 | SPEC-034 (revisão da arquitetura) antecipada, planejada em fases, com contextos e estrutura híbrida, e aprovada |
 | 2026-11-01 | SPEC-034: tarefas 1 a 20 concluídas; próxima etapa `/verificar` |
 | 2026-11-02 | SPEC-034 concluída: núcleo em seis contextos, regras R1 a R17 conferidas por 16 contratos e 15 guardas, catraca vazia, ADR-0032 Proposto (PR #53) |
+| 2026-11-02 | Roadmap revisado: Postgres e armazenamento de objetos avaliados e deixados como trabalhos futuros; SPEC-053 (registro do armazenamento de dados) no backlog |
