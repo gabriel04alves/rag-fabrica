@@ -94,6 +94,7 @@ A coluna Natureza separa o ajuste na ferramenta do método de avaliação (roadm
 | 40 | [041](backlog/041-busca-web.md) | Agente de referência externa: busca na internet com fonte marcada (`[web n]`), opt-in e desligada na avaliação | F1 | Bônus; toca RF12, RF18, RF19, RNF04, RNF05 | B5 | SPEC-039, SPEC-035, `pendência: Provedores gratuitos e projetos restritos` | Bônus | Rascunho |
 | 41 | [050](finalizadas/050-login-depurador.md) | Apresentação do login e disposição do depurador | F2 | RF06, RF11, RNF01, RNF06, RNF08 | A4, B5 | SPEC-014, SPEC-030, SPEC-039 | Complementos; antecipada pelo humano | Concluída (2026-10-30) |
 | 42 | [052](backlog/052-revisao-consistencia-conceitos.md) | Revisão de consistência dos conceitos do TCC contra o guia de 2026-10-31: relatório classificado e correções aprovadas | Docs | — (objetivo: coerência do método e do constructo) | — | Guia `docs/memoria/conceitos.md`, `pendência: Definição de KM B4`, `pendência: Classe Processo (A4) sem categoria de pergunta` | Avaliação (cerca de 2026-11-08), antes do realinhamento da SPEC-012 e do Cap. 4 | Rascunho |
+| 43 | [053](backlog/053-registro-armazenamento-dados.md) | Registro do armazenamento de dados: o que se guarda, onde, para quê e quem usa | Docs | RNF07, RNF04, RNF05, RF18; toca RF03, RF15, RF16, RF19 | — | — | Texto (meados de novembro) | Rascunho |
 
 Marcos:
 
@@ -171,6 +172,16 @@ Revisão de 2026-10-30 (segundo), a pedido do humano, para a fase de finalizaç�
 
 Ordem recomendada: 045, 047, 048, 049 (enquanto o humano escreve o golden), 004, 010 (a rodada roda em segundo plano), 031 e 012 (contra saídas falsas, durante a rodada), 011 e 034. Depois do merge da 048, um `/release` faz do commit avaliado uma tag (RNF03). Estimativa: cerca de 13,5 h no núcleo. Riscos: o marco Avaliação passa para cerca de 2026-11-08 e precisa do aval do orientador; o golden do humano está no caminho crítico (se atrasar, a 034 pode subir); o juiz do RAGAS ainda não foi escolhido; o objetivo 5 (utilidade percebida) segue com o orientador; os passos manuais adiados (008, 015, 017, 029, 043) somam cerca de 1 h, e o da 008 bloqueia a SPEC-012.
 
+Revisão de 2026-11-02, a pedido do humano, que avaliou para o deploy um Postgres no lugar do SQLite e um bucket (armazenamento de objetos) para a camada bruta:
+
+| Mudança | Motivo |
+| --- | --- |
+| A SPEC-053 (nova, Docs) registra em `docs/arquitetura/dados.md` cada armazenamento, para que serve e quem o usa | Pedido do humano; não muda as respostas avaliadas e cabe em sessão com pouca máquina |
+| O Postgres e o armazenamento de objetos ficam como trabalhos futuros, em "Fora do roadmap" | Nenhum RF ou RNF os pede, e o custo não cabe nas cerca de 12 h que restam (detalhes abaixo) |
+| Diretório do host e backup sem parar o app ficaram como sugestão na SPEC-053, sem spec | O humano aprovou só o documento |
+
+Riscos: nenhum novo. A SPEC-053 fica fora do caminho crítico da avaliação.
+
 ### Fora do roadmap
 
 Requisitos vigentes que nenhuma spec cobre, com o motivo. Preenchido pelo `/roadmap`.
@@ -183,6 +194,8 @@ Requisitos vigentes que nenhuma spec cobre, com o motivo. Preenchido pelo `/road
 - **Diretivas do ADR-0029 (conexões com provedores cifradas no banco):** sem spec. Recomendação: depois da avaliação ou como trabalho futuro, porque mexem na composição e em segredos perto da rodada. A decisão segue na pendência "Quando implementar as diretivas do ADR-0029".
 - **RNF10 (HTTPS no endereço público):** depende do servidor da Fábrica, ainda desconhecido; a SPEC-049 dimensiona o servidor, sem instalá-lo.
 - **Ablação por etapa do modo agêntico** (só a busca por classe com uma chamada, sem os especialistas, sem o verificador): sugestão da SPEC-039. Custaria mais configurações na rodada e fica como trabalho futuro (roadmap de 2026-10-25, segundo).
+- **Postgres no lugar do SQLite (roadmap de 2026-11-02):** a arquitetura comporta a troca, porque o acesso passa por portas. Mas nenhum RF ou RNF a pede: são 2 processos e poucas dezenas de usuários, e o SQLite em WAL dá conta. O custo estimado é de 5 a 9 h, sem migrar os dados, que o humano aceita apagar: 23 migrações no outro dialeto, a fila com `FOR UPDATE SKIP LOCKED`, os gatilhos de `perfis`, os testes e um Postgres no CI. Também substitui o ADR-0008 e acrescenta uma dependência e um contêiner. O índice continuaria no Chroma; só o pgvector unificaria, e isso troca o índice avaliado. Trabalho futuro.
+- **Armazenamento de objetos (bucket) para a camada bruta (roadmap de 2026-11-02):** o clone do git precisa de sistema de arquivos (`git log`, `ls-tree`, `cat-file`), então só os JSON e os documentos iriam para o bucket, e o clone continuaria em disco. Os dados já ficam num lugar só, o volume `dados`, e somam cerca de 1 GB nos 46 repositórios. Trabalho futuro, com ADR que altere o 0009 se voltar.
 - **O modo simples na rodada:** desde o roadmap de 2026-10-30 (segundo), não entra em nenhuma configuração; fica no código como queda do modo agêntico.
 
 ## Abertura pontual de 2026-10-30 — SPEC-050
