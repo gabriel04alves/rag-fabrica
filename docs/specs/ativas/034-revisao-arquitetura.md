@@ -4,7 +4,7 @@
 - **Tipo:** refactor
 - **Requisitos:** RNF01, RNF08
 - **CBBs (KM):** A4
-- **ADRs relacionados:** ADR-0005, ADR-0016, ADR-0021, ADR-0023, ADR-0025
+- **ADRs relacionados:** ADR-0005, ADR-0016, ADR-0021, ADR-0023, ADR-0025, ADR-0032 (Proposto, tarefa 21)
 - **Depende de:** nenhuma; antecipada pelo humano em 2026-11-01, antes da SPEC-004 (era SPEC-011)
 - **Marco:** Complementos (indispensável para o humano; antecipada para antes da rodada)
 - **Branch:** `refactor/034-revisao-arquitetura`
@@ -622,7 +622,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 **Ajustes do `/revisar` (2026-11-02)**
 
-- [ ] 21. ADR Proposto curto com as regras novas de arquitetura: os seis contextos e a ordem entre eles, as regras R1 a R17, os contratos novos do import-linter e a catraca de `tests/arquitetura/`. Ele cita o ADR-0005 (portas e adaptadores, que não muda) e o `revisao-2026.md`, e entra no índice de `docs/adr/README.md`. Os documentos vivos que listam as regras (`visao-geral.md`, `references/arquitetura.md`) passam a citá-lo
+- [x] 21. ADR Proposto curto com as regras novas de arquitetura: os seis contextos e a ordem entre eles, as regras R1 a R17, os contratos novos do import-linter e a catraca de `tests/arquitetura/`. Ele cita o ADR-0005 (portas e adaptadores, que não muda) e o `revisao-2026.md`, e entra no índice de `docs/adr/README.md`. Os documentos vivos que listam as regras (`visao-geral.md`, `references/arquitetura.md`) passam a citá-lo
 - [ ] 22. R17 sem exceção: `duracao` e `faixa_de_data` vão para `app/formatters/`, e `sem_acento` fica ao lado do chamador (`formatters/conversas.py`). Se `app/utils.py` ficar vazio, ele sai, e as menções em `AGENTS.md` (N2), na spec e no relatório se ajustam. A categoria `utils` da catraca fica vazia. Nos testes, só o import muda (critério "Em toda a entrega"). O relatório e `estado.md` registram a decisão
 
 ## Verificação

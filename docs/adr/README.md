@@ -53,5 +53,6 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | [0029](0029-credenciais-de-provedor-no-banco-cifradas.md) | Conexões com provedores de geração no SQLite, com a chave cifrada pela chave-mestra do `.env`; altera o RNF05 | Proposto |
 | [0030](0030-km-no-lugar-da-kam.md) | Capacidade Knowledge Management (KM) do IT-CMF no lugar da KAM, com a correspondência entre os CBBs; os documentos vivos passaram ao KM em 2026-10-31, por decisão do humano | Proposto |
 | [0031](0031-codex-apoio-desenvolvimento.md) | Codex como ferramenta adicional de apoio, sob o mesmo fluxo SDD; skills locais fora do Git | Proposto |
+| [0032](0032-contextos-e-regras-de-projeto.md) | Núcleo em seis contextos com ordem fixa; regras de projeto R1 a R17 conferidas por 16 contratos do import-linter e por `tests/arquitetura/`, com catraca | Proposto |
 
 Os ADRs 0007 a 0012 correspondem às escolhas "Assumido, confirmar" da especificação.

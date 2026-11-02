@@ -290,7 +290,7 @@ Estas regras valem para todo código novo. Quebrar uma delas exige um ADR.
 
 ### Regras de projeto (SPEC-034)
 
-Valem para todo código novo e são conferidas por contratos do import-linter e por `tests/arquitetura/`. A medida, as exceções e a decisão de cada ponto estão em [`revisao-2026.md`](revisao-2026.md).
+Valem para todo código novo e são conferidas por contratos do import-linter e por `tests/arquitetura/` ([ADR-0032](../adr/0032-contextos-e-regras-de-projeto.md), Proposto). A medida, as exceções e a decisão de cada ponto estão em [`revisao-2026.md`](revisao-2026.md).
 
 | # | Regra | Conferida por |
 | --- | --- | --- |
