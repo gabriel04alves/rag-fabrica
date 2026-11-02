@@ -11,4 +11,4 @@ O que o admin opera pela interface. O trabalho longo vira job na fila (RF02).
 | `jobs.py` | `ListarJobs`, `PainelDaIngestao`, `SolicitarIngestao` e `SolicitarInventario` (RF02). |
 | `sincronizacao.py` | Agenda e "sincronizar todos"; só enfileiram (SPEC-015). |
 | `painel.py` | `PainelDeUso`: consultas, abstenções e feedback (RF16, RF17). |
-| `documentos.py` | Documentos enviados: envio, vínculo, descrição, remoção e leitura (RF04, RF11, RF15). |
+| [`documentos/`](documentos/README.md) | Documentos enviados: envio, vínculo, descrição, remoção e leitura (RF04, RF11, RF15). |

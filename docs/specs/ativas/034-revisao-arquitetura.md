@@ -83,9 +83,9 @@ Agrupados pela fase que os fecha.
 
 **Fase 4, aplicação**
 
-- [ ] A aplicação fica organizada nos seis contextos, com `acesso.py` e `segredos.py`, que são transversais, na raiz. Um contrato do import-linter fixa a ordem entre os contextos, e a interface não importa `aplicacao.ingestao` nem `aplicacao.resposta`.
-- [ ] No contexto da resposta, os auxiliares comuns saem do `simples.py` para `recuperacao.py`, `saida.py` e `estrategia.py`, e o multiagente só importa `simples` em `fluxo.py`, para a queda. O `Responder` e o fluxo multiagente ficam com a orquestração em passos, e o registro da consulta sai para `registro_consulta.py`. Os prompts do multiagente (332 linhas) viram o pacote `prompts/`, com um módulo por papel.
-- [ ] A camada prata (`ativos.py`, 412) vira pacote, e o `Ingerir` vira passos. Os documentos (`documentos.py`, 336) viram pacote. `_da_pessoa` passa a ser `acesso.conversa_da_pessoa`, e `identificacao` e `nome_colecao` vão para `ingestao/colecoes.py`.
+- [x] A aplicação fica organizada nos seis contextos, com `acesso.py` e `segredos.py`, que são transversais, na raiz. Um contrato do import-linter fixa a ordem entre os contextos, e a interface não importa `aplicacao.ingestao` nem `aplicacao.resposta`.
+- [x] No contexto da resposta, os auxiliares comuns saem do `simples.py` para `recuperacao.py`, `saida.py` e `estrategia.py`, e o multiagente só importa `simples` em `fluxo.py`, para a queda. O `Responder` e o fluxo multiagente ficam com a orquestração em passos, e o registro da consulta sai para `registro_consulta.py`. Os prompts do multiagente (332 linhas) viram o pacote `prompts/`, com um módulo por papel.
+- [x] A camada prata (`ativos.py`, 412) vira pacote, e o `Ingerir` vira passos. Os documentos (`documentos.py`, 336) viram pacote. `_da_pessoa` passa a ser `acesso.conversa_da_pessoa`, e `identificacao` e `nome_colecao` vão para `ingestao/colecoes.py`.
 
 **Fases 5 e 6, composição e interface**
 
@@ -604,7 +604,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 - [x] 12. `Responder` em passos; `registro_consulta.py`; o aviso do ramo para `resposta/ramos.py`
 - [x] 13. Fluxo multiagente em passos; `multiagente/prompts/` com um módulo por papel
 - [x] 14. `ingestao/ativos/` em pacote; `Ingerir.__call__` em passos
-- [ ] 15. `gestao/documentos/` em pacote
+- [x] 15. `gestao/documentos/` em pacote
 
 **Fase 5, composição**
 
@@ -1398,3 +1398,46 @@ achada nas tarefas anteriores do Codex.
   `ativos.py` e a função).
 - Nenhum teste existente mudou. Verificação: `1526 passed, 4 deselected, 5 warnings
   in 79.13s`; `Contracts: 16 kept, 0 broken.`
+
+### Tarefa 15 e fechamento da Fase 4 (2026-11-01)
+
+- `gestao/documentos.py` (336 linhas) virou o pacote `gestao/documentos/`: `formato`,
+  `regras`, `envio`, `edicao` e `leitura`, com o `__init__.py` só reexportando as 15
+  classes e constantes de antes (as importações da composição, do app e dos testes não mudam).
+- Cinco auxiliares privados e compartilhados perdem o `_` (R8). Quatro viram o nome sem
+  o `_`: `exigir_documento`, `exigir_projeto`, `enfileirar` e `exigir_sem_remocao`. Dois
+  ganham um nome descritivo: `_descricao` → `conferir_descricao`, porque `descricao` é
+  o parâmetro dos casos de uso e o esconderia, e `_nome` → `nome_do_arquivo`. As 23
+  definições e constantes têm a mesma AST depois de normalizar esses seis nomes.
+- Nenhum teste existente mudou. A catraca não tinha exceção para este módulo (336 linhas).
+- Fim da Fase 4: contextos, acoplamento, `simples`, `Responder`, fluxo e prompts, prata,
+  `Ingerir` e documentos. A catraca perdeu, na fase, a pasta `aplicacao`, o `privados`, a
+  classe `Responder`, três funções (`Responder.__call__`, `EstrategiaMultiagente.__call__`,
+  `Ingerir.__call__`) e o módulo `ativos.py`. Sobram `composicao.py`, `app/tabelas.py`,
+  `composicao.py:montar_app` e `painel_ingestao`, das Fases 5 e 6.
+
+### Evidência do fechamento da Fase 4
+
+```text
+uv run pytest tests/arquitetura -v
+15 passed
+uv run pytest -q
+1526 passed, 4 deselected, 5 warnings in 78.18s (0:01:18)
+uv run lint-imports
+Analyzed 225 files, 887 dependencies.
+Contracts: 16 kept, 0 broken.
+uv run python scripts/medir_arquitetura.py
+Total: 15755 linhas em 182 módulos; 247 classes; 815 funções e métodos.
+Grafo: 182 módulos, 543 imports internos diretos; 0 componentes cíclicas.
+```
+
+`git diff -M 61b5aec -- tests`, lido linha a linha: as linhas removidas de testes
+existentes são só imports, `monkeypatch` por caminho, os dois conjuntos de caminhos
+e o caminho do infrator do multiagente em `test_fronteiras.py`, e as duas asserções de
+fronteira com a saída normalizada; os testes novos são `test_contextos_espelhados`
+e os quatro de contrato (ordem da aplicação, entradas sem `ingestao`/`resposta`,
+multiagente sem o `simples`). O relatório ganhou a seção "Depois da Fase 4".
+Nenhum hash, prompt, SQL, mensagem, construtor ou dependência mudou.
+
+**Fim da Fase 4: o humano decide se segue ou corta.** A Fase 5 (composição, tarefa 16)
+é a próxima.

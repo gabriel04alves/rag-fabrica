@@ -131,6 +131,8 @@ No perfil, `parametros.py` depende do mapa de cadeias em `modelos.py`.
 
 O admin envia documentos em Admin › Projetos (RF04, SPEC-016).
 
+Os casos de uso do app ficam em `aplicacao/gestao/documentos/` (`formato`, `regras`, `envio`, `edicao` e `leitura`); a indexação e a remoção, do worker, em `aplicacao/ingestao/indexacao_documentos.py`.
+
 | Passo | Quem | O quê |
 | --- | --- | --- |
 | Envio | App (`EnviarDocumento`) | Vários arquivos por envio, com uma descrição opcional (até 500 caracteres, mascarada). Confere o papel, a classe (A2 ou A4, ADR-0022), o formato pela extensão e pela assinatura e o limite de 20 MB. Pelo hash do conteúdo, o mesmo arquivo só ganha um vínculo novo. Um arquivo novo vai para `bruto/documentos/<hash>.<ext>`, entra em `documentos` e gera um job `documento` |
@@ -146,6 +148,8 @@ Desvincular um documento de todos os projetos o tira da busca; o índice e o ori
 ## Gestão dos repositórios
 
 A página Admin › Repositórios mostra o estado de cada repositório e enfileira as ações (RF02, SPEC-005).
+
+Os casos de uso ficam em `aplicacao/gestao/repositorios.py` e `jobs.py`; quem executa a ação é o worker (`aplicacao/ingestao/`).
 
 | Ação | Como roda |
 | --- | --- |
