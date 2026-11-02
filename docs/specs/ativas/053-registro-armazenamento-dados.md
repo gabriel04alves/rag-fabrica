@@ -71,7 +71,7 @@ Entrega só de documentação: nenhum pacote, porta, adaptador, tabela, migraç�
 
 ## Tarefas
 
-1. [ ] Levantar os armazenamentos no código (migrações, `sqlite/`, `chroma.py`, `git.py`, `github/`, `documentos/`, composição, Compose) e o ciclo de vida nos casos de uso; anotar divergências em "Desvios e notas".
+1. [x] Levantar os armazenamentos no código (migrações, `sqlite/`, `chroma.py`, `git.py`, `github/`, `documentos/`, composição, Compose) e o ciclo de vida nos casos de uso; anotar divergências em "Desvios e notas".
 2. [ ] Escrever `docs/arquitetura/dados.md`: visão geral, tabela-resumo e diagrama.
 3. [ ] Escrever as seções por armazenamento: camada bruta, camada prata, Chroma com o chunk, SQLite, modelos, logs e `.env`, dados sensíveis.
 4. [ ] Escrever o ciclo de vida: sincronização, reindexação, remoção de repositório e de documento, expurgo de ramos.
@@ -89,3 +89,7 @@ Preenchida pelo `/revisar`.
 ## Desvios e notas
 
 - Sugestão do roadmap de 2026-11-02, não aprovada: montar o volume `dados` num diretório escolhido do host (`RAG_DADOS_DIR`) e um `rag-worker backup` que copie o SQLite pela API de backup online, sem parar o app.
+- Levantamento (tarefa 1), divergências do código com os documentos, sem correção no código:
+  - `agenda_sincronizacao.alterada_por` guarda o `usuario.id`, que é o e-mail do admin (`aplicacao/gestao/sincronizacao.py:83`). A seção "Camadas de dados" de `visao-geral.md` dizia que o e-mail só fica em `usuarios`, `jobs.solicitado_por` e `projetos_usuarios`. `dados.md` registra os quatro. Sugestão: gravar o pseudônimo, ou aceitar como auditoria, como em `jobs`.
+  - `inventario` e `inventario_ramos` ficam depois da remoção do repositório, e a linha de `repositorios` também fica, com `sha`, `colecao` e `ingerido_em` nulos (`catalogo/repositorios.py:89`). A camada bruta fica no disco (`remocao.py`). Não há caso de uso que apague o clone; a limpeza é manual.
+  - A reindexação não apaga as collections do embedder anterior (`reindexacao.py`, SPEC-033). Elas ocupam disco até uma remoção manual.
