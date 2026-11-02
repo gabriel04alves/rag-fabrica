@@ -1,6 +1,6 @@
 # SPEC-034: Revisão da arquitetura: módulos por responsabilidade, acoplamento e dependências
 
-- **Status:** Aprovada (2026-11-01)
+- **Status:** Em andamento
 - **Tipo:** refactor
 - **Requisitos:** RNF01, RNF08
 - **CBBs (KM):** A4
