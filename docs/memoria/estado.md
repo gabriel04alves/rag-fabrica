@@ -4,6 +4,20 @@
 
 ## Agora
 
+- **SPEC-034, tarefa 16 concluída (2026-11-01), fim da Fase 5:** `composicao.py` virou o
+  pacote `composicao/` (`settings`, `login`, `factories`, `servicos_worker`, `servicos_app`),
+  e o `montar_app` (91 linhas) virou 14, com `_montar_base`, `_montar_responder` e seis
+  montagens por área. Só `composicao/settings.py` lê `.env` e ambiente. Dois desvios da
+  árvore, anotados na spec: `ModoLogin` fica em `settings.py` (evita ciclo `settings` ↔
+  `login`) e as fábricas do SQLite e do armazém ficam em `factories.py`, que o app e o
+  worker dividem. Testes existentes só mudam `composicao._embedder` e `_fila` para
+  `composicao.factories.*`, o `monkeypatch` do embedder, os filtros de nome de modelo e o
+  `test_segredos.py`. Duas exceções saíram da catraca; restam `app/tabelas.py` e
+  `painel_ingestao`, da Fase 6. Verificação: 1526 passed, 4 deselected, 5 warnings em 80.32s;
+  15 guardas e 16 contratos; zero ciclos. Sem mudança de dependências, hashes ou
+  comportamento; nenhuma pendência nova. Próximo passo: o humano decide se segue para a
+  Fase 6 (tarefa 17) ou corta.
+
 - **SPEC-034, tarefas 9 a 15 concluídas (2026-11-01), fim da Fase 4:**
   aplicação nos seis contextos (`ingestao`, `resposta`, `chat`, `gestao`,
   `contas`, `perfil`), `conversa_da_pessoa` e `colecoes.py` fora dos acoplamentos,
@@ -163,7 +177,7 @@
 
 ## Próximo passo
 
-O humano decide se a SPEC-034 segue para a Fase 5 (tarefa 16, composição em pacote) ou corta no fim da Fase 4; a Fase 3 já era o mínimo útil. Depois do merge dela, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
+O humano decide se a SPEC-034 segue para a Fase 6 (tarefa 17, `app/components/`, `app/formatters/` e `app/utils.py`) ou corta no fim da Fase 5; a Fase 3 já era o mínimo útil. Depois do merge dela, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
 
 ## Prazos conhecidos
 

@@ -71,7 +71,7 @@ src/rag_fabrica/
 ├── aplicacao/     casos de uso em contextos: ingestao/ (ingerir, execucao...), resposta/ (responder, simples.py, chamadas.py, multiagente/), chat/ (Perguntar), gestao/ (painel, sincronizacao...), contas/, perfil/; acesso.py e segredos.py na raiz
 ├── portas/        Protocols: IndiceVetorial, Embedder, Gerador, ProvedoresGeracao, Catalogo, Coletor, Fila, Perfis, Conversas, Observador...
 ├── adaptadores/   chroma, gemini, openai_compativel (Groq, Ollama), embedder_local (embedders em CPU), provedores, github/, git, documentos/, sistema/, sqlite/
-├── composicao.py  lê o .env e liga cada adaptador à sua porta
+├── composicao/    lê o .env (settings.py) e liga cada adaptador à sua porta
 ├── app/           Streamlit (entrada)
 └── cli/           worker, rag-worker (entrada); a CLI de avaliação chega com a SPEC-010
 ```

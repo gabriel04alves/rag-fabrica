@@ -608,7 +608,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 **Fase 5, composição**
 
-- [ ] 16. `composicao/` em pacote; `montar_app` em montagens por área
+- [x] 16. `composicao/` em pacote; `montar_app` em montagens por área
 
 **Fase 6, interface**
 
@@ -1441,3 +1441,42 @@ Nenhum hash, prompt, SQL, mensagem, construtor ou dependência mudou.
 
 **Fim da Fase 4: o humano decide se segue ou corta.** A Fase 5 (composição, tarefa 16)
 é a próxima.
+
+### Tarefa 16: composição em pacote (2026-11-01)
+
+- `composicao.py` (655 linhas) virou o pacote `composicao/`: `settings.py` (movido com
+  `git mv`, o único que lê `.env` e ambiente), `login.py`, `factories.py`,
+  `servicos_worker.py` e `servicos_app.py`. O `__init__.py` só reexporta a API de antes
+  (`CHAVES`, `FUSO`, `ID_LOCAL`, `MODELOS_LOCAIS`, `Configuracao`, `ModoLogin`,
+  `ServicosApp`, `ServicosWorker`, `carregar_configuracao`, `montar_app`, `montar_worker`,
+  `segredos_do_login`, `usuario_local` e os demais públicos), mais o módulo `factories`.
+  Nada mudou para o app, o worker e as CLIs, que chamam `composicao.montar_app(...)`
+  pelo atributo do pacote.
+- **Desvio 1:** a árvore pôs `ModoLogin` em `login.py`, mas `Configuracao.modo_login` e
+  `carregar_configuracao` o usam, e `segredos_do_login` usa `Configuracao`: ficaria um ciclo
+  `settings` ↔ `login` (R5). `ModoLogin` fica em `settings.py`, com `Provedor` e `TipoEmbedder`.
+- **Desvio 2:** a tabela de testes previa `composicao._fila` → `composicao.servicos_worker.fila`.
+  A fila é usada também pelo app, e o app importar do módulo do worker diria o contrário do
+  que a pasta conta. As fábricas do SQLite (`catalogo`, `fila`, `documentos`) e do
+  armazém ficam em `factories.py`, e o teste usa `composicao.factories.fila`.
+- Os auxiliares compartilhados perdem o `_` (R8): `factories.catalogo`, `fila`, `documentos`,
+  `armazem`, `embedder`, `provedores` e `login.validar_login`. `factories.gerador_gemini` é
+  novo, só para o `servicos_app` não montar o cliente da Gemini por conta própria.
+- `montar_app` (91 linhas) virou 14, com `_montar_base` (os adaptadores, na ordem de antes:
+  perfil e admins semeiam o banco ali), `_montar_responder` e seis montagens por área
+  (`_projetos`, `_ingestao`, `_perfil`, `_chat`, `_contas`, `_documentos`), cada uma com o
+  dicionário dos campos do `ServicosApp` que ela monta. As chaves se somam por `**`: um campo
+  duplicado ou ausente falha na construção do dataclass, e a suíte o cobre. A ordem dos
+  erros de configuração é a de antes (sal do pseudônimo, perfil, login, admins).
+  `ServicosApp` não mudou. A maior função do pacote é `carregar_configuracao`, com 55
+  linhas (não mudou); `servicos_app.py` tem 343 linhas, acima do alvo de 300 e abaixo do teto.
+- Testes existentes que mudaram, todos da tabela de mudanças previstas: `test_composicao.py`
+  (`composicao._embedder` → `composicao.factories.embedder`, `composicao._fila` →
+  `composicao.factories.fila`, o `monkeypatch` do embedder e os dois filtros de nome de
+  modelo, que agora excluem a pasta `composicao/` e usam a raiz do pacote do projeto) e
+  `test_segredos.py` (só `composicao/settings.py` lê o ambiente). Duas exceções saíram da
+  catraca (o módulo `composicao.py` e `montar_app`).
+- Verificação: `1526 passed, 4 deselected, 5 warnings in 80.32s`; `Contracts: 16 kept,
+  0 broken.`; `uv run pytest tests/arquitetura`: 15 passed.
+
+**Fim da Fase 5: o humano decide se segue ou corta.** A Fase 6 (interface, tarefa 17) é a próxima.

@@ -274,7 +274,7 @@ def test_app_envia_documento_e_o_worker_indexa(tmp_path, monkeypatch):
     """SPEC-016: upload pelo app, original no disco e indexação pelo worker, com SQLite e Chroma reais."""
     from tests import fakes
 
-    monkeypatch.setattr(composicao, "_embedder", lambda config: fakes.EmbedderFalso())
+    monkeypatch.setattr(composicao.factories, "embedder", lambda config: fakes.EmbedderFalso())
     config = composicao.carregar_configuracao(
         _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nRAG_DIR_DADOS={tmp_path}/d\n")
     )
@@ -305,7 +305,7 @@ def test_embedder_padrao_e_o_embeddinggemma_local(tmp_path):
 
     config = _config_embedder(tmp_path)
     assert config.embedder is composicao.TipoEmbedder.EMBEDDINGGEMMA
-    embedder = composicao._embedder(config)
+    embedder = composicao.factories.embedder(config)
     assert isinstance(embedder, EmbedderEmbeddingGemma)
     modelo, revisao, dimensao = composicao.MODELOS_LOCAIS[EmbedderEmbeddingGemma]
     assert (embedder.revisao, embedder.dimensao) == (revisao, dimensao) == (revisao, 768)
@@ -317,7 +317,7 @@ def test_embedder_padrao_e_o_embeddinggemma_local(tmp_path):
     [("harrier", "EmbedderHarrier", 1024), ("GEMINI", "EmbedderGemini", 768)],
 )
 def test_rag_embedder_escolhe_o_adaptador(tmp_path, valor, classe, dimensao):
-    embedder = composicao._embedder(_config_embedder(tmp_path, f"RAG_EMBEDDER={valor}\n"))
+    embedder = composicao.factories.embedder(_config_embedder(tmp_path, f"RAG_EMBEDDER={valor}\n"))
     assert type(embedder).__name__ == classe and embedder.dimensao == dimensao
 
 
@@ -330,7 +330,7 @@ def test_app_e_worker_usam_o_mesmo_embedder_da_configuracao(tmp_path, monkeypatc
     from tests import fakes
 
     criados = []
-    monkeypatch.setattr(composicao, "_embedder", lambda config: criados.append(config.embedder) or fakes.EmbedderFalso())
+    monkeypatch.setattr(composicao.factories, "embedder", lambda config: criados.append(config.embedder) or fakes.EmbedderFalso())
     config = composicao.carregar_configuracao(
         _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nRAG_DIR_DADOS={tmp_path}/d\nRAG_EMBEDDER=harrier\n")
     )
@@ -341,12 +341,12 @@ def test_app_e_worker_usam_o_mesmo_embedder_da_configuracao(tmp_path, monkeypatc
 
 def test_nome_de_modelo_de_embedding_so_nos_adaptadores_e_na_composicao():
     """ADR-0021: o núcleo, a interface e as CLIs não conhecem modelo de embedding."""
-    raiz = Path(composicao.__file__).parent
+    raiz = Path(composicao.__file__).parents[1]
     nomes = ("embeddinggemma", "harrier", "gemini-embedding")
     achados = [
         str(arquivo.relative_to(raiz))
         for arquivo in raiz.rglob("*.py")
-        if raiz / "adaptadores" not in arquivo.parents and arquivo.name != "composicao.py"
+        if raiz / "adaptadores" not in arquivo.parents and raiz / "composicao" not in arquivo.parents
         and any(n in arquivo.read_text().lower() for n in nomes)
     ]
     assert achados == []
@@ -354,12 +354,12 @@ def test_nome_de_modelo_de_embedding_so_nos_adaptadores_e_na_composicao():
 
 def test_nome_de_provedor_ou_modelo_de_geracao_so_nos_adaptadores_e_na_composicao():
     """ADR-0021: o núcleo, a interface e as CLIs só conhecem as portas; o mapa vem do perfil (SPEC-026)."""
-    raiz = Path(composicao.__file__).parent
+    raiz = Path(composicao.__file__).parents[1]
     nomes = ("gemini", "groq", "ollama", "flash", "gpt-oss", "qwen", "llama")
     achados = [
         str(arquivo.relative_to(raiz))
         for arquivo in raiz.rglob("*.py")
-        if raiz / "adaptadores" not in arquivo.parents and arquivo.name != "composicao.py"
+        if raiz / "adaptadores" not in arquivo.parents and raiz / "composicao" not in arquivo.parents
         and any(n in arquivo.read_text(encoding="utf-8").lower() for n in nomes)
     ]
     assert achados == []
@@ -527,7 +527,7 @@ def test_threads_do_embedder_vem_do_env_e_chegam_ao_embedder_local(tmp_path):
     assert _config_embedder(tmp_path).embedder_threads is None
     config = _config_embedder(tmp_path, "RAG_EMBEDDER_THREADS=3\n")
     assert config.embedder_threads == 3
-    assert composicao._embedder(config)._threads == 3
+    assert composicao.factories.embedder(config)._threads == 3
 
 
 @pytest.mark.parametrize("valor", ["0", "-1", "todas", "1.5"])
@@ -543,7 +543,7 @@ def test_threads_do_conteiner_chegam_pelo_ambiente_do_processo(tmp_path, monkeyp
 
 def test_fila_montada_respeita_os_limites(tmp_path):
     config = _config_embedder(tmp_path, f"RAG_DIR_DADOS={tmp_path}/d\nRAG_FILA_MAXIMA=1\n")
-    fila = composicao._fila(config)
+    fila = composicao.factories.fila(config)
     fila.enfileirar(TipoJob.INGESTAO, {}, "a", datetime(2026, 10, 31, tzinfo=UTC))
     with pytest.raises(FilaCheia):
         fila.enfileirar(TipoJob.INGESTAO, {}, "a", datetime(2026, 10, 31, tzinfo=UTC))

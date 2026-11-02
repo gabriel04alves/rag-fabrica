@@ -29,7 +29,7 @@ Invioláveis sem um ADR aceito que diga o contrário:
 - A interface enfileira trabalho longo na tabela `jobs`; o worker executa (RF02).
 - A CLI de avaliação usa o mesmo `responder` do app, com histórico vazio e índice congelado (RF19).
 - O modo multiagente é implementação própria no núcleo, atrás das portas: sem framework de agentes, sem tool calling e com teto fixo de 9 chamadas ao LLM por pergunta. Os agentes só leem o índice e não escolhem o repositório (ADR-0025, Proposto; o import-linter confere).
-- Só o módulo de composição lê o `.env`; segredos não saem dali (RNF05).
+- Só `composicao/settings.py` lê o `.env`; segredos não saem dali (RNF05).
 - O papel do usuário é conferido no núcleo, em cada caso de uso de admin (RF11).
 
 ## Regras fixas de comportamento do RAG

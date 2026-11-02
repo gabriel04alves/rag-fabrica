@@ -2320,3 +2320,52 @@ importações) e o multiagente sem o `simples` (3 módulos). Nenhuma asserção 
 comportamento mudou.
 
 Fim da Fase 4: o humano decide se segue ou corta.
+
+## Depois da Fase 5 — composição (2026-11-01)
+
+Tarefa 16, após `8f77c1c`. O `composicao.py` virou o pacote `composicao/`, e o `montar_app`
+virou montagens por área. Comportamento, construtores, mensagens de erro e a ordem das
+verificações de configuração preservados.
+
+| Medida | Depois da Fase 4 | Depois da Fase 5 |
+| --- | --- | --- |
+| Linhas em src | 15.755 | 15.925 |
+| Módulos / classes / funções | 182 / 247 / 815 | 187 / 248 / 824 |
+| Módulos / classes / funções acima do teto | 2 / 0 / 2 | 1 / 0 / 1 |
+| Imports internos diretos | 543 | 568 |
+| Componentes cíclicas | 0 | 0 |
+| Contratos mantidos | 16 | 16 |
+| Maior módulo da composição | 655 (`composicao.py`) | 343 (`servicos_app.py`) |
+| `montar_app` | 91 | 14 |
+
+### Decisões e preservação
+
+- `ModoLogin` ficou em `settings.py`, e não em `login.py`, como a árvore previa: a
+  `Configuracao` o usa, e o `login.py` usa a `Configuracao` (R5).
+- As fábricas do catálogo, da fila, dos documentos e do armazém ficam em `factories.py`,
+  porque o app e o worker as usam; o teste de limites da fila chama `composicao.factories.fila`.
+- Só `composicao/settings.py` lê `.env` e ambiente (R2), conferido por `test_segredos.py`.
+  Os filtros de nome de modelo e de provedor em `test_composicao.py` excluem a pasta
+  `composicao/` inteira, como excluíam o arquivo.
+- As seis montagens por área devolvem dicionários que se somam por `**` no `ServicosApp`,
+  que não mudou; um campo duplicado ou ausente falha na construção.
+- As definições de `CHAVES`, dos embedders locais e das fábricas têm o mesmo texto e as
+  mesmas revisões de pesos de antes.
+
+### Catraca depois da Fase 5
+
+Saíram `composicao.py` (módulo) e `composicao.py:montar_app` (função). Restam `app/tabelas.py`
+e `painel_ingestao`, da Fase 6.
+
+### Verificação do fechamento da Fase 5
+
+```text
+uv run pytest tests/arquitetura -v
+15 passed
+uv run pytest -q
+1526 passed, 4 deselected, 5 warnings in 80.32s (0:01:20)
+uv run lint-imports
+Contracts: 16 kept, 0 broken.
+```
+
+Fim da Fase 5: o humano decide se segue ou corta.
