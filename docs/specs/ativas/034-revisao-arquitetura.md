@@ -617,7 +617,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 **Fase 7, fechamento**
 
 - [x] 18. Testes de domínio e de aplicação nas pastas dos contextos, só com `git mv`
-- [ ] 19. Dependências: `pandas` e `altair` declaradas, o que estiver sem uso sai, `uv.lock` atualizado e importação das bibliotecas críticas conferida
+- [x] 19. Dependências: `pandas` e `altair` declaradas, o que estiver sem uso sai, `uv.lock` atualizado e importação das bibliotecas críticas conferida
 - [ ] 20. Relatório final (depois, decisão de cada ponto, exceções permanentes), regras e diagrama em `visao-geral.md`, `references/arquitetura.md` da skill e `grep` final dos caminhos antigos
 
 ## Verificação
@@ -1538,3 +1538,14 @@ Nenhum hash, prompt, SQL, mensagem, construtor ou dependência mudou.
 - Sugestão, fora do escopo: uma guarda `tests/arquitetura/` que exija a pasta do contexto para todo
   teste de domínio e de aplicação (hoje só `src/` é conferido).
 - Verificação: `1526 passed, 4 deselected, 5 warnings in 79.94s`; `Contracts: 16 kept, 0 broken.`
+
+### Tarefa 19: dependências (2026-11-01)
+
+- Auditoria dos imports de `src/` contra o `pyproject.toml`: toda dependência declarada tem uso
+  (o `torchvision` é o caso sem import direto, já comentado), então **nenhuma saiu**.
+- `altair>=6.3.0` e `pandas>=3.0.6` declaradas, com o piso das versões do lock. O `uv lock` só
+  acrescentou quatro linhas em `uv.lock`; nenhuma versão, hash de pacote ou de modelo mudou.
+- Verificação: `uv sync --locked` sem erro; `chromadb`, `google.genai`, `pypdf`, `dotenv`,
+  `sentence_transformers`, `torch`, `torchvision`, `streamlit`, `authlib`, `pandas` e `altair`
+  importam (`torch 2.14.1+cpu`). O `Dockerfile` usa `uv sync --locked`, então o lock novo basta.
+- O aviso `VIRTUAL_ENV=/home/galves/tcc/.venv does not match` é do shell do humano, não do projeto.

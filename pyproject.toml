@@ -5,8 +5,12 @@ description = "RAG sobre os repositórios da Fábrica de Software (artefato do T
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    # O painel de Admin importa altair e pandas direto; antes só vinham como
+    # dependência do Streamlit, que pode tirá-las numa versão nova.
+    "altair>=6.3.0",
     "chromadb>=1.5.9",
     "google-genai>=2.31.0",
+    "pandas>=3.0.6",
     "pypdf>=6.21.1",
     "python-dotenv>=1.2.4",
     "sentence-transformers>=6.2",

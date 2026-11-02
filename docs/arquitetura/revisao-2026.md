@@ -2443,3 +2443,32 @@ do multiagente ou as fixtures de outro teste.
 Critério de escolha: o contexto do módulo de `src/` que o teste mais importa. Os testes que
 cruzam contextos (`test_responder_documentos.py`, `test_projetos.py`) ficam com o contexto do caso
 de uso que dá nome ao teste.
+
+### Tarefa 19: dependências
+
+Auditoria do `src/` (todos os `import` de raiz externa) contra o `pyproject.toml`. A saída foi a da
+tabela "Dependências: uso e decisão prevista", agora com a decisão tomada:
+
+| Dependência | Uso no `src/` | Decisão |
+| --- | --- | --- |
+| `altair>=6.3.0` | `app/app_pages/painel.py` (gráfico de consultas por dia) | **Declarada.** Vinha só como dependência do Streamlit |
+| `pandas>=3.0.6` | `app/app_pages/painel.py` e `app/components/tabela.py` | **Declarada.** Idem |
+| `chromadb`, `google-genai`, `pypdf`, `python-dotenv`, `sentence-transformers`, `torch`, `streamlit[auth]` | Um adaptador ou a interface cada | Ficam |
+| `torchvision` | Sem import direto; o processador do EmbeddingGemma 2 o exige (comentário no `pyproject.toml`) | Fica |
+| `import-linter`, `pytest` (dev) | Contratos e testes | Ficam |
+
+Nenhuma dependência saiu: todas as declaradas têm uso. Os pisos de `pandas` e `altair` são as
+versões que o `uv.lock` já resolvia (3.0.6 e 6.3.0), então o `uv lock` só acrescentou quatro linhas
+(duas em `dependencies` e duas em `requires-dist` do próprio projeto) e **nenhuma versão mudou**:
+os hashes dos pacotes, dos modelos e do RAGAS seguem iguais (a comparação de avaliações vale).
+Motivo da declaração: uma versão nova do Streamlit poderia tirar as duas do ambiente sem aviso, e
+o painel deixaria de abrir (RNF08).
+
+```text
+uv lock
+Resolved 135 packages in 4.42s
+uv sync --locked
+(sem erro)
+uv run python -c "import chromadb, google.genai, pypdf, dotenv, sentence_transformers, torch, torchvision, streamlit, authlib, pandas, altair"
+chromadb 1.5.9 | torch 2.14.1+cpu | streamlit 1.66.0 | pandas 3.0.6 | altair 6.3.0
+```
