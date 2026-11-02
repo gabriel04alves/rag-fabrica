@@ -7,7 +7,7 @@ from rag_fabrica.dominio import Geracao, Trecho
 from rag_fabrica.dominio.resposta.agentes import ESPECIALISTAS, Esforco, PapelAgente, Risco, SituacaoEtapa, TarefaAgente
 from rag_fabrica.portas import ModeloEscolhido
 from tests import fakes
-from tests.aplicacao.multiagente import mundo
+from tests.aplicacao.resposta.multiagente import mundo
 
 
 class GeradorPorPapel(fakes.GeradorFalso):

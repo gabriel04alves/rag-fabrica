@@ -9,7 +9,7 @@ from rag_fabrica.aplicacao.resposta.simples import EstrategiaSimples
 from rag_fabrica.dominio import ClasseAtivo, TipoFonte
 from rag_fabrica.dominio.resposta.agentes import PapelAgente
 from tests import fakes
-from tests.aplicacao.multiagente import mundo
+from tests.aplicacao.resposta.multiagente import mundo
 
 LOGIN = replace(fakes.chunk("src/login.py", "login token jwt"), ramos=("main", "dev"), ramo="main", blob="l1")
 # O mesmo assunto num ramo em andamento: perde para o login do principal.

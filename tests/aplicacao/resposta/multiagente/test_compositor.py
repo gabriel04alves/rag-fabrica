@@ -14,7 +14,7 @@ from rag_fabrica.dominio import Trecho
 from rag_fabrica.dominio.resposta.agentes import Esforco, Estilo, PapelAgente, SituacaoEtapa, TarefaAgente
 from rag_fabrica.portas import ModeloEscolhido
 from tests import fakes
-from tests.aplicacao.multiagente import mundo
+from tests.aplicacao.resposta.multiagente import mundo
 
 FONTES = [(1, Trecho(mundo.CODIGO, 0.1, "codigo")), (2, Trecho(mundo.ISSUE, 0.2, "porque"))]
 

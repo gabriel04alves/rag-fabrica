@@ -74,7 +74,7 @@ def test_modo_simples_registra_o_modo_o_hash_e_as_etapas():
     from rag_fabrica.aplicacao.resposta.responder import Responder
     from rag_fabrica.aplicacao.resposta.simples import HASH_SIMPLES
     from rag_fabrica.dominio import Papel, Usuario
-    from tests.aplicacao.multiagente import mundo
+    from tests.aplicacao.resposta.multiagente import mundo
 
     embedder, indice, catalogo = fakes.EmbedderFalso(), fakes.IndiceFalso(), fakes.CatalogoFalso()
     escopo = [mundo.indexar(indice, embedder)]

@@ -10,7 +10,7 @@ from rag_fabrica.aplicacao.resposta.simples import EstrategiaSimples
 from rag_fabrica.dominio import ClasseAtivo
 from rag_fabrica.dominio.resposta.agentes import PapelAgente
 from tests import fakes
-from tests.aplicacao.multiagente import mundo
+from tests.aplicacao.resposta.multiagente import mundo
 
 PERGUNTA = "login token jwt"
 RAMOS_PADRAO = {"fabrica-ifc/portal": "main"}

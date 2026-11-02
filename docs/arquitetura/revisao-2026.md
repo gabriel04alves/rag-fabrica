@@ -2418,3 +2418,28 @@ Contracts: 16 kept, 0 broken.
 ```
 
 Fim da Fase 6: o humano decide se segue ou corta.
+
+## Depois da Fase 7 — fechamento (2026-11-01)
+
+### Tarefa 18: espelho dos testes
+
+Os testes de domínio e de aplicação ficam na pasta do contexto do módulo que cobrem, com os
+mesmos seis nomes das pastas de `src/` (R16). Foi só `git mv` (64 arquivos, todos com o
+histórico seguido por `git log --follow`), mais 12 `__init__.py` vazios, um por pasta nova, e a
+troca dos 22 imports `tests.aplicacao.*` e `tests.dominio.*` dos testes que importam o `mundo`
+do multiagente ou as fixtures de outro teste.
+
+| Pasta de testes | Cobre |
+| --- | --- |
+| `tests/dominio/ingestao/` | Entidades, autoria, classe do ramo, diferença do índice, documentos, inventário, ramos |
+| `tests/dominio/resposta/` | Agentes, diagramas, ramo nomeado |
+| `tests/dominio/chat/`, `gestao/`, `contas/`, `perfil/` | Conversa e feedback; jobs e agenda; acesso; perfil |
+| `tests/aplicacao/ingestao/` | Prata, chunking, `Ingerir`, indexação de documentos, reindexação, remoção, seleção |
+| `tests/aplicacao/resposta/` | `Responder`, prompt, recuperação, chamadas, depuração e `multiagente/` |
+| `tests/aplicacao/gestao/` | Fila de jobs, painel, projetos, repositórios, inventário, sincronização, documentos |
+| `tests/aplicacao/chat/`, `contas/`, `perfil/` | Conversas e feedback; usuários; modelos e parâmetros |
+| `tests/aplicacao/test_segredos.py` | Fica na raiz, como `aplicacao/segredos.py` |
+
+Critério de escolha: o contexto do módulo de `src/` que o teste mais importa. Os testes que
+cruzam contextos (`test_responder_documentos.py`, `test_projetos.py`) ficam com o contexto do caso
+de uso que dá nome ao teste.

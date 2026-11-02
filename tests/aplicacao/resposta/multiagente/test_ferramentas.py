@@ -13,7 +13,7 @@ from rag_fabrica.dominio import ClasseAtivo, Documento, FormatoDocumento, TipoFo
 from rag_fabrica.dominio.resposta.agentes import PapelAgente, SituacaoEtapa
 from rag_fabrica.portas import ModeloEscolhido
 from tests import fakes
-from tests.aplicacao.multiagente import mundo
+from tests.aplicacao.resposta.multiagente import mundo
 
 PERGUNTA = "por que jwt no login token"
 

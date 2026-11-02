@@ -11,9 +11,9 @@ from rag_fabrica.aplicacao.resposta.responder import Responder
 from rag_fabrica.dominio import ClasseRamo, Mensagem, PapelMensagem, Ramo
 from rag_fabrica.dominio.resposta.agentes import ModoResposta
 from tests import fakes
-from tests.aplicacao.multiagente import mundo
-from tests.aplicacao.multiagente.test_fluxo import RESPOSTAS, USUARIO, GeradorDosPapeis, numero, plano
-from tests.aplicacao.test_ramo_recuperacao import CHUNKS
+from tests.aplicacao.resposta.multiagente import mundo
+from tests.aplicacao.resposta.multiagente.test_fluxo import RESPOSTAS, USUARIO, GeradorDosPapeis, numero, plano
+from tests.aplicacao.resposta.test_ramo_recuperacao import CHUNKS
 
 NOTA = "a pergunta é sobre o ramo dev"
 QUANDO = datetime(2026, 10, 26, tzinfo=UTC)

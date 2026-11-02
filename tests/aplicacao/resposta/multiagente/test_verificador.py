@@ -9,7 +9,7 @@ from rag_fabrica.dominio import Geracao, Trecho
 from rag_fabrica.dominio.resposta.agentes import PapelAgente, SituacaoEtapa, SituacaoVeredito, TarefaAgente
 from rag_fabrica.portas import ModeloEscolhido
 from tests import fakes
-from tests.aplicacao.multiagente import mundo
+from tests.aplicacao.resposta.multiagente import mundo
 
 NUMERADOS = [(1, Trecho(mundo.CODIGO, 0.1)), (2, Trecho(mundo.ISSUE, 0.2)), (3, Trecho(mundo.DOC, 0.3))]
 RESPOSTA = "O login usa JWT [1][2]. JWT assina tokens [geral]."

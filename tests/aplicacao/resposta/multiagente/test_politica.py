@@ -6,7 +6,7 @@ from rag_fabrica.aplicacao.resposta.prompt import MARCADOR_POLITICA, com_politic
 from rag_fabrica.aplicacao.resposta.saida import RECUSA_DA_POLITICA
 from rag_fabrica.dominio import OrigemAbstencao
 from rag_fabrica.dominio.resposta.agentes import Estilo
-from tests.aplicacao.multiagente.test_fluxo import (
+from tests.aplicacao.resposta.multiagente.test_fluxo import (
     USUARIO,
     _responder,
     mundo_indexado,  # noqa: F401

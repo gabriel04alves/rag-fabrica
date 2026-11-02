@@ -19,7 +19,7 @@ from rag_fabrica.dominio import Geracao, MapaModelos, Mensagem, OrigemAbstencao,
 from rag_fabrica.dominio.resposta.agentes import ModoResposta, PapelAgente
 from rag_fabrica.portas import ProvedorIndisponivel
 from tests import fakes
-from tests.aplicacao.multiagente import mundo
+from tests.aplicacao.resposta.multiagente import mundo
 
 USUARIO = Usuario("ana@ifc.edu.br", Papel.USUARIO)
 

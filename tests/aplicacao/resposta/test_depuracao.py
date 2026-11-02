@@ -11,9 +11,9 @@ from rag_fabrica.dominio.resposta.agentes import ModoResposta, PapelAgente, Situ
 from rag_fabrica.dominio.resposta.depuracao import TipoEvento
 from rag_fabrica.portas import ModeloEscolhido
 from tests import fakes
-from tests.aplicacao.multiagente import mundo as mundo_multiagente
-from tests.aplicacao.multiagente.test_fluxo import RESPOSTAS, GeradorDosPapeis
-from tests.aplicacao.test_conversas import ANA, mundo  # noqa: F401 (fixture)
+from tests.aplicacao.resposta.multiagente import mundo as mundo_multiagente
+from tests.aplicacao.resposta.multiagente.test_fluxo import RESPOSTAS, GeradorDosPapeis
+from tests.aplicacao.chat.test_conversas import ANA, mundo  # noqa: F401 (fixture)
 
 TOKEN = "ghp_" + "a1B2c3D4e5" * 3 + "f6G7h8"
 

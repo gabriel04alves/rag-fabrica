@@ -10,8 +10,8 @@ from rag_fabrica.aplicacao.resposta.responder import Responder
 from rag_fabrica.dominio import Trecho
 from rag_fabrica.dominio.resposta.agentes import ModoResposta
 from tests import fakes
-from tests.aplicacao.multiagente import mundo
-from tests.aplicacao.multiagente.test_fluxo import RESPOSTAS, USUARIO, GeradorDosPapeis, numero, numero_da_fonte
+from tests.aplicacao.resposta.multiagente import mundo
+from tests.aplicacao.resposta.multiagente.test_fluxo import RESPOSTAS, USUARIO, GeradorDosPapeis, numero, numero_da_fonte
 
 RAMOS_PADRAO = {"fabrica-ifc/portal": "main"}
 COMPOSE = replace(

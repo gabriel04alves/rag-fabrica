@@ -11,7 +11,7 @@ from rag_fabrica.dominio import MapaModelos, Mensagem, Papel, PapelMensagem, Usu
 from rag_fabrica.dominio.resposta.agentes import PapelAgente
 from rag_fabrica.portas import ProvedorIndisponivel
 from tests import fakes
-from tests.aplicacao.test_responder import ARQUIVOS
+from tests.aplicacao.resposta.test_responder import ARQUIVOS
 
 USUARIO = Usuario("ana@ifc.edu.br", Papel.USUARIO)
 INSTANTE = fakes.RelogioFalso().agora()

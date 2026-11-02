@@ -12,7 +12,7 @@ from rag_fabrica.dominio import ClasseAtivo
 from rag_fabrica.dominio.resposta.agentes import Esforco, PapelAgente, SituacaoEtapa
 from rag_fabrica.portas import ModeloEscolhido
 from tests import fakes
-from tests.aplicacao.multiagente import mundo
+from tests.aplicacao.resposta.multiagente import mundo
 
 PLANO = {
     "agentes": [{"agente": "porque", "subpergunta": "Por que o login usa JWT?"}],

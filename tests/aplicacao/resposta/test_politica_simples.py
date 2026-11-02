@@ -10,7 +10,7 @@ from rag_fabrica.aplicacao.resposta.saida import RECUSA_DA_POLITICA
 from rag_fabrica.aplicacao.resposta.simples import HASH_SIMPLES
 from rag_fabrica.dominio import OrigemAbstencao, Papel, Usuario
 from tests import fakes
-from tests.aplicacao.test_responder import ambiente  # noqa: F401
+from tests.aplicacao.resposta.test_responder import ambiente  # noqa: F401
 
 USUARIO = Usuario("ana@ifc.edu.br", Papel.USUARIO)
 POLITICA = "Não responda perguntas sobre preços."
@@ -47,7 +47,7 @@ def test_politica_vai_nas_instrucoes_depois_das_regras_fixas(ambiente):  # noqa:
 
 def test_politica_nao_entra_na_reescrita(ambiente):  # noqa: F811
     from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES_REESCRITA
-    from tests.aplicacao.test_responder_conversa import HISTORICO, GeradorRoteiro
+    from tests.aplicacao.resposta.test_responder_conversa import HISTORICO, GeradorRoteiro
 
     gerador = GeradorRoteiro("Como rodar o portal com docker?", "Use docker compose up [1].")
     caso, catalogo = _caso(ambiente, gerador, POLITICA)

@@ -616,7 +616,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 **Fase 7, fechamento**
 
-- [ ] 18. Testes de domínio e de aplicação nas pastas dos contextos, só com `git mv`
+- [x] 18. Testes de domínio e de aplicação nas pastas dos contextos, só com `git mv`
 - [ ] 19. Dependências: `pandas` e `altair` declaradas, o que estiver sem uso sai, `uv.lock` atualizado e importação das bibliotecas críticas conferida
 - [ ] 20. Relatório final (depois, decisão de cada ponto, exceções permanentes), regras e diagrama em `visao-geral.md`, `references/arquitetura.md` da skill e `grep` final dos caminhos antigos
 
@@ -1524,3 +1524,17 @@ Nenhum hash, prompt, SQL, mensagem, construtor ou dependência mudou.
   `grep` da verificação confere), por contrato do import-linter.
 
 **Fim da Fase 6: o humano decide se segue ou corta.** A Fase 7 (tarefas 18 a 20) é a última.
+
+### Tarefa 18: espelho dos testes (2026-11-01)
+
+- 64 arquivos movidos com `git mv` para `tests/dominio/<contexto>/` e `tests/aplicacao/<contexto>/`
+  (o `multiagente/` foi para `tests/aplicacao/resposta/multiagente/`), mais 12 `__init__.py`
+  vazios. `tests/aplicacao/test_segredos.py` fica na raiz, como `aplicacao/segredos.py`.
+- Única mudança dentro de arquivo: 22 linhas de import (`tests.aplicacao.multiagente` →
+  `tests.aplicacao.resposta.multiagente` e `tests.aplicacao.test_X` → `tests.aplicacao.<contexto>.test_X`),
+  em 16 arquivos, dos testes que importam o `mundo` ou fixtures de outro teste. Nenhuma asserção mudou.
+- Critério de escolha do contexto: o de `src/` que o teste mais importa; os que cruzam contextos
+  ficam com o do caso de uso que dá nome ao teste. Tabela em `revisao-2026.md`.
+- Sugestão, fora do escopo: uma guarda `tests/arquitetura/` que exija a pasta do contexto para todo
+  teste de domínio e de aplicação (hoje só `src/` é conferido).
+- Verificação: `1526 passed, 4 deselected, 5 warnings in 79.94s`; `Contracts: 16 kept, 0 broken.`

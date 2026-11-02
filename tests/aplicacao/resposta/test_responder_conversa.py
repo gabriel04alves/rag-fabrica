@@ -8,7 +8,7 @@ import pytest
 from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES, INSTRUCOES_REESCRITA
 from rag_fabrica.aplicacao.resposta.responder import RESPOSTA_SEM_TRECHOS, Responder
 from rag_fabrica.dominio import Mensagem, PapelMensagem, Papel, Projeto, Usuario
-from tests.aplicacao.test_responder import ambiente  # noqa: F401
+from tests.aplicacao.resposta.test_responder import ambiente  # noqa: F401
 from tests import fakes
 
 USUARIO = Usuario("ana@ifc.edu.br", Papel.USUARIO)
