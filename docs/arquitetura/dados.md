@@ -233,7 +233,7 @@ O que cada operação do worker apaga ou mantém. Todas rodam como job da fila (
 | Remoção de documento (job `remocao_documento`) | Apaga o original e as partes de **todas** as versões | Apaga os chunks do documento | Apaga `documentos` e, em cascata, `documentos_versoes` e `documentos_projetos` |
 | Expurgo de ramos | Fica no clone (o histórico é do git) | Sai na próxima sincronização, como na linha acima | `repositorios_ramos.no_indice` vira 0 |
 
-Nada apaga `consultas`, `consultas_etapas`, `feedback`, `conversas` nem `mensagens`: o registro é a base da avaliação e do painel (RNF03, RF19). `perfis` também não se apaga, por gatilho.
+Nada apaga `consultas`, `consultas_etapas`, `conversas` nem `mensagens`: o registro é a base da avaliação e do painel (RNF03, RF19). Em `feedback`, só o voto retirado pelo usuário apaga a linha (`FeedbacksSqlite.retirar`). `perfis` também não se apaga, por gatilho.
 
 ## Manter este documento
 

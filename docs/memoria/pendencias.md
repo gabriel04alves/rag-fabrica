@@ -72,6 +72,9 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 
 ## Escopo
 
+- [ ] **Retenção dos dados pessoais (revisão da SPEC-053, 2026-11-02):** nenhum caso de uso apaga `consultas`, `consultas_etapas`, `conversas` nem `mensagens`; pergunta e resposta ficam sem prazo, ligadas ao id pseudônimo (RNF04). Decidir se há prazo de retenção e apagamento por usuário, ou se o texto delimita que o log é a base da avaliação e fica fora de uma política de apagamento. Pode ir ao orientador como ponto de LGPD. O estado atual está em [`dados.md`](../arquitetura/dados.md#ciclo-de-vida).
+- [ ] **`dados.md` e a avaliação (revisão da SPEC-053, 2026-11-02):** o documento não cobre golden, rodadas nem resultados do RAGAS, que só existirão nas SPEC-004, 010 e 011. Cada uma deve acrescentar o seu armazenamento ao `dados.md` e rodar a conferência da seção "Manter este documento". A conferência por script só pega tabelas e metadados de chunk; arquivo novo no volume depende de quem escreve a spec.
+- [ ] **Três divergências do código achadas na SPEC-053 (2026-11-02):** (1) `agenda_sincronizacao.alterada_por` guarda o e-mail do admin (`aplicacao/gestao/sincronizacao.py:83`); gravar o pseudônimo ou aceitar como auditoria, como em `jobs.solicitado_por`. (2) Remover um repositório não apaga o clone da camada bruta; a limpeza é manual. (3) `rag-worker reindexar` deixa no disco as collections do embedder anterior. Decidir se viram spec ou trabalho futuro; a SPEC-053 só as documenta.
 - [x] **SPEC-034, tarefa 6 (2026-11-01):** a árvore aprovada lista 14
   módulos imediatos em `adaptadores/sqlite/`, mas a guarda R15 limita a 12
   e a catraca não permite violação nova. Decidir entre agrupar os quatro

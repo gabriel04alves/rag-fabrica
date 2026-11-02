@@ -78,6 +78,7 @@ Entrega só de documentação: nenhum pacote, porta, adaptador, tabela, migraç�
 5. [x] Reduzir "Camadas de dados" de `visao-geral.md` a resumo com link; ligar `capacidade.md`, `operacao-servidor.md` e `docs/README.md`.
 6. [x] Rodar a conferência contra o código, o `grep` de termos e o `git diff --stat dev`.
 7. [x] Correção da verificação de 2026-11-02: acrescentar **Para quê** à camada prata, aos pesos do embedder e aos logs.
+8. [x] Revisão acadêmica: corrigir no ciclo de vida do `dados.md` a frase que dizia que nada apaga `feedback`.
 
 ## Verificação
 
@@ -102,7 +103,23 @@ Contracts: 16 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`.
+**2026-11-02, commit `e520ca5`.**
+
+**CBBs e objetivo:** a spec não atribui CBB, e a revisão confirma que não deve atribuir. A entrega serve a RNF07, RNF04, RNF05 e RF18 e, no texto, descreve a instanciação de KM A4 (o sistema como ferramenta de KM) e de KM B3 (classes, metadados e permissão por projeto). Avança o objetivo de documentar a instanciação para o Cap. 4, na etapa de demonstração da DSR. Está fora do caminho crítico da avaliação.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| Rastreio, escopo, vocabulário, taxonomia (#1, #4, #7) | Sem ressalva | — |
+| Avaliação e `responder` (#3, #5) | Não se aplicam: a entrega não toca o `responder` | — |
+| `dados.md` dizia que nada apaga `feedback` | Ajustar nesta entrega | Tarefa 8 |
+| Retenção de `consultas`, `conversas` e `mensagens` (RNF04) | Registrar como pendência | `pendencias.md`, "Retenção dos dados pessoais" |
+| Dados da avaliação fora do `dados.md` (SPEC-004, 010, 011) | Registrar como pendência | `pendencias.md`, "`dados.md` e a avaliação" |
+| Três divergências do código (`alterada_por`, clone, collections antigas) | Registrar como pendência | `pendencias.md`, "Três divergências do código" |
+
+**Para o texto:**
+- Cap. 4, instanciação: a tabela-resumo e o diagrama do fluxo mostram onde cada dado vive e que só o worker escreve no índice. O ciclo de vida mostra o que é refeito (clone, índice) e o que não é (`catalogo.db`, original dos documentos).
+- Cap. 4, ética e privacidade: a tabela de dados sensíveis (e-mail só em quatro tabelas, pseudônimo no log, segredo mascarado antes do embedding). A retenção sem prazo é uma delimitação a declarar.
+- Pergunta provável da banca: como fica a LGPD e o apagamento de dados de usuário.
 
 ## Desvios e notas
 
