@@ -603,7 +603,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 - [x] 11. `resposta/recuperacao.py`, `saida.py` e `estrategia.py` saem do `simples`; contrato do multiagente com o teste de quebra
 - [x] 12. `Responder` em passos; `registro_consulta.py`; o aviso do ramo para `resposta/ramos.py`
 - [x] 13. Fluxo multiagente em passos; `multiagente/prompts/` com um módulo por papel
-- [ ] 14. `ingestao/ativos/` em pacote; `Ingerir.__call__` em passos
+- [x] 14. `ingestao/ativos/` em pacote; `Ingerir.__call__` em passos
 - [ ] 15. `gestao/documentos/` em pacote
 
 **Fase 5, composição**
@@ -1371,3 +1371,30 @@ achada nas tarefas anteriores do Codex.
   os reaproveita na revalidação). Os hashes dos testes de instruções não mudaram.
 - Nenhum teste existente mudou.
 - Verificação: `1526 passed, 4 deselected, 5 warnings in 79.36s`; `Contracts: 16 kept, 0 broken.`
+
+### Tarefa 14 — camada prata em pacote e `Ingerir` em passos (2026-11-01)
+
+- `ativos.py` (412 linhas) virou o pacote `ingestao/ativos/`: `montagem.py`
+  (`montar_ativos`, ativos de arquivo, discussão e commit), `autoria.py`, `mapa.py`,
+  `linha_do_tempo.py` e, **fora da árvore da spec**, `mascara.py` e `utils.py`. O
+  `__init__.py` só reexporta `montar_ativos` e os 16 tetos públicos de antes
+  (`from rag_fabrica.aplicacao.ingestao.ativos import ...` continua valendo).
+- **Desvio 1:** a árvore pôs `Mascara` em `montagem.py`, mas `mapa.py` e
+  `linha_do_tempo.py` a usam e `montagem.py` os chama, o que faria um ciclo entre
+  irmãos (R5). `Mascara` ganhou o `mascara.py`, abaixo dos outros.
+- **Desvio 2:** `_contagem` (a frase "N coisa(s)") é usada pelo mapa e pela linha
+  do tempo. Virou `utils.contagem`, que é o caso da R17 (dentro de um pacote, genérica,
+  sem importar o núcleo, usada por dois módulos); `test_utils_com_escopo` a confere.
+- Sete nomes perdem o `_` por serem compartilhados (R8): `Mascara`, `contagem`
+  e `de_autoria`, `de_mapa`, `de_linha_do_tempo`, que a `montagem` chama. Auditoria
+  do AST: as 33 definições e constantes são idênticas depois de normalizar esses
+  nomes; os textos e os tetos não mudaram.
+- `Ingerir.__call__` (66 linhas, mais a explicação) virou 22, com `_embeddar`,
+  `_gravar`, `_registrar` e `_resultado`, na mesma ordem: preparo, collection,
+  diferença, embedding, índice, leitura do catálogo, registro e resultado. Para a
+  classe caber nos 200 (chegou a 222), `_chunks` virou `chunking.chunks_do_ativo`
+  (a descrição do módulo na árvore já era "Ativo → chunks") e `_logins` virou
+  função do módulo. A classe tem 184 linhas. Duas exceções saíram da catraca (o módulo
+  `ativos.py` e a função).
+- Nenhum teste existente mudou. Verificação: `1526 passed, 4 deselected, 5 warnings
+  in 79.13s`; `Contracts: 16 kept, 0 broken.`

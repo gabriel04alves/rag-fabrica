@@ -1,4 +1,4 @@
-"""Chunking por janela deslizante de linhas.
+"""Chunking por janela deslizante de linhas, e do ativo da prata aos chunks.
 
 A janela deslizante fica na fronteira de Pareto entre custo e qualidade no
 estudo de 864 configurações (arXiv 2605.04763). O teto em caracteres mantém o
@@ -6,7 +6,10 @@ chunk abaixo de 2.048 tokens, mesmo no pior caso de 2 caracteres por token. O
 teto vem do ADR-0010 e não depende do modelo de embedding (ADR-0021).
 """
 
+import hashlib
 from dataclasses import dataclass, replace
+
+from rag_fabrica.dominio import Ativo, Chunk, Repositorio
 
 
 @dataclass(frozen=True)
@@ -69,4 +72,29 @@ def janelas_com_cabecalho(
     return [
         (inicio, fim, texto if inicio == 1 else f"{cabecalho}\n{texto}")
         for inicio, fim, texto in janelas(conteudo, menor)
+    ]
+
+
+def chunks_do_ativo(repositorio: Repositorio, ativo: Ativo, janela: Janela) -> list[Chunk]:
+    """Os chunks de um ativo, cada um com o hash do ativo inteiro."""
+    hash_ativo = hashlib.sha256(ativo.texto.encode("utf-8")).hexdigest()
+    return [
+        Chunk(
+            repositorio=repositorio,
+            caminho=ativo.caminho,
+            classe=ativo.classe,
+            sha=ativo.sha,
+            linha_inicial=inicio,
+            linha_final=fim,
+            texto=texto,
+            hash_ativo=hash_ativo,
+            tipo_fonte=ativo.tipo_fonte,
+            blob=ativo.blob,
+            ramos=ativo.ramos,
+            ramo=ativo.ramo,
+            em_andamento=ativo.em_andamento,
+            autores=ativo.autores,
+            data=ativo.data,
+        )
+        for inicio, fim, texto in janelas_com_cabecalho(ativo.texto, janela, ativo.cabecalho)
     ]

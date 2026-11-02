@@ -3,14 +3,12 @@
 EXCECOES = {
     "modulos": {
         "composicao.py": (655, "Dividir configuração e montagens na tarefa 16."),
-        "aplicacao/ingestao/ativos.py": (412, "Separar a camada prata na tarefa 14."),
         "app/tabelas.py": (401, "Separar formatters na tarefa 17."),
     },
     "classes": {
     },
     "funcoes": {
         "composicao.py:montar_app": (91, "Montagens por área na tarefa 16."),
-        "aplicacao/ingestao/ingerir.py:Ingerir.__call__": (66, "Extrair passos na tarefa 14."),
         "app/app_pages/repositorios.py:painel_ingestao": (72, "Extrair funções na tarefa 17."),
     },
     "pastas": {

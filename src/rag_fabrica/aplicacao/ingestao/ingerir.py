@@ -9,13 +9,12 @@ O progresso sai por um callback, para que o núcleo não conheça a fila
 (SPEC-029): o worker grava em `jobs`, e a CLI imprime no terminal.
 """
 
-import hashlib
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from rag_fabrica.aplicacao.ingestao.ativos import montar_ativos
-from rag_fabrica.aplicacao.ingestao.chunking import JANELA_PADRAO, Janela, janelas_com_cabecalho
+from rag_fabrica.aplicacao.ingestao.chunking import JANELA_PADRAO, Janela, chunks_do_ativo
 from rag_fabrica.aplicacao.ingestao.colecoes import identificacao, nome_colecao
 from rag_fabrica.dominio import (
     Ativo,
@@ -108,51 +107,78 @@ class Ingerir:
         """
         avisar = progresso or _sem_progresso
         preparo = self._preparar(repositorio, atualizar=not reprocessar, avisar=avisar)
-        chunks = preparo.chunks
         ramos = len(preparo.captura.ramos)
         colecao = nome_colecao(repositorio, self._embedder.nome, self._janela.nome)
         # Sem `reprocessar` e com a collection desta configuração, só a diferença vai ao
         # embedding; na primeira ingestão e com outro embedder ou chunking, a collection é refeita.
-        diferenca = None if reprocessar else self._diferenca(colecao, chunks)
-        a_embeddar = diferenca.precisa_de_embedding if diferenca else chunks
-        # Um texto repetido (o mesmo conteúdo em outro caminho) é embeddado uma vez.
-        textos = list(dict.fromkeys(c.texto for c in a_embeddar))
+        diferenca = None if reprocessar else self._diferenca(colecao, preparo.chunks)
+        a_embeddar = diferenca.precisa_de_embedding if diferenca else preparo.chunks
+        textos, vetor_do_texto = self._embeddar(a_embeddar, ramos, avisar)
+        avisar(ProgressoIngestao(EtapaIngestao.INDICE, ramos, len(textos), len(textos)))
+        self._gravar(colecao, preparo.chunks, diferenca, a_embeddar, vetor_do_texto)
+        sha_anterior = self._sha_anterior(repositorio)
+        antes = self._no_indice_antes(repositorio)
+        indexado = self._registrar(repositorio, preparo, colecao)
+        return self._resultado(indexado, preparo, diferenca, len(textos), sha_anterior, antes)
+
+    def _embeddar(
+        self, chunks: list[Chunk], ramos: int, avisar: Progresso
+    ) -> tuple[list[str], dict[str, list[float]]]:
+        """Os vetores dos textos, em lotes com progresso; um texto repetido é embeddado uma vez."""
+        textos = list(dict.fromkeys(c.texto for c in chunks))
         vetores = []
         avisar(ProgressoIngestao(EtapaIngestao.EMBEDDING, ramos, 0, len(textos)))
         for inicio in range(0, len(textos), self._lote_progresso):
             vetores += self._embedder.embeddar_documentos(textos[inicio : inicio + self._lote_progresso])
             avisar(ProgressoIngestao(EtapaIngestao.EMBEDDING, ramos, len(vetores), len(textos)))
-        vetor_do_texto = dict(zip(textos, vetores, strict=True))
+        return textos, dict(zip(textos, vetores, strict=True))
 
-        avisar(ProgressoIngestao(EtapaIngestao.INDICE, ramos, len(textos), len(textos)))
+    def _gravar(
+        self,
+        colecao: str,
+        chunks: list[Chunk],
+        diferenca: DiferencaIndice | None,
+        a_embeddar: list[Chunk],
+        vetor_do_texto: dict[str, list[float]],
+    ) -> None:
         if diferenca is None:
             # A collection é refeita: o que só estava em ramos que saíram não volta (expurgo, ADR-0027).
             self._indice.substituir(colecao, chunks, [vetor_do_texto[c.texto] for c in chunks])
         elif not diferenca.vazia:
             # O que sumiu da prata, como o ramo que saiu do conjunto, sai do índice com a diferença.
             self._indice.aplicar(colecao, diferenca, [vetor_do_texto[c.texto] for c in a_embeddar])
-        sha_anterior = self._sha_anterior(repositorio)
-        antes = self._no_indice_antes(repositorio)
-        agora = [r.nome for r in preparo.captura.ramos if r.no_indice]
 
+    def _registrar(self, repositorio: Repositorio, preparo: "_Preparo", colecao: str) -> RepositorioIndexado:
         indexado = RepositorioIndexado(
             repositorio=repositorio,
             sha=preparo.captura.sha,
             colecao=colecao,
-            chunks_por_classe=dict(Counter(c.classe for c in chunks)),
+            chunks_por_classe=dict(Counter(c.classe for c in preparo.chunks)),
             ingerido_em=self._relogio.agora(),
             ramos=preparo.captura.ramos,
         )
         self._catalogo.registrar_repositorio(indexado)
+        return indexado
+
+    def _resultado(
+        self,
+        indexado: RepositorioIndexado,
+        preparo: "_Preparo",
+        diferenca: DiferencaIndice | None,
+        textos: int,
+        sha_anterior: str,
+        antes: list[str],
+    ) -> ResultadoIngestao:
+        agora = [r.nome for r in preparo.captura.ramos if r.no_indice]
         return ResultadoIngestao(
             indexado=indexado,
             ativos_por_classe=dict(Counter(a.classe for a in preparo.ativos)),
             ativos_por_tipo=dict(Counter(a.tipo_fonte for a in preparo.ativos)),
             segredos_mascarados=preparo.segredos,
             discussoes_truncadas=sum(not d.completa for d in preparo.discussoes),
-            parametros_indice=self._indice.configuracao(colecao),
+            parametros_indice=self._indice.configuracao(indexado.colecao),
             blobs_distintos=preparo.blobs_distintos,
-            textos_embeddados=len(textos),
+            textos_embeddados=textos,
             arquivos_por_classe=preparo.arquivos_por_classe,
             commits_sem_handle=preparo.commits_sem_handle,
             embedder=identificacao(self._embedder),
@@ -217,57 +243,35 @@ class Ingerir:
         ramos = len(captura.ramos)
         avisar(ProgressoIngestao(EtapaIngestao.HISTORICO, ramos))
         mensagens = self._historico.mensagens(repositorio)
-        logins = self._logins(repositorio, mensagens, atualizar)
+        logins = _logins(self._identidades, repositorio, mensagens, atualizar)
 
         avisar(ProgressoIngestao(EtapaIngestao.ATIVOS, ramos))
         ativos, segredos = montar_ativos(captura, discussoes, mensagens, logins)
-        chunks = [chunk for ativo in ativos for chunk in self._chunks(repositorio, ativo)]
+        chunks = [chunk for ativo in ativos for chunk in chunks_do_ativo(repositorio, ativo, self._janela)]
         if not chunks:
             raise ValueError(f"{repositorio.nome_completo}: nenhum ativo ingerível")
         sem_handle = sum(1 for m in mensagens if m.autor in logins and logins[m.autor] is None)
         textos_todos = 0
         if contar_todos_os_ramos:
             todos, _ = montar_ativos(replace(bruta, ramos=captura.ramos), discussoes, mensagens, logins)
-            textos_todos = len({c.texto for ativo in todos for c in self._chunks(repositorio, ativo)})
+            textos_todos = len({c.texto for ativo in todos for c in chunks_do_ativo(repositorio, ativo, self._janela)})
         return _Preparo(captura, discussoes, ativos, segredos, chunks, sem_handle, textos_todos)
 
-    def _logins(
-        self, repositorio: Repositorio, mensagens: list[MensagemCommit], atualizar: bool
-    ) -> dict[str, str | None]:
-        """Login de cada autor opaco, pelo SHA de um commit dele (RF13, RNF04)."""
-        if self._identidades is None:
-            return {}
-        representantes: dict[str, str] = {}
-        for mensagem in mensagens:
-            if mensagem.autor:
-                representantes.setdefault(mensagem.autor, mensagem.sha)
-        if not representantes:
-            return {}
-        por_sha = self._identidades.logins(repositorio, list(representantes.values()), atualizar=atualizar)
-        return {autor: por_sha.get(sha) for autor, sha in representantes.items()}
 
-    def _chunks(self, repositorio: Repositorio, ativo: Ativo) -> list[Chunk]:
-        hash_ativo = hashlib.sha256(ativo.texto.encode("utf-8")).hexdigest()
-        return [
-            Chunk(
-                repositorio=repositorio,
-                caminho=ativo.caminho,
-                classe=ativo.classe,
-                sha=ativo.sha,
-                linha_inicial=inicio,
-                linha_final=fim,
-                texto=texto,
-                hash_ativo=hash_ativo,
-                tipo_fonte=ativo.tipo_fonte,
-                blob=ativo.blob,
-                ramos=ativo.ramos,
-                ramo=ativo.ramo,
-                em_andamento=ativo.em_andamento,
-                autores=ativo.autores,
-                data=ativo.data,
-            )
-            for inicio, fim, texto in janelas_com_cabecalho(ativo.texto, self._janela, ativo.cabecalho)
-        ]
+def _logins(
+    identidades: Identidades | None, repositorio: Repositorio, mensagens: list[MensagemCommit], atualizar: bool
+) -> dict[str, str | None]:
+    """Login de cada autor opaco, pelo SHA de um commit dele (RF13, RNF04)."""
+    if identidades is None:
+        return {}
+    representantes: dict[str, str] = {}
+    for mensagem in mensagens:
+        if mensagem.autor:
+            representantes.setdefault(mensagem.autor, mensagem.sha)
+    if not representantes:
+        return {}
+    por_sha = identidades.logins(repositorio, list(representantes.values()), atualizar=atualizar)
+    return {autor: por_sha.get(sha) for autor, sha in representantes.items()}
 
 
 @dataclass(frozen=True)
