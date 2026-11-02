@@ -2369,3 +2369,52 @@ Contracts: 16 kept, 0 broken.
 ```
 
 Fim da Fase 5: o humano decide se segue ou corta.
+
+## Depois da Fase 6 — interface (2026-11-01)
+
+Tarefa 17, após `f06b075`. O `interface.py` virou `app/components/`, o `tabelas.py` virou
+`app/formatters/` (sem Streamlit), as funções genéricas foram para `app/utils.py`, e o
+`painel_ingestao` virou funções no mesmo arquivo. O que as páginas desenham não mudou.
+
+| Medida | Depois da Fase 5 | Depois da Fase 6 |
+| --- | --- | --- |
+| Linhas em src | 15.925 | 16.142 |
+| Módulos / classes / funções | 187 / 248 / 824 | 202 / 248 / 827 |
+| Módulos / classes / funções acima do teto | 1 / 0 / 1 | 0 / 0 / 0 |
+| Imports internos diretos | 568 | 612 |
+| Componentes cíclicas | 0 | 0 |
+| Contratos mantidos | 16 | 16 |
+| `interface.py` / `tabelas.py` | 235 / 401 | 0 / 0 (substituídos) |
+| Maior módulo de `components/` e `formatters/` | 401 (`tabelas.py`) | 112 (`formatters/repositorios.py`) |
+| `painel_ingestao` | 72 | 13 |
+
+### Decisões e preservação
+
+- Todas as definições movidas têm a mesma AST das originais, a menos de três nomes que perdem o
+  `_` (R8): `TIPO_JOB`, `STATUS_JOB` e `sem_acento`. Nenhum rótulo, cor, ícone ou texto mudou.
+- `formatters/provedores.py` está fora da árvore aprovada: a tabela de provedores de geração
+  não cabia em nenhum módulo da lista.
+- `FUSO` não passa mais pela interface; a página Sincronização o importa da composição.
+- **Exceção permanente da R17 (a decidir pelo humano):** `app/utils.py` guarda `duracao`,
+  `faixa_de_data` e `sem_acento`, como o critério manda, mas cada uma tem um só chamador. A guarda
+  passou a contar os usuários no pacote inteiro (subpacotes incluídos), e as três violações ficam
+  na categoria `utils` da catraca, com motivo.
+
+### Catraca depois da Fase 6
+
+Saíram `app/tabelas.py` e `painel_ingestao`. A catraca de tamanho, de pastas, de `__init__`, de
+privados, de `TYPE_CHECKING` e de nomes ficou vazia. Resta a categoria `utils`, com três
+exceções permanentes justificadas acima.
+
+### Verificação do fechamento da Fase 6
+
+```text
+uv run pytest tests/arquitetura -v
+15 passed
+uv run pytest -q
+1526 passed, 4 deselected, 5 warnings in 79.16s (0:01:19)
+uv run lint-imports
+Contracts: 16 kept, 0 broken.
+```
+
+Fim da Fase 6: o humano decide se segue ou corta.

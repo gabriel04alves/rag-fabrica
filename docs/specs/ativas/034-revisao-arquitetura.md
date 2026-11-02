@@ -612,7 +612,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 **Fase 6, interface**
 
-- [ ] 17. `app/components/` (de `interface.py`), `app/formatters/` (de `tabelas.py`) e `app/utils.py`; `painel_ingestao` em funções
+- [x] 17. `app/components/` (de `interface.py`), `app/formatters/` (de `tabelas.py`) e `app/utils.py`; `painel_ingestao` em funções
 
 **Fase 7, fechamento**
 
@@ -1480,3 +1480,47 @@ Nenhum hash, prompt, SQL, mensagem, construtor ou dependência mudou.
   0 broken.`; `uv run pytest tests/arquitetura`: 15 passed.
 
 **Fim da Fase 5: o humano decide se segue ou corta.** A Fase 6 (interface, tarefa 17) é a próxima.
+
+### Tarefa 17: interface em `components/`, `formatters/` e `utils.py` (2026-11-01)
+
+- `interface.py` (235 linhas) virou `app/components/`: `icones`, `campos`, `navegacao`, `tabela`
+  e `estados`. `tabelas.py` (401) virou `app/formatters/`: `rotulos`, `jobs`, `repositorios`,
+  `documentos`, `projetos`, `painel`, `usuarios`, `conversas` e, **fora da árvore da spec**,
+  `provedores`. As definições foram movidas por script, sem editar: todas têm a mesma AST
+  (só mudam três nomes que perdem o `_`, R8: `_TIPO_JOB` → `TIPO_JOB`, `_STATUS_JOB` →
+  `STATUS_JOB`, `_sem_acento` → `sem_acento`). Os `__init__.py` só reexportam a API de antes
+  (`from rag_fabrica.app.components import ...` e `from rag_fabrica.app.formatters import ...`
+  substituem os 14 e os 17 imports). `formatters/` e `utils.py` não importam Streamlit.
+- **Desvio 1:** `tabela_provedores` não cabia em nenhum módulo da lista (provedor de geração
+  não é usuário nem painel). Ganhou o `formatters/provedores.py`.
+- **Desvio 2:** `FUSO` deixou de passar pela interface. A página Sincronização o importa de
+  `rag_fabrica.composicao`, como o chat já fazia. O `DISPONIVEL` e o `FORA_DO_INDICE` seguem
+  duplicados em `components/tabela.py` e `formatters/repositorios.py`, como antes (o
+  `test_cores.py` confere que são iguais); unificá-los faria o componente importar o formatter
+  e mudaria o teste.
+- **Desvio 3 (exceção permanente da R17):** `duracao`, `faixa_de_data` e `sem_acento` vão para
+  `app/utils.py`, como manda o critério, mas cada uma tem um só chamador (a página Repositórios,
+  a página do chat e `formatters/conversas.py`), e a R17 pede 2 ou mais. Duas mudanças na guarda
+  `test_utils_com_escopo`: o pacote do utilitário passa a incluir os subpacotes (em `app/`, as
+  páginas e os formatters, que antes não contavam), e as violações vão para a categoria `utils`
+  da catraca, com motivo. Entram três exceções, que saem sozinhas quando um segundo módulo usar
+  a função. **O humano decide:** manter assim, ou tirar as três funções de `utils.py` e pô-las
+  ao lado do chamador (a `duracao` e a `faixa_de_data` caberiam em `formatters/`), o que muda o
+  critério e o import dos testes.
+- `painel_ingestao` (72 linhas) virou 13, com `_metricas`, `_avisos_de_capacidade` e
+  `_job_em_execucao` no mesmo arquivo, na ordem de antes: métricas, avisos de RAM e de fila,
+  legenda de ocioso, jobs em execução e fila parada. O que a página desenha não mudou.
+- Testes existentes que mudaram, todos da tabela de mudanças previstas: só os imports de
+  `app.interface` e `app.tabelas` (`test_interface.py`, `test_cores.py`, `test_chat.py`,
+  `test_duracao.py`, `test_sessao.py`, `test_painel.py`, `test_repositorios.py`,
+  `test_usuarios.py`, `test_admin.py`). Nenhuma asserção mudou. `test_dependencias.py` e a
+  catraca mudaram como no desvio 3; saíram as exceções de `app/tabelas.py` e `painel_ingestao`,
+  e a catraca de tamanho ficou **vazia**.
+- Armadilha: `components.tabela` é a função, não o módulo (o `from ... import tabela` do
+  `__init__` cobre o nome do submódulo). O README da pasta avisa.
+- Verificação: `1526 passed, 4 deselected, 5 warnings in 79.16s`; `Contracts: 16 kept, 0 broken.`;
+  `uv run pytest tests/arquitetura`: 15 passed; `grep streamlit app/formatters app/utils.py`: vazio.
+- Sugestão, fora do escopo: uma guarda que proíba `streamlit` em `app/formatters/` (hoje só o
+  `grep` da verificação confere), por contrato do import-linter.
+
+**Fim da Fase 6: o humano decide se segue ou corta.** A Fase 7 (tarefas 18 a 20) é a última.

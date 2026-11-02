@@ -10,11 +10,11 @@ import streamlit as st
 
 from rag_fabrica.aplicacao.gestao.documentos import FORMATOS_ACEITOS, TAMANHO_MAXIMO
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import (
+from rag_fabrica.app.components import (
     ESCOLHA, ESCOLHAS, ICONES, confirmar_remocao, estado_vazio, rotulo, tabela,
 )
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import ROTULO_CLASSE_DOCUMENTO, situacao_documento, tabela_documentos
+from rag_fabrica.app.formatters import ROTULO_CLASSE_DOCUMENTO, situacao_documento, tabela_documentos
 from rag_fabrica.dominio import DESCRICAO_MAXIMA, AcessoNegado
 
 st.set_page_config(layout="wide")

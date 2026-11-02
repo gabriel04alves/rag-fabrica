@@ -13,7 +13,7 @@ from typing import NoReturn
 import streamlit as st
 
 from rag_fabrica import composicao
-from rag_fabrica.app.interface import rotulo
+from rag_fabrica.app.components import rotulo
 from rag_fabrica.dominio import (
     AcessoNegado,
     ConsentimentoPendente,

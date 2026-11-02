@@ -9,7 +9,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
-from rag_fabrica.app.tabelas import resumo_do_erro, tabela_jobs
+from rag_fabrica.app.formatters import resumo_do_erro, tabela_jobs
 from rag_fabrica.dominio import (
     Atividade,
     Consentimento,

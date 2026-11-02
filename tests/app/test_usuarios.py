@@ -9,7 +9,7 @@ from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
 from rag_fabrica.app import sessao
-from rag_fabrica.app.tabelas import tabela_usuarios
+from rag_fabrica.app.formatters import tabela_usuarios
 from rag_fabrica.dominio import Consentimento, Papel, UsuarioCadastrado
 from rag_fabrica.dominio.contas.consentimento import VERSAO_TERMO
 from tests import fakes

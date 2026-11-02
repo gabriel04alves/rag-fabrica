@@ -356,7 +356,7 @@ def test_conhecimento_geral_aparece_como_selo_e_nao_como_link(app):
 
 
 def test_abstencao_que_ensina_mostra_o_selo():
-    from rag_fabrica.app.interface import SELO_GERAL, com_selos
+    from rag_fabrica.app.components import SELO_GERAL, com_selos
 
     assert com_selos("Não encontrei isso nos repositórios do escopo.\n\nUm serializer [geral].").endswith(
         f"Um serializer {SELO_GERAL}."
@@ -461,7 +461,7 @@ def test_conversas_vem_da_mais_recente_e_a_busca_filtra(app):
 
 
 def test_faixa_de_data_das_conversas():
-    from rag_fabrica.app.tabelas import faixa_de_data
+    from rag_fabrica.app.utils import faixa_de_data
 
     agora = datetime(2026, 10, 22, 10, 0, tzinfo=UTC)
     assert faixa_de_data(datetime(2026, 10, 22, 9, 0, tzinfo=UTC), agora) == "Hoje"

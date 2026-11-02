@@ -54,11 +54,12 @@ def test_utils_com_escopo():
             alvo = nome_modulo(arquivo) + "." + funcao.name
             usuarios = set()
             for outro, outra_arvore in todos:
-                if outro == arquivo or outro.rsplit("/", 1)[0] != arquivo.rsplit("/", 1)[0]:
+                # O pacote do utilitário inclui os subpacotes (em `app/`, as páginas e os formatters).
+                if outro == arquivo or not outro.startswith(arquivo.rsplit("/", 1)[0] + "/"):
                     continue
                 outros_aliases = imports(outro, outra_arvore)
                 if any(referencia(n, outros_aliases) == alvo for n in ast.walk(outra_arvore) if isinstance(n, (ast.Name, ast.Attribute))):
                     usuarios.add(outro)
             if len(usuarios) < 2:
-                problemas.append(f"{alvo}: usado por {len(usuarios)} módulos do pacote")
-    assert not problemas, f"R17: {problemas}"
+                problemas.append(f"{arquivo}:{funcao.name} (usado por {len(usuarios)} módulos do pacote)")
+    conferir("utils", set(problemas))

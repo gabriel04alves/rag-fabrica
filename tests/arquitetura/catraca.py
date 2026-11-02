@@ -2,12 +2,10 @@
 
 EXCECOES = {
     "modulos": {
-        "app/tabelas.py": (401, "Separar formatters na tarefa 17."),
     },
     "classes": {
     },
     "funcoes": {
-        "app/app_pages/repositorios.py:painel_ingestao": (72, "Extrair funções na tarefa 17."),
     },
     "pastas": {
     },
@@ -20,6 +18,19 @@ EXCECOES = {
     "type_checking": {
     },
     "nomes": {
+    },
+    # Exceções permanentes da R17: funções genéricas da view, previstas em `app/utils.py` na árvore
+    # aprovada, com um só chamador hoje. Saem da lista quando um segundo módulo as usar.
+    "utils": {
+        "app/utils.py:duracao (usado por 1 módulos do pacote)": (
+            1, "Genérica (timedelta → texto); só a página Repositórios a chama; os testes a importam."
+        ),
+        "app/utils.py:faixa_de_data (usado por 1 módulos do pacote)": (
+            1, "Genérica (datas → faixa); só a página do chat a chama; os testes a importam."
+        ),
+        "app/utils.py:sem_acento (usado por 1 módulos do pacote)": (
+            1, "Genérica (texto → texto); só `formatters/conversas.py` a chama."
+        ),
     },
 }
 

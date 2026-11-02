@@ -4,6 +4,19 @@
 
 ## Agora
 
+- **SPEC-034, tarefa 17 concluída (2026-11-01), fim da Fase 6:** `interface.py` virou
+  `app/components/` (`icones`, `campos`, `navegacao`, `tabela`, `estados`), `tabelas.py` virou
+  `app/formatters/` (sem Streamlit; o `provedores.py` está fora da árvore), as funções genéricas
+  foram para `app/utils.py`, e o `painel_ingestao` (72 linhas) virou 13, com três funções no
+  mesmo arquivo. Definições movidas por script, com a mesma AST; nenhuma asserção de teste mudou
+  (só imports). A catraca de tamanho ficou vazia. **Decisão do humano em aberto:** a R17 pede
+  2 ou mais usuários por função de `utils.py`, e `duracao`, `faixa_de_data` e `sem_acento` têm um
+  só; seguindo o critério da spec, entraram como três exceções permanentes na categoria `utils`
+  da catraca (e a guarda passou a contar o pacote inteiro). Alternativa: pô-las ao lado do
+  chamador. Verificação: 1526 passed, 4 deselected, 5 warnings em 79.16s; 15 guardas e 16
+  contratos; zero ciclos. Sem mudança de dependências, hashes ou comportamento. Próximo passo: o
+  humano decide se segue para a Fase 7 (tarefas 18 a 20) e a exceção da R17.
+
 - **SPEC-034, tarefa 16 concluída (2026-11-01), fim da Fase 5:** `composicao.py` virou o
   pacote `composicao/` (`settings`, `login`, `factories`, `servicos_worker`, `servicos_app`),
   e o `montar_app` (91 linhas) virou 14, com `_montar_base`, `_montar_responder` e seis
@@ -177,7 +190,7 @@
 
 ## Próximo passo
 
-O humano decide se a SPEC-034 segue para a Fase 6 (tarefa 17, `app/components/`, `app/formatters/` e `app/utils.py`) ou corta no fim da Fase 5; a Fase 3 já era o mínimo útil. Depois do merge dela, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
+O humano decide se a SPEC-034 segue para a Fase 7 (tarefas 18 a 20: espelho dos testes, dependências e relatório final) e se mantém as três exceções da R17 em `app/utils.py`; a Fase 3 já era o mínimo útil. Depois do merge dela, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
 
 ## Prazos conhecidos
 

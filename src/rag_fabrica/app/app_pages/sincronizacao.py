@@ -9,9 +9,10 @@ do script, para a página já mostrar o estado depois do pedido. Quem confere o 
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import FUSO, ICONES, VAZIO, estado_vazio, rotulo, tabela
+from rag_fabrica.app.components import ICONES, VAZIO, estado_vazio, rotulo, tabela
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import tabela_sincronizacoes
+from rag_fabrica.app.formatters import tabela_sincronizacoes
+from rag_fabrica.composicao import FUSO
 from rag_fabrica.dominio import INTERVALOS_HORAS, AcessoNegado
 
 FREQUENCIAS = {1: "A cada hora", 6: "A cada 6 horas", 12: "A cada 12 horas", 24: "Diária", 168: "Semanal"}
