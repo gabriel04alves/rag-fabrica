@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from rag_fabrica import portas
-from rag_fabrica.adaptadores.local import EmbedderEmbeddingGemma, EmbedderHarrier
+from rag_fabrica.adaptadores.embedder_local import EmbedderEmbeddingGemma, EmbedderHarrier
 
 REVISAO = "914f7f89142e33e77833254d9c9b90c3cef7303b"
 
@@ -79,6 +79,18 @@ def test_gemma_carrega_so_o_nucleo_de_texto_na_revisao_fixa_em_cpu_e_fp32():
     assert carga["device"] == "cpu"
     assert carga["config_kwargs"] == {"vision_config": None, "audio_config": None}
     assert carga["precisao"] == "float32"
+
+
+def test_threads_vao_para_a_carga_do_modelo():
+    fabrica = FabricaFalsa(768)
+    _gemma(fabrica, threads=3).embeddar_consulta("a")
+    assert fabrica.cargas[0]["threads"] == 3
+
+
+def test_sem_threads_a_carga_deixa_o_padrao_do_pytorch():
+    fabrica = FabricaFalsa(768)
+    _gemma(fabrica).embeddar_consulta("a")
+    assert fabrica.cargas[0]["threads"] is None
 
 
 def test_gemma_usa_os_prompts_de_consulta_e_de_documento():

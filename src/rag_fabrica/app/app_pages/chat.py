@@ -5,7 +5,8 @@ from datetime import datetime
 import streamlit as st
 
 from rag_fabrica.app import depurador, sessao
-from rag_fabrica.app.interface import (
+from rag_fabrica.app.copiar import copiar_resposta
+from rag_fabrica.app.components import (
     ESCOLHA,
     ESCOLHAS,
     ICONES,
@@ -17,7 +18,8 @@ from rag_fabrica.app.interface import (
     rotulo,
 )
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import NOME_CLASSE, faixa_de_data, filtrar_conversas
+from rag_fabrica.app.formatters import NOME_CLASSE, filtrar_conversas
+from rag_fabrica.app.formatters import faixa_de_data
 from rag_fabrica.composicao import FUSO, ModoLogin
 from rag_fabrica.dominio import (
     TAMANHO_COMENTARIO,
@@ -109,7 +111,8 @@ AVATAR = {PapelMensagem.USUARIO.value: ":material/person:", PapelMensagem.ASSIST
 
 
 def mostrar(
-    papel: str, texto: str, resposta: Resposta | None = None, feedback: Feedback | None = None
+    papel: str, texto: str, resposta: Resposta | None = None, feedback: Feedback | None = None,
+    *, chave: str = "mensagem",
 ) -> None:
     with st.chat_message(papel, avatar=AVATAR[papel]):
         if resposta and resposta.abstencao:
@@ -125,8 +128,18 @@ def mostrar(
                         st.caption("O modelo não citou trechos; estas são as fontes consultadas.")
                     st.markdown(fontes_em_markdown(resposta))
         # A abstenção também se avalia; as respostas de antes da SPEC-018 não têm consulta.
+        if papel == PapelMensagem.ASSISTENTE.value:
+            esquerda, direita = st.columns([1, 1], vertical_alignment="center")
+            with esquerda:
+                if resposta and resposta.consulta_id is not None:
+                    avaliacao(resposta.consulta_id, feedback)
+            with direita:
+                with st.container(horizontal=True, horizontal_alignment="right"):
+                    copiar_resposta(texto, key=f"copiar-{chave}")
         if resposta and resposta.consulta_id is not None:
-            avaliacao(resposta.consulta_id, feedback)
+            # O rastro desta sessão, recolhido logo abaixo da resposta, só para admin (SPEC-039).
+            if usuario.e_admin and (rastro := depurador.rastro(resposta.consulta_id)):
+                depurador.painel(rastro)
 
 
 def abrir(conversa_id: int | None) -> None:
@@ -136,17 +149,16 @@ def abrir(conversa_id: int | None) -> None:
 def perguntar(conversa_id: int, pergunta: str) -> None:
     """Responde e recarrega a página, que redesenha o histórico a partir do banco.
 
-    No modo desenvolvedor, o painel à direita mostra cada passo enquanto a resposta é feita.
+    No modo desenvolvedor, o depurador mostra cada passo, recolhido, enquanto a resposta é feita.
     """
     try:
-        if lateral is not None:
-            lateral.empty()
-            depurador.ao_vivo(
-                lambda observador: casos.perguntar(usuario, conversa_id, pergunta, observador=observador),
-                pergunta,
-                lateral.container(),
-                conversa_id,
-            )
+        if usuario.e_admin:
+            assistente = PapelMensagem.ASSISTENTE.value
+            with principal, st.chat_message(assistente, avatar=AVATAR[assistente]):
+                depurador.ao_vivo(
+                    lambda observador: casos.perguntar(usuario, conversa_id, pergunta, observador=observador),
+                    pergunta,
+                )
         else:
             with st.spinner("Buscando nas fontes e escrevendo a resposta..."):
                 casos.perguntar(usuario, conversa_id, pergunta)
@@ -180,8 +192,8 @@ def lista_de_conversas() -> None:
         return
     agora, faixa = datetime.now(FUSO), None
     # Com rolagem própria, para a conta no fim da barra ficar à vista; o admin tem as
-    # Configurações em cima e uma lista mais baixa (SPEC-030, R15).
-    lista = st.container(height=280 if usuario.e_admin else 420, border=False)
+    # Configurações recolhidas em cima e uma lista um pouco mais baixa (SPEC-030, SPEC-050).
+    lista = st.container(height=360 if usuario.e_admin else 420, border=False)
     for conversa in conversas:
         if (atual := faixa_de_data(conversa.criada_em, agora)) != faixa:
             faixa = atual
@@ -216,7 +228,7 @@ if st.session_state.conversa_id is not None:
 # conversas e, no fim, a conta (SPEC-030). Fica antes de qualquer `st.stop()`.
 with st.sidebar:
     if usuario.e_admin:
-        configuracoes()
+        configuracoes(aberta=False)
         st.divider()  # separa Configurações do chat
     st.button(
         "Nova conversa",
@@ -229,17 +241,7 @@ with st.sidebar:
     lista_de_conversas()
     menu_da_conta(sessao.nome_atual(), casos.modo_login is ModoLogin.GOOGLE)
 
-# No modo desenvolvedor, o chat fica largo e ganha o painel do depurador à direita (SPEC-039).
-lateral = None
 principal = st.container()
-if usuario.e_admin and depurador.ligado():
-    st.set_page_config(layout="wide")
-    principal, coluna = st.columns([3, 2], gap="large")
-    with coluna:
-        # Um espaço só: o rastro guardado sai para dar lugar ao da pergunta nova.
-        lateral = st.empty()
-        with lateral.container():
-            depurador.painel(conversa.id if conversa is not None else None)
 
 if conversa is not None:
     with principal:
@@ -250,9 +252,12 @@ if conversa is not None:
             + ", ".join(r.nome_completo for r in conversa.repositorios)
         )
         votos = casos.feedback_da_conversa(usuario, conversa.id)
-        for mensagem in mensagens:
+        for posicao, mensagem in enumerate(mensagens):
             consulta_id = mensagem.resposta.consulta_id if mensagem.resposta else None
-            mostrar(mensagem.papel.value, mensagem.texto, mensagem.resposta, votos.get(consulta_id))
+            mostrar(
+                mensagem.papel.value, mensagem.texto, mensagem.resposta, votos.get(consulta_id),
+                chave=f"{conversa.id}-{posicao}",
+            )
     # Fora das colunas, a caixa fica presa ao pé da página.
     if pergunta := st.chat_input(**PERGUNTA):
         with principal:

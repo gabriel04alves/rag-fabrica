@@ -7,12 +7,13 @@ vê uma tela própria, e o script para antes da navegação.
 """
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import NoReturn
 
 import streamlit as st
 
 from rag_fabrica import composicao
-from rag_fabrica.app.interface import rotulo
+from rag_fabrica.app.components import rotulo
 from rag_fabrica.dominio import (
     AcessoNegado,
     ConsentimentoPendente,
@@ -22,7 +23,7 @@ from rag_fabrica.dominio import (
     UsuarioCadastrado,
     UsuarioInativo,
 )
-from rag_fabrica.dominio.consentimento import TERMO, VERSAO_TERMO
+from rag_fabrica.dominio.contas.consentimento import TERMO, VERSAO_TERMO
 
 PROVEDOR = "google"  # a seção `[auth.google]` montada pela composição
 _CADASTRO = "_cadastro"
@@ -110,15 +111,22 @@ def _pagina(tela, titulo: str, icone: str) -> NoReturn:
 
 
 def _tela_entrar() -> None:
-    st.title("RAG da Fábrica", anchor=False)
-    st.markdown(
-        "Perguntas sobre os projetos da Fábrica de Software do IFC Araquari, respondidas a partir "
-        "do código, da documentação, das issues, dos PRs e dos commits, sempre com as fontes."
-    )
-    with st.container(border=True):
-        st.markdown("Entre com a conta Google que o admin liberou.")
-        if st.button("Entrar com Google", icon=":material/login:", type="primary", width="stretch"):
-            st.login(PROVEDOR)
+    st.set_page_config(layout="wide")
+    arquivos = Path(__file__).with_name("login")
+    st.html(arquivos / "estilo.css")
+    st.space("large")
+    with st.container(horizontal_alignment="center"):
+        with st.container(width=1120):
+            entrada, exemplo = st.columns(2, gap="xlarge", vertical_alignment="center")
+            with entrada:
+                st.html(arquivos / "apresentacao.html")
+                with st.container(width=360):
+                    if st.button("Entrar com Google", icon=":material/login:", type="primary", width="stretch"):
+                        st.login(PROVEDOR)
+                    st.caption(":material/lock: Acesso só para contas liberadas. Sem acesso? Peça o cadastro ao admin da Fábrica.")
+                st.html(arquivos / "nota.html")
+            with exemplo:
+                st.html(arquivos / "exemplo.html")
 
 
 _MOTIVOS = {

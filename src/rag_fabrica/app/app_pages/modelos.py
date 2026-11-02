@@ -8,9 +8,9 @@ se ela existe (RNF05). Quem confere o papel e o provedor é o núcleo (RF11).
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ICONES, rotulo, tabela
+from rag_fabrica.app.components import ICONES, rotulo, tabela
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import NOME_PAPEL_AGENTE, tabela_provedores
+from rag_fabrica.app.formatters import NOME_PAPEL_AGENTE, tabela_provedores
 from rag_fabrica.dominio import AcessoNegado
 
 casos = servicos()

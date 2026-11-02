@@ -3,7 +3,7 @@
 import pytest
 
 from rag_fabrica import portas
-from rag_fabrica.adaptadores.pseudonimo import PseudonimizadorHmac
+from rag_fabrica.adaptadores.sistema.pseudonimo import PseudonimizadorHmac
 
 
 def test_cumpre_a_porta():

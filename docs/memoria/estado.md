@@ -1,10 +1,192 @@
 # Estado do projeto
 
-**Atualizado em:** 2026-10-30
+**Atualizado em:** 2026-11-02
 
 ## Agora
 
+- **SPEC-053 concluída (2026-11-02):** spec em `finalizadas/`, PR #55 pronto para revisão. `docs/arquitetura/dados.md` registra cada armazenamento, o chunk com os metadados, os dados sensíveis e o ciclo de vida, conferido contra o código. Verificada em `9137c81` (a primeira rodada falhou no critério 3, corrigido na tarefa 7) e revisada uma vez. Abertas, em `pendencias.md`: retenção dos dados pessoais, `dados.md` e a avaliação, e três divergências do código.
+
+- **SPEC-034 concluída (2026-11-02):** spec em `finalizadas/`, PR #53 pronto para revisão. Verificada em `5b80bf1` e revisada duas vezes (a segunda sem ajuste). Abertas: ADR-0032 para aceite e as pendências "Números da arquitetura no texto" e "SPEC-034 antes da rodada".
+
+- **SPEC-034, tarefa 23 concluída (2026-11-02):** a verificação de `5d03c50` falhou só na documentação (`visao-geral.md:99` citava `app/utils.py`, removido na tarefa 22). A linha foi corrigida, e o `grep` nos documentos vivos não acha mais o caminho. Próximo passo: `/verificar` e `/revisar` de novo.
+
+- **SPEC-034, ajustes do `/revisar` concluídos (2026-11-02), tarefas 21 e 22:** a revisão
+  acadêmica (commit `6b88ced`) abriu duas pendências: os números da arquitetura no Cap. 4 e a
+  SPEC-034 antes da rodada no roadmap e na skill, esta para o próximo `/roadmap`. Também pediu
+  dois ajustes. Tarefa 21: o [ADR-0032](../adr/0032-contextos-e-regras-de-projeto.md), Proposto,
+  registra os seis contextos e as regras R1 a R17 com a catraca; está no índice e em
+  `pendencias.md`. Tarefa 22: `duracao` foi para `formatters/jobs.py`, `faixa_de_data` e
+  `_sem_acento` para `formatters/conversas.py`, e `app/utils.py` saiu. A catraca ficou vazia.
+  Verificação: 1526 passed, 4 deselected, 5 warnings; 16 contratos; 15 guardas. Próximo passo:
+  `/verificar` e `/revisar` de novo.
+
+- **SPEC-034, tarefas 18 a 20 concluídas (2026-11-01), fim da Fase 7 e de todas as tarefas:**
+  os testes de domínio e de aplicação foram para `tests/dominio/<contexto>/` e
+  `tests/aplicacao/<contexto>/` (64 `git mv`, 12 `__init__.py`, 22 linhas de import; nenhuma
+  asserção mudou). `pandas>=3.0.6` e `altair>=6.3.0` foram declaradas no `pyproject.toml`; o
+  `uv.lock` só ganhou quatro linhas, nenhuma versão mudou, e nada saiu porque toda dependência
+  tem uso. O relatório final está em `revisao-2026.md` ("Depois da Fase 7"): módulos acima do
+  teto 6 → 0, pastas acima de 12 módulos 2 → 0, ciclos 1 → 0, contratos 9 → 16, 15 guardas.
+  `visao-geral.md` ganhou "Contextos" (com as figuras) e as regras R1 a R17; a referência da
+  skill foi atualizada; cinco caminhos antigos foram corrigidos nos documentos vivos.
+  Verificação: 1526 passed, 4 deselected, 5 warnings em 80.57s; 15 guardas e 16 contratos.
+  **Em aberto, do humano:** as três exceções da R17 em `app/utils.py` (manter ou pôr ao lado do
+  chamador); não foi decidido. Próximo passo: `/verificar`, que inclui o passo manual pelo
+  Compose (pergunta com fonte clicável, com `MODO_MULTIAGENTE` ligado e desligado).
+
+- **SPEC-034, tarefa 17 concluída (2026-11-01), fim da Fase 6:** `interface.py` virou
+  `app/components/` (`icones`, `campos`, `navegacao`, `tabela`, `estados`), `tabelas.py` virou
+  `app/formatters/` (sem Streamlit; o `provedores.py` está fora da árvore), as funções genéricas
+  foram para `app/utils.py`, e o `painel_ingestao` (72 linhas) virou 13, com três funções no
+  mesmo arquivo. Definições movidas por script, com a mesma AST; nenhuma asserção de teste mudou
+  (só imports). A catraca de tamanho ficou vazia. **Decisão do humano em aberto:** a R17 pede
+  2 ou mais usuários por função de `utils.py`, e `duracao`, `faixa_de_data` e `sem_acento` têm um
+  só; seguindo o critério da spec, entraram como três exceções permanentes na categoria `utils`
+  da catraca (e a guarda passou a contar o pacote inteiro). Alternativa: pô-las ao lado do
+  chamador. Verificação: 1526 passed, 4 deselected, 5 warnings em 79.16s; 15 guardas e 16
+  contratos; zero ciclos. Sem mudança de dependências, hashes ou comportamento. Próximo passo: o
+  humano decide se segue para a Fase 7 (tarefas 18 a 20) e a exceção da R17.
+
+- **SPEC-034, tarefa 16 concluída (2026-11-01), fim da Fase 5:** `composicao.py` virou o
+  pacote `composicao/` (`settings`, `login`, `factories`, `servicos_worker`, `servicos_app`),
+  e o `montar_app` (91 linhas) virou 14, com `_montar_base`, `_montar_responder` e seis
+  montagens por área. Só `composicao/settings.py` lê `.env` e ambiente. Dois desvios da
+  árvore, anotados na spec: `ModoLogin` fica em `settings.py` (evita ciclo `settings` ↔
+  `login`) e as fábricas do SQLite e do armazém ficam em `factories.py`, que o app e o
+  worker dividem. Testes existentes só mudam `composicao._embedder` e `_fila` para
+  `composicao.factories.*`, o `monkeypatch` do embedder, os filtros de nome de modelo e o
+  `test_segredos.py`. Duas exceções saíram da catraca; restam `app/tabelas.py` e
+  `painel_ingestao`, da Fase 6. Verificação: 1526 passed, 4 deselected, 5 warnings em 80.32s;
+  15 guardas e 16 contratos; zero ciclos. Sem mudança de dependências, hashes ou
+  comportamento; nenhuma pendência nova. Próximo passo: o humano decide se segue para a
+  Fase 6 (tarefa 17) ou corta.
+
+- **SPEC-034, tarefas 9 a 15 concluídas (2026-11-01), fim da Fase 4:**
+  aplicação nos seis contextos (`ingestao`, `resposta`, `chat`, `gestao`,
+  `contas`, `perfil`), `conversa_da_pessoa` e `colecoes.py` fora dos acoplamentos,
+  `simples.py` dividido em `estrategia`, `recuperacao` e `saida`, `Responder`,
+  fluxo multiagente e `Ingerir` em passos, prompts em pacote por papel, camada
+  prata em `ativos/` e documentos em `gestao/documentos/`. Nenhuma inconsistência
+  de código achada nas tarefas 1 a 8 do Codex. Dois módulos fora da árvore aprovada
+  (`ativos/mascara.py`, para não fazer ciclo, e `ativos/utils.py`, pela R17), e
+  `perfil.py` já foi para `perfil/parametros.py` na tarefa 9. Contratos novos: ordem da
+  aplicação, entradas sem `ingestao` e `resposta` e multiagente sem o `simples`, cada um
+  com teste de quebra. Verificação: 1526 passed, 4 deselected, 5 warnings in 78.18s;
+  15 guardas e 16 contratos; zero ciclos. Catraca: restam `composicao.py`,
+  `montar_app`, `app/tabelas.py` e `painel_ingestao`. Sem mudança de dependências,
+  hashes ou comportamento; nenhuma pendência nova. Relatório com o retrato depois da
+  Fase 4. Próximo passo: o humano decide se segue para a Fase 5 (tarefa 16) ou corta.
+
+- **SPEC-034, tarefas 6, 7 e 8 concluídas (2026-11-01), fim da Fase 3:**
+  adaptadores SQLite por agregado, GitHub por responsabilidade, documentos
+  e sistema em pacotes; `embedder_local.py` e `provedores.py` renomeados.
+  Catálogo em `sqlite/catalogo/`, conforme decisão de `5a79a0c`, mantém a
+  raiz abaixo de 12 módulos. APIs e construtores preservados; consulta e
+  etapas continuam na mesma transação. Seis exceções retiradas, nenhuma nova.
+  Verificação final: 1512 passed, 4 deselected, 5 warnings in 78.73s;
+  14 guardas e 14 contratos; zero ciclos. Auditorias de AST, SQL, GraphQL,
+  módulos movidos e diff dos dez arquivos de teste confirmam preservação.
+  READMEs, visão geral, referências vivas e retrato depois da fase atualizados.
+  Sem mudança de dependências ou hashes, nenhuma pendência nova. Próximo
+  passo: o humano decide se segue ou corta. Tarefa 9 não iniciada.
+
+- **SPEC-034, tarefa 7 concluída (2026-11-01):** `github/` separado em
+  cliente, textos GraphQL, mappers, organização, rastreador e identidades.
+  API e textos preservados; seis nomes compartilhados perdem `_` (R8).
+  Verificação: 1512 passed, 4 deselected, 5 warnings in 79.01s;
+  14 guardas e 14 contratos; 146 testes dirigidos. Teste existente só muda
+  o alvo de `monkeypatch` da URL. Nenhuma exceção ou dependência nova.
+  Próximo passo autorizado: tarefa 8 e fechamento da Fase 3.
+
+- **SPEC-034, tarefa 6 concluída (2026-11-01):** SQLite separado em
+  `database.py`, `mappers.py`, sete adaptadores por agregado e `catalogo/`
+  com quatro partes e `completo.py`, conforme decisão de `5a79a0c`.
+  API e construtores preservados; registro da consulta em passos na mesma
+  transação. Cinco exceções retiradas; AST e literais SQL conferidos.
+  Verificação: 1512 passed, 4 deselected, 5 warnings in 80.49s;
+  14 guardas e 14 contratos; 168 testes dirigidos. Testes existentes só
+  mudam um import, um caminho de definição e as chamadas do auxiliar
+  `conectar`, que perdeu `_` conforme R8. Próximo passo autorizado:
+  tarefas 7 e 8, para fechar a Fase 3.
+
+- **SPEC-034, auditoria das tarefas 6 a 8 (2026-11-01):** o pedido de
+  implementá-las encontrou as três já commitadas (`4a7a993`, `382bbb7`,
+  `84a1a35`) e marcadas, então nada foi refeito. Auditoria: 1512 passed,
+  4 deselected; 14 guardas e 14 contratos; árvore de `adaptadores/` igual
+  à da spec (com `sqlite/catalogo/`), um README por pacote, nenhum caminho
+  antigo fora de specs e retratos históricos, diff de `tests/` só com
+  imports, alvos de `monkeypatch`, caminhos e exceções retiradas. Única
+  inconsistência: o passo "Comece" do `/implementar` não tinha sido feito
+  (Status ainda `Aprovada`, roadmap desatualizado); corrigido em `9e22c8d`,
+  e este bullet e o "Próximo passo" estavam desatualizados.
+
+- **SPEC-034, tarefa 5 concluída (2026-11-01), fim da Fase 2:** portas
+  divididas nos 11 módulos previstos, com API raiz reexportada e `Catalogo`
+  como soma de repositórios, inventário, projetos e consultas. Casos de uso
+  anotados pelo agregado; `Perguntar` usa `CatalogoDaConversa`, soma apenas
+  de projetos e repositórios no consumidor. Construtores e fakes preservados.
+  Três exceções de `portas/__init__.py` retiradas (`modulos`, `init`, `all`).
+  Verificação: 1512 passed, 4 deselected, 5 warnings in 80.16s (0:01:20);
+  14 guardas de arquitetura e 14 contratos mantidos; 69 testes dirigidos.
+  Testes existentes só mudam dois caminhos de definição em `test_fronteiras.py`.
+  READMEs, visão geral e retrato depois da fase atualizados. Sem mudança de
+  comportamento, hash ou dependência; nenhuma pendência nova. Próximo passo:
+  o humano decide se segue ou corta; tarefa 6 não iniciada.
+
+- **SPEC-034, tarefas 3 e 4 concluídas (2026-11-01), fim da Fase 1:**
+  domínio nos seis contextos, entidades, gestão e perfil divididos e agentes
+  em seis módulos. `gestao/situacao.py` foi escolhido por Gabriel para
+  evitar o ciclo com o progresso; pendência fechada. API raiz preservada,
+  sem ciclos nem TYPE_CHECKING. Contratos de ciclos e ordem do domínio,
+  com dois testes de quebra (11 casos). Cinco exceções do domínio retiradas.
+  Verificação: 1512 passed, 4 deselected, 5 warnings in 79.34s (0:01:19); 14 guardas de arquitetura e
+  14 contratos mantidos. Relatório com o retrato depois da fase, READMEs e
+  apontamentos vivos atualizados. Nenhuma asserção existente, comportamento,
+  hash ou dependência mudou. Movimentos e divisão da tarefa 3 em `178a924`
+  e `c95153f`; tarefa 4 em commit próprio. Próximo passo: o humano decide
+  se segue ou corta; tarefa 5 não iniciada.
+
+- **SPEC-034, tarefa 2 concluída (2026-11-01), fim da Fase 0:** guardas em
+  `tests/arquitetura/`, catraca com motivos e limites que não crescem, README
+  de `app_pages` e docstrings ausentes. Três contratos novos (adaptadores
+  independentes, protegidos pela composição e entradas sem portas), cada um
+  com teste de quebra. Verificação: 1.501 testes passaram, quatro desmarcados,
+  cinco avisos; 14 guardas de arquitetura e 12 contratos mantidos.
+  Desvios registrados na spec: quatro inicializadores vazios também sem
+  docstring; __all__ do domínio com dois nomes duplicados, na catraca até a
+  tarefa 3. Nenhuma asserção existente ou comportamento mudou.
+  Próximo passo: o humano decide se segue ou corta; não iniciar tarefa 3
+  sem solicitação.
+
+- **SPEC-034, tarefa 1 concluída (2026-11-01):** `scripts/medir_arquitetura.py`
+  e [`revisao-2026.md`](../arquitetura/revisao-2026.md) registram nomes, regras
+  e o retrato de antes: 14.505 linhas, 96 módulos, 790 funções; seis módulos,
+  duas classes e seis funções acima dos tetos. Uma componente cíclica reúne
+  os dois ciclos por pares do domínio. Convenções de contagem no relatório.
+  Verificação: 1.484 testes passaram, quatro desmarcados, cinco avisos;
+  nove contratos mantidos. Nenhuma mudança em `src`, testes ou dependências.
+  Ao fim da tarefa 1, a Fase 0 ainda estava aberta.
+
+- **SPEC-034** (revisão da arquitetura): **aprovada** em 2026-11-01, em [`ativas/`](../specs/ativas/034-revisao-arquitetura.md), branch `refactor/034-revisao-arquitetura`, [PR #53](https://github.com/gabriel04alves/rag-fabrica/pull/53) em rascunho. Antecipada pelo humano para antes da SPEC-004, com a dependência da SPEC-011 dispensada. O plano passou por quatro versões no `/plano`; a aprovada é uma arquitetura interpretável pela árvore, sem mudança de comportamento:
+  - estrutura híbrida: as camadas ficam com os nomes de hoje (Ports & Adapters, ADR-0005), e dentro delas entram os padrões em inglês (`database`, `client`, `queries`, `mappers`, `settings`, `factories`, `components`, `formatters`, `utils` com escopo);
+  - os mesmos seis contextos no domínio e na aplicação (`ingestao`, `resposta`, `chat`, `gestao`, `contas`, `perfil`), com a ordem conferida por contrato;
+  - 13 arquivos viram pastas;
+  - 17 regras (R1 a R17), conferidas por `tests/arquitetura/` com catraca e por contratos novos do import-linter;
+  - documentação no mesmo commit de cada tarefa;
+  - 20 tarefas em 8 fases, cerca de 12 h; o humano decide o corte no fim de cada fase, e o mínimo útil são as Fases 0 a 3.
+
+- **Guia de conceitos (2026-10-31):** o guia de consolidação trazido pelo Gabriel virou [`conceitos.md`](conceitos.md), nível 0 da hierarquia de verdade para conceitos do TCC. Disseminado em `AGENTS.md` (seção "Conceitos do TCC"), `docs/README.md`, skill `tcc-rag-fabrica` (todas as referências: correspondência KAM → KM corrigida, "instrumenta" no lugar de "implementa", classes pelo nome, condições da avaliação), glossário e pendências (seção nova com os itens **[ABERTO]**). A conferência do resto do projeto é a [SPEC-052](../specs/backlog/052-revisao-consistencia-conceitos.md), em Rascunho no backlog; nenhum ADR, requisito ou spec além dela foi editado. Commit próprio na branch `feat/049-capacidade-ingestao`, por decisão do Gabriel.
+
+- **Brand book:** identidade verbal e visual consolidada em [`identidade/brand-book.md`](../identidade/brand-book.md), criada em 2026-10-31 para orientar a consistência do restante do projeto. Revisado para a versão 1.2 com as skills de frontend e UI/UX: escopo inclui documentos, regras distinguem recomendações e exceções do login, mensagens por estado, acessibilidade e representação de `[geral]` corrigidas contra o código. Os 44 testes do tema passaram; revisão documental, sem certificação visual em navegador.
+
+- **SPEC-051** (copiar resposta): **concluída** em 2026-11-01, em [`finalizadas/`](../specs/finalizadas/051-copiar-resposta.md), no mesmo PR da 049 ([#52](https://github.com/gabriel04alves/rag-fabrica/pull/52)), por autorização do humano. Verificada com o passo manual no navegador e revisada, sem ajustes.
+
+- **SPEC-049** (prontidão para o deploy: travas da ingestão, armazenamento, capacidade e explicabilidade): **concluída** em 2026-11-01, em [`finalizadas/`](../specs/finalizadas/049-capacidade-ingestao.md), [PR #52](https://github.com/gabriel04alves/rag-fabrica/pull/52) pronto para revisão, junto com a SPEC-051. Verificada duas vezes (`e6a078c`, `2310451`) e revisada duas vezes: a primeira revisão pediu as tarefas 23 e 24 (rastreio do `rag-agentico.md` alinhado ao guia de conceitos, links das pendências); a segunda registrou a linha do KM B4 na pendência "Definição de KM B4". Travas (clone sem checkout, teto de blob, threads do embedder, limites no Compose, limite de execuções e de fila, teto de memória do worker), painel de ingestão ao vivo, medidas em [`capacidade.md`](../arquitetura/capacidade.md), guia [`operacao-servidor.md`](../processo/operacao-servidor.md) e [`rag-agentico.md`](../arquitetura/rag-agentico.md).
+
+- **SPEC-050** (apresentação do login): **concluída** em 2026-10-30, em [`finalizadas/`](../specs/finalizadas/050-login-depurador.md), verificada em `48810de` e revisada; [PR #51](https://github.com/gabriel04alves/rag-fabrica/pull/51) pronto para revisão. Login refeito, menu nativo de tema e Configurações do admin recolhidas no chat. Disposição e estados do depurador saíram da spec e viraram pendência.
+
 - Fase: implementação.
+- **SPEC-045** (skill e documentos alinhados ao RAG agêntico e ao KM): **concluída** em 2026-10-30, em [`finalizadas/`](../specs/finalizadas/045-alinhamento-documentos-rag-agentico.md), branch `docs/045-alinhamento-documentos-rag-agentico`, [PR #50](https://github.com/gabriel04alves/rag-fabrica/pull/50) em rascunho. A skill nova (KM do IT-CMF, RAG agêntico como núcleo), o ADR-0030 (Proposto), o glossário e as pendências já estavam em três commits da branch, idênticos ao material que o humano trouxe em `temp/` (fora do Git). Os ajustes no restante dos documentos foram feitos: fluxo de entrega, visão geral, glossário, Bônus dos requisitos, análise de modelos e notas nas pendências.
 - **SPEC-015** (sincronização incremental e agendada): **concluída** em 2026-10-30, em [`finalizadas/`](../specs/finalizadas/015-sincronizacao-incremental.md), branch `feat/015-sincronizacao-incremental`, [PR #47](https://github.com/gabriel04alves/rag-fabrica/pull/47) pronto para revisão. Verificada em `65a6936` (1.383 testes, 9 contratos) e revisada duas vezes: a tarefa 10 (regravar o `sha` do chunk sem embedding) veio da revisão; a pausa da sincronização na rodada de avaliação ficou para a SPEC-010. O passo manual com o worker foi adiado pelo humano ([`testes-manuais/015-sincronizacao.md`](../testes-manuais/015-sincronizacao.md)), e o critério segue desmarcado. Diferença por chunk contra a collection, issues e PRs por `updatedAt`, agenda (migração 023) conferida pelo `rag-worker executar` e a página Admin › Sincronização.
 - **SPEC-017** (perfis editáveis e política de resposta): **concluída** em 2026-10-30, em [`finalizadas/`](../specs/finalizadas/017-perfis-politica.md), branch `feat/017-perfis-politica`, [PR #45](https://github.com/gabriel04alves/rag-fabrica/pull/45) pronto para revisão. Verificada em `7b85a72` (1.319 testes, 9 contratos) e revisada em `c278307`: sem ajuste de código, quatro pendências novas (origem `politica` na SPEC-031, política não vazia na rodada, obediência sem número, passo manual). O passo manual de recusa real nos dois modos ficou adiado pelo humano, e o critério segue desmarcado. Página Admin › Resposta: temperatura, top-k, limiar e política em texto, cada mudança numa versão nova do perfil (migração 022); a pergunta proibida vira abstenção com origem `politica`, sem fontes e sem verificador. Sem política, instruções e hashes iguais (F2).
 - **SPEC-026** (gestão dos modelos no Admin): **concluída** em 2026-10-28, em [`finalizadas/`](../specs/finalizadas/026-gestao-modelos.md), branch `feat/026-gestao-modelos`, [PR #44](https://github.com/gabriel04alves/rag-fabrica/pull/44) pronto para revisão. Verificada em `e2510e5` (1.269 testes, 9 contratos, passo manual em [`testes-manuais/026-gestao-modelos.md`](../testes-manuais/026-gestao-modelos.md) aprovado) e revisada em `790599b`: sem ajuste de código, quatro pendências novas ou reduzidas (mapa na rodada, gerador final, modelo da consulta e das etapas, RF09 na skill). Desvios na spec: a composição passou os provedores já na tarefa 4, e o modo simples passou a receber o `fallback`. Antecipada pelo humano, antes da avaliação. O [ADR-0018](../adr/0018-geracao-com-fallback-entre-provedores.md) e o [ADR-0028](../adr/0028-cadeia-de-modelos-por-papel.md) foram validados contra o RAG agêntico e aceitos: o mapa papel → cadeia `provedor:modelo` vai para o perfil versionado (migração 021), o `.env` só semeia a primeira versão com mapa, o `Responder` lê o mapa uma vez por pergunta e aceita uma versão fixada para a rodada, e a página Admin › Modelos cria a versão seguinte. Oito tarefas.
@@ -25,7 +207,7 @@
   - Projeto aberto ou restrito, com `projetos_usuarios` (migração 16) editada só pelo admin. A conferência fica em `IniciarConversa`, `AbrirConversa`, `Perguntar` e `AbrirDocumento`, a cada chamada; o `responder` não mudou (RF19), e um contrato impede o app de importá-lo.
 - **SPEC-019** (diagramas mermaid nas respostas) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/019-mermaid.md). O [PR #29](https://github.com/gabriel04alves/rag-fabrica/pull/29) está pronto para revisão.
   - Verificada em `1b50422` (797 testes, 6 contratos e o passo manual do diagrama no app) e revisada: sem ajuste de código, três pendências novas (nota do diagrama e fidelidade, diagrama no golden e nas métricas, mapa do repositório).
-  - Gatilho fixo por termos de estrutura ou fluxo (`pede_diagrama`), nota didática no conteúdo do prompt (as `INSTRUCOES` não mudam), conferência do diagrama em `dominio/diagramas.py`, citações só fora dos blocos mermaid e `st.mermaid_chart` no chat, com o inválido como código.
+  - Gatilho fixo por termos de estrutura ou fluxo (`pede_diagrama`), nota didática no conteúdo do prompt (as `INSTRUCOES` não mudam), conferência do diagrama em `dominio/resposta/diagramas.py`, citações só fora dos blocos mermaid e `st.mermaid_chart` no chat, com o inválido como código.
 - **SPEC-018** (feedback nas respostas) foi concluída em 2026-10-21 e está em [`finalizadas/`](../specs/finalizadas/018-feedback.md). O [PR #26](https://github.com/gabriel04alves/rag-fabrica/pull/26) está pronto para revisão.
   - Verificada em `dd4e2d9` (747 testes, 6 contratos e o passo manual de votar, comentar, trocar, desmarcar e reabrir) e revisada duas vezes.
   - Cada resposta do chat, inclusive a abstenção, tem o polegar e um comentário opcional. O voto fica na tabela `feedback` (migração 15), ligado à consulta, com o id pseudônimo; o núcleo confere o dono e mascara o comentário. O termo de consentimento está na versão 2, e todos aceitam de novo.
@@ -38,7 +220,7 @@
 
 ## Próximo passo
 
-**`/merge`** do PR #47 (SPEC-015), depois da revisão no GitHub. **`/merge`** do PR #45 (SPEC-017) e do PR #44 (SPEC-026), depois de a revisão no GitHub. Em paralelo, o passo manual da SPEC-017. Depois, o golden (`/plano 004`) e a SPEC-010, que fixa a versão do perfil na rodada (com a política vazia ou declarada).
+`/merge` do PR #55 (SPEC-053) depois da revisão. Em seguida, um `/roadmap` para pôr a SPEC-034 antes da rodada (pendência "SPEC-034 antes da rodada") e escolher entre a SPEC-048 (polimento) e a SPEC-052 (consistência dos conceitos), e então o golden (SPEC-004). A tag do commit avaliado vem depois. Seguem com o humano: o aceite do ADR-0032, as sugestões R4, R6 e R7 de `capacidade.md`, o defeito do verificador com JSON inválido e as três pendências novas da SPEC-053.
 
 ## Prazos conhecidos
 
@@ -46,7 +228,7 @@
 - 2026-10-25: data-limite para o núcleo fechar (fechado em 2026-10-20, `v0.2.0`). A busca híbrida passou para o marco Melhoria das respostas (roadmap de 2026-10-22).
 - 2026-10-26: marco Melhoria das respostas (entregas F1 antes do congelamento do índice).
 - 2026-10-28: marco Lapidação do RAG agêntico (SPEC-042 e 044; depois disso, índice, perfil e modelos congelam).
-- 2026-11-05 (era 2026-11-01, a confirmar com o orientador): marco Avaliação (tabela de resultados das cinco configurações e comparação entre os modos).
+- Cerca de 2026-11-08 (era 2026-11-05, a confirmar com o orientador): marco Avaliação (tabela de resultados das quatro configurações e uma métrica por CBB; roadmap de 2026-10-30, segundo).
 - Meados de novembro de 2026: texto final com o orientador.
 
 ## Histórico
@@ -160,3 +342,18 @@
 | 2026-10-30 | SPEC-017 concluída: verificada em `7b85a72` e revisada em `c278307`, com o passo manual adiado e quatro pendências; PR #45 pronto para revisão |
 | 2026-10-30 | Roadmap revisado: ADR-0029 proposto (conexões com provedores cifradas no SQLite), com as diretivas da implementação; o rascunho da SPEC-046 foi absorvido nele e não entra no roadmap |
 | 2026-10-30 | SPEC-015 concluída: verificada em `65a6936` e revisada duas vezes, com o passo manual adiado; PR #47 pronto para revisão |
+| 2026-10-30 | Roadmap revisado (segundo) para a fase de finalização: RAG agêntico como núcleo, sem comparação entre os modos; SPEC-047 (explicabilidade), 048 (polimento) e 049 (capacidade de ingestão) novas; 004, 010, 011, 012, 031, 034, 035 e 045 reescritas; 020, 021, 023, 027, 033, 037 e 040 abandonadas e, com a 036, na pasta nova `abandonadas/` |
+| 2026-10-30 | Tag `v0.4.0` na `main` (PR #48): release da `dev` com as SPEC-042, 044, 043, 026, 017 e 015 |
+| 2026-10-30 | SPEC-045 aprovada: branch apoiada nos três commits da skill nova (KM do IT-CMF, ADR-0030 Proposto); o plano acrescenta o alinhamento do restante dos documentos |
+| 2026-10-30 | SPEC-045 concluída: verificada em `e1318e2` e revisada; ADR-0030 segue Proposto, com pendência aberta; PR #50 pronto para revisão |
+| 2026-10-30 | SPEC-050: quatro tarefas de implementação concluídas; login, disposição do depurador, acabamento e documentação; próxima etapa `/verificar` |
+| 2026-10-30 | SPEC-050 planejada e aprovada por solicitação do humano; login e depurador, com Codex como apoio adicional (ADR-0031 Proposto) |
+| 2026-10-30 | SPEC-050 concluída: verificada em `48810de` e revisada; depurador fora da entrega, com pendência aberta; PR #51 pronto para revisão |
+| 2026-10-31 | SPEC-049 planejada e aprovada; absorveu a SPEC-047 (Parte B) e foi antecipada antes da 048 por pedido do humano |
+| 2026-11-01 | SPEC-049 concluída: verificada e revisada duas vezes, com as tarefas 23 e 24 da revisão |
+| 2026-11-01 | SPEC-051 concluída, no mesmo PR da 049 |
+| 2026-11-01 | SPEC-034 (revisão da arquitetura) antecipada, planejada em fases, com contextos e estrutura híbrida, e aprovada |
+| 2026-11-01 | SPEC-034: tarefas 1 a 20 concluídas; próxima etapa `/verificar` |
+| 2026-11-02 | SPEC-034 concluída: núcleo em seis contextos, regras R1 a R17 conferidas por 16 contratos e 15 guardas, catraca vazia, ADR-0032 Proposto (PR #53) |
+| 2026-11-02 | Roadmap revisado: Postgres e armazenamento de objetos avaliados e deixados como trabalhos futuros; SPEC-053 (registro do armazenamento de dados) no backlog |
+| 2026-11-02 | SPEC-053 concluída: `docs/arquitetura/dados.md` registra onde cada dado vive, para que serve e quem o usa (PR #55) |

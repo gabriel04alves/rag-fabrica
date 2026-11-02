@@ -7,9 +7,9 @@ só o admin baixa.
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ICONES, estado_vazio, rotulo
+from rag_fabrica.app.components import ICONES, estado_vazio, rotulo
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import ROTULO_CLASSE_DOCUMENTO
+from rag_fabrica.app.formatters import ROTULO_CLASSE_DOCUMENTO
 from rag_fabrica.dominio import AcessoNegado
 
 casos = servicos()

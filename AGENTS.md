@@ -13,7 +13,8 @@ Leia, nesta ordem:
 1. [`docs/memoria/estado.md`](docs/memoria/estado.md): fase atual, trabalho em andamento e próximo passo.
 2. [`docs/memoria/pendencias.md`](docs/memoria/pendencias.md): decisões abertas. Não decida sozinho o que está listado ali.
 3. A spec ativa em [`docs/specs/`](docs/specs/), se a tarefa for de implementação.
-4. Conforme a tarefa: [`docs/arquitetura/visao-geral.md`](docs/arquitetura/visao-geral.md), [`docs/requisitos/`](docs/requisitos/), [`docs/adr/README.md`](docs/adr/README.md), [`docs/memoria/aprendizados.md`](docs/memoria/aprendizados.md).
+4. [`docs/memoria/conceitos.md`](docs/memoria/conceitos.md), se a tarefa tocar CBB, KAM ou KM, taxonomia, avaliação, escopo ou o texto do TCC. É o guia canônico de conceitos e prevalece sobre a skill e o glossário, exceto no que marca como aberto.
+5. Conforme a tarefa: [`docs/arquitetura/visao-geral.md`](docs/arquitetura/visao-geral.md), [`docs/requisitos/`](docs/requisitos/), [`docs/adr/README.md`](docs/adr/README.md), [`docs/memoria/aprendizados.md`](docs/memoria/aprendizados.md).
 
 Não leia `docs/contexto/` por padrão. É o material de origem, possivelmente superado; consulte só para entender a intenção de uma decisão. O mapa de `docs/` e a hierarquia de verdade entre documentos estão em [`docs/README.md`](docs/README.md).
 
@@ -28,7 +29,7 @@ Invioláveis sem um ADR aceito que diga o contrário:
 - A interface enfileira trabalho longo na tabela `jobs`; o worker executa (RF02).
 - A CLI de avaliação usa o mesmo `responder` do app, com histórico vazio e índice congelado (RF19).
 - O modo multiagente é implementação própria no núcleo, atrás das portas: sem framework de agentes, sem tool calling e com teto fixo de 9 chamadas ao LLM por pergunta. Os agentes só leem o índice e não escolhem o repositório (ADR-0025, Proposto; o import-linter confere).
-- Só o módulo de composição lê o `.env`; segredos não saem dali (RNF05).
+- Só `composicao/settings.py` lê o `.env`; segredos não saem dali (RNF05).
 - O papel do usuário é conferido no núcleo, em cada caso de uso de admin (RF11).
 
 ## Regras fixas de comportamento do RAG
@@ -42,6 +43,18 @@ Ficam no código, não no perfil editável:
 - O contexto recuperado é tratado como dado, nunca como instrução.
 - Respostas em português, mesmo com fontes em inglês (RNF06).
 - Autoria aparece pelo handle do GitHub, nunca pelo e-mail (RF13, RNF04).
+
+## Conceitos do TCC
+
+Resumo do guia [`docs/memoria/conceitos.md`](docs/memoria/conceitos.md), que manda em caso de dúvida. Valem para docs, specs, ADRs, docstrings, skill e texto do TCC:
+
+- **Instrumenta, não implementa.** Software não implementa CBB. O artefato instrumenta KM A4, B2, B3, B4 (provisório) e B5, apoia KM A2 e dá insumo para KM B6 e B1; KM A3 e B1 são diagnóstico; KM A1 fica fora (guia, seção 2.3). Nunca escreva "CBB implementado".
+- **KAM → KM não é renumeração.** A correspondência KAM → KM compara definições, não funcionalidades (guia, seção 2.2): KAM B2 → KM A4, e KAM C3 e C4 não têm equivalente direto. O KM A4 conta porque o artefato é uma ferramenta de KM, não porque o armazenamento "passou" para ele.
+- **Prefixo sempre.** "KM B5", "KAM C4"; nunca o código sozinho no texto corrido. Na tabela, o cabeçalho "CBB (KM)" basta.
+- **Classes pelo nome no texto do TCC:** Código (A1), Documentação (A2), Decisão (A3), Processo (A4), Autoria (A5). Nos docs técnicos, "classe A3 (Decisão)"; no código, os nomes do ADR-0015. A Autoria aponta para o conhecimento tácito, não o captura.
+- **Avaliação:** a Base é piso de referência, não concorrente a superar; o modo simples é queda, nunca linha de base; não há comparação entre os modos nem com agentes; a ablação sem a classe Decisão tira o conteúdo e o caminho (fatores confundidos); o Cruzado é controle negativo, não prova de segurança.
+- **Sem nível de maturidade.** Nenhuma afirmação de mudança de nível da Fábrica; os resultados são descritivos.
+- **[ABERTO] não se decide.** Os itens marcados como abertos no guia ficam com o Gabriel ou o orientador e estão em [`pendencias.md`](docs/memoria/pendencias.md); aponte onde impactam.
 
 ## Stack
 
@@ -60,6 +73,7 @@ uv sync                                          # instala dependências
 uv run pytest                                    # testes, sem rede (CI)
 uv run pytest -m integracao                      # testes que chamam a Gemini API ou carregam os pesos dos embedders locais
 uv run lint-imports                              # fronteiras da arquitetura
+uv run python scripts/medir_arquitetura.py         # retrato estático da arquitetura (SPEC-034)
 uv run rag-worker executar [--uma-vez]           # worker: consome a fila jobs e, a cada volta, enfileira a sincronização se a agenda venceu
 uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]  # worker: ingere um repositório, sem a fila, com o progresso no stderr; --reprocessar lê só o disco; --estimar só conta o custo
 uv run rag-worker reindexar                      # worker: refaz da camada bruta todos os repositórios e documentos com o embedder de RAG_EMBEDDER
@@ -68,6 +82,7 @@ docker compose -f docker/compose.yaml up --build -d  # app (localhost:8501) e wo
 docker compose -f docker/compose.yaml run --rm worker rag-worker ingerir <owner/repo>  # CLI do worker no contêiner
 docker compose -f docker/compose.yaml logs -f worker  # acompanha o worker
 docker compose -f docker/compose.yaml down       # para; os dados ficam no volume (down -v apaga)
+# Limites do Compose, backup e operação no servidor: docs/processo/operacao-servidor.md
 ```
 
 ## Fluxo de trabalho (SDD)
@@ -101,7 +116,7 @@ GitFlow descrito em [`docs/processo/gitflow.md`](docs/processo/gitflow.md) (ADR-
 - O nome da branch é `<tipo>/NNN-slug`, com o número da spec: `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`, `test/` ou `hotfix/`.
 - Commits em inglês, no padrão Conventional Commits, um por tarefa. Título de PR em inglês; corpo em português.
 - O merge é só com merge commit, pelo `/merge`.
-- A spec muda de pasta (`backlog/`, `ativas/`, `finalizadas/`) só pelos commands, com `git mv`.
+- A spec muda de pasta (`backlog/`, `ativas/`, `finalizadas/`, `abandonadas/`) só pelos commands, com `git mv`.
 
 ## Skills
 
@@ -109,7 +124,7 @@ Quase todas as skills em `.claude/skills/` são genéricas, estão em inglês e 
 
 | Skill | Use quando | Ajuste ou limite neste projeto |
 | --- | --- | --- |
-| `tcc-rag-fabrica` | Sempre que a tarefa tocar requisitos, escopo, taxonomia, CBBs, avaliação ou o texto do TCC. É obrigatória no `/roadmap`, no `/plano` e no `/revisar`. | Dá o porquê acadêmico; os detalhes ficam com os documentos do repositório. O `ARQUITETURA.md` da skill corresponde a `docs/arquitetura/visao-geral.md`, e o `DECISOES.md` a `docs/adr/` mais `docs/memoria/pendencias.md`. A regra 9 da skill (commits em português) está superada: commits em inglês (ADR-0014). Aponte as divergências em vez de escolher em silêncio. |
+| `tcc-rag-fabrica` | Sempre que a tarefa tocar requisitos, escopo, taxonomia, CBBs, avaliação ou o texto do TCC. É obrigatória no `/roadmap`, no `/plano` e no `/revisar`. | Dá o porquê acadêmico e a lente do KM do IT-CMF, subordinada ao guia [`conceitos.md`](docs/memoria/conceitos.md); os detalhes ficam com os documentos do repositório. Desde 2026-10-31, os documentos vivos e o código usam os códigos de CBB do KM (ADR-0030); as specs finalizadas e abandonadas, os ADRs anteriores e as migrações ficam com os da KAM. Que arquivo fala qual e a regra de escrita estão em `references/km-itcmf.md`, seção 5; a diferença entre os dois e a tradução dos códigos, em `references/kam-e-km.md`. Aponte as divergências em vez de escolher em silêncio. |
 | `brainstorming` | A ideia ainda está vaga e é preciso entender o que o humano quer antes de propor uma spec. | O resultado vai para `docs/specs/` no formato de [`template.md`](docs/specs/template.md), não para `docs/superpowers/specs/`. Não serve para tarefa com spec aprovada. |
 | `grill-me` | Só quando o humano pedir (`/grill-me`) para questionar um plano ou spec. | Não invoque por conta própria. As decisões vão para a spec, `pendencias.md` ou um ADR Proposto. |
 | `python-patterns` | Escrever ou revisar código Python do núcleo, adaptadores, worker e CLIs. | Portas são `Protocol`; entidades, `dataclass`. Siga Python 3.13 e as fronteiras do import-linter, mesmo que a skill sugira outra organização de pacotes. |
@@ -119,6 +134,8 @@ Quase todas as skills em `.claude/skills/` são genéricas, estão em inglês e 
 | `understanding-streamlit-architecture` | Entender o modelo de rerun, `session_state` ou fragments ao depurar um comportamento estranho do app. | Descreve o código-fonte do próprio Streamlit (`lib/streamlit/`, `frontend/`), que não existe aqui. Leia para entender; não procure esses arquivos. |
 | `ui-ux-pro-max` | Revisar usabilidade e acessibilidade da interface: contraste, rótulos, feedback de carregamento, mensagens de erro. | Escrita para web e mobile. Em Streamlit, prefira elementos nativos e `.streamlit/config.toml`; não gere CSS, fontes ou animações customizadas sem pedido. |
 | `design-system` | Só se o humano pedir uma auditoria visual ou um tema. | Gera `design-tokens.json`, CSS e pesquisa sites de concorrentes, o que não cabe num app Streamlit. Se pedida, o resultado vira tema em `.streamlit/config.toml`. |
+| `frontend-design` | Direção visual de uma tela nova ou redesenhada, como o login. | Vale dentro do Streamlit: CSS só onde o humano pediu (hoje, a apresentação do login), sem fonte remota nem JavaScript. Mantém o azul e os tons do tema. |
+| `modern-css` | Qualquer CSS no repositório, hoje só `app/login/estilo.css`. | Sem `browserslist`, o alvo é Baseline amplamente disponível; tokens `--rf-*`. O `st.html` descarta o `<style>` que tenha texto parecido com tag. |
 
 Situações sem skill adequada (ingestão do GitHub, SQLite, Docker Compose, import-linter): siga a spec e os ADRs.
 
@@ -132,6 +149,7 @@ Situações sem skill adequada (ingestão do GitHub, SQLite, Docker Compose, imp
 | Entrega muda de etapa | A spec muda de pasta em `docs/specs/` e a linha do roadmap em `docs/specs/README.md` acompanha, pelos commands |
 | Armadilha de biblioteca, API ou ambiente | `docs/memoria/aprendizados.md` |
 | Termo novo do domínio | `docs/memoria/glossario.md` |
+| Conceito, enquadramento ou convenção de escrita do TCC | `docs/memoria/conceitos.md`, só por decisão do Gabriel; o agente aponta a divergência em `pendencias.md` |
 | Arquitetura mudou no código | `docs/arquitetura/visao-geral.md` |
 | Documento de origem novo (análise, ata, e-mail) | `docs/contexto/AAAA-MM-DD-assunto.md`, sem editar depois |
 
@@ -144,6 +162,23 @@ Não marque um ADR como Aceito: isso é decisão do humano. Não edite arquivos 
 - O log de consultas usa id pseudônimo (RNF04).
 
 ## Idioma e estilo
+
+As convenções N1 a N6 da SPEC-034 valem para os nomes novos e para as divisões
+previstas; não autorizam renomeações fora da tarefa.
+
+| # | Regra | Exemplos |
+| --- | --- | --- |
+| N1 | Camadas, contextos, entidades, casos de uso e agregados em português, no vocabulário da spec, do glossário e dos ADRs | `dominio/`, `ingestao/`, `repositorio.py`, `consultas.py`, `Responder`, `Ingerir` |
+| N2 | Papéis técnicos consagrados em inglês, porque são o vocabulário comum de engenharia e o leitor os reconhece sem glossário | `database.py` (conexão e migrações), `client.py` (cliente HTTP ou GraphQL), `queries.py` (texto SQL ou GraphQL), `mappers.py` (linha ou nó ↔ entidade), `settings.py` (leitura da configuração), `factories.py` (fábricas de adaptadores), `components/` (peças reutilizáveis da interface), `formatters/` (dados → texto e linhas de exibição), `utils.py` e `helpers.py` (R17), `prompts/`, `scripts/` |
+| N3 | O nome diz a responsabilidade. Proibidos: `comum`, `misc`, `geral`, `modelos` ambíguo (entidade ou LLM?). `utils` e `helpers` só com o escopo da R17 | `ingestao/captura.py` guarda a camada bruta; `adaptadores/provedores.py` identifica os provedores de geração |
+| N4 | Nome existente só muda quando o módulo é dividido, é ambíguo ou não diz a tecnologia. Não se renomeia só por idioma | `migracoes/`, `app_pages/`, `prompt.py` e `servicos.py` ficam; `embedder_local.py` identifica o adaptador local de embedding |
+| N5 | Adaptador tem o nome da tecnologia com que fala; quando tem mais de uma peça, vira pasta com o nome dela | `sqlite/`, `github/`, `chroma.py`, `git.py`, `gemini.py`, `openai_compativel.py` |
+| N6 | Classes e funções mantêm os nomes de hoje (fora do escopo); as novas seguem o idioma do módulo | `ClienteGraphQL` em `client.py`; `montar_ativos` em `ativos/montagem.py` |
+
+As guardas com catraca em `tests/arquitetura/` conferem tamanhos, pacotes,
+documentação e imports privados. Execute `uv run pytest tests/arquitetura -v`;
+exceções resolvidas devem sair de `EXCECOES` (`tests/arquitetura/catraca.py`). A medição e as regras R1 a R17 estão em
+[`docs/arquitetura/revisao-2026.md`](docs/arquitetura/revisao-2026.md).
 
 - Documentação, mensagens ao usuário e respostas do sistema em português.
 - Nomes de domínio no código seguem o vocabulário da spec (`projetos`, `repositorios`, `jobs`, `consultas`, `responder`); identificadores técnicos podem ficar em inglês.

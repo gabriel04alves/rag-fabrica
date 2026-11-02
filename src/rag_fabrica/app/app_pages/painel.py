@@ -1,4 +1,4 @@
-"""Admin › Painel: uso do assistente, avaliações das respostas e consultas sem resposta (RF16, RF17, C4).
+"""Admin › Painel: uso do assistente, avaliações das respostas e consultas sem resposta (RF16, RF17, KM B4).
 
 As abstenções apontam lacunas de documentação da Fábrica. O texto da pergunta não aparece.
 """
@@ -8,9 +8,9 @@ import pandas
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import estado_vazio, rotulo, tabela
+from rag_fabrica.app.components import estado_vazio, rotulo, tabela
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import series_do_painel, tabela_sem_resposta
+from rag_fabrica.app.formatters import series_do_painel, tabela_sem_resposta
 from rag_fabrica.dominio import AcessoNegado
 
 PERIODOS = {"7 dias": 7, "30 dias": 30, "90 dias": 90, "Tudo": None}

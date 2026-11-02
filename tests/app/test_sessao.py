@@ -9,8 +9,9 @@ from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
 from rag_fabrica.app import sessao
+from rag_fabrica.app.components import PERFIL
 from rag_fabrica.dominio import Consentimento, Papel, UsuarioCadastrado
-from rag_fabrica.dominio.consentimento import VERSAO_TERMO
+from rag_fabrica.dominio.contas.consentimento import VERSAO_TERMO
 from tests import fakes
 from tests.app.servicos import servicos_falsos
 
@@ -151,20 +152,28 @@ def test_menu_admin_segue_o_caminho_do_admin(monkeypatch):
     ]
 
 
-def _opcoes(menu) -> list[str]:
-    """O texto de cada opção, sem o ícone que vem antes dele."""
-    return [o.split(": ", 1)[1] for o in menu.options]
-
-
 ADMIN = ["Repositórios", "Sincronização", "Projetos", "Documentos", "Usuários", "Modelos", "Resposta", "Painel"]
 
 
 def _links(at) -> list[str]:
-    return [link.proto.label for link in at.sidebar.get("page_link")]
+    """Os links da navegação, sem o Perfil, que fica no expander da conta."""
+    return [link.proto.label for link in at.sidebar.get("page_link") if link.proto.label != "Perfil"]
+
+
+def _conta(at):
+    """O expander da conta, o último da barra, e o rótulo dos itens dentro dele."""
+    conta = at.sidebar.expander[-1]
+    itens = [link.proto.label for link in conta.get("page_link")] + [b.label for b in conta.button]
+    return conta, itens
+
+
+def _abrir_perfil(at):
+    assert "Perfil" in _conta(at)[1]
+    return at.switch_page(PERFIL).run()
 
 
 def test_navegacao_fica_na_barra_lateral_com_configuracoes_no_topo(google, monkeypatch):
-    """Configurações à vista em cima de "Nova conversa", e a conta no fim (SPEC-030, R9, R13, R15)."""
+    """Configurações em cima de "Nova conversa", e a conta no fim (SPEC-030, R9, R13, R15)."""
     opcoes = []
     navegar = st.navigation
 
@@ -176,11 +185,12 @@ def test_navegacao_fica_na_barra_lateral_com_configuracoes_no_topo(google, monke
     at, _ = google(sessao.Identidade("ana@gmail.com", True, "Ana"))
     assert not at.exception
     assert opcoes[-1]["position"] == "hidden"
-    # As páginas de gestão ficam à vista, sem menu recolhido; o único menu é o da conta.
-    assert at.sidebar.caption[0].value.endswith("Configurações")
+    # No chat, as páginas de gestão ficam recolhidas numa linha, para a conta caber na tela (SPEC-050).
+    secao, conta = at.sidebar.expander
+    assert secao.label == "Configurações" and not secao.proto.expanded
     assert _links(at) == ADMIN
-    (conta,) = at.sidebar.get("menu_button")
-    assert (conta.key, conta.label, _opcoes(conta)) == ("menu-conta", "Ana", ["Perfil", "Sair"])
+    # A conta segue o mesmo formato: um expander recolhido com o nome.
+    assert (conta.label, conta.proto.expanded, _conta(at)[1]) == ("Ana", False, ["Perfil", "Sair"])
     assert at.sidebar.button[0].label == "Nova conversa"  # logo abaixo de Configurações
     # Um divisor entre Configurações e o chat, e outro antes da conta.
     assert len(at.sidebar.divider) == 2
@@ -194,9 +204,10 @@ def test_fora_do_chat_voltar_fica_no_topo(monkeypatch):
     assert not at.exception
     assert at.title[0].value == "Projetos"
     assert _links(at) == ["Voltar ao chat", *ADMIN]
+    assert at.sidebar.expander[0].proto.expanded  # fora do chat, a gestão é a navegação
     # Sem as conversas: um divisor depois de voltar e outro antes da conta.
     assert not at.sidebar.button and len(at.sidebar.divider) == 2
-    at.sidebar.get("menu_button")[-1].set_value("Perfil").run()
+    _abrir_perfil(at)
     assert at.title[0].value == "Perfil"
     assert _links(at)[0] == "Voltar ao chat"
 
@@ -204,7 +215,7 @@ def test_fora_do_chat_voltar_fica_no_topo(monkeypatch):
 def test_perfil_do_usuario_comum_so_tem_voltar_e_a_conta(google):
     bia = _cadastro("bia@gmail.com")
     at, _ = google(sessao.Identidade("bia@gmail.com", True, "Bia"), bia)
-    at.sidebar.get("menu_button")[-1].set_value("Perfil").run()
+    _abrir_perfil(at)
     assert not at.exception
     assert _links(at) == ["Voltar ao chat"]
 
@@ -212,12 +223,36 @@ def test_perfil_do_usuario_comum_so_tem_voltar_e_a_conta(google):
 def test_modo_local_nao_tem_sair(monkeypatch):
     _menus(monkeypatch, servicos_falsos())
     at = AppTest.from_file(APP, default_timeout=10).run()
-    assert _opcoes(at.sidebar.get("menu_button")[-1]) == ["Perfil"]
+    assert _conta(at)[1] == ["Perfil"]
 
 
 def test_usuario_comum_nao_tem_as_configuracoes(google):
     bia = _cadastro("bia@gmail.com")
     at, _ = google(sessao.Identidade("bia@gmail.com", True, "Bia"), bia)
     assert not at.exception
-    assert [m.key for m in at.sidebar.get("menu_button")] == ["menu-conta"]
+    assert [e.label for e in at.sidebar.expander] == ["Bia"]
     assert not _links(at) and len(at.sidebar.divider) == 1
+
+
+def test_login_apresenta_exemplo_ilustrativo_e_chama_provedor_nativo(google, monkeypatch):
+    chamados = []
+    monkeypatch.setattr(st, 'login', chamados.append)
+    at, _ = google(None)
+    html = ' '.join(e.proto.body for e in at.get('html'))
+    assert 'Entenda o código.' in html
+    assert 'Exemplo ilustrativo' in html
+    assert 'Sem evidência' in html
+    assert '<a ' not in html  # não inventa fonte clicável no exemplo fictício
+    at.button[0].click().run()
+    assert chamados == [sessao.PROVEDOR]
+    assert not at.exception
+
+
+def test_apresentacao_do_login_sai_ao_entrar_e_navegar(google, monkeypatch):
+    at, _ = google(None)
+    assert at.get('html')
+    monkeypatch.setattr(sessao, 'identidade', lambda _: sessao.Identidade('ana@gmail.com', True, 'Ana'))
+    at.run()
+    assert not at.get('html')
+    at.switch_page('app_pages/projetos.py').run()
+    assert not at.exception and not at.get('html')

@@ -10,7 +10,7 @@ from streamlit.proto.ChatInput_pb2 import ChatInput
 from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
-from rag_fabrica.aplicacao.ingerir import Ingerir
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
 from rag_fabrica.dominio import Discussao, Papel, Repositorio, TipoFonte, Visibilidade
 from tests import fakes
 from tests.app.servicos import servicos_falsos
@@ -124,7 +124,7 @@ def test_sem_projeto_o_usuario_comum_pede_acesso_sem_link_de_admin(app):
     at = app(_servicos("x", projeto=False, papel=Papel.USUARIO))
     assert not at.exception
     assert "Peça acesso a um admin" in at.info[0].value
-    assert len(at.page_link) == 0
+    assert len(at.main.get("page_link")) == 0
 
 
 def test_configuracao_invalida_mostra_erro(app, monkeypatch):
@@ -158,11 +158,11 @@ def test_falha_da_geracao_mostra_erro_e_fica_registrada(app):
     """SPEC-006: a falha vira linha em `consultas`, e o chat não mostra traceback."""
     gerador = fakes.GeradorFalso("")
     gerador.erro = RuntimeError("429 RESOURCE_EXHAUSTED")
-    servicos = _servicos("", gerador=gerador)
+    servicos = _servicos("", gerador=gerador, papel=Papel.USUARIO)
     at = app(servicos)
     at.chat_input[0].set_value("Onde fica o login?").run()
     assert not at.exception
-    # A tela não mostra o tipo nem o texto da exceção (RF18, SPEC-030).
+    # A tela de quem não é admin, sem o depurador, não mostra o tipo nem o texto da exceção (RF18, SPEC-030).
     assert at.error[0].value.startswith("Não consegui responder agora.")
     assert "RuntimeError" not in at.error[0].value and "429" not in at.error[0].value
     [consulta] = servicos.responder._catalogo.consultas
@@ -196,7 +196,7 @@ def test_conversa_fica_na_barra_lateral_e_reabre_com_o_historico(app):
 
 
 def test_acompanhamento_reescreve_com_o_historico_e_o_escopo_fica_fixo(app):
-    from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA
+    from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES_REESCRITA
 
     gerador = fakes.GeradorFalso("ok [1]")
     servicos = _servicos("", gerador=gerador)
@@ -356,7 +356,7 @@ def test_conhecimento_geral_aparece_como_selo_e_nao_como_link(app):
 
 
 def test_abstencao_que_ensina_mostra_o_selo():
-    from rag_fabrica.app.interface import SELO_GERAL, com_selos
+    from rag_fabrica.app.components import SELO_GERAL, com_selos
 
     assert com_selos("Não encontrei isso nos repositórios do escopo.\n\nUm serializer [geral].").endswith(
         f"Um serializer {SELO_GERAL}."
@@ -364,7 +364,7 @@ def test_abstencao_que_ensina_mostra_o_selo():
 
 
 def test_diagrama_valido_aparece_desenhado_sem_codigo(app):
-    at = app(_servicos(f"O fluxo do login [1].\n\n```mermaid\n{DIAGRAMA}```\n\nDepois, o token."))
+    at = app(_servicos(f"O fluxo do login [1].\n\n```mermaid\n{DIAGRAMA}```\n\nDepois, o token.", papel=Papel.USUARIO))
     at.chat_input[0].set_value("Qual o fluxo do login?").run()
     assert not at.exception
     textos = [m.value for m in at.markdown]
@@ -379,7 +379,7 @@ def test_diagrama_valido_aparece_desenhado_sem_codigo(app):
 
 def test_diagrama_com_erro_aparece_como_codigo_sem_quebrar_a_resposta(app):
     invalido = "flowchart LR\n  A[Login --> B\n"
-    at = app(_servicos(f"O fluxo do login [1].\n\n```mermaid\n{invalido}```"))
+    at = app(_servicos(f"O fluxo do login [1].\n\n```mermaid\n{invalido}```", papel=Papel.USUARIO))
     at.chat_input[0].set_value("Qual o fluxo do login?").run()
     assert not at.exception
     assert [c.value for c in at.code] == [invalido.rstrip()]
@@ -461,7 +461,7 @@ def test_conversas_vem_da_mais_recente_e_a_busca_filtra(app):
 
 
 def test_faixa_de_data_das_conversas():
-    from rag_fabrica.app.tabelas import faixa_de_data
+    from rag_fabrica.app.formatters import faixa_de_data
 
     agora = datetime(2026, 10, 22, 10, 0, tzinfo=UTC)
     assert faixa_de_data(datetime(2026, 10, 22, 9, 0, tzinfo=UTC), agora) == "Hoje"

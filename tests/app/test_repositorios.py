@@ -1,6 +1,7 @@
 """Admin › Repositórios com AppTest e serviços falsos (SPEC-005, RF02)."""
 
-from datetime import UTC, datetime
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -8,7 +9,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
-from rag_fabrica.app.tabelas import tabela_da_organizacao, tabela_ramos, tabela_repositorios
+from rag_fabrica.app.formatters import tabela_da_organizacao, tabela_ramos, tabela_repositorios
 from rag_fabrica.dominio import (
     ClasseAtivo,
     ClasseRamo,
@@ -64,6 +65,11 @@ def app(monkeypatch):
     return iniciar
 
 
+def _organizacao(at):
+    """A tabela da organização: a que tem a coluna Situação."""
+    return next(d.value for d in at.dataframe if "Situação" in d.value.columns)
+
+
 def _tela(at) -> str:
     return " ".join(str(d.value.to_dict()) for d in at.dataframe)
 
@@ -74,13 +80,13 @@ def test_mostra_pontas_contagem_e_erro(app, estado):
     fila.falhar(job.id, "collection travada", INSTANTE)
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     assert not at.exception
-    tabela = at.dataframe[0].value
+    tabela = _organizacao(at)
     assert list(tabela["Repositório"]) == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
     assert tabela.iloc[0]["Chunks por classe"] == "Código: 5 · Raciocínio: 2"
     assert tabela.iloc[0]["Ramos"] == "2"  # a coluna tem vazio: vira texto, com "—" (SPEC-030)
     assert tabela.iloc[1]["Ramos"] == "—"
     assert tabela.iloc[1]["Erro"] == "collection travada"
-    ramos = at.dataframe[1].value  # o selecionado é o primeiro
+    ramos = at.dataframe[0].value  # o cartão do selecionado vem antes da tabela
     assert list(ramos["Ramo"]) == ["main", "dev"]
     assert list(ramos["SHA da ponta"]) == ["a" * 40, "b" * 40]
 
@@ -121,7 +127,7 @@ def test_pausar_e_retomar(app, estado):
     assert catalogo.pausados() == {fakes.REPO}
     assert at.button(key="pausar").label == "Retomar"
     assert at.button(key="sincronizar").disabled and at.button(key="reindexar").disabled
-    assert "pausado" in at.dataframe[0].value.iloc[0]["Situação"]
+    assert "pausado" in _organizacao(at).iloc[0]["Situação"]
 
     at.button(key="pausar").click().run()
     assert catalogo.pausados() == set()
@@ -197,8 +203,8 @@ def test_pagina_mostra_quantos_ramos_ficaram_no_indice(app):
     catalogo, fila = fakes.CatalogoFalso(), fakes.FilaFalsa()
     catalogo.registrar_repositorio(replace(_indexado(), ramos=CLASSIFICADOS))
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    assert at.expander[0].label == "Ramos (3, 2 no índice)"
-    tabela = at.expander[0].dataframe[0].value
+    assert at.main.expander[0].label == "Ramos (3, 2 no índice)"
+    tabela = at.main.expander[0].dataframe[0].value
     assert list(tabela["Classe"]) == ["principal", "integração", "em andamento"]
     assert list(tabela["No índice"]) == [True, True, False]
 
@@ -220,7 +226,7 @@ def test_job_em_execucao_mostra_barra_e_progresso(app, estado):
     _ingestao_em_execucao(fila)
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     assert not at.exception
-    assert at.dataframe[0].value.iloc[0]["Progresso"] == "embedding 300/1.200 textos · 2 ramos"
+    assert _organizacao(at).iloc[0]["Progresso"] == "embedding 300/1.200 textos · 2 ramos"
     barras = at.get("progress")
     assert len(barras) == 1
     assert barras[0].proto.value == 25
@@ -234,7 +240,7 @@ def test_job_que_falhou_mantem_progresso_e_erro_sem_barra(app, estado):
     job = _ingestao_em_execucao(fila)
     fila.falhar(job.id, "429: cota diária esgotada", INSTANTE)
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    linha = at.dataframe[0].value.iloc[0]
+    linha = _organizacao(at).iloc[0]
     assert linha["Progresso"] == "embedding 300/1.200 textos · 2 ramos"
     assert linha["Erro"] == "Cota da API esgotada (429): o pedido volta a funcionar quando a cota renovar."
     assert len(at.get("progress")) == 0
@@ -261,7 +267,7 @@ def test_motivo_do_bloqueio_aparece_no_cartao(app, estado):
 def test_ramos_ficam_recolhidos_e_a_remocao_no_fim(app, estado):
     catalogo, fila = estado
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    assert [e.label for e in at.expander] == ["Ramos (2)", "Remover repositório"]
+    assert [e.label for e in at.main.expander] == ["Ramos (2)", "Remover repositório"]
     assert at.subheader[0].value == "fabrica-ifc/portal"
 
 
@@ -280,7 +286,7 @@ def test_tabela_une_o_inventario_e_o_indice(app, organizacao):
     catalogo, fila = organizacao
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     assert not at.exception
-    tabela = at.dataframe[0].value
+    tabela = _organizacao(at)
     assert list(tabela["Repositório"]) == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
     assert list(tabela["Situação"]) == ["ativo", "fora do índice"]
     assert tabela.iloc[0]["Linhas de código"] == 340
@@ -296,7 +302,7 @@ def test_indice_vem_antes_e_o_resto_por_nome():
         [_linha(outro), _linha(fakes.REPO)], [EstadoRepositorio(fakes.REPO, _indexado())]
     )
     assert [l["Repositório"] for l in linhas] == ["fabrica-ifc/portal", "fabrica-ifc/aaa"]
-    assert linhas[1]["Ramos"] is None and linhas[1]["Situação"] == "fora do índice"
+    assert linhas[1]["Ramos"] is None and linhas[1]["Situação"] == "disponível para ingerir"
 
 
 def test_atualizar_inventario_e_csvs_ficam_no_topo(app, organizacao):
@@ -309,29 +315,29 @@ def test_atualizar_inventario_e_csvs_ficam_no_topo(app, organizacao):
     assert (job.tipo, job.parametros) == (TipoJob.INVENTARIO, {"org": "fabrica-ifc"})
 
 
-def test_ingerir_selecionados_e_a_acao_principal(app, organizacao):
+LIVRE = Repositorio("fabrica-ifc", "livre")
+
+
+def test_sem_lista_de_selecao_duplicada_e_disponiveis_em_destaque(app, organizacao):
     catalogo, fila = organizacao
+    catalogo.salvar_inventario([_linha(fakes.REPO), _linha(FRONT, erro="repositório vazio"), _linha(LIVRE)])
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    botao = at.button(key="pedir_ingestao")
-    assert botao.proto.type == "primary" and botao.disabled
-    # O que está com erro no levantamento não se oferece.
-    assert at.multiselect(key="ingerir").options == ["fabrica-ifc/portal"]
-    at.multiselect(key="ingerir").set_value(["fabrica-ifc/portal"]).run()
-    at.button(key="pedir_ingestao").click().run()
+    assert not at.exception
+    assert len(at.multiselect) == 0  # o seletor "Repositório" basta
+    tabela = _organizacao(at)
+    assert list(tabela["Situação"]) == ["ativo", "disponível para ingerir", "fora do índice"]
+
+
+def test_ingerir_pelo_cartao(app, organizacao):
+    catalogo, fila = organizacao
+    catalogo.salvar_inventario([_linha(fakes.REPO), _linha(LIVRE)])
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    at.selectbox(key="repositorio").set_value("fabrica-ifc/livre").run()
+    at.button(key="ingerir-um").click().run()
     assert not at.exception
     assert [(j.tipo, j.parametros) for j in fila.listar(10)] == [
-        (TipoJob.INGESTAO, {"repositorio": "fabrica-ifc/portal"})
+        (TipoJob.INGESTAO, {"repositorio": "fabrica-ifc/livre"})
     ]
-
-
-def test_ingestao_avisa_os_repositorios_pulados(app, organizacao):
-    catalogo, fila = organizacao
-    catalogo.pausar(fakes.REPO, True)
-    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
-    at.multiselect(key="ingerir").set_value(["fabrica-ifc/portal"]).run()
-    at.button(key="pedir_ingestao").click().run()
-    assert fila.listar(10) == []
-    assert "pausados ou já na fila" in at.toast[0].value
 
 
 def test_cartao_de_repositorio_fora_do_indice_oferece_ingerir(app, estado):
@@ -342,7 +348,7 @@ def test_cartao_de_repositorio_fora_do_indice_oferece_ingerir(app, estado):
     assert not at.exception
     ingerir = at.button(key="ingerir-um")
     assert (ingerir.label, ingerir.proto.type) == ("Ingerir", "primary")
-    assert not [e for e in at.expander if e.label.startswith("Remover")]
+    assert not [e for e in at.main.expander if e.label.startswith("Remover")]
     ingerir.click().run()
     assert [(j.tipo, j.parametros) for j in fila.listar(10)] == [
         (TipoJob.INGESTAO, {"repositorio": "fabrica-ifc/portal-front"})
@@ -365,3 +371,96 @@ def test_pedidos_ao_worker_no_fim_sem_token(app, organizacao):
     assert at.subheader[-1].value == "Pedidos ao worker"
     tela = _tela(at)
     assert "GitHub respondeu 401" in tela and "ghp_" not in tela
+
+
+# SPEC-049: painel de ingestão ao vivo no topo da página.
+
+
+def _textos(elementos) -> str:
+    return " ".join(str(e.value) for e in elementos)
+
+
+def test_painel_mostra_fila_vazia_e_limites(app, estado):
+    catalogo, fila = estado
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert not at.exception
+    metricas = {m.label: m.value for m in at.metric}
+    assert metricas == {"No índice": "1", "Em execução": "0 de 1", "Na fila": "0 de 60", "RAM do worker": "—"}
+
+
+def test_painel_mostra_job_em_execucao_com_ram_e_tempo(app, estado):
+    catalogo, fila = estado
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": FRONT.nome_completo}, "admin-local", INSTANTE)
+    job = fila.proximo(INSTANTE)
+    fila.registrar_progresso(job.id, replace(PROGRESSO, memoria_mb=2100), INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    metricas = {m.label: m.value for m in at.metric}
+    assert metricas == {"No índice": "1", "Em execução": "1 de 1", "Na fila": "1 de 60", "RAM do worker": "2.100 MB"}
+    assert "RAM 2.100 MB" in _textos(at.caption)
+    assert len(at.get("progress")) == 1
+
+
+def test_ram_perto_do_teto_avisa(app, estado):
+    catalogo, fila = estado
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    job = fila.proximo(INSTANTE)
+    fila.registrar_progresso(job.id, replace(PROGRESSO, memoria_mb=4000), INSTANTE)  # 89% do teto de 4500
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert any("teto" in w.value for w in at.warning)
+
+
+def test_job_sem_sinal_vira_alerta_com_o_que_fazer(app, estado):
+    catalogo, fila = estado
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    job = fila.proximo(INSTANTE - timedelta(minutes=30))
+    fila.registrar_progresso(job.id, PROGRESSO, INSTANTE - timedelta(minutes=12))
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    [alerta] = [e for e in at.error if e.proto.title == "Sem sinal do worker"]
+    assert "12 min" in alerta.value and "memória" in alerta.value
+
+
+def test_falha_por_memoria_aparece_inteira_no_painel(app, estado):
+    catalogo, fila = estado
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    job = fila.proximo(INSTANTE)
+    mensagem = "O worker usou 4800 MB de memória, acima do teto de 4000 MB (RAG_WORKER_MEMORIA_MAX_MB)."
+    fila.falhar(job.id, mensagem, INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert any(e.value == mensagem and e.proto.title == fakes.REPO.nome_completo for e in at.error)
+    assert len(at.get("progress")) == 0
+
+
+def test_inventario_com_fila_cheia_avisa_em_vez_de_quebrar(app, estado, monkeypatch):
+    catalogo, _ = estado
+    fila = fakes.FilaFalsa(limite_ativos=1)
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila, org="fabrica-ifc"))
+    at.button(key="atualizar").click().run()
+    assert not at.exception
+    assert any("fila" in w.value for w in at.warning)
+
+
+def test_painel_ocioso_diz_que_o_worker_esta_livre(app, estado):
+    catalogo, fila = estado
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert "Worker ocioso" in _textos(at.caption)
+
+
+def test_fila_quase_cheia_avisa(app, estado):
+    catalogo, _ = estado
+    fila = fakes.FilaFalsa(max_executando=1)
+    for i in range(52):  # 52 de 60 é mais que 85%
+        fila.enfileirar(TipoJob.INGESTAO, {"repositorio": f"o/r{i}"}, "admin-local", INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert any(w.proto.title == "Fila quase cheia" for w in at.warning)
+
+
+def test_falha_antiga_fica_recolhida_e_a_recente_aberta(app, estado):
+    catalogo, fila = estado
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    job = fila.proximo(INSTANTE)
+    fila.falhar(job.id, "boom", INSTANTE)  # 2026-10-18, muito antes de agora
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    [falhas] = [e for e in at.expander if e.label.startswith("Falhas recentes")]
+    assert falhas.proto.expanded is False

@@ -2,11 +2,11 @@
 
 Como as telas do app se organizam (SPEC-030). Vale para as páginas que existem e para as que vierem. Saiu da auditoria das doze telas com as skills `developing-with-streamlit` e `ui-ux-pro-max`, registrada na [SPEC-030](../specs/ativas/030-usabilidade-interface.md).
 
-As peças que se repetem ficam em `src/rag_fabrica/app/interface.py`, e os rótulos de tabela em `app/tabelas.py`. A interface só chama casos de uso (RNF01): nada aqui decide regra de negócio.
+As peças que se repetem ficam em `src/rag_fabrica/app/components/`, os rótulos e as linhas de tabela em `app/formatters/` (sem Streamlit), junto das funções de texto que só eles usam, como a duração e a faixa de data (SPEC-034). A interface só chama casos de uso (RNF01): nada aqui decide regra de negócio.
 
 ## Princípios
 
-- Só elementos nativos do Streamlit. Sem CSS, HTML, fontes externas ou animação; o `unsafe_allow_html` fica desligado.
+- Elementos nativos do Streamlit são o padrão. A apresentação estática do login usa `st.html` e CSS em `app/login/` por pedido do humano na SPEC-050. Os seletores têm prefixo `rf-login` ou `rf-ico`, as cores seguem o tema escolhido no menu por `light-dark()` (o Streamlit põe `color-scheme` no contêiner do app) e os ícones são máscaras CSS, porque o `st.html` descarta `svg`; os controles e as demais telas continuam nativos, e o `unsafe_allow_html` fica desligado.
 - O visual vem do tema em `src/rag_fabrica/app/.streamlit/config.toml`, ao lado do script principal. Assim ele vale no `uv run` e no contêiner, que só copia `src/`.
 - Uma ação principal por grupo, no fim do grupo e com o objeto no rótulo: "Ingerir selecionados", não "Ingerir".
 - Campo de edição grava ao mudar (`on_change`), sem botão "Salvar": o texto grava com Enter ou ao sair do campo, e a escolha grava na hora. Cada gravação dá um toast; a recusa aparece logo abaixo do campo, que volta ao valor gravado (por isso esses campos se iniciam pelo `st.session_state`, sem `default=`). Ficam com botão o que cria (projeto, conta), o que envia arquivo, o que custa (a descrição do documento, que reindexa) e o que remove, com confirmação.
@@ -18,7 +18,7 @@ As peças que se repetem ficam em `src/rag_fabrica/app/interface.py`, e os rótu
 | --- | --- | --- |
 | `primaryColor` | `#2563EB` nos dois modos | O vermelho padrão se lê como erro, e o texto branco sobre ele tem 3,3:1. O Streamlit pinta o texto do botão primário de branco também no modo escuro, e um azul mais claro cairia abaixo de 4,5:1 |
 | `headingFontSizes` | título de 2rem | O título padrão (2,75rem) pesa mais que o conteúdo |
-| `client.toolbarMode` | `minimal` | Tira o botão Deploy e o menu de desenvolvedor |
+| `client.toolbarMode` | `viewer` | Tira o botão Deploy e as opções de desenvolvedor; o menu ⋮ fica com a troca de tema (Sistema, Claro, Escuro), pedida na SPEC-050 |
 | `light.sidebar`, `dark.sidebar` | fundo num tom próprio (`#F8FAFC`, `#151A23`), texto slate (`#334155`, `#CBD5E1`) | A barra lateral se distingue do conteúdo, e a navegação pesa menos que a conversa, sem cair abaixo de 4,5:1 |
 | `sidebar.paddingTop` | `1.5rem` | O menu da conta fica no alto da barra lateral |
 | `client.showErrorDetails` | `none` | Uma exceção não tratada não mostra o traceback (RF18). Para depurar: `STREAMLIT_CLIENT_SHOW_ERROR_DETAILS=full` |
@@ -34,7 +34,7 @@ O tema não tem tamanho de fonte só para a barra lateral (`baseFontSize` vale p
 | No chat | Legenda "Configurações" com as sete páginas à vista (Repositórios, Projetos, Documentos, Usuários, Modelos, Resposta, Painel) e o interruptor "Modo desenvolvedor", só para admin; divisor; "Nova conversa", a busca e as conversas; divisor; a conta |
 | Nas outras páginas | "Voltar ao chat" no topo; divisor; Configurações, só para admin, com a página aberta destacada; divisor; a conta |
 
-A navegação fica na barra lateral, como nas interfaces de chat conhecidas. Quando a barra muda, só o meio muda, e a ordem acompanha a página: no chat, as conversas; fora dele, "Voltar ao chat" vem primeiro. As Configurações ficam à vista, em `st.page_link`, sem menu recolhido: o link da página aberta já sai destacado, o que diz onde se está. Na tela, essas páginas se chamam "Configurações › Projetos"; no código e nos documentos, seguem como páginas de admin, pelo papel que as abre. O `st.navigation` usa `position="hidden"`; as Configurações vêm de `interface.configuracoes` e a conta é um `st.menu_button` com o nome da pessoa (Perfil e, com login Google, Sair), em `interface.menu_da_conta`. O chat desenha a barra, e o `main.py` a das outras páginas, sempre antes de qualquer `st.stop()`, que descartaria o que viesse depois. A lista de conversas tem altura fixa com rolagem, menor para o admin (280 px, contra 420 px), para a conta ficar à vista. No modo local não há Sair.
+A navegação fica na barra lateral, como nas interfaces de chat conhecidas. Quando a barra muda, só o meio muda, e a ordem acompanha a página: no chat, as conversas; fora dele, "Voltar ao chat" vem primeiro. As Configurações ficam à vista, em `st.page_link`, sem menu recolhido: o link da página aberta já sai destacado, o que diz onde se está. Na tela, essas páginas se chamam "Configurações › Projetos"; no código e nos documentos, seguem como páginas de admin, pelo papel que as abre. O `st.navigation` usa `position="hidden"`; as Configurações vêm de `components.configuracoes` e a conta é um `st.menu_button` com o nome da pessoa (Perfil e, com login Google, Sair), em `components.menu_da_conta`. O chat desenha a barra, e o `main.py` a das outras páginas, sempre antes de qualquer `st.stop()`, que descartaria o que viesse depois. A lista de conversas tem altura fixa com rolagem, menor para o admin (280 px, contra 420 px), para a conta ficar à vista. No modo local não há Sair.
 
 O menu Admin segue o caminho do admin: levantar a organização, pedir a ingestão e acompanhar o índice (tudo em Repositórios), agrupar os repositórios em projetos, anexar documentos e liberar as pessoas. O Painel, de acompanhamento, vem no fim. A página Documento, aberta pela citação, fica fora do menu.
 
@@ -48,7 +48,8 @@ No modo local, uma legenda com o selo laranja "Modo local" fica no topo de toda 
 | --- | --- | --- | --- |
 | Conversa | Chat | centrada | Barra lateral: "Nova conversa", a busca por título e projeto, as conversas da mais recente, sob Hoje, Ontem, Últimos 7 dias e Mais antigas, uma linha por conversa (botão `width="content"`, `wrap=False`, rótulo em `:small[...]` e o título inteiro na dica), e a conta no fim. Corpo: título; na conversa nova, Projeto e Repositórios, a orientação ou o estado vazio; na aberta, a legenda do escopo fixo; as mensagens, com os avatares `person` e `smart_toy` no tom do tema (o padrão é vermelho e laranja), e as fontes num expander "Fontes (n)" recolhido; a caixa de pergunta no rodapé |
 | Depurador | Coluna à direita do chat, com o modo desenvolvedor ligado | larga | Subtítulo "Depurador"; o seletor da pergunta (as 10 mais recentes da conversa nesta sessão); um `st.status` compacto com o resumo do fim e, dentro dele, a linha do tempo de passos (`type="step"`): buscas com os trechos e as distâncias, chamadas com o modelo, a situação, os tokens e a latência, e abas Saída, Entrada e Instruções com o texto bruto em `st.code`; o passo com falha fica com o estado de erro. Durante a pergunta, os passos aparecem conforme chegam, sob ":shimmer[Respondendo]" |
-| Leitura | Perfil, Documento, Entrar, Sem acesso, Termo | centrada | Título, legenda de contexto, conteúdo num cartão e a ação no fim |
+| Leitura | Perfil, Documento, Sem acesso, Termo | centrada | Título, legenda de contexto, conteúdo num cartão e a ação no fim |
+| Entrada | Entrar | larga até 1120 px | À esquerda: marca com o robô, título com a citação 1, promessa, o que o assistente consulta, a ação Google nativa com largura contida e a nota de rodapé que resolve a citação (fontes e abstenção). À direita, um palco fictício e estático: trecho de código, pull request e a resposta citada, em folhas sobrepostas; num palco estreito (container query), as folhas empilham. Em largura estreita, as colunas empilham com a ação antes do exemplo. O exemplo não oferece links |
 | Gestão | Repositórios, Projetos, Documentos, Usuários, Modelos, Resposta | larga quando a tabela tem mais colunas do que cabem na centrada (Repositórios, Documentos); centrada nas outras | Título, legenda de uma linha, ações da página, tabela-resumo, seletor do item e cartão do item |
 | Acompanhamento | Painel | larga | Período, métricas em colunas iguais, gráficos lado a lado com a mesma altura e a tabela de detalhe. O gráfico por dia é um `st.altair_chart` com o eixo em dd/mm: o do `st.bar_chart` sai em inglês ("Wed 23") |
 
@@ -66,7 +67,7 @@ A tabela fica em cima porque responde "o que existe e em que estado"; o cartão,
 
 | Funcionalidade | Página | Observação |
 | --- | --- | --- |
-| Levantar a organização, ingerir, sincronizar, reindexar, pausar, remover, progresso e pedidos ao worker | Repositórios | Uma tabela com toda a organização e a situação no índice; "Ingerir selecionados" no topo e "Sincronizar" no cartão são as ações principais. As métricas do levantamento por período ficam no CSV |
+| Levantar a organização, ingerir, sincronizar, reindexar, pausar, remover, progresso e pedidos ao worker | Repositórios | No topo, o painel de ingestão ao vivo (a cada 5 s, SPEC-049): métricas com borda, cada uma com o limite na dica, um cartão por job em execução com barra, tempo e RAM, avisos de RAM e de fila perto do teto, o alerta "Sem sinal do worker"; as falhas recentes, com a mensagem inteira, ficam no fim da página (recolhidas se tiverem mais de 24 h). Quatro métricas: No índice, Em execução, Na fila e RAM do worker. Abaixo, as ações da página, o seletor "Repositório" com o cartão do escolhido, a tabela da organização (linhas em verde no índice, amarelo disponível para ingerir e cinza fora do índice, sempre com o texto na coluna Situação), os pedidos ao worker e, no fim, as falhas recentes. "Ingerir" e "Sincronizar" ficam no cartão do repositório escolhido; não há seleção múltipla. As métricas do levantamento por período ficam no CSV |
 | Agenda da sincronização, "Sincronizar agora" e as últimas sincronizações | Sincronização | Interruptor e frequência gravam ao mudar; mostra a última e a próxima execução e, por sincronização, quantos chunks entraram, mudaram e saíram (SPEC-015) |
 | Criar, renomear, compor (repositórios e documentos), acesso e remover projeto | Projetos | Documentos e repositórios se escolhem do mesmo jeito: multiselect que grava ao mudar |
 | Enviar, editar, versão nova, reenfileirar e remover documento | Documentos | O envio pede o projeto; vínculos com outros projetos ficam no cartão do documento e no do projeto |
@@ -100,7 +101,7 @@ A tabela fica em cima porque responde "o que existe e em que estado"; o cartão,
 
 ## Ícones por ação
 
-Material Symbols, sempre com texto ao lado. O mapa fica em `interface.ICONES`.
+Material Symbols, sempre com texto ao lado. O mapa fica em `components.ICONES`.
 
 | Ação | Ícone | Ação | Ícone |
 | --- | --- | --- | --- |
@@ -115,7 +116,7 @@ Material Symbols, sempre com texto ao lado. O mapa fica em `interface.ICONES`.
 
 ## Ícones por campo
 
-Todo campo de entrada leva um ícone no começo do rótulo, que diz do que ele trata: `interface.rotulo("projeto", "Projeto")`. O ícone acompanha o texto; nunca o substitui. A exceção é a busca das conversas, que já traz a lupa dentro do campo (`type="search"`) e tem o rótulo recolhido. O mapa fica em `interface.CAMPOS`.
+Todo campo de entrada leva um ícone no começo do rótulo, que diz do que ele trata: `components.rotulo("projeto", "Projeto")`. O ícone acompanha o texto; nunca o substitui. A exceção é a busca das conversas, que já traz a lupa dentro do campo (`type="search"`) e tem o rótulo recolhido. O mapa fica em `components.CAMPOS`.
 
 | Campo | Ícone | Campo | Ícone |
 | --- | --- | --- | --- |
@@ -131,11 +132,11 @@ Todo campo de entrada leva um ícone no começo do rótulo, que diz do que ele t
 
 ## Tabelas
 
-`st.dataframe(**interface.tabela(linhas, *datas), alt=...)`: sem índice, com "—" na célula vazia, em vez do "None" do Streamlit, que não tem opção para outro texto. A data sem vazio segue tipada, em dd/mm/aaaa hh:mm no fuso da Fábrica e com a ordenação de data; a coluna de data com vazio vira texto já formatado. O número com vazio vira texto alinhado à direita.
+`st.dataframe(**components.tabela(linhas, *datas), alt=...)`: sem índice, com "—" na célula vazia, em vez do "None" do Streamlit, que não tem opção para outro texto. A data sem vazio segue tipada, em dd/mm/aaaa hh:mm no fuso da Fábrica e com a ordenação de data; a coluna de data com vazio vira texto já formatado. O número com vazio vira texto alinhado à direita.
 
 ## Estados vazios
 
-`interface.estado_vazio(titulo, texto, pagina)`: um `st.info` com título, o que falta e o que fazer. Quando o próximo passo é numa página de admin e quem vê é admin, vem também o `st.page_link` para ela. Quem não é admin lê "Peça a um admin..." e não recebe link.
+`components.estado_vazio(titulo, texto, pagina)`: um `st.info` com título, o que falta e o que fazer. Quando o próximo passo é numa página de admin e quem vê é admin, vem também o `st.page_link` para ela. Quem não é admin lê "Peça a um admin..." e não recebe link.
 
 | Tela | Título | Próximo passo |
 | --- | --- | --- |
@@ -156,13 +157,13 @@ Todo campo de entrada leva um ícone no começo do rótulo, que diz do que ele t
 | Recusa esperada (pausado, ocupado) | `st.warning` com título "Pedido recusado" | A mensagem do núcleo |
 | Erro de preenchimento | `st.error` logo abaixo do formulário | "Escolha ao menos um arquivo e a classe." |
 | Acesso negado | `st.error` com título "Acesso negado" | A mensagem do núcleo |
-| Falha inesperada | `st.error` com `interface.FALHA` | Causa provável e o que fazer, sem o nome nem o texto da exceção |
+| Falha inesperada | `st.error` com `components.FALHA` | Causa provável e o que fazer, sem o nome nem o texto da exceção |
 
-As mensagens do núcleo (`ValueError`, `AcessoNegado`) já vêm em português e sem dado sensível; a interface as mostra como vieram. Qualquer outra exceção vira `interface.FALHA`.
+As mensagens do núcleo (`ValueError`, `AcessoNegado`) já vêm em português e sem dado sensível; a interface as mostra como vieram. Qualquer outra exceção vira `components.FALHA`.
 
 ## Ações destrutivas
 
-`interface.confirmar_remocao(objeto, nome, chave)`, sempre no fim do cartão:
+`components.confirmar_remocao(objeto, nome, chave)`, sempre no fim do cartão:
 
 - um expander "Remover <objeto>", com o ícone `delete`;
 - uma legenda com o efeito: o que sai e o que fica;

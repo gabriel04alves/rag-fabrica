@@ -43,11 +43,12 @@ A pasta da spec diz onde a entrega está; o campo Status dá o detalhe.
 | [`backlog/`](../specs/backlog/) | Planejada, ainda sem branch | `Rascunho`, `Aprovada` | `/roadmap` cria |
 | [`ativas/`](../specs/ativas/) | Com branch e PR em rascunho abertos | `Rascunho`, `Aprovada`, `Em andamento` | `/plano` e `/hotfix` movem para cá |
 | [`travadas/`](../specs/travadas/) | Pausada por decisão do humano, com branch e PR em rascunho abertos | `Em andamento`  | O humano pede; `/implementar` devolve para `ativas/` |
-| [`finalizadas/`](../specs/finalizadas/) | Verificada, revisada e encerrada | `Concluída`, `Abandonada` | `/pr` move para cá |
+| [`finalizadas/`](../specs/finalizadas/) | Verificada, revisada e encerrada | `Concluída` | `/pr` move para cá |
+| [`abandonadas/`](../specs/abandonadas/) | Saiu do roadmap ou foi interrompida, com o motivo no Status | `Abandonada (motivo)` | `/roadmap` move para cá |
 
 - As specs mudam de pasta só com `git mv`, pelos commands, para preservar o histórico.
 - O índice do roadmap, em [`docs/specs/README.md`](../specs/README.md), acompanha as pastas. Todo command que move uma spec atualiza a linha dela.
-- Na `dev` só aparecem `backlog/` e `finalizadas/`: a entrega ativa vive na branch dela e no PR em rascunho, e a spec chega à `dev` já em `finalizadas/`, no merge. Para ver o que está em andamento, olhe os PRs em rascunho no GitHub.
+- Na `dev` só aparecem `backlog/`, `finalizadas/` e `abandonadas/`: a entrega ativa vive na branch dela e no PR em rascunho, e a spec chega à `dev` já em `finalizadas/`, no merge. Para ver o que está em andamento, olhe os PRs em rascunho no GitHub.
 
 ## Portões humanos
 
@@ -63,10 +64,10 @@ O agente para e espera você em cinco pontos:
 
 A revisão acadêmica usa a skill `tcc-rag-fabrica` para checar se a entrega serve à pesquisa, e não só se funciona:
 
-- **Rastreio CBB → requisito → funcionalidade → métrica:** nada entra sem requisito, e o que entra tem métrica e dados para medi-la.
+- **Rastreio CBB → requisito → funcionalidade → métrica:** nada entra sem requisito, e o que entra tem métrica e dados para medi-la. O CBB é o do KM do IT-CMF (ADR-0030); as specs finalizadas usam os códigos da KAM, com a tradução em `.claude/skills/tcc-rag-fabrica/references/kam-e-km.md`, seção 3.
 - **Regras do trabalho:**
-  - RAG, não agente: no máximo duas chamadas ao LLM, sem ferramentas nem laços;
-  - taxonomia num `Enum` único, preservando o diferencial A3 e a ablação "RAG sem A3";
+  - RAG agêntico planejado: no máximo 9 chamadas ao LLM por pergunta, sem tool calling nativo, sem laço decidido pelo modelo e sem framework de agentes, com o modo simples como queda (ADR-0025);
+  - taxonomia num `Enum` único, preservando o diferencial A3 e a configuração "agêntico sem A3";
   - avaliação pelo mesmo `responder`;
   - reprodutibilidade e segredos.
 - **Escopo:** nada de "Fora do escopo" ou de decisão fechada reaberto; pendências marcadas com `PENDENTE:`.
@@ -84,7 +85,7 @@ A revisão técnica do código é outro passo, opcional: `/code-review` antes do
 | `/revisar` combinou um ajuste | O ajuste vira tarefa; `/implementar` → `/verificar` → `/revisar` |
 | A revisão do PR pediu mudança | `/implementar` devolve a spec para `ativas/`; depois `/verificar` → `/revisar` → `/pr` |
 | Uma pendência bloqueia a spec | O `/plano` recusa e aponta a pendência. Feche-a (ADR ou decisão registrada) ou escolha outra spec |
-| Replanejar | `/roadmap <ajuste>`. Mexe só no `backlog/`; spec retirada vai para `finalizadas/` como `Abandonada (motivo)` |
-| Abandonar uma entrega em andamento | Feche o PR sem merge e apague a branch. Numa branch `docs/` a partir da `dev`, mova a spec de `backlog/` para `finalizadas/` com `Abandonada (motivo)`, e depois `/pr` e `/merge` |
+| Replanejar | `/roadmap <ajuste>`. Mexe só no `backlog/`; spec retirada vai para `abandonadas/` como `Abandonada (motivo)` |
+| Abandonar uma entrega em andamento | Feche o PR sem merge e apague a branch. Numa branch `docs/` a partir da `dev`, mova a spec de `backlog/` para `abandonadas/` com `Abandonada (motivo)`, e depois `/pr` e `/merge` |
 | Merge feito pela interface do GitHub | Rode `/merge` mesmo assim: ele percebe o merge e só faz a limpeza (e, na `main`, a tag e o realinhamento) |
 | Duas entregas ao mesmo tempo | Evite. Se acontecer, cada uma fica na sua branch, e um conflito no índice do roadmap se resolve mantendo as duas linhas |

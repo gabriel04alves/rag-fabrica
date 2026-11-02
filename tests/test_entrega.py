@@ -62,6 +62,38 @@ def test_compose_sobe_o_app_pelo_lancador_do_login():
     assert "src/rag_fabrica/app/main.py" not in compose
 
 
+def _servicos_do_compose():
+    import yaml
+
+    return yaml.safe_load((RAIZ / "docker" / "compose.yaml").read_text(encoding="utf-8"))["services"]
+
+
+def test_compose_limita_cpu_e_memoria_do_app_e_do_worker_por_variaveis_com_padrao():
+    # SPEC-049: sem limite, o OOM do kernel escolhe a vítima no host inteiro.
+    servicos = _servicos_do_compose()
+    for servico, prefixo in (("app", "RAG_APP"), ("worker", "RAG_WORKER")):
+        s = servicos[servico]
+        assert s["cpus"].startswith(f"${{{prefixo}_CPUS:-")
+        assert s["mem_limit"].startswith(f"${{{prefixo}_MEMORIA:-")
+        # Sem o teto de swap, o limite de memória deixaria o contêiner paginar em vez de parar.
+        assert s["memswap_limit"] == s["mem_limit"]
+
+
+def test_compose_iguala_as_threads_do_embedder_as_cpus_do_servico():
+    servicos = _servicos_do_compose()
+    for servico, prefixo in (("app", "RAG_APP"), ("worker", "RAG_WORKER")):
+        ambiente = servicos[servico]["environment"]
+        assert ambiente["RAG_EMBEDDER_THREADS"] == servicos[servico]["cpus"]
+        assert ambiente["RAG_DIR_DADOS"] == "/dados" and ambiente["HF_HOME"] == "/modelos"
+    assert servicos["worker"]["environment"]["RAG_WORKER_MEMORIA_MAX_MB"].startswith("${RAG_WORKER_MEMORIA_MAX_MB:-")
+
+
+def test_compose_gira_os_logs_dos_dois_servicos():
+    for servico in _servicos_do_compose().values():
+        opcoes = servico["logging"]["options"]
+        assert opcoes["max-size"] and opcoes["max-file"]
+
+
 def test_nenhum_secrets_toml_versionado():
     # O segredo do OAuth fica só no `.env` (RNF05, SPEC-014).
     assert not list(RAIZ.glob(".streamlit/secrets.toml"))

@@ -1526,8 +1526,10 @@ name = "rag-fabrica"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "altair" },
     { name = "chromadb" },
     { name = "google-genai" },
+    { name = "pandas" },
     { name = "pypdf" },
     { name = "python-dotenv" },
     { name = "sentence-transformers" },
@@ -1546,8 +1548,10 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "altair", specifier = ">=6.3.0" },
     { name = "chromadb", specifier = ">=1.5.9" },
     { name = "google-genai", specifier = ">=2.31.0" },
+    { name = "pandas", specifier = ">=3.0.6" },
     { name = "pypdf", specifier = ">=6.21.1" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "sentence-transformers", specifier = ">=6.2" },

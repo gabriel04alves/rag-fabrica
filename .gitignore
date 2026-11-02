@@ -14,3 +14,9 @@ __pycache__/
 
 # Dados locais (camada bruta, Chroma, catálogo)
 dados/
+
+# Material de trabalho local do humano, nunca versionado
+temp/
+
+# Skills locais do Codex, ferramenta adicional de apoio (ADR-0031)
+.agents/

@@ -6,27 +6,29 @@ Fonte: [especificação de 2026-10-04](../contexto/2026-10-04-especificacao-arte
 
 ## Resumo
 
-| ID | Requisito | Origem | Prioridade | CBB |
+| ID | Requisito | Origem | Prioridade | CBB (KM) |
 | --- | --- | --- | --- | --- |
-| RF01 | O admin cria projetos e associa repositórios a eles | Autor | Must | B3, C1 |
-| RF02 | O admin vê o estado dos repositórios e dispara sincronizar, reindexar, pausar e remover | Autor | Must | C1, C2 |
-| RF03 | O sistema sincroniza por agenda e sob demanda, reprocessando só o que mudou | Autor, reformulado | Should | C1 |
-| RF04 | O admin envia documentos técnicos e os vincula a projetos | Autor | Should | C1, C2 |
+| RF01 | O admin cria projetos e associa repositórios a eles | Autor | Must | B2, B3 |
+| RF02 | O admin vê o estado dos repositórios e dispara sincronizar, reindexar, pausar e remover | Autor | Must | B2, B3 |
+| RF03 | O sistema sincroniza por agenda e sob demanda, reprocessando só o que mudou | Autor, reformulado | Should | B2 |
+| RF04 | O admin envia documentos técnicos e os vincula a projetos | Autor | Should | B2, B3 |
 | RF05 | Base técnica externa, com livros em PDF | Autor | Won't | Nenhum |
-| RF06 | O usuário conversa com histórico salvo, num escopo de projeto e repositórios | Autor | Must | B2 |
-| RF07 | As respostas saem em markdown, com mermaid quando cabe | Autor | Could | B2 |
-| RF08 | O sistema responde aos tipos de pergunta da taxonomia | Autor, a confirmar | Pendente | B2 |
-| RF09 | O admin ajusta o modelo em perfis versionados; a chave fica no `.env` | Autor, reformulado | Should | Suporte |
-| RF10 | O admin escreve a política de resposta; as regras fixas ficam no código | Autor, reformulado | Should | Suporte |
-| RF11 | Login pelo Google e dois papéis, admin e usuário | Autor, reformulado | Must | Suporte |
-| RF12 | Toda resposta cita as fontes com link | Análise | Must | B2 |
-| RF13 | A resposta mostra a autoria e o sistema responde "quem sabe sobre X" | Análise | Must | B4 |
-| RF14 | Sem evidência, o sistema se abstém | Análise | Must | B2 |
-| RF15 | Todo ativo é classificado na taxonomia | Análise | Must | C2 |
-| RF16 | Toda consulta é registrada, com painel de uso | Análise | Must | C4 |
-| RF17 | O usuário avalia cada resposta | Análise | Should | C4 |
-| RF18 | Segredos são filtrados na ingestão | Análise | Must | Suporte |
+| RF06 | O usuário conversa com histórico salvo, num escopo de projeto e repositórios | Autor | Must | B5 |
+| RF07 | As respostas saem em markdown, com mermaid quando cabe | Autor | Could | B5 |
+| RF08 | O sistema responde aos tipos de pergunta da taxonomia | Autor, a confirmar | Pendente | B5 |
+| RF09 | O admin ajusta o modelo em perfis versionados; a chave fica no `.env` | Autor, reformulado | Should | A4 |
+| RF10 | O admin escreve a política de resposta; as regras fixas ficam no código | Autor, reformulado | Should | A4 |
+| RF11 | Login pelo Google e dois papéis, admin e usuário | Autor, reformulado | Must | A4; a permissão por projeto também B3 (a conferir) |
+| RF12 | Toda resposta cita as fontes com link | Análise | Must | B5 |
+| RF13 | A resposta mostra a autoria e o sistema responde "quem sabe sobre X" | Análise | Must | A2 |
+| RF14 | Sem evidência, o sistema se abstém | Análise | Must | B5 |
+| RF15 | Todo ativo é classificado na taxonomia | Análise | Must | B3 |
+| RF16 | Toda consulta é registrada, com painel de uso | Análise | Must | B4 |
+| RF17 | O usuário avalia cada resposta | Análise | Should | B4 |
+| RF18 | Segredos são filtrados na ingestão | Análise | Must | A4 |
 | RF19 | A avaliação roda com índice e perfil congelados | Análise | Must | Avaliação |
+
+A coluna CBB traz o código do KM do IT-CMF desde 2026-10-31 ([ADR-0030](../adr/0030-km-no-lugar-da-kam.md)); as specs finalizadas usam o da KAM, com a tradução em `.claude/skills/tcc-rag-fabrica/references/kam-e-km.md`, seção 3. "Avaliação" marca o requisito do método, sem CBB.
 
 RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-20: o login entra mesmo sem a avaliação com bolsistas, porque o sistema terá mais de um usuário (decisão do humano, SPEC-014).
 
@@ -141,9 +143,9 @@ O que fica fora tem motivo registrado, para virar delimitação no texto e não 
 - **Comparação de embeddings e de estratégias de chunking:** responde outra pergunta de pesquisa e dobraria a indexação.
 - **tept e infraestrutura AWS:** removidos; a entrega é local, via Docker Compose.
 
-## Bônus
+## Trabalho futuro
 
-Só entram se o núcleo fechar no prazo.
+Eram bônus; saíram do prazo do TCC e ficam como trabalho futuro (roadmap de 2026-10-30, segundo).
 
-- **Busca híbrida (BM25 com vetorial):** entra se o núcleo fechar até 25/10; usa o FTS5 no mesmo SQLite, sem refazer os embeddings.
-- **Exposição via MCP:** cenário futuro opcional, que vira só mais uma entrada do núcleo.
+- **Busca híbrida (BM25 com vetorial):** usaria o FTS5 no mesmo SQLite, sem refazer os embeddings ([SPEC-020](../specs/abandonadas/020-busca-hibrida.md), abandonada).
+- **Exposição via MCP:** viraria só mais uma entrada do núcleo ([SPEC-021](../specs/abandonadas/021-mcp.md), abandonada).

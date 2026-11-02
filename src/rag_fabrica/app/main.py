@@ -10,7 +10,7 @@ import streamlit as st
 
 from rag_fabrica import composicao
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import CHAT, PAGINAS_ADMIN, PERFIL, aviso_modo_local, configuracoes, menu_da_conta
+from rag_fabrica.app.components import CHAT, PAGINAS_ADMIN, PERFIL, aviso_modo_local, configuracoes, menu_da_conta
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.dominio import ROTA_DOCUMENTO
 
@@ -53,6 +53,6 @@ if pagina.title != "Chat":
         st.page_link(CHAT, label="Voltar ao chat", icon=":material/arrow_back:")
         if usuario.e_admin:
             st.divider()
-            configuracoes()
+            configuracoes(aberta=True)
         menu_da_conta(sessao.nome_atual(), casos.modo_login is composicao.ModoLogin.GOOGLE)
 pagina.run()

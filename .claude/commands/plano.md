@@ -16,7 +16,7 @@ Siga o `AGENTS.md`, `docs/processo/fluxo-de-entrega.md` e `docs/processo/gitflow
 - Branch atual: !`git branch --show-current`
 - Mudanças locais: !`git status --short`
 - Remoto: !`git remote get-url origin`
-- Specs: !`ls docs/specs/backlog docs/specs/ativas docs/specs/finalizadas`
+- Specs: !`ls docs/specs/backlog docs/specs/ativas docs/specs/finalizadas docs/specs/abandonadas`
 
 ## 1. Escolha a spec
 
@@ -44,7 +44,7 @@ Leia:
 - `docs/arquitetura/visao-geral.md`, os ADRs relacionados e `docs/memoria/aprendizados.md`;
 - as specs finalizadas de que esta depende e o código existente nas áreas tocadas, para reaproveitar o que já existe.
 
-Use as skills conforme a tabela do `AGENTS.md`: `tcc-rag-fabrica` sempre (requisitos, CBBs e regras do trabalho), `python-patterns` para código, `rag-implementation` para chunking, recuperação, prompt ou abstenção, e `developing-with-streamlit` para a interface.
+Use as skills conforme a tabela do `AGENTS.md`: `tcc-rag-fabrica` sempre (requisitos, CBBs do KM e regras do trabalho), `python-patterns` para código, `rag-implementation` para chunking, recuperação, prompt ou abstenção, e `developing-with-streamlit` para a interface.
 
 Preencha a spec:
 

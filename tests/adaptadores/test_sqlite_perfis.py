@@ -9,7 +9,7 @@ import pytest
 from rag_fabrica import portas
 from rag_fabrica.adaptadores.sqlite import PerfisSqlite
 from rag_fabrica.dominio import MapaModelos, ParametrosPerfil
-from rag_fabrica.dominio.agentes import PapelAgente
+from rag_fabrica.dominio.resposta.agentes import PapelAgente
 
 INSTANTE = datetime(2026, 10, 19, 12, 0, tzinfo=UTC)
 V1 = ParametrosPerfil(modelo="gerador-x", temperatura=0.2, top_k=8, limiar=2.0)

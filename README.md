@@ -10,7 +10,7 @@ Artefato do TCC de Gabriel Alves: um assistente que responde perguntas sobre os 
 - **Respostas com fonte:** toda resposta cita link permanente do GitHub, issue, PR ou documento; sem evidência, o sistema se abstém.
 - **Autoria:** mostra quem trabalhou nos arquivos citados e responde "quem sabe sobre X".
 - **Administração:** o admin cria projetos, associa repositórios, dispara sincronização e reindexação, envia documentos e ajusta o perfil do modelo.
-- **Avaliação reproduzível:** uma CLI roda o golden com RAGAS sobre índice e perfil congelados.
+- **Avaliação reproduzível:** uma CLI roda o golden com RAGAS sobre índice e perfil congelados (a CLI de avaliação vem na SPEC-010; ainda não existe).
 
 A lista completa está em [`docs/requisitos/`](docs/requisitos/).
 
@@ -76,8 +76,8 @@ O teto é de 9 chamadas ao LLM por pergunta (ADR-0025). O fluxograma detalhado, 
 | Linguagem | Python 3.13, dependências fixadas com uv |
 | Índice vetorial | ChromaDB local, uma collection por repositório |
 | Dados operacionais | SQLite em modo WAL |
-| Embeddings | `gemini-embedding-2`, 768 dimensões (ADR-0020) |
-| Geração | Gemini Flash (versão a definir) |
+| Embeddings | EmbeddingGemma 2 local em CPU, 768 dimensões; Harrier-0.6b como alternativa (`RAG_EMBEDDER`, ADR-0023) |
+| Geração | Gemini Flash, com Groq e Ollama pela API compatível com a OpenAI no modo multiagente; o modelo de cada papel fica no perfil (ADR-0025, ADR-0028) |
 | Avaliação | RAGAS, versão fixada |
 | Arquitetura | Portas e adaptadores, fronteiras checadas pelo import-linter |
 | Entrega | Docker Compose |
@@ -102,6 +102,7 @@ O app fica em <http://localhost:8501>, só na própria máquina. Se a porta esti
 - **Worker:** `docker compose logs -f worker` acompanha a fila. A CLI do worker roda no contêiner: `docker compose run --rm worker rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]`.
 - **Dados que já existem em `dados/`:** com a pilha parada, copie-os para o volume com `docker compose run --rm -v "$PWD/dados:/origem:ro" worker cp -a /origem/. /dados/`.
 - **Atualizar:** depois de um `git pull`, `docker compose up --build -d` reconstrói a imagem com o `uv.lock` novo.
+- **Servidor:** limites de CPU e memória, recursos mínimos, primeira ingestão, backup e o que fazer quando o worker morre estão em [`docs/processo/operacao-servidor.md`](docs/processo/operacao-servidor.md); a análise de capacidade, em [`docs/arquitetura/capacidade.md`](docs/arquitetura/capacidade.md). O RAG agêntico, papel por papel, está em [`docs/arquitetura/rag-agentico.md`](docs/arquitetura/rag-agentico.md).
 
 O volume nomeado é de propósito: o SQLite em modo WAL precisa de lock compartilhado entre os dois contêineres, o que falha numa pasta do host em `/mnt/c` (WSL) ou com dono diferente.
 
@@ -112,9 +113,10 @@ uv sync                                          # Python 3.13 e dependências d
 cp .env.example .env                             # GEMINI_API_KEY, GEMINI_MODELO_GERADOR, GITHUB_TOKEN, GITHUB_ORG, RAG_SAL_PSEUDONIMO e o login
 uv run rag-worker executar                       # worker: consome a fila de jobs (inventário e ingestão) e dispara a sincronização agendada
 uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]  # ingere um repositório direto, sem a fila; --estimar só conta o custo
+uv run rag-worker reindexar                      # refaz da camada bruta todos os repositórios e documentos, depois de trocar o RAG_EMBEDDER
 uv run streamlit run src/rag_fabrica/app/servidor.py  # chat e páginas de admin, pelo lançador do login
 uv run pytest                                    # testes, sem rede
-uv run pytest -m integracao                      # testes que chamam a Gemini API
+uv run pytest -m integracao                      # testes que chamam a Gemini API ou carregam os pesos dos embedders locais
 uv run lint-imports                              # fronteiras da arquitetura
 ```
 

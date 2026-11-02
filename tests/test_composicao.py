@@ -1,4 +1,5 @@
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -6,10 +7,10 @@ import pytest
 from rag_fabrica import composicao
 from rag_fabrica.adaptadores import github
 from rag_fabrica.adaptadores.sqlite import FilaSqlite, PerfisSqlite
-from rag_fabrica.aplicacao.execucao import ExecutarProximoJob
-from rag_fabrica.aplicacao.ingerir import Ingerir
-from rag_fabrica.aplicacao.responder import Responder
-from rag_fabrica.dominio import ClasseAtivo, Papel, Repositorio, RepositorioPausado, StatusJob
+from rag_fabrica.aplicacao.ingestao.execucao import ExecutarProximoJob
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
+from rag_fabrica.aplicacao.resposta.responder import Responder
+from rag_fabrica.dominio import ClasseAtivo, FilaCheia, Papel, Repositorio, RepositorioPausado, StatusJob, TipoJob
 from tests.adaptadores.test_github import Servidor
 
 
@@ -104,7 +105,7 @@ def test_token_nao_vaza_para_jobs_quando_a_api_falha(tmp_path, monkeypatch):
     token = "ghp_tokenDoEnvQueNaoPodeVazar"
     servidor = Servidor(lambda corpo, cab: (401, {"message": f"Bad credentials {cab['Authorization']}"}))
     try:
-        monkeypatch.setattr(github, "URL_GRAPHQL", servidor.url)
+        monkeypatch.setattr(github.client, "URL_GRAPHQL", servidor.url)
         config = composicao.carregar_configuracao(
             _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nGITHUB_TOKEN={token}\n"
                            f"GITHUB_ORG=fabrica-ifc\nRAG_DIR_DADOS={tmp_path}/d\n")
@@ -273,7 +274,7 @@ def test_app_envia_documento_e_o_worker_indexa(tmp_path, monkeypatch):
     """SPEC-016: upload pelo app, original no disco e indexação pelo worker, com SQLite e Chroma reais."""
     from tests import fakes
 
-    monkeypatch.setattr(composicao, "_embedder", lambda config: fakes.EmbedderFalso())
+    monkeypatch.setattr(composicao.factories, "embedder", lambda config: fakes.EmbedderFalso())
     config = composicao.carregar_configuracao(
         _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nRAG_DIR_DADOS={tmp_path}/d\n")
     )
@@ -300,11 +301,11 @@ def _config_embedder(tmp_path, linha: str = ""):
 
 
 def test_embedder_padrao_e_o_embeddinggemma_local(tmp_path):
-    from rag_fabrica.adaptadores.local import EmbedderEmbeddingGemma
+    from rag_fabrica.adaptadores.embedder_local import EmbedderEmbeddingGemma
 
     config = _config_embedder(tmp_path)
     assert config.embedder is composicao.TipoEmbedder.EMBEDDINGGEMMA
-    embedder = composicao._embedder(config)
+    embedder = composicao.factories.embedder(config)
     assert isinstance(embedder, EmbedderEmbeddingGemma)
     modelo, revisao, dimensao = composicao.MODELOS_LOCAIS[EmbedderEmbeddingGemma]
     assert (embedder.revisao, embedder.dimensao) == (revisao, dimensao) == (revisao, 768)
@@ -316,7 +317,7 @@ def test_embedder_padrao_e_o_embeddinggemma_local(tmp_path):
     [("harrier", "EmbedderHarrier", 1024), ("GEMINI", "EmbedderGemini", 768)],
 )
 def test_rag_embedder_escolhe_o_adaptador(tmp_path, valor, classe, dimensao):
-    embedder = composicao._embedder(_config_embedder(tmp_path, f"RAG_EMBEDDER={valor}\n"))
+    embedder = composicao.factories.embedder(_config_embedder(tmp_path, f"RAG_EMBEDDER={valor}\n"))
     assert type(embedder).__name__ == classe and embedder.dimensao == dimensao
 
 
@@ -329,7 +330,7 @@ def test_app_e_worker_usam_o_mesmo_embedder_da_configuracao(tmp_path, monkeypatc
     from tests import fakes
 
     criados = []
-    monkeypatch.setattr(composicao, "_embedder", lambda config: criados.append(config.embedder) or fakes.EmbedderFalso())
+    monkeypatch.setattr(composicao.factories, "embedder", lambda config: criados.append(config.embedder) or fakes.EmbedderFalso())
     config = composicao.carregar_configuracao(
         _env(tmp_path, f"GEMINI_API_KEY=k\nGEMINI_MODELO_GERADOR=m\nRAG_SAL_PSEUDONIMO=sal\nRAG_DIR_DADOS={tmp_path}/d\nRAG_EMBEDDER=harrier\n")
     )
@@ -340,12 +341,12 @@ def test_app_e_worker_usam_o_mesmo_embedder_da_configuracao(tmp_path, monkeypatc
 
 def test_nome_de_modelo_de_embedding_so_nos_adaptadores_e_na_composicao():
     """ADR-0021: o núcleo, a interface e as CLIs não conhecem modelo de embedding."""
-    raiz = Path(composicao.__file__).parent
+    raiz = Path(composicao.__file__).parents[1]
     nomes = ("embeddinggemma", "harrier", "gemini-embedding")
     achados = [
         str(arquivo.relative_to(raiz))
         for arquivo in raiz.rglob("*.py")
-        if arquivo.parent.name != "adaptadores" and arquivo.name != "composicao.py"
+        if raiz / "adaptadores" not in arquivo.parents and raiz / "composicao" not in arquivo.parents
         and any(n in arquivo.read_text().lower() for n in nomes)
     ]
     assert achados == []
@@ -353,12 +354,12 @@ def test_nome_de_modelo_de_embedding_so_nos_adaptadores_e_na_composicao():
 
 def test_nome_de_provedor_ou_modelo_de_geracao_so_nos_adaptadores_e_na_composicao():
     """ADR-0021: o núcleo, a interface e as CLIs só conhecem as portas; o mapa vem do perfil (SPEC-026)."""
-    raiz = Path(composicao.__file__).parent
+    raiz = Path(composicao.__file__).parents[1]
     nomes = ("gemini", "groq", "ollama", "flash", "gpt-oss", "qwen", "llama")
     achados = [
         str(arquivo.relative_to(raiz))
         for arquivo in raiz.rglob("*.py")
-        if arquivo.parent.name != "adaptadores" and arquivo.name != "composicao.py"
+        if raiz / "adaptadores" not in arquivo.parents and raiz / "composicao" not in arquivo.parents
         and any(n in arquivo.read_text(encoding="utf-8").lower() for n in nomes)
     ]
     assert achados == []
@@ -366,7 +367,7 @@ def test_nome_de_provedor_ou_modelo_de_geracao_so_nos_adaptadores_e_na_composica
 
 def test_semente_leva_o_mapa_do_env_ao_perfil_uma_vez_so(tmp_path):
     """SPEC-026: o `.env` semeia a primeira versão com mapa; depois, mudá-lo não muda nada."""
-    from rag_fabrica.dominio.agentes import PapelAgente
+    from rag_fabrica.dominio.resposta.agentes import PapelAgente
 
     env = (
         "GEMINI_MODELO_GERADOR=m\nRAG_MODELO_LEVE=groq:llama-leve\nRAG_MODELO_MEDIO=gemini:lite\nGROQ_API_KEY=gsk_x\n"
@@ -395,7 +396,7 @@ def test_sem_cadeias_no_env_o_perfil_fica_sem_mapa(tmp_path):
 
 
 def test_app_expoe_os_casos_de_uso_dos_modelos(tmp_path):
-    from rag_fabrica.dominio.agentes import PapelAgente
+    from rag_fabrica.dominio.resposta.agentes import PapelAgente
 
     servicos = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\n"))
     admin = composicao.usuario_local()
@@ -423,7 +424,7 @@ def test_app_expoe_os_casos_de_uso_da_configuracao_da_resposta(tmp_path):
 
 
 def test_modo_multiagente_ligado_por_padrao_e_desligado_por_off(tmp_path):
-    from rag_fabrica.dominio.agentes import ModoResposta
+    from rag_fabrica.dominio.resposta.agentes import ModoResposta
 
     ligado = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\n"))
     assert ligado.responder._modo is ModoResposta.MULTIAGENTE
@@ -499,3 +500,58 @@ def test_groq_sem_chave_diz_o_que_falta(tmp_path):
 def test_chave_da_groq_nao_aparece_no_repr(tmp_path):
     config = _config_app(tmp_path, "RAG_MODELO_LEVE=groq:llama\nGROQ_API_KEY=gsk_segredo\n")
     assert "gsk_segredo" not in repr(config)
+
+
+def test_travas_da_ingestao_tem_padrao_conservador(tmp_path):
+    config = _config_embedder(tmp_path)
+    assert config.ingestoes_simultaneas == 1
+    assert config.fila_maxima == 60
+    assert config.worker_memoria_max_mb is None
+
+
+def test_travas_da_ingestao_vem_do_env(tmp_path):
+    config = _config_embedder(
+        tmp_path, "RAG_INGESTOES_SIMULTANEAS=2\nRAG_FILA_MAXIMA=10\nRAG_WORKER_MEMORIA_MAX_MB=4500\n"
+    )
+    assert (config.ingestoes_simultaneas, config.fila_maxima, config.worker_memoria_max_mb) == (2, 10, 4500)
+
+
+@pytest.mark.parametrize("variavel", ["RAG_INGESTOES_SIMULTANEAS", "RAG_FILA_MAXIMA", "RAG_WORKER_MEMORIA_MAX_MB"])
+@pytest.mark.parametrize("valor", ["0", "-1", "muitos", "1.5"])
+def test_travas_invalidas_sao_recusadas_com_a_variavel_no_erro(tmp_path, variavel, valor):
+    with pytest.raises(composicao.ConfiguracaoInvalida, match=variavel):
+        _config_embedder(tmp_path, f"{variavel}={valor}\n")
+
+
+def test_threads_do_embedder_vem_do_env_e_chegam_ao_embedder_local(tmp_path):
+    assert _config_embedder(tmp_path).embedder_threads is None
+    config = _config_embedder(tmp_path, "RAG_EMBEDDER_THREADS=3\n")
+    assert config.embedder_threads == 3
+    assert composicao.factories.embedder(config)._threads == 3
+
+
+@pytest.mark.parametrize("valor", ["0", "-1", "todas", "1.5"])
+def test_threads_invalidas_sao_recusadas_com_a_variavel_no_erro(tmp_path, valor):
+    with pytest.raises(composicao.ConfiguracaoInvalida, match="RAG_EMBEDDER_THREADS"):
+        _config_embedder(tmp_path, f"RAG_EMBEDDER_THREADS={valor}\n")
+
+
+def test_threads_do_conteiner_chegam_pelo_ambiente_do_processo(tmp_path, monkeypatch):
+    monkeypatch.setenv("RAG_EMBEDDER_THREADS", "2")
+    assert _config_embedder(tmp_path).embedder_threads == 2
+
+
+def test_fila_montada_respeita_os_limites(tmp_path):
+    config = _config_embedder(tmp_path, f"RAG_DIR_DADOS={tmp_path}/d\nRAG_FILA_MAXIMA=1\n")
+    fila = composicao.factories.fila(config)
+    fila.enfileirar(TipoJob.INGESTAO, {}, "a", datetime(2026, 10, 31, tzinfo=UTC))
+    with pytest.raises(FilaCheia):
+        fila.enfileirar(TipoJob.INGESTAO, {}, "a", datetime(2026, 10, 31, tzinfo=UTC))
+
+
+def test_coletor_do_worker_recebe_o_teto_da_selecao(tmp_path):
+    # O coletor não lê o blob que a seleção descartaria (SPEC-049): o teto é o mesmo.
+    from rag_fabrica.aplicacao.ingestao.selecao import TAMANHO_MAXIMO
+
+    config = _config_embedder(tmp_path, f"RAG_DIR_DADOS={tmp_path}/d\n")
+    assert composicao.montar_worker(config).ingerir._coletor._tamanho_maximo == TAMANHO_MAXIMO

@@ -16,7 +16,7 @@ Siga o `AGENTS.md`, `docs/processo/fluxo-de-entrega.md` e `docs/processo/gitflow
 - Branch atual: !`git branch --show-current`
 - Mudanças locais: !`git status --short`
 - Branches: !`git branch -a`
-- Specs: !`ls docs/specs/backlog docs/specs/ativas docs/specs/finalizadas`
+- Specs: !`ls docs/specs/backlog docs/specs/ativas docs/specs/finalizadas docs/specs/abandonadas`
 
 ## 1. Pré-condições
 
@@ -29,7 +29,7 @@ Siga o `AGENTS.md`, `docs/processo/fluxo-de-entrega.md` e `docs/processo/gitflow
 1. `docs/memoria/estado.md` (prazos) e `docs/memoria/pendencias.md`.
 2. `docs/requisitos/funcionais.md` e `docs/requisitos/nao-funcionais.md`, incluindo prioridade, CBB, "Fora do escopo" e "Bônus".
 3. `docs/arquitetura/visao-geral.md` e `docs/adr/README.md`, mais os ADRs que pesarem na ordem das entregas.
-4. `docs/specs/README.md` (roadmap atual), `docs/specs/template.md` e as specs das três pastas.
+4. `docs/specs/README.md` (roadmap atual), `docs/specs/template.md` e as specs das pastas `backlog/`, `finalizadas/` e `abandonadas/`.
 5. A skill `tcc-rag-fabrica`, com `references/decisoes.md` (cronograma e ordem de corte), `references/contexto-academico.md` (objetivos e etapas da DSR) e `references/avaliacao.md`. Ela dá o porquê acadêmico; nos detalhes, valem os documentos do repositório. Se divergirem, aponte a divergência.
 
 ## 3. Monte a proposta
@@ -41,20 +41,20 @@ Regras:
 - **Primeira entrega:** scaffold com a fatia vertical (uv, import-linter, pytest, CI no GitHub Actions rodando `uv run pytest` e `uv run lint-imports` em PR para `dev` e `main`, ingestão de um repositório e uma pergunta respondida com citação), a menos que o roadmap já tenha passado dela.
 - **Caminho crítico primeiro:** requisitos Must, golden e avaliação. Ordene por dependência e risco; cada spec lista em "Depende de" as anteriores de que precisa.
 - **Marcos:** associe cada entrega a um marco de `estado.md` e do cronograma da skill (por exemplo, "Núcleo (2026-10-25)"). O bônus fica por último, no marco "Bônus", na ordem da skill. Respeite a ordem de corte.
-- **Rastreio:** cada spec cita os RFs e RNFs e os CBBs que eles atendem. Todo RF e RNF vigente cai em ao menos uma spec ou entra em "Fora do roadmap" com motivo. O que está em "Fora do escopo" dos requisitos não entra.
+- **Rastreio:** cada spec cita os RFs e RNFs e os CBBs do KM que eles atendem. Todo RF e RNF vigente cai em ao menos uma spec ou entra em "Fora do roadmap" com motivo. O que está em "Fora do escopo" dos requisitos não entra.
 - **Critérios:** "Pronto quando" vem do "Aceite" dos requisitos e precisa ser verificável (teste, comando ou passo manual descrito).
 - **Pendências:** pendência que bloqueia uma entrega entra em "Depende de" como `pendência: <nome>`. Não decida a pendência.
 - **Replanejamento:**
-  - Não mexa em specs de `finalizadas/` nem em specs ativas (elas só existem nas branches abertas; confira as branches e a tabela do roadmap).
-  - Spec do `backlog/` que sai do roadmap não é apagada: vai para `finalizadas/` com `Abandonada (motivo)`.
+  - Não mexa em specs de `finalizadas/` e `abandonadas/` nem em specs ativas (elas só existem nas branches abertas; confira as branches e a tabela do roadmap).
+  - Spec do `backlog/` que sai do roadmap não é apagada: vai para `abandonadas/` com `Abandonada (motivo)`.
   - Spec `Aprovada` do backlog cujos critérios mudarem volta a `Rascunho`.
-  - Número nunca é reaproveitado: spec nova recebe o maior NNN existente + 1, olhando as três pastas e as branches `*/NNN-*`.
+  - Número nunca é reaproveitado: spec nova recebe o maior NNN existente + 1, olhando as quatro pastas e as branches `*/NNN-*`.
 
 Mostre ao humano:
 
-- a tabela Ordem | Spec | Título | Tipo | Requisitos | CBBs | Depende de | Marco;
+- a tabela Ordem | Spec | Título | Tipo | Requisitos | CBBs (KM) | Depende de | Marco;
 - a lista "Fora do roadmap", com motivos;
-- a conferência de cobertura (RFs e RNFs sem spec, CBBs implementados sem entrega);
+- a conferência de cobertura (RFs e RNFs sem spec, CBBs do KM implementados sem entrega);
 - os riscos de prazo segundo o cronograma.
 
 Pergunte com `AskUserQuestion`: Aprovar / Ajustar / Parar. Em "Ajustar", revise e mostre de novo. Nada é gravado antes de "Aprovar".

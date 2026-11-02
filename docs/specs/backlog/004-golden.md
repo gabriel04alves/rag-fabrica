@@ -1,34 +1,64 @@
-# SPEC-004: Golden: formato, validador, teste do A3 e primeiras perguntas
+# SPEC-004: Golden: formato, validador, ingestão final dos três projetos e importação do golden do humano
 
 - **Status:** Rascunho
 - **Tipo:** feat
 - **Requisitos:** RF08
-- **CBBs:** B2, Avaliação
+- **CBBs (KM):** B5, Avaliação
 - **ADRs relacionados:** ADR-0004
-- **Depende de:** SPEC-002, SPEC-003, SPEC-024, `pendência: Golden`, `pendência: RF08`
-- **Marco:** Avaliação (2026-11-05)
+- **Depende de:** SPEC-048, SPEC-049 (para a rodada não disputar a máquina), golden escrito pelo humano, `pendência: Golden`, `pendência: RF08`
+- **Marco:** Avaliação (cerca de 2026-11-08, a confirmar com o orientador)
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
 ## Objetivo
 
-O golden ganha formato fixo e um validador que confere cada pergunta contra o catálogo, e as primeiras perguntas são escritas sobre os três projetos escolhidos na interface. Isso destrava a avaliação, que é o caminho crítico.
+O golden ganha formato fixo e um validador que confere cada pergunta contra o catálogo do índice final. Os três projetos são reingeridos com as regras atuais (ramos, mapa, linha do tempo), na etapa de demonstração da DSR. O golden que o humano escreve fora do repositório entra versionado e validado. Isso destrava a rodada (SPEC-010).
+
+Roadmap de 2026-10-30 (segundo): o humano escreve o golden no Claude Platform, já neste formato, e o traz pronto. A spec não escreve perguntas; só fixa o formato, valida e importa.
+
+## Formato do golden
+
+JSONL em `avaliacao/golden.jsonl`, uma pergunta por linha. O `/plano` só pode acrescentar campos opcionais; os obrigatórios não mudam de nome.
+
+```json
+{"id": "transp-a3-004", "projeto": "Transparência", "repositorios": ["fabricadesoftware-ifc/fabricaTransparencia"], "categoria": "A3", "pergunta": "Por que o projeto trocou a biblioteca de gráficos?", "resposta_referencia": "…", "ativos_referencia": [{"tipo": "pr", "repositorio": "fabricadesoftware-ifc/fabricaTransparencia", "numero": 42}, {"tipo": "arquivo", "repositorio": "fabricadesoftware-ifc/fabricaTransparencia", "caminho": "components/charts/BarChart.vue", "linhas": [10, 58]}]}
+```
+
+| Campo | Obrigatório | Valores |
+| --- | --- | --- |
+| `id` | sim | Único; sugestão `<projeto>-<categoria>-<nnn>` |
+| `projeto` | sim | Nome do projeto no app |
+| `repositorios` | sim | Escopo da pergunta, `owner/repo` (pendência "Escopo do golden e da rodada") |
+| `categoria` | sim | `A1` (onde está), `A2` (como fazer), `A3` (por que foi assim, inclui histórico), `A5` (quem trabalhou), `abstencao` (projeto ou assunto inexistente) |
+| `pergunta` | sim | Em português |
+| `resposta_referencia` | sim | Em português; vazia só na `abstencao` |
+| `ativos_referencia` | sim, vazio na `abstencao` | Lista de ativos, abaixo |
+| `ramo` | não | Ramo nomeado na pergunta (pendência "Pergunta sobre ramo no golden") |
+| `esperado` | não | `fora_do_indice` ou `em_andamento`, quando a pergunta mira o aviso ou o rótulo do ramo |
+
+| `tipo` do ativo | Campos |
+| --- | --- |
+| `arquivo` | `repositorio`, `caminho`, `linhas` opcional `[início, fim]`. Qualquer ramo e versão do caminho conta como acerto |
+| `mapa` | `repositorio` |
+| `issue`, `pr` | `repositorio`, `numero` |
+| `commit` | `repositorio`, `sha` (curto ou completo) |
+| `linha-do-tempo` | `repositorio`, `inicio` e `fim` (`AAAA-MM`) |
+| `autoria` | `repositorio`, `diretorio` opcional |
+| `documento` | `nome`, `pagina` (PDF) ou `secao` (DOCX, Markdown) |
 
 ## Fora do escopo
 
-- Rodar a avaliação e calcular métricas (SPEC-010, SPEC-031 e SPEC-011).
-- Completar as 50 perguntas: o golden cresce até a SPEC-010.
-- Gerar perguntas automaticamente: toda pergunta é escrita ou revisada pelo humano.
+- Escrever ou gerar perguntas: o golden vem pronto do humano.
+- Rodar a avaliação e calcular métricas (SPEC-010, 031, 011 e 012).
+- O conjunto de calibração do limiar, salvo se a pendência "Calibração do limiar sem vazamento" o exigir. Nesse caso, ele usa o mesmo formato num arquivo separado, e o validador recusa sobreposição.
 
 ## Pronto quando
 
-- [ ] Os três projetos escolhidos na interface e o resultado do teste do A3 (30 ou mais, 10 a 30, ou menos de 10 issues e PRs que explicam decisões) ficam registrados, com a consequência para a distribuição das perguntas (passo manual).
-- [ ] O golden é um JSONL versionado no repositório, uma pergunta por linha, com id, projeto, categoria, pergunta, resposta de referência e ativos de referência.
-- [ ] Os ativos de referência ficam no nível do ativo (caminho e intervalo de linhas, número da issue ou do PR, documento e página), nunca no id do chunk. Um arquivo é identificado pelo caminho: qualquer versão dele, de qualquer ramo, conta como acerto (revisão da SPEC-024).
-- [ ] Um comando de validação rejeita linha fora do esquema, categoria desconhecida e ativo de referência que não existe no catálogo, apontando a linha (teste).
-- [ ] O validador mostra a distribuição por projeto e por categoria (A1, A2, A3, A5 e abstenção). A categoria A3 tem 2 ou 3 perguntas de histórico, com a linha do tempo como ativo de referência, entre elas "Qual o histórico do projeto?" (pendência "Perguntas de histórico no golden").
-- [ ] O golden tem ao menos 15 perguntas validadas pelo humano.
-- [ ] Um conjunto de calibração do limiar, separado do golden e sem perguntas em comum, tem perguntas legítimas e fora do domínio em mais de um projeto; o validador recusa sobreposição com o golden (pendência "Calibração do limiar sem vazamento", revisão da SPEC-007; teste).
+- [ ] Os três projetos do golden são reingeridos no commit que será congelado, e os SHAs e a data de coleta ficam registrados na spec (passo manual com `rag-worker ingerir`).
+- [ ] O esquema acima fica no núcleo, e a leitura do JSONL recusa linha fora dele, `id` repetido e categoria desconhecida, apontando a linha (teste).
+- [ ] Um comando de validação confere cada ativo de referência contra o catálogo do índice: caminho existente em algum ramo, issue, PR, commit, período da linha do tempo, diretório de autoria e documento (teste com catálogo falso).
+- [ ] O validador mostra a distribuição por projeto e por categoria e avisa se falta alguma das categorias A1, A2, A3, A5 ou `abstencao` (teste).
+- [ ] O golden do humano entra em `avaliacao/golden.jsonl` e passa no validador contra o índice real (comando, com a saída na Verificação).
 - [ ] `uv run lint-imports` passa (RNF01).
 - [ ] Testes passam.
 
@@ -40,10 +70,10 @@ Como o agente pretende implementar: módulos tocados, portas e adaptadores novos
 
 Preliminares; o `/plano` refina.
 
-- [ ] Registro dos projetos escolhidos e do teste do A3
 - [ ] Esquema do golden e leitura no núcleo
-- [ ] Comando de validação
-- [ ] Primeiras perguntas, escritas com o humano
+- [ ] Comando de validação contra o catálogo
+- [ ] Reingestão dos três projetos
+- [ ] Importação e validação do golden do humano
 
 ## Verificação
 
@@ -56,6 +86,5 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 ## Desvios e notas
 
 - **Roadmap de 2026-10-18 (ADR-0017):** passa a depender da SPEC-024, porque os ativos de referência podem estar em arquivos que só existem fora do ramo padrão.
-
-Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
-- Roadmap de 2026-10-25 (segundo): o golden não depende do modo. As mesmas perguntas avaliam o modo agêntico e o simples (SPEC-010), e as referências ficam no nível do ativo. Por isso começa já, em paralelo com a lapidação (SPEC-042 e 044). Ganhou as perguntas de histórico no critério da distribuição.
+- Roadmap de 2026-10-25 (segundo): o golden não depende do modo, e as referências ficam no nível do ativo.
+- Roadmap de 2026-10-30 (segundo): o humano escreve o golden no Claude Platform e o traz pronto. Saíram o registro do teste do A3, o mínimo de 15 perguntas e o conjunto de calibração obrigatório; entraram o formato fixado nesta spec, a reingestão final e a importação. O tamanho do golden é decisão do humano. Sugestões para a distribuição, das pendências: 2 ou 3 perguntas de histórico com a linha do tempo, entre elas "Qual o histórico do projeto?"; 1 ou 2 perguntas que nomeiam o `dev` do `fabricaTransparencia`; 1 de ramo em andamento e 1 de ramo fora do índice; e as perguntas de autoria que o passo manual da SPEC-008 conferiu.

@@ -12,13 +12,13 @@ flowchart TB
     classDef nucleo fill:#eef7ee,stroke:#4c9a52,color:#1a1a1a
     classDef dado fill:#fff6e5,stroke:#c9962b,color:#1a1a1a
 
-    u(["Pergunta no chat<br/>app/app_pages/chat.py"]) --> pg["Perguntar<br/>confere dono da conversa e permissão do projeto<br/>aplicacao/conversas.py · SQLite"]:::nucleo
+    u(["Pergunta no chat<br/>app/app_pages/chat.py"]) --> pg["Perguntar<br/>confere dono da conversa e permissão do projeto<br/>aplicacao/chat/conversas.py · SQLite"]:::nucleo
     pg --> h{"Histórico na conversa?"}
     h -- sim --> rw["Reescrita · nível leve<br/>groq:qwen/qwen3.8-27b · temperatura 0<br/>pergunta autônoma para a busca"]:::llm
     h -- não --> orq
     rw --> orq["Orquestrador · nível leve<br/>groq:qwen/qwen3.8-27b · temperatura 0 · JSON<br/>especialistas, subperguntas, mapa, histórico, risco<br/>multiagente/orquestrador.py"]:::llm
     orq --> pv{"Plano válido?"}
-    pv -- não --> ms["Modo simples por falha<br/>busca única e resposta com o modelo do perfil<br/>gemini-3.8-flash · aplicacao/simples.py"]:::llm
+    pv -- não --> ms["Modo simples por falha<br/>busca única e resposta com o modelo do perfil<br/>gemini-3.8-flash · aplicacao/resposta/simples.py"]:::llm
     pv -- sim --> bu["Ferramentas de leitura · sem LLM<br/>EmbeddingGemma 2 em CPU vetoriza cada subpergunta<br/>ChromaDB: busca por tipo_fonte, k vagas por especialista, limiar do perfil<br/>mapa e linha do tempo como contexto<br/>multiagente/ferramentas.py · adaptadores/chroma.py"]:::nucleo
     bu --> ev{"Algum trecho abaixo do limiar?"}
     ev -- não --> se["Compositor sem evidência · nível forte<br/>groq:openai/gpt-oss-120b<br/>diz que não achou e ensina o geral com a marca geral<br/>o registro marca abstenção"]:::llm
@@ -31,14 +31,14 @@ flowchart TB
     ve --> rv{"Pediu revalidação?"}
     rv -- "sim, uma vez" --> re["Revalidação · nível médio<br/>gemini:gemini-3.5-flash-lite<br/>busca dirigida e o especialista ajusta a resposta"]:::llm
     rv -- não --> fi
-    re --> fi["Regras fixas no núcleo · sem LLM<br/>renumera as citações contra o que foi recuperado, RF12<br/>autores pelo handle, RF13 · sugestão de quem trabalhou perto<br/>segredos mascarados, RF18 · responder.py"]:::nucleo
+    re --> fi["Regras fixas no núcleo · sem LLM<br/>renumera as citações contra o que foi recuperado, RF12<br/>autores pelo handle, RF13 · sugestão de quem trabalhou perto<br/>segredos mascarados, RF18 · aplicacao/resposta/responder.py"]:::nucleo
     ms --> fi
     se --> rg
     fi --> rg[("Registro no SQLite<br/>consultas: modo, plano, veredito, chamadas, marcas gerais<br/>consultas_etapas: papel, modelo, tokens e latência de cada chamada")]:::dado
     rg --> r(["Resposta no chat<br/>fontes clicáveis e o selo conhecimento geral<br/>com o modo desenvolvedor, cada passo no painel à direita"])
 ```
 
-Teto de 9 chamadas ao LLM por pergunta (`aplicacao/chamadas.py`). Se o teto acaba no meio, a resposta sai com as partes já prontas ou se abstém.
+Teto de 9 chamadas ao LLM por pergunta (`aplicacao/resposta/chamadas.py`). Se o teto acaba no meio, a resposta sai com as partes já prontas ou se abstém.
 
 ## De onde vem a escolha
 
@@ -50,7 +50,7 @@ Teto de 9 chamadas ao LLM por pergunta (`aplicacao/chamadas.py`). Se o teto acab
 | Chaves | `GEMINI_API_KEY`, `GROQ_API_KEY`; o Ollama não tem chave (`OLLAMA_URL`) | O provedor sem chave não pode entrar no mapa: o núcleo recusa e diz a variável (RNF05) |
 | Embedder | `RAG_EMBEDDER` (padrão `embeddinggemma`) | Busca: vetor da pergunta e de cada subpergunta, local em CPU (ADR-0023) |
 
-Na semente, o papel vale acima do nível, e o mapa papel → nível é fixo no código (`ESFORCO_POR_PAPEL`, em `dominio/agentes.py`). Cada cadeia aceita `gemini:<modelo>`, `groq:<modelo>` ou `ollama:<modelo>`, separados por vírgula na ordem de tentativa. A Groq e o Ollama entram pelo `GeradorOpenAICompativel`, e a Gemini pelo adaptador próprio, todos pelos `ProvedoresConfigurados` (`adaptadores/modelos.py`). A rodada de avaliação fixa a versão do perfil (`versao_perfil` no `responder`), e com ela o mapa (RF19).
+Na semente, o papel vale acima do nível, e o mapa papel → nível é fixo no código (`ESFORCO_POR_PAPEL`, em `dominio/resposta/agentes/papeis.py`). Cada cadeia aceita `gemini:<modelo>`, `groq:<modelo>` ou `ollama:<modelo>`, separados por vírgula na ordem de tentativa. A Groq e o Ollama entram pelo `GeradorOpenAICompativel`, e a Gemini pelo adaptador próprio, todos pelos `ProvedoresConfigurados` (`adaptadores/provedores.py`). A rodada de avaliação fixa a versão do perfil (`versao_perfil` no `responder`), e com ela o mapa (RF19).
 
 ## Modo multiagente (`MODO_MULTIAGENTE=on`)
 

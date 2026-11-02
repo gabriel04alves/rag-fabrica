@@ -8,7 +8,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
-from rag_fabrica.app.tabelas import rotulo_classe
+from rag_fabrica.app.formatters import rotulo_classe
 from rag_fabrica.dominio import ClasseAtivo, Consulta, Feedback, OrigemAbstencao, Resposta, Trecho, Voto
 from tests import fakes
 from tests.app.servicos import servicos_falsos
