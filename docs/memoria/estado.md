@@ -4,6 +4,8 @@
 
 ## Agora
 
+- **SPEC-053 aprovada (2026-11-02):** registro do armazenamento de dados, branch `docs/053-registro-armazenamento-dados`, spec em `ativas/`, PR em rascunho. Só documentação. Próximo passo: `/implementar`.
+
 - **SPEC-034 concluída (2026-11-02):** spec em `finalizadas/`, PR #53 pronto para revisão. Verificada em `5b80bf1` e revisada duas vezes (a segunda sem ajuste). Abertas: ADR-0032 para aceite e as pendências "Números da arquitetura no texto" e "SPEC-034 antes da rodada".
 
 - **SPEC-034, tarefa 23 concluída (2026-11-02):** a verificação de `5d03c50` falhou só na documentação (`visao-geral.md:99` citava `app/utils.py`, removido na tarefa 22). A linha foi corrigida, e o `grep` nos documentos vivos não acha mais o caminho. Próximo passo: `/verificar` e `/revisar` de novo.

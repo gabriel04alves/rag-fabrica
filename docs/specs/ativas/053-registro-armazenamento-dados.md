@@ -1,13 +1,13 @@
 # SPEC-053: Registro do armazenamento de dados
 
-- **Status:** Rascunho
+- **Status:** Aprovada (2026-11-02)
 - **Tipo:** docs
 - **Requisitos:** RNF07, RNF04, RNF05, RF18; toca RF03, RF15, RF16 e RF19 (entrega só de documentação)
 - **CBBs (KM):** —; objetivo: descrever a instanciação (onde cada dado vive, para que serve e quem o usa) para a operação no servidor e para o Cap. 4
 - **ADRs relacionados:** ADR-0003, ADR-0008, ADR-0009, ADR-0011, ADR-0012, ADR-0017, ADR-0023, ADR-0027
 - **Depende de:** nada
 - **Marco:** Texto (meados de novembro)
-- **Branch:** preenchida pelo `/plano`
+- **Branch:** `docs/053-registro-armazenamento-dados`
 - **PR:** preenchido pelo `/implementar`
 
 ## Objetivo
@@ -45,16 +45,38 @@ Pedido do humano no roadmap de 2026-11-02, ao avaliar Postgres e um armazenament
 
 ## Plano
 
-Preenchido pelo `/plano`.
+Entrega só de documentação: nenhum pacote, porta, adaptador, tabela, migração ou contrato do import-linter muda. Serve ao RNF07 (manutenibilidade: quem assume o sistema sabe onde está cada dado) e ao Cap. 4 (descrição da instanciação, DSR). Não instrumenta CBB nem mexe em métrica da avaliação; registra, para a RF19, que o índice congelado e o `consultas` são os dados que a avaliação lê.
+
+**Fontes no código (só leitura):** as 23 migrações de `adaptadores/sqlite/migracoes/`, os repositórios de `adaptadores/sqlite/`, `adaptadores/chroma.py` (`_metadados` e o nome da collection), `adaptadores/git.py`, `adaptadores/github/`, `adaptadores/documentos/`, `composicao/settings.py` e `factories.py` (caminhos e `RAG_DIR_DADOS`), `docker/compose.yaml` (volumes `dados` e `modelos`, `HF_HOME`) e os casos de uso de remoção, reindexação, sincronização e expurgo de ramos.
+
+**Estrutura de `docs/arquitetura/dados.md`:** (1) visão geral com tabela-resumo e diagrama mermaid GitHub → camada bruta → camada prata → índice → resposta → `consultas`; (2) camada bruta: clones, `.discussoes.json`, `.autores.json`, documentos (originais, versões e partes); (3) camada prata em memória; (4) Chroma: collections, regra de nome com a revisão dos pesos, o chunk e cada metadado; (5) SQLite: uma linha por tabela viva, agrupadas por contexto; (6) pesos dos modelos, logs e `.env`; (7) dados sensíveis (RNF04, RNF05, RF18, RF13); (8) ciclo de vida. Cada armazenamento traz os seis campos do "Pronto quando". Números de tamanho só por link a `capacidade.md`.
+
+**Verificação:**
+
+- Conferência contra o código (registrada aqui e rodada no `/verificar`):
+
+  ```sh
+  for t in $(grep -hoP "CREATE TABLE \K\w+" src/rag_fabrica/adaptadores/sqlite/migracoes/*.sql | grep -v _nova | sort -u); do grep -q "\`$t\`" docs/arquitetura/dados.md || echo "falta tabela $t"; done
+  for m in $(sed -n '/^def _metadados/,/return metadados/p' src/rag_fabrica/adaptadores/chroma.py | grep -oP '"\K[a-z_]+(?=")' | sort -u); do grep -q "\`$m\`" docs/arquitetura/dados.md || echo "falta metadado $m"; done
+  ```
+
+  Saída vazia passa. Tabela temporária de migração (`repositorios_nova`) e tabela removida por migração posterior são citadas como tal.
+- `grep` de termos proibidos da skill `tcc-rag-fabrica` no arquivo novo.
+- `git diff --stat dev` só com `docs/`.
+- Links: `visao-geral.md`, `capacidade.md`, `operacao-servidor.md` e `docs/README.md` apontam para o arquivo novo.
+
+**Riscos:** o documento envelhecer com a próxima migração (mitigação: a conferência acima vira o roteiro de atualização, anotado no próprio documento); descrever o que o código não faz (mitigação: cada afirmação de ciclo de vida citada pelo caso de uso); divergência achada no código vai para "Desvios e notas", sem corrigir.
+
+**ADRs propostos:** nenhum. **Dependência nova:** nenhuma.
 
 ## Tarefas
 
-Preliminares; o `/plano` refina.
-
-- [ ] Levantar os armazenamentos no código: migrações, adaptadores `sqlite/`, `chroma.py`, `git.py`, `github/`, `documentos/armazem.py` e o Compose.
-- [ ] Escrever `docs/arquitetura/dados.md`: visão geral e diagrama, uma seção por armazenamento, o chunk e o ciclo de vida.
-- [ ] Reduzir a seção "Camadas de dados" de `visao-geral.md` a um resumo com link, e ligar `capacidade.md`, `operacao-servidor.md` e `docs/README.md`.
-- [ ] Rodar a conferência contra o código e o `grep` de termos.
+1. [ ] Levantar os armazenamentos no código (migrações, `sqlite/`, `chroma.py`, `git.py`, `github/`, `documentos/`, composição, Compose) e o ciclo de vida nos casos de uso; anotar divergências em "Desvios e notas".
+2. [ ] Escrever `docs/arquitetura/dados.md`: visão geral, tabela-resumo e diagrama.
+3. [ ] Escrever as seções por armazenamento: camada bruta, camada prata, Chroma com o chunk, SQLite, modelos, logs e `.env`, dados sensíveis.
+4. [ ] Escrever o ciclo de vida: sincronização, reindexação, remoção de repositório e de documento, expurgo de ramos.
+5. [ ] Reduzir "Camadas de dados" de `visao-geral.md` a resumo com link; ligar `capacidade.md`, `operacao-servidor.md` e `docs/README.md`.
+6. [ ] Rodar a conferência contra o código, o `grep` de termos e o `git diff --stat dev`.
 
 ## Verificação
 
