@@ -100,23 +100,65 @@ As convenções da interface (tipos de tela, disposição, onde cada funcionalid
 
 Os contratos do import-linter ficam em `pyproject.toml`, e o CI os confere em todo PR. Na Fase 1 da SPEC-034, entram a ordem dos contextos do domínio e a ausência de ciclos entre módulos irmãos; na Fase 4, a ordem dos contextos da aplicação (`chat` acima, os demais independentes) e o veto ao modo simples dentro do multiagente, salvo no `fluxo`, que cai nele. Desde a Fase 0, também conferem a independência entre adaptadores, os imports de adaptadores concretos apenas pela composição e a ausência de imports diretos de portas na interface e nas CLIs. As guardas estáticas e as exceções temporárias ficam em `tests/arquitetura/`; o retrato e as regras estão em [`revisao-2026.md`](revisao-2026.md). Um deles impede o app e as CLIs de importar `aplicacao.ingestao`: o trabalho longo e a escrita no índice só rodam no worker. Outro impede o app e as CLIs de importar `aplicacao.resposta`: a interface pergunta por `Perguntar`, que confere a permissão do projeto antes dele, e o campo `responder` dos serviços fica para a CLI de avaliação (ADR-0016, SPEC-022). O `pypdf` só aparece no adaptador de documentos, e o `torch`, o `transformers` e o `sentence_transformers` só no adaptador `embedder_local.py` (ADR-0023). Outro contrato impede o núcleo, a interface e as CLIs de importar frameworks de agentes e SDKs de LLM (`langgraph`, `langchain`, `llama_index`, `haystack`, `crewai`, `semantic_router`, `openai`, `groq`; ADR-0025).
 
-## Contextos do domínio
+## Contextos
 
-| Contexto | Responsabilidade |
-| --- | --- |
-| `ingestao/` | Captura, ativos, índice, inventário, autoria e documentos. |
-| `resposta/` | Trechos recuperados, resposta, consulta, agentes, ramos e diagramas. |
-| `chat/` | Conversas, mensagens e feedback. |
-| `gestao/` | Projetos, jobs, progresso, situação, estado, sincronização e painel. |
-| `contas/` | Usuários, papéis, entrada e consentimento. |
-| `perfil/` | Parâmetros e mapa de modelos da configuração versionada. |
+O domínio e a aplicação têm os mesmos seis contextos como pastas (R16). O contexto diz que capacidade do sistema o módulo atende; a camada diz o papel dele na arquitetura.
 
-A ordem aprovada, de cima para baixo, permite importar os níveis abaixo:
-`gestao` → `chat | perfil | contas` → `resposta` → `ingestao` → `taxonomia`.
-Os três contextos do mesmo nível são independentes entre si. Os contratos de
-ordem e ciclos conferem essa direção e a ausência de ciclos entre irmãos,
-recursivamente nas camadas previstas na R5.
-A aplicação passa a espelhar estes contextos na tarefa 9.
+| Contexto | Responsabilidade | No domínio | Na aplicação |
+| --- | --- | --- | --- |
+| `ingestao/` | Do repositório e do documento ao índice: captura, ativos, chunks, inventário, autoria e documentos. Só o worker executa (RF02). | Entidades | `Ingerir`, camada prata (`ativos/`), chunking, seleção, execução, remoção, reindexação |
+| `resposta/` | Da pergunta à resposta registrada: trechos, resposta, consulta, agentes, ramos e diagramas. | Entidades | `Responder`, modo simples, multiagente (`multiagente/`, com `prompts/`), prompt, chamadas |
+| `chat/` | A conversa do usuário: conversas, mensagens e feedback. | Entidades | `Perguntar` e o feedback |
+| `gestao/` | O que o admin opera: projetos, jobs, progresso, situação, estado, sincronização e painel. | Entidades | Repositórios, projetos, inventário, jobs, sincronização, documentos (`documentos/`) e painel |
+| `contas/` | Usuários, papéis, entrada e consentimento. | Entidades | `Entrar`, usuários |
+| `perfil/` | Parâmetros e mapa de modelos da configuração versionada. | Entidades | Perfil versionado e mapa de modelos |
+
+A ordem entre eles é conferida por contrato do import-linter (R16). Cada contexto pode importar o que está abaixo dele:
+
+```mermaid
+flowchart LR
+    subgraph dom[dominio/]
+        direction TB
+        d_g[gestao] --> d_m[chat · perfil · contas]
+        d_m --> d_r[resposta]
+        d_r --> d_i[ingestao]
+        d_i --> d_t[taxonomia.py]
+    end
+    subgraph apl[aplicacao/]
+        direction TB
+        a_c[chat] --> a_m[resposta · ingestao · gestao · contas · perfil]
+        a_t[acesso.py · segredos.py<br/>transversais]
+    end
+    apl --> dom
+```
+
+No domínio, `chat`, `perfil` e `contas` são independentes entre si; na aplicação, só o `chat` importa dos demais, que são independentes entre si. Uma importação que contrarie a figura quebra o `lint-imports`. A figura completa de pacotes, com as camadas, é esta:
+
+```mermaid
+flowchart TB
+    subgraph entradas[Entradas]
+        app["app/<br/>app_pages · components · formatters · utils · login"]
+        cli["cli/<br/>worker"]
+    end
+    comp["composicao/<br/>settings · login · factories · servicos_app · servicos_worker"]
+    adp["adaptadores/<br/>sqlite · github · documentos · sistema · chroma · gemini · openai_compativel · embedder_local · provedores · git"]
+    apl["aplicacao/<br/>ingestao · resposta · chat · gestao · contas · perfil"]
+    por["portas/<br/>coleta · indice · geracao · catalogo · perfis · agenda · fila · conversas · usuarios · documentos · relogio"]
+    dom["dominio/<br/>ingestao · resposta · chat · gestao · contas · perfil · taxonomia"]
+
+    app --> comp
+    cli --> comp
+    app --> apl
+    comp --> adp
+    comp --> apl
+    adp --> por
+    apl --> por
+    por --> dom
+    apl --> dom
+    adp --> dom
+```
+
+As setas são importações permitidas (R1). Os nomes seguem o vocabulário de padrões de projeto: `dominio` (domain), `portas` (ports), `aplicacao` (application), `adaptadores` (adapters, a infraestrutura), `composicao` (composition root) e `app` (a view, com `components/` e `formatters/`).
 
 Na gestão, `progresso.py` contém `EtapaIngestao` e `ProgressoIngestao`;
 `jobs.py` contém o `Job` que guarda esse progresso; `situacao.py` contém
@@ -245,3 +287,29 @@ Estas regras valem para todo código novo. Quebrar uma delas exige um ADR.
 - O papel do usuário é conferido no núcleo, em cada caso de uso de admin, e não só na navegação (RF11).
 - A permissão do projeto é conferida no núcleo, antes do `responder`, em cada caso de uso que abre um projeto ao usuário: conversas e documentos (ADR-0016).
 - A entrada é conferida no núcleo a cada execução do app, não guardada na sessão: desativar uma conta vale na próxima interação (SPEC-014).
+
+### Regras de projeto (SPEC-034)
+
+Valem para todo código novo e são conferidas por contratos do import-linter e por `tests/arquitetura/`. A medida, as exceções e a decisão de cada ponto estão em [`revisao-2026.md`](revisao-2026.md).
+
+| # | Regra | Conferida por |
+| --- | --- | --- |
+| R1 | Dependências apontam para o núcleo: `app` e `cli` → `composicao` → `adaptadores` → `aplicacao` → `portas` → `dominio` (ADR-0005) | Contrato de camadas |
+| R2 | A composição é o único ponto que conhece adaptador concreto, e só `composicao/settings.py` lê `.env` | Contrato `protected`; `test_segredos.py` |
+| R3 | Adaptadores não se importam entre si | Contrato `independence` |
+| R4 | Interface e CLIs importam só a aplicação (menos `ingestao` e `resposta`), o domínio e a composição | Contratos `forbidden` |
+| R5 | Sem ciclo entre módulos irmãos, nem disfarçado por `TYPE_CHECKING` no núcleo | Contrato `acyclic_siblings`; `tests/arquitetura/` |
+| R6 | Um módulo, uma responsabilidade, que cabe numa frase do README da pasta | R12; revisão |
+| R7 | Módulo com alvo de 300 linhas e teto de 400; classe com teto de 200; função ou método com alvo de 40 e teto de 60 | `tests/arquitetura/`, com catraca |
+| R8 | Símbolo com `_` não sai do módulo; o compartilhado é público | `tests/arquitetura/` |
+| R9 | `__init__.py` só tem docstring, imports e `__all__`, e o `__all__` lista o que reexporta | `tests/arquitetura/` |
+| R10 | Todo pacote tem `__init__.py` | `tests/arquitetura/` |
+| R11 | Portas são `Protocol`s estreitos, por papel; quem usa várias recebe a soma; entidades são `dataclass`; o caso de uso recebe as dependências pelo construtor | Revisão; tipo anotado |
+| R12 | Todo pacote tem um `README.md` com uma linha por módulo e subpacote | `tests/arquitetura/` |
+| R13 | Mover não muda texto: prompt, `INSTRUCOES`, SQL, GraphQL e mensagens ao usuário mudam de arquivo sem mudar de conteúdo | Testes de hash |
+| R14 | Todo módulo começa com uma docstring de uma ou duas frases | `tests/arquitetura/` |
+| R15 | Pasta com até cerca de 12 módulos; acima disso, um subcontexto | `tests/arquitetura/` |
+| R16 | Contextos com os mesmos nomes no domínio e na aplicação, na ordem da figura acima | Contratos `layers` com `containers`; `tests/arquitetura/` |
+| R17 | `utils.py` e `helpers.py` só dentro de um pacote; só com funções genéricas; e só com o que 2 ou mais módulos do pacote usam | `tests/arquitetura/`, com catraca |
+
+Os testes de domínio e de aplicação espelham as pastas dos contextos (`tests/dominio/<contexto>/`, `tests/aplicacao/<contexto>/`), e a pasta `tests/arquitetura/` guarda as guardas e a catraca.

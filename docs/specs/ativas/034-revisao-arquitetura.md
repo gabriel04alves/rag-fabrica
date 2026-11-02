@@ -618,7 +618,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 - [x] 18. Testes de domínio e de aplicação nas pastas dos contextos, só com `git mv`
 - [x] 19. Dependências: `pandas` e `altair` declaradas, o que estiver sem uso sai, `uv.lock` atualizado e importação das bibliotecas críticas conferida
-- [ ] 20. Relatório final (depois, decisão de cada ponto, exceções permanentes), regras e diagrama em `visao-geral.md`, `references/arquitetura.md` da skill e `grep` final dos caminhos antigos
+- [x] 20. Relatório final (depois, decisão de cada ponto, exceções permanentes), regras e diagrama em `visao-geral.md`, `references/arquitetura.md` da skill e `grep` final dos caminhos antigos
 
 ## Verificação
 
@@ -1549,3 +1549,23 @@ Nenhum hash, prompt, SQL, mensagem, construtor ou dependência mudou.
   `sentence_transformers`, `torch`, `torchvision`, `streamlit`, `authlib`, `pandas` e `altair`
   importam (`torch 2.14.1+cpu`). O `Dockerfile` usa `uv sync --locked`, então o lock novo basta.
 - O aviso `VIRTUAL_ENV=/home/galves/tcc/.venv does not match` é do shell do humano, não do projeto.
+
+### Tarefa 20: relatório final e conferência dos documentos (2026-11-01)
+
+- `revisao-2026.md` ganhou "Depois da Fase 7": antes e depois (módulos, funções, tetos, pastas,
+  ciclos, imports, contratos, testes, dependências), a decisão de cada ponto do "antes", as
+  exceções permanentes, a conferência dos caminhos antigos e o que a entrega rende para o texto.
+- `visao-geral.md`: a seção "Contextos do domínio" virou "Contextos" (domínio e aplicação), com a
+  figura da ordem entre eles e a de pacotes por camada, e "Regras de arquitetura" ganhou a tabela
+  R1 a R17 com o que confere cada regra. Saiu a frase "passa a espelhar na tarefa 9", que ficou velha.
+- `references/arquitetura.md` da skill: 16 contratos (eram 9), contextos, guardas da catraca e o
+  espelho dos testes.
+- `grep` dos 62 módulos que saíram (com barra e com ponto) nos documentos vivos: cinco menções
+  corrigidas (`.claude/commands/revisar.md`, `capacidade.md` ×2, `modelos.md`, `aprendizados.md`).
+  Specs finalizadas e abandonadas, ADRs, `docs/contexto/`, o histórico do `estado.md` e as saídas reais do
+  relatório ficam com os caminhos da época.
+- **Exceção da R17 mantida:** as três funções de `app/utils.py` seguem na catraca (categoria `utils`)
+  e no relatório como exceções permanentes. A decisão entre mantê-las ou pô-las ao lado do chamador
+  é do humano e continua em aberto; não foi tomada nesta sessão.
+- `AGENTS.md` não mudou nesta tarefa: já cita `composicao/settings.py`, `tests/arquitetura/` e
+  `scripts/medir_arquitetura.py` desde as tarefas 1, 2 e 16.

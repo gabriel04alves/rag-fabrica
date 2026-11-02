@@ -31,7 +31,7 @@ flowchart TB
     ve --> rv{"Pediu revalidação?"}
     rv -- "sim, uma vez" --> re["Revalidação · nível médio<br/>gemini:gemini-3.5-flash-lite<br/>busca dirigida e o especialista ajusta a resposta"]:::llm
     rv -- não --> fi
-    re --> fi["Regras fixas no núcleo · sem LLM<br/>renumera as citações contra o que foi recuperado, RF12<br/>autores pelo handle, RF13 · sugestão de quem trabalhou perto<br/>segredos mascarados, RF18 · responder.py"]:::nucleo
+    re --> fi["Regras fixas no núcleo · sem LLM<br/>renumera as citações contra o que foi recuperado, RF12<br/>autores pelo handle, RF13 · sugestão de quem trabalhou perto<br/>segredos mascarados, RF18 · aplicacao/resposta/responder.py"]:::nucleo
     ms --> fi
     se --> rg
     fi --> rg[("Registro no SQLite<br/>consultas: modo, plano, veredito, chamadas, marcas gerais<br/>consultas_etapas: papel, modelo, tokens e latência de cada chamada")]:::dado

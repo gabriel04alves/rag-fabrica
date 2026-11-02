@@ -56,7 +56,7 @@ Valem para esta entrega e para todo código novo depois dela. O relatório as re
 | R16 | Contextos com os mesmos nomes no domínio e na aplicação e na ordem da seção "Contextos" | A árvore conta a arquitetura | Contratos `layers` com `containers`; `tests/arquitetura/` |
 | R17 | `utils.py` e `helpers.py` só dentro de um pacote, nunca na raiz de uma camada; só com funções genéricas, que não importam domínio, portas nem aplicação; e só com o que 2 ou mais módulos do pacote usam | Padrão comum, sem virar gaveta de tudo, que é o risco conhecido do nome | `tests/arquitetura/` |
 
-Exceções permanentes previstas: nenhuma. Se uma aparecer, o motivo vai para a catraca e para o relatório.
+Exceções permanentes previstas: nenhuma. Se uma aparecer, o motivo vai para a catraca e para o relatório. (Apareceram três, da R17; ver "Relatório final", no fim.)
 
 
 ## Método da medição
@@ -2472,3 +2472,101 @@ uv sync --locked
 uv run python -c "import chromadb, google.genai, pypdf, dotenv, sentence_transformers, torch, torchvision, streamlit, authlib, pandas, altair"
 chromadb 1.5.9 | torch 2.14.1+cpu | streamlit 1.66.0 | pandas 3.0.6 | altair 6.3.0
 ```
+
+### Tarefa 20: relatório final
+
+Medida de fechamento: `uv run python scripts/medir_arquitetura.py` depois da tarefa 19, com a
+mesma convenção de contagem do "antes" (fonte `46f73c4`).
+
+#### Antes e depois
+
+| Medida | Antes | Depois |
+| --- | --- | --- |
+| Linhas em `src/` | 14.505 | 16.142 |
+| Módulos / classes / funções e métodos | 96 / 237 / 790 | 202 / 248 / 827 |
+| Maior módulo (linhas) | 1.211 (`adaptadores/sqlite/__init__.py`) | 369 (`app/app_pages/repositorios.py`) |
+| Módulos acima do alvo de 300 | 14 | 4 (369, 343, 325 e 307) |
+| Módulos / classes / funções acima do teto | 6 / 2 / 6 | 0 / 0 / 0 |
+| Pastas acima de 12 módulos | 2 (`aplicacao` 29, `dominio` 18) | 0 (a maior tem 11: `portas/`, `app/app_pages/`) |
+| Componentes cíclicas | 1 (`agentes` ↔ `inventario` ↔ `modelos`) | 0 |
+| Imports internos diretos | 303 | 612 |
+| Contratos do import-linter | 9 | 16 |
+| Guardas de `tests/arquitetura/` | 0 | 15 |
+| Testes | 1.484 passed | 1.526 passed (os 42 a mais são as guardas e os testes de quebra dos contratos) |
+| Dependências declaradas (sem as de desenvolvimento) | 8 | 10 (`altair` e `pandas`) |
+
+O número de imports diretos dobra porque os módulos maiores viraram vários menores: o mesmo
+acoplamento aparece como mais arestas curtas, e nenhuma delas fecha ciclo nem atravessa a ordem
+dos contextos. Os 202 módulos têm uma docstring cada, e os 33 pacotes, um `README.md`.
+
+#### Decisão de cada ponto encontrado
+
+| Ponto do "antes" | Decisão | Tarefa | Situação |
+| --- | --- | --- | --- |
+| Seis módulos, duas classes e seis funções acima do teto | Dividir; preservar texto e ordem dos passos | 3, 5, 6, 12, 13, 14, 16, 17 | Feito; catraca de tamanho vazia |
+| Domínio e aplicação planos | Seis contextos nas duas camadas, com a ordem por contrato | 3, 9 | Feito; `test_contextos_espelhados` |
+| Ciclos por pares no domínio | Retirar `TYPE_CHECKING`; `gestao/situacao.py` evita o ciclo do painel | 3 | Feito; zero componentes cíclicas |
+| Multiagente importa auxiliares do simples | `recuperacao`, `saida` e `estrategia` fora do `simples` | 11 | Feito; contrato com teste de quebra |
+| `feedback` importa `conversas._da_pessoa` | `acesso.conversa_da_pessoa` | 10 | Feito |
+| `indexacao_documentos` importa `ingerir` | `ingestao/colecoes.py` | 10 | Feito |
+| Portas e SQLite com lógica no `__init__` | Módulos por área; `__init__` só reexporta | 5, 6 | Feito |
+| `app_pages` sem README e `relogio` sem docstring | README e docstring | 2 | Feito |
+| Testes fora da árvore dos contextos | `git mv` para `tests/<camada>/<contexto>/` | 18 | Feito |
+| `pandas` e `altair` só transitivas | Declaradas com o piso do lock | 19 | Feito; nenhuma versão mudou |
+| Documentos com caminhos antigos | `grep` dos caminhos que saíram | 20 | Feito; ver abaixo |
+
+#### Exceções permanentes (a catraca)
+
+Só resta a categoria `utils`, com três funções de `app/utils.py` que têm um só chamador, quando a
+R17 pede dois ou mais:
+
+| Função | Chamador | Por que fica |
+| --- | --- | --- |
+| `duracao` | página Repositórios | Genérica (`timedelta` → texto); não importa domínio, portas nem aplicação; os testes a importam |
+| `faixa_de_data` | página do chat | Genérica (datas → faixa) |
+| `sem_acento` | `formatters/conversas.py` | Genérica (texto → texto) |
+
+O critério da spec mandava as funções genéricas para `app/utils.py`; a R17 mede quem usa, e as duas
+leituras se contradizem nesses três casos. A catraca tira cada uma sozinha quando um segundo módulo
+a usar. **Decisão do humano em aberto:** manter assim, ou pôr cada uma ao lado do chamador (a
+`duracao` e a `faixa_de_data` caberiam em `formatters/`), o que muda o critério e o import dos
+testes. Nenhuma outra exceção sobrou: tamanho, pastas, `__init__`, `__all__`, privados,
+`TYPE_CHECKING` e nomes estão vazios.
+
+#### Conferência dos caminhos antigos
+
+Dos 62 módulos de `src/rag_fabrica/` do "antes" que já não existem (`aplicacao/ingerir.py`,
+`dominio/modelos.py`, `app/interface.py`, `app/tabelas.py` e os demais), um `grep` dos caminhos
+com barra e com ponto, nos documentos vivos (`AGENTS.md`, `README.md`, `docs/` fora de specs
+finalizadas e abandonadas, ADRs e `docs/contexto/`, os READMEs dos pacotes, `.claude/` e `docker/`),
+achou cinco menções, corrigidas: `aplicacao/chamadas.py` no `/revisar`, `local.py` (duas vezes)
+em `capacidade.md`, `responder.py` em `modelos.md` e `app/interface.py` em `aprendizados.md`.
+Ficam como estão, por regra da spec, as specs finalizadas e abandonadas, os ADRs, os documentos de
+`docs/contexto/`, o histórico de `estado.md` e as seções de saída real deste relatório, que citam os
+caminhos da época.
+
+#### O que a entrega deixa para o texto do TCC
+
+- A figura de pacotes por contexto está em [`visao-geral.md`](visao-geral.md) ("Contextos"), com os
+  nomes de padrão de projeto ao lado de cada camada (`dominio` = domain, `adaptadores` = adapters
+  e a infraestrutura, `composicao` = composition root, `app` = a view).
+- As regras R1 a R17 ficam numa tabela em `visao-geral.md`, cada uma com o que a confere. Isso
+  sustenta, no Cap. 4, que as fronteiras são testadas e não só descritas (KM A4, como ferramenta
+  de KM: o artefato fica legível para quem o mantém depois).
+- Nenhum comportamento, hash de instruções, texto de prompt, SQL ou versão de dependência mudou:
+  a avaliação que vier depois vale sobre o mesmo sistema.
+
+#### Verificação do fechamento
+
+```text
+uv run pytest tests/arquitetura -v
+15 passed
+uv run pytest -q
+1526 passed, 4 deselected, 5 warnings in 79.94s (0:01:19)
+uv run lint-imports
+Contracts: 16 kept, 0 broken.
+uv sync --locked
+(sem erro)
+```
+
+Fim da Fase 7. Resta o `/verificar`, que inclui o passo manual pelo Compose.
