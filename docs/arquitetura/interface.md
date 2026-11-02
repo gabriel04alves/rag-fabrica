@@ -2,7 +2,7 @@
 
 Como as telas do app se organizam (SPEC-030). Vale para as páginas que existem e para as que vierem. Saiu da auditoria das doze telas com as skills `developing-with-streamlit` e `ui-ux-pro-max`, registrada na [SPEC-030](../specs/ativas/030-usabilidade-interface.md).
 
-As peças que se repetem ficam em `src/rag_fabrica/app/components/`, os rótulos e as linhas de tabela em `app/formatters/` (sem Streamlit) e as funções genéricas em `app/utils.py` (SPEC-034). A interface só chama casos de uso (RNF01): nada aqui decide regra de negócio.
+As peças que se repetem ficam em `src/rag_fabrica/app/components/`, os rótulos e as linhas de tabela em `app/formatters/` (sem Streamlit), junto das funções de texto que só eles usam, como a duração e a faixa de data (SPEC-034). A interface só chama casos de uso (RNF01): nada aqui decide regra de negócio.
 
 ## Princípios
 

@@ -461,7 +461,7 @@ def test_conversas_vem_da_mais_recente_e_a_busca_filtra(app):
 
 
 def test_faixa_de_data_das_conversas():
-    from rag_fabrica.app.utils import faixa_de_data
+    from rag_fabrica.app.formatters import faixa_de_data
 
     agora = datetime(2026, 10, 22, 10, 0, tzinfo=UTC)
     assert faixa_de_data(datetime(2026, 10, 22, 9, 0, tzinfo=UTC), agora) == "Hoje"

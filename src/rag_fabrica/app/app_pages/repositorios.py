@@ -29,7 +29,7 @@ from rag_fabrica.app.formatters import (
     tabela_ramos,
     titulo_dos_ramos,
 )
-from rag_fabrica.app.utils import duracao
+from rag_fabrica.app.formatters import duracao
 from rag_fabrica.dominio import (
     AcessoNegado,
     EstadoRepositorio,

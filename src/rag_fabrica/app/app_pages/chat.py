@@ -19,7 +19,7 @@ from rag_fabrica.app.components import (
 )
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.formatters import NOME_CLASSE, filtrar_conversas
-from rag_fabrica.app.utils import faixa_de_data
+from rag_fabrica.app.formatters import faixa_de_data
 from rag_fabrica.composicao import FUSO, ModoLogin
 from rag_fabrica.dominio import (
     TAMANHO_COMENTARIO,

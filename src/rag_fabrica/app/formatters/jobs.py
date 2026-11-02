@@ -1,10 +1,24 @@
-"""Jobs em linhas de tabela: pedidos ao worker e sincronizações, com o erro em uma linha (SPEC-015, SPEC-030)."""
+"""Jobs em linhas de tabela: pedidos ao worker e sincronizações, com o erro em uma linha e a duração em texto (SPEC-015, SPEC-030)."""
+
+from datetime import timedelta
 
 from rag_fabrica.app.formatters.rotulos import STATUS_JOB, TIPO_JOB
 from rag_fabrica.dominio import SOLICITANTE_AGENDA, Job, TipoJob
 
 
 TAMANHO_DO_ERRO = 160
+
+
+def duracao(valor: timedelta) -> str:
+    """Uma duração curta para o painel de ingestão: segundos, minutos ou horas."""
+    segundos = max(int(valor.total_seconds()), 0)
+    horas, resto = divmod(segundos, 3600)
+    minutos, segundos = divmod(resto, 60)
+    if horas:
+        return f"{horas} h {minutos} min"
+    if minutos:
+        return f"{minutos} min {segundos} s"
+    return f"{segundos} s"
 
 
 def resumo_do_erro(erro: str | None) -> str:

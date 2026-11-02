@@ -623,7 +623,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 **Ajustes do `/revisar` (2026-11-02)**
 
 - [x] 21. ADR Proposto curto com as regras novas de arquitetura: os seis contextos e a ordem entre eles, as regras R1 a R17, os contratos novos do import-linter e a catraca de `tests/arquitetura/`. Ele cita o ADR-0005 (portas e adaptadores, que não muda) e o `revisao-2026.md`, e entra no índice de `docs/adr/README.md`. Os documentos vivos que listam as regras (`visao-geral.md`, `references/arquitetura.md`) passam a citá-lo
-- [ ] 22. R17 sem exceção: `duracao` e `faixa_de_data` vão para `app/formatters/`, e `sem_acento` fica ao lado do chamador (`formatters/conversas.py`). Se `app/utils.py` ficar vazio, ele sai, e as menções em `AGENTS.md` (N2), na spec e no relatório se ajustam. A categoria `utils` da catraca fica vazia. Nos testes, só o import muda (critério "Em toda a entrega"). O relatório e `estado.md` registram a decisão
+- [x] 22. R17 sem exceção: `duracao` e `faixa_de_data` vão para `app/formatters/`, e `sem_acento` fica ao lado do chamador (`formatters/conversas.py`). Se `app/utils.py` ficar vazio, ele sai, e as menções em `AGENTS.md` (N2), na spec e no relatório se ajustam. A categoria `utils` da catraca fica vazia. Nos testes, só o import muda (critério "Em toda a entrega"). O relatório e `estado.md` registram a decisão
 
 ## Verificação
 
@@ -1633,3 +1633,21 @@ Nenhum hash, prompt, SQL, mensagem, construtor ou dependência mudou.
   é do humano e continua em aberto; não foi tomada nesta sessão.
 - `AGENTS.md` não mudou nesta tarefa: já cita `composicao/settings.py`, `tests/arquitetura/` e
   `scripts/medir_arquitetura.py` desde as tarefas 1, 2 e 16.
+
+### Tarefa 22: R17 sem exceção (2026-11-02)
+
+Decisão do humano no `/revisar`: as três funções de `app/utils.py` com um só chamador foram para
+junto dele, e `app/utils.py` saiu. A "Estrutura esperada" e o critério da Fase 6 citam
+`app/utils.py`; ficam como registro do plano. `duracao` foi para `formatters/jobs.py`,
+`faixa_de_data` para `formatters/conversas.py` (as duas reexportadas por `formatters`), e
+`sem_acento` voltou a ser privada em `formatters/conversas.py`, onde está o único uso. Os corpos não
+mudaram. Nos testes, só mudou o import de `duracao` (`test_duracao.py`) e de `faixa_de_data`
+(`test_chat.py`). A catraca ficou sem nenhuma exceção. A N2 e a R17 continuam permitindo `utils.py`
+com escopo; o único hoje é `aplicacao/ingestao/ativos/utils.py`.
+
+```text
+uv run pytest -q
+1526 passed, 4 deselected, 5 warnings
+uv run lint-imports
+Contracts: 16 kept, 0 broken.
+```

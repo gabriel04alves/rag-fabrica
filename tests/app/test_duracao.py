@@ -2,7 +2,7 @@ from datetime import timedelta
 
 import pytest
 
-from rag_fabrica.app.utils import duracao
+from rag_fabrica.app.formatters import duracao
 
 
 @pytest.mark.parametrize(

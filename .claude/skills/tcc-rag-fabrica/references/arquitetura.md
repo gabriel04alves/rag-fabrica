@@ -72,7 +72,7 @@ src/rag_fabrica/
 ├── portas/        Protocols: IndiceVetorial, Embedder, Gerador, ProvedoresGeracao, Catalogo, Coletor, Fila, Perfis, Conversas, Observador...
 ├── adaptadores/   chroma, gemini, openai_compativel (Groq, Ollama), embedder_local (embedders em CPU), provedores, github/, git, documentos/, sistema/, sqlite/
 ├── composicao/    lê o .env (settings.py) e liga cada adaptador à sua porta
-├── app/           Streamlit (entrada): app_pages/, components/ (peças que se repetem), formatters/ (dados → linhas, sem Streamlit), utils.py
+├── app/           Streamlit (entrada): app_pages/, components/ (peças que se repetem), formatters/ (dados → linhas, sem Streamlit)
 └── cli/           worker, rag-worker (entrada); a CLI de avaliação chega com a SPEC-010
 ```
 
@@ -92,7 +92,7 @@ As dependências apontam para dentro. O import-linter tem 16 contratos e falha o
 - o modelo local só no adaptador;
 - o modo multiagente não usa framework de agentes nem o modo simples (salvo o `fluxo`, que cai nele).
 
-As guardas de `tests/arquitetura/` conferem o que o import-linter não alcança: tamanho de módulo, classe e função (400, 200 e 60 linhas), `__init__` que só reexporta, `README.md` em todo pacote, docstring em todo módulo, símbolo privado que não sai do módulo e `utils` com escopo. As exceções ficam numa catraca com motivo; hoje são só as três funções de `app/utils.py` com um chamador cada (R17). O relatório `docs/arquitetura/revisao-2026.md` traz as regras R1 a R17 e o antes e o depois. O ADR-0032 (Proposto) registra os contextos e as regras como decisão de arquitetura.
+As guardas de `tests/arquitetura/` conferem o que o import-linter não alcança: tamanho de módulo, classe e função (400, 200 e 60 linhas), `__init__` que só reexporta, `README.md` em todo pacote, docstring em todo módulo, símbolo privado que não sai do módulo e `utils` com escopo. As exceções ficam numa catraca com motivo; hoje ela está vazia. O relatório `docs/arquitetura/revisao-2026.md` traz as regras R1 a R17 e o antes e o depois. O ADR-0032 (Proposto) registra os contextos e as regras como decisão de arquitetura.
 
 A lista vigente está em `pyproject.toml`.
 

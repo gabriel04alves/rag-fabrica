@@ -12,6 +12,7 @@ from rag_fabrica.app.formatters.rotulos import (
 from rag_fabrica.app.formatters.jobs import (
     TAMANHO_DO_ERRO,
     acao_do_job,
+    duracao,
     resumo_do_erro,
     tabela_jobs,
     tabela_sincronizacoes,
@@ -44,6 +45,7 @@ from rag_fabrica.app.formatters.provedores import (
     tabela_provedores,
 )
 from rag_fabrica.app.formatters.conversas import (
+    faixa_de_data,
     filtrar_conversas,
 )
 
@@ -60,6 +62,8 @@ __all__ = [
     "TIPO_JOB",
     "acao_do_job",
     "consentimento_em_texto",
+    "duracao",
+    "faixa_de_data",
     "filtrar_conversas",
     "resumo_do_erro",
     "rotulo_classe",

@@ -2517,21 +2517,23 @@ dos contextos. Os 202 módulos têm uma docstring cada, e os 33 pacotes, um `REA
 
 #### Exceções permanentes (a catraca)
 
-Só resta a categoria `utils`, com três funções de `app/utils.py` que têm um só chamador, quando a
-R17 pede dois ou mais:
+Nenhuma. No fechamento da Fase 7 sobravam três, na categoria `utils`: `duracao`, `faixa_de_data`
+e `sem_acento`, de `app/utils.py`, cada uma com um só chamador, quando a R17 pede dois ou mais. O
+critério da spec mandava as funções genéricas para `app/utils.py`, e a R17 mede quem usa; as duas
+leituras se contradiziam nesses três casos.
 
-| Função | Chamador | Por que fica |
+**Decisão do humano no `/revisar` de 2026-11-02 (tarefa 22):** cada função foi para junto do
+chamador, e `app/utils.py` saiu.
+
+| Função | Para onde | Chamador |
 | --- | --- | --- |
-| `duracao` | página Repositórios | Genérica (`timedelta` → texto); não importa domínio, portas nem aplicação; os testes a importam |
-| `faixa_de_data` | página do chat | Genérica (datas → faixa) |
-| `sem_acento` | `formatters/conversas.py` | Genérica (texto → texto) |
+| `duracao` | `formatters/jobs.py` (reexportada por `formatters`) | página Repositórios |
+| `faixa_de_data` | `formatters/conversas.py` (reexportada por `formatters`) | página do chat |
+| `sem_acento` | `formatters/conversas.py`, de novo privada (`_sem_acento`) | `filtrar_conversas`, no mesmo módulo |
 
-O critério da spec mandava as funções genéricas para `app/utils.py`; a R17 mede quem usa, e as duas
-leituras se contradizem nesses três casos. A catraca tira cada uma sozinha quando um segundo módulo
-a usar. **Decisão do humano em aberto:** manter assim, ou pôr cada uma ao lado do chamador (a
-`duracao` e a `faixa_de_data` caberiam em `formatters/`), o que muda o critério e o import dos
-testes. Nenhuma outra exceção sobrou: tamanho, pastas, `__init__`, `__all__`, privados,
-`TYPE_CHECKING` e nomes estão vazios.
+Os corpos não mudaram. Nos testes, só o import de `duracao` e de `faixa_de_data` mudou. Todas as
+categorias da catraca estão vazias. A R17 continua valendo para os `utils` que já cumprem a regra
+(`aplicacao/ingestao/ativos/utils.py`).
 
 #### Conferência dos caminhos antigos
 
