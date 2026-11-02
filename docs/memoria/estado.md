@@ -4,6 +4,20 @@
 
 ## Agora
 
+- **SPEC-034, tarefas 18 a 20 concluídas (2026-11-01), fim da Fase 7 e de todas as tarefas:**
+  os testes de domínio e de aplicação foram para `tests/dominio/<contexto>/` e
+  `tests/aplicacao/<contexto>/` (64 `git mv`, 12 `__init__.py`, 22 linhas de import; nenhuma
+  asserção mudou). `pandas>=3.0.6` e `altair>=6.3.0` foram declaradas no `pyproject.toml`; o
+  `uv.lock` só ganhou quatro linhas, nenhuma versão mudou, e nada saiu porque toda dependência
+  tem uso. O relatório final está em `revisao-2026.md` ("Depois da Fase 7"): módulos acima do
+  teto 6 → 0, pastas acima de 12 módulos 2 → 0, ciclos 1 → 0, contratos 9 → 16, 15 guardas.
+  `visao-geral.md` ganhou "Contextos" (com as figuras) e as regras R1 a R17; a referência da
+  skill foi atualizada; cinco caminhos antigos foram corrigidos nos documentos vivos.
+  Verificação: 1526 passed, 4 deselected, 5 warnings em 80.57s; 15 guardas e 16 contratos.
+  **Em aberto, do humano:** as três exceções da R17 em `app/utils.py` (manter ou pôr ao lado do
+  chamador); não foi decidido. Próximo passo: `/verificar`, que inclui o passo manual pelo
+  Compose (pergunta com fonte clicável, com `MODO_MULTIAGENTE` ligado e desligado).
+
 - **SPEC-034, tarefa 17 concluída (2026-11-01), fim da Fase 6:** `interface.py` virou
   `app/components/` (`icones`, `campos`, `navegacao`, `tabela`, `estados`), `tabelas.py` virou
   `app/formatters/` (sem Streamlit; o `provedores.py` está fora da árvore), as funções genéricas
@@ -190,7 +204,7 @@
 
 ## Próximo passo
 
-O humano decide se a SPEC-034 segue para a Fase 7 (tarefas 18 a 20: espelho dos testes, dependências e relatório final) e se mantém as três exceções da R17 em `app/utils.py`; a Fase 3 já era o mínimo útil. Depois do merge dela, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
+`/verificar` da SPEC-034 (todas as tarefas estão feitas), com o passo manual pelo Compose, e depois `/revisar`. O humano decide as três exceções da R17 em `app/utils.py`. Depois do merge, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
 
 ## Prazos conhecidos
 
@@ -323,3 +337,4 @@ O humano decide se a SPEC-034 segue para a Fase 7 (tarefas 18 a 20: espelho dos 
 | 2026-11-01 | SPEC-049 concluída: verificada e revisada duas vezes, com as tarefas 23 e 24 da revisão |
 | 2026-11-01 | SPEC-051 concluída, no mesmo PR da 049 |
 | 2026-11-01 | SPEC-034 (revisão da arquitetura) antecipada, planejada em fases, com contextos e estrutura híbrida, e aprovada |
+| 2026-11-01 | SPEC-034: tarefas 1 a 20 concluídas; próxima etapa `/verificar` |
