@@ -19,7 +19,7 @@ from rag_fabrica.dominio import (
     TipoJob,
     Usuario,
 )
-from rag_fabrica.portas import Catalogo, Fila, Relogio
+from rag_fabrica.portas import CatalogoRepositorios, Fila, Relogio
 
 
 class SolicitarInventario:
@@ -38,7 +38,7 @@ class SolicitarInventario:
 
 
 class SolicitarIngestao:
-    def __init__(self, fila: Fila, relogio: Relogio, catalogo: Catalogo):
+    def __init__(self, fila: Fila, relogio: Relogio, catalogo: CatalogoRepositorios):
         self._fila = fila
         self._relogio = relogio
         self._catalogo = catalogo

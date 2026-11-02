@@ -1089,3 +1089,374 @@ resolvem sem TYPE_CHECKING. Hashes conferidos pela suíte sem alteração.
 `git diff --check` sem saída. Nenhuma dependência nova.
 
 Fim da Fase 1: o humano decide se segue ou corta.
+
+
+## Depois da Fase 2 — portas (2026-11-01)
+
+Tarefa 5, após `fffdbc6`. Os 11 módulos previstos separam as portas por área;
+o inicializador só reexporta a API. `Catalogo` herda as quatro portas estreitas,
+com os mesmos 15 métodos. O movimento inicial usou `git mv`; a divisão fica
+num único commit da tarefa, como previsto na linha 5.
+
+| Medida | Depois da Fase 1 | Depois da Fase 2 |
+| --- | --- | --- |
+| Linhas em src | 15.000 | 15.134 |
+| Módulos / classes / funções | 120 / 237 / 790 | 131 / 242 / 790 |
+| Módulos / classes / funções acima do teto | 5 / 2 / 6 | 4 / 2 / 6 |
+| Pastas acima de 12 módulos sem __init__ | 1 | 1 |
+| Imports internos diretos | 376 | 396 |
+| Componentes cíclicas | 0 | 0 |
+| Contratos mantidos | 14 | 14 |
+| Linhas do inicializador de portas | 608 | 65 |
+| Maior módulo de portas | 608 | 111 |
+
+As cinco classes adicionais são as quatro portas estreitas e a soma usada
+pelo chat. Não há método novo nem mudança de comportamento.
+
+### Anotações por responsabilidade (R11)
+
+| Porta | Consumidores |
+| --- | --- |
+| `CatalogoRepositorios` | `ListarRepositorios`, `Ingerir`, `ExecutarProximoJob`, `ReindexarTudo`, `RemoverRepositorio`, `SolicitarIngestao`, ações e estado dos repositórios, sincronização e `EscopoDoProjeto` |
+| `CatalogoInventario` | `LevantarInventario`, `ListarInventario`, exportações de inventário e ramos |
+| `CatalogoProjetos` | Criar, associar, renomear, remover, definir acesso e listar projetos; `IniciarConversa`, `AbrirConversa`, envio, vínculo e abertura de documentos |
+| `RegistroConsultas` | `Responder` e `PainelDeUso` |
+| Soma de projetos e repositórios | `Perguntar`, por `CatalogoDaConversa` declarado em `aplicacao/conversas.py` |
+
+`Perguntar` precisa das duas áreas para conferir o projeto e resolver o escopo
+indexado; o protocolo local só soma essas portas, conforme R11. O construtor
+recebe o mesmo objeto. `CatalogoSqlite`, composição e fakes ficam intactos;
+a divisão do adaptador é a tarefa 6. Nenhum contrato novo nesta fase.
+A API reexporta as 26 definições anteriores; `CadeiaModelos`,
+`ProvedorIndisponivel` e `Feedbacks`, antes disponíveis por import direto,
+agora também constam do `__all__` coerente (R9).
+
+### Catraca depois da Fase 2
+
+Três exceções retiradas de `portas/__init__.py`: `modulos`, `init` e `all`.
+Nenhuma exceção acrescentada. Cada módulo novo tem docstring e linha no README.
+Os casos de uso só mudam imports e anotações; o chat ganha o protocolo composto.
+Auditoria do AST: 24 classes extraídas idênticas e os 15 métodos do catálogo
+preservados integralmente; aplicação idêntica após normalizar imports,
+anotações de argumentos e a declaração do protocolo composto.
+
+### Saída integral depois da Fase 2
+
+## Medição da arquitetura (SPEC-034)
+
+Total: 15134 linhas em 131 módulos; 242 classes; 790 funções e métodos.
+
+### Linhas por módulo
+
+| Módulo (relativo a src/rag_fabrica) | Linhas |
+| --- | --- |
+| __init__.py | 1 |
+| adaptadores/__init__.py | 1 |
+| adaptadores/chroma.py | 214 |
+| adaptadores/documentos.py | 161 |
+| adaptadores/gemini.py | 157 |
+| adaptadores/git.py | 231 |
+| adaptadores/github.py | 398 |
+| adaptadores/local.py | 124 |
+| adaptadores/memoria.py | 23 |
+| adaptadores/modelos.py | 37 |
+| adaptadores/openai_compativel.py | 124 |
+| adaptadores/pseudonimo.py | 23 |
+| adaptadores/relogio.py | 12 |
+| adaptadores/sqlite/__init__.py | 1211 |
+| aplicacao/__init__.py | 1 |
+| aplicacao/acesso.py | 18 |
+| aplicacao/ativos.py | 412 |
+| aplicacao/catalogo.py | 12 |
+| aplicacao/chamadas.py | 214 |
+| aplicacao/chunking.py | 72 |
+| aplicacao/conversas.py | 167 |
+| aplicacao/documentos.py | 336 |
+| aplicacao/execucao.py | 150 |
+| aplicacao/feedback.py | 47 |
+| aplicacao/indexacao_documentos.py | 159 |
+| aplicacao/ingerir.py | 310 |
+| aplicacao/inventario.py | 123 |
+| aplicacao/jobs.py | 118 |
+| aplicacao/levantamento.py | 129 |
+| aplicacao/modelos.py | 93 |
+| aplicacao/multiagente/__init__.py | 1 |
+| aplicacao/multiagente/compositor.py | 102 |
+| aplicacao/multiagente/especialistas.py | 99 |
+| aplicacao/multiagente/ferramentas.py | 103 |
+| aplicacao/multiagente/fluxo.py | 264 |
+| aplicacao/multiagente/orquestrador.py | 44 |
+| aplicacao/multiagente/prompts.py | 332 |
+| aplicacao/multiagente/verificador.py | 126 |
+| aplicacao/painel.py | 98 |
+| aplicacao/perfil.py | 113 |
+| aplicacao/projetos.py | 110 |
+| aplicacao/prompt.py | 165 |
+| aplicacao/ramos.py | 98 |
+| aplicacao/reindexacao.py | 63 |
+| aplicacao/remocao.py | 23 |
+| aplicacao/repositorios.py | 116 |
+| aplicacao/responder.py | 366 |
+| aplicacao/segredos.py | 63 |
+| aplicacao/selecao.py | 115 |
+| aplicacao/simples.py | 392 |
+| aplicacao/sincronizacao.py | 134 |
+| aplicacao/usuarios.py | 109 |
+| app/__init__.py | 1 |
+| app/app_pages/__init__.py | 4 |
+| app/app_pages/chat.py | 324 |
+| app/app_pages/conta.py | 24 |
+| app/app_pages/documento.py | 61 |
+| app/app_pages/documentos.py | 208 |
+| app/app_pages/modelos.py | 68 |
+| app/app_pages/painel.py | 126 |
+| app/app_pages/projetos.py | 213 |
+| app/app_pages/repositorios.py | 354 |
+| app/app_pages/resposta.py | 89 |
+| app/app_pages/sincronizacao.py | 122 |
+| app/app_pages/usuarios.py | 86 |
+| app/copiar.py | 41 |
+| app/depurador.py | 184 |
+| app/interface.py | 235 |
+| app/main.py | 58 |
+| app/servicos.py | 10 |
+| app/servidor.py | 22 |
+| app/sessao.py | 158 |
+| app/tabelas.py | 401 |
+| cli/__init__.py | 1 |
+| cli/worker.py | 173 |
+| composicao.py | 655 |
+| dominio/__init__.py | 187 |
+| dominio/chat/__init__.py | 23 |
+| dominio/chat/conversa.py | 51 |
+| dominio/chat/feedback.py | 29 |
+| dominio/contas/__init__.py | 39 |
+| dominio/contas/acesso.py | 86 |
+| dominio/contas/consentimento.py | 25 |
+| dominio/gestao/__init__.py | 63 |
+| dominio/gestao/estado.py | 26 |
+| dominio/gestao/jobs.py | 76 |
+| dominio/gestao/painel.py | 49 |
+| dominio/gestao/progresso.py | 61 |
+| dominio/gestao/projetos.py | 49 |
+| dominio/gestao/sincronizacao.py | 37 |
+| dominio/gestao/situacao.py | 29 |
+| dominio/ingestao/__init__.py | 117 |
+| dominio/ingestao/ativo.py | 26 |
+| dominio/ingestao/autoria.py | 77 |
+| dominio/ingestao/captura.py | 94 |
+| dominio/ingestao/chunk.py | 127 |
+| dominio/ingestao/diferenca.py | 69 |
+| dominio/ingestao/documentos.py | 93 |
+| dominio/ingestao/fontes.py | 117 |
+| dominio/ingestao/inventario.py | 194 |
+| dominio/ingestao/repositorio.py | 24 |
+| dominio/perfil/__init__.py | 21 |
+| dominio/perfil/modelos.py | 74 |
+| dominio/perfil/parametros.py | 51 |
+| dominio/resposta/__init__.py | 89 |
+| dominio/resposta/agentes/__init__.py | 51 |
+| dominio/resposta/agentes/etapa.py | 31 |
+| dominio/resposta/agentes/leitura.py | 22 |
+| dominio/resposta/agentes/marcas.py | 14 |
+| dominio/resposta/agentes/papeis.py | 70 |
+| dominio/resposta/agentes/plano.py | 65 |
+| dominio/resposta/agentes/veredito.py | 63 |
+| dominio/resposta/consulta.py | 45 |
+| dominio/resposta/depuracao.py | 33 |
+| dominio/resposta/diagramas.py | 92 |
+| dominio/resposta/ramos.py | 112 |
+| dominio/resposta/resposta.py | 35 |
+| dominio/resposta/trecho.py | 14 |
+| dominio/taxonomia.py | 15 |
+| portas/__init__.py | 65 |
+| portas/agenda.py | 23 |
+| portas/catalogo.py | 97 |
+| portas/coleta.py | 70 |
+| portas/conversas.py | 58 |
+| portas/documentos.py | 98 |
+| portas/fila.py | 57 |
+| portas/geracao.py | 82 |
+| portas/indice.py | 111 |
+| portas/perfis.py | 30 |
+| portas/relogio.py | 13 |
+| portas/usuarios.py | 33 |
+
+### Módulos acima de 400 linhas
+
+| Módulo | Linhas |
+| --- | --- |
+| adaptadores/sqlite/__init__.py | 1211 |
+| aplicacao/ativos.py | 412 |
+| app/tabelas.py | 401 |
+| composicao.py | 655 |
+
+### Classes e funções acima do teto
+
+| Arquivo | Tipo | Símbolo | Início | Linhas | Teto |
+| --- | --- | --- | --- | --- | --- |
+| adaptadores/sqlite/__init__.py | classe | CatalogoSqlite | 128 | 373 | 200 |
+| adaptadores/sqlite/__init__.py | função | CatalogoSqlite.registrar_consulta | 228 | 95 | 60 |
+| aplicacao/ingerir.py | função | Ingerir.__call__ | 118 | 66 | 60 |
+| aplicacao/multiagente/fluxo.py | função | EstrategiaMultiagente.__call__ | 78 | 131 | 60 |
+| aplicacao/responder.py | classe | Responder | 87 | 256 | 200 |
+| aplicacao/responder.py | função | Responder.__call__ | 116 | 105 | 60 |
+| app/app_pages/repositorios.py | função | painel_ingestao | 75 | 72 | 60 |
+| composicao.py | função | montar_app | 565 | 91 | 60 |
+
+### Módulos imediatos por pasta (sem __init__)
+
+| Pasta | Módulos | Acima de 12 |
+| --- | --- | --- |
+| . | 1 | não |
+| adaptadores | 11 | não |
+| aplicacao | 29 | sim |
+| aplicacao/multiagente | 7 | não |
+| app | 8 | não |
+| app/app_pages | 11 | não |
+| cli | 1 | não |
+| dominio | 1 | não |
+| dominio/chat | 2 | não |
+| dominio/contas | 2 | não |
+| dominio/gestao | 7 | não |
+| dominio/ingestao | 9 | não |
+| dominio/perfil | 2 | não |
+| dominio/resposta | 6 | não |
+| dominio/resposta/agentes | 6 | não |
+| portas | 11 | não |
+
+### Importações entre camadas
+
+| Origem | Destino | Arestas diretas |
+| --- | --- | --- |
+| adaptadores | dominio | 8 |
+| adaptadores | portas | 3 |
+| aplicacao | dominio | 56 |
+| aplicacao | portas | 27 |
+| app | aplicacao | 2 |
+| app | composicao | 6 |
+| app | dominio | 20 |
+| cli | composicao | 1 |
+| cli | dominio | 1 |
+| composicao | adaptadores | 12 |
+| composicao | aplicacao | 21 |
+| composicao | dominio | 2 |
+| composicao | portas | 1 |
+| portas | dominio | 11 |
+
+### Importações entre contextos físicos
+
+| Origem | Destino | Arestas diretas |
+| --- | --- | --- |
+| adaptadores | dominio.(raiz sem contexto) | 8 |
+| adaptadores | portas | 3 |
+| aplicacao.(raiz sem contexto) | aplicacao.multiagente | 2 |
+| aplicacao.(raiz sem contexto) | dominio.(raiz sem contexto) | 26 |
+| aplicacao.(raiz sem contexto) | dominio.contas | 1 |
+| aplicacao.(raiz sem contexto) | dominio.ingestao | 2 |
+| aplicacao.(raiz sem contexto) | dominio.resposta | 10 |
+| aplicacao.(raiz sem contexto) | portas | 22 |
+| aplicacao.multiagente | aplicacao.(raiz sem contexto) | 11 |
+| aplicacao.multiagente | dominio.(raiz sem contexto) | 7 |
+| aplicacao.multiagente | dominio.ingestao | 1 |
+| aplicacao.multiagente | dominio.resposta | 9 |
+| aplicacao.multiagente | portas | 5 |
+| app | aplicacao.(raiz sem contexto) | 2 |
+| app | composicao | 6 |
+| app | dominio.(raiz sem contexto) | 13 |
+| app | dominio.contas | 2 |
+| app | dominio.perfil | 1 |
+| app | dominio.resposta | 4 |
+| cli | composicao | 1 |
+| cli | dominio.(raiz sem contexto) | 1 |
+| composicao | adaptadores | 12 |
+| composicao | aplicacao.(raiz sem contexto) | 21 |
+| composicao | dominio.(raiz sem contexto) | 1 |
+| composicao | dominio.resposta | 1 |
+| composicao | portas | 1 |
+| dominio.(raiz sem contexto) | dominio.chat | 4 |
+| dominio.(raiz sem contexto) | dominio.contas | 3 |
+| dominio.(raiz sem contexto) | dominio.gestao | 14 |
+| dominio.(raiz sem contexto) | dominio.ingestao | 17 |
+| dominio.(raiz sem contexto) | dominio.perfil | 4 |
+| dominio.(raiz sem contexto) | dominio.resposta | 11 |
+| dominio.chat | dominio.ingestao | 1 |
+| dominio.chat | dominio.resposta | 1 |
+| dominio.gestao | dominio.(raiz sem contexto) | 1 |
+| dominio.gestao | dominio.chat | 1 |
+| dominio.gestao | dominio.contas | 1 |
+| dominio.gestao | dominio.ingestao | 3 |
+| dominio.gestao | dominio.resposta | 1 |
+| dominio.ingestao | dominio.(raiz sem contexto) | 4 |
+| dominio.perfil | dominio.resposta | 1 |
+| dominio.resposta | dominio.ingestao | 3 |
+| portas | dominio.(raiz sem contexto) | 10 |
+| portas | dominio.resposta | 1 |
+
+### Ciclos (componentes fortemente conexas)
+
+| Módulos |
+| --- |
+
+### Arestas dentro dos ciclos
+
+| Origem | Destino |
+| --- | --- |
+
+Grafo: 131 módulos, 396 imports internos diretos; 0 componentes cíclicas.
+
+### Dependências declaradas
+
+| Grupo | Declaração |
+| --- | --- |
+| produção | chromadb>=1.5.9 |
+| produção | google-genai>=2.31.0 |
+| produção | pypdf>=6.21.1 |
+| produção | python-dotenv>=1.2.4 |
+| produção | sentence-transformers>=6.2 |
+| produção | torch>=2.14 |
+| produção | torchvision>=0.29 |
+| produção | streamlit[auth]>=1.59 |
+| dev | import-linter>=2.15 |
+| dev | pytest>=9.1.1 |
+
+### Raízes externas importadas em src
+
+| Import |
+| --- |
+| altair |
+| chromadb |
+| dotenv |
+| google |
+| pandas |
+| pypdf |
+| sentence_transformers |
+| streamlit |
+| torch |
+
+
+### Verificação do fechamento da Fase 2
+
+```text
+uv run pytest tests/arquitetura tests/test_fronteiras.py tests/test_portas.py -q
+69 passed in 6.07s
+uv run pytest tests/arquitetura -v
+14 passed in 1.51s
+uv run pytest -q
+1512 passed, 4 deselected, 5 warnings in 80.16s (0:01:20)
+uv run lint-imports
+Analyzed 174 files, 676 dependencies.
+Contracts: 14 kept, 0 broken.
+```
+
+Nos testes existentes, apenas dois caminhos de definição mudam em
+`test_fronteiras.py`: o progresso fica em `portas/fila.py`, e as operações
+do índice em `portas/indice.py`. As asserções e os infratores são os mesmos;
+a catraca só perde as três exceções. Nenhum teste novo nesta tarefa.
+`get_type_hints` resolveu as 29 classes e os 134 métodos/propriedades das
+portas. Nenhum hash, prompt, SQL, GraphQL, mensagem, fake ou dependência mudou.
+A busca do local antigo só encontra o histórico da spec e dos retratos do
+relatório, além do inicializador atual, que existe e só reexporta.
+`git diff --check` e a versão `--cached --check` sem saída.
+
+Fim da Fase 2: o humano decide se segue ou corta.

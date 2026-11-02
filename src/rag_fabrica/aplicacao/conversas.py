@@ -10,6 +10,7 @@ outro projeto. Os documentos indexados do projeto entram a cada pergunta
 
 from collections.abc import Sequence
 from dataclasses import replace
+from typing import Protocol
 
 from rag_fabrica.aplicacao.acesso import exigir_admin, exigir_permissao
 from rag_fabrica.aplicacao.responder import Responder
@@ -25,10 +26,10 @@ from rag_fabrica.dominio import (
     Resposta,
     Usuario,
 )
-from rag_fabrica.portas import Catalogo, Conversas, Documentos, Observador, Pseudonimizador, Relogio
+from rag_fabrica.portas import CatalogoProjetos, CatalogoRepositorios, Conversas, Documentos, Observador, Pseudonimizador, Relogio
 
 
-def _projeto(catalogo: Catalogo, projeto_id: int) -> Projeto | None:
+def _projeto(catalogo: CatalogoProjetos, projeto_id: int) -> Projeto | None:
     return next((p for p in catalogo.listar_projetos() if p.id == projeto_id), None)
 
 
@@ -45,7 +46,7 @@ def _da_pessoa(
 
 class IniciarConversa:
     def __init__(
-        self, conversas: Conversas, catalogo: Catalogo, pseudonimizador: Pseudonimizador, relogio: Relogio
+        self, conversas: Conversas, catalogo: CatalogoProjetos, pseudonimizador: Pseudonimizador, relogio: Relogio
     ):
         self._conversas = conversas
         self._catalogo = catalogo
@@ -86,7 +87,7 @@ class AbrirConversa:
     """O histórico da conversa. O de um projeto removido ainda abre; o de um que
     deixou de ser permitido, não."""
 
-    def __init__(self, conversas: Conversas, catalogo: Catalogo, pseudonimizador: Pseudonimizador):
+    def __init__(self, conversas: Conversas, catalogo: CatalogoProjetos, pseudonimizador: Pseudonimizador):
         self._conversas = conversas
         self._catalogo = catalogo
         self._pseudonimizador = pseudonimizador
@@ -96,6 +97,10 @@ class AbrirConversa:
         if projeto := _projeto(self._catalogo, conversa.projeto_id):
             exigir_permissao(projeto, usuario)
         return conversa, self._conversas.mensagens(conversa.id)
+
+
+class CatalogoDaConversa(CatalogoProjetos, CatalogoRepositorios, Protocol):
+    """Soma das portas de projetos e repositórios para resolver o escopo do chat."""
 
 
 class Perguntar:
@@ -108,7 +113,7 @@ class Perguntar:
     def __init__(
         self,
         conversas: Conversas,
-        catalogo: Catalogo,
+        catalogo: CatalogoDaConversa,
         responder: Responder,
         pseudonimizador: Pseudonimizador,
         relogio: Relogio,

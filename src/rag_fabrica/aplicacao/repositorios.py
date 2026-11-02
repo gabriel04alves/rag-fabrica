@@ -18,11 +18,11 @@ from rag_fabrica.dominio import (
     TipoJob,
     Usuario,
 )
-from rag_fabrica.portas import Catalogo, Fila, Relogio
+from rag_fabrica.portas import CatalogoRepositorios, Fila, Relogio
 
 
 def conferir_livre(
-    catalogo: Catalogo, fila: Fila, repositorio: Repositorio, pausa_bloqueia: bool = True
+    catalogo: CatalogoRepositorios, fila: Fila, repositorio: Repositorio, pausa_bloqueia: bool = True
 ) -> None:
     """Levanta `RepositorioPausado` ou `RepositorioOcupado` se o pedido não pode entrar."""
     if pausa_bloqueia and repositorio in catalogo.pausados():
@@ -37,7 +37,7 @@ def conferir_livre(
 class EstadoDosRepositorios:
     """Todo repositório no índice, pausado ou com job, com o último job de cada um."""
 
-    def __init__(self, catalogo: Catalogo, fila: Fila):
+    def __init__(self, catalogo: CatalogoRepositorios, fila: Fila):
         self._catalogo = catalogo
         self._fila = fila
 
@@ -70,7 +70,7 @@ class _SolicitarAcao:
     _parametros: dict[str, Any] = {}
     _pausa_bloqueia = True
 
-    def __init__(self, catalogo: Catalogo, fila: Fila, relogio: Relogio):
+    def __init__(self, catalogo: CatalogoRepositorios, fila: Fila, relogio: Relogio):
         self._catalogo = catalogo
         self._fila = fila
         self._relogio = relogio
@@ -108,7 +108,7 @@ class SolicitarRemocao(_SolicitarAcao):
 
 
 class PausarRepositorio:
-    def __init__(self, catalogo: Catalogo):
+    def __init__(self, catalogo: CatalogoRepositorios):
         self._catalogo = catalogo
 
     def __call__(self, usuario: Usuario, repositorio: Repositorio, pausado: bool) -> None:

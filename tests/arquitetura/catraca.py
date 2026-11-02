@@ -4,7 +4,6 @@ EXCECOES = {
     "modulos": {
         "adaptadores/sqlite/__init__.py": (1211, "Dividir por agregado na tarefa 6."),
         "composicao.py": (655, "Dividir configuração e montagens na tarefa 16."),
-        "portas/__init__.py": (608, "Separar portas por área na tarefa 5."),
         "aplicacao/ativos.py": (412, "Separar a camada prata na tarefa 14."),
         "app/tabelas.py": (401, "Separar formatters na tarefa 17."),
     },
@@ -24,11 +23,9 @@ EXCECOES = {
         "aplicacao": (29, "Mover para contextos na tarefa 9; sem contar __init__."),
     },
     "init": {
-        "portas/__init__.py": "Definições serão extraídas na tarefa 5.",
         "adaptadores/sqlite/__init__.py": "Implementações serão extraídas na tarefa 6.",
     },
     "all": {
-        "portas/__init__.py": "Mistura definições e imports; tarefa 5.",
         "adaptadores/sqlite/__init__.py": "Ainda contém implementações; tarefa 6.",
     },
     "privados": {

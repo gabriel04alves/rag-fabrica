@@ -15,11 +15,11 @@ from rag_fabrica.dominio import (
     Visibilidade,
     normalizar_email,
 )
-from rag_fabrica.portas import Catalogo, Relogio, Usuarios
+from rag_fabrica.portas import CatalogoProjetos, CatalogoRepositorios, Relogio, Usuarios
 
 
 class CriarProjeto:
-    def __init__(self, catalogo: Catalogo, relogio: Relogio):
+    def __init__(self, catalogo: CatalogoProjetos, relogio: Relogio):
         self._catalogo = catalogo
         self._relogio = relogio
 
@@ -32,7 +32,7 @@ class CriarProjeto:
 
 
 class AssociarRepositorios:
-    def __init__(self, catalogo: Catalogo):
+    def __init__(self, catalogo: CatalogoProjetos):
         self._catalogo = catalogo
 
     def __call__(
@@ -43,7 +43,7 @@ class AssociarRepositorios:
 
 
 class RenomearProjeto:
-    def __init__(self, catalogo: Catalogo):
+    def __init__(self, catalogo: CatalogoProjetos):
         self._catalogo = catalogo
 
     def __call__(self, usuario: Usuario, projeto_id: int, nome: str) -> None:
@@ -58,7 +58,7 @@ class RemoverProjeto:
     """Desfaz o projeto e suas associações. Não recebe o índice: as collections
     e o estado de ingestão dos repositórios ficam intactos."""
 
-    def __init__(self, catalogo: Catalogo):
+    def __init__(self, catalogo: CatalogoProjetos):
         self._catalogo = catalogo
 
     def __call__(self, usuario: Usuario, projeto_id: int) -> None:
@@ -72,7 +72,7 @@ class DefinirAcessoProjeto:
     Os membros são e-mails de `usuarios`; num projeto aberto, ficam guardados.
     """
 
-    def __init__(self, catalogo: Catalogo, usuarios: Usuarios):
+    def __init__(self, catalogo: CatalogoProjetos, usuarios: Usuarios):
         self._catalogo = catalogo
         self._usuarios = usuarios
 
@@ -91,7 +91,7 @@ class DefinirAcessoProjeto:
 class ListarProjetos:
     """Os projetos que o usuário vê: os abertos e os restritos dele; o admin vê todos."""
 
-    def __init__(self, catalogo: Catalogo):
+    def __init__(self, catalogo: CatalogoProjetos):
         self._catalogo = catalogo
 
     def __call__(self, usuario: Usuario) -> list[Projeto]:
@@ -101,7 +101,7 @@ class ListarProjetos:
 class EscopoDoProjeto:
     """Os repositórios do projeto que já estão no índice: a entrada do `responder`."""
 
-    def __init__(self, catalogo: Catalogo):
+    def __init__(self, catalogo: CatalogoRepositorios):
         self._catalogo = catalogo
 
     def __call__(self, usuario: Usuario, projeto: Projeto) -> list[RepositorioIndexado]:

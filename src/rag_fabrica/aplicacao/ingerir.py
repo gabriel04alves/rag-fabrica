@@ -36,7 +36,7 @@ from rag_fabrica.dominio import (
     diferenca_do_indice,
 )
 from rag_fabrica.portas import (
-    Catalogo,
+    CatalogoRepositorios,
     Coletor,
     Embedder,
     Historico,
@@ -95,7 +95,7 @@ class Ingerir:
         coletor: Coletor,
         embedder: Embedder,
         indice: IndiceVetorial,
-        catalogo: Catalogo,
+        catalogo: CatalogoRepositorios,
         relogio: Relogio,
         *,
         historico: Historico,

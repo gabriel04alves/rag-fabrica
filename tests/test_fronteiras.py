@@ -96,7 +96,7 @@ def test_interface_nao_chama_o_responder_dos_servicos():
 def test_so_o_worker_escreve_o_progresso_do_job():
     """SPEC-029: fora da porta e do adaptador, só a execução do worker grava o progresso."""
     pacote = RAIZ / "src" / "rag_fabrica"
-    definem = {pacote / "portas" / "__init__.py", pacote / "adaptadores" / "sqlite" / "__init__.py"}
+    definem = {pacote / "portas" / "fila.py", pacote / "adaptadores" / "sqlite" / "__init__.py"}
     chamam = {
         caminho.relative_to(pacote).as_posix()
         for caminho in pacote.rglob("*.py")
@@ -108,7 +108,7 @@ def test_so_o_worker_escreve_o_progresso_do_job():
 def test_so_o_worker_grava_documento_no_indice():
     """SPEC-016: fora da porta, dos adaptadores e do fake, só a indexação do worker grava documento."""
     pacote = RAIZ / "src" / "rag_fabrica"
-    definem = {pacote / "portas" / "__init__.py", pacote / "adaptadores" / "chroma.py"}
+    definem = {pacote / "portas" / "indice.py", pacote / "adaptadores" / "chroma.py"}
     chamam = {
         caminho.relative_to(pacote).as_posix()
         for caminho in pacote.rglob("*.py")

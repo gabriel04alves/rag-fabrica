@@ -8,11 +8,11 @@ erro fica no job. A camada bruta fica no disco.
 from typing import Any
 
 from rag_fabrica.dominio import Repositorio
-from rag_fabrica.portas import Catalogo, IndiceVetorial
+from rag_fabrica.portas import CatalogoRepositorios, IndiceVetorial
 
 
 class RemoverRepositorio:
-    def __init__(self, indice: IndiceVetorial, catalogo: Catalogo):
+    def __init__(self, indice: IndiceVetorial, catalogo: CatalogoRepositorios):
         self._indice = indice
         self._catalogo = catalogo
 

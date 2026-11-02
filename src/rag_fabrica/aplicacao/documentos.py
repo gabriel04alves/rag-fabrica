@@ -27,7 +27,7 @@ from rag_fabrica.dominio import (
     TipoJob,
     Usuario,
 )
-from rag_fabrica.portas import ArmazemDocumentos, Catalogo, Documentos, Fila, Relogio
+from rag_fabrica.portas import ArmazemDocumentos, CatalogoProjetos, Documentos, Fila, Relogio
 
 TAMANHO_MAXIMO = 20 * 1024 * 1024
 FORMATOS_ACEITOS = "PDF com camada de texto, DOCX ou Markdown"
@@ -86,7 +86,7 @@ def _exigir_documento(documentos: Documentos, documento_id: int) -> Documento:
     return documento
 
 
-def _exigir_projeto(catalogo: Catalogo, projeto_id: int) -> None:
+def _exigir_projeto(catalogo: CatalogoProjetos, projeto_id: int) -> None:
     if not any(p.id == projeto_id for p in catalogo.listar_projetos()):
         raise ValueError(f"Projeto {projeto_id} não existe")
 
@@ -142,7 +142,7 @@ class EstadoDocumento:
 
 class EnviarDocumento:
     def __init__(
-        self, documentos: Documentos, armazem: ArmazemDocumentos, fila: Fila, catalogo: Catalogo, relogio: Relogio
+        self, documentos: Documentos, armazem: ArmazemDocumentos, fila: Fila, catalogo: CatalogoProjetos, relogio: Relogio
     ):
         self._documentos = documentos
         self._armazem = armazem
@@ -183,7 +183,7 @@ class EnviarDocumento:
 class VincularDocumento:
     """Vincula vários documentos já enviados a um projeto; todos existem, ou nenhum entra."""
 
-    def __init__(self, documentos: Documentos, catalogo: Catalogo):
+    def __init__(self, documentos: Documentos, catalogo: CatalogoProjetos):
         self._documentos = documentos
         self._catalogo = catalogo
 
@@ -310,7 +310,7 @@ class AbrirDocumento:
     projeto permitido não existe: a recusa não revela que ele está lá.
     """
 
-    def __init__(self, documentos: Documentos, armazem: ArmazemDocumentos, catalogo: Catalogo):
+    def __init__(self, documentos: Documentos, armazem: ArmazemDocumentos, catalogo: CatalogoProjetos):
         self._documentos = documentos
         self._armazem = armazem
         self._catalogo = catalogo

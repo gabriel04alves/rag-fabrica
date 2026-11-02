@@ -21,7 +21,7 @@ from rag_fabrica.dominio import (
     TipoJob,
     Usuario,
 )
-from rag_fabrica.portas import Agenda, Catalogo, Fila, Relogio
+from rag_fabrica.portas import Agenda, CatalogoRepositorios, Fila, Relogio
 
 
 @dataclass(frozen=True)
@@ -32,7 +32,7 @@ class Enfileirados:
     pulados: list[Repositorio]
 
 
-def _enfileirar_todos(catalogo: Catalogo, fila: Fila, relogio: Relogio, solicitante: str) -> Enfileirados:
+def _enfileirar_todos(catalogo: CatalogoRepositorios, fila: Fila, relogio: Relogio, solicitante: str) -> Enfileirados:
     jobs, pulados = [], []
     for indexado in catalogo.listar_repositorios():
         repositorio = indexado.repositorio
@@ -90,7 +90,7 @@ class ConfigurarAgenda:
 class SincronizarAgora:
     """Um job por repositório indexado, na hora (admin)."""
 
-    def __init__(self, catalogo: Catalogo, fila: Fila, relogio: Relogio):
+    def __init__(self, catalogo: CatalogoRepositorios, fila: Fila, relogio: Relogio):
         self._catalogo = catalogo
         self._fila = fila
         self._relogio = relogio
@@ -103,7 +103,7 @@ class SincronizarAgora:
 class AgendarSincronizacao:
     """O worker chama a cada volta do laço: se a agenda venceu, enfileira os jobs."""
 
-    def __init__(self, agenda: Agenda, catalogo: Catalogo, fila: Fila, relogio: Relogio):
+    def __init__(self, agenda: Agenda, catalogo: CatalogoRepositorios, fila: Fila, relogio: Relogio):
         self._agenda = agenda
         self._catalogo = catalogo
         self._fila = fila

@@ -11,7 +11,7 @@ from statistics import median
 
 from rag_fabrica.aplicacao.acesso import exigir_admin
 from rag_fabrica.dominio import ClasseAtivo, ConsultaRegistrada, Painel, Usuario, Voto
-from rag_fabrica.portas import Catalogo, Relogio
+from rag_fabrica.portas import RegistroConsultas, Relogio
 
 SEM_PROJETO = "Sem projeto"
 
@@ -20,7 +20,7 @@ class PainelDeUso:
     """O dia é o do fuso da Fábrica: o banco grava em UTC, e uma pergunta às 22 h
     cairia no dia seguinte."""
 
-    def __init__(self, catalogo: Catalogo, relogio: Relogio, fuso: tzinfo):
+    def __init__(self, catalogo: RegistroConsultas, relogio: Relogio, fuso: tzinfo):
         self._catalogo = catalogo
         self._relogio = relogio
         self._fuso = fuso

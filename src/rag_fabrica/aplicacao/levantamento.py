@@ -21,7 +21,7 @@ from rag_fabrica.dominio import (
     atividade_por_periodo,
     semestre,
 )
-from rag_fabrica.portas import Catalogo, Coletor, Historico, Organizacao, Relogio
+from rag_fabrica.portas import CatalogoInventario, Coletor, Historico, Organizacao, Relogio
 
 # Issues e PRs com 3 comentários ou mais são os candidatos a guardar um porquê.
 MINIMO_COMENTARIOS = 3
@@ -35,7 +35,7 @@ class LevantarInventario:
         organizacao: Organizacao,
         coletor: Coletor,
         historico: Historico,
-        catalogo: Catalogo,
+        catalogo: CatalogoInventario,
         relogio: Relogio,
     ):
         self._organizacao = organizacao

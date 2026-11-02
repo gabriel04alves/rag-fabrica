@@ -63,7 +63,7 @@ from rag_fabrica.dominio.resposta.depuracao import TipoEvento
 from rag_fabrica.dominio.resposta.ramos import RamoReconhecido, SituacaoRamo, sem_ramo_no_texto
 from rag_fabrica.portas import (
     CadeiaModelos,
-    Catalogo,
+    RegistroConsultas,
     Embedder,
     Gerador,
     IndiceVetorial,
@@ -90,7 +90,7 @@ class Responder:
         embedder: Embedder,
         indice: IndiceVetorial,
         gerador: Gerador,
-        catalogo: Catalogo,
+        catalogo: RegistroConsultas,
         relogio: Relogio,
         perfis: Perfis,
         pseudonimizador: Pseudonimizador,

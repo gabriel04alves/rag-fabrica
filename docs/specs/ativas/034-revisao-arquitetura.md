@@ -70,7 +70,7 @@ Agrupados pela fase que os fecha.
 
 **Fase 2, portas**
 
-- [ ] As portas (`portas/__init__.py`, 608) ficam em módulos por área. O `Catalogo` passa a ser a soma de quatro portas estreitas, e cada caso de uso anota a porta mais estreita que usa. `from rag_fabrica.portas import X` continua valendo.
+- [x] As portas (`portas/__init__.py`, 608) ficam em módulos por área. O `Catalogo` passa a ser a soma de quatro portas estreitas, e cada caso de uso anota a porta mais estreita que usa. `from rag_fabrica.portas import X` continua valendo.
 
 **Fase 3, adaptadores**
 
@@ -587,7 +587,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 **Fase 2, portas**
 
-- [ ] 5. `portas/` em módulos por área; `Catalogo` como soma de quatro portas estreitas; casos de uso anotados com a porta mais estreita
+- [x] 5. `portas/` em módulos por área; `Catalogo` como soma de quatro portas estreitas; casos de uso anotados com a porta mais estreita
 
 **Fase 3, adaptadores**
 
@@ -872,3 +872,167 @@ o exemplo de N3 em AGENTS.md acompanham a árvore atual. `git diff --check`
 sem saída. Nenhum teste pediu mudança fora da lista permitida.
 
 **Fim da Fase 1: o humano decide se segue ou corta.** Tarefa 5 não iniciada.
+
+
+### Tarefa 5 — portas e fechamento da Fase 2 (2026-11-01)
+
+- `portas/` dividido nos 11 módulos da árvore aprovada. Movimento inicial
+  com `git mv`, seguido de extração mecânica; `__init__.py` só reexporta.
+- `Catalogo` soma `CatalogoRepositorios`, `CatalogoInventario`,
+  `CatalogoProjetos` e `RegistroConsultas`, preservando os 15 métodos.
+- Imports e anotações ajustados por script em 15 módulos da aplicação;
+  `EscopoDoProjeto` só usa repositórios. `Perguntar` precisa de projetos e
+  repositórios: `CatalogoDaConversa`, declarado no consumidor, soma essas
+  duas portas conforme R11. Não muda parâmetro, construtor nem fake.
+- API: as 26 definições anteriores continuam importáveis pela raiz.
+  `CadeiaModelos`, `ProvedorIndisponivel` e `Feedbacks` também entram no
+  `__all__`, para a coerência das reexportações exigida pela R9.
+- Três exceções retiradas de `portas/__init__.py`: `modulos`, `init`, `all`.
+  Nenhuma exceção adicionada, nenhum contrato novo ou teste novo.
+- READMEs de portas e aplicação, linha de portas na visão geral, memória e
+  retrato depois da Fase 2 atualizados. Sem desvio de escopo ou pendência nova.
+
+Verificação inicial, na branch correta, árvore limpa e tarefas 1 a 4 conferidas:
+
+```text
+uv run pytest -q
+1512 passed, 4 deselected, 5 warnings in 80.54s (0:01:20)
+uv run lint-imports
+Analyzed 163 files, 634 dependencies.
+Contracts: 14 kept, 0 broken.
+```
+
+Verificação depois:
+
+```text
+uv run pytest tests/arquitetura tests/test_fronteiras.py tests/test_portas.py -q
+69 passed in 6.07s
+uv run pytest tests/arquitetura -v
+14 passed in 1.51s
+uv run pytest -q
+1512 passed, 4 deselected, 5 warnings in 80.16s (0:01:20)
+uv run lint-imports
+Analyzed 174 files, 676 dependencies.
+Contracts: 14 kept, 0 broken.
+uv run python scripts/medir_arquitetura.py
+Total: 15134 linhas em 131 módulos; 242 classes; 790 funções e métodos.
+Grafo: 131 módulos, 396 imports internos diretos; 0 componentes cíclicas.
+```
+
+Saída integral da medição no relatório. O aviso de `VIRTUAL_ENV` herdado foi
+emitido pelo uv; ele usou a `.venv` do projeto. Os cinco avisos do pytest são
+as depreciações já conhecidas do Chroma, também presentes antes da mudança.
+
+Auditoria do AST: 24 classes extraídas intactas, 15 métodos do catálogo
+idênticos e aplicação idêntica ao retirar apenas imports, anotações dos
+argumentos e a declaração do protocolo composto. `get_type_hints` resolveu
+29 classes e 134 métodos/propriedades das portas. Fakes e adaptador mantêm
+conformidade com `Catalogo`. Nenhum hash, prompt, SQL, GraphQL, mensagem ou
+dependência mudou.
+
+`git diff -M HEAD -- tests/` lido linha a linha: apenas os dois caminhos de
+definição previstos na tabela da tarefa 5 (`portas/fila.py` e
+`portas/indice.py`), além da retirada das três exceções. Conteúdo do teste
+conferido como idêntico após normalizar somente esses dois caminhos.
+`git diff --check` e `git diff --cached --check` sem saída. Após stage,
+`git diff --stat` e `git diff -M -- tests/` sem saída; o diff completo foi
+conferido também com `--cached` e contra `HEAD`.
+
+Busca do local antigo em src, testes e documentos vivos: só o histórico da
+spec e dos retratos do relatório; o inicializador continua existindo como
+API, sem definições. Busca de `Catalogo` amplo na aplicação sem ocorrências.
+
+**Fim da Fase 2: o humano decide se segue ou corta.** Tarefa 6 não iniciada.
+
+
+Saída real de `git diff --stat HEAD`, antes de acrescentar este bloco:
+
+```text
+ docs/arquitetura/revisao-2026.md             | 371 ++++++++++++++++
+ docs/arquitetura/visao-geral.md              |   2 +-
+ docs/memoria/estado.md                       |  14 +
+ docs/specs/ativas/034-revisao-arquitetura.md |  75 +++-
+ src/rag_fabrica/aplicacao/README.md          |   2 +-
+ src/rag_fabrica/aplicacao/catalogo.py        |   4 +-
+ src/rag_fabrica/aplicacao/conversas.py       |  15 +-
+ src/rag_fabrica/aplicacao/documentos.py      |  10 +-
+ src/rag_fabrica/aplicacao/execucao.py        |   4 +-
+ src/rag_fabrica/aplicacao/ingerir.py         |   4 +-
+ src/rag_fabrica/aplicacao/inventario.py      |   8 +-
+ src/rag_fabrica/aplicacao/jobs.py            |   4 +-
+ src/rag_fabrica/aplicacao/levantamento.py    |   4 +-
+ src/rag_fabrica/aplicacao/painel.py          |   4 +-
+ src/rag_fabrica/aplicacao/projetos.py        |  16 +-
+ src/rag_fabrica/aplicacao/reindexacao.py     |   4 +-
+ src/rag_fabrica/aplicacao/remocao.py         |   4 +-
+ src/rag_fabrica/aplicacao/repositorios.py    |  10 +-
+ src/rag_fabrica/aplicacao/responder.py       |   4 +-
+ src/rag_fabrica/aplicacao/sincronizacao.py   |   8 +-
+ src/rag_fabrica/portas/README.md             |  31 +-
+ src/rag_fabrica/portas/__init__.py           | 623 ++-------------------------
+ src/rag_fabrica/portas/agenda.py             |  23 +
+ src/rag_fabrica/portas/catalogo.py           |  97 +++++
+ src/rag_fabrica/portas/coleta.py             |  70 +++
+ src/rag_fabrica/portas/conversas.py          |  58 +++
+ src/rag_fabrica/portas/documentos.py         |  98 +++++
+ src/rag_fabrica/portas/fila.py               |  57 +++
+ src/rag_fabrica/portas/geracao.py            |  82 ++++
+ src/rag_fabrica/portas/indice.py             | 111 +++++
+ src/rag_fabrica/portas/perfis.py             |  30 ++
+ src/rag_fabrica/portas/relogio.py            |  13 +
+ src/rag_fabrica/portas/usuarios.py           |  33 ++
+ tests/arquitetura/catraca.py                 |   3 -
+ tests/test_fronteiras.py                     |   4 +-
+ 35 files changed, 1252 insertions(+), 648 deletions(-)
+```
+
+Saída real de `git diff --cached -M -- tests/`:
+
+```diff
+diff --git a/tests/arquitetura/catraca.py b/tests/arquitetura/catraca.py
+index 61971f5..16990f9 100644
+--- a/tests/arquitetura/catraca.py
++++ b/tests/arquitetura/catraca.py
+@@ -4,7 +4,6 @@ EXCECOES = {
+     "modulos": {
+         "adaptadores/sqlite/__init__.py": (1211, "Dividir por agregado na tarefa 6."),
+         "composicao.py": (655, "Dividir configuração e montagens na tarefa 16."),
+-        "portas/__init__.py": (608, "Separar portas por área na tarefa 5."),
+         "aplicacao/ativos.py": (412, "Separar a camada prata na tarefa 14."),
+         "app/tabelas.py": (401, "Separar formatters na tarefa 17."),
+     },
+@@ -24,11 +23,9 @@ EXCECOES = {
+         "aplicacao": (29, "Mover para contextos na tarefa 9; sem contar __init__."),
+     },
+     "init": {
+-        "portas/__init__.py": "Definições serão extraídas na tarefa 5.",
+         "adaptadores/sqlite/__init__.py": "Implementações serão extraídas na tarefa 6.",
+     },
+     "all": {
+-        "portas/__init__.py": "Mistura definições e imports; tarefa 5.",
+         "adaptadores/sqlite/__init__.py": "Ainda contém implementações; tarefa 6.",
+     },
+     "privados": {
+diff --git a/tests/test_fronteiras.py b/tests/test_fronteiras.py
+index 9ac1293..162c539 100644
+--- a/tests/test_fronteiras.py
++++ b/tests/test_fronteiras.py
+@@ -96,7 +96,7 @@ def test_interface_nao_chama_o_responder_dos_servicos():
+ def test_so_o_worker_escreve_o_progresso_do_job():
+     """SPEC-029: fora da porta e do adaptador, só a execução do worker grava o progresso."""
+     pacote = RAIZ / "src" / "rag_fabrica"
+-    definem = {pacote / "portas" / "__init__.py", pacote / "adaptadores" / "sqlite" / "__init__.py"}
++    definem = {pacote / "portas" / "fila.py", pacote / "adaptadores" / "sqlite" / "__init__.py"}
+     chamam = {
+         caminho.relative_to(pacote).as_posix()
+         for caminho in pacote.rglob("*.py")
+@@ -108,7 +108,7 @@ def test_so_o_worker_escreve_o_progresso_do_job():
+ def test_so_o_worker_grava_documento_no_indice():
+     """SPEC-016: fora da porta, dos adaptadores e do fake, só a indexação do worker grava documento."""
+     pacote = RAIZ / "src" / "rag_fabrica"
+-    definem = {pacote / "portas" / "__init__.py", pacote / "adaptadores" / "chroma.py"}
++    definem = {pacote / "portas" / "indice.py", pacote / "adaptadores" / "chroma.py"}
+     chamam = {
+         caminho.relative_to(pacote).as_posix()
+         for caminho in pacote.rglob("*.py")
+```

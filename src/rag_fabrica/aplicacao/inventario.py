@@ -5,7 +5,7 @@ import io
 
 from rag_fabrica.aplicacao.acesso import exigir_admin
 from rag_fabrica.dominio import Atividade, LinhaInventario, Usuario
-from rag_fabrica.portas import Catalogo
+from rag_fabrica.portas import CatalogoInventario
 
 COLUNAS_FIXAS = [
     "repositorio",
@@ -28,7 +28,7 @@ COLUNAS_FIXAS = [
 
 
 class ListarInventario:
-    def __init__(self, catalogo: Catalogo):
+    def __init__(self, catalogo: CatalogoInventario):
         self._catalogo = catalogo
 
     def __call__(self, usuario: Usuario) -> list[LinhaInventario]:
@@ -39,7 +39,7 @@ class ListarInventario:
 class ExportarInventarioCsv:
     """Uma linha por repositório. Contribuidores só como contagem, sem nomes nem e-mails (RNF04)."""
 
-    def __init__(self, catalogo: Catalogo):
+    def __init__(self, catalogo: CatalogoInventario):
         self._catalogo = catalogo
 
     def __call__(self, usuario: Usuario) -> str:
@@ -65,7 +65,7 @@ class ExportarInventarioCsv:
 class ExportarRamosCsv:
     """Uma linha por ramo, com a ponta: refaz as contagens de todos os ramos (RNF03)."""
 
-    def __init__(self, catalogo: Catalogo):
+    def __init__(self, catalogo: CatalogoInventario):
         self._catalogo = catalogo
 
     def __call__(self, usuario: Usuario) -> str:

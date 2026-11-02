@@ -20,7 +20,7 @@ from rag_fabrica.dominio import (
     StatusJob,
     TipoJob,
 )
-from rag_fabrica.portas import Catalogo, Fila, Relogio
+from rag_fabrica.portas import CatalogoRepositorios, Fila, Relogio
 
 
 class ExecutarProximoJob:
@@ -30,7 +30,7 @@ class ExecutarProximoJob:
         relogio: Relogio,
         levantar: Callable[[str], dict[str, Any]],
         ingerir: Callable[[Repositorio, bool, Callable[[ProgressoIngestao], None]], ResultadoIngestao],
-        catalogo: Catalogo,
+        catalogo: CatalogoRepositorios,
         remover: Callable[[Repositorio], dict[str, Any]],
         *,
         indexar_documento: Callable[[int], dict[str, Any]] | None = None,

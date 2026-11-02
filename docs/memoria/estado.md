@@ -4,6 +4,20 @@
 
 ## Agora
 
+
+- **SPEC-034, tarefa 5 concluída (2026-11-01), fim da Fase 2:** portas
+  divididas nos 11 módulos previstos, com API raiz reexportada e `Catalogo`
+  como soma de repositórios, inventário, projetos e consultas. Casos de uso
+  anotados pelo agregado; `Perguntar` usa `CatalogoDaConversa`, soma apenas
+  de projetos e repositórios no consumidor. Construtores e fakes preservados.
+  Três exceções de `portas/__init__.py` retiradas (`modulos`, `init`, `all`).
+  Verificação: 1512 passed, 4 deselected, 5 warnings in 80.16s (0:01:20);
+  14 guardas de arquitetura e 14 contratos mantidos; 69 testes dirigidos.
+  Testes existentes só mudam dois caminhos de definição em `test_fronteiras.py`.
+  READMEs, visão geral e retrato depois da fase atualizados. Sem mudança de
+  comportamento, hash ou dependência; nenhuma pendência nova. Próximo passo:
+  o humano decide se segue ou corta; tarefa 6 não iniciada.
+
 - **SPEC-034, tarefas 3 e 4 concluídas (2026-11-01), fim da Fase 1:**
   domínio nos seis contextos, entidades, gestão e perfil divididos e agentes
   em seis módulos. `gestao/situacao.py` foi escolhido por Gabriel para
