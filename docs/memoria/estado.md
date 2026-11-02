@@ -1,8 +1,18 @@
 # Estado do projeto
 
-**Atualizado em:** 2026-11-01
+**Atualizado em:** 2026-11-02
 
 ## Agora
+
+- **SPEC-034, ajustes do `/revisar` concluídos (2026-11-02), tarefas 21 e 22:** a revisão
+  acadêmica (commit `6b88ced`) abriu duas pendências: os números da arquitetura no Cap. 4 e a
+  SPEC-034 antes da rodada no roadmap e na skill, esta para o próximo `/roadmap`. Também pediu
+  dois ajustes. Tarefa 21: o [ADR-0032](../adr/0032-contextos-e-regras-de-projeto.md), Proposto,
+  registra os seis contextos e as regras R1 a R17 com a catraca; está no índice e em
+  `pendencias.md`. Tarefa 22: `duracao` foi para `formatters/jobs.py`, `faixa_de_data` e
+  `_sem_acento` para `formatters/conversas.py`, e `app/utils.py` saiu. A catraca ficou vazia.
+  Verificação: 1526 passed, 4 deselected, 5 warnings; 16 contratos; 15 guardas. Próximo passo:
+  `/verificar` e `/revisar` de novo.
 
 - **SPEC-034, tarefas 18 a 20 concluídas (2026-11-01), fim da Fase 7 e de todas as tarefas:**
   os testes de domínio e de aplicação foram para `tests/dominio/<contexto>/` e
@@ -204,7 +214,7 @@
 
 ## Próximo passo
 
-`/verificar` da SPEC-034 (todas as tarefas estão feitas), com o passo manual pelo Compose, e depois `/revisar`. O humano decide as três exceções da R17 em `app/utils.py`. Depois do merge, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
+`/verificar` da SPEC-034 (tarefas 21 e 22, dos ajustes do `/revisar`) e depois `/revisar` de novo. O passo manual pelo Compose já passou e não depende das tarefas novas. A tarefa 22 só mexe em funções de texto da interface; um olhar rápido na página Repositórios e na barra lateral do chat basta. Depois do merge, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). O próximo `/roadmap` resolve a pendência "SPEC-034 antes da rodada". Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
 
 ## Prazos conhecidos
 
