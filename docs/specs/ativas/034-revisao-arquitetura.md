@@ -116,7 +116,7 @@ Agrupados pela fase que os fecha.
   - o lugar do arquivo de teste.
 
   Nenhuma asserção de comportamento muda. Os testes novos são só os de `tests/arquitetura/` e os dos contratos novos. O `/verificar` lê o diff de `tests/` linha a linha.
-- [x] Cada tarefa atualiza, no mesmo commit, os documentos que citam o que ela mexe (tabela "Documentação por tarefa"). No fim:
+- [ ] Cada tarefa atualiza, no mesmo commit, os documentos que citam o que ela mexe (tabela "Documentação por tarefa"). No fim:
   - `visao-geral.md` traz o mapa dos contextos e as regras;
   - um `grep` dos caminhos antigos não acha nada nos documentos vivos (`visao-geral.md`, `rag-agentico.md`, `modelos.md`, `interface.md`, READMEs dos pacotes, `AGENTS.md` e `references/arquitetura.md` da skill).
 - [x] Passo manual: o app e o `rag-worker` sobem pelo Compose e respondem uma pergunta com fonte clicável, com `MODO_MULTIAGENTE` ligado e desligado.
@@ -627,39 +627,34 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 ## Verificação
 
-**2026-11-02, commit `1fb5ea5`.** Todos os critérios passaram.
+**2026-11-02, commit `5d03c50`** (depois das tarefas 21 e 22, dos ajustes do `/revisar`). **Um critério falhou:** a documentação.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
-| Relatório `revisao-2026.md` com convenção, regras, antes e depois e decisão de cada ponto | Leitura do relatório; `scripts/medir_arquitetura.py` rodado de novo e comparado com a tabela "Antes e depois" (16.142 linhas, 202 módulos, 248 classes, 827 funções, maior módulo 369, nenhum acima do teto, nenhuma pasta acima de 12, zero ciclos) | Passou |
-| `tests/arquitetura/` confere R5 a R15, catraca que falha com exceção sobrando, só exceções permanentes justificadas | `uv run pytest tests/arquitetura -q` (15 passed); `catraca.conferir` exige igualdade; a catraca só tem as três funções de `app/utils.py` (R17), justificadas no relatório | Passou (a decisão sobre as três exceções da R17 continua aberta com o humano) |
-| Domínio, portas, adaptadores e aplicação (Fases 1 a 4) | Já marcados; reconferidos pela suíte, pelos contratos e pela medida | Passou |
-| Composição em pacote, `montar_app` por área, nomes preservados | `composicao/` tem `settings`, `login`, `factories`, `servicos_app`, `servicos_worker`; `__init__` reexporta os nomes que `app/` e `cli/` usam; `montar_app` chama `_projetos`, `_ingestao`, `_perfil`, `_chat`, `_contas`, `_documentos` | Passou |
-| Interface em `components/`, `formatters/` (sem Streamlit) e `utils.py`; `painel_ingestao` em funções | Árvore de `app/`; `grep` de `streamlit` em `formatters/` sem resultado; `interface.py` e `tabelas.py` não existem; `painel_ingestao` com 15 linhas e auxiliares | Passou |
-| Cinco contratos novos com teste de quebra | `lint-imports` (16 kept) e os testes de quebra em `tests/test_fronteiras.py` (independência, proteção, portas, irmãos, ordem do domínio e da aplicação, entradas, multiagente) | Passou |
-| Testes nas pastas dos contextos | `tests/dominio/<contexto>/` e `tests/aplicacao/<contexto>/` com os seis contextos; só `__init__.py` e `test_segredos.py` na raiz da aplicação | Passou |
-| Dependências | `pandas>=3.0.6` e `altair>=6.3.0` no `pyproject.toml`; `uv sync --locked` sem erro; import de `chromadb`, `google.genai`, `pypdf`, `dotenv`, `sentence_transformers`, `torch`, `torchvision`, `streamlit`, `authlib`, `pandas`, `altair` | Passou |
-| `pytest` e `lint-imports` no fim de cada tarefa | Worktree separada, um checkout por commit de tarefa (20 commits, `1093905` a `c259af9`), `uv sync --locked`, `pytest -q` e `lint-imports` em cada um; HEAD rodado no repositório | Passou em todos (1484 → 1526 passed; 9 → 16 contratos, 0 broken) |
-| Diff de `tests/` só com mudanças permitidas | `git diff -M $(merge-base dev) HEAD -- tests/`, filtrando imports e lendo as 60 linhas restantes e o diff de `test_fronteiras.py` | Passou: só alvo de `monkeypatch` ou chamada (`documentos.extrator`, `github.client`, `composicao.factories.embedder/fila`, `catalogo.conectar`), módulo (`interface` → `components`, `tabelas` → `formatters`) e caminho nos testes de fronteira; nenhum teste ou asserção de comportamento removido |
-| Documentos atualizados; `visao-geral.md` com contextos e regras; `grep` dos caminhos antigos | `visao-geral.md` tem "Contextos" e "Regras de projeto (SPEC-034)"; `grep` dos 62 módulos removidos ou renomeados (com barra e com ponto) em `visao-geral.md`, `rag-agentico.md`, `modelos.md`, `interface.md`, `AGENTS.md`, `references/arquitetura.md` e os 33 READMEs de pacote | Passou: nenhuma menção |
-| Passo manual: Compose com `MODO_MULTIAGENTE` ligado e desligado | Humano subiu app e worker pelo Compose e perguntou nos dois modos | Passou (humano) |
+| Relatório `revisao-2026.md` com convenção, regras, antes e depois e decisão de cada ponto | `scripts/medir_arquitetura.py` rodado de novo: 16.146 linhas, 201 módulos, 248 classes, 827 funções; nenhum módulo acima de 400, nenhuma classe ou função acima do teto, nenhuma pasta acima de 12, nenhum ciclo. Seção "Exceções permanentes" atualizada pela tarefa 22 | Passou |
+| `tests/arquitetura/` confere R5 a R15, catraca que falha com exceção sobrando, só exceções permanentes justificadas | `uv run pytest tests/arquitetura -q` (15 passed); `catraca.py` com todas as categorias vazias, inclusive `utils` | Passou |
+| Domínio, portas, adaptadores e aplicação (Fases 1 a 4) | Suíte e contratos; `grep` sem `dominio.modelos`, sem `TYPE_CHECKING` e sem o privado `_da_pessoa` (só `acesso.conversa_da_pessoa`); em `multiagente/`, `simples` só aparece em docstring e comentário, fora do `fluxo` | Passou |
+| Composição em pacote, nomes preservados | Suíte (`tests/test_composicao.py`) e contratos | Passou |
+| Interface em `components/` e `formatters/` (sem Streamlit); `painel_ingestao` em funções | `grep` de `streamlit` em `formatters/` sem resultado; `interface.py`, `tabelas.py` e `utils.py` não existem (a tarefa 22 tirou o `utils.py`; o critério o previa, e a decisão do `/revisar` o substituiu) | Passou |
+| Cinco contratos novos com teste de quebra | `uv run lint-imports` (16 kept, 0 broken); testes de quebra em `tests/test_fronteiras.py` na suíte | Passou |
+| Testes nas pastas dos contextos | Árvore sem mudança desde a verificação anterior | Passou |
+| Dependências | `uv sync --locked` sem erro; `pandas>=3.0.6` e `altair>=6.3.0` no `pyproject.toml`; import de `chromadb`, `google.genai`, `pypdf`, `dotenv`, `sentence_transformers`, `torch`, `torchvision`, `streamlit`, `authlib`, `pandas`, `altair` | Passou |
+| `pytest` e `lint-imports` em toda a entrega; diff de `tests/` só com mudanças permitidas | Os dois passam no HEAD. `git diff fca6664 HEAD -- tests/` lido inteiro: só o import de `faixa_de_data` (`test_chat.py`) e de `duracao` (`test_duracao.py`) e as três exceções tiradas da catraca. Nenhuma asserção mudou | Passou |
+| Documentos atualizados; `grep` dos caminhos antigos nos documentos vivos | `grep` de `app/utils` e `app.utils` em `AGENTS.md`, `visao-geral.md`, `rag-agentico.md`, `modelos.md`, `interface.md`, na skill, nos READMEs dos pacotes, em `src/` e em `tests/` | **Falhou:** `docs/arquitetura/visao-geral.md:99` ainda diz "as funções genéricas em `app/utils.py` (SPEC-034)", e a tarefa 22 removeu esse arquivo |
+| Passo manual: Compose com `MODO_MULTIAGENTE` ligado e desligado | O humano subiu o app pelo Compose, perguntou nos dois modos e conferiu as faixas de data na barra lateral do chat | Passou (humano) |
 
 ```text
 uv run pytest
-1526 passed, 4 deselected, 5 warnings in 80.35s (0:01:20)
+1526 passed, 4 deselected, 5 warnings in 88.84s (0:01:28)
 
 uv run lint-imports
-Analyzed 245 files, 962 dependencies.
 Contracts: 16 kept, 0 broken.
 
 uv run pytest tests/arquitetura -q
-15 passed in 1.63s
+15 passed in 1.49s
 
-por commit de tarefa (trecho)
-1093905 | 1484 passed | Contracts: 9 kept, 0 broken.
-c95153f | 1512 passed | Contracts: 14 kept, 0 broken.
-78aefe8 | 1526 passed | Contracts: 16 kept, 0 broken.
-c259af9 | 1526 passed | Contracts: 16 kept, 0 broken.
+grep -rn "app/utils" (documentos vivos)
+docs/arquitetura/visao-geral.md:99: ... e as funções genéricas em `app/utils.py` (SPEC-034).
 ```
 
 ## Revisão acadêmica
