@@ -36,13 +36,16 @@
   `conectar`, que perdeu `_` conforme R8. Próximo passo autorizado:
   tarefas 7 e 8, para fechar a Fase 3.
 
-- **SPEC-034, tarefas 6 a 8 solicitadas (2026-11-01):** implementação
-  teve a árvore do SQLite decidida: 14 módulos previstos contra o teto
-  de 12 da guarda R15 viraram o subpacote `sqlite/catalogo/`. Decisão na spec e em `pendencias.md`. Branch correta, árvore inicialmente limpa e tarefas
-  1 a 5 commitadas. Verificação inicial: 1512 passed, 4 deselected,
-  5 warnings in 79.20s; 14 contratos mantidos. Código, testes e catraca
-  intactos; sem commit ou push. Fase 3 aberta.
-
+- **SPEC-034, auditoria das tarefas 6 a 8 (2026-11-01):** o pedido de
+  implementá-las encontrou as três já commitadas (`4a7a993`, `382bbb7`,
+  `84a1a35`) e marcadas, então nada foi refeito. Auditoria: 1512 passed,
+  4 deselected; 14 guardas e 14 contratos; árvore de `adaptadores/` igual
+  à da spec (com `sqlite/catalogo/`), um README por pacote, nenhum caminho
+  antigo fora de specs e retratos históricos, diff de `tests/` só com
+  imports, alvos de `monkeypatch`, caminhos e exceções retiradas. Única
+  inconsistência: o passo "Comece" do `/implementar` não tinha sido feito
+  (Status ainda `Aprovada`, roadmap desatualizado); corrigido em `9e22c8d`,
+  e este bullet e o "Próximo passo" estavam desatualizados.
 
 - **SPEC-034, tarefa 5 concluída (2026-11-01), fim da Fase 2:** portas
   divididas nos 11 módulos previstos, com API raiz reexportada e `Catalogo`
@@ -144,7 +147,7 @@
 
 ## Próximo passo
 
-`/implementar` da SPEC-034, a partir da Fase 0 (medida e testes de arquitetura). Depois do merge dela, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
+O humano decide se a SPEC-034 segue para a Fase 4 (tarefa 9, aplicação em contextos) ou corta no fim da Fase 3, o mínimo útil; a Fase 5 (composição) vem antes da 4 na ordem de corte. Depois do merge dela, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
 
 ## Prazos conhecidos
 

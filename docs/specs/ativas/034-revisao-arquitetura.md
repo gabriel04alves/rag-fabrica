@@ -1231,3 +1231,26 @@ Resumo real de `git diff --stat HEAD`, antes deste registro:
 Diff staged de testes idêntico ao diff já lido; `git diff --stat` e
 `git diff -M -- tests/` sem saída após stage. Evidência de push conferida
 no encerramento, sem merge ou início de outra tarefa.
+
+### Auditoria das tarefas 6 a 8 no `/implementar` (2026-11-01)
+
+O pedido de implementar as tarefas 6, 7 e 8 chegou com as três já commitadas
+e marcadas (`4a7a993`, `382bbb7`, `84a1a35`); nada foi reimplementado. A
+auditoria não achou defeito de código. Verificação na retomada:
+
+```text
+uv run pytest -q
+1512 passed, 4 deselected, 5 warnings in 76.97s (0:01:16)
+uv run pytest tests/arquitetura -q
+14 passed in 1.30s
+uv run lint-imports
+Contracts: 14 kept, 0 broken.
+```
+
+Conferidos: árvore de `adaptadores/` igual à "Estrutura esperada" (com
+`sqlite/catalogo/`), README em cada pacote, `git diff 5a79a0c..HEAD -M -- tests/`
+só com imports, alvos de `monkeypatch`, caminhos e exceções retiradas, e
+nenhum caminho antigo fora de specs e retratos históricos. Única
+inconsistência, de processo: o passo "Comece" do `/implementar` não fora
+feito. O Status passou a `Em andamento` e a linha do roadmap acompanhou
+(`9e22c8d`). O PR já estava preenchido (#53).
