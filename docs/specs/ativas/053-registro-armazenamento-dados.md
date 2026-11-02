@@ -29,7 +29,7 @@ Pedido do humano no roadmap de 2026-11-02, ao avaliar Postgres e um armazenament
 
 - [x] `docs/arquitetura/dados.md` existe, está no mapa de `docs/README.md` e recebe links de `visao-geral.md` (a seção "Camadas de dados" vira resumo), `capacidade.md` e `operacao-servidor.md`.
 - [x] Cobre cada armazenamento: clones, `<nome>.discussoes.json`, `<nome>.autores.json`, originais, versões e partes dos documentos, camada prata em memória, collections do Chroma, cada tabela do SQLite, pesos dos modelos (volume `modelos`), logs dos contêineres e `.env`.
-- [ ] Para cada armazenamento, diz:
+- [x] Para cada armazenamento, diz:
   - onde fica (caminho no volume);
   - o formato;
   - quem escreve e quem lê (app, worker, CLI de avaliação);
@@ -81,28 +81,24 @@ Entrega só de documentação: nenhum pacote, porta, adaptador, tabela, migraç�
 
 ## Verificação
 
-**2026-11-02, commit `7587613`.** Resultado: **falhou um critério** (o 3).
+**2026-11-02, commit `1c63180`.** Resultado: **todos os critérios passaram.** A rodada anterior (`7587613`) falhou no critério 3, corrigido na tarefa 7.
 
 | Critério | Como | Resultado |
 | --- | --- | --- |
 | 1. Arquivo, mapa e links | `grep -c 'dados\.md'` em `docs/README.md` (1), `visao-geral.md` (4), `capacidade.md` (1), `operacao-servidor.md` (1); "Camadas de dados" virou resumo | Passou |
-| 2. Cobre cada armazenamento | `grep -F` de cada item (clones, os dois JSON, partes, `documentos_versoes`, camada prata, collections, `/modelos`, logs, `.env`) | Passou |
-| 3. Os seis campos por armazenamento | `awk` por seção, procurando Onde, Formato, Escreve, Para quê, Refeito e Dado sensível | **Falhou:** falta "para quê" na camada prata, nos pesos do embedder e nos logs, e a tabela-resumo não tem essa coluna. O formato do índice, dos logs e do `.env` aparece só na tabela-resumo (aceitável). O SQLite tem os campos por tabela |
-| 4. O chunk | Seção "O chunk": texto, embedding, id, tabela de metadados; regra de nome com a revisão dos pesos | Passou |
-| 5. Diagrama mermaid | Bloco `mermaid` com GitHub → bruta → prata → índice → `responder` → `consultas` | Passou |
-| 6. Ciclo de vida | Tabela com sincronização, reindexação, remoção de repositório e de documento, expurgo de ramos | Passou |
+| 2. Cobre cada armazenamento | `grep -F` de cada item (clones, os dois JSON, partes, `documentos_versoes`, camada prata, collections, `/modelos`, logs, `.env`) | Passou: nenhum faltando |
+| 3. Os seis campos por armazenamento | `awk` por seção. Todas têm Onde, Escreve, Para quê, Refeito e Dado sensível; o SQLite traz os campos por tabela. O formato do índice, dos logs e do `.env` está na tabela-resumo | Passou |
+| 4. O chunk | Seção "O chunk" (texto, embedding, id, metadados) e regra de nome com a revisão dos pesos | Passou |
+| 5. Diagrama mermaid | 1 bloco `mermaid` do GitHub até `consultas` | Passou |
+| 6. Ciclo de vida | Tabela com as 5 operações | Passou |
 | 7. Conferência contra o código | Script do Plano | Passou: saída vazia |
 | 8. Vocabulário e `grep` de termos | `grep` das linhas 124 e 130 da skill em `dados.md` | Passou: 0 ocorrências |
-| 9. Só `docs/` | `git diff --name-only dev \| grep -v '^docs/' \| wc -l` | Passou: 0 |
-
-Além dos critérios (entrega só de docs):
+| 9. Só `docs/` | `git diff --name-only dev \| grep -vc '^docs/'` | Passou: 0 |
 
 ```text
-1526 passed, 4 deselected, 5 warnings in 83.77s (0:01:23)
+1526 passed, 4 deselected, 5 warnings in 80.88s (0:01:20)
 Contracts: 16 kept, 0 broken.
 ```
-
-Correção para o `/implementar`: acrescentar **Para quê** à camada prata, aos pesos do embedder e aos logs.
 
 ## Revisão acadêmica
 
