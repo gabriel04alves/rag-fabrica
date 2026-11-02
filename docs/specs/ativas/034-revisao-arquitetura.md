@@ -582,7 +582,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 **Fase 1, domínio**
 
-- [ ] 3. Domínio em contextos: `modelos.py` dividido, `Projeto` fora de `jobs.py`, progresso e estado em módulos próprios, `perfil.py` em `perfil/`, imports por script; contratos `acyclic_siblings` e ordem do domínio, com os testes de quebra; mapa dos contextos em `visao-geral.md`
+- [x] 3. Domínio em contextos: `modelos.py` dividido, `Projeto` fora de `jobs.py`, progresso e estado em módulos próprios, `perfil.py` em `perfil/`, imports por script; contratos `acyclic_siblings` e ordem do domínio, com os testes de quebra; mapa dos contextos em `visao-geral.md`
 - [ ] 4. `dominio/resposta/agentes/` em pacote: papéis, leitura, plano, veredito, etapa e marcas
 
 **Fase 2, portas**
@@ -779,3 +779,43 @@ de duas exceções em `tests/arquitetura/catraca.py`. AST dos testes de
 comportamento conferido após normalizar apenas o caminho do import.
 Busca dos módulos movidos em `src` e `tests` sem ocorrências antigas;
 `git diff --check` sem saída. Sem mudança de asserção, hash ou dependência.
+
+### Tarefa 3 — divisão
+
+- `modelos.py` dividido em oito módulos de ingestão e resposta conforme a
+  árvore; tipos `Ramo` e `Etapa` importados diretamente, sem TYPE_CHECKING.
+- `gestao/jobs.py` dividido em projetos, progresso, situação, estado e fila;
+  `perfil/parametros.py` separado do mapa em `perfil/modelos.py`.
+- `gestao/situacao.py` segue a alternativa 1 escolhida por Gabriel. Nenhum
+  construtor, texto de mensagem, regra ou hash mudou.
+- Contratos de ciclos entre irmãos nas cinco camadas e da ordem dos
+  contextos do domínio. Dois testes de quebra novos, parametrizados em
+  cinco locais de ciclo e seis violações de ordem/independência.
+- Retiradas as três exceções restantes de `dominio/modelos.py`: tamanho de
+  módulo, TYPE_CHECKING e nome ambíguo. As duas anteriores saíram no commit
+  de movimento (`178a924`, `95 files changed, 345 insertions(+), 193 deletions(-)`).
+- A tarefa 4 ainda não foi executada. O critério global da Fase 1 aguarda
+  o pacote dos agentes e a verificação do fechamento da fase.
+
+Verificação da divisão, antes do commit:
+
+```text
+uv run pytest tests/arquitetura -v
+14 passed in 1.36s
+uv run pytest tests/arquitetura tests/test_fronteiras.py -q
+41 passed in 4.82s
+uv run pytest -q
+1512 passed, 4 deselected, 5 warnings in 79.25s (0:01:19)
+uv run lint-imports
+Analyzed 157 files, 618 dependencies.
+Contracts: 14 kept, 0 broken.
+uv run python scripts/medir_arquitetura.py
+Grafo: 114 módulos, 365 imports internos diretos; 0 componentes cíclicas.
+```
+
+`git diff -M HEAD -- tests/` lido: nesta divisão só saíram três exceções da
+catraca e entraram os dois testes de quebra parametrizados; nenhum teste
+anterior mudou. AST das 162 definições e constantes originais do domínio
+idêntico e conjunto da API raiz preservado. Busca de `dominio.modelos` em
+`src` e `tests` sem ocorrências; TYPE_CHECKING ausente no domínio.
+`git diff --check` sem saída; dependências e hashes preservados.

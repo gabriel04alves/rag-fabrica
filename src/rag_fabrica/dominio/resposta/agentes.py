@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
-from rag_fabrica.dominio.modelos import TipoFonte
+from rag_fabrica.dominio.ingestao.fontes import TipoFonte
 
 
 class PapelAgente(StrEnum):

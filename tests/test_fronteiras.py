@@ -154,3 +154,30 @@ def test_interface_ou_cli_importando_porta_quebra_contrato(tmp_path):
     assert "Interface e CLIs sem portas (R4, SPEC-034) BROKEN" in resultado.stdout
     assert "rag_fabrica.app.infrator -> rag_fabrica.portas" in resultado.stdout
     assert "rag_fabrica.cli.infrator -> rag_fabrica.portas" in resultado.stdout
+
+
+@pytest.mark.parametrize("pacote", ["dominio.gestao", "portas", "aplicacao", "adaptadores", "app"])
+def test_ciclo_entre_irmaos_quebra_contrato(tmp_path, pacote):
+    """R5: o contrato alcança as camadas e seus subpacotes."""
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    pasta = tmp_path / "rag_fabrica" / Path(*pacote.split("."))
+    (pasta / "infrator_a.py").write_text(f"from rag_fabrica.{pacote} import infrator_b\n")
+    (pasta / "infrator_b.py").write_text(f"from rag_fabrica.{pacote} import infrator_a\n")
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "Módulos irmãos sem ciclos (R5, SPEC-034) BROKEN" in resultado.stdout
+
+
+@pytest.mark.parametrize("origem,destino", [
+    ("ingestao", "resposta"), ("resposta", "chat"), ("chat", "perfil"),
+    ("perfil", "contas"), ("contas", "chat"), ("contas", "gestao"),
+])
+def test_import_contrario_a_ordem_do_dominio_quebra_contrato(tmp_path, origem, destino):
+    """R16: níveis inferiores não importam superiores, nem pares independentes."""
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    (tmp_path / "rag_fabrica" / "dominio" / origem / "infrator.py").write_text(
+        f"import rag_fabrica.dominio.{destino}\n"
+    )
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "Ordem dos contextos do domínio (R16, SPEC-034) BROKEN" in resultado.stdout

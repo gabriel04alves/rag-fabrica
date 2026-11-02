@@ -5,7 +5,6 @@ EXCECOES = {
         "adaptadores/sqlite/__init__.py": (1211, "Dividir por agregado na tarefa 6."),
         "composicao.py": (655, "Dividir configuração e montagens na tarefa 16."),
         "portas/__init__.py": (608, "Separar portas por área na tarefa 5."),
-        "dominio/modelos.py": (439, "Separar entidades por contexto na tarefa 3."),
         "aplicacao/ativos.py": (412, "Separar a camada prata na tarefa 14."),
         "app/tabelas.py": (401, "Separar formatters na tarefa 17."),
     },
@@ -36,10 +35,8 @@ EXCECOES = {
         "aplicacao/feedback.py -> rag_fabrica.aplicacao.conversas._da_pessoa": "Mover para acesso na tarefa 10.",
     },
     "type_checking": {
-        "dominio/modelos.py": "Remover ciclos de tipos na tarefa 3.",
     },
     "nomes": {
-        "dominio/modelos.py": "Entidades misturadas; tarefa 3.",
         "adaptadores/modelos.py": "Renomear para provedores na tarefa 8.",
     },
 }

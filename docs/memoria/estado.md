@@ -4,14 +4,13 @@
 
 ## Agora
 
-- **SPEC-034, tarefas 3 e 4 solicitadas (2026-11-01):** conferência inicial
-  na branch correta, árvore limpa e tarefas anteriores concluídas.
-  `1501 passed, 4 deselected, 5 warnings in 77.21s`; 12 contratos mantidos,
-  nenhum quebrado. Antes de editar código, identificado o ciclo que a árvore
-  prevista criaria entre `gestao/jobs.py` e `gestao/progresso.py`.
-  Gabriel escolheu criar `gestao/situacao.py` na retomada.
-  Os 16 movimentos para os contextos estão preparados; a divisão segue
-  no próximo commit da tarefa 3. Tarefas 3 e 4 ainda desmarcadas.
+- **SPEC-034, tarefa 3:** movimentos em `178a924`, verificados com 1.501
+  testes e 12 contratos. Domínio agora nos seis contextos; divisão das
+  entidades, da gestão e do perfil concluída: 1.512 testes passaram,
+  14 guardas de arquitetura e 14 contratos mantidos; zero ciclos. `situacao.py` aprovado por
+  Gabriel, separado de `progresso.py` para evitar ciclo. Contratos de ciclos
+  e ordem do domínio e seus testes de quebra acrescentados. A tarefa 4
+  (dividir agentes) segue após verificar e commitar a tarefa 3.
 
 - **SPEC-034, tarefa 2 concluída (2026-11-01), fim da Fase 0:** guardas em
   `tests/arquitetura/`, catraca com motivos e limites que não crescem, README

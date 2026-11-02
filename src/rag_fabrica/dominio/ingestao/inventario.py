@@ -11,7 +11,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from enum import StrEnum
 
-from rag_fabrica.dominio.modelos import Repositorio
+from rag_fabrica.dominio.ingestao.repositorio import Repositorio
 
 
 @dataclass(frozen=True)

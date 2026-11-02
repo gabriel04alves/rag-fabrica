@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import PurePosixPath
 
-from rag_fabrica.dominio.modelos import MensagemCommit
+from rag_fabrica.dominio.ingestao.captura import MensagemCommit
 
 # Quem fez commits com um e-mail sem conta no GitHub (decisão da SPEC-008).
 SEM_CONTA = "autor sem conta no GitHub"

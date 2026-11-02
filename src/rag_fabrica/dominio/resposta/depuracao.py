@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from rag_fabrica.dominio.resposta.agentes import Etapa, PapelAgente
-from rag_fabrica.dominio.modelos import Trecho
+from rag_fabrica.dominio.resposta.trecho import Trecho
 
 
 class TipoEvento(StrEnum):

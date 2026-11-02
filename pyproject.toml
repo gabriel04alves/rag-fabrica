@@ -75,6 +75,29 @@ forbidden_modules = ["rag_fabrica.adaptadores", "chromadb", "google", "sqlite3",
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+name = "Módulos irmãos sem ciclos (R5, SPEC-034)"
+type = "acyclic_siblings"
+ancestors = [
+    "rag_fabrica.dominio",
+    "rag_fabrica.portas",
+    "rag_fabrica.aplicacao",
+    "rag_fabrica.adaptadores",
+    "rag_fabrica.app",
+]
+
+[[tool.importlinter.contracts]]
+name = "Ordem dos contextos do domínio (R16, SPEC-034)"
+type = "layers"
+containers = ["rag_fabrica.dominio"]
+layers = [
+    "gestao",
+    "chat | perfil | contas",
+    "resposta",
+    "ingestao",
+    "taxonomia",
+]
+
+[[tool.importlinter.contracts]]
 name = "Só a composição lê o .env (RNF05)"
 type = "forbidden"
 source_modules = [

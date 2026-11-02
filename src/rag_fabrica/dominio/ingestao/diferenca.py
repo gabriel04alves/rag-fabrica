@@ -14,7 +14,7 @@ indexado (RNF03). Esses chunks contam como inalterados.
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 
-from rag_fabrica.dominio.modelos import Chunk
+from rag_fabrica.dominio.ingestao.chunk import Chunk
 
 
 @dataclass(frozen=True)

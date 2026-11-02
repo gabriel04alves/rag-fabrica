@@ -9,7 +9,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 
-from rag_fabrica.dominio.modelos import Repositorio, Resposta
+from rag_fabrica.dominio.ingestao.repositorio import Repositorio
+from rag_fabrica.dominio.resposta.resposta import Resposta
 
 TAMANHO_TITULO = 60
 
