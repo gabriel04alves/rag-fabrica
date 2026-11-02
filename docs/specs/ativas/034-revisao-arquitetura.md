@@ -620,6 +620,11 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 - [x] 19. Dependências: `pandas` e `altair` declaradas, o que estiver sem uso sai, `uv.lock` atualizado e importação das bibliotecas críticas conferida
 - [x] 20. Relatório final (depois, decisão de cada ponto, exceções permanentes), regras e diagrama em `visao-geral.md`, `references/arquitetura.md` da skill e `grep` final dos caminhos antigos
 
+**Ajustes do `/revisar` (2026-11-02)**
+
+- [ ] 21. ADR Proposto curto com as regras novas de arquitetura: os seis contextos e a ordem entre eles, as regras R1 a R17, os contratos novos do import-linter e a catraca de `tests/arquitetura/`. Ele cita o ADR-0005 (portas e adaptadores, que não muda) e o `revisao-2026.md`, e entra no índice de `docs/adr/README.md`. Os documentos vivos que listam as regras (`visao-geral.md`, `references/arquitetura.md`) passam a citá-lo
+- [ ] 22. R17 sem exceção: `duracao` e `faixa_de_data` vão para `app/formatters/`, e `sem_acento` fica ao lado do chamador (`formatters/conversas.py`). Se `app/utils.py` ficar vazio, ele sai, e as menções em `AGENTS.md` (N2), na spec e no relatório se ajustam. A categoria `utils` da catraca fica vazia. Nos testes, só o import muda (critério "Em toda a entrega"). O relatório e `estado.md` registram a decisão
+
 ## Verificação
 
 **2026-11-02, commit `1fb5ea5`.** Todos os critérios passaram.
@@ -659,7 +664,33 @@ c259af9 | 1526 passed | Contracts: 16 kept, 0 broken.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**2026-11-02, commit `fca6664`** (a verificação foi em `1fb5ea5`; o commit seguinte só registra a verificação).
+
+**CBBs e objetivo.** A entrega instrumenta o KM A4 (o artefato como ferramenta de KM, mantida e legível), por RNF01 e RNF08. Não avança diretamente nenhum dos objetivos 1 a 6: entra na etapa de projeto e desenvolvimento da DSR, como qualidade do artefato que os objetivos 3 e 4 entregam.
+
+**Sem ressalva:**
+
+- **RAG agêntico:** nenhum papel, chamada ou ferramenta nova, e o teto de 9 chamadas ficou igual. Entrou o contrato "multiagente sem o modo simples, salvo o `fluxo`".
+- **Taxonomia:** o `Enum` agora fica em `dominio/taxonomia.py`, na raiz; `classe` e `tipo_fonte` continuam no chunk.
+- **Avaliação honesta:** a avaliação continua chamando o mesmo `responder` (RF19).
+- **Reprodutibilidade:** os prompts do multiagente da `dev` foram comparados com o pacote `prompts/`. Os 31 textos longos estão iguais (só a docstring do módulo mudou), `_REGRAS_FIXAS` só passou a se chamar `REGRAS_FIXAS`, e os testes de hash das `INSTRUCOES` passam (R13, RNF03).
+- **Escopo:** nada do que estava "Fora do escopo" entrou.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| Entrega só do KM A4, sem métrica da avaliação; os números de arquitetura podem ser lidos como resultado | Registrar como pendência | `pendencias.md`, "Escopo": números da arquitetura no texto |
+| O roadmap e a skill (`decisoes.md`, seção 6) põem a 034 depois da rodada, mas ela foi antecipada; a tag do commit avaliado agora vem depois do merge dela | Registrar como pendência, para o próximo `/roadmap` | `pendencias.md`, "Cronograma": SPEC-034 antes da rodada |
+| Contextos, R1 a R17, contratos novos e catraca sem ADR (o `AGENTS.md` pede ADR para regra de arquitetura) | Ajustar nesta entrega | Tarefa 21 (ADR Proposto curto) |
+| Três exceções da R17 em `app/utils.py` | Ajustar nesta entrega: mover para junto do chamador | Tarefa 22 |
+| Item fechado de `pendencias.md` acima do cabeçalho | Corrigido nesta revisão | `pendencias.md`, movido para "Escopo" |
+
+**Para o texto:**
+
+- **Cap. 4, arquitetura:** a figura dos pacotes por contexto, com o nome do padrão ao lado de cada camada (`visao-geral.md`, "Contextos"), no nível de contêiner do C4 e no padrão de portas e adaptadores (`escrita.md`).
+- **Cap. 4, fronteiras testadas:** a tabela das regras R1 a R17, cada uma com o que a confere (import-linter, `tests/arquitetura/`). Ela sustenta que as fronteiras são testadas, e não só descritas. Se esses números entram está em pendência.
+- **Cap. 4, alternativas:** a comparação das três estruturas (híbrida, camadas em inglês, módulos por funcionalidade), com o motivo da escolha. Mostra uma decisão justificada.
+- **Cap. 5:** nada. A entrega não produz resultado. Ela garante que a rodada avalia o mesmo comportamento sobre o código revisado (hashes e prompts iguais).
+- **Pergunta provável da banca:** por que refatorar na finalização. A resposta é a manutenção do artefato por quem vier depois (KM A4) e a avaliação feita sobre o código final.
 
 ## Desvios e notas
 

@@ -1,14 +1,5 @@
 # Pendências
 
-- [x] **SPEC-034, tarefa 6 (2026-11-01):** a árvore aprovada lista 14
-  módulos imediatos em `adaptadores/sqlite/`, mas a guarda R15 limita a 12
-  e a catraca não permite violação nova. Decidir entre agrupar os quatro
-  agregados em `sqlite/catalogo/`, preservando a API pública, ou autorizar
-  uma exceção permanente de 14 módulos com justificativa no relatório.
-  Alternativa aplicada na tarefa 6, sem exceção nova na catraca.
-  Fechada em 2026-11-01: agrupar em `sqlite/catalogo/`, registrado em
-  "Desvios e notas" da spec.
-
 Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou documento onde ficou registrada.
 
 ## Bloqueiam a primeira indexação
@@ -22,6 +13,7 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 - [x] **Marco Fatia vertical:** não fechou em 2026-10-18. A "pergunta de por quê" depende da classe A3, que só chega na SPEC-003. Replanejar o marco com `/roadmap`, com nova data e as SPEC-002 e SPEC-003 dentro dele (revisão da SPEC-001). Fechada em 2026-10-18 pelo roadmap revisado: a SPEC-003 vem antes da SPEC-002, e o marco passa para 2026-10-21.
 - [x] **Ordem de execução das entregas (revisão da SPEC-029, 2026-10-20):** decidido pelo humano. A ordem do roadmap é dinâmica. A próxima entrega sai pelo ambiente e pela aplicabilidade, não pela posição na tabela. Na máquina do trabalho, com mais limite de recursos, entram entregas generalistas que o humano julgar razoáveis. O fluxo crítico de avaliação (SPEC-004, 010, 011 e 012), que exige acompanhamento, fica para o fim. A próxima entrega é a SPEC-013 (painel de uso). Registrado em [`specs/README.md`](../specs/README.md), seção "Ordem de execução".
 - [ ] **Avaliação no fim e o marco de 2026-11-01 (revisão da SPEC-029):** com a avaliação no fim da fila, o marco Avaliação e o texto com o orientador em meados de novembro ficam apertados. Sem golden e sem rodada não há resultado no Cap. 5. Rever o marco no próximo `/roadmap` ou com o orientador, se a avaliação não começar até o fim de outubro. **Roadmap de 2026-10-20:** o marco fica em 2026-11-01. A SPEC-004 (golden) foi para Avaliação, o Núcleo fecha com a SPEC-009, as SPEC-026 e 027 foram para Complementos e a SPEC-010 se dividiu (010 e 031). O fluxo de avaliação precisa começar até 2026-10-27, com Gerador, Juiz, RF08, Golden e classe A3 fechados até cerca de 2026-10-25; se não, rever a data com o orientador. **Roadmap de 2026-10-25 (segundo):** nenhuma entrega do método começou. O humano aprovou o marco Avaliação em 2026-11-05, a confirmar com o orientador, e a lapidação do modo agêntico (SPEC-042 e 044) até 2026-10-28. **Roadmap de 2026-10-30 (segundo):** fase de finalização, com cerca de 12 h de desenvolvimento. O marco Avaliação passa para cerca de 2026-11-08, a confirmar com o orientador; o golden vem pronto do humano e está no caminho crítico.
+- [ ] **SPEC-034 antes da rodada (`/revisar` da SPEC-034, 2026-11-02):** o humano antecipou a SPEC-034 para antes da SPEC-004 em 2026-11-01, mas o roadmap ainda a põe depois da rodada (`docs/specs/README.md`, marco Complementos, ordem de corte, decisão "entra inteira, depois da rodada" e ordem recomendada), e a skill também (`references/decisoes.md`, seção 6). Ajustar no próximo `/roadmap`: a ordem real, o efeito no golden (caminho crítico, ainda não começado) e a tag do commit avaliado, que passa a vir depois do merge da 034.
 
 - [ ] **Medida de usabilidade da interface (revisão da SPEC-030, 2026-10-22):** a SPEC-030 melhora a interface sem métrica própria; o único indicador é a taxa de votos positivos (RF17), indireta. Se a avaliação com bolsistas for aprovada, incluir no questionário uma pergunta sobre a facilidade de uso do chat e da navegação, ligada ao objetivo 5. Se não for, descrever a entrega no texto só como apoio ao B2 e ao C4.
 
@@ -79,6 +71,17 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 - [ ] **Passo manual da SPEC-017 (`/revisar` de 2026-10-30):** o humano adiou a execução e seguiu para o `/pr` sem ele. Falta rodar [`testes-manuais/017-perfis-politica.md`](../testes-manuais/017-perfis-politica.md) nos dois modos: uma política que proíbe um tema deve levar à recusa com origem `politica`, sem fontes.
 
 ## Escopo
+
+- [x] **SPEC-034, tarefa 6 (2026-11-01):** a árvore aprovada lista 14
+  módulos imediatos em `adaptadores/sqlite/`, mas a guarda R15 limita a 12
+  e a catraca não permite violação nova. Decidir entre agrupar os quatro
+  agregados em `sqlite/catalogo/`, preservando a API pública, ou autorizar
+  uma exceção permanente de 14 módulos com justificativa no relatório.
+  Alternativa aplicada na tarefa 6, sem exceção nova na catraca.
+  Fechada em 2026-11-01: agrupar em `sqlite/catalogo/`, registrado em
+  "Desvios e notas" da spec.
+
+- [ ] **Números da arquitetura no texto (`/revisar` da SPEC-034, 2026-11-02):** a SPEC-034 serve só ao KM A4, e nenhuma métrica da avaliação a mede. Os números dela (linhas por módulo, zero ciclos, 16 contratos do import-linter, regras R1 a R17 conferidas por teste) são descrição do artefato, não resultado. Decidir ao escrever o Cap. 4 se eles entram (figura dos contextos e tabela das regras) ou se basta a figura no nível de contêiner do C4. Em nenhum caso vão para o Cap. 5. Pergunta provável da banca: por que gastar horas de desenvolvimento numa refatoração na finalização. Resposta disponível: a rodada passa a ser feita sobre o código revisado, sem mudança de comportamento, e as fronteiras são testadas (`docs/arquitetura/revisao-2026.md`).
 
 - [x] **Divisão do progresso na SPEC-034, tarefa 3 (2026-11-01):** a árvore
   prevista cria `jobs ↔ progresso`: `Job` contém `ProgressoIngestao`, mas
