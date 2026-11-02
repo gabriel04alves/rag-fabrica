@@ -576,7 +576,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 **Fase 0, guardas**
 
-- [ ] 1. Medida: `scripts/medir_arquitetura.py` e `docs/arquitetura/revisao-2026.md` com a convenção N1 a N6, as regras R1 a R16 e o retrato de antes
+- [x] 1. Medida: `scripts/medir_arquitetura.py` e `docs/arquitetura/revisao-2026.md` com a convenção N1 a N6, as regras R1 a R16 e o retrato de antes
 - [ ] 2. Testes de arquitetura em `tests/arquitetura/` com a catraca do estado de hoje; `app/app_pages/README.md`; docstring do `relogio`; contratos `independence`, `protected` e interface sem portas, com os testes de quebra
 
 **Fase 1, domínio**
@@ -634,3 +634,35 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - A nota antiga "se passar de dez critérios, dividir em duas" foi trocada por fases numa spec só, com corte no fim de qualquer fase.
 - Na ordem de corte, o mínimo são as Fases 0 a 3; depois, a Fase 5 (composição) vem antes da 4.
 - Sugestão, fora do escopo: a versão do `pyproject.toml` (`0.1.0`) não acompanha as tags (`v0.2.0`).
+
+- **Tarefa 1 (2026-11-01):** medição inclui decoradores nos intervalos do AST
+  e exclui `__init__.py` na contagem de módulos imediatos por pasta.
+  Por isso `painel_ingestao` tem 72 linhas, e as pastas planas têm 18 e 29
+  módulos (19 e 30 com `__init__`). Dois ciclos por pares formam uma
+  componente fortemente conexa. Convenções e saída integral no relatório;
+  não houve mudança em testes, `src`, dependências ou hashes.
+
+### Evidência da tarefa 1
+
+Antes de editar:
+
+```text
+1484 passed, 4 deselected, 5 warnings in 78.64s (0:01:18)
+Contracts: 9 kept, 0 broken.
+```
+
+Depois, `uv run pytest -q` e `uv run lint-imports`:
+
+```text
+1484 passed, 4 deselected, 5 warnings in 75.41s (0:01:15)
+Analyzed 139 files, 537 dependencies.
+Contracts: 9 kept, 0 broken.
+```
+
+`uv run python scripts/medir_arquitetura.py` terminou com código 0;
+saída integral em `docs/arquitetura/revisao-2026.md`. Duas execuções idênticas
+conferidas, assim como os tetos do script (156 linhas, funções abaixo de 60).
+`git diff -M -- tests/` e `git diff --numstat -- src tests pyproject.toml uv.lock`
+sem saída. `git diff --check` sem saída. Não há caminho antigo removido para
+buscar. `tests/arquitetura/` e a catraca ainda não existem (tarefa 2).
+A Fase 0 continua aberta; nenhum critério global foi marcado antecipadamente.

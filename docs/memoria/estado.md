@@ -4,6 +4,15 @@
 
 ## Agora
 
+- **SPEC-034, tarefa 1 concluída (2026-11-01):** `scripts/medir_arquitetura.py`
+  e [`revisao-2026.md`](../arquitetura/revisao-2026.md) registram nomes, regras
+  e o retrato de antes: 14.505 linhas, 96 módulos, 790 funções; seis módulos,
+  duas classes e seis funções acima dos tetos. Uma componente cíclica reúne
+  os dois ciclos por pares do domínio. Convenções de contagem no relatório.
+  Verificação: 1.484 testes passaram, quatro desmarcados, cinco avisos;
+  nove contratos mantidos. Nenhuma mudança em `src`, testes ou dependências.
+  Próximo passo: tarefa 2, somente quando solicitada; a Fase 0 segue aberta.
+
 - **SPEC-034** (revisão da arquitetura): **aprovada** em 2026-11-01, em [`ativas/`](../specs/ativas/034-revisao-arquitetura.md), branch `refactor/034-revisao-arquitetura`, [PR #53](https://github.com/gabriel04alves/rag-fabrica/pull/53) em rascunho. Antecipada pelo humano para antes da SPEC-004, com a dependência da SPEC-011 dispensada. O plano passou por quatro versões no `/plano`; a aprovada é uma arquitetura interpretável pela árvore, sem mudança de comportamento:
   - estrutura híbrida: as camadas ficam com os nomes de hoje (Ports & Adapters, ADR-0005), e dentro delas entram os padrões em inglês (`database`, `client`, `queries`, `mappers`, `settings`, `factories`, `components`, `formatters`, `utils` com escopo);
   - os mesmos seis contextos no domínio e na aplicação (`ingestao`, `resposta`, `chat`, `gestao`, `contas`, `perfil`), com a ordem conferida por contrato;
