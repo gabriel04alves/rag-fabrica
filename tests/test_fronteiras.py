@@ -212,3 +212,17 @@ def test_entradas_importando_ingestao_ou_resposta_quebram_contrato(tmp_path, pac
     assert resultado.returncode != 0
     assert "BROKEN" in resultado.stdout
     assert f"rag_fabrica.{pacote}.infrator -> {modulo}" in " ".join(resultado.stdout.split())
+
+
+@pytest.mark.parametrize("modulo", ["ferramentas", "orquestrador", "infrator"])
+def test_multiagente_importando_o_modo_simples_quebra_contrato(tmp_path, modulo):
+    """Os auxiliares comuns ficam em `recuperacao`, `saida` e `estrategia`; só o `fluxo` cai no simples."""
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    alvo = tmp_path / "rag_fabrica" / "aplicacao" / "resposta" / "multiagente" / f"{modulo}.py"
+    alvo.write_text(alvo.read_text() if alvo.exists() else "")
+    with alvo.open("a") as arquivo:
+        arquivo.write("\nfrom rag_fabrica.aplicacao.resposta.simples import EstrategiaSimples\n")
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "Multiagente sem o modo simples, salvo o fluxo (SPEC-034) BROKEN" in resultado.stdout
+    assert f"multiagente.{modulo} -> rag_fabrica.aplicacao.resposta.simples" in " ".join(resultado.stdout.split())

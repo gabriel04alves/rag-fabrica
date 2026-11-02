@@ -140,7 +140,8 @@ from rag_fabrica.aplicacao.resposta.prompt import (  # noqa: E402
     com_politica,
     hash_instrucoes,
 )
-from rag_fabrica.aplicacao.resposta.simples import HASH_SIMPLES, recusa_da_politica  # noqa: E402
+from rag_fabrica.aplicacao.resposta.saida import recusa_da_politica  # noqa: E402
+from rag_fabrica.aplicacao.resposta.simples import HASH_SIMPLES  # noqa: E402
 from rag_fabrica.dominio import OrigemAbstencao  # noqa: E402
 
 

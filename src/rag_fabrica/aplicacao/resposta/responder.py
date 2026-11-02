@@ -37,14 +37,10 @@ from rag_fabrica.aplicacao.resposta.ramos import (
     sem_o_ramo,
 )
 from rag_fabrica.aplicacao.segredos import sem_segredos
-from rag_fabrica.aplicacao.resposta.simples import (
-    RESPOSTA_SEM_TRECHOS,
-    EstrategiaSimples,
-    Pedido,
-    Registro,
-    em_ordem_cronologica,
-    juntar_trechos,
-)
+from rag_fabrica.aplicacao.resposta.estrategia import Pedido, Registro
+from rag_fabrica.aplicacao.resposta.recuperacao import em_ordem_cronologica, juntar_trechos
+from rag_fabrica.aplicacao.resposta.saida import RESPOSTA_SEM_TRECHOS
+from rag_fabrica.aplicacao.resposta.simples import EstrategiaSimples
 from rag_fabrica.dominio import (
     Consulta,
     Documento,

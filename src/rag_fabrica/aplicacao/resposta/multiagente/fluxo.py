@@ -28,14 +28,10 @@ from rag_fabrica.aplicacao.resposta.multiagente.prompts import (
 from rag_fabrica.aplicacao.resposta.multiagente.verificador import verificar
 from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES_REESCRITA, hash_instrucoes
 from rag_fabrica.aplicacao.segredos import contem_segredo
-from rag_fabrica.aplicacao.resposta.simples import (
-    EstrategiaSimples,
-    Pedido,
-    Registro,
-    abaixo_do_limiar,
-    com_fontes,
-    recusa_da_politica,
-)
+from rag_fabrica.aplicacao.resposta.estrategia import Pedido, Registro
+from rag_fabrica.aplicacao.resposta.recuperacao import abaixo_do_limiar
+from rag_fabrica.aplicacao.resposta.saida import com_fontes, recusa_da_politica
+from rag_fabrica.aplicacao.resposta.simples import EstrategiaSimples
 from rag_fabrica.dominio import OrigemAbstencao, Resposta, Trecho
 from rag_fabrica.dominio.resposta.agentes import (
     Estilo,

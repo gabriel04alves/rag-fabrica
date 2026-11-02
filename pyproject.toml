@@ -107,6 +107,16 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
+name = "Multiagente sem o modo simples, salvo o fluxo (SPEC-034)"
+type = "forbidden"
+source_modules = ["rag_fabrica.aplicacao.resposta.multiagente"]
+forbidden_modules = ["rag_fabrica.aplicacao.resposta.simples"]
+allow_indirect_imports = true
+ignore_imports = [
+    "rag_fabrica.aplicacao.resposta.multiagente.fluxo -> rag_fabrica.aplicacao.resposta.simples",
+]
+
+[[tool.importlinter.contracts]]
 name = "Só a composição lê o .env (RNF05)"
 type = "forbidden"
 source_modules = [

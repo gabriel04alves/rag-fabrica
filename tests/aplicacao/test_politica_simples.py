@@ -6,7 +6,8 @@ import pytest
 
 from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES, MARCADOR_POLITICA, com_politica
 from rag_fabrica.aplicacao.resposta.responder import Responder
-from rag_fabrica.aplicacao.resposta.simples import HASH_SIMPLES, RECUSA_DA_POLITICA
+from rag_fabrica.aplicacao.resposta.saida import RECUSA_DA_POLITICA
+from rag_fabrica.aplicacao.resposta.simples import HASH_SIMPLES
 from rag_fabrica.dominio import OrigemAbstencao, Papel, Usuario
 from tests import fakes
 from tests.aplicacao.test_responder import ambiente  # noqa: F401

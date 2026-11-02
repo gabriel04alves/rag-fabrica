@@ -600,7 +600,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 - [x] 9. Aplicação em contextos, só movendo (`git mv` e imports por script); contratos de ordem da aplicação e da interface atualizados, com os testes de quebra; `test_contextos_espelhados`
 - [x] 10. Acoplamento pequeno: `acesso.conversa_da_pessoa` e `ingestao/colecoes.py` (o `perfil.py` → `perfil/parametros.py` já saiu na tarefa 9)
-- [ ] 11. `resposta/recuperacao.py`, `saida.py` e `estrategia.py` saem do `simples`; contrato do multiagente com o teste de quebra
+- [x] 11. `resposta/recuperacao.py`, `saida.py` e `estrategia.py` saem do `simples`; contrato do multiagente com o teste de quebra
 - [ ] 12. `Responder` em passos; `registro_consulta.py`; o aviso do ramo para `resposta/ramos.py`
 - [ ] 13. Fluxo multiagente em passos; `multiagente/prompts/` com um módulo por papel
 - [ ] 14. `ingestao/ativos/` em pacote; `Ingerir.__call__` em passos
@@ -1305,3 +1305,28 @@ achada nas tarefas anteriores do Codex.
 - A outra metade da tarefa (`perfil.py` → `perfil/parametros.py`) foi feita na 9.
 - Verificação: `1523 passed, 4 deselected, 5 warnings in 79.04s`;
   `Contracts: 15 kept, 0 broken.`
+
+### Tarefa 11 — o `simples` deixa de ser a biblioteca do multiagente (2026-11-01)
+
+- `simples.py` (392 linhas) dividido em quatro módulos: `estrategia.py`
+  (`Pedido`, `Registro`), `recuperacao.py` (busca, ramo, mapa, limiar, junção e
+  ordem cronológica), `saida.py` (citações, abstenção do modelo e recusa da
+  política, com `RECUSA_DA_POLITICA` e `RESPOSTA_SEM_TRECHOS`) e `simples.py`
+  (`hash_simples` e `EstrategiaSimples`, 140 linhas). As 19 definições têm a
+  mesma AST de antes (conferido com `ast.dump`); `recuperar` e `mapas` seguem
+  métodos da `EstrategiaSimples`.
+- `ferramentas.py` importa de `recuperacao`; o `fluxo.py` importa de
+  `estrategia`, `recuperacao` e `saida`, e do `simples` só a `EstrategiaSimples`,
+  para a queda. O `responder.py` mantém o `__all__` com os nomes que os testes
+  importam dele.
+- Contrato novo "Multiagente sem o modo simples, salvo o fluxo", com
+  `ignore_imports` só para `fluxo -> simples`, e um teste de quebra com três
+  módulos infratores. Dezesseis contratos mantidos.
+- Testes existentes: só quatro linhas de import (`RECUSA_DA_POLITICA`,
+  `com_fontes` e `recusa_da_politica` agora vêm de `saida`). O pyflakes, rodado
+  por `uv run --with pyflakes`, sem dependência nova no projeto, só aponta um
+  import sem uso que já existia em `ingestao/execucao.py` (`StatusJob`).
+- `visao-geral.md` (`recuperacao.buscar_nos_repositorios` e o caminho do simples)
+  e `resposta/README.md` atualizados.
+- Verificação: `1526 passed, 4 deselected, 5 warnings in 78.29s`;
+  `Contracts: 16 kept, 0 broken.`

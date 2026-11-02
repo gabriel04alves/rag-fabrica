@@ -5,7 +5,8 @@ from dataclasses import replace
 import pytest
 
 from rag_fabrica.aplicacao.resposta.multiagente.ferramentas import Ferramentas
-from rag_fabrica.aplicacao.resposta.simples import EstrategiaSimples, com_fontes
+from rag_fabrica.aplicacao.resposta.saida import com_fontes
+from rag_fabrica.aplicacao.resposta.simples import EstrategiaSimples
 from rag_fabrica.dominio import ClasseAtivo
 from rag_fabrica.dominio.resposta.agentes import PapelAgente
 from tests import fakes
