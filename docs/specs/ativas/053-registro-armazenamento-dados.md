@@ -72,7 +72,7 @@ Entrega só de documentação: nenhum pacote, porta, adaptador, tabela, migraç�
 ## Tarefas
 
 1. [x] Levantar os armazenamentos no código (migrações, `sqlite/`, `chroma.py`, `git.py`, `github/`, `documentos/`, composição, Compose) e o ciclo de vida nos casos de uso; anotar divergências em "Desvios e notas".
-2. [ ] Escrever `docs/arquitetura/dados.md`: visão geral, tabela-resumo e diagrama.
+2. [x] Escrever `docs/arquitetura/dados.md`: visão geral, tabela-resumo e diagrama.
 3. [ ] Escrever as seções por armazenamento: camada bruta, camada prata, Chroma com o chunk, SQLite, modelos, logs e `.env`, dados sensíveis.
 4. [ ] Escrever o ciclo de vida: sincronização, reindexação, remoção de repositório e de documento, expurgo de ramos.
 5. [ ] Reduzir "Camadas de dados" de `visao-geral.md` a resumo com link; ligar `capacidade.md`, `operacao-servidor.md` e `docs/README.md`.
