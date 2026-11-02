@@ -56,8 +56,8 @@ Agrupados pela fase que os fecha.
 
 **Fase 0, guardas**
 
-- [ ] O relatório `docs/arquitetura/revisao-2026.md` traz a convenção de nomes, as regras de projeto e, antes e depois, as linhas por módulo, as funções e classes acima do teto, as importações entre pacotes e contextos, os ciclos e as dependências, com a decisão de cada ponto. Os números saem de `scripts/medir_arquitetura.py`.
-- [ ] `tests/arquitetura/` confere as regras R5 a R15. As exceções ficam numa lista com motivo, que cada fase encolhe, e um teste falha se uma exceção listada já não é necessária. No fim, a lista só tem exceções permanentes justificadas no relatório.
+- [x] O relatório `docs/arquitetura/revisao-2026.md` traz a convenção de nomes, as regras de projeto e, antes e depois, as linhas por módulo, as funções e classes acima do teto, as importações entre pacotes e contextos, os ciclos e as dependências, com a decisão de cada ponto. Os números saem de `scripts/medir_arquitetura.py`.
+- [x] `tests/arquitetura/` confere as regras R5 a R15. As exceções ficam numa lista com motivo, que cada fase encolhe, e um teste falha se uma exceção listada já não é necessária. No fim, a lista só tem exceções permanentes justificadas no relatório.
 
 **Fase 1, domínio**
 
@@ -89,19 +89,19 @@ Agrupados pela fase que os fecha.
 
 **Fases 5 e 6, composição e interface**
 
-- [ ] A composição (`composicao.py`, 655) vira pacote, com `settings.py`, `login.py`, `factories.py`, `servicos_app.py` e `servicos_worker.py`, e `montar_app` vira montagens por área. Os nomes que o app e a CLI usam continuam valendo.
-- [ ] Na interface (a camada de view), `interface.py` (235) vira `app/components/`, com as peças reutilizáveis do Streamlit, e `tabelas.py` (401) vira `app/formatters/`, com a transformação dos dados em linhas e rótulos de exibição, sem Streamlit. As funções genéricas vão para `app/utils.py`, e `painel_ingestao` (71 linhas) vira funções no mesmo arquivo. O que as páginas desenham não muda.
+- [x] A composição (`composicao.py`, 655) vira pacote, com `settings.py`, `login.py`, `factories.py`, `servicos_app.py` e `servicos_worker.py`, e `montar_app` vira montagens por área. Os nomes que o app e a CLI usam continuam valendo.
+- [x] Na interface (a camada de view), `interface.py` (235) vira `app/components/`, com as peças reutilizáveis do Streamlit, e `tabelas.py` (401) vira `app/formatters/`, com a transformação dos dados em linhas e rótulos de exibição, sem Streamlit. As funções genéricas vão para `app/utils.py`, e `painel_ingestao` (71 linhas) vira funções no mesmo arquivo. O que as páginas desenham não muda.
 
 **Fase 7, fechamento**
 
-- [ ] Contratos novos do import-linter (RNF01), cada um com um teste de quebra em `tests/test_fronteiras.py`:
+- [x] Contratos novos do import-linter (RNF01), cada um com um teste de quebra em `tests/test_fronteiras.py`:
   - sem ciclos entre módulos irmãos;
   - ordem dos contextos no domínio e na aplicação;
   - adaptadores independentes entre si e importados só pela composição;
   - interface e CLIs sem importar portas, `aplicacao.ingestao` e `aplicacao.resposta`;
   - multiagente sem o modo simples, salvo o `fluxo`.
-- [ ] Os testes de domínio e de aplicação ficam nas pastas dos contextos (`tests/dominio/<contexto>/`, `tests/aplicacao/<contexto>/`), movidos só com `git mv`.
-- [ ] Dependências:
+- [x] Os testes de domínio e de aplicação ficam nas pastas dos contextos (`tests/dominio/<contexto>/`, `tests/aplicacao/<contexto>/`), movidos só com `git mv`.
+- [x] Dependências:
   - o relatório confere o uso de cada uma, e a sem uso sai;
   - `pandas` e `altair` passam a ser declaradas com o piso da versão do lock;
   - o `uv.lock` é atualizado e `uv sync --locked` passa;
@@ -109,17 +109,17 @@ Agrupados pela fase que os fecha.
 
 **Em toda a entrega**
 
-- [ ] `uv run pytest` e `uv run lint-imports` passam no fim de cada tarefa. Nos testes que já existiam, só pode mudar:
+- [x] `uv run pytest` e `uv run lint-imports` passam no fim de cada tarefa. Nos testes que já existiam, só pode mudar:
   - import;
   - caminho de módulo ou de arquivo, inclusive dentro de uma asserção que só compara caminhos (testes de fronteira);
   - o alvo de `monkeypatch` ou de chamada (módulo e nome) de um símbolo que mudou de lugar ou perdeu o `_`;
   - o lugar do arquivo de teste.
 
   Nenhuma asserção de comportamento muda. Os testes novos são só os de `tests/arquitetura/` e os dos contratos novos. O `/verificar` lê o diff de `tests/` linha a linha.
-- [ ] Cada tarefa atualiza, no mesmo commit, os documentos que citam o que ela mexe (tabela "Documentação por tarefa"). No fim:
+- [x] Cada tarefa atualiza, no mesmo commit, os documentos que citam o que ela mexe (tabela "Documentação por tarefa"). No fim:
   - `visao-geral.md` traz o mapa dos contextos e as regras;
   - um `grep` dos caminhos antigos não acha nada nos documentos vivos (`visao-geral.md`, `rag-agentico.md`, `modelos.md`, `interface.md`, READMEs dos pacotes, `AGENTS.md` e `references/arquitetura.md` da skill).
-- [ ] Passo manual: o app e o `rag-worker` sobem pelo Compose e respondem uma pergunta com fonte clicável, com `MODO_MULTIAGENTE` ligado e desligado.
+- [x] Passo manual: o app e o `rag-worker` sobem pelo Compose e respondem uma pergunta com fonte clicável, com `MODO_MULTIAGENTE` ligado e desligado.
 
 ## Plano
 
@@ -622,7 +622,40 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**2026-11-02, commit `1fb5ea5`.** Todos os critérios passaram.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Relatório `revisao-2026.md` com convenção, regras, antes e depois e decisão de cada ponto | Leitura do relatório; `scripts/medir_arquitetura.py` rodado de novo e comparado com a tabela "Antes e depois" (16.142 linhas, 202 módulos, 248 classes, 827 funções, maior módulo 369, nenhum acima do teto, nenhuma pasta acima de 12, zero ciclos) | Passou |
+| `tests/arquitetura/` confere R5 a R15, catraca que falha com exceção sobrando, só exceções permanentes justificadas | `uv run pytest tests/arquitetura -q` (15 passed); `catraca.conferir` exige igualdade; a catraca só tem as três funções de `app/utils.py` (R17), justificadas no relatório | Passou (a decisão sobre as três exceções da R17 continua aberta com o humano) |
+| Domínio, portas, adaptadores e aplicação (Fases 1 a 4) | Já marcados; reconferidos pela suíte, pelos contratos e pela medida | Passou |
+| Composição em pacote, `montar_app` por área, nomes preservados | `composicao/` tem `settings`, `login`, `factories`, `servicos_app`, `servicos_worker`; `__init__` reexporta os nomes que `app/` e `cli/` usam; `montar_app` chama `_projetos`, `_ingestao`, `_perfil`, `_chat`, `_contas`, `_documentos` | Passou |
+| Interface em `components/`, `formatters/` (sem Streamlit) e `utils.py`; `painel_ingestao` em funções | Árvore de `app/`; `grep` de `streamlit` em `formatters/` sem resultado; `interface.py` e `tabelas.py` não existem; `painel_ingestao` com 15 linhas e auxiliares | Passou |
+| Cinco contratos novos com teste de quebra | `lint-imports` (16 kept) e os testes de quebra em `tests/test_fronteiras.py` (independência, proteção, portas, irmãos, ordem do domínio e da aplicação, entradas, multiagente) | Passou |
+| Testes nas pastas dos contextos | `tests/dominio/<contexto>/` e `tests/aplicacao/<contexto>/` com os seis contextos; só `__init__.py` e `test_segredos.py` na raiz da aplicação | Passou |
+| Dependências | `pandas>=3.0.6` e `altair>=6.3.0` no `pyproject.toml`; `uv sync --locked` sem erro; import de `chromadb`, `google.genai`, `pypdf`, `dotenv`, `sentence_transformers`, `torch`, `torchvision`, `streamlit`, `authlib`, `pandas`, `altair` | Passou |
+| `pytest` e `lint-imports` no fim de cada tarefa | Worktree separada, um checkout por commit de tarefa (20 commits, `1093905` a `c259af9`), `uv sync --locked`, `pytest -q` e `lint-imports` em cada um; HEAD rodado no repositório | Passou em todos (1484 → 1526 passed; 9 → 16 contratos, 0 broken) |
+| Diff de `tests/` só com mudanças permitidas | `git diff -M $(merge-base dev) HEAD -- tests/`, filtrando imports e lendo as 60 linhas restantes e o diff de `test_fronteiras.py` | Passou: só alvo de `monkeypatch` ou chamada (`documentos.extrator`, `github.client`, `composicao.factories.embedder/fila`, `catalogo.conectar`), módulo (`interface` → `components`, `tabelas` → `formatters`) e caminho nos testes de fronteira; nenhum teste ou asserção de comportamento removido |
+| Documentos atualizados; `visao-geral.md` com contextos e regras; `grep` dos caminhos antigos | `visao-geral.md` tem "Contextos" e "Regras de projeto (SPEC-034)"; `grep` dos 62 módulos removidos ou renomeados (com barra e com ponto) em `visao-geral.md`, `rag-agentico.md`, `modelos.md`, `interface.md`, `AGENTS.md`, `references/arquitetura.md` e os 33 READMEs de pacote | Passou: nenhuma menção |
+| Passo manual: Compose com `MODO_MULTIAGENTE` ligado e desligado | Humano subiu app e worker pelo Compose e perguntou nos dois modos | Passou (humano) |
+
+```text
+uv run pytest
+1526 passed, 4 deselected, 5 warnings in 80.35s (0:01:20)
+
+uv run lint-imports
+Analyzed 245 files, 962 dependencies.
+Contracts: 16 kept, 0 broken.
+
+uv run pytest tests/arquitetura -q
+15 passed in 1.63s
+
+por commit de tarefa (trecho)
+1093905 | 1484 passed | Contracts: 9 kept, 0 broken.
+c95153f | 1512 passed | Contracts: 14 kept, 0 broken.
+78aefe8 | 1526 passed | Contracts: 16 kept, 0 broken.
+c259af9 | 1526 passed | Contracts: 16 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
