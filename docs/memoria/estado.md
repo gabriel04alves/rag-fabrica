@@ -4,6 +4,17 @@
 
 ## Agora
 
+- **SPEC-034, tarefa 6 concluída (2026-11-01):** SQLite separado em
+  `database.py`, `mappers.py`, sete adaptadores por agregado e `catalogo/`
+  com quatro partes e `completo.py`, conforme decisão de `5a79a0c`.
+  API e construtores preservados; registro da consulta em passos na mesma
+  transação. Cinco exceções retiradas; AST e literais SQL conferidos.
+  Verificação: 1512 passed, 4 deselected, 5 warnings in 80.49s;
+  14 guardas e 14 contratos; 168 testes dirigidos. Testes existentes só
+  mudam um import, um caminho de definição e as chamadas do auxiliar
+  `conectar`, que perdeu `_` conforme R8. Próximo passo autorizado:
+  tarefas 7 e 8, para fechar a Fase 3.
+
 - **SPEC-034, tarefas 6 a 8 solicitadas (2026-11-01):** implementação
   teve a árvore do SQLite decidida: 14 módulos previstos contra o teto
   de 12 da guarda R15 viraram o subpacote `sqlite/catalogo/`. Decisão na spec e em `pendencias.md`. Branch correta, árvore inicialmente limpa e tarefas

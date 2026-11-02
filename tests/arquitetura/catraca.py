@@ -2,17 +2,14 @@
 
 EXCECOES = {
     "modulos": {
-        "adaptadores/sqlite/__init__.py": (1211, "Dividir por agregado na tarefa 6."),
         "composicao.py": (655, "Dividir configuração e montagens na tarefa 16."),
         "aplicacao/ativos.py": (412, "Separar a camada prata na tarefa 14."),
         "app/tabelas.py": (401, "Separar formatters na tarefa 17."),
     },
     "classes": {
-        "adaptadores/sqlite/__init__.py:CatalogoSqlite": (373, "Compor agregados na tarefa 6."),
         "aplicacao/responder.py:Responder": (256, "Extrair passos e registro na tarefa 12."),
     },
     "funcoes": {
-        "adaptadores/sqlite/__init__.py:CatalogoSqlite.registrar_consulta": (95, "Extrair passos na tarefa 6."),
         "composicao.py:montar_app": (91, "Montagens por área na tarefa 16."),
         "aplicacao/ingerir.py:Ingerir.__call__": (66, "Extrair passos na tarefa 14."),
         "aplicacao/responder.py:Responder.__call__": (105, "Extrair passos na tarefa 12."),
@@ -23,10 +20,8 @@ EXCECOES = {
         "aplicacao": (29, "Mover para contextos na tarefa 9; sem contar __init__."),
     },
     "init": {
-        "adaptadores/sqlite/__init__.py": "Implementações serão extraídas na tarefa 6.",
     },
     "all": {
-        "adaptadores/sqlite/__init__.py": "Ainda contém implementações; tarefa 6.",
     },
     "privados": {
         "aplicacao/feedback.py -> rag_fabrica.aplicacao.conversas._da_pessoa": "Mover para acesso na tarefa 10.",

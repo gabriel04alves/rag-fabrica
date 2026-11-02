@@ -35,7 +35,7 @@ def test_contexto_diz_ao_modelo_que_o_trecho_esta_em_andamento():
 
 
 def test_mensagem_gravada_guarda_o_em_andamento(tmp_path):
-    from rag_fabrica.adaptadores.sqlite import _resposta, _resposta_json
+    from rag_fabrica.adaptadores.sqlite.mappers import resposta as _resposta, resposta_json as _resposta_json
     from rag_fabrica.dominio import Resposta
 
     resposta = Resposta("Sobe com docker [1].", [COMPOSE.fonte("main")], [1], False)

@@ -592,7 +592,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 **Fase 3, adaptadores**
 
-- [ ] 6. `adaptadores/sqlite/` por agregado, com `database.py`, `mappers.py`, o `CatalogoSqlite` composto e `registrar_consulta` em passos
+- [x] 6. `adaptadores/sqlite/` por agregado, com `database.py`, `mappers.py`, o `CatalogoSqlite` composto e `registrar_consulta` em passos
 - [ ] 7. `adaptadores/github/` com `client.py`, `queries.py`, `mappers.py` e um módulo por adaptador
 - [ ] 8. `adaptadores/documentos/` e `adaptadores/sistema/`; `modelos.py` → `provedores.py`; `local.py` → `embedder_local.py`
 
@@ -1071,3 +1071,63 @@ index 9ac1293..162c539 100644
          caminho.relative_to(pacote).as_posix()
          for caminho in pacote.rglob("*.py")
 ```
+
+
+### Tarefa 6 — SQLite por agregado (2026-11-01)
+
+- `__init__.py` movido com `git mv` para `database.py` antes da extração;
+  a raiz volta a reexportar as oito classes anteriores. `Banco` mantém
+  conexão por operação, WAL e migrações no mesmo pacote e diretório.
+- `catalogo/` segue a decisão humana em `5a79a0c`: quatro agregados
+  sobre `Banco`, somados por herança em `completo.CatalogoSqlite`, com
+  o mesmo construtor. Nove módulos na raiz, cinco no catálogo, sem exceção nova.
+- Conversões em `mappers.py`; perfis, agenda, usuários, fila, conversas,
+  feedback e documentos em módulos próprios. Auxiliares compartilhados
+  perdem `_`; `Banco.conectar` também perde o prefixo por ser chamado nos agregados;
+  a migração continua privada na classe base.
+- `registrar_consulta` prepara ativos e fontes, insere a consulta e grava
+  as etapas na mesma transação e ordem. Auditoria do AST: 79 funções e
+  métodos preservados após normalizar nomes e referências aos mappers;
+  orquestração idêntica após expandir passos; todos os literais SQL idênticos.
+- Testes existentes: só o import dos serializadores em
+  `test_em_andamento_resposta.py`, com aliases para manter as chamadas, as chamadas de `conectar` em `test_sqlite_permissao.py` (auxiliar
+  que perdeu `_`), e o caminho de definição `sqlite/fila.py` em `test_fronteiras.py`.
+  Diff lido linha a linha, sem mudança de asserção de comportamento.
+- Cinco exceções retiradas da catraca: módulo, classe, função, inicializador
+  e `__all__` do SQLite. Nenhuma acrescentada; nenhuma dependência ou hash mudou.
+
+Verificação inicial da retomada: árvore limpa na branch prevista,
+`1512 passed, 4 deselected, 5 warnings in 79.74s (0:01:19)` e
+`Contracts: 14 kept, 0 broken.`
+
+Na primeira verificação dirigida, `3 failed, 165 passed in 6.17s`:
+`TypeError: 'sqlite3.Row' object is not callable` em `ramo(ramo)`.
+Corrigida a colisão de nome introduzida pela retirada do prefixo, com
+`mappers.ramo(ramo)`, sem mudar o teste. Verificação depois:
+
+```text
+uv run pytest tests/arquitetura tests/adaptadores/test_sqlite* tests/adaptadores/test_fila_limites.py tests/aplicacao/test_em_andamento_resposta.py tests/test_fronteiras.py -q
+168 passed in 6.46s
+uv run pytest -q
+1512 passed, 4 deselected, 5 warnings in 80.49s (0:01:20)
+uv run lint-imports
+Analyzed 189 files, 764 dependencies.
+Contracts: 14 kept, 0 broken.
+uv run python scripts/medir_arquitetura.py
+Total: 15282 linhas em 146 módulos; 246 classes; 794 funções e métodos.
+```
+
+Guardas de arquitetura: 14 passaram (execução com `-v`). Medição com código
+0; sem ciclos. `git diff --check` sem saída. Busca dos imports privados
+antigos e do caminho de definição antigo em src e testes sem ocorrências.
+Os inicializadores continuam como API; spec e relatório guardam os caminhos
+históricos. Fase 3 ainda aberta; tarefas 7 e 8 não iniciadas neste commit.
+
+Conferência final da R8: `Banco.conectar` perde `_` por ser compartilhado
+pelos módulos; duas chamadas do auxiliar em `test_sqlite_permissao.py`
+acompanham o nome, sem mudança das asserções. Depois desse ajuste, a suíte
+foi repetida junto da árvore do GitHub em preparação:
+`1512 passed, 4 deselected, 5 warnings in 79.01s (0:01:19)`;
+14 guardas e 14 contratos passaram. `git diff --cached -M -- tests/` lido.
+Resumo real do diff staged contra a tarefa 5, antes deste parágrafo:
+`26 files changed, 1457 insertions(+), 1223 deletions(-)`.
