@@ -1,4 +1,4 @@
-from rag_fabrica.adaptadores.memoria import memoria_do_processo_mb
+from rag_fabrica.adaptadores.sistema.memoria import memoria_do_processo_mb
 
 
 def test_le_o_conjunto_residente_do_proc(tmp_path):

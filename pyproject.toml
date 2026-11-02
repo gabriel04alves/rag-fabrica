@@ -5,8 +5,12 @@ description = "RAG sobre os repositórios da Fábrica de Software (artefato do T
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    # O painel de Admin importa altair e pandas direto; antes só vinham como
+    # dependência do Streamlit, que pode tirá-las numa versão nova.
+    "altair>=6.3.0",
     "chromadb>=1.5.9",
     "google-genai>=2.31.0",
+    "pandas>=3.0.6",
     "pypdf>=6.21.1",
     "python-dotenv>=1.2.4",
     "sentence-transformers>=6.2",
@@ -75,6 +79,48 @@ forbidden_modules = ["rag_fabrica.adaptadores", "chromadb", "google", "sqlite3",
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+name = "Módulos irmãos sem ciclos (R5, SPEC-034)"
+type = "acyclic_siblings"
+ancestors = [
+    "rag_fabrica.dominio",
+    "rag_fabrica.portas",
+    "rag_fabrica.aplicacao",
+    "rag_fabrica.adaptadores",
+    "rag_fabrica.app",
+]
+
+[[tool.importlinter.contracts]]
+name = "Ordem dos contextos do domínio (R16, SPEC-034)"
+type = "layers"
+containers = ["rag_fabrica.dominio"]
+layers = [
+    "gestao",
+    "chat | perfil | contas",
+    "resposta",
+    "ingestao",
+    "taxonomia",
+]
+
+[[tool.importlinter.contracts]]
+name = "Ordem dos contextos da aplicação (R16, SPEC-034)"
+type = "layers"
+containers = ["rag_fabrica.aplicacao"]
+layers = [
+    "chat",
+    "resposta | ingestao | gestao | contas | perfil",
+]
+
+[[tool.importlinter.contracts]]
+name = "Multiagente sem o modo simples, salvo o fluxo (SPEC-034)"
+type = "forbidden"
+source_modules = ["rag_fabrica.aplicacao.resposta.multiagente"]
+forbidden_modules = ["rag_fabrica.aplicacao.resposta.simples"]
+allow_indirect_imports = true
+ignore_imports = [
+    "rag_fabrica.aplicacao.resposta.multiagente.fluxo -> rag_fabrica.aplicacao.resposta.simples",
+]
+
+[[tool.importlinter.contracts]]
 name = "Só a composição lê o .env (RNF05)"
 type = "forbidden"
 source_modules = [
@@ -105,22 +151,15 @@ allow_indirect_imports = true
 [[tool.importlinter.contracts]]
 name = "A interface não executa trabalho do worker (RF02)"
 type = "forbidden"
-source_modules = ["rag_fabrica.app"]
-forbidden_modules = [
-    "rag_fabrica.aplicacao.ingerir",
-    "rag_fabrica.aplicacao.levantamento",
-    "rag_fabrica.aplicacao.execucao",
-    "rag_fabrica.aplicacao.remocao",
-    "rag_fabrica.aplicacao.indexacao_documentos",
-    "rag_fabrica.aplicacao.reindexacao",
-]
+source_modules = ["rag_fabrica.app", "rag_fabrica.cli"]
+forbidden_modules = ["rag_fabrica.aplicacao.ingestao"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
 name = "A interface pergunta por Perguntar, que confere a permissão do projeto (ADR-0016)"
 type = "forbidden"
-source_modules = ["rag_fabrica.app"]
-forbidden_modules = ["rag_fabrica.aplicacao.responder"]
+source_modules = ["rag_fabrica.app", "rag_fabrica.cli"]
+forbidden_modules = ["rag_fabrica.aplicacao.resposta"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
@@ -158,4 +197,22 @@ forbidden_modules = [
     "openai",
     "groq",
 ]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Adaptadores independentes (R3, SPEC-034)"
+type = "independence"
+modules = ["rag_fabrica.adaptadores.*"]
+
+[[tool.importlinter.contracts]]
+name = "Adaptadores só pela composição (R2, SPEC-034)"
+type = "protected"
+protected_modules = ["rag_fabrica.adaptadores"]
+allowed_importers = ["rag_fabrica.composicao"]
+
+[[tool.importlinter.contracts]]
+name = "Interface e CLIs sem portas (R4, SPEC-034)"
+type = "forbidden"
+source_modules = ["rag_fabrica.app", "rag_fabrica.cli"]
+forbidden_modules = ["rag_fabrica.portas"]
 allow_indirect_imports = true

@@ -8,7 +8,7 @@ import pytest
 
 from rag_fabrica import portas
 from rag_fabrica.adaptadores.openai_compativel import ErroProvedor, GeradorOpenAICompativel
-from rag_fabrica.dominio.agentes import PapelAgente
+from rag_fabrica.dominio.resposta.agentes import PapelAgente
 
 CHAVE = "gsk_chaveDeTesteQueNaoPodeVazar"
 

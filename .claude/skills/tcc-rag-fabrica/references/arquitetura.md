@@ -68,25 +68,31 @@ O app nunca escreve no Chroma: quem indexa é sempre o worker. Isso evita escrit
 ```
 src/rag_fabrica/
 ├── dominio/       entidades, taxonomia (Enum), TipoFonte, agentes, ramos, diagramas, consentimento
-├── aplicacao/     casos de uso: ingerir, sincronizacao, responder, conversas (Perguntar), painel...; simples.py, chamadas.py e multiagente/
+├── aplicacao/     casos de uso em contextos: ingestao/ (ingerir, execucao...), resposta/ (responder, simples.py, chamadas.py, multiagente/), chat/ (Perguntar), gestao/ (painel, sincronizacao...), contas/, perfil/; acesso.py e segredos.py na raiz
 ├── portas/        Protocols: IndiceVetorial, Embedder, Gerador, ProvedoresGeracao, Catalogo, Coletor, Fila, Perfis, Conversas, Observador...
-├── adaptadores/   chroma, gemini, openai_compativel (Groq, Ollama), local (embedders em CPU), modelos, github, git, documentos, sqlite/
-├── composicao.py  lê o .env e liga cada adaptador à sua porta
-├── app/           Streamlit (entrada)
+├── adaptadores/   chroma, gemini, openai_compativel (Groq, Ollama), embedder_local (embedders em CPU), provedores, github/, git, documentos/, sistema/, sqlite/
+├── composicao/    lê o .env (settings.py) e liga cada adaptador à sua porta
+├── app/           Streamlit (entrada): app_pages/, components/ (peças que se repetem), formatters/ (dados → linhas, sem Streamlit)
 └── cli/           worker, rag-worker (entrada); a CLI de avaliação chega com a SPEC-010
 ```
 
-As dependências apontam para dentro. O import-linter tem 9 contratos e falha o build se uma regra quebrar (RNF01):
+Os mesmos seis contextos (`ingestao`, `resposta`, `chat`, `gestao`, `contas`, `perfil`) são pastas no domínio e na aplicação, e a árvore de `tests/dominio/` e `tests/aplicacao/` os espelha (SPEC-034, R16). O contexto diz que capacidade do sistema o módulo atende; a camada diz o papel dele. A ordem entre contextos, de cima para baixo (cada um importa só os de baixo): no domínio, `gestao` → `chat | perfil | contas` → `resposta` → `ingestao` → `taxonomia`; na aplicação, `chat` → os demais, independentes entre si.
+
+As dependências apontam para dentro. O import-linter tem 16 contratos e falha o build se uma regra quebrar (RNF01):
 
 - camadas: as dependências apontam para o núcleo;
 - o núcleo não importa SDK externo;
-- interface e CLIs só chamam casos de uso, sem adaptadores;
-- só a composição lê o `.env`;
+- interface e CLIs só chamam casos de uso, sem adaptadores nem portas;
+- só a composição lê o `.env`, e só ela importa adaptador;
+- adaptadores independentes entre si;
+- sem ciclos entre módulos irmãos, e a ordem dos contextos no domínio e na aplicação;
 - Streamlit só na interface;
 - a interface não executa trabalho do worker;
 - a interface pergunta por `Perguntar`, que confere a permissão do projeto;
 - o modelo local só no adaptador;
-- o modo multiagente não usa framework de agentes.
+- o modo multiagente não usa framework de agentes nem o modo simples (salvo o `fluxo`, que cai nele).
+
+As guardas de `tests/arquitetura/` conferem o que o import-linter não alcança: tamanho de módulo, classe e função (400, 200 e 60 linhas), `__init__` que só reexporta, `README.md` em todo pacote, docstring em todo módulo, símbolo privado que não sai do módulo e `utils` com escopo. As exceções ficam numa catraca com motivo; hoje ela está vazia. O relatório `docs/arquitetura/revisao-2026.md` traz as regras R1 a R17 e o antes e o depois. O ADR-0032 (Proposto) registra os contextos e as regras como decisão de arquitetura.
 
 A lista vigente está em `pyproject.toml`.
 
@@ -181,4 +187,4 @@ A autoria não tem tabela: fica no metadado `autores` dos chunks, nos ativos A5 
 
 - **Docker Compose:** app e worker como serviços da mesma imagem; a avaliação como comando avulso. O volume `dados` guarda o bruto, o Chroma e o SQLite; o volume `modelos`, os pesos do embedder. O `.env` é montado só para leitura e não entra na imagem.
 - **HTTPS:** obrigatório se bolsistas usarem o sistema, porque o login com Google não aceita endereço público sem HTTPS (RNF10). Depende do servidor da Fábrica, que a SPEC-049 dimensiona.
-- **Testes:** o núcleo é testado com adaptadores falsos em memória, sem rede; os adaptadores reais, em testes de integração marcados à parte (`-m integracao`). Vale como argumento no Cap. 4.
+- **Testes:** o núcleo é testado com adaptadores falsos em memória, sem rede; os adaptadores reais, em testes de integração marcados à parte (`-m integracao`). Os testes de domínio e de aplicação ficam nas pastas dos contextos, e `tests/arquitetura/` guarda as regras de projeto. Vale como argumento no Cap. 4.

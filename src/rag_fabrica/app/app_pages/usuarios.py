@@ -7,9 +7,9 @@ interação: desativar uma conta vale na próxima ação da pessoa.
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ICONES, rotulo, tabela
+from rag_fabrica.app.components import ICONES, rotulo, tabela
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import ROTULO_PAPEL, tabela_usuarios
+from rag_fabrica.app.formatters import ROTULO_PAPEL, tabela_usuarios
 from rag_fabrica.dominio import AcessoNegado, CadastroInvalido, Papel
 
 casos = servicos()

@@ -13,9 +13,9 @@ from dataclasses import dataclass, field
 
 import streamlit as st
 
-from rag_fabrica.dominio.agentes import Etapa, SituacaoEtapa
-from rag_fabrica.dominio.depuracao import EventoDepuracao, TipoEvento
-from rag_fabrica.dominio.modelos import Resposta
+from rag_fabrica.dominio.resposta.agentes import Etapa, SituacaoEtapa
+from rag_fabrica.dominio.resposta.depuracao import EventoDepuracao, TipoEvento
+from rag_fabrica.dominio.resposta.resposta import Resposta
 
 RASTROS = "rastros"
 # As perguntas mais recentes da sessão cujo rastro fica guardado.

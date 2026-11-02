@@ -9,7 +9,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
-from rag_fabrica.app.tabelas import tabela_da_organizacao, tabela_ramos, tabela_repositorios
+from rag_fabrica.app.formatters import tabela_da_organizacao, tabela_ramos, tabela_repositorios
 from rag_fabrica.dominio import (
     ClasseAtivo,
     ClasseRamo,

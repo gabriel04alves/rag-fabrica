@@ -3,10 +3,10 @@
 from datetime import UTC, datetime
 
 from rag_fabrica import composicao
-from rag_fabrica.aplicacao.catalogo import ListarRepositorios
-from rag_fabrica.aplicacao.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
-from rag_fabrica.aplicacao.feedback import AvaliarResposta, FeedbackDaConversa
-from rag_fabrica.aplicacao.documentos import (
+from rag_fabrica.aplicacao.gestao.catalogo import ListarRepositorios
+from rag_fabrica.aplicacao.chat.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
+from rag_fabrica.aplicacao.chat.feedback import AvaliarResposta, FeedbackDaConversa
+from rag_fabrica.aplicacao.gestao.documentos import (
     AbrirDocumento,
     BaixarOriginal,
     DesvincularDocumento,
@@ -18,12 +18,12 @@ from rag_fabrica.aplicacao.documentos import (
     SolicitarRemocaoDocumento,
     VincularDocumento,
 )
-from rag_fabrica.aplicacao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
-from rag_fabrica.aplicacao.jobs import ListarJobs, PainelDaIngestao, SolicitarIngestao, SolicitarInventario
-from rag_fabrica.aplicacao.modelos import DefinirModelos, MapaDeModelos
-from rag_fabrica.aplicacao.painel import PainelDeUso
-from rag_fabrica.aplicacao.perfil import ConfiguracaoResposta, CriarVersaoPerfil, DefinirConfiguracao
-from rag_fabrica.aplicacao.projetos import (
+from rag_fabrica.aplicacao.gestao.inventario import ExportarInventarioCsv, ExportarRamosCsv, ListarInventario
+from rag_fabrica.aplicacao.gestao.jobs import ListarJobs, PainelDaIngestao, SolicitarIngestao, SolicitarInventario
+from rag_fabrica.aplicacao.perfil.modelos import DefinirModelos, MapaDeModelos
+from rag_fabrica.aplicacao.gestao.painel import PainelDeUso
+from rag_fabrica.aplicacao.perfil.parametros import ConfiguracaoResposta, CriarVersaoPerfil, DefinirConfiguracao
+from rag_fabrica.aplicacao.gestao.projetos import (
     AssociarRepositorios,
     CriarProjeto,
     DefinirAcessoProjeto,
@@ -32,23 +32,23 @@ from rag_fabrica.aplicacao.projetos import (
     RemoverProjeto,
     RenomearProjeto,
 )
-from rag_fabrica.aplicacao.repositorios import (
+from rag_fabrica.aplicacao.gestao.repositorios import (
     EstadoDosRepositorios,
     PausarRepositorio,
     SolicitarReindexacao,
     SolicitarRemocao,
     SolicitarSincronizacao,
 )
-from rag_fabrica.aplicacao.responder import Responder
-from rag_fabrica.aplicacao.sincronizacao import ConfigurarAgenda, SincronizarAgora, UltimasSincronizacoes, VerAgenda
-from rag_fabrica.aplicacao.usuarios import (
+from rag_fabrica.aplicacao.resposta.responder import Responder
+from rag_fabrica.aplicacao.gestao.sincronizacao import ConfigurarAgenda, SincronizarAgora, UltimasSincronizacoes, VerAgenda
+from rag_fabrica.aplicacao.contas.usuarios import (
     Entrar,
     ListarUsuarios,
     RegistrarConsentimento,
     SalvarUsuario,
 )
 from rag_fabrica.dominio import Consentimento, Papel, UsuarioCadastrado
-from rag_fabrica.dominio.consentimento import VERSAO_TERMO
+from rag_fabrica.dominio.contas.consentimento import VERSAO_TERMO
 from tests import fakes
 
 

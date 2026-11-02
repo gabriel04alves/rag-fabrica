@@ -62,12 +62,12 @@ def test_remover_projeto_apaga_os_membros(caminho):
     projeto = catalogo.criar_projeto("Sigilo", INSTANTE)
     catalogo.definir_acesso(projeto.id, Visibilidade.RESTRITO, [ANA])
     catalogo.remover_projeto(projeto.id)
-    with catalogo._conectar() as conexao:
+    with catalogo.conectar() as conexao:
         assert conexao.execute("SELECT COUNT(*) FROM projetos_usuarios").fetchone()[0] == 0
 
 
 def test_visibilidade_invalida_e_recusada_pelo_banco(caminho):
     catalogo = CatalogoSqlite(caminho)
     catalogo.criar_projeto("Portal", INSTANTE)
-    with pytest.raises(sqlite3.IntegrityError), catalogo._conectar() as conexao:
+    with pytest.raises(sqlite3.IntegrityError), catalogo.conectar() as conexao:
         conexao.execute("UPDATE projetos SET visibilidade = 'secreto'")

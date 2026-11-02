@@ -8,8 +8,8 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
-from rag_fabrica.aplicacao.documentos import EnviarDocumento
-from rag_fabrica.aplicacao.ingerir import Ingerir
+from rag_fabrica.aplicacao.gestao.documentos import EnviarDocumento
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
 from rag_fabrica.app import sessao
 from rag_fabrica.dominio import ClasseAtivo, Consentimento, Papel, Parte, Usuario, UsuarioCadastrado
 from tests import fakes

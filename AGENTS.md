@@ -29,7 +29,7 @@ Invioláveis sem um ADR aceito que diga o contrário:
 - A interface enfileira trabalho longo na tabela `jobs`; o worker executa (RF02).
 - A CLI de avaliação usa o mesmo `responder` do app, com histórico vazio e índice congelado (RF19).
 - O modo multiagente é implementação própria no núcleo, atrás das portas: sem framework de agentes, sem tool calling e com teto fixo de 9 chamadas ao LLM por pergunta. Os agentes só leem o índice e não escolhem o repositório (ADR-0025, Proposto; o import-linter confere).
-- Só o módulo de composição lê o `.env`; segredos não saem dali (RNF05).
+- Só `composicao/settings.py` lê o `.env`; segredos não saem dali (RNF05).
 - O papel do usuário é conferido no núcleo, em cada caso de uso de admin (RF11).
 
 ## Regras fixas de comportamento do RAG
@@ -73,6 +73,7 @@ uv sync                                          # instala dependências
 uv run pytest                                    # testes, sem rede (CI)
 uv run pytest -m integracao                      # testes que chamam a Gemini API ou carregam os pesos dos embedders locais
 uv run lint-imports                              # fronteiras da arquitetura
+uv run python scripts/medir_arquitetura.py         # retrato estático da arquitetura (SPEC-034)
 uv run rag-worker executar [--uma-vez]           # worker: consome a fila jobs e, a cada volta, enfileira a sincronização se a agenda venceu
 uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]  # worker: ingere um repositório, sem a fila, com o progresso no stderr; --reprocessar lê só o disco; --estimar só conta o custo
 uv run rag-worker reindexar                      # worker: refaz da camada bruta todos os repositórios e documentos com o embedder de RAG_EMBEDDER
@@ -161,6 +162,23 @@ Não marque um ADR como Aceito: isso é decisão do humano. Não edite arquivos 
 - O log de consultas usa id pseudônimo (RNF04).
 
 ## Idioma e estilo
+
+As convenções N1 a N6 da SPEC-034 valem para os nomes novos e para as divisões
+previstas; não autorizam renomeações fora da tarefa.
+
+| # | Regra | Exemplos |
+| --- | --- | --- |
+| N1 | Camadas, contextos, entidades, casos de uso e agregados em português, no vocabulário da spec, do glossário e dos ADRs | `dominio/`, `ingestao/`, `repositorio.py`, `consultas.py`, `Responder`, `Ingerir` |
+| N2 | Papéis técnicos consagrados em inglês, porque são o vocabulário comum de engenharia e o leitor os reconhece sem glossário | `database.py` (conexão e migrações), `client.py` (cliente HTTP ou GraphQL), `queries.py` (texto SQL ou GraphQL), `mappers.py` (linha ou nó ↔ entidade), `settings.py` (leitura da configuração), `factories.py` (fábricas de adaptadores), `components/` (peças reutilizáveis da interface), `formatters/` (dados → texto e linhas de exibição), `utils.py` e `helpers.py` (R17), `prompts/`, `scripts/` |
+| N3 | O nome diz a responsabilidade. Proibidos: `comum`, `misc`, `geral`, `modelos` ambíguo (entidade ou LLM?). `utils` e `helpers` só com o escopo da R17 | `ingestao/captura.py` guarda a camada bruta; `adaptadores/provedores.py` identifica os provedores de geração |
+| N4 | Nome existente só muda quando o módulo é dividido, é ambíguo ou não diz a tecnologia. Não se renomeia só por idioma | `migracoes/`, `app_pages/`, `prompt.py` e `servicos.py` ficam; `embedder_local.py` identifica o adaptador local de embedding |
+| N5 | Adaptador tem o nome da tecnologia com que fala; quando tem mais de uma peça, vira pasta com o nome dela | `sqlite/`, `github/`, `chroma.py`, `git.py`, `gemini.py`, `openai_compativel.py` |
+| N6 | Classes e funções mantêm os nomes de hoje (fora do escopo); as novas seguem o idioma do módulo | `ClienteGraphQL` em `client.py`; `montar_ativos` em `ativos/montagem.py` |
+
+As guardas com catraca em `tests/arquitetura/` conferem tamanhos, pacotes,
+documentação e imports privados. Execute `uv run pytest tests/arquitetura -v`;
+exceções resolvidas devem sair de `EXCECOES` (`tests/arquitetura/catraca.py`). A medição e as regras R1 a R17 estão em
+[`docs/arquitetura/revisao-2026.md`](docs/arquitetura/revisao-2026.md).
 
 - Documentação, mensagens ao usuário e respostas do sistema em português.
 - Nomes de domínio no código seguem o vocabulário da spec (`projetos`, `repositorios`, `jobs`, `consultas`, `responder`); identificadores técnicos podem ficar em inglês.

@@ -17,19 +17,19 @@ from datetime import UTC, datetime, timedelta
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import (
+from rag_fabrica.app.components import (
     ESCOLHA, ICONES, confirmar_remocao, colorir_situacao, estado_vazio, rotulo, tabela,
 )
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import (
+from rag_fabrica.app.formatters import (
     acao_do_job,
-    duracao,
     resumo_do_erro,
     tabela_da_organizacao,
     tabela_jobs,
     tabela_ramos,
     titulo_dos_ramos,
 )
+from rag_fabrica.app.formatters import duracao
 from rag_fabrica.dominio import (
     AcessoNegado,
     EstadoRepositorio,
@@ -72,12 +72,9 @@ LIMIAR_FILA = 0.85
 FALHA_RECENTE = timedelta(hours=24)
 
 
-@st.fragment(run_every="5s")
-def painel_ingestao() -> None:
-    """A fila, a RAM e os jobs do worker ao vivo; o que parou e por quê fica à vista."""
-    situacao = casos.painel_da_ingestao(usuario)
+def _metricas(situacao, indexados: int) -> None:
+    """Os quatro números do topo: índice, execução, fila e RAM do worker."""
     ram = situacao.memoria_mb
-    indexados = sum(1 for e in casos.estado_dos_repositorios(usuario) if e.indexado)
     with st.container(horizontal=True):
         st.metric(
             "No índice", f"{indexados} de {len(inventario)}" if inventario else str(indexados), border=True,
@@ -99,7 +96,11 @@ def painel_ingestao() -> None:
                 else "Sem teto: defina RAG_WORKER_MEMORIA_MAX_MB para o worker parar o job antes do kernel."
             ),
         )
-    teto = situacao.memoria_maxima_mb
+
+
+def _avisos_de_capacidade(situacao) -> None:
+    """Os avisos de RAM e de fila perto do limite, antes de o worker parar o job."""
+    ram, teto = situacao.memoria_mb, situacao.memoria_maxima_mb
     if ram and teto and ram >= LIMIAR_RAM * teto:
         st.warning(
             f"O worker usa {ram} MB, perto do teto de {teto} MB. Acima dele o job para com erro; "
@@ -113,32 +114,46 @@ def painel_ingestao() -> None:
             "até o worker esvaziá-la.",
             title="Fila quase cheia",
         )
-    if not ocupacao and not situacao.falhas:
+
+
+def _job_em_execucao(execucao) -> None:
+    """O cartão de um job que o worker executa agora: progresso, tempo, RAM e falta de sinal."""
+    job = execucao.job
+    nome = job.parametros.get("repositorio") or acao_do_job(job)
+    with st.container(border=True):
+        if job.progresso:
+            hora = job.progresso_em.astimezone().strftime("%H:%M:%S") if job.progresso_em else "?"
+            st.progress(
+                job.progresso.fracao or 0.0,
+                text=f"{nome}: {job.progresso.descricao} (atualizado às {hora})",
+            )
+        else:
+            st.progress(0.0, text=f"{nome}: iniciando")
+        detalhes = [f"job {job.id}", f"há {duracao(execucao.decorrido)}"]
+        if job.progresso and job.progresso.memoria_mb:
+            detalhes.append(f"RAM {job.progresso.memoria_mb:,} MB".replace(",", "."))
+        st.caption(" · ".join(detalhes))
+        if execucao.sem_sinal:
+            st.error(
+                f"O job {job.id} não grava progresso há {duracao(execucao.sem_sinal)}. O worker pode ter sido "
+                "encerrado por falta de memória (OOM) ou estar numa etapa longa. Veja `docker compose logs worker` "
+                "e, se ele reiniciou, o job vira erro sozinho.",
+                title="Sem sinal do worker",
+                icon=ICONES["erro"],
+            )
+
+
+@st.fragment(run_every="5s")
+def painel_ingestao() -> None:
+    """A fila, a RAM e os jobs do worker ao vivo; o que parou e por quê fica à vista."""
+    situacao = casos.painel_da_ingestao(usuario)
+    indexados = sum(1 for e in casos.estado_dos_repositorios(usuario) if e.indexado)
+    _metricas(situacao, indexados)
+    _avisos_de_capacidade(situacao)
+    if not (situacao.pendentes + situacao.executando) and not situacao.falhas:
         st.caption("Worker ocioso: nenhum pedido na fila.")
     for execucao in situacao.em_execucao:
-        job = execucao.job
-        nome = job.parametros.get("repositorio") or acao_do_job(job)
-        with st.container(border=True):
-            if job.progresso:
-                hora = job.progresso_em.astimezone().strftime("%H:%M:%S") if job.progresso_em else "?"
-                st.progress(
-                    job.progresso.fracao or 0.0,
-                    text=f"{nome}: {job.progresso.descricao} (atualizado às {hora})",
-                )
-            else:
-                st.progress(0.0, text=f"{nome}: iniciando")
-            detalhes = [f"job {job.id}", f"há {duracao(execucao.decorrido)}"]
-            if job.progresso and job.progresso.memoria_mb:
-                detalhes.append(f"RAM {job.progresso.memoria_mb:,} MB".replace(",", "."))
-            st.caption(" · ".join(detalhes))
-            if execucao.sem_sinal:
-                st.error(
-                    f"O job {job.id} não grava progresso há {duracao(execucao.sem_sinal)}. O worker pode ter sido "
-                    "encerrado por falta de memória (OOM) ou estar numa etapa longa. Veja `docker compose logs worker` "
-                    "e, se ele reiniciou, o job vira erro sozinho.",
-                    title="Sem sinal do worker",
-                    icon=ICONES["erro"],
-                )
+        _job_em_execucao(execucao)
     if situacao.pendentes and not situacao.executando:
         st.caption(
             f"{situacao.pendentes} pedido(s) esperando. O worker pega o próximo em segundos; "

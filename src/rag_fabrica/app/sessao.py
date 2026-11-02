@@ -13,7 +13,7 @@ from typing import NoReturn
 import streamlit as st
 
 from rag_fabrica import composicao
-from rag_fabrica.app.interface import rotulo
+from rag_fabrica.app.components import rotulo
 from rag_fabrica.dominio import (
     AcessoNegado,
     ConsentimentoPendente,
@@ -23,7 +23,7 @@ from rag_fabrica.dominio import (
     UsuarioCadastrado,
     UsuarioInativo,
 )
-from rag_fabrica.dominio.consentimento import TERMO, VERSAO_TERMO
+from rag_fabrica.dominio.contas.consentimento import TERMO, VERSAO_TERMO
 
 PROVEDOR = "google"  # a seção `[auth.google]` montada pela composição
 _CADASTRO = "_cadastro"

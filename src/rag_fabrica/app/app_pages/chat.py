@@ -6,7 +6,7 @@ import streamlit as st
 
 from rag_fabrica.app import depurador, sessao
 from rag_fabrica.app.copiar import copiar_resposta
-from rag_fabrica.app.interface import (
+from rag_fabrica.app.components import (
     ESCOLHA,
     ESCOLHAS,
     ICONES,
@@ -18,7 +18,8 @@ from rag_fabrica.app.interface import (
     rotulo,
 )
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import NOME_CLASSE, faixa_de_data, filtrar_conversas
+from rag_fabrica.app.formatters import NOME_CLASSE, filtrar_conversas
+from rag_fabrica.app.formatters import faixa_de_data
 from rag_fabrica.composicao import FUSO, ModoLogin
 from rag_fabrica.dominio import (
     TAMANHO_COMENTARIO,

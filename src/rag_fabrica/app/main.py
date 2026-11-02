@@ -10,7 +10,7 @@ import streamlit as st
 
 from rag_fabrica import composicao
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import CHAT, PAGINAS_ADMIN, PERFIL, aviso_modo_local, configuracoes, menu_da_conta
+from rag_fabrica.app.components import CHAT, PAGINAS_ADMIN, PERFIL, aviso_modo_local, configuracoes, menu_da_conta
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.dominio import ROTA_DOCUMENTO
 

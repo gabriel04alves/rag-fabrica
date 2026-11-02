@@ -9,11 +9,11 @@ continuam no código e prevalecem sobre a política (RF10). A chave de cada prov
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import ICONES, rotulo, tabela
+from rag_fabrica.app.components import ICONES, rotulo, tabela
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import tabela_provedores
+from rag_fabrica.app.formatters import tabela_provedores
 from rag_fabrica.dominio import AcessoNegado
-from rag_fabrica.dominio.perfil import DISTANCIA_MAXIMA, POLITICA_MAXIMO
+from rag_fabrica.dominio.perfil.parametros import DISTANCIA_MAXIMA, POLITICA_MAXIMO
 
 casos = servicos()
 usuario = sessao.usuario_atual()

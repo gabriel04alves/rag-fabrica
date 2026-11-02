@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from rag_fabrica.aplicacao.documentos import TAMANHO_MAXIMO
+from rag_fabrica.aplicacao.gestao.documentos import TAMANHO_MAXIMO
 
 CONFIG = Path(__file__).resolve().parents[2] / "src" / "rag_fabrica" / "app" / ".streamlit" / "config.toml"
 AA = 4.5

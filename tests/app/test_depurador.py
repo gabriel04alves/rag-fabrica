@@ -2,8 +2,8 @@
 
 from rag_fabrica.app.depurador import _estado, _metadados, _rotulo
 from rag_fabrica.dominio import Papel
-from rag_fabrica.dominio.agentes import Etapa, PapelAgente, SituacaoEtapa
-from rag_fabrica.dominio.depuracao import EventoDepuracao, TipoEvento
+from rag_fabrica.dominio.resposta.agentes import Etapa, PapelAgente, SituacaoEtapa
+from rag_fabrica.dominio.resposta.depuracao import EventoDepuracao, TipoEvento
 from tests.app.test_chat import _servicos, app  # noqa: F401 (fixture)
 
 

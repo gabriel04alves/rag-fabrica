@@ -9,9 +9,9 @@ from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import PERFIL
+from rag_fabrica.app.components import PERFIL
 from rag_fabrica.dominio import Consentimento, Papel, UsuarioCadastrado
-from rag_fabrica.dominio.consentimento import VERSAO_TERMO
+from rag_fabrica.dominio.contas.consentimento import VERSAO_TERMO
 from tests import fakes
 from tests.app.servicos import servicos_falsos
 

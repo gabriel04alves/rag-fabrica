@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from rag_fabrica import portas
-from rag_fabrica.adaptadores.local import EmbedderEmbeddingGemma, EmbedderHarrier
+from rag_fabrica.adaptadores.embedder_local import EmbedderEmbeddingGemma, EmbedderHarrier
 
 REVISAO = "914f7f89142e33e77833254d9c9b90c3cef7303b"
 

@@ -2,34 +2,34 @@
 
 from streamlit.testing.v1 import AppTest
 
-from rag_fabrica.app import interface
+from rag_fabrica.app import components
 
 
 def _estado_vazio_com_link():
-    from rag_fabrica.app import interface
+    from rag_fabrica.app import components
 
-    interface.estado_vazio("Sem projetos", "Nenhum projeto criado.", "https://exemplo.org", "Configurações › Projetos")
+    components.estado_vazio("Sem projetos", "Nenhum projeto criado.", "https://exemplo.org", "Configurações › Projetos")
 
 
 def _estado_vazio_sem_link():
-    from rag_fabrica.app import interface
+    from rag_fabrica.app import components
 
-    interface.estado_vazio("Sem projetos", "Peça a um admin para criar um projeto.")
+    components.estado_vazio("Sem projetos", "Peça a um admin para criar um projeto.")
 
 
 def _remocao():
     import streamlit as st
 
-    from rag_fabrica.app import interface
+    from rag_fabrica.app import components
 
-    if interface.confirmar_remocao("projeto", "Portal", "Os repositórios ficam no índice.", "portal"):
+    if components.confirmar_remocao("projeto", "Portal", "Os repositórios ficam no índice.", "portal"):
         st.session_state.removido = True
 
 
 def _remocao_bloqueada():
-    from rag_fabrica.app import interface
+    from rag_fabrica.app import components
 
-    interface.confirmar_remocao("documento", "Ata.md", "Sai da busca.", "ata", bloqueado=True)
+    components.confirmar_remocao("documento", "Ata.md", "Sai da busca.", "ata", bloqueado=True)
 
 
 def test_estado_vazio_diz_o_que_falta_e_leva_a_pagina():
@@ -69,20 +69,20 @@ def test_remocao_bloqueada_fica_desabilitada_mesmo_confirmada():
 
 
 def test_falha_nao_traz_a_excecao():
-    texto = interface.falha("responder")
+    texto = components.falha("responder")
     assert texto.startswith("Não consegui responder agora.")
     assert "Error" not in texto and "Exception" not in texto
 
 
 def test_icones_por_acao_sao_material_symbols():
-    assert interface.ICONES["remover"] == ":material/delete:"
-    assert all(i.startswith(":material/") and i.endswith(":") for i in interface.ICONES.values())
+    assert components.ICONES["remover"] == ":material/delete:"
+    assert all(i.startswith(":material/") and i.endswith(":") for i in components.ICONES.values())
 
 
 def _modo_local():
-    from rag_fabrica.app import interface
+    from rag_fabrica.app import components
 
-    interface.aviso_modo_local()
+    components.aviso_modo_local()
 
 
 def test_aviso_do_modo_local_e_uma_legenda_com_selo():
@@ -96,7 +96,7 @@ def test_tabela_troca_o_vazio_por_travessao_e_formata_a_data_com_vazio():
     from datetime import UTC, datetime
 
     quando = datetime(2026, 10, 21, 15, 30, tzinfo=UTC)
-    args = interface.tabela(
+    args = components.tabela(
         [
             {"Nome": "a", "Partes": 3, "Indexado em": quando, "Criado em": quando},
             {"Nome": None, "Partes": None, "Indexado em": None, "Criado em": quando},
@@ -119,7 +119,7 @@ def test_tabela_troca_o_vazio_por_travessao_e_formata_a_data_com_vazio():
 def test_marca_geral_vira_selo_e_numero_continua_citacao():
     texto = "O projeto usa JWT [1]. Um JWT é um token assinado [geral]. Outro [Geral]."
 
-    convertido = interface.com_selos(texto)
+    convertido = components.com_selos(texto)
 
-    assert convertido.count(interface.SELO_GERAL) == 2
+    assert convertido.count(components.SELO_GERAL) == 2
     assert "[geral]" not in convertido.lower() and "[1]" in convertido

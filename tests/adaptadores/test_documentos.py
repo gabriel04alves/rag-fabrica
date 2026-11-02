@@ -139,7 +139,7 @@ def test_docx_invalido_e_recusado(extrator):
 def test_docx_com_xml_grande_demais_e_recusado(extrator, monkeypatch):
     from rag_fabrica.adaptadores import documentos
 
-    monkeypatch.setattr(documentos, "MAXIMO_XML", 100)
+    monkeypatch.setattr(documentos.extrator, "MAXIMO_XML", 100)
     with pytest.raises(FormatoRecusado, match="grande"):
         extrator.extrair(FormatoDocumento.DOCX, docx(("x" * 200, None)))
 

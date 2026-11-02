@@ -9,11 +9,11 @@ O projeto é aberto ou restrito aos membros que o admin escolhe (ADR-0016).
 import streamlit as st
 
 from rag_fabrica.app import sessao
-from rag_fabrica.app.interface import (
+from rag_fabrica.app.components import (
     ESCOLHA, ESCOLHAS, ICONES, confirmar_remocao, estado_vazio, rotulo, tabela,
 )
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.tabelas import ROTULO_VISIBILIDADE, tabela_projetos
+from rag_fabrica.app.formatters import ROTULO_VISIBILIDADE, tabela_projetos
 from rag_fabrica.dominio import (
     AcessoNegado,
     Papel,

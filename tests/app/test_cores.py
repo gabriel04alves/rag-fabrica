@@ -1,8 +1,8 @@
-from rag_fabrica.app import interface, tabelas
+from rag_fabrica.app import components, formatters
 
 
 def test_cores_por_situacao():
-    assert interface.cor_da_situacao("ativo") == interface.COR_NO_INDICE
-    assert interface.cor_da_situacao(tabelas.DISPONIVEL) == interface.COR_DISPONIVEL
-    assert interface.cor_da_situacao(tabelas.FORA_DO_INDICE) == interface.COR_FORA
-    assert interface.DISPONIVEL == tabelas.DISPONIVEL and interface.FORA_DO_INDICE == tabelas.FORA_DO_INDICE
+    assert components.cor_da_situacao("ativo") == components.COR_NO_INDICE
+    assert components.cor_da_situacao(formatters.DISPONIVEL) == components.COR_DISPONIVEL
+    assert components.cor_da_situacao(formatters.FORA_DO_INDICE) == components.COR_FORA
+    assert components.DISPONIVEL == formatters.DISPONIVEL and components.FORA_DO_INDICE == formatters.FORA_DO_INDICE

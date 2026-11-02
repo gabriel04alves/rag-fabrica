@@ -10,7 +10,7 @@ from streamlit.proto.ChatInput_pb2 import ChatInput
 from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
-from rag_fabrica.aplicacao.ingerir import Ingerir
+from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir
 from rag_fabrica.dominio import Discussao, Papel, Repositorio, TipoFonte, Visibilidade
 from tests import fakes
 from tests.app.servicos import servicos_falsos
@@ -196,7 +196,7 @@ def test_conversa_fica_na_barra_lateral_e_reabre_com_o_historico(app):
 
 
 def test_acompanhamento_reescreve_com_o_historico_e_o_escopo_fica_fixo(app):
-    from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA
+    from rag_fabrica.aplicacao.resposta.prompt import INSTRUCOES_REESCRITA
 
     gerador = fakes.GeradorFalso("ok [1]")
     servicos = _servicos("", gerador=gerador)
@@ -356,7 +356,7 @@ def test_conhecimento_geral_aparece_como_selo_e_nao_como_link(app):
 
 
 def test_abstencao_que_ensina_mostra_o_selo():
-    from rag_fabrica.app.interface import SELO_GERAL, com_selos
+    from rag_fabrica.app.components import SELO_GERAL, com_selos
 
     assert com_selos("Não encontrei isso nos repositórios do escopo.\n\nUm serializer [geral].").endswith(
         f"Um serializer {SELO_GERAL}."
@@ -461,7 +461,7 @@ def test_conversas_vem_da_mais_recente_e_a_busca_filtra(app):
 
 
 def test_faixa_de_data_das_conversas():
-    from rag_fabrica.app.tabelas import faixa_de_data
+    from rag_fabrica.app.formatters import faixa_de_data
 
     agora = datetime(2026, 10, 22, 10, 0, tzinfo=UTC)
     assert faixa_de_data(datetime(2026, 10, 22, 9, 0, tzinfo=UTC), agora) == "Hoje"

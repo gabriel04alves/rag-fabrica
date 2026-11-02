@@ -5,7 +5,7 @@ import threading
 import pytest
 
 from rag_fabrica import portas
-from rag_fabrica.adaptadores.modelos import ProvedoresConfigurados
+from rag_fabrica.adaptadores.provedores import ProvedoresConfigurados
 from rag_fabrica.dominio import ProvedorGeracao
 from tests.fakes import GeradorFalso
 

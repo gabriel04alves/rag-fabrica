@@ -13,7 +13,7 @@ def test_so_a_composicao_le_o_ambiente():
     infratores = [
         str(arquivo.relative_to(SRC))
         for arquivo in SRC.rglob("*.py")
-        if arquivo.name != "composicao.py" or arquivo.parent != SRC
+        if arquivo != SRC / "composicao" / "settings.py"
         if LEITURA_DE_AMBIENTE.search(arquivo.read_text(encoding="utf-8"))
     ]
     assert infratores == []
