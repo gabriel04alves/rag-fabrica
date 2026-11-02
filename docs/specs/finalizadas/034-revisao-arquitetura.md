@@ -1,6 +1,6 @@
 # SPEC-034: Revisão da arquitetura: módulos por responsabilidade, acoplamento e dependências
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-11-02)
 - **Tipo:** refactor
 - **Requisitos:** RNF01, RNF08
 - **CBBs (KM):** A4
@@ -8,7 +8,7 @@
 - **Depende de:** nenhuma; antecipada pelo humano em 2026-11-01, antes da SPEC-004 (era SPEC-011)
 - **Marco:** Complementos (indispensável para o humano; antecipada para antes da rodada)
 - **Branch:** `refactor/034-revisao-arquitetura`
-- **PR:** [#53](https://github.com/gabriel04alves/rag-fabrica/pull/53), em rascunho
+- **PR:** [#53](https://github.com/gabriel04alves/rag-fabrica/pull/53)
 
 ## Objetivo
 

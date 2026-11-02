@@ -4,6 +4,8 @@
 
 ## Agora
 
+- **SPEC-034 concluída (2026-11-02):** spec em `finalizadas/`, PR #53 pronto para revisão. Verificada em `5b80bf1` e revisada duas vezes (a segunda sem ajuste). Abertas: ADR-0032 para aceite e as pendências "Números da arquitetura no texto" e "SPEC-034 antes da rodada".
+
 - **SPEC-034, tarefa 23 concluída (2026-11-02):** a verificação de `5d03c50` falhou só na documentação (`visao-geral.md:99` citava `app/utils.py`, removido na tarefa 22). A linha foi corrigida, e o `grep` nos documentos vivos não acha mais o caminho. Próximo passo: `/verificar` e `/revisar` de novo.
 
 - **SPEC-034, ajustes do `/revisar` concluídos (2026-11-02), tarefas 21 e 22:** a revisão
@@ -216,7 +218,7 @@
 
 ## Próximo passo
 
-`/verificar` da SPEC-034 (tarefas 21 a 23: os ajustes do `/revisar` e a correção da verificação) e depois `/revisar` de novo. O passo manual pelo Compose já passou e não depende das tarefas novas. A tarefa 22 só mexe em funções de texto da interface; um olhar rápido na página Repositórios e na barra lateral do chat basta. Depois do merge, a SPEC-048 (polimento) ou a SPEC-052 (consistência dos conceitos), a escolher pelo humano, e então o golden (SPEC-004). O próximo `/roadmap` resolve a pendência "SPEC-034 antes da rodada". Seguem com o humano: as sugestões R4, R6 e R7 de `capacidade.md` (pendência "Riscos de capacidade sem decisão") e o defeito do verificador com JSON inválido, achado nas medidas. Os contêineres do Airflow, do Postgres, do `vpnflex-frontend` e do `fabricapainel-db` seguem parados desde a medida (`docker start <nome>`).
+Revisão do PR #53 e `/merge`. Depois, um `/roadmap` para pôr a SPEC-034 antes da rodada (pendência "SPEC-034 antes da rodada") e escolher entre a SPEC-048 (polimento) e a SPEC-052 (consistência dos conceitos), e então o golden (SPEC-004). A tag do commit avaliado vem depois deste merge. Seguem com o humano: o aceite do ADR-0032, as sugestões R4, R6 e R7 de `capacidade.md` e o defeito do verificador com JSON inválido.
 
 ## Prazos conhecidos
 
@@ -231,6 +233,7 @@
 
 | Data | Marco |
 | --- | --- |
+| 2026-11-02 | SPEC-034 concluída: núcleo em seis contextos, regras R1 a R17 conferidas por 16 contratos e 15 guardas, catraca vazia, ADR-0032 Proposto (PR #53) |
 | 2026-10-04 | Especificação do artefato escrita |
 | 2026-10-14 | Estrutura `docs/` criada para o desenvolvimento com agentes |
 | 2026-10-14 | Guia de uso das skills de `.claude/skills/` adicionado ao `AGENTS.md` |
