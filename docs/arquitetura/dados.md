@@ -51,3 +51,166 @@ flowchart LR
 ```
 
 A CLI de avaliação (SPEC-010) usará o mesmo `responder`, só lendo o índice, que fica congelado durante a rodada (RF19).
+
+## Camada bruta
+
+A camada bruta guarda o que veio de fora como veio, para que a ingestão possa ser refeita sem o GitHub ([ADR-0009](../adr/0009-camada-bruta-em-disco.md)). `rag-worker ingerir --reprocessar` e `rag-worker reindexar` leem só daqui. Nada da camada bruta passa pelo app, exceto o original do documento enviado.
+
+### Clones
+
+- **Onde:** `/dados/bruto/<owner>/<nome>/`, gravado por `adaptadores/git.py` (`ColetorGit`).
+- **Formato:** clone git com todo o histórico e todos os ramos do remoto, sem cópia de trabalho (`--no-checkout`). Clones antigos podem ter a cópia, que nada lê; [`operacao-servidor.md`](../processo/operacao-servidor.md) mostra como apagá-la.
+- **Escreve e lê:** o worker, na ingestão e na sincronização (clone ou `fetch`); ninguém mais.
+- **Para quê:** fonte das versões de arquivo de cada ramo do índice, dos commits e das mensagens de commit, dos ramos e das pontas (RF03, RF15; [ADR-0017](../adr/0017-ingerir-todos-os-ramos.md), [ADR-0027](../adr/0027-ramos-principais-e-em-andamento.md)).
+- **Refeito:** sim, clonando de novo do GitHub.
+- **Dado sensível:** o histórico git traz o e-mail de cada autor de commit. Ele não sai do clone: o worker troca o e-mail por um id opaco (SHA-256 truncado) e depois pelo login do GitHub (RF13, RNF04). O token não fica no clone: vai num cabeçalho HTTP, fora da URL e do `.git/config` (RNF05).
+
+### Issues e PRs (`<nome>.discussoes.json`)
+
+- **Onde:** `/dados/bruto/<owner>/<nome>.discussoes.json`, gravado por `adaptadores/github/rastreador.py`.
+- **Formato:** JSON `{"issues": [...], "pullRequests": [...]}`, com os nós como vieram da GraphQL. A sincronização busca só o que mudou desde a última data gravada e mescla; a gravação é atômica (arquivo temporário e `os.replace`).
+- **Escreve e lê:** o worker.
+- **Para quê:** fonte das issues e dos PRs, das discussões e da linha do tempo (RF03, RF15, classes A3 (Decisão) e A4 (Processo)).
+- **Refeito:** sim, pela GraphQL.
+- **Dado sensível:** o texto vem sem máscara, como está no GitHub, e pode ter segredo colado; a máscara é aplicada na camada prata (RF18). Os autores aparecem pelo login.
+
+### Autores (`<nome>.autores.json`)
+
+- **Onde:** `/dados/bruto/<owner>/<nome>.autores.json`, gravado por `adaptadores/github/identidades.py`.
+- **Formato:** JSON `{sha: login ou null}`, um par por SHA já consultado, acumulado entre sincronizações.
+- **Escreve e lê:** o worker.
+- **Para quê:** trocar o autor de cada commit pelo handle do GitHub, para a autoria (RF13, classe A5 (Autoria)).
+- **Refeito:** sim, pela GraphQL.
+- **Dado sensível:** nenhum e-mail; só o login público.
+
+### Documentos enviados
+
+- **Onde:** `/dados/bruto/documentos/`, por `adaptadores/documentos/armazem.py` (`ArmazemEmDisco`).
+- **Formato:** o original como `<hash><extensão>` (o hash é o do conteúdo) e as partes extraídas como `<hash>.partes.json`. Cada versão enviada tem o seu hash e o seu original.
+- **Escreve e lê:** o app grava o original no envio e enfileira a indexação (RF02); o worker lê o original, grava as partes e indexa.
+- **Para quê:** documentos da Fábrica fora dos repositórios, com a classe A2 (Documentação) ou A4 (Processo) (RF04, SPEC-016).
+- **Refeito:** o original, **não**: só existe aqui. As partes, sim, do original.
+- **Dado sensível:** o original fica como foi enviado e pode ter segredo; as partes já estão mascaradas (RF18).
+
+## Camada prata
+
+- **Onde:** na memória do worker, durante a ingestão. Não fica em disco.
+- **Formato:** objetos `Ativo` (`dominio/ingestao/ativo.py`): versões de arquivo dos ramos do índice, issues, PRs, commits, ativos de autoria, o mapa do repositório e a linha do tempo, cada um com a classe (RF15), o texto com segredos mascarados (RF18) e os autores pelo handle. O detalhe de cada tipo de ativo está em [`visao-geral.md`](visao-geral.md#camadas-de-dados).
+- **Escreve e lê:** o worker, entre a camada bruta e o índice.
+- **Refeito:** sim, a cada ingestão.
+- **Dado sensível:** nenhum; é aqui que a máscara de segredos é aplicada.
+
+## Índice (ChromaDB)
+
+- **Onde:** `/dados/chroma/`, pelo cliente persistente do Chroma (`adaptadores/chroma.py`, `IndiceChroma`).
+- **Escreve:** só o worker (ingestão, sincronização, indexação de documento, remoção). **Lê:** o app, no `responder`; a CLI de avaliação vai ler.
+- **Para quê:** a busca semântica do `responder` (RF05, RF12) e a fonte clicável de cada resposta.
+- **Refeito:** sim, da camada bruta, com `rag-worker reindexar` ([ADR-0009](../adr/0009-camada-bruta-em-disco.md)).
+- **Dado sensível:** nenhum segredo (o texto já vem mascarado) e nenhum e-mail (os autores são handles).
+
+### Collections
+
+Uma collection por repositório e uma de documentos, por configuração de embedding e de chunking ([ADR-0003](../adr/0003-chromadb-collection-por-repositorio.md)):
+
+| Collection | Nome | Código |
+| --- | --- | --- |
+| Repositório | `repo-<owner>-<nome>__<embedder>__<chunking>`, com owner e nome em minúsculas e o que não é letra ou dígito trocado por `-` | `aplicacao/ingestao/colecoes.py`, `nome_colecao` |
+| Documentos | `documentos__<embedder>__<chunking>` | `aplicacao/ingestao/indexacao_documentos.py`, `nome_colecao_documentos` |
+
+- `<embedder>` é o nome que o adaptador dá ao modelo. No embedder local, é `<modelo>-<dimensão>-<7 primeiros caracteres da revisão dos pesos>` (`adaptadores/embedder_local.py`): trocar a revisão é trocar de modelo e gera outra collection (RNF03, [ADR-0023](../adr/0023-embedder-local-embeddinggemma-2.md)). No Gemini, é `<modelo>-<dimensão>`.
+- `<chunking>` é o nome da janela; o padrão é `janela-60-15` (60 linhas, 15 de sobreposição).
+- O nome da collection de cada repositório fica em `repositorios.colecao`; o de cada documento, em `documentos.colecao`.
+
+### O chunk
+
+Cada chunk guarda três coisas:
+
+- **Texto:** o trecho do ativo, já mascarado.
+- **Embedding:** o vetor do modelo configurado (768 dimensões no EmbeddingGemma 2 e no Gemini, 1.024 no Harrier). O HNSW gravado na collection vai para o registro da ingestão (RNF03).
+- **Id:** `<caminho>@<12 caracteres do blob>:<linha inicial>-<linha final>`; no documento, `doc-<documento_id>:<parte>:<linha inicial>-<linha final>`. A sincronização compara por esse id e só embeda o texto novo ou mudado (SPEC-015).
+
+Os metadados gravados por `_metadados` em `adaptadores/chroma.py`:
+
+| Metadado | Quando | O que é |
+| --- | --- | --- |
+| `owner`, `repositorio` | chunk de repositório | O repositório de origem |
+| `em_andamento` | chunk de repositório | Se veio só de ramo em andamento (SPEC-043) |
+| `documento_id`, `documento` | chunk de documento | O id em `documentos` e o nome |
+| `parte`, `rotulo_parte` | chunk de documento | A parte extraída (página, seção) e o rótulo dela |
+| `documento_versao` | chunk de documento | A versão indexada |
+| `caminho` | sempre | Caminho do arquivo ou identificador do ativo (issue, PR, commit, `linha-do-tempo/<início>/<fim>`) |
+| `classe` | sempre | Classe do ativo, A1 a A5 (RF15) |
+| `tipo_fonte` | sempre | Arquivo, issue, PR, commit, documento etc. |
+| `sha` | sempre | SHA da ingestão que gravou o chunk (RNF03) |
+| `linha_inicial`, `linha_final` | sempre | Linhas do trecho, para o link |
+| `hash_ativo` | sempre | Hash do ativo de origem |
+| `blob` | sempre | Blob git da versão do arquivo (SPEC-024) |
+| `ramo_citado` | sempre | Ramo usado no link da fonte (ADR-0017, ADR-0027) |
+| `ramos` | só se houver | Ramos do índice que contêm a versão; o Chroma recusa lista vazia |
+| `autores` | só se houver | Handles do GitHub (RF13) |
+| `data` | só se houver | `AAAA-MM-DD` de issue, PR, commit e linha do tempo (SPEC-025) |
+
+Collections anteriores à SPEC-024, à SPEC-043, à SPEC-008 e à SPEC-025 podem não ter `blob`, `ramos`, `ramo_citado`, `em_andamento`, `autores` ou `data`; a leitura aceita a falta.
+
+## Banco operacional (SQLite)
+
+- **Onde:** `/dados/catalogo.db`, com `catalogo.db-wal` e `catalogo.db-shm` ao lado, em WAL para o app e o worker escreverem ao mesmo tempo ([ADR-0008](../adr/0008-sqlite-wal.md)). Os adaptadores estão em `adaptadores/sqlite/`.
+- **Esquema:** as migrações de `adaptadores/sqlite/migracoes/`, aplicadas em ordem na abertura (`database.py`); a versão fica em `PRAGMA user_version`. `repositorios_nova` é só temporária da migração 002.
+- **Refeito:** **não**. É o único dado que precisa de backup de verdade ([`operacao-servidor.md`](../processo/operacao-servidor.md#backup-e-restauração)).
+
+| Tabela | Conteúdo | Escreve | Lê | Para quê | Dado sensível |
+| --- | --- | --- | --- | --- | --- |
+| `repositorios` | owner, nome, SHA, collection, chunks por classe, data da ingestão, pausa | worker; app (pausa) | app, worker | Escopo da busca e estado da ingestão (RF03, RNF03) | — |
+| `repositorios_ramos` | ramos do remoto na última ingestão, com ponta, classe e se entrou no índice | worker | app, worker | Citação do ramo e ramo nomeado na pergunta (ADR-0027, SPEC-044) | — |
+| `inventario` | levantamento dos repositórios da organização: linguagem, tamanho, README, docs, ADRs, discussões, datas | worker | app | Escolher o que ingerir (SPEC-002) | — |
+| `inventario_ramos` | ramos de cada repositório levantado | worker | app | Idem | — |
+| `projetos` | nome e visibilidade (aberto ou restrito) | app | app, worker | Agrupar repositórios e documentos (SPEC-028) | — |
+| `projeto_repositorios` | vínculo projeto ↔ repositório | app | app | Escopo da conversa | — |
+| `projetos_usuarios` | membros do projeto restrito | app | app | Permissão por projeto (ADR-0016) | **e-mail** |
+| `usuarios` | e-mail, papel, ativo, versão do termo aceita | app | app | Entrada e papel (RF11, SPEC-014) | **e-mail** |
+| `perfis` | versões do perfil: modelo, temperatura, `top_k`, limiar, modelos por papel, política; só INSERT | app | app | Comportamento editável e reprodutível (SPEC-006, SPEC-017) | — |
+| `jobs` | fila: tipo, parâmetros, status, quem pediu, datas, resultado, erro, progresso | app e worker (enfileiram); worker (executa) | app, worker | Trabalho longo fora da interface (RF02) | **e-mail** em `solicitado_por` (auditoria do admin) |
+| `agenda_sincronizacao` | uma linha: ativa, intervalo, última execução, quem alterou | app; worker (última execução) | app, worker | Sincronização periódica (SPEC-015) | **e-mail** em `alterada_por` |
+| `documentos` | documento enviado: hash, nome, formato, classe, tamanho, collection, partes, chunks, descrição, versão atual | app; worker (indexação) | app, worker | Documentos fora dos repositórios (RF04, SPEC-016) | — |
+| `documentos_versoes` | cada versão enviada, com o hash | app | app, worker | Versões do documento | — |
+| `documentos_projetos` | vínculo documento ↔ projeto | app | app | Escopo e permissão | — |
+| `conversas` | escopo fixo e título | app | app | Chat com histórico (SPEC-007) | usuário pseudônimo |
+| `mensagens` | histórico da conversa, com a resposta e as fontes | app | app | Idem | — |
+| `consultas` | registro de cada pergunta: escopo, ativos recuperados, perfil, modelo, embedder com a revisão, latência, tokens, resposta, fontes, abstenção e origem, modo, plano, veredito, ramo | app | app (painel); avaliação | Reprodutibilidade e métricas (RNF03, RF14, RF19, SPEC-013) | usuário pseudônimo |
+| `consultas_etapas` | uma linha por chamada ao LLM no modo multiagente | app | app | Explicar o caminho da resposta (SPEC-039) | erro mascarado |
+| `feedback` | um voto por consulta, com o comentário | app | app | Avaliação pelo usuário (SPEC-018) | usuário pseudônimo; comentário mascarado |
+
+O detalhe das colunas está nas migrações e na seção "Camadas de dados" de [`visao-geral.md`](visao-geral.md#camadas-de-dados).
+
+## Pesos do embedder
+
+- **Onde:** volume `modelos`, montado em `/modelos` (`HF_HOME`), dividido pelo app e pelo worker.
+- **Formato:** cache do Hugging Face, com a revisão fixada na composição ([ADR-0023](../adr/0023-embedder-local-embeddinggemma-2.md)).
+- **Escreve e lê:** quem carrega o embedder primeiro baixa; os dois leem. Com `RAG_EMBEDDER=gemini`, nada vai para cá.
+- **Refeito:** sim, baixa de novo. A revisão fixada garante o mesmo vetor (RNF03).
+- **Dado sensível:** nenhum.
+
+## Logs
+
+- **Onde:** no Docker, com o driver `json-file` e rotação de 3 arquivos de 10 MB por contêiner (`docker/compose.yaml`). Lidos com `docker compose logs`.
+- **Escreve:** o app e o worker (progresso da ingestão no stderr, erros). **Lê:** o operador.
+- **Refeito:** não precisa; não é dado do sistema.
+- **Dado sensível:** nenhum por regra: segredos são mascarados antes de qualquer registro e o token não aparece (RF18, RNF05).
+
+## Configuração (`.env`)
+
+- **Onde:** `.env` na raiz do projeto, fora do Git; o Compose o entrega aos contêineres.
+- **Escreve:** o operador. **Lê:** só `composicao/settings.py` (RNF05).
+- **Para quê:** chaves das APIs, token do GitHub (só leitura), sal do pseudônimo, modo de login, embedder, `RAG_DIR_DADOS`, `MODO_MULTIAGENTE`.
+- **Refeito:** não; guarde-o fora do servidor. Perder o sal do pseudônimo quebra o vínculo entre o usuário e as suas conversas, consultas e votos.
+- **Dado sensível:** todos os segredos do sistema.
+
+## Dados sensíveis
+
+| Dado | Onde fica | Regra |
+| --- | --- | --- |
+| E-mail de usuário | `usuarios`, `projetos_usuarios`, `jobs.solicitado_por`, `agenda_sincronizacao.alterada_por` | Nunca no log de consultas, nas conversas nem no voto, que usam o pseudônimo (RNF04) |
+| E-mail de autor de commit | Só no histórico do clone | O índice e a resposta usam o handle do GitHub (RF13, RNF04) |
+| Usuário pseudônimo | `consultas`, `conversas`, `feedback` | HMAC-SHA256 com o sal do `.env` (`adaptadores/sistema/pseudonimo.py`) |
+| Segredo em código, issue ou documento | Clone, `.discussoes.json` e original do documento, como vieram | Mascarado na camada prata, antes do embedding; nunca no índice nem na resposta (RF18) |
+| Chaves e token | `.env` | Só `composicao/settings.py` lê (RNF05) |
