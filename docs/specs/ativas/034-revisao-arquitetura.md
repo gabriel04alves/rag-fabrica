@@ -624,6 +624,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 
 - [x] 21. ADR Proposto curto com as regras novas de arquitetura: os seis contextos e a ordem entre eles, as regras R1 a R17, os contratos novos do import-linter e a catraca de `tests/arquitetura/`. Ele cita o ADR-0005 (portas e adaptadores, que não muda) e o `revisao-2026.md`, e entra no índice de `docs/adr/README.md`. Os documentos vivos que listam as regras (`visao-geral.md`, `references/arquitetura.md`) passam a citá-lo
 - [x] 22. R17 sem exceção: `duracao` e `faixa_de_data` vão para `app/formatters/`, e `sem_acento` fica ao lado do chamador (`formatters/conversas.py`). Se `app/utils.py` ficar vazio, ele sai, e as menções em `AGENTS.md` (N2), na spec e no relatório se ajustam. A categoria `utils` da catraca fica vazia. Nos testes, só o import muda (critério "Em toda a entrega"). O relatório e `estado.md` registram a decisão
+- [x] 23. Correção da verificação de 2026-11-02: `visao-geral.md` deixa de citar `app/utils.py`, que a tarefa 22 removeu
 
 ## Verificação
 
