@@ -377,11 +377,12 @@ src/rag_fabrica/
     sqlite/ *
       database.py           Banco: conexão, WAL e migrações
       mappers.py            Linha ↔ entidade e os JSON guardados (resposta, progresso, atividades)
-      repositorios.py       RepositoriosSqlite
-      inventario.py         InventarioSqlite
-      projetos.py           ProjetosSqlite
-      consultas.py          ConsultasSqlite, com o registro em passos
-      catalogo.py           CatalogoSqlite: a soma das quatro partes
+      catalogo/ *           As quatro partes do catálogo, uma por porta estreita (R15)
+        repositorios.py     RepositoriosSqlite
+        inventario.py       InventarioSqlite
+        projetos.py         ProjetosSqlite
+        consultas.py        ConsultasSqlite, com o registro em passos
+        completo.py         CatalogoSqlite: a soma das quatro partes
       perfis.py, agenda.py, usuarios.py, fila.py, conversas.py, feedback.py, documentos.py
       migracoes/            sem mudança
     github/ *
@@ -628,6 +629,40 @@ Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critér
 Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
 
 ## Desvios e notas
+
+### Impedimento antes da tarefa 6 (2026-11-01)
+
+A árvore aprovada de `adaptadores/sqlite/` lista 14 módulos imediatos,
+sem contar `__init__.py`. A guarda `test_tamanho_das_pastas` impõe teto
+de 12, e a catraca não contém exceção para essa pasta. Seguir a árvore
+introduziria uma violação nova; criar um subpacote mudaria a árvore aprovada.
+Decisão solicitada ao humano: agrupar os quatro agregados em
+`sqlite/catalogo/`, preservando a API pública, ou autorizar uma exceção
+permanente de 14 módulos, justificada no relatório. Nenhuma opção aplicada.
+Pendência registrada em `docs/memoria/pendencias.md`.
+
+**Decisão (2026-11-01, humano, com recomendação do agente):** agrupar em
+`sqlite/catalogo/` (`repositorios`, `inventario`, `projetos`, `consultas` e
+`completo.py` com o `CatalogoSqlite`). A raiz de `sqlite/` fica com 9 módulos
+e um subpacote, sem exceção na catraca. `from rag_fabrica.adaptadores.sqlite
+import CatalogoSqlite` continua valendo pelo reexporte. Árvore da spec corrigida.
+
+Branch conferida: `refactor/034-revisao-arquitetura`; árvore inicialmente
+limpa; tarefas 1 a 5 marcadas e presentes em `git log --oneline dev..HEAD`.
+Verificação inicial, antes de qualquer alteração:
+
+```text
+uv run pytest -q
+1512 passed, 4 deselected, 5 warnings in 79.20s (0:01:19)
+uv run lint-imports
+Analyzed 174 files, 676 dependencies.
+Contracts: 14 kept, 0 broken.
+```
+
+Os cinco avisos são depreciações do Chroma já conhecidas. O uv ignorou
+o `VIRTUAL_ENV` herdado e usou a `.venv` do projeto. Código, testes,
+catraca e dependências intactos. Tarefas 6, 7 e 8 continuam desmarcadas;
+sem commit ou push de tarefa incompleta. A Fase 3 permanece aberta.
 
 - **Pré-execução das tarefas 3 e 4 (2026-11-01):** encontrada uma dependência
   incompatível com a árvore prevista: `Job.progresso` usa `ProgressoIngestao`,

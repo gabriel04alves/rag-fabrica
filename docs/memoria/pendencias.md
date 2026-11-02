@@ -1,5 +1,14 @@
 # Pendências
 
+- [x] **SPEC-034, tarefa 6 (2026-11-01):** a árvore aprovada lista 14
+  módulos imediatos em `adaptadores/sqlite/`, mas a guarda R15 limita a 12
+  e a catraca não permite violação nova. Decidir entre agrupar os quatro
+  agregados em `sqlite/catalogo/`, preservando a API pública, ou autorizar
+  uma exceção permanente de 14 módulos com justificativa no relatório.
+  Nenhuma alternativa aplicada; tarefas 6 a 8 aguardam essa decisão.
+  Fechada em 2026-11-01: agrupar em `sqlite/catalogo/`, registrado em
+  "Desvios e notas" da spec.
+
 Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou documento onde ficou registrada.
 
 ## Bloqueiam a primeira indexação

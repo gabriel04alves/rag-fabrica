@@ -4,6 +4,13 @@
 
 ## Agora
 
+- **SPEC-034, tarefas 6 a 8 solicitadas (2026-11-01):** implementação
+  teve a árvore do SQLite decidida: 14 módulos previstos contra o teto
+  de 12 da guarda R15 viraram o subpacote `sqlite/catalogo/`. Decisão na spec e em `pendencias.md`. Branch correta, árvore inicialmente limpa e tarefas
+  1 a 5 commitadas. Verificação inicial: 1512 passed, 4 deselected,
+  5 warnings in 79.20s; 14 contratos mantidos. Código, testes e catraca
+  intactos; sem commit ou push. Fase 3 aberta.
+
 
 - **SPEC-034, tarefa 5 concluída (2026-11-01), fim da Fase 2:** portas
   divididas nos 11 módulos previstos, com API raiz reexportada e `Catalogo`
