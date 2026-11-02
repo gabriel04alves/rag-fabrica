@@ -23,7 +23,6 @@ EXCECOES = {
     "all": {
     },
     "privados": {
-        "aplicacao/chat/feedback.py -> rag_fabrica.aplicacao.chat.conversas._da_pessoa": "Mover para acesso na tarefa 10.",
     },
     "type_checking": {
     },

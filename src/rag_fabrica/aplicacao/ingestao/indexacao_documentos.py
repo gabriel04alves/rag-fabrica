@@ -12,7 +12,7 @@ from dataclasses import replace
 from typing import Any
 
 from rag_fabrica.aplicacao.ingestao.chunking import JANELA_PADRAO, Janela, janelas
-from rag_fabrica.aplicacao.ingestao.ingerir import identificacao
+from rag_fabrica.aplicacao.ingestao.colecoes import identificacao
 from rag_fabrica.aplicacao.segredos import mascarar
 from rag_fabrica.dominio import (
     Chunk,

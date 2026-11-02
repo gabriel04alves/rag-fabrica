@@ -4,7 +4,7 @@ O voto se liga à linha de `consultas`, e só quem fez a pergunta avalia a
 resposta: a mesma regra das conversas, conferida aqui, não na interface.
 """
 
-from rag_fabrica.aplicacao.chat.conversas import _da_pessoa
+from rag_fabrica.aplicacao.acesso import conversa_da_pessoa
 from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.dominio import AcessoNegado, Feedback, Usuario, Voto
 from rag_fabrica.portas import Conversas, Feedbacks, Pseudonimizador, Relogio
@@ -43,5 +43,5 @@ class FeedbackDaConversa:
         self._pseudonimizador = pseudonimizador
 
     def __call__(self, usuario: Usuario, conversa_id: int) -> dict[int, Feedback]:
-        conversa = _da_pessoa(self._conversas, self._pseudonimizador, usuario, conversa_id)
+        conversa = conversa_da_pessoa(self._conversas, self._pseudonimizador, usuario, conversa_id)
         return self._feedbacks.da_conversa(conversa.id)

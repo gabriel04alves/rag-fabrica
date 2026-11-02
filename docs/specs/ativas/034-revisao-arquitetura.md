@@ -599,7 +599,7 @@ Cada tarefa é um commit, com o código, os testes que mudam de caminho e os doc
 **Fase 4, aplicação**
 
 - [x] 9. Aplicação em contextos, só movendo (`git mv` e imports por script); contratos de ordem da aplicação e da interface atualizados, com os testes de quebra; `test_contextos_espelhados`
-- [ ] 10. Acoplamento pequeno: `acesso.conversa_da_pessoa` e `ingestao/colecoes.py` (o `perfil.py` → `perfil/parametros.py` já saiu na tarefa 9)
+- [x] 10. Acoplamento pequeno: `acesso.conversa_da_pessoa` e `ingestao/colecoes.py` (o `perfil.py` → `perfil/parametros.py` já saiu na tarefa 9)
 - [ ] 11. `resposta/recuperacao.py`, `saida.py` e `estrategia.py` saem do `simples`; contrato do multiagente com o teste de quebra
 - [ ] 12. `Responder` em passos; `registro_consulta.py`; o aviso do ramo para `resposta/ramos.py`
 - [ ] 13. Fluxo multiagente em passos; `multiagente/prompts/` com um módulo por papel
@@ -1292,3 +1292,16 @@ achada nas tarefas anteriores do Codex.
   `multiagente/README.md`, `portas/README.md`, `visao-geral.md` (linha de
   `aplicacao/` e os caminhos), `rag-agentico.md`, `modelos.md`, `capacidade.md`,
   `pendencias.md` (um caminho) e `references/arquitetura.md` da skill.
+
+### Tarefa 10 — acoplamento pequeno (2026-11-01)
+
+- `_da_pessoa` saiu de `chat/conversas.py` para `acesso.conversa_da_pessoa`
+  (R8), usado por `conversas.py` e `feedback.py`; o corpo é o mesmo. A
+  exceção `privados` da catraca saiu, e a lista ficou vazia.
+- `identificacao` e `nome_colecao` saíram de `ingestao/ingerir.py` para
+  `ingestao/colecoes.py`; `indexacao_documentos.py` deixa de importar do
+  `ingerir`. `nome_colecao_documentos` fica onde está: é do índice de documentos.
+- Teste existente: só o import de `nome_colecao` em `test_ingerir.py`.
+- A outra metade da tarefa (`perfil.py` → `perfil/parametros.py`) foi feita na 9.
+- Verificação: `1523 passed, 4 deselected, 5 warnings in 79.04s`;
+  `Contracts: 15 kept, 0 broken.`

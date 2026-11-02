@@ -4,7 +4,7 @@ Os casos de uso. Só usam `dominio` e `portas`; quem monta as dependências é a
 
 | Módulo ou contexto | Responsabilidade |
 | --- | --- |
-| `acesso.py` | `exigir_admin` e `exigir_permissao`, chamados em cada caso de uso (RF11, ADR-0016). Transversal. |
+| `acesso.py` | `exigir_admin`, `exigir_permissao` e `conversa_da_pessoa`, chamados em cada caso de uso (RF11, ADR-0016). Transversal. |
 | `segredos.py` | Máscara e conferência de segredos (RF18). Transversal. |
 | [`ingestao/`](ingestao/README.md) | Do repositório e do documento ao índice: só o worker os executa (RF02). |
 | [`resposta/`](resposta/README.md) | Da pergunta à resposta registrada: o `Responder`, o modo simples e o multiagente. |

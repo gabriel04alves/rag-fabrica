@@ -10,14 +10,13 @@ O progresso sai por um callback, para que o núcleo não conheça a fila
 """
 
 import hashlib
-import re
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from typing import Any
 
 from rag_fabrica.aplicacao.ingestao.ativos import montar_ativos
 from rag_fabrica.aplicacao.ingestao.chunking import JANELA_PADRAO, Janela, janelas_com_cabecalho
+from rag_fabrica.aplicacao.ingestao.colecoes import identificacao, nome_colecao
 from rag_fabrica.dominio import (
     Ativo,
     Captura,
@@ -54,21 +53,6 @@ LOTE_PROGRESSO = 100
 
 def _sem_progresso(_: ProgressoIngestao) -> None:
     pass
-
-
-def identificacao(embedder: Embedder) -> dict[str, Any]:
-    """O que registra o embedder de um índice: trocar a revisão é trocar de modelo (RNF03)."""
-    return {"nome": embedder.nome, "revisao": embedder.revisao, "dimensao": embedder.dimensao}
-
-
-def nome_colecao(repositorio: Repositorio, embedder: str, chunking: str) -> str:
-    """Uma collection por repositório e configuração (ADR-0003).
-
-    Trocar o embedding ou o chunking gera outro nome, e as configurações nunca
-    se misturam numa collection.
-    """
-    slug = re.sub(r"[^a-z0-9]+", "-", f"{repositorio.owner}-{repositorio.nome}".lower())
-    return f"repo-{slug.strip('-')}__{embedder}__{chunking}"
 
 
 def selecionar_ramos(captura: Captura) -> Captura:

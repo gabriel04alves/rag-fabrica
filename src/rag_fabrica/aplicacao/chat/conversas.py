@@ -12,11 +12,10 @@ from collections.abc import Sequence
 from dataclasses import replace
 from typing import Protocol
 
-from rag_fabrica.aplicacao.acesso import exigir_admin, exigir_permissao
+from rag_fabrica.aplicacao.acesso import conversa_da_pessoa, exigir_admin, exigir_permissao
 from rag_fabrica.aplicacao.resposta.responder import Responder
 from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.dominio import (
-    AcessoNegado,
     Conversa,
     Mensagem,
     PapelMensagem,
@@ -31,17 +30,6 @@ from rag_fabrica.portas import CatalogoProjetos, CatalogoRepositorios, Conversas
 
 def _projeto(catalogo: CatalogoProjetos, projeto_id: int) -> Projeto | None:
     return next((p for p in catalogo.listar_projetos() if p.id == projeto_id), None)
-
-
-def _da_pessoa(
-    conversas: Conversas, pseudonimizador: Pseudonimizador, usuario: Usuario, conversa_id: int
-) -> Conversa:
-    conversa = conversas.obter(conversa_id)
-    if conversa is None:
-        raise ValueError(f"Conversa {conversa_id} não existe")
-    if conversa.usuario != pseudonimizador.pseudonimo(usuario.id):
-        raise AcessoNegado(f"A conversa {conversa_id} é de outro usuário")
-    return conversa
 
 
 class IniciarConversa:
@@ -93,7 +81,7 @@ class AbrirConversa:
         self._pseudonimizador = pseudonimizador
 
     def __call__(self, usuario: Usuario, conversa_id: int) -> tuple[Conversa, list[Mensagem]]:
-        conversa = _da_pessoa(self._conversas, self._pseudonimizador, usuario, conversa_id)
+        conversa = conversa_da_pessoa(self._conversas, self._pseudonimizador, usuario, conversa_id)
         if projeto := _projeto(self._catalogo, conversa.projeto_id):
             exigir_permissao(projeto, usuario)
         return conversa, self._conversas.mensagens(conversa.id)
@@ -131,7 +119,7 @@ class Perguntar:
     ) -> Resposta:
         if observador is not None:
             exigir_admin(usuario)
-        conversa = _da_pessoa(self._conversas, self._pseudonimizador, usuario, conversa_id)
+        conversa = conversa_da_pessoa(self._conversas, self._pseudonimizador, usuario, conversa_id)
         projeto = _projeto(self._catalogo, conversa.projeto_id)
         if projeto is None:
             raise ValueError(f"O projeto {conversa.projeto} foi removido; abra uma conversa nova")
