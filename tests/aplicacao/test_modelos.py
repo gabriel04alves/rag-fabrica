@@ -6,7 +6,7 @@ import pytest
 
 from rag_fabrica.aplicacao.modelos import DefinirModelos, MapaDeModelos, SemearModelos
 from rag_fabrica.dominio import AcessoNegado, MapaModelos, Papel, ProvedorGeracao, Usuario
-from rag_fabrica.dominio.agentes import PapelAgente
+from rag_fabrica.dominio.resposta.agentes import PapelAgente
 from tests import fakes
 
 ADMIN = Usuario("admin@ifc.edu.br", Papel.ADMIN)

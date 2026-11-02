@@ -9,7 +9,7 @@ from rag_fabrica.aplicacao.chamadas import Chamadas
 from rag_fabrica.aplicacao.multiagente.orquestrador import planejar
 from rag_fabrica.aplicacao.multiagente.prompts import INSTRUCOES_ORQUESTRADOR
 from rag_fabrica.dominio import ClasseAtivo
-from rag_fabrica.dominio.agentes import Esforco, PapelAgente, SituacaoEtapa
+from rag_fabrica.dominio.resposta.agentes import Esforco, PapelAgente, SituacaoEtapa
 from rag_fabrica.portas import ModeloEscolhido
 from tests import fakes
 from tests.aplicacao.multiagente import mundo

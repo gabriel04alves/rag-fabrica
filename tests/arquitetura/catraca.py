@@ -22,7 +22,6 @@ EXCECOES = {
         "app/app_pages/repositorios.py:painel_ingestao": (72, "Extrair funções na tarefa 17."),
     },
     "pastas": {
-        "dominio": (18, "Organizar contextos na tarefa 3; sem contar __init__."),
         "aplicacao": (29, "Mover para contextos na tarefa 9; sem contar __init__."),
     },
     "init": {
@@ -30,7 +29,6 @@ EXCECOES = {
         "adaptadores/sqlite/__init__.py": "Implementações serão extraídas na tarefa 6.",
     },
     "all": {
-        "dominio/__init__.py": "JobEmExecucao e SituacaoDaIngestao duplicados no __all__; tarefa 3.",
         "portas/__init__.py": "Mistura definições e imports; tarefa 5.",
         "adaptadores/sqlite/__init__.py": "Ainda contém implementações; tarefa 6.",
     },

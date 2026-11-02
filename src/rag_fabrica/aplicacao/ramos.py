@@ -7,7 +7,7 @@ O reconhecimento fica no núcleo, como o escopo: nenhum agente escolhe o ramo
 from collections.abc import Sequence
 
 from rag_fabrica.dominio import LIMITE_EM_ANDAMENTO, Fonte, RepositorioIndexado, Trecho
-from rag_fabrica.dominio.ramos import RamoReconhecido, reconhecer_ramo
+from rag_fabrica.dominio.resposta.ramos import RamoReconhecido, reconhecer_ramo
 
 # Quantos ramos o aviso lista por repositório, para não virar inventário.
 MAXIMO_RAMOS_NO_AVISO = 8

@@ -20,7 +20,7 @@ from rag_fabrica.aplicacao.multiagente.prompts import (
 )
 from rag_fabrica.aplicacao.prompt import MARCADOR_POLITICA, com_politica
 from rag_fabrica.dominio import Trecho
-from rag_fabrica.dominio.agentes import ESFORCO_POR_PAPEL, Estilo, PapelAgente
+from rag_fabrica.dominio.resposta.agentes import ESFORCO_POR_PAPEL, Estilo, PapelAgente
 from rag_fabrica.portas import ModeloEscolhido
 
 ABERTURA_SEM_EVIDENCIA = "Não encontrei isso nos repositórios do escopo."

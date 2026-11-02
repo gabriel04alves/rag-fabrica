@@ -11,7 +11,7 @@ from rag_fabrica import composicao
 from rag_fabrica.app import sessao
 from rag_fabrica.app.tabelas import tabela_usuarios
 from rag_fabrica.dominio import Consentimento, Papel, UsuarioCadastrado
-from rag_fabrica.dominio.consentimento import VERSAO_TERMO
+from rag_fabrica.dominio.contas.consentimento import VERSAO_TERMO
 from tests import fakes
 from tests.app.servicos import servicos_falsos
 

@@ -9,7 +9,7 @@ import pytest
 from rag_fabrica.aplicacao.prompt import INSTRUCOES_REESCRITA
 from rag_fabrica.aplicacao.responder import Responder
 from rag_fabrica.dominio import ClasseRamo, Mensagem, PapelMensagem, Ramo
-from rag_fabrica.dominio.agentes import ModoResposta
+from rag_fabrica.dominio.resposta.agentes import ModoResposta
 from tests import fakes
 from tests.aplicacao.multiagente import mundo
 from tests.aplicacao.multiagente.test_fluxo import RESPOSTAS, USUARIO, GeradorDosPapeis, numero, plano

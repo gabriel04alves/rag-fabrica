@@ -28,7 +28,7 @@ from rag_fabrica.dominio import (
     TipoFonte,
     ramo_citavel,
 )
-from rag_fabrica.dominio.autoria import autores_por_caminho, contribuicoes, handle
+from rag_fabrica.dominio.ingestao.autoria import autores_por_caminho, contribuicoes, handle
 
 # Um commit que toca muitos arquivos não precisa listar todos para ser achado.
 MAXIMO_ARQUIVOS_COMMIT = 20

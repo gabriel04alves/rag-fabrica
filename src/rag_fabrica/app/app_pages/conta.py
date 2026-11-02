@@ -4,7 +4,7 @@ import streamlit as st
 
 from rag_fabrica.app import sessao
 from rag_fabrica.app.tabelas import ROTULO_PAPEL, consentimento_em_texto
-from rag_fabrica.dominio.consentimento import TERMO
+from rag_fabrica.dominio.contas.consentimento import TERMO
 
 cadastro = sessao.cadastro_atual()
 quem = sessao.identidade_atual()

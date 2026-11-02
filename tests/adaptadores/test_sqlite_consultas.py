@@ -17,7 +17,7 @@ from rag_fabrica.dominio import (
     Trecho,
     Voto,
 )
-from rag_fabrica.dominio.agentes import Esforco, Etapa, PapelAgente, SituacaoEtapa
+from rag_fabrica.dominio.resposta.agentes import Esforco, Etapa, PapelAgente, SituacaoEtapa
 from tests import fakes
 
 INSTANTE = datetime(2026, 10, 18, 12, 0, tzinfo=UTC)

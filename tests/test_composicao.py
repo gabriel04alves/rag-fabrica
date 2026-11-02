@@ -367,7 +367,7 @@ def test_nome_de_provedor_ou_modelo_de_geracao_so_nos_adaptadores_e_na_composica
 
 def test_semente_leva_o_mapa_do_env_ao_perfil_uma_vez_so(tmp_path):
     """SPEC-026: o `.env` semeia a primeira versão com mapa; depois, mudá-lo não muda nada."""
-    from rag_fabrica.dominio.agentes import PapelAgente
+    from rag_fabrica.dominio.resposta.agentes import PapelAgente
 
     env = (
         "GEMINI_MODELO_GERADOR=m\nRAG_MODELO_LEVE=groq:llama-leve\nRAG_MODELO_MEDIO=gemini:lite\nGROQ_API_KEY=gsk_x\n"
@@ -396,7 +396,7 @@ def test_sem_cadeias_no_env_o_perfil_fica_sem_mapa(tmp_path):
 
 
 def test_app_expoe_os_casos_de_uso_dos_modelos(tmp_path):
-    from rag_fabrica.dominio.agentes import PapelAgente
+    from rag_fabrica.dominio.resposta.agentes import PapelAgente
 
     servicos = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\n"))
     admin = composicao.usuario_local()
@@ -424,7 +424,7 @@ def test_app_expoe_os_casos_de_uso_da_configuracao_da_resposta(tmp_path):
 
 
 def test_modo_multiagente_ligado_por_padrao_e_desligado_por_off(tmp_path):
-    from rag_fabrica.dominio.agentes import ModoResposta
+    from rag_fabrica.dominio.resposta.agentes import ModoResposta
 
     ligado = composicao.montar_app(_config_app(tmp_path, "GEMINI_MODELO_GERADOR=m\n"))
     assert ligado.responder._modo is ModoResposta.MULTIAGENTE

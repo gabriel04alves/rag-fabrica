@@ -9,7 +9,7 @@ from collections.abc import Mapping, Sequence
 
 from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO, bloco_trecho, escapar, nota_do_ramo
 from rag_fabrica.dominio import Documento, RepositorioIndexado, Trecho
-from rag_fabrica.dominio.agentes import MARCA_GERAL, Estilo, PapelAgente, Risco
+from rag_fabrica.dominio.resposta.agentes import MARCA_GERAL, Estilo, PapelAgente, Risco
 
 INSTRUCOES_ORQUESTRADOR = """\
 Você planeja a resposta a uma pergunta sobre os repositórios da Fábrica de \

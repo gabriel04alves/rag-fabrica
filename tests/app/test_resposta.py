@@ -9,7 +9,7 @@ from streamlit.testing.v1 import AppTest
 
 from rag_fabrica import composicao
 from rag_fabrica.dominio import MapaModelos, Papel
-from rag_fabrica.dominio.agentes import PapelAgente
+from rag_fabrica.dominio.resposta.agentes import PapelAgente
 from tests import fakes
 from tests.app.servicos import servicos_falsos
 

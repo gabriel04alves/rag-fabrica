@@ -12,7 +12,7 @@ from rag_fabrica.aplicacao.chamadas import Chamadas, OrcamentoEsgotado
 from rag_fabrica.aplicacao.multiagente.prompts import INSTRUCOES_ESPECIALISTA, montar_especialista
 from rag_fabrica.aplicacao.prompt import MARCADOR_ABSTENCAO
 from rag_fabrica.dominio import Trecho
-from rag_fabrica.dominio.agentes import ESFORCO_POR_PAPEL, PapelAgente, Risco, SituacaoEtapa, TarefaAgente
+from rag_fabrica.dominio.resposta.agentes import ESFORCO_POR_PAPEL, PapelAgente, Risco, SituacaoEtapa, TarefaAgente
 from rag_fabrica.portas import ModeloEscolhido
 
 

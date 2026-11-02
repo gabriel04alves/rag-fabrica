@@ -55,7 +55,7 @@ def test_limiar_inicial_corta_o_fora_do_dominio_e_mantem_as_legitimas():
 
 from rag_fabrica.aplicacao.perfil import ConfiguracaoResposta, DefinirConfiguracao  # noqa: E402
 from rag_fabrica.dominio import MapaModelos, ProvedorGeracao  # noqa: E402
-from rag_fabrica.dominio.agentes import PapelAgente  # noqa: E402
+from rag_fabrica.dominio.resposta.agentes import PapelAgente  # noqa: E402
 
 MAPA = MapaModelos.de({PapelAgente.COMPOSITOR: ["p1:forte", "p2:reserva"]})
 

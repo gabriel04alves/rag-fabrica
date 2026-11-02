@@ -48,7 +48,7 @@ from rag_fabrica.dominio import (
     Visibilidade,
     StatusJob,
 )
-from rag_fabrica.dominio.depuracao import EventoDepuracao
+from rag_fabrica.dominio.resposta.depuracao import EventoDepuracao
 
 Vetor = list[float]
 

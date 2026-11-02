@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 from rag_fabrica.aplicacao.acesso import exigir_admin
 from rag_fabrica.aplicacao.perfil import perfil_ativo
 from rag_fabrica.dominio import MapaModelos, Perfil, ProvedorGeracao, Usuario
-from rag_fabrica.dominio.agentes import PapelAgente
+from rag_fabrica.dominio.resposta.agentes import PapelAgente
 from rag_fabrica.portas import Perfis, ProvedoresGeracao, Relogio
 
 

@@ -188,7 +188,7 @@ def test_fonte_leva_os_autores_do_chunk(ambiente):  # noqa: F811
 
 
 def test_abstencao_pelo_limiar_sugere_quem_trabalhou_na_area(ambiente):  # noqa: F811
-    from rag_fabrica.dominio.autoria import SEM_CONTA
+    from rag_fabrica.dominio.ingestao.autoria import SEM_CONTA
 
     _com_autores(ambiente, ("@ana", SEM_CONTA, "@beto"))
     gerador = GeradorRoteiro("", "nunca")

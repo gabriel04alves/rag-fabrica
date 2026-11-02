@@ -13,7 +13,7 @@ from rag_fabrica.dominio import (
     MensagemCommit,
     TipoFonte,
 )
-from rag_fabrica.dominio.autoria import SEM_CONTA
+from rag_fabrica.dominio.ingestao.autoria import SEM_CONTA
 from tests import fakes
 
 DATA = datetime(2026, 3, 1, 10, tzinfo=UTC)

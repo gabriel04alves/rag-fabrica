@@ -57,10 +57,10 @@ from rag_fabrica.dominio import (
     Trecho,
     Usuario,
 )
-from rag_fabrica.dominio.agentes import Esforco, ModoResposta, PapelAgente, contar_marcas_gerais
-from rag_fabrica.dominio.autoria import SEM_CONTA
-from rag_fabrica.dominio.depuracao import TipoEvento
-from rag_fabrica.dominio.ramos import RamoReconhecido, SituacaoRamo, sem_ramo_no_texto
+from rag_fabrica.dominio.resposta.agentes import Esforco, ModoResposta, PapelAgente, contar_marcas_gerais
+from rag_fabrica.dominio.ingestao.autoria import SEM_CONTA
+from rag_fabrica.dominio.resposta.depuracao import TipoEvento
+from rag_fabrica.dominio.resposta.ramos import RamoReconhecido, SituacaoRamo, sem_ramo_no_texto
 from rag_fabrica.portas import (
     CadeiaModelos,
     Catalogo,

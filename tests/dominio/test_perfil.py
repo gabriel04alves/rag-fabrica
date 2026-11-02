@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 import pytest
 
 from rag_fabrica.dominio import Consulta, MapaModelos, OrigemAbstencao, ParametrosPerfil, Perfil
-from rag_fabrica.dominio.agentes import PapelAgente
+from rag_fabrica.dominio.resposta.agentes import PapelAgente
 
 PARAMETROS = ParametrosPerfil(modelo="gerador-x", temperatura=0.2, top_k=8, limiar=0.6)
 

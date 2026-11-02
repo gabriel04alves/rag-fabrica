@@ -71,6 +71,15 @@ Decisões abertas. Ao fechar uma, marque `[x]`, anote a data e o ADR ou document
 
 ## Escopo
 
+- [x] **Divisão do progresso na SPEC-034, tarefa 3 (2026-11-01):** a árvore
+  prevista cria `jobs ↔ progresso`: `Job` contém `ProgressoIngestao`, mas
+  `SituacaoDaIngestao` contém `Job` e `JobEmExecucao`. A R5 proíbe ciclos e
+  `TYPE_CHECKING`. Escolher com Gabriel: criar `gestao/situacao.py` para
+  `JobEmExecucao` e `SituacaoDaIngestao` (recomendado), ou mantê-los em
+  `gestao/jobs.py`; em ambos, `gestao/progresso.py` guarda `EtapaIngestao`
+  e `ProgressoIngestao`. **Fechada em 2026-11-01:** Gabriel escolheu criar `gestao/situacao.py`. Detalhe em
+  [Desvios e notas da spec](../specs/ativas/034-revisao-arquitetura.md#desvios-e-notas).
+
 - [x] **Segredo na pergunta e no erro (revisão da SPEC-006):** a pergunta vai sem máscara para o embedding, para a Gemini e para `consultas.pergunta`, e `consultas.erro` grava o texto da exceção como veio. Um token colado no chat ficaria no banco em texto puro (RF18, RNF05). O `mascarar` de `aplicacao/segredos.py` já resolve. Entra na SPEC-007 (chat) ou, no máximo, na SPEC-014 (bolsistas), antes de alguém além do admin usar o chat. Decidido pelo humano: pendência, não ajuste na SPEC-006. **Decisão na SPEC-007 (2026-10-19):** a pergunta não é mascarada. O núcleo detecta o segredo (`contem_segredo`), e o modelo alerta sem repetir o valor e recomenda remover e trocar a credencial. Segue aberta a gravação em texto puro em `consultas.pergunta`, `consultas.erro` e `mensagens.texto`, para a SPEC-014. **Plano da SPEC-014 (2026-10-20):** mascarar pergunta, pergunta reescrita, erro e mensagens antes de gravar (tarefa 4); fecha quando a entrega for concluída. Fechada em 2026-10-20 pela tarefa 4 da SPEC-014: `segredos.sem_segredos` antes de gravar `consultas` (pergunta, reescrita, resposta e erro), `conversas.titulo` e `mensagens`; o modelo continua recebendo a pergunta como veio. As linhas gravadas antes ficam como estão.
 - [x] **Id cru em `jobs.solicitado_por` (revisão da SPEC-006):** o pseudônimo vale para `consultas`, mas `jobs` grava o id do usuário como veio (`admin-local` hoje). Com o login Google, seria o e-mail do admin (RNF04). Decidir na SPEC-014: pseudônimo também em `jobs`, ou `jobs` delimitado no texto como registro de auditoria das ações de admin. Fechada em 2026-10-20 no `/plano` da SPEC-014, por decisão do humano: `jobs` guarda o e-mail, delimitado no texto como registro de auditoria das ações de admin (só admins enfileiram jobs).
 

@@ -4,6 +4,15 @@
 
 ## Agora
 
+- **SPEC-034, tarefas 3 e 4 solicitadas (2026-11-01):** conferência inicial
+  na branch correta, árvore limpa e tarefas anteriores concluídas.
+  `1501 passed, 4 deselected, 5 warnings in 77.21s`; 12 contratos mantidos,
+  nenhum quebrado. Antes de editar código, identificado o ciclo que a árvore
+  prevista criaria entre `gestao/jobs.py` e `gestao/progresso.py`.
+  Gabriel escolheu criar `gestao/situacao.py` na retomada.
+  Os 16 movimentos para os contextos estão preparados; a divisão segue
+  no próximo commit da tarefa 3. Tarefas 3 e 4 ainda desmarcadas.
+
 - **SPEC-034, tarefa 2 concluída (2026-11-01), fim da Fase 0:** guardas em
   `tests/arquitetura/`, catraca com motivos e limites que não crescem, README
   de `app_pages` e docstrings ausentes. Três contratos novos (adaptadores

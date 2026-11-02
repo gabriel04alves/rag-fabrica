@@ -10,8 +10,8 @@ from dataclasses import replace
 
 from rag_fabrica.aplicacao.simples import buscar_nos_repositorios, com_mapa, juntar_trechos, por_colecao
 from rag_fabrica.dominio import Chunk, Documento, Perfil, RepositorioIndexado, TipoFonte, Trecho
-from rag_fabrica.dominio.agentes import ESPECIALIDADES, PapelAgente
-from rag_fabrica.dominio.ramos import sem_ramo_no_texto
+from rag_fabrica.dominio.resposta.agentes import ESPECIALIDADES, PapelAgente
+from rag_fabrica.dominio.resposta.ramos import sem_ramo_no_texto
 from rag_fabrica.portas import Embedder, IndiceVetorial
 
 

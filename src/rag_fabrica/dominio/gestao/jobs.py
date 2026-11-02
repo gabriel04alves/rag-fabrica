@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Any
 
-from rag_fabrica.dominio.acesso import Usuario
+from rag_fabrica.dominio.contas.acesso import Usuario
 from rag_fabrica.dominio.modelos import Repositorio, RepositorioIndexado
 
 

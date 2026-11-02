@@ -21,7 +21,7 @@ from rag_fabrica.dominio import (
     email_valido,
     normalizar_email,
 )
-from rag_fabrica.dominio.consentimento import VERSAO_TERMO
+from rag_fabrica.dominio.contas.consentimento import VERSAO_TERMO
 from rag_fabrica.portas import Relogio, Usuarios
 
 

@@ -21,7 +21,7 @@ from rag_fabrica.dominio import (
     UsuarioCadastrado,
     Visibilidade,
 )
-from rag_fabrica.dominio.consentimento import VERSAO_TERMO
+from rag_fabrica.dominio.contas.consentimento import VERSAO_TERMO
 from tests import fakes
 from tests.app.servicos import servicos_falsos
 

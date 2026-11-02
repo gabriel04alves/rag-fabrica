@@ -4,7 +4,7 @@ from rag_fabrica.aplicacao.chamadas import Chamadas
 from rag_fabrica.aplicacao.multiagente.especialistas import Encomenda, analisar
 from rag_fabrica.aplicacao.multiagente.prompts import INSTRUCOES_ESPECIALISTA
 from rag_fabrica.dominio import Geracao, Trecho
-from rag_fabrica.dominio.agentes import ESPECIALISTAS, Esforco, PapelAgente, Risco, SituacaoEtapa, TarefaAgente
+from rag_fabrica.dominio.resposta.agentes import ESPECIALISTAS, Esforco, PapelAgente, Risco, SituacaoEtapa, TarefaAgente
 from rag_fabrica.portas import ModeloEscolhido
 from tests import fakes
 from tests.aplicacao.multiagente import mundo

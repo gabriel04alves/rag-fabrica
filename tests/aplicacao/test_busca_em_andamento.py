@@ -7,7 +7,7 @@ import pytest
 from rag_fabrica.aplicacao.multiagente.ferramentas import Ferramentas
 from rag_fabrica.aplicacao.simples import EstrategiaSimples
 from rag_fabrica.dominio import ClasseAtivo, TipoFonte
-from rag_fabrica.dominio.agentes import PapelAgente
+from rag_fabrica.dominio.resposta.agentes import PapelAgente
 from tests import fakes
 from tests.aplicacao.multiagente import mundo
 

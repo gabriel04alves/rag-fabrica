@@ -6,12 +6,12 @@ from datetime import datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
-from rag_fabrica.dominio.documentos import ORIGEM_DOCUMENTOS, ROTA_DOCUMENTO
+from rag_fabrica.dominio.ingestao.documentos import ORIGEM_DOCUMENTOS, ROTA_DOCUMENTO
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
 
 if TYPE_CHECKING:
-    from rag_fabrica.dominio.agentes import Etapa
-    from rag_fabrica.dominio.inventario import Ramo
+    from rag_fabrica.dominio.resposta.agentes import Etapa
+    from rag_fabrica.dominio.ingestao.inventario import Ramo
 
 
 class TipoFonte(StrEnum):

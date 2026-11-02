@@ -48,7 +48,7 @@ from rag_fabrica.aplicacao.usuarios import (
     SalvarUsuario,
 )
 from rag_fabrica.dominio import Consentimento, Papel, UsuarioCadastrado
-from rag_fabrica.dominio.consentimento import VERSAO_TERMO
+from rag_fabrica.dominio.contas.consentimento import VERSAO_TERMO
 from tests import fakes
 
 

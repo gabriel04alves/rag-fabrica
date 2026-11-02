@@ -3,7 +3,7 @@
 import pytest
 
 from rag_fabrica.aplicacao.chamadas import Chamadas
-from rag_fabrica.dominio.agentes import Esforco, PapelAgente, SituacaoEtapa
+from rag_fabrica.dominio.resposta.agentes import Esforco, PapelAgente, SituacaoEtapa
 from rag_fabrica.aplicacao.chamadas import OrcamentoEsgotado
 from rag_fabrica.portas import CadeiaModelos, ModeloEscolhido, ProvedorIndisponivel
 from tests import fakes

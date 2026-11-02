@@ -23,7 +23,7 @@ from rag_fabrica.dominio import (
     UsuarioCadastrado,
     UsuarioInativo,
 )
-from rag_fabrica.dominio.consentimento import VERSAO_TERMO
+from rag_fabrica.dominio.contas.consentimento import VERSAO_TERMO
 from tests import fakes
 
 ANTES = datetime(2026, 10, 1, tzinfo=UTC)

@@ -10,7 +10,7 @@ import pytest
 from rag_fabrica.aplicacao.chamadas import Chamadas, OrcamentoEsgotado
 from rag_fabrica.aplicacao.multiagente.ferramentas import Ferramentas, Fontes
 from rag_fabrica.dominio import ClasseAtivo, Documento, FormatoDocumento, TipoFonte, Trecho
-from rag_fabrica.dominio.agentes import PapelAgente, SituacaoEtapa
+from rag_fabrica.dominio.resposta.agentes import PapelAgente, SituacaoEtapa
 from rag_fabrica.portas import ModeloEscolhido
 from tests import fakes
 from tests.aplicacao.multiagente import mundo

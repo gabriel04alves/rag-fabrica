@@ -8,7 +8,7 @@ mostra o que entrou e o que saiu de cada agente; não vai para o banco.
 from dataclasses import dataclass
 from enum import StrEnum
 
-from rag_fabrica.dominio.agentes import Etapa, PapelAgente
+from rag_fabrica.dominio.resposta.agentes import Etapa, PapelAgente
 from rag_fabrica.dominio.modelos import Trecho
 
 

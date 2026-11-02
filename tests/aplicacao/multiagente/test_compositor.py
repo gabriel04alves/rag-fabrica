@@ -11,7 +11,7 @@ from rag_fabrica.aplicacao.multiagente.compositor import (
 from rag_fabrica.aplicacao.multiagente.especialistas import Parte
 from rag_fabrica.aplicacao.multiagente.prompts import ESTILOS, instrucoes_compositor, instrucoes_sem_evidencia
 from rag_fabrica.dominio import Trecho
-from rag_fabrica.dominio.agentes import Esforco, Estilo, PapelAgente, SituacaoEtapa, TarefaAgente
+from rag_fabrica.dominio.resposta.agentes import Esforco, Estilo, PapelAgente, SituacaoEtapa, TarefaAgente
 from rag_fabrica.portas import ModeloEscolhido
 from tests import fakes
 from tests.aplicacao.multiagente import mundo

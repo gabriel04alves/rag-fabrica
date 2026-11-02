@@ -16,7 +16,7 @@ from rag_fabrica.aplicacao.multiagente.prompts import (
 from rag_fabrica.aplicacao.prompt import INSTRUCOES, INSTRUCOES_REESCRITA
 from rag_fabrica.aplicacao.responder import Responder
 from rag_fabrica.dominio import Geracao, MapaModelos, Mensagem, OrigemAbstencao, Papel, PapelMensagem, Usuario
-from rag_fabrica.dominio.agentes import ModoResposta, PapelAgente
+from rag_fabrica.dominio.resposta.agentes import ModoResposta, PapelAgente
 from rag_fabrica.portas import ProvedorIndisponivel
 from tests import fakes
 from tests.aplicacao.multiagente import mundo

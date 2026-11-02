@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from rag_fabrica.aplicacao.chamadas import Chamadas
 from rag_fabrica.aplicacao.multiagente.prompts import INSTRUCOES_ORQUESTRADOR, montar_plano
 from rag_fabrica.dominio import Documento, RepositorioIndexado
-from rag_fabrica.dominio.agentes import ESFORCO_POR_PAPEL, PapelAgente, Plano, PlanoInvalido, SituacaoEtapa
+from rag_fabrica.dominio.resposta.agentes import ESFORCO_POR_PAPEL, PapelAgente, Plano, PlanoInvalido, SituacaoEtapa
 from rag_fabrica.portas import ModeloEscolhido
 
 # O plano é escolha, não criação: temperatura fixa, fora do perfil.

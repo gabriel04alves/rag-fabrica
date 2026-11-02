@@ -37,9 +37,9 @@ from rag_fabrica.dominio import (
     Trecho,
     separar_diagramas,
 )
-from rag_fabrica.dominio.agentes import Estilo, ModoResposta, PapelAgente
-from rag_fabrica.dominio.depuracao import EventoDepuracao, TipoEvento
-from rag_fabrica.dominio.ramos import sem_ramo_no_texto
+from rag_fabrica.dominio.resposta.agentes import Estilo, ModoResposta, PapelAgente
+from rag_fabrica.dominio.resposta.depuracao import EventoDepuracao, TipoEvento
+from rag_fabrica.dominio.resposta.ramos import sem_ramo_no_texto
 from rag_fabrica.portas import CadeiaModelos, Embedder, IndiceVetorial, ModeloEscolhido
 
 RECUSA_DA_POLITICA = "Essa pergunta está fora da política de resposta definida para o sistema."

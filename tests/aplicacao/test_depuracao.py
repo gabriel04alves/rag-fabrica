@@ -7,8 +7,8 @@ import pytest
 from rag_fabrica.aplicacao.chamadas import Chamadas
 from rag_fabrica.aplicacao.responder import Responder
 from rag_fabrica.dominio import AcessoNegado, Papel, Usuario
-from rag_fabrica.dominio.agentes import ModoResposta, PapelAgente, SituacaoEtapa
-from rag_fabrica.dominio.depuracao import TipoEvento
+from rag_fabrica.dominio.resposta.agentes import ModoResposta, PapelAgente, SituacaoEtapa
+from rag_fabrica.dominio.resposta.depuracao import TipoEvento
 from rag_fabrica.portas import ModeloEscolhido
 from tests import fakes
 from tests.aplicacao.multiagente import mundo as mundo_multiagente

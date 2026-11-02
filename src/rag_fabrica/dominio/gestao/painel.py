@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from rag_fabrica.dominio.feedback import Voto
+from rag_fabrica.dominio.chat.feedback import Voto
 from rag_fabrica.dominio.modelos import OrigemAbstencao
 from rag_fabrica.dominio.taxonomia import ClasseAtivo
 

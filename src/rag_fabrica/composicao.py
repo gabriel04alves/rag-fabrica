@@ -104,7 +104,7 @@ from rag_fabrica.aplicacao.usuarios import (
     SemearAdmins,
 )
 from rag_fabrica.dominio import Papel, ProvedorGeracao, Usuario
-from rag_fabrica.dominio.agentes import ESFORCO_POR_PAPEL, Esforco, ModoResposta, PapelAgente
+from rag_fabrica.dominio.resposta.agentes import ESFORCO_POR_PAPEL, Esforco, ModoResposta, PapelAgente
 from rag_fabrica.portas import Embedder, Gerador
 
 CHAVES = (

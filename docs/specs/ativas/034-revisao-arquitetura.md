@@ -290,8 +290,9 @@ src/rag_fabrica/
       feedback.py           Feedback, Voto (RF17)
     gestao/ *
       projetos.py           Projeto, Visibilidade, expostos (ADR-0016; sai de jobs.py)
-      jobs.py               TipoJob, StatusJob, Job, JobEmExecucao e as recusas da fila
-      progresso.py          EtapaIngestao, ProgressoIngestao, SituacaoDaIngestao (SPEC-029)
+      jobs.py               TipoJob, StatusJob, Job e as recusas da fila
+      progresso.py          EtapaIngestao, ProgressoIngestao (SPEC-029)
+      situacao.py           JobEmExecucao, SituacaoDaIngestao: situação do painel (SPEC-049)
       estado.py             EstadoRepositorio da gestão
       sincronizacao.py      AgendaSincronizacao (SPEC-015)
       painel.py             ConsultaRegistrada, Painel (RF16)
@@ -628,6 +629,22 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 ## Desvios e notas
 
+- **Pré-execução das tarefas 3 e 4 (2026-11-01):** encontrada uma dependência
+  incompatível com a árvore prevista: `Job.progresso` usa `ProgressoIngestao`,
+  e `SituacaoDaIngestao` usa `Job` e `JobEmExecucao`. Colocar `Job` em
+  `gestao/jobs.py` e os tipos de progresso e situação em `gestao/progresso.py`
+  cria o ciclo `jobs ↔ progresso`, contrário à R5. Decisão solicitada ao
+  humano antes de editar código: criar `gestao/situacao.py` para
+  `JobEmExecucao` e `SituacaoDaIngestao` (recomendado), ou mantê-los em
+  `gestao/jobs.py`, deixando só `EtapaIngestao` e `ProgressoIngestao` em
+  `gestao/progresso.py`. Alternativa 1 aprovada pelo humano na retomada: criar
+  `gestao/situacao.py`; tarefas continuam desmarcadas até a verificação. Branch correta, árvore inicialmente limpa e tarefas 1 e 2
+  conferidas em `git log dev..HEAD`. Verificação inicial real:
+  `1501 passed, 4 deselected, 5 warnings in 77.21s (0:01:17)`;
+  `Analyzed 139 files, 537 dependencies. Contracts: 12 kept, 0 broken.`
+  Nenhum código ou teste alterado, nenhuma exceção retirada, nenhum commit
+  ou push desta execução.
+
 - A entrega mexe em quase todos os arquivos. Rodar sem outra branch aberta.
 - Roadmap de 2026-10-30 (segundo): vinha depois da rodada e das métricas, para o commit avaliado não mudar no meio e para não conflitar com as SPEC-031, 012 e 011. A ordem era dinâmica: se o golden atrasasse, ela podia subir para antes da SPEC-004. O limite passou de 300 para cerca de 400 linhas.
 - **`/plano` de 2026-11-01:** antecipada pelo humano para antes da SPEC-004, com a dependência da SPEC-011 dispensada. Como não muda comportamento, a rodada roda sobre o código revisado. O humano liberou mudar o plano para refletir a arquitetura nova e pediu, em duas rodadas, um plano mais completo que o padrão: regras de projeto, ordem de execução, estrutura esperada, testes que preservam a arquitetura, documentação ao longo da execução, arquivos transformados em pastas, nomes técnicos em inglês e uma arquitetura interpretável.
@@ -735,3 +752,30 @@ Resumo real de `git diff --stat HEAD`, antes de acrescentar este registro:
 ```text
 20 files changed, 861 insertions(+), 8 deletions(-)
 ```
+
+### Tarefa 3 — movimentos
+
+Primeiro passo: 16 módulos movidos com `git mv` para os seis contextos,
+imports atualizados por script e API do domínio reexportada sem duplicatas.
+Retiradas as exceções `pastas:dominio` e `all:dominio/__init__.py`.
+`modelos.py`, `jobs.py` e o perfil serão divididos no próximo commit da
+mesma tarefa; os contratos de ciclos e ordem entram nessa divisão.
+
+Verificação do movimento, antes do commit:
+
+```text
+uv run pytest tests/arquitetura -q
+14 passed in 1.42s
+uv run pytest -q
+1501 passed, 4 deselected, 5 warnings in 79.80s (0:01:19)
+uv run lint-imports
+Analyzed 145 files, 537 dependencies.
+Contracts: 12 kept, 0 broken.
+```
+
+Medição executada com código 0. `git diff -M HEAD -- tests/` lido:
+36 arquivos existentes só com caminhos de import alterados, mais a retirada
+de duas exceções em `tests/arquitetura/catraca.py`. AST dos testes de
+comportamento conferido após normalizar apenas o caminho do import.
+Busca dos módulos movidos em `src` e `tests` sem ocorrências antigas;
+`git diff --check` sem saída. Sem mudança de asserção, hash ou dependência.

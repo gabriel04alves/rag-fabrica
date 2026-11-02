@@ -151,7 +151,7 @@ def test_sem_politica_as_instrucoes_ficam_como_estao():
 def test_sem_politica_os_hashes_sao_os_de_antes():
     """Valores gravados antes da SPEC-017: sem política, o comportamento é o mesmo (RNF03)."""
     from rag_fabrica.aplicacao.multiagente.fluxo import hash_multiagente
-    from rag_fabrica.dominio.agentes import Estilo
+    from rag_fabrica.dominio.resposta.agentes import Estilo
 
     assert HASH_SIMPLES == "cf1a4b09ffa87796"
     assert hash_multiagente(Estilo.DIDATICO) == "f3791c558a1985dc"

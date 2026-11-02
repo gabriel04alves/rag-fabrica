@@ -9,7 +9,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
-from rag_fabrica.dominio.agentes import PapelAgente
+from rag_fabrica.dominio.resposta.agentes import PapelAgente
 
 # Distância cosseno: 0 é idêntico, 2 é oposto.
 DISTANCIA_MAXIMA = 2.0

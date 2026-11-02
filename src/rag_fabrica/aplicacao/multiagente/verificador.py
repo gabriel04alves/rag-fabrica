@@ -18,7 +18,7 @@ from rag_fabrica.aplicacao.multiagente.prompts import (
     montar_verificacao,
 )
 from rag_fabrica.dominio import Trecho, separar_diagramas
-from rag_fabrica.dominio.agentes import (
+from rag_fabrica.dominio.resposta.agentes import (
     ESFORCO_POR_PAPEL,
     PapelAgente,
     SituacaoEtapa,

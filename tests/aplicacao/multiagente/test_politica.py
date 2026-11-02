@@ -5,7 +5,7 @@ from rag_fabrica.aplicacao.multiagente.prompts import instrucoes_compositor, ins
 from rag_fabrica.aplicacao.prompt import MARCADOR_POLITICA, com_politica
 from rag_fabrica.aplicacao.simples import RECUSA_DA_POLITICA
 from rag_fabrica.dominio import OrigemAbstencao
-from rag_fabrica.dominio.agentes import Estilo
+from rag_fabrica.dominio.resposta.agentes import Estilo
 from tests.aplicacao.multiagente.test_fluxo import (
     USUARIO,
     _responder,

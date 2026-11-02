@@ -2,7 +2,7 @@
 
 import pytest
 
-from rag_fabrica.dominio.ramos import normalizar_ramo, reconhecer_ramo, sem_ramo_no_texto
+from rag_fabrica.dominio.resposta.ramos import normalizar_ramo, reconhecer_ramo, sem_ramo_no_texto
 
 CATALOGO = ("main", "dev", "feat/login", "docs", "Hotfix-12")
 

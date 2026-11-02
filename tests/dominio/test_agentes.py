@@ -5,7 +5,7 @@ import json
 import pytest
 
 from rag_fabrica.dominio import TipoFonte
-from rag_fabrica.dominio.agentes import (
+from rag_fabrica.dominio.resposta.agentes import (
     ESFORCO_POR_PAPEL,
     ESPECIALIDADES,
     ESPECIALISTAS,

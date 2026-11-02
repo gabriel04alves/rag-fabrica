@@ -18,8 +18,8 @@ from dataclasses import replace
 
 from rag_fabrica.aplicacao.segredos import sem_segredos
 from rag_fabrica.dominio import Geracao
-from rag_fabrica.dominio.agentes import Esforco, Etapa, PapelAgente, SituacaoEtapa
-from rag_fabrica.dominio.depuracao import EventoDepuracao, TipoEvento
+from rag_fabrica.dominio.resposta.agentes import Esforco, Etapa, PapelAgente, SituacaoEtapa
+from rag_fabrica.dominio.resposta.depuracao import EventoDepuracao, TipoEvento
 from rag_fabrica.portas import CadeiaModelos, ModeloEscolhido, Observador, ProvedorIndisponivel, Relogio
 
 

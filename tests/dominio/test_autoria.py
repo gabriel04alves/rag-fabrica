@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 
 from rag_fabrica.dominio import ClasseAtivo, Fonte, MensagemCommit, Repositorio, TipoFonte
-from rag_fabrica.dominio.autoria import SEM_CONTA, autores_por_caminho, contribuicoes, handle
+from rag_fabrica.dominio.ingestao.autoria import SEM_CONTA, autores_por_caminho, contribuicoes, handle
 
 REPO = Repositorio("fabrica-ifc", "portal")
 
