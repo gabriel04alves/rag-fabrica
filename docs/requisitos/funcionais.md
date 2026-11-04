@@ -36,7 +36,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 ### RF01 — Projetos com repositórios
 
-- **Como:** página Admin › Projetos, com as tabelas `projetos` e `repositorios`. O admin escolhe os repositórios a partir do inventário da organização feito no levantamento.
+- **Como:** página Admin › Projetos, com as tabelas `projetos` e `repositorios`. O admin escolhe entre os repositórios já ingeridos, que o chat consulta; o inventário da organização, feito no levantamento, alimenta a ingestão em Admin › Repositórios (SPEC-055).
 - **Aceite:** um projeto com dois repositórios aparece no seletor de escopo do chat.
 
 ### RF02 — Gestão dos repositórios

@@ -4,6 +4,8 @@
 
 ## Agora
 
+- **SPEC-055 concluída (2026-11-04):** spec em `finalizadas/`, PR #61 pronto para revisão. Admin › Projetos lista só os repositórios indexados, com o vinculado sem índice mantido no campo. Verificada em `99465a8` (oito critérios) e revisada em `9102130`, sem ajuste; o RF11 no núcleo foi aceito e o nome da página no `README.md` virou pendência. **Próximo passo:** revisão no GitHub e `/merge`.
+
 - **Release v0.6.0 (2026-11-04):** PR #59 mergeado na `main`, tag `v0.6.0` no `a7cfc75` e `dev` realinhada. É a primeira versão no endereço público e a versão das entrevistas qualitativas com membros da Fábrica, combinadas com o orientador segundo o humano (`pendencias.md`, "Com o Fábio": falta o termo validado, a dispensa de CEP e o roteiro). O app 235 do Fabroku voltou a seguir a `main` e foi redeployado: o desvio temporário da SPEC-054 terminou.
 
 - **SPEC-054 concluída (2026-11-04):** spec em `finalizadas/`, PR #58 pronto para revisão. Verificada em `2005a04` (sete critérios; o 5, o passo manual no Fabroku, passou pelo relato do humano) e revisada uma vez, sem ajuste. Fora do plano, a CPU do worker no painel e os horários no fuso de São Paulo. Abertas, em `pendencias.md`: o sal do pseudônimo no log do Fabroku, bolsistas e repositórios privados no endereço público, e o aceite do ADR-0033. O app 235 segue a branch da entrega e volta para a `main` depois do `/release`, porque a `main` ainda não tem o `Procfile`.
@@ -374,5 +376,6 @@
 | 2026-11-02 | Tag `v0.5.0` na `main` (PR #56): release da `dev` com as SPEC-045, 050, 049, 034 e 053 |
 | 2026-11-03 | Roadmap revisado: SPEC-054 (implantação no Fabroku) nova e ADR-0033 proposto; SPEC-034 registrada como feita antes da rodada; 048 antes da 052 |
 | 2026-11-03 | SPEC-054 aprovada: implantação no Fabroku, com o app e as variáveis configurados pelo agente pela CLI |
+| 2026-11-04 | SPEC-055 concluída: só repositórios indexados no vínculo do projeto (PR #61) |
 | 2026-11-04 | SPEC-054 concluída: `Procfile`, guia de operação do Fabroku, CPU do worker no painel e horários no fuso de São Paulo (PR #58) |
 | 2026-11-04 | Tag `v0.6.0` na `main` (PR #59): release da `dev` com a SPEC-054; primeira versão no Fabroku e versão das entrevistas qualitativas |
