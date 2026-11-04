@@ -4,6 +4,8 @@
 
 ## Agora
 
+- **SPEC-055, tarefas concluídas (2026-11-04):** Admin › Projetos lista só os repositórios indexados (`listar_repositorios`), com o vinculado sem índice mantido no campo. A conferência de admin passou para `listar_usuarios`. O RF01 em `funcionais.md` e na referência da skill foi alinhado. Testes novos em `tests/app/test_admin.py`. Suíte: 1543 passed; 16 contratos. **Próximo passo:** `/verificar`.
+
 - **SPEC-055 aprovada (2026-11-04):** branch `fix/055-repositorios-indexados-no-projeto`, spec em `ativas/`, PR em rascunho. Pedido do humano: em Admin › Projetos, o campo "Repositórios" lista só os repositórios indexados (`ListarRepositorios`, já montado), e o vinculado sem índice continua no campo. A conferência de admin da página passa para `listar_usuarios`, e o "Como" do RF01 é atualizado. Duas tarefas, sem mudança no núcleo, migração ou ADR. **Próximo passo:** `/implementar`.
 
 - **Release v0.6.0 (2026-11-04):** PR #59 mergeado na `main`, tag `v0.6.0` no `a7cfc75` e `dev` realinhada. É a primeira versão no endereço público e a versão das entrevistas qualitativas com membros da Fábrica, combinadas com o orientador segundo o humano (`pendencias.md`, "Com o Fábio": falta o termo validado, a dispensa de CEP e o roteiro). O app 235 do Fabroku voltou a seguir a `main` e foi redeployado: o desvio temporário da SPEC-054 terminou.
