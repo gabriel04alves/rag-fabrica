@@ -39,7 +39,9 @@ Suba o app pelo lançador: `uv run streamlit run src/rag_fabrica/app/servidor.py
 
 ## 3. HTTPS no endereço público (RNF10)
 
-O Google só aceita redirect `http` em `localhost`. No endereço público, o app fica atrás de um proxy com HTTPS, e `RAG_URL_PUBLICA` passa a ser `https://<endereço>`. O Compose continua publicando o app só em `127.0.0.1`; o proxy, na mesma máquina, encaminha para ele. A escolha depende do servidor da Fábrica, ainda não conhecido (pendência "HTTPS no endereço público").
+O Google só aceita redirect `http` em `localhost`. No endereço público, o app fica atrás de um proxy com HTTPS, e `RAG_URL_PUBLICA` passa a ser `https://<endereço>`.
+
+**Atualização (SPEC-054, 2026-11-03):** o endereço público passou a ser o domínio do app no Fabroku, com HTTPS do Let's Encrypt e o nginx do Dokku na frente ([ADR-0033](../adr/0033-implantacao-no-fabroku.md), Proposto). As variáveis e os pedidos ao admin estão na seção "Fabroku" de [`operacao-servidor.md`](../processo/operacao-servidor.md). As opções A e B abaixo ficam como registro, para o caso de o artefato rodar fora do Fabroku pelo Compose, que só publica o app em `127.0.0.1`.
 
 ### Opção A: proxy que a Fábrica já tiver
 

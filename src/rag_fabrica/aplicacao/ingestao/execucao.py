@@ -37,6 +37,9 @@ class ExecutarProximoJob:
         remover_documento: Callable[[int], dict[str, Any]] | None = None,
         memoria_mb: Callable[[], int] | None = None,
         memoria_maxima_mb: int | None = None,
+        cpu_pct: Callable[[], int | None] | None = None,
+        threads: int | None = None,
+        nucleos: int | None = None,
     ):
         self._fila = fila
         self._relogio = relogio
@@ -48,6 +51,9 @@ class ExecutarProximoJob:
         self._remover_documento = remover_documento
         self._memoria_mb = memoria_mb
         self._memoria_maxima_mb = memoria_maxima_mb
+        self._cpu_pct = cpu_pct
+        self._threads = threads
+        self._nucleos = nucleos
 
     def recuperar_interrompidos(self) -> int:
         """Chamado ao iniciar o worker: nenhum job fica em execução para sempre."""
@@ -95,13 +101,20 @@ class ExecutarProximoJob:
         Cada aviso também grava a RAM do worker e a confere contra o teto (SPEC-049): acima
         dele, o job para com um erro que a página mostra, antes de o kernel matar o processo.
         O aviso sai a cada etapa e a cada lote embeddado, então o teto é conferido nesse ritmo.
+        A CPU vai junto, com as threads e os núcleos, para o painel dizer se subir as threads
+        acelera (SPEC-054).
         """
 
         def gravar(progresso: ProgressoIngestao) -> None:
             memoria = self._memoria_mb() if self._memoria_mb else None
-            self._fila.registrar_progresso(
-                job.id, replace(progresso, memoria_mb=memoria), self._relogio.agora()
+            carga = replace(
+                progresso,
+                memoria_mb=memoria,
+                cpu_pct=self._cpu_pct() if self._cpu_pct else None,
+                threads=self._threads,
+                nucleos=self._nucleos,
             )
+            self._fila.registrar_progresso(job.id, carga, self._relogio.agora())
             if memoria is not None and self._memoria_maxima_mb and memoria > self._memoria_maxima_mb:
                 raise MemoriaExcedida(
                     f"O worker usou {memoria} MB de memória, acima do teto de {self._memoria_maxima_mb} MB "

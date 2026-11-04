@@ -274,3 +274,11 @@ def test_documento_na_fila_diz_por_que_as_acoes_esperam(app, estado):
     at = _gestao(app, estado)
     assert any(c.value.startswith("Situação: na fila.") for c in at.caption)
     assert at.button(key=f"reindexar-{estado.manual.documento.id}").disabled
+
+
+
+def test_gestao_mostra_o_envio_no_fuso_de_sao_paulo(app, estado, servidor_em_utc):
+    """O servidor roda em UTC; a hora na tela é a de São Paulo (12 h UTC são 9 h)."""
+    at = _gestao(app, estado)
+    assert not at.exception
+    assert "enviada em 18/10/2026 09:00" in " ".join(c.value for c in at.caption)

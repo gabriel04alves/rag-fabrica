@@ -106,6 +106,8 @@ class PainelDaIngestao:
             if j.status is StatusJob.EXECUTANDO
         ]
         memorias = [e.job.progresso.memoria_mb for e in em_execucao if e.job.progresso and e.job.progresso.memoria_mb]
+        com_cpu = [e.job for e in em_execucao if e.job.progresso and e.job.progresso.cpu_pct is not None]
+        cpu = max(com_cpu, key=lambda j: j.progresso_em or j.criado_em).progresso if com_cpu else None
         return SituacaoDaIngestao(
             pendentes=contagem.get(StatusJob.PENDENTE, 0),
             executando=contagem.get(StatusJob.EXECUTANDO, 0),
@@ -115,4 +117,7 @@ class PainelDaIngestao:
             memoria_mb=max(memorias) if memorias else None,
             em_execucao=em_execucao,
             falhas=[j for j in recentes if j.status is StatusJob.ERRO][:FALHAS_NO_PAINEL],
+            cpu_pct=cpu.cpu_pct if cpu else None,
+            threads=cpu.threads if cpu else None,
+            nucleos=cpu.nucleos if cpu else None,
         )
