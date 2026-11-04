@@ -27,13 +27,13 @@ O app e o worker sobem no Fabroku, a plataforma de deploy da Fábrica (Dokku), a
 
 ## Pronto quando
 
-- [ ] O `Procfile` na raiz declara `web` (Streamlit na porta `$PORT`, com as mesmas opções do Compose) e `worker` (`rag-worker executar`), e um teste em `tests/test_entrega.py` confere que as opções do `web` e o comando do `worker` são os do `compose.yaml`.
-- [ ] Na imagem local, sem o `.env` montado e com as chaves só como variáveis do contêiner (como no Fabroku), `docker run` com `PORT` definida e o comando `web` do `Procfile` responde em `/_stcore/health`, e o comando `worker` com `--uma-vez` termina sem erro (passo manual descrito na spec).
-- [ ] `docs/processo/operacao-servidor.md` tem a seção "Fabroku": variáveis do painel, comandos pedidos ao admin (storage com o dono uid 1000, caminho do Dockerfile, nginx), deploy pela `main` com `fabroku deploy --skip-verify`, o que não roda pelo `fabroku run` e os riscos de RAM.
-- [ ] O ADR-0033 está no índice dos ADRs, e o `AGENTS.md` (Stack e Comandos) e o `visao-geral.md` citam a implantação no Fabroku.
-- [ ] Passo manual no Fabroku (depende da pendência "Configuração do Fabroku pelo admin"): deploy concluído, login Google no domínio com HTTPS, uma pergunta com fonte clicável e os dados preservados depois de um redeploy.
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] Testes passam.
+- [x] O `Procfile` na raiz declara `web` (Streamlit na porta `$PORT`, com as mesmas opções do Compose) e `worker` (`rag-worker executar`), e um teste em `tests/test_entrega.py` confere que as opções do `web` e o comando do `worker` são os do `compose.yaml`.
+- [x] Na imagem local, sem o `.env` montado e com as chaves só como variáveis do contêiner (como no Fabroku), `docker run` com `PORT` definida e o comando `web` do `Procfile` responde em `/_stcore/health`, e o comando `worker` com `--uma-vez` termina sem erro (passo manual descrito na spec).
+- [x] `docs/processo/operacao-servidor.md` tem a seção "Fabroku": variáveis do painel, comandos pedidos ao admin (storage com o dono uid 1000, caminho do Dockerfile, nginx), deploy pela `main` com `fabroku deploy --skip-verify`, o que não roda pelo `fabroku run` e os riscos de RAM.
+- [x] O ADR-0033 está no índice dos ADRs, e o `AGENTS.md` (Stack e Comandos) e o `visao-geral.md` citam a implantação no Fabroku.
+- [x] Passo manual no Fabroku (depende da pendência "Configuração do Fabroku pelo admin"): deploy concluído, login Google no domínio com HTTPS, uma pergunta com fonte clicável e os dados preservados depois de um redeploy.
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] Testes passam.
 
 ## Plano
 
@@ -107,7 +107,19 @@ O `sh -c` simula a expansão de `$PORT`; se o Dokku não expandir no deploy, val
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+Verificado em 2026-11-04, no commit `2005a04`, com a árvore limpa.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| 1. `Procfile` com `web` e `worker`, e o teste contra o `compose.yaml` | `uv run pytest tests/test_entrega.py -v` | Passou: os três testes do `Procfile` (`declara_so_o_web_e_o_worker`, `web_usa_as_opcoes_do_app_do_compose_com_a_porta_do_dokku`, `worker_e_o_comando_do_worker_do_compose`), 15 passed no arquivo |
+| 2. Imagem local sem `.env`, `web` responde e `worker --uma-vez` termina sem erro | Imagem construída no `2005a04`; `docker run` com `--env-file .env` e `PORT=5000`, a linha `web` do `Procfile` por `sh -c`, depois `rag-worker executar --uma-vez` | Passou: `/_stcore/health` devolveu `ok` e `/` devolveu 200; `test -e /app/.env` deu `sem-.env`; o fuso da imagem saiu `-03`; o worker terminou com código 0 |
+| 3. Seção "Fabroku" em `operacao-servidor.md` | `grep` na seção: variáveis do painel, pedidos ao admin (`storage:mount`, `builder-dockerfile:set`, `nginx:set`), `fabroku deploy --skip-verify`, "O que não roda pelo `fabroku run`", "Riscos de RAM" | Passou: as cinco partes estão nas linhas 171 a 243 |
+| 4. ADR-0033 no índice; `AGENTS.md` e `visao-geral.md` citam o Fabroku | `grep` | Passou: `docs/adr/README.md:57`, `AGENTS.md:61` e `:86`, `visao-geral.md:14` e `:49` |
+| 5. Passo manual no Fabroku | Humano, no endereço público | Passou, segundo o humano: login Google com HTTPS, pergunta com fonte clicável e dados preservados depois de um redeploy. O agente não conferiu a escala do worker (a API responde 403 ao papel Aluno); o log do Dokku mostrou `worker (count=0)`, e o humano relatou o worker processando a fila na mesma imagem |
+| 6. `uv run lint-imports` | Comando | Passou: `Contracts: 16 kept, 0 broken.` |
+| 7. Testes passam | `uv run pytest` | Passou: `1541 passed, 4 deselected, 5 warnings in 84.29s` |
+
+Fora do plano original, as tarefas 7 (CPU do worker no painel) e 8 (horários no fuso de São Paulo) estão cobertas pelos testes da suíte acima. O app 235 segue a branch `chore/054-implantacao-fabroku`; a volta para a `main` é depois do `/release`.
 
 ## Revisão acadêmica
 
