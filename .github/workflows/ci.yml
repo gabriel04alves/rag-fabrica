@@ -9,9 +9,10 @@ on:
 permissions:
   contents: read
 
+# Runner fixado: o ubuntu-latest passou a 26.04 em 2026-11-04 e quebrou a checagem da imagem.
 jobs:
   testes:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -23,7 +24,7 @@ jobs:
 
   # Entrega com Docker Compose (SPEC-009): a imagem constrói com o lock, sem o .env.
   imagem:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Planta um .env com valor sentinela no contexto do build
@@ -41,7 +42,10 @@ jobs:
           test "$(docker history --no-trunc rag-fabrica | grep -c "$SENTINELA" || true)" = 0
       - name: O ambiente da imagem segue o lock e o Python 3.13 (RNF08)
         run: |
-          docker run --rm rag-fabrica uv sync --locked --no-dev --check
+          # Só as dependências contra o lock: o uv julga o pacote do projeto pela data da pasta
+          # src, que o Docker do runner pode não preservar. --inexact deixa o projeto instalado
+          # fora da conta; o import dele é conferido no teste abaixo.
+          docker run --rm rag-fabrica uv sync --locked --no-dev --no-install-project --inexact --check
           # O importlinter é ferramenta de desenvolvimento e fica fora da imagem (--no-dev).
           docker run --rm -v "$PWD/tests:/app/tests:ro" rag-fabrica \
             uv run --no-sync --with pytest pytest -p no:cacheprovider -q tests/test_ambiente.py \
