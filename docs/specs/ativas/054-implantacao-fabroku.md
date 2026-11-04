@@ -1,6 +1,6 @@
 # SPEC-054: Implantação no Fabroku: Procfile, variáveis e operação
 
-- **Status:** Aprovada (2026-11-03)
+- **Status:** Em andamento (2026-11-03)
 - **Tipo:** chore
 - **Requisitos:** RNF07, RNF10, RNF05; toca RF02, RF11
 - **CBBs (KM):** A4
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-014, SPEC-049, `pendência: Configuração do Fabroku pelo admin` (só o passo manual do deploy)
 - **Marco:** Complementos, antecipada pelo humano (roadmap de 2026-11-03)
 - **Branch:** `chore/054-implantacao-fabroku`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** #58
 
 ## Objetivo
 
