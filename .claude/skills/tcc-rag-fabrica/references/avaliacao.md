@@ -123,6 +123,8 @@ A taxa de abstenção continua medida pela marca `abstencao`, que vale nos dois 
 
 ## 7. Avaliação com bolsistas
 
+**Atualização de 2026-11-04 (release v0.6.0):** segundo o Gabriel, combinada com o orientador uma avaliação qualitativa por entrevistas com membros da Fábrica, sobre a v0.6.0 no endereço público (Fabroku). O termo validado, a dispensa de CEP e o roteiro seguem em `docs/memoria/pendencias.md`. O texto abaixo é o plano anterior.
+
 Pendente com o orientador. Depende de o comitê de ética dispensar a submissão, porque uma submissão leva de 30 a 90 dias e não cabe no prazo. A Resolução CNS 510/2016 prevê hipóteses de dispensa. O login com HTTPS já existe (SPEC-014), e o termo de consentimento está na versão 2, provisório.
 
 - **Se entrar:**
