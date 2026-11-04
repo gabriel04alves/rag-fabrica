@@ -1,0 +1,120 @@
+# SPEC-054: Implantação no Fabroku: Procfile, variáveis e operação
+
+- **Status:** Aprovada (2026-11-03)
+- **Tipo:** chore
+- **Requisitos:** RNF07, RNF10, RNF05; toca RF02, RF11
+- **CBBs (KM):** A4
+- **ADRs relacionados:** ADR-0033 (Proposto), ADR-0012, ADR-0009
+- **Depende de:** SPEC-014, SPEC-049, `pendência: Configuração do Fabroku pelo admin` (só o passo manual do deploy)
+- **Marco:** Complementos, antecipada pelo humano (roadmap de 2026-11-03)
+- **Branch:** `chore/054-implantacao-fabroku`
+- **PR:** preenchido pelo `/implementar`
+
+## Objetivo
+
+O app e o worker sobem no Fabroku, a plataforma de deploy da Fábrica (Dokku), a partir da `main`, com a mesma imagem do Compose, os dados em volumes persistentes e o login Google no domínio com HTTPS. O Compose continua sendo o caminho na máquina local.
+
+## Fora do escopo
+
+- Limite de memória (`resource:limit`): a orientação do Fabroku é subir sem e observar. Se o servidor apertar, vira pedido ao admin, não código.
+- `Dockerfile` na raiz do repositório: decidido no `/plano` (2026-11-03) esperar o admin apontar `docker/Dockerfile`. Uma cópia na raiz duplicaria o digest, o `.dockerignore` e a fonte da imagem, e o passo manual já depende do admin pelos volumes.
+- `app.json` com checagem de saúde do Dokku no deploy: sugestão, abaixo.
+- Postgres, Redis ou armazenamento de objetos (trabalhos futuros do roadmap de 2026-11-02).
+- A rodada de avaliação no servidor: a SPEC-010 roda na máquina local, com o índice conferido.
+- A ingestão dos 46 repositórios no servidor.
+- A entrada de bolsistas: o termo validado pelo orientador e os provedores para projeto restrito seguem nas pendências.
+- Mudança de código da aplicação: o `settings.py` já lê as variáveis do ambiente.
+
+## Pronto quando
+
+- [ ] O `Procfile` na raiz declara `web` (Streamlit na porta `$PORT`, com as mesmas opções do Compose) e `worker` (`rag-worker executar`), e um teste em `tests/test_entrega.py` confere que as opções do `web` e o comando do `worker` são os do `compose.yaml`.
+- [ ] Na imagem local, sem o `.env` montado e com as chaves só como variáveis do contêiner (como no Fabroku), `docker run` com `PORT` definida e o comando `web` do `Procfile` responde em `/_stcore/health`, e o comando `worker` com `--uma-vez` termina sem erro (passo manual descrito na spec).
+- [ ] `docs/processo/operacao-servidor.md` tem a seção "Fabroku": variáveis do painel, comandos pedidos ao admin (storage com o dono uid 1000, caminho do Dockerfile, nginx), deploy pela `main` com `fabroku deploy --skip-verify`, o que não roda pelo `fabroku run` e os riscos de RAM.
+- [ ] O ADR-0033 está no índice dos ADRs, e o `AGENTS.md` (Stack e Comandos) e o `visao-geral.md` citam a implantação no Fabroku.
+- [ ] Passo manual no Fabroku (depende da pendência "Configuração do Fabroku pelo admin"): deploy concluído, login Google no domínio com HTTPS, uma pergunta com fonte clicável e os dados preservados depois de um redeploy.
+- [ ] `uv run lint-imports` passa (RNF01).
+- [ ] Testes passam.
+
+## Plano
+
+Aprovado pelo humano em 2026-11-03, com a configuração do app no Fabroku feita pelo agente.
+
+### Decisões do `/plano`
+
+- **Dockerfile:** fica em `docker/Dockerfile`, e o admin o aponta com `dokku builder-dockerfile:set <app> dockerfile-path docker/Dockerfile`. Sem `Dockerfile` na raiz (Fora do escopo).
+- **Sem mudança na imagem nem no código:** o `settings.py` já aceita a falta do `.env` (`dotenv_values` de arquivo ausente devolve vazio) e lê as `CHAVES` do ambiente, inclusive as do login Google (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RAG_COOKIE_SECRET`, `RAG_URL_PUBLICA`). O `HF_HOME=/modelos` e as travas da SPEC-049, que o Compose põe no `environment`, viram variáveis do painel.
+- **Configuração pelo agente (pedido do humano no `/plano`):** o agente cria o app e define as variáveis pela CLI `fabroku` e pela API REST do Fabroku (`POST /api/apps/apps/`, `PATCH /api/apps/apps/<id>/env_vars/`, `fabroku deploy`, `/api/logs/app-runtime/`), com o token que o `fabroku login` do humano grava em `~/.fabroku/config.json`. O token nunca é exibido nem gravado no repositório. O MCP do Fabroku (`fabroku mcp`) não entra: só lista, consulta status e logs e faz redeploy, o que a CLI já cobre. A API não monta volumes, não aponta o Dockerfile, não ajusta o nginx e só deixa admin ou membro `is_fabric` escalar processos; o Dokku sobe só o `web` por padrão, então o `ps:scale worker=1` entra no pedido ao admin.
+- **Teste novo, sem dependência nova:** o `tests/test_entrega.py` já lê o `compose.yaml` com o PyYAML, que está no lock.
+
+### Partes
+
+| Parte | Arquivos | Serve |
+| --- | --- | --- |
+| `Procfile` | `Procfile` na raiz: `web: streamlit run src/rag_fabrica/app/servidor.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true --server.fileWatcherType=none --browser.gatherUsageStats=false` e `worker: rag-worker executar` | RNF07 (mesma imagem e mesmos processos do Compose), RF02 (o worker consome a fila `jobs`) |
+| Teste do `Procfile` | `tests/test_entrega.py`: dois processos, `web` com as opções do `app` do Compose, trocando só a porta por `$PORT`, e `worker` igual ao `command` do Compose | RNF07: o `Procfile` e o Compose não divergem em silêncio |
+| Conferência local | Passo manual abaixo, com a saída registrada pelo `/verificar` | RNF07, RNF05 (chaves sem o `.env`) |
+| Operação | `docs/processo/operacao-servidor.md`, seção "Fabroku": variáveis do painel (as `CHAVES` em uso, `HF_HOME=/modelos`, `RAG_EMBEDDER_THREADS`, `RAG_WORKER_MEMORIA_MAX_MB`, `RAG_URL_PUBLICA` e o `redirect_uri` `https://<domínio>/oauth2callback`); pedidos ao admin (`storage:ensure-directory --chown heroku` e `storage:mount` de `/dados` e `/modelos`, `builder-dockerfile:set`, `ps:scale worker=1`, `nginx:set` de `client-max-body-size` e `proxy-read-timeout`); deploy pela `main` com `fabroku deploy --skip-verify`; o que não roda pelo `fabroku run` (`ingerir`, `reindexar`; a ingestão é pela interface); riscos de RAM (sem limite, pico dobrado no deploy). A seção "HTTPS e endereço público" passa a apontar para ela | RNF10 (HTTPS pelo domínio), RNF05 (desvio: chaves no painel), RF11 (`RAG_ADMINS`) |
+| Documentos vivos | `AGENTS.md` (Stack e Comandos), `docs/arquitetura/visao-geral.md` (implantação: Compose local e Fabroku), `docs/testes-manuais/014-acesso-bolsistas.md` se citar o proxy próprio; o ADR-0033 já está no índice | Rastreabilidade do ADR-0033 |
+| Passo manual no Fabroku | Depois do admin: deploy, login, pergunta com fonte, redeploy | RNF10, RF12 |
+
+O ADR-0033 continua Proposto: o aceite é do humano. Nenhum contrato do import-linter muda, porque nenhum módulo muda.
+
+**CBB:** a entrega instrumenta o KM A4 só de forma indireta: põe o repositório de conhecimento num endereço que a Fábrica alcança. Não muda o que o artefato instrumenta, e nada daqui entra na avaliação: a rodada (SPEC-010) roda local, no Compose.
+
+### Passo manual local (critério 2)
+
+```sh
+docker build -f docker/Dockerfile -t rag-fabrica .
+# As chaves como variáveis do contêiner, sem /app/.env, como no Fabroku.
+docker run --rm -d --name rf-web --env-file .env -e RAG_DIR_DADOS=/dados -e HF_HOME=/modelos -e PORT=5000 \
+  -v rag-fabrica_dados:/dados -v rag-fabrica_modelos:/modelos -p 127.0.0.1:5000:5000 rag-fabrica \
+  sh -c "<linha web do Procfile>"
+curl -fsS http://127.0.0.1:5000/_stcore/health   # ok
+docker run --rm --env-file .env -e RAG_DIR_DADOS=/dados -e HF_HOME=/modelos \
+  -v rag-fabrica_dados:/dados -v rag-fabrica_modelos:/modelos rag-fabrica rag-worker executar --uma-vez
+```
+
+O `sh -c` simula a expansão de `$PORT`; se o Dokku não expandir no deploy, vale o risco 1.
+
+### Passo manual no Fabroku (critério 5)
+
+1. O humano roda `fabroku login` (abre o navegador). O agente cria o app da `main` e define as variáveis pela API; o primeiro build pode falhar, porque o Dockerfile ainda não está apontado.
+2. O admin conclui os pedidos (pendência "Configuração do Fabroku pelo admin"), sobre o app criado.
+3. O agente faz o deploy com `fabroku deploy --skip-verify` e lê o status e os logs.
+4. O humano cadastra o `redirect_uri` no Google Cloud; login Google em `https://<domínio>`; uma pergunta com fonte clicável.
+5. Novo deploy; o catálogo e o índice continuam lá (a mesma pergunta responde, e Admin › Repositórios lista os mesmos repositórios).
+
+### Riscos
+
+1. **`$PORT` no `Procfile` de app com Dockerfile:** se o Dokku não expandir a variável, o Streamlit recebe o texto `$PORT` e não sobe. Saída documentada: fixar `--server.port=5000`, a porta padrão do Dokku para Dockerfile sem `EXPOSE`, ou pedir `ports:set` ao admin.
+2. **Dono dos volumes:** a imagem roda como `rag` (uid 1000). Diretório do host com outro dono impede a escrita em `/dados` e `/modelos`; o `--chown heroku` (1000:1000) resolve. Entra na lista do admin.
+3. **`Dockerfile.dockerignore` sem BuildKit:** se o Dokku construir sem BuildKit, o arquivo é ignorado. A imagem não muda, porque o `Dockerfile` só copia `pyproject.toml`, `uv.lock`, `README.md` e `src/`, e o `git:sync` não traz `.env` nem `dados/` (estão no `.gitignore`); só o contexto do build fica maior.
+4. **RAM:** sem `resource:limit`, os picos de 2,2 GB (app) e 2,9 GB (worker) dobram por alguns segundos no deploy (ADR-0033). Documentado; fora do escopo agir.
+5. **Primeiro build sem o Dockerfile apontado:** criado antes do admin, o app cai no buildpack Python e o build deve falhar, ou instalar o PyTorch completo. Aceito: o deploy válido é o seguinte ao admin.
+6. **Chaves fora do `.env`:** as variáveis vão para o banco do Fabroku e a configuração do Dokku (desvio do RNF05 previsto no ADR-0033). O agente as lê do `.env` e as envia sem exibi-las.
+7. **Admin:** o passo manual pode não acontecer antes do `/verificar`. Nesse caso o critério 5 fica marcado como pendente na Verificação, e a decisão de fechar a entrega sem ele é do humano.
+
+## Tarefas
+
+- [ ] 1. `Procfile` na raiz, com `web` e `worker`, e o teste em `tests/test_entrega.py` que o compara com o `compose.yaml`
+- [ ] 2. Conferência local da imagem com os comandos do `Procfile`, sem o `.env` montado (saída registrada no `/verificar`)
+- [ ] 3. Seção "Fabroku" em `operacao-servidor.md`, e a seção "HTTPS e endereço público" apontando para ela
+- [ ] 4. `AGENTS.md` (Stack e Comandos), `visao-geral.md` e o passo manual da SPEC-014, se citar o proxy próprio; a pendência do admin ganha o dono dos volumes
+- [ ] 5. Criação do app e variáveis no Fabroku pelo agente, pela CLI e pela API, depois do `fabroku login` do humano
+- [ ] 6. Deploy no Fabroku e passo manual, depois da configuração do admin
+
+## Verificação
+
+Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+
+## Revisão acadêmica
+
+Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+
+## Desvios e notas
+
+Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura vira ADR. Ideia fora do escopo entra aqui como sugestão.
+
+- Origem (roadmap de 2026-11-03): análise do Fabroku a partir da documentação (`llms-full.txt`) e dos repositórios `Fabroku_BackEnd`, `Fabroku_Plugin`, `Fabroku_CLI` e `Fabroku_FrontEnd`. O painel cria o app, define variáveis, dá domínio com Let's Encrypt e faz deploy por `dokku git:sync --build`; não monta volumes nem limita memória. O WebSocket do Streamlit passa pelo nginx do Dokku.
+- Conferir no primeiro deploy se o Dokku expande `$PORT` no comando do `Procfile` em app de Dockerfile.
+- Sugestão (`/plano`, fora do escopo): um `app.json` com `healthchecks` do Dokku em `/_stcore/health`, para o deploy só trocar o contêiner quando o app novo responder.

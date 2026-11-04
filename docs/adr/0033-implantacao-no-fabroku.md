@@ -3,7 +3,7 @@
 - **Status:** Proposto
 - **Data:** 2026-11-03
 - **Requisitos:** RNF07, RNF10, RNF05
-- **Origem:** pedido do humano, por orientação do orientador; roadmap de 2026-11-03 ([SPEC-054](../specs/backlog/054-implantacao-fabroku.md))
+- **Origem:** pedido do humano, por orientação do orientador; roadmap de 2026-11-03 ([SPEC-054](../specs/ativas/054-implantacao-fabroku.md))
 
 ## Contexto
 
