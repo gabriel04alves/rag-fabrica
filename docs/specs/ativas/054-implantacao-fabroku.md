@@ -97,7 +97,7 @@ O `sh -c` simula a expansão de `$PORT`; se o Dokku não expandir no deploy, val
 ## Tarefas
 
 - [x] 1. `Procfile` na raiz, com `web` e `worker`, e o teste em `tests/test_entrega.py` que o compara com o `compose.yaml`
-- [ ] 2. Conferência local da imagem com os comandos do `Procfile`, sem o `.env` montado (saída registrada no `/verificar`)
+- [x] 2. Conferência local da imagem com os comandos do `Procfile`, sem o `.env` montado (saída registrada no `/verificar`)
 - [ ] 3. Seção "Fabroku" em `operacao-servidor.md`, e a seção "HTTPS e endereço público" apontando para ela
 - [ ] 4. `AGENTS.md` (Stack e Comandos), `visao-geral.md` e o passo manual da SPEC-014, se citar o proxy próprio; a pendência do admin ganha o dono dos volumes
 - [ ] 5. Criação do app e variáveis no Fabroku pelo agente, pela CLI e pela API, depois do `fabroku login` do humano
@@ -119,3 +119,4 @@ Registro do que mudou em relação ao plano, e por quê. Decisão de arquitetura
 - Conferir no primeiro deploy se o Dokku expande `$PORT` no comando do `Procfile` em app de Dockerfile.
 - Sugestão (`/plano`, fora do escopo): um `app.json` com `healthchecks` do Dokku em `/_stcore/health`, para o deploy só trocar o contêiner quando o app novo responder.
 - Tarefa 1 (2026-11-03): a [documentação do Dokku](https://dokku.com/docs/processes/process-management/) diz que, em deploy por `git:sync`, o `Procfile` vem da raiz do código-fonte, não do `WORKDIR` da imagem; por isso a imagem não precisa copiá-lo. No agendador `docker-local` com builder que não é o Herokuish, referências como `$PORT` são substituídas antes de o comando ser dividido, o que reduz o risco 1 (ainda a conferir no primeiro deploy). O `Procfile` não tem linhas de comentário: a documentação só garante o comentário no fim da linha.
+- Tarefa 2 (2026-11-03, imagem `sha256:f1530ef3…`): com as chaves só como variáveis do contêiner e sem `/app/.env` (`test -e` deu `sem-.env`), a linha `web` do `Procfile` por `sh -c` e `PORT=5000` respondeu `ok` em `/_stcore/health` e 200 em `/`, cerca de 2 s depois da subida. O `rag-worker executar --uma-vez` terminou com código 0: a agenda tinha vencido e enfileirou 2 sincronizações (jobs 20 e 21), que rodaram sobre o volume local sem mudança (`sem_mudancas: True`). O `/verificar` repete e registra a saída.
