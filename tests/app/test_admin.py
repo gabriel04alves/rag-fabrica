@@ -12,10 +12,12 @@ from rag_fabrica import composicao
 from rag_fabrica.app.formatters import resumo_do_erro, tabela_jobs
 from rag_fabrica.dominio import (
     Atividade,
+    ClasseAtivo,
     Consentimento,
     LinhaInventario,
     Papel,
     Repositorio,
+    RepositorioIndexado,
     TipoJob,
     Usuario,
     UsuarioCadastrado,
@@ -28,6 +30,7 @@ from tests.app.servicos import servicos_falsos
 APP = str(Path(__file__).resolve().parents[2] / "src" / "rag_fabrica" / "app" / "main.py")
 REPOSITORIOS = "app_pages/repositorios.py"
 PROJETOS = "app_pages/projetos.py"
+PAGINA_PROJETOS = str(Path(APP).parent / PROJETOS)
 FRONT = Repositorio("fabrica-ifc", "portal-front")
 TOKEN = "ghp_tokenQueNaoPodeAparecerNaTela"
 
@@ -42,10 +45,18 @@ def _linha(repo, erro=None):
     )
 
 
+def _indexado(repo):
+    return RepositorioIndexado(
+        repo, "a" * 40, f"col-{repo.nome}", {ClasseAtivo.CODIGO: 5}, datetime(2026, 10, 18, tzinfo=UTC)
+    )
+
+
 @pytest.fixture
 def estado():
+    """`portal` está no índice; `portal-front` só no inventário (SPEC-055)."""
     catalogo, fila = fakes.CatalogoFalso(), fakes.FilaFalsa()
     catalogo.salvar_inventario([_linha(fakes.REPO), _linha(FRONT, erro="repositório vazio")])
+    catalogo.registrar_repositorio(_indexado(fakes.REPO))
     return catalogo, fila
 
 
@@ -62,6 +73,7 @@ def app(monkeypatch):
 
 def test_criar_projeto_e_associar_repositorios(app, estado):
     catalogo, fila = estado
+    catalogo.registrar_repositorio(_indexado(FRONT))
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     at.switch_page(PROJETOS).run()
     at.text_input[0].set_value("Portal")
@@ -206,6 +218,41 @@ def test_projetos_vazio_aponta_o_formulario(app):
     assert not at.exception
     assert at.info[0].proto.title == "Sem projetos"
     assert at.text_input[0].label == ":material/badge: Nome do projeto novo"
+
+
+def test_repositorios_do_projeto_sao_so_os_do_indice(app, estado):
+    """SPEC-055: o que está só no inventário não aparece; o vinculado sem índice continua."""
+    at, catalogo, portal = _com_projetos(app, estado)
+    assert not at.exception
+    hackathon = next(p for p in catalogo.listar_projetos() if p.nome == "Hackathon")
+    assert at.multiselect(key=f"repos-{portal.id}").options == ["fabrica-ifc/portal"]
+    assert "Admin › Repositórios" in at.multiselect(key=f"repos-{portal.id}").help
+    # Vinculado antes de sair do índice (ou antes desta regra): fica no campo e não se perde ao gravar.
+    catalogo.associar(hackathon.id, [FRONT])
+    at.selectbox(key="projeto").set_value(hackathon.id).run()
+    campo = at.multiselect(key=f"repos-{hackathon.id}")
+    assert campo.options == ["fabrica-ifc/portal", "fabrica-ifc/portal-front"]
+    assert campo.value == ["fabrica-ifc/portal-front"]
+    campo.set_value(["fabrica-ifc/portal", "fabrica-ifc/portal-front"]).run()
+    assert not at.exception
+    lido = next(p for p in catalogo.listar_projetos() if p.id == hackathon.id)
+    assert lido.repositorios == [fakes.REPO, FRONT]
+
+
+def test_projetos_recusa_quem_nao_e_admin(monkeypatch, estado):
+    """RF11: a página confere o papel mesmo se aberta sem o menu."""
+    catalogo, fila = estado
+    st.cache_resource.clear()
+    monkeypatch.setattr(composicao, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(composicao, "montar_app", lambda _: servicos_falsos(catalogo=catalogo, fila=fila))
+    at = AppTest.from_file(PAGINA_PROJETOS, default_timeout=10)
+    at.session_state["_cadastro"] = UsuarioCadastrado(
+        BOLSISTA, Papel.USUARIO, True, datetime(2026, 10, 1, tzinfo=UTC)
+    )
+    at.run()
+    assert not at.exception
+    assert at.error[0].proto.title == "Acesso negado"
+    assert not at.multiselect
 
 
 def test_usuario_sem_papel_nao_ve_as_paginas_de_admin(app):

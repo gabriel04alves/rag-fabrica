@@ -71,7 +71,7 @@ Em Admin › Projetos, o campo "Repositórios" passa a listar só os repositóri
 
 ## Tarefas
 
-- [ ] 1. Lista de repositórios do projeto a partir do índice: página, ajuda e testes (critérios 1 a 5, 7 e 8).
+- [x] 1. Lista de repositórios do projeto a partir do índice: página, ajuda e testes (critérios 1 a 5, 7 e 8).
 - [ ] 2. O "Como" do RF01 em `docs/requisitos/funcionais.md` (critério 6).
 
 ## Verificação
