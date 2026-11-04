@@ -359,6 +359,6 @@
 | 2026-11-02 | SPEC-034 concluída: núcleo em seis contextos, regras R1 a R17 conferidas por 16 contratos e 15 guardas, catraca vazia, ADR-0032 Proposto (PR #53) |
 | 2026-11-02 | Roadmap revisado: Postgres e armazenamento de objetos avaliados e deixados como trabalhos futuros; SPEC-053 (registro do armazenamento de dados) no backlog |
 | 2026-11-02 | SPEC-053 concluída: `docs/arquitetura/dados.md` registra onde cada dado vive, para que serve e quem o usa (PR #55) |
-| 2026-11-02 | Tag `v0.5.0` na `main` (PR #56): release da `dev` com as SPEC-034 e 053 |
+| 2026-11-02 | Tag `v0.5.0` na `main` (PR #56): release da `dev` com as SPEC-045, 050, 049, 034 e 053 |
 | 2026-11-03 | Roadmap revisado: SPEC-054 (implantação no Fabroku) nova e ADR-0033 proposto; SPEC-034 registrada como feita antes da rodada; 048 antes da 052 |
 | 2026-11-03 | SPEC-054 aprovada: implantação no Fabroku, com o app e as variáveis configurados pelo agente pela CLI |
