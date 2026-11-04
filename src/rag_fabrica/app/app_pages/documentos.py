@@ -14,6 +14,7 @@ from rag_fabrica.app.components import (
     ESCOLHA, ESCOLHAS, ICONES, confirmar_remocao, estado_vazio, rotulo, tabela,
 )
 from rag_fabrica.app.servicos import servicos
+from rag_fabrica.composicao import FUSO
 from rag_fabrica.app.formatters import ROTULO_CLASSE_DOCUMENTO, situacao_documento, tabela_documentos
 from rag_fabrica.dominio import DESCRICAO_MAXIMA, AcessoNegado
 
@@ -128,7 +129,7 @@ def erro_ou_rerun(acao, mensagem: str) -> None:
 
 with st.container(border=True):
     st.subheader(documento.nome, anchor=False)
-    st.caption(f"Versão {documento.versao} · enviada em {documento.enviado_em:%d/%m/%Y %H:%M}")
+    st.caption(f"Versão {documento.versao} · enviada em {documento.enviado_em.astimezone(FUSO):%d/%m/%Y %H:%M}")
     st.page_link(
         "app_pages/documento.py",
         label="Abrir o texto indexado",

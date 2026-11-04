@@ -21,6 +21,7 @@ from rag_fabrica.app.components import (
     ESCOLHA, ICONES, confirmar_remocao, colorir_situacao, estado_vazio, rotulo, tabela,
 )
 from rag_fabrica.app.servicos import servicos
+from rag_fabrica.composicao import FUSO
 from rag_fabrica.app.formatters import (
     acao_do_job,
     ajuda_da_cpu,
@@ -129,7 +130,7 @@ def _job_em_execucao(execucao) -> None:
     nome = job.parametros.get("repositorio") or acao_do_job(job)
     with st.container(border=True):
         if job.progresso:
-            hora = job.progresso_em.astimezone().strftime("%H:%M:%S") if job.progresso_em else "?"
+            hora = job.progresso_em.astimezone(FUSO).strftime("%H:%M:%S") if job.progresso_em else "?"
             st.progress(
                 job.progresso.fracao or 0.0,
                 text=f"{nome}: {job.progresso.descricao} (atualizado às {hora})",
@@ -239,7 +240,7 @@ def painel_falhas() -> None:
         with st.expander(f"Falhas recentes ({len(situacao.falhas)})", icon=ICONES["erro"], expanded=recente):
             for job in situacao.falhas:
                 nome = job.parametros.get("repositorio") or acao_do_job(job)
-                quando = job.concluido_em.astimezone().strftime("%d/%m %H:%M") if job.concluido_em else "?"
+                quando = job.concluido_em.astimezone(FUSO).strftime("%d/%m %H:%M") if job.concluido_em else "?"
                 st.error(job.erro or "sem mensagem", title=nome, icon=ICONES["erro"])
                 st.caption(f"job {job.id} · {acao_do_job(job)} · {quando}")
 

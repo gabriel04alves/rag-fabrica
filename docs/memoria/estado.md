@@ -8,6 +8,8 @@
 
 - **SPEC-054, tarefa 7 concluída (2026-11-04), fora do escopo original, a pedido do humano:** o painel de ingestão mostra a CPU do worker ao lado da RAM ("195% de 200%"), com as threads e os núcleos gravados no progresso do job, e sugere subir `RAG_EMBEDDER_THREADS` quando as threads estão cheias e sobram núcleos. Sem dependência nova nem migração. Suíte: 1539 passed; 16 contratos. Continua faltando a tarefa 6.
 
+- **SPEC-054, tarefa 8 concluída (2026-11-04), a pedido do humano:** todos os horários da interface no fuso de São Paulo, mesmo com o servidor em UTC (três pontos corrigidos), e `TZ=America/Sao_Paulo` na imagem e no painel do Fabroku. Suíte: 1541 passed.
+
 - **SPEC-054 aprovada (2026-11-03):** branch `chore/054-implantacao-fabroku`, spec em `ativas/`, PR em rascunho. Plano: `Procfile` com `web` e `worker` e teste contra o `compose.yaml`, conferência local da imagem sem o `.env`, seção "Fabroku" em `operacao-servidor.md` e documentos vivos. Pedido do humano: o agente cria o app e define as variáveis pela CLI `fabroku` e pela API REST, depois do `fabroku login` do humano; o MCP do Fabroku não entra (só lê status e logs e faz redeploy). Ficam com o admin: volumes com dono uid 1000, caminho do Dockerfile, nginx e `ps:scale worker=1` (acrescentados à pendência).
 
 - **SPEC-053 concluída (2026-11-02):** spec em `finalizadas/`, PR #55 pronto para revisão. `docs/arquitetura/dados.md` registra cada armazenamento, o chunk com os metadados, os dados sensíveis e o ciclo de vida, conferido contra o código. Verificada em `9137c81` (a primeira rodada falhou no critério 3, corrigido na tarefa 7) e revisada uma vez. Abertas, em `pendencias.md`: retenção dos dados pessoais, `dados.md` e a avaliação, e três divergências do código.

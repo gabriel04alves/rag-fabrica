@@ -430,6 +430,20 @@ def test_cpu_abaixo_das_threads_nao_sugere_subir(app, estado):
     assert "RAG_EMBEDDER_THREADS" not in _textos(at.caption)
 
 
+def test_horarios_do_painel_no_fuso_de_sao_paulo(app, estado, servidor_em_utc):
+    """O servidor roda em UTC; o progresso e as falhas aparecem no horário de São Paulo (12 h UTC são 9 h)."""
+    catalogo, fila = estado
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": FRONT.nome_completo}, "admin-local", INSTANTE)
+    falhou = fila.proximo(INSTANTE)
+    fila.falhar(falhou.id, "quebrou", INSTANTE)
+    atual = fila.proximo(INSTANTE)
+    fila.registrar_progresso(atual.id, PROGRESSO, INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert "atualizado às 09:00:00" in at.get("progress")[0].proto.text
+    assert f"job {falhou.id}" in _textos(at.caption) and "18/10 09:00" in _textos(at.caption)
+
+
 def test_ram_perto_do_teto_avisa(app, estado):
     catalogo, fila = estado
     fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)

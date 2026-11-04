@@ -193,6 +193,7 @@ O `settings.py` lê do ambiente as mesmas chaves do `.env` (a tupla `CHAVES`), e
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RAG_COOKIE_SECRET` | Do Google Cloud e um segredo novo | O `redirect_uri` `https://<domínio>/oauth2callback` precisa estar cadastrado no cliente OAuth ([`014-acesso-bolsistas.md`](../testes-manuais/014-acesso-bolsistas.md)). |
 | `RAG_URL_PUBLICA` | `https://<domínio>` | Sem `https`, o app recusa a configuração (RNF10). |
 | `RAG_DIR_DADOS` | `/dados` | A imagem já traz esse valor; não copie o `dados` do `.env` local. |
+| `TZ` | `America/Sao_Paulo` | A imagem já traz esse valor; no painel, só enquanto o build for pelo Herokuish. Vale para os logs; a interface mostra os horários em São Paulo de qualquer jeito. |
 | `HF_HOME` | `/modelos` | No Compose, vem do `environment`; aqui, do painel. |
 | `RAG_EMBEDDER_THREADS` | 2 | No Dokku a variável vale para os dois processos; sem limite de CPU, 2 deixa núcleos para os outros apps. Suba se a ingestão ficar lenta e o servidor tiver folga. |
 | `RAG_WORKER_MEMORIA_MAX_MB` | 3000 | O teto suave é a única trava de memória que sobra no Fabroku. O app não a lê. |
