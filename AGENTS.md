@@ -58,7 +58,7 @@ Resumo do guia [`docs/memoria/conceitos.md`](docs/memoria/conceitos.md), que man
 
 ## Stack
 
-Python 3.13 com uv · Streamlit 1.59+ · ChromaDB · SQLite WAL · EmbeddingGemma 2 em CPU (768 dim, `sentence-transformers` e PyTorch só para CPU; Harrier-0.6b como alternativa, ADR-0023) · Gemini Flash, com Groq e Ollama pelo adaptador compatível com a OpenAI no modo multiagente (ADR-0025) · RAGAS · import-linter · Docker Compose. Motivos e status em [`docs/adr/`](docs/adr/README.md).
+Python 3.13 com uv · Streamlit 1.59+ · ChromaDB · SQLite WAL · EmbeddingGemma 2 em CPU (768 dim, `sentence-transformers` e PyTorch só para CPU; Harrier-0.6b como alternativa, ADR-0023) · Gemini Flash, com Groq e Ollama pelo adaptador compatível com a OpenAI no modo multiagente (ADR-0025) · RAGAS · import-linter · Docker Compose na máquina local e Fabroku (Dokku) no endereço público, com a mesma imagem e o `Procfile` da raiz (ADR-0033, Proposto). Motivos e status em [`docs/adr/`](docs/adr/README.md).
 
 - Não suba para Python 3.14: o ChromaDB não importa.
 - Não adicione dependência nova sem dizer por quê; dependência que muda a arquitetura exige ADR.
@@ -83,6 +83,7 @@ docker compose -f docker/compose.yaml run --rm worker rag-worker ingerir <owner/
 docker compose -f docker/compose.yaml logs -f worker  # acompanha o worker
 docker compose -f docker/compose.yaml down       # para; os dados ficam no volume (down -v apaga)
 # Limites do Compose, backup e operação no servidor: docs/processo/operacao-servidor.md
+fabroku deploy --skip-verify                     # Fabroku: deploy da main; variáveis e pedidos ao admin na seção "Fabroku" do mesmo guia
 ```
 
 ## Fluxo de trabalho (SDD)
