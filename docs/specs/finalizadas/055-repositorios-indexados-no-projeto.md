@@ -1,6 +1,6 @@
 # SPEC-055: Só repositórios indexados no vínculo do projeto
 
-- **Status:** Em andamento
+- **Status:** Concluída (2026-11-04)
 - **Tipo:** fix
 - **Requisitos:** RF01; toca RF11
 - **CBBs (KM):** B2, B3

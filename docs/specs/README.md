@@ -96,7 +96,7 @@ A coluna Natureza separa o ajuste na ferramenta do método de avaliação (roadm
 | 42 | [052](backlog/052-revisao-consistencia-conceitos.md) | Revisão de consistência dos conceitos do TCC contra o guia de 2026-10-31: relatório classificado e correções aprovadas | Docs | — (objetivo: coerência do método e do constructo) | — | Guia `docs/memoria/conceitos.md`, `pendência: Definição de KM B4`, `pendência: Classe Processo (A4) sem categoria de pergunta` | Avaliação (cerca de 2026-11-08), antes do realinhamento da SPEC-012 e do Cap. 4 | Rascunho |
 | 43 | [053](finalizadas/053-registro-armazenamento-dados.md) | Registro do armazenamento de dados: o que se guarda, onde, para quê e quem usa | Docs | RNF07, RNF04, RNF05, RF18; toca RF03, RF15, RF16, RF19 | — | — | Texto (meados de novembro) | Concluída |
 | 44 | [054](finalizadas/054-implantacao-fabroku.md) | Implantação no Fabroku: Procfile, variáveis e operação | F2 | RNF07, RNF10, RNF05; toca RF02, RF11 | A4 | SPEC-014, SPEC-049, ADR-0033 (Proposto), `pendência: Configuração do Fabroku pelo admin` (só o passo manual) | Complementos; antecipada pelo humano (2026-11-03) | Concluída |
-| 45 | [055](ativas/055-repositorios-indexados-no-projeto.md) | Só repositórios indexados no vínculo do projeto | F2 | RF01; toca RF11 | B2, B3 | — | Complementos; pedida pelo humano (2026-11-04) | Em andamento |
+| 45 | [055](finalizadas/055-repositorios-indexados-no-projeto.md) | Só repositórios indexados no vínculo do projeto | F2 | RF01; toca RF11 | B2, B3 | — | Complementos; pedida pelo humano (2026-11-04) | Concluída |
 
 Marcos:
 

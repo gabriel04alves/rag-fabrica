@@ -4,9 +4,7 @@
 
 ## Agora
 
-- **SPEC-055, tarefas concluídas (2026-11-04):** Admin › Projetos lista só os repositórios indexados (`listar_repositorios`), com o vinculado sem índice mantido no campo. A conferência de admin passou para `listar_usuarios`. O RF01 em `funcionais.md` e na referência da skill foi alinhado. Testes novos em `tests/app/test_admin.py`. Suíte: 1543 passed; 16 contratos. **Próximo passo:** `/verificar`.
-
-- **SPEC-055 aprovada (2026-11-04):** branch `fix/055-repositorios-indexados-no-projeto`, spec em `ativas/`, PR em rascunho. Pedido do humano: em Admin › Projetos, o campo "Repositórios" lista só os repositórios indexados (`ListarRepositorios`, já montado), e o vinculado sem índice continua no campo. A conferência de admin da página passa para `listar_usuarios`, e o "Como" do RF01 é atualizado. Duas tarefas, sem mudança no núcleo, migração ou ADR. **Próximo passo:** `/implementar`.
+- **SPEC-055 concluída (2026-11-04):** spec em `finalizadas/`, PR #61 pronto para revisão. Admin › Projetos lista só os repositórios indexados, com o vinculado sem índice mantido no campo. Verificada em `99465a8` (oito critérios) e revisada em `9102130`, sem ajuste; o RF11 no núcleo foi aceito e o nome da página no `README.md` virou pendência. **Próximo passo:** revisão no GitHub e `/merge`.
 
 - **Release v0.6.0 (2026-11-04):** PR #59 mergeado na `main`, tag `v0.6.0` no `a7cfc75` e `dev` realinhada. É a primeira versão no endereço público e a versão das entrevistas qualitativas com membros da Fábrica, combinadas com o orientador segundo o humano (`pendencias.md`, "Com o Fábio": falta o termo validado, a dispensa de CEP e o roteiro). O app 235 do Fabroku voltou a seguir a `main` e foi redeployado: o desvio temporário da SPEC-054 terminou.
 
@@ -378,5 +376,6 @@
 | 2026-11-02 | Tag `v0.5.0` na `main` (PR #56): release da `dev` com as SPEC-045, 050, 049, 034 e 053 |
 | 2026-11-03 | Roadmap revisado: SPEC-054 (implantação no Fabroku) nova e ADR-0033 proposto; SPEC-034 registrada como feita antes da rodada; 048 antes da 052 |
 | 2026-11-03 | SPEC-054 aprovada: implantação no Fabroku, com o app e as variáveis configurados pelo agente pela CLI |
+| 2026-11-04 | SPEC-055 concluída: só repositórios indexados no vínculo do projeto (PR #61) |
 | 2026-11-04 | SPEC-054 concluída: `Procfile`, guia de operação do Fabroku, CPU do worker no painel e horários no fuso de São Paulo (PR #58) |
 | 2026-11-04 | Tag `v0.6.0` na `main` (PR #59): release da `dev` com a SPEC-054; primeira versão no Fabroku e versão das entrevistas qualitativas |
