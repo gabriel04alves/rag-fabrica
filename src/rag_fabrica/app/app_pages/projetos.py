@@ -1,8 +1,9 @@
 """Admin › Projetos: cria, renomeia, compõe, define o acesso e remove projetos (RF01, B3).
 
 Remover um projeto só desfaz as associações; o índice dos repositórios e os
-documentos ficam. O projeto se compõe de repositórios e de documentos já
-enviados, escolhidos do mesmo jeito; o envio fica em Admin › Documentos (RF04).
+documentos ficam. O projeto se compõe de repositórios já indexados e de documentos
+já enviados, escolhidos do mesmo jeito; a ingestão fica em Admin › Repositórios e o
+envio, em Admin › Documentos (RF04, SPEC-055).
 O projeto é aberto ou restrito aos membros que o admin escolhe (ADR-0016).
 """
 
@@ -29,7 +30,8 @@ usuario = sessao.usuario_atual()
 st.title("Projetos")
 
 try:
-    inventario = [l.repositorio.nome_completo for l in casos.listar_inventario(usuario)]
+    # O admin vê todos os projetos; membro só faz sentido para quem não é admin.
+    CONTAS = [c.email for c in casos.listar_usuarios(usuario) if c.ativo and c.papel is Papel.USUARIO]
 except AcessoNegado as erro:
     st.error(str(erro), title="Acesso negado")
     st.stop()
@@ -53,8 +55,8 @@ if criar:
         st.session_state.projeto = novo.id  # o cartão já abre no projeto novo
         st.toast(f"Projeto {novo.nome} criado.", icon=ICONES["feito"])
 
-# O admin vê todos os projetos; membro só faz sentido para quem não é admin.
-CONTAS = [c.email for c in casos.listar_usuarios(usuario) if c.ativo and c.papel is Papel.USUARIO]
+# Só o que está no índice: o chat não consulta o que nunca foi ingerido (SPEC-055).
+indexados = [r.repositorio.nome_completo for r in casos.listar_repositorios()]
 
 projetos = casos.listar_projetos(usuario)
 if not projetos:
@@ -179,11 +181,12 @@ with st.container(border=True):
 
     st.multiselect(
         rotulo("repositorio", "Repositórios"),
-        sorted(set(inventario) | set(atuais)),
+        # O vinculado que saiu do índice fica no campo, para não ser desvinculado sem aviso.
+        sorted(set(indexados) | set(atuais)),
         default=atuais,
         key=f"repos-{projeto.id}",
         placeholder=ESCOLHAS,
-        help="Do inventário da organização. O chat só consulta os que estão no índice.",
+        help="Só os repositórios já no índice. Para ingerir um novo, use Admin › Repositórios.",
         on_change=_salvar_repositorios,
         args=(projeto,),
     )
