@@ -167,9 +167,87 @@ Outras fontes de disco:
 - `docker builder prune` apaga o cache de build.
 - As collections de um embedder que você não usa mais ficam no Chroma. `rag-worker reindexar` não as apaga.
 
+## Fabroku
+
+O endereço público é um app do Fabroku, o painel de deploy da Fábrica sobre o Dokku ([ADR-0033](../adr/0033-implantacao-no-fabroku.md), Proposto; SPEC-054). A imagem é a mesma do Compose (`docker/Dockerfile`), e os processos vêm do `Procfile` da raiz: `web` (o Streamlit, na porta `$PORT` que o Dokku define, com as opções do serviço `app`) e `worker` (`rag-worker executar`). Um teste em `tests/test_entrega.py` impede que o `Procfile` e o `compose.yaml` divirjam. O Compose continua sendo o caminho local, e a rodada de avaliação (SPEC-010) roda nele.
+
+### O que muda em relação ao Compose
+
+| | Compose (local) | Fabroku |
+| --- | --- | --- |
+| Chaves | `.env` montado só para leitura | Variáveis do app no painel; sem `.env` na imagem nem no contêiner |
+| Dados e pesos | Volumes `dados` e `modelos` | Pastas do host montadas pelo admin em `/dados` e `/modelos` |
+| Limites de CPU e memória | `cpus`, `mem_limit` | Nenhum (orientação do Fabroku: subir sem e observar) |
+| HTTPS | Proxy à parte | Domínio do Fabroku, com Let's Encrypt |
+| Atualizar | `git pull` e `up --build` | Deploy da `main` |
+
+### Variáveis do painel
+
+O `settings.py` lê do ambiente as mesmas chaves do `.env` (a tupla `CHAVES`), e a falta do arquivo não é erro. No painel vão:
+
+| Variável | Valor | Observação |
+| --- | --- | --- |
+| As chaves em uso no `.env` local | As mesmas | `GEMINI_API_KEY`, `GITHUB_TOKEN`, `GITHUB_ORG`, `RAG_SAL_PSEUDONIMO`, `RAG_ADMINS` (RF11), `GROQ_API_KEY` e as cadeias `RAG_MODELO_*`. O `RAG_SAL_PSEUDONIMO` precisa ser o definitivo antes da primeira consulta: trocá-lo muda os ids pseudônimos (RNF04). |
+| `RAG_LOGIN` | `google` | O modo `local` não serve no endereço público. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RAG_COOKIE_SECRET` | Do Google Cloud e um segredo novo | O `redirect_uri` `https://<domínio>/oauth2callback` precisa estar cadastrado no cliente OAuth ([`014-acesso-bolsistas.md`](../testes-manuais/014-acesso-bolsistas.md)). |
+| `RAG_URL_PUBLICA` | `https://<domínio>` | Sem `https`, o app recusa a configuração (RNF10). |
+| `RAG_DIR_DADOS` | `/dados` | A imagem já traz esse valor; não copie o `dados` do `.env` local. |
+| `HF_HOME` | `/modelos` | No Compose, vem do `environment`; aqui, do painel. |
+| `RAG_EMBEDDER_THREADS` | 2 | No Dokku a variável vale para os dois processos; sem limite de CPU, 2 deixa núcleos para os outros apps. Suba se a ingestão ficar lenta e o servidor tiver folga. |
+| `RAG_WORKER_MEMORIA_MAX_MB` | 3000 | O teto suave é a única trava de memória que sobra no Fabroku. O app não a lê. |
+
+O valor das chaves vai para o banco do Fabroku e para a configuração do Dokku: quem acessa o painel do app acessa as chaves (desvio do RNF05 previsto no ADR-0033).
+
+### Pedidos ao admin
+
+O painel não faz estes passos; o admin os roda no servidor, com o nome do app no lugar de `<app>` (pendência "Configuração do Fabroku pelo admin"):
+
+```sh
+# Pastas persistentes, com o dono uid 1000 (o usuário `rag` da imagem; `heroku` é 1000:1000).
+dokku storage:ensure-directory --chown heroku <app>-dados
+dokku storage:ensure-directory --chown heroku <app>-modelos
+dokku storage:mount <app> /var/lib/dokku/data/storage/<app>-dados:/dados
+dokku storage:mount <app> /var/lib/dokku/data/storage/<app>-modelos:/modelos
+# A imagem do Compose, em vez do buildpack Python.
+dokku builder-dockerfile:set <app> dockerfile-path docker/Dockerfile
+# O Dokku sobe só o `web`; sem isto, a fila `jobs` não anda.
+dokku ps:scale <app> worker=1
+# Envio de documentos de até 20 MB e o WebSocket do Streamlit aberto.
+dokku nginx:set <app> client-max-body-size 25m
+dokku nginx:set <app> proxy-read-timeout 3600s
+dokku proxy:build-config <app>
+```
+
+Sem as pastas montadas, cada deploy apaga o catálogo, o índice e os pesos. Sem o dono certo, o app e o worker não conseguem escrever em `/dados` e `/modelos`. Mantenha um só worker: o início do worker marca como erro todo job em execução.
+
+### Deploy
+
+O app segue a `main`, que só recebe releases; o deploy roda a cada push nela ou à mão:
+
+```sh
+fabroku deploy --skip-verify
+```
+
+O primeiro deploy depois de montar `/modelos` baixa cerca de 1,5 GB de pesos, e a primeira pergunta paga a carga do modelo. O status e os logs ficam no painel e na CLI `fabroku`.
+
+### O que não roda pelo `fabroku run`
+
+O `fabroku run` só aceita uma lista fixa de comandos. `rag-worker ingerir` e `rag-worker reindexar` ficam de fora: no servidor, a ingestão é pela interface (Admin › Repositórios), que enfileira em `jobs` para o worker (RF02). A primeira ingestão segue a seção [Primeira ingestão](#primeira-ingestão). Uma reindexação, depois de trocar o `RAG_EMBEDDER`, exige o admin rodando `dokku run <app> rag-worker reindexar` com o worker parado (`ps:scale <app> worker=0`).
+
+### Riscos de RAM
+
+- **Sem limite:** os picos medidos, 2,2 GB no app e 2,9 GB no worker, saem da RAM do servidor inteiro. Se passar, o OOM do kernel escolhe a vítima entre todos os apps, não só os deste ([`capacidade.md`](../arquitetura/capacidade.md), risco R1). O teto suave do worker continua valendo.
+- **Pico dobrado no deploy:** o Dokku sobe o contêiner novo antes de parar o antigo; por alguns segundos, app e worker existem em dobro, e o modelo pode estar carregado nos quatro.
+- **Agenda:** a sincronização agendada carrega o modelo no worker a cada repositório com mudança. Programe-a para a noite, como no Compose.
+- Se o servidor apertar, o caminho é pedir ao admin o `resource:limit`, não mudar o código.
+
+### Backup
+
+As pastas do host ficam com o admin. O que copiar é o mesmo da seção [Backup e restauração](#backup-e-restauração): a pasta de `/dados`, com o worker parado (`ps:scale <app> worker=0`).
+
 ## HTTPS e endereço público
 
-O app só escuta em `127.0.0.1`. Para o endereço público, ponha na frente o proxy com HTTPS que a Fábrica já tiver. O login com Google exige HTTPS (RNF10). A escolha do proxy é uma pendência aberta ("HTTPS no endereço público"), e o passo manual está em [`014-acesso-bolsistas.md`](../testes-manuais/014-acesso-bolsistas.md).
+No Compose, o app só escuta em `127.0.0.1`. O endereço público, com HTTPS (RNF10), é o domínio do app no Fabroku: veja a seção [Fabroku](#fabroku). O login com Google exige HTTPS; o cadastro do cliente OAuth está em [`014-acesso-bolsistas.md`](../testes-manuais/014-acesso-bolsistas.md).
 
 ## Cota das APIs de LLM
 
