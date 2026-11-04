@@ -112,7 +112,7 @@ Cada item fica escrito como delimitação justificada, não como omissão.
 | Coleta automática da classe A4 em outras ferramentas | Fora do repositório e cara de capturar; só o upload deliberado entra |
 | CBB A1 do KM, Cultura | Fora do alcance de um artefato técnico |
 | Ajuste fino de modelos | Fora do método e do prazo |
-| Infraestrutura de nuvem própria (tept, AWS) | Removida |
+| Infraestrutura de nuvem própria (tept, AWS) | Removida. O Fabroku, plataforma de deploy da própria Fábrica, não é nuvem própria: é o endereço público do artefato (SPEC-054, ADR-0033 Proposto), com o Compose na máquina local |
 | Comparação com agentes autônomos e entre os modos do sistema | Descartadas; a justificativa de desempenho vem da literatura |
 | OCR de PDF escaneado | Custo sem ganho para a avaliação |
 | Ramos em andamento além dos 5 mais recentes | Parâmetro fixo do ADR-0027, declarado no Cap. 4 pela precisão, não pelo custo |
@@ -134,31 +134,33 @@ Cada item fica escrito como delimitação justificada, não como omissão.
 
 ## 6. Cronograma e ordem de corte
 
-Roadmap de 30/10/2026 (segundo). A fonte viva é `docs/specs/README.md`.
+Roadmap de 30/10/2026 (segundo), revisto em 03/11/2026. A fonte viva é `docs/specs/README.md`.
 
 | Marco | Data | Fecha com |
 |---|---|---|
 | Avaliação | Por volta de 08/11/2026, a confirmar com o orientador | Polimento (SPEC-048), capacidade de ingestão (049), golden validado (004), rodada (010) e métricas (031, 012, 011): a tabela de resultados das quatro configurações e uma métrica por CBB |
 | Texto | Meados de novembro | Skill alinhada (SPEC-045), explicabilidade do RAG agêntico (047) e os Caps. 4 e 5 com os números |
-| Complementos | Depois da avaliação | Revisão da arquitetura (SPEC-034), indispensável para o Gabriel; depois da rodada, não muda o commit avaliado |
+| Complementos | Depois da avaliação, salvo antecipação | Revisão da arquitetura (SPEC-034), concluída antes da rodada em 02/11; implantação no Fabroku (SPEC-054, ADR-0033 Proposto), antecipada em 03/11 |
 | Bônus | Sem data | SPEC-035 e 041 |
 
-**Ordem recomendada:**
+**Ordem recomendada (03/11):**
 
-1. SPEC-045, 047, 048 e 049, enquanto o Gabriel escreve o golden;
-2. SPEC-004;
-3. SPEC-010, com a rodada em segundo plano;
-4. SPEC-031 e 012, contra saídas falsas durante a rodada;
-5. SPEC-011 e 034.
+1. SPEC-054, enquanto o admin do Fabroku configura volumes, Dockerfile e nginx;
+2. SPEC-048, com a 052 em sessões com pouca máquina, enquanto o Gabriel escreve o golden;
+3. SPEC-004;
+4. SPEC-010, com a rodada em segundo plano, na máquina local;
+5. SPEC-031 e 012, contra saídas falsas durante a rodada;
+6. SPEC-011.
 
-Depois do merge da 048, um `/release` faz do commit avaliado uma tag (RNF03).
+Depois do merge da 048, um `/release` faz do commit avaliado uma tag (RNF03); a SPEC-034 já está nele.
 
 **Se atrasar, corte nesta ordem:**
 
 1. o Bônus (SPEC-035 e 041);
 2. o recall do HNSW, critério opcional da SPEC-012;
-3. o RAGAS só na rodada completa, sem as repetições (SPEC-011);
-4. a revisão da arquitetura (SPEC-034), reduzida ao adaptador SQLite e à composição.
+3. o RAGAS só na rodada completa, sem as repetições (SPEC-011).
+
+A SPEC-034 saiu do corte entregue inteira; a SPEC-054 não entra no corte, e o passo manual dela pode ficar adiado.
 
 Não se cortam a SPEC-047, que é o foco da escrita, nem as SPEC-048, 004, 010, 031, 012 e 011, que fazem a tabela CBB → métrica.
 

@@ -220,7 +220,7 @@
 
 ## Próximo passo
 
-`/merge` do PR #55 (SPEC-053) depois da revisão. Em seguida, um `/roadmap` para pôr a SPEC-034 antes da rodada (pendência "SPEC-034 antes da rodada") e escolher entre a SPEC-048 (polimento) e a SPEC-052 (consistência dos conceitos), e então o golden (SPEC-004). A tag do commit avaliado vem depois. Seguem com o humano: o aceite do ADR-0032, as sugestões R4, R6 e R7 de `capacidade.md`, o defeito do verificador com JSON inválido e as três pendências novas da SPEC-053.
+`/pr` do roadmap de 2026-11-03 e `/merge`; então `/plano 054` (implantação no Fabroku), enquanto o admin do Fabroku configura volumes, Dockerfile e nginx (pendência "Configuração do Fabroku pelo admin"). Depois, a SPEC-048, a 052 em paralelo e o golden (SPEC-004); a tag do commit avaliado vem depois do merge da 048. Seguem com o humano: o aceite dos ADR-0032 e 0033, as sugestões R4, R6 e R7 de `capacidade.md`, o defeito do verificador com JSON inválido e as três pendências novas da SPEC-053.
 
 ## Prazos conhecidos
 
@@ -357,3 +357,4 @@
 | 2026-11-02 | SPEC-034 concluída: núcleo em seis contextos, regras R1 a R17 conferidas por 16 contratos e 15 guardas, catraca vazia, ADR-0032 Proposto (PR #53) |
 | 2026-11-02 | Roadmap revisado: Postgres e armazenamento de objetos avaliados e deixados como trabalhos futuros; SPEC-053 (registro do armazenamento de dados) no backlog |
 | 2026-11-02 | SPEC-053 concluída: `docs/arquitetura/dados.md` registra onde cada dado vive, para que serve e quem o usa (PR #55) |
+| 2026-11-03 | Roadmap revisado: SPEC-054 (implantação no Fabroku) nova e ADR-0033 proposto; SPEC-034 registrada como feita antes da rodada; 048 antes da 052 |

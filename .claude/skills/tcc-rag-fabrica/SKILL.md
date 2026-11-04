@@ -59,7 +59,7 @@ Cada regra tem um motivo. Se uma tarefa parecer exigir quebrar uma delas, pare e
 9. **Idioma:**
    - português do Brasil em documentação, comentários, docstrings, interface e respostas do sistema;
    - commits e títulos de PR em inglês, no padrão Conventional Commits, com o corpo do PR em português (ADR-0014).
-10. **Escopo fechado na finalização.** Nada de nuvem própria (tept e AWS saíram); a entrega roda via Docker Compose. Desde 30/10, ideia nova vira trabalho futuro ou pendência, não spec, salvo pedido do Gabriel.
+10. **Escopo fechado na finalização.** Nada de nuvem própria (tept e AWS saíram); a entrega roda via Docker Compose na máquina local e, no endereço público, no Fabroku, a plataforma de deploy da Fábrica (SPEC-054, ADR-0033 Proposto). Desde 30/10, ideia nova vira trabalho futuro ou pendência, não spec, salvo pedido do Gabriel.
 11. **Escolhas consolidadas, não novidade.** A meta é um trabalho bem elaborado, que sintetize conceitos, não um trabalho inovador. Entre duas opções, prefira a que a literatura justifica.
 12. **Conceitos sem atalho (guia, seções 5 e 6).** A Base é piso de referência, não concorrente a superar. O modo simples é queda, nunca linha de base. A ablação sem a classe Decisão tira o conteúdo e o caminho (especialista do porquê, linha do tempo, revalidação), e o texto declara essa confusão de fatores. O Cruzado é controle negativo. A Autoria aponta para o conhecimento tácito, não o captura. Nenhuma afirmação de mudança de nível de maturidade.
 
