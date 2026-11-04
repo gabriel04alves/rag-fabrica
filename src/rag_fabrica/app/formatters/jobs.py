@@ -1,12 +1,14 @@
-"""Jobs em linhas de tabela: pedidos ao worker e sincronizações, com o erro em uma linha e a duração em texto (SPEC-015, SPEC-030)."""
+"""Jobs em linhas de tabela: pedidos ao worker e sincronizações, com o erro em uma linha e a duração em texto (SPEC-015, SPEC-030), e a CPU do worker (SPEC-054)."""
 
 from datetime import timedelta
 
 from rag_fabrica.app.formatters.rotulos import STATUS_JOB, TIPO_JOB
-from rag_fabrica.dominio import SOLICITANTE_AGENDA, Job, TipoJob
+from rag_fabrica.dominio import SOLICITANTE_AGENDA, Job, SituacaoDaIngestao, TipoJob
 
 
 TAMANHO_DO_ERRO = 160
+# Com a CPU nisto das threads, elas estão cheias: mais threads aceleram, se houver núcleos (SPEC-054).
+LIMIAR_CPU = 0.85
 
 
 def duracao(valor: timedelta) -> str:
@@ -86,3 +88,35 @@ def acao_do_job(job: Job) -> str:
     if job.tipo is TipoJob.INGESTAO and "reprocessar" in job.parametros:
         return "reindexar" if job.parametros["reprocessar"] else "sincronizar"
     return "ingerir" if job.tipo is TipoJob.INGESTAO else TIPO_JOB[job.tipo]
+
+
+def cpu_do_worker(situacao: SituacaoDaIngestao) -> str:
+    """O uso de CPU contra o que as threads permitem: 100% é um núcleo (SPEC-054)."""
+    if situacao.cpu_pct is None:
+        return "—"
+    if situacao.threads:
+        return f"{situacao.cpu_pct}% de {situacao.threads * 100}%"
+    return f"{situacao.cpu_pct}%"
+
+
+def ajuda_da_cpu(situacao: SituacaoDaIngestao) -> str:
+    threads = (
+        f"{situacao.threads} threads (RAG_EMBEDDER_THREADS)" if situacao.threads
+        else "as threads do padrão do PyTorch (RAG_EMBEDDER_THREADS não definido)"
+    )
+    nucleos = f" de {situacao.nucleos} núcleos que o worker enxerga" if situacao.nucleos else ""
+    return (
+        f"Uso de CPU do worker desde o último aviso de progresso; 100% é um núcleo. Usa {threads}{nucleos}. "
+        "Perto do máximo, o gargalo são as threads; bem abaixo, é o clone, a rede ou o servidor disputado."
+    )
+
+
+def dica_de_threads(situacao: SituacaoDaIngestao) -> str | None:
+    """Threads cheias e núcleos sobrando: subir as threads acelera o embedding."""
+    cpu, threads, nucleos = situacao.cpu_pct, situacao.threads, situacao.nucleos
+    if cpu is None or not threads or not nucleos or nucleos <= threads or cpu < LIMIAR_CPU * threads * 100:
+        return None
+    return (
+        f"O worker usa as {threads} threads inteiras e enxerga {nucleos} núcleos: subir RAG_EMBEDDER_THREADS "
+        "acelera o embedding, se o servidor tiver folga. A mudança reinicia o worker; faça com a fila parada."
+    )

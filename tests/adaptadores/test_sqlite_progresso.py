@@ -77,7 +77,9 @@ def test_coluna_guarda_so_etapa_e_contagens(tmp_path):
     fila.registrar_progresso(job.id, PROGRESSO, DEPOIS)
     with sqlite3.connect(tmp_path / "c.db") as conexao:
         bruto = conexao.execute("SELECT progresso FROM jobs WHERE id = ?", (job.id,)).fetchone()[0]
-    assert json.loads(bruto) == {"etapa": "embedding", "ramos": 3, "textos_embeddados": 100, "textos_total": 250, "memoria_mb": None}
+    assert json.loads(bruto) == {"etapa": "embedding", "ramos": 3, "textos_embeddados": 100, "textos_total": 250, "memoria_mb": None,
+        "cpu_pct": None, "threads": None, "nucleos": None,
+    }
 
 
 def test_memoria_do_worker_vai_e_volta_com_o_progresso(tmp_path):
@@ -85,3 +87,11 @@ def test_memoria_do_worker_vai_e_volta_com_o_progresso(tmp_path):
     job = _em_execucao(fila)
     fila.registrar_progresso(job.id, replace(PROGRESSO, memoria_mb=2100), DEPOIS)
     assert fila.obter(job.id).progresso.memoria_mb == 2100
+
+
+def test_cpu_threads_e_nucleos_vao_e_voltam_com_o_progresso(tmp_path):
+    fila = FilaSqlite(tmp_path / "c.db")
+    job = _em_execucao(fila)
+    fila.registrar_progresso(job.id, replace(PROGRESSO, cpu_pct=195, threads=2, nucleos=8), DEPOIS)
+    progresso = fila.obter(job.id).progresso
+    assert (progresso.cpu_pct, progresso.threads, progresso.nucleos) == (195, 2, 8)

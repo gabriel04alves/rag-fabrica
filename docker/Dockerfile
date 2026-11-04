@@ -14,7 +14,9 @@ RUN apt-get update \
 # Mesma versão do uv do desenvolvimento.
 COPY --from=ghcr.io/astral-sh/uv:0.13.1 /uv /usr/local/bin/uv
 
+# O fuso da Fábrica para os logs e a hora do sistema; a interface converte por conta própria.
 ENV PYTHONUNBUFFERED=1 \
+    TZ=America/Sao_Paulo \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \

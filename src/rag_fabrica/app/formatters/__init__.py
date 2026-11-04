@@ -12,6 +12,9 @@ from rag_fabrica.app.formatters.rotulos import (
 from rag_fabrica.app.formatters.jobs import (
     TAMANHO_DO_ERRO,
     acao_do_job,
+    ajuda_da_cpu,
+    cpu_do_worker,
+    dica_de_threads,
     duracao,
     resumo_do_erro,
     tabela_jobs,
@@ -50,6 +53,9 @@ from rag_fabrica.app.formatters.conversas import (
 )
 
 __all__ = [
+    "ajuda_da_cpu",
+    "cpu_do_worker",
+    "dica_de_threads",
     "DISPONIVEL",
     "FORA_DO_INDICE",
     "NOME_CLASSE",

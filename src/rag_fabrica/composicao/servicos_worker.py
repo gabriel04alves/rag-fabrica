@@ -7,6 +7,7 @@ from rag_fabrica.adaptadores import github
 from rag_fabrica.adaptadores.chroma import IndiceChroma
 from rag_fabrica.adaptadores.documentos import ExtratorDocumentos
 from rag_fabrica.adaptadores.git import ColetorGit
+from rag_fabrica.adaptadores.sistema.cpu import MedidorCpu, nucleos_disponiveis
 from rag_fabrica.adaptadores.sistema.memoria import memoria_do_processo_mb
 from rag_fabrica.adaptadores.sistema.relogio import RelogioSistema
 from rag_fabrica.adaptadores.sqlite import AgendaSqlite
@@ -75,5 +76,8 @@ def montar_worker(config: Configuracao) -> ServicosWorker:
             remover_documento=RemoverDocumento(documentos, factories.armazem(config), indice),
             memoria_mb=memoria_do_processo_mb,
             memoria_maxima_mb=config.worker_memoria_max_mb,
+            cpu_pct=MedidorCpu(),
+            threads=config.embedder_threads,
+            nucleos=nucleos_disponiveis(),
         ),
     )

@@ -265,6 +265,20 @@ def test_job_para_com_erro_legivel_acima_do_teto_de_memoria():
     assert job.progresso.memoria_mb == 4800  # a página mostra o pico que parou o job
 
 
+def test_progresso_do_job_carrega_a_cpu_as_threads_e_os_nucleos_do_worker():
+    """O painel compara o uso de CPU com as threads e os núcleos (SPEC-054)."""
+    fila = fakes.FilaFalsa()
+    catalogo = fakes.CatalogoFalso()
+    executar = ExecutarProximoJob(
+        fila, fakes.RelogioFalso(), lambda org: {}, _ingerir({"a.py": "x = 1\n" * 30}), catalogo,
+        RemoverRepositorio(fakes.IndiceFalso(), catalogo),
+        cpu_pct=lambda: 195, threads=2, nucleos=8,
+    )
+    SolicitarIngestao(fila, fakes.RelogioFalso(), catalogo)(Usuario("admin", Papel.ADMIN), [fakes.REPO])
+    progresso = executar().progresso
+    assert (progresso.cpu_pct, progresso.threads, progresso.nucleos) == (195, 2, 8)
+
+
 def test_sem_teto_a_memoria_so_e_registrada():
     job = _executar_com_memoria([9000], maximo=None)
     assert job.status is StatusJob.CONCLUIDO
