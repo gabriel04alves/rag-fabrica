@@ -210,12 +210,16 @@ dokku storage:mount <app> /var/lib/dokku/data/storage/<app>-dados:/dados
 dokku storage:mount <app> /var/lib/dokku/data/storage/<app>-modelos:/modelos
 # A imagem do Compose, em vez do buildpack Python.
 dokku builder-dockerfile:set <app> dockerfile-path docker/Dockerfile
+# Sem Dockerfile na raiz, o Dokku detecta o Herokuish; fixar o builder evita a detecção.
+dokku builder:set <app> selected dockerfile
 # O Dokku sobe só o `web`; sem isto, a fila `jobs` não anda.
 dokku ps:scale <app> worker=1
 # Envio de documentos de até 20 MB e o WebSocket do Streamlit aberto.
 dokku nginx:set <app> client-max-body-size 25m
 dokku nginx:set <app> proxy-read-timeout 3600s
 dokku proxy:build-config <app>
+# Os volumes e o builder só valem num novo build.
+dokku ps:rebuild <app>
 ```
 
 Sem as pastas montadas, cada deploy apaga o catálogo, o índice e os pesos. Sem o dono certo, o app e o worker não conseguem escrever em `/dados` e `/modelos`. Mantenha um só worker: o início do worker marca como erro todo job em execução.
