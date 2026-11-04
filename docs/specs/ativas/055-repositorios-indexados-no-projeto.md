@@ -80,7 +80,16 @@ Preenchida pelo `/verificar`.
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`.
+- **Data e commit revisado:** 2026-11-04, `9102130`. A seção "Verificação" ainda não estava preenchida; a revisão vale para este commit e se repete se o `/verificar` mudar o código.
+- **CBBs e objetivo:** KM B3 (o projeto como unidade de escopo) e KM B2, instrumentados; o artefato não os implementa. Nenhum objetivo específico avança: é ajuste de usabilidade da demonstração. Sem efeito em métrica, `responder`, índice ou escopo das perguntas.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| RF11: o `ListarRepositorios` não confere o papel no núcleo; a página confere via `listar_usuarios` | Aceito. A leitura expõe só o que o chat já mostra, a spec registra o risco e o teste "Acesso negado" guarda a troca | Aceito (delimitação) |
+| `README.md:127` chama de Admin › Inventário a página Admin › Repositórios | Registrada como pendência | `pendencias.md`, "Lacunas de documentação" |
+| `visao-geral.md` não diz que o vínculo lista só os indexados | Aceito. A arquitetura não mudou e o RF01 já registra o comportamento | Aceito |
+
+- **Para o texto:** uma frase no Cap. 4 (ou onde o projeto for descrito): o escopo do projeto se limita ao que está no índice, o que evita montar uma condição de avaliação, como o Cruzado, sobre um repositório que não responde. Nenhuma tabela ou número novo; a entrega não abre pergunta nova para a banca.
 
 ## Desvios e notas
 
