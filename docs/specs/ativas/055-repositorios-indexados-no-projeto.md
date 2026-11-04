@@ -22,14 +22,14 @@ Em Admin › Projetos, o campo "Repositórios" passa a listar só os repositóri
 
 ## Pronto quando
 
-- [ ] Um repositório que está só no inventário, sem ingestão, não aparece no campo "Repositórios" (teste em `tests/app/test_admin.py`).
-- [ ] Um repositório indexado aparece e pode ser vinculado, com o toast de sempre (teste).
-- [ ] Um repositório já vinculado e ainda sem índice continua no campo, para não ser desvinculado sem aviso na próxima gravação (teste).
-- [ ] A página continua recusando quem não é admin com "Acesso negado" (RF11; teste existente ou novo).
-- [ ] A ajuda do campo diz que a lista é do índice e aponta Admin › Repositórios para ingerir.
-- [ ] O "Como" do RF01 em `docs/requisitos/funcionais.md` diz que o admin escolhe entre os repositórios já ingeridos.
-- [ ] `uv run lint-imports` passa (RNF01).
-- [ ] `uv run pytest` passa.
+- [x] Um repositório que está só no inventário, sem ingestão, não aparece no campo "Repositórios" (teste em `tests/app/test_admin.py`).
+- [x] Um repositório indexado aparece e pode ser vinculado, com o toast de sempre (teste).
+- [x] Um repositório já vinculado e ainda sem índice continua no campo, para não ser desvinculado sem aviso na próxima gravação (teste).
+- [x] A página continua recusando quem não é admin com "Acesso negado" (RF11; teste existente ou novo).
+- [x] A ajuda do campo diz que a lista é do índice e aponta Admin › Repositórios para ingerir.
+- [x] O "Como" do RF01 em `docs/requisitos/funcionais.md` diz que o admin escolhe entre os repositórios já ingeridos.
+- [x] `uv run lint-imports` passa (RNF01).
+- [x] `uv run pytest` passa.
 
 ## Plano
 
@@ -76,7 +76,23 @@ Em Admin › Projetos, o campo "Repositórios" passa a listar só os repositóri
 
 ## Verificação
 
-Preenchida pelo `/verificar`.
+Em 2026-11-04, commit `99465a8` (árvore limpa).
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| 1. Só no inventário não aparece | `test_repositorios_do_projeto_sao_so_os_do_indice` (opções do campo) | Passou |
+| 2. Indexado aparece e vincula | `test_criar_projeto_e_associar_repositorios` | Passou |
+| 3. Vinculado sem índice fica | mesmo teste novo (opção e valor mantidos, gravação preserva o vínculo) | Passou |
+| 4. Não admin recusado | `test_projetos_recusa_quem_nao_e_admin` | Passou |
+| 5. Ajuda cita Admin › Repositórios | mesmo teste novo (`help`) | Passou |
+| 6. RF01 em `funcionais.md` | leitura do diff: "escolhe entre os repositórios já ingeridos" | Passou |
+| 7. `uv run lint-imports` | comando | Passou |
+| 8. `uv run pytest` | comando | Passou |
+
+```
+1543 passed, 4 deselected, 5 warnings in 83.99s
+Contracts: 16 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
