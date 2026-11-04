@@ -1,8 +1,10 @@
 # Estado do projeto
 
-**Atualizado em:** 2026-11-03
+**Atualizado em:** 2026-11-04
 
 ## Agora
+
+- **SPEC-054 concluída (2026-11-04):** spec em `finalizadas/`, PR #58 pronto para revisão. Verificada em `2005a04` (sete critérios; o 5, o passo manual no Fabroku, passou pelo relato do humano) e revisada uma vez, sem ajuste. Fora do plano, a CPU do worker no painel e os horários no fuso de São Paulo. Abertas, em `pendencias.md`: o sal do pseudônimo no log do Fabroku, bolsistas e repositórios privados no endereço público, e o aceite do ADR-0033. O app 235 segue a branch da entrega e volta para a `main` depois do `/release`, porque a `main` ainda não tem o `Procfile`.
 
 - **SPEC-054 em andamento (2026-11-03), tarefas 1 a 5 concluídas, PR #58 em rascunho:** `Procfile` na raiz (`web` na porta `$PORT` e `worker`) com três testes contra o `compose.yaml`; imagem conferida sem o `.env` (health `ok` e `worker --uma-vez` com código 0); seção "Fabroku" em `operacao-servidor.md` (variáveis do painel, pedidos ao admin, deploy, `fabroku run`, riscos de RAM, backup); `AGENTS.md`, `visao-geral.md`, o passo manual da SPEC-014 e a pendência de HTTPS citam o Fabroku. Pela documentação do Dokku, o `Procfile` vem do código-fonte e o `$PORT` é substituído. Suíte: 1529 passed; 16 contratos. **Tarefa 5 concluída:** app `rag-fabrica` (id 235) criado pela API, com 19 variáveis, seguindo a `main` do repositório privado; o primeiro build falhou como previsto, porque a `main` não tem o `Procfile`. Pendência nova: "Sal do pseudônimo no Fabroku" (o log do Fabroku mostra o sal e o e-mail do `RAG_ADMINS`). **Desvio temporário (decidido pelo humano):** o app segue a branch `chore/054-implantacao-fabroku` até a release. O deploy passou (web no ar com HTTPS válido em `https://rag-fabrica.class.fabricadesoftware.ifc.edu.br`, worker com `count=0`), mas a página falha com `Permission denied: '/dados'` até o admin apontar o Dockerfile e montar as pastas. **Falta a tarefa 6:** depois dos comandos do admin, um novo deploy e o passo manual (login, pergunta com fonte, redeploy). Antes do `/pr`, o app volta para a `main`.
 
@@ -230,7 +232,7 @@
 
 ## Próximo passo
 
-`/implementar` da SPEC-054: tarefas 1 a 4 sem depender de ninguém; a 5 depois do `fabroku login` do humano; a 6 depois do admin. Em seguida, a SPEC-048, a 052 em paralelo e o golden (SPEC-004); a tag do commit avaliado vem depois do merge da 048. Seguem com o humano: o aceite dos ADR-0032 e 0033, as sugestões R4, R6 e R7 de `capacidade.md`, o defeito do verificador com JSON inválido e as três pendências novas da SPEC-053.
+`/merge` do PR #58 e, na `release`, trocar o ramo do app 235 para a `main` e fazer o deploy. Em seguida, a SPEC-048, a 052 em paralelo e o golden (SPEC-004); a tag do commit avaliado vem depois do merge da 048. Seguem com o humano: o aceite dos ADR-0032 e 0033, o sal do pseudônimo, o termo dos bolsistas e os provedores para projeto restrito, a revogação do primeiro token do GitHub colado no chat e o 401 na ingestão do `Fabroku_BackEnd`.
 
 ## Prazos conhecidos
 
@@ -370,3 +372,4 @@
 | 2026-11-02 | Tag `v0.5.0` na `main` (PR #56): release da `dev` com as SPEC-045, 050, 049, 034 e 053 |
 | 2026-11-03 | Roadmap revisado: SPEC-054 (implantação no Fabroku) nova e ADR-0033 proposto; SPEC-034 registrada como feita antes da rodada; 048 antes da 052 |
 | 2026-11-03 | SPEC-054 aprovada: implantação no Fabroku, com o app e as variáveis configurados pelo agente pela CLI |
+| 2026-11-04 | SPEC-054 concluída: `Procfile`, guia de operação do Fabroku, CPU do worker no painel e horários no fuso de São Paulo (PR #58) |
