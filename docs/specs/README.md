@@ -95,6 +95,7 @@ A coluna Natureza separa o ajuste na ferramenta do método de avaliação (roadm
 | 41 | [050](finalizadas/050-login-depurador.md) | Apresentação do login e disposição do depurador | F2 | RF06, RF11, RNF01, RNF06, RNF08 | A4, B5 | SPEC-014, SPEC-030, SPEC-039 | Complementos; antecipada pelo humano | Concluída (2026-10-30) |
 | 42 | [052](backlog/052-revisao-consistencia-conceitos.md) | Revisão de consistência dos conceitos do TCC contra o guia de 2026-10-31: relatório classificado e correções aprovadas | Docs | — (objetivo: coerência do método e do constructo) | — | Guia `docs/memoria/conceitos.md`, `pendência: Definição de KM B4`, `pendência: Classe Processo (A4) sem categoria de pergunta` | Avaliação (cerca de 2026-11-08), antes do realinhamento da SPEC-012 e do Cap. 4 | Rascunho |
 | 43 | [053](finalizadas/053-registro-armazenamento-dados.md) | Registro do armazenamento de dados: o que se guarda, onde, para quê e quem usa | Docs | RNF07, RNF04, RNF05, RF18; toca RF03, RF15, RF16, RF19 | — | — | Texto (meados de novembro) | Concluída |
+| 44 | [054](backlog/054-implantacao-fabroku.md) | Implantação no Fabroku: Procfile, variáveis e operação | F2 | RNF07, RNF10, RNF05; toca RF02, RF11 | A4 | SPEC-014, SPEC-049, ADR-0033 (Proposto), `pendência: Configuração do Fabroku pelo admin` (só o passo manual) | Complementos; antecipada pelo humano (2026-11-03) | Rascunho |
 
 Marcos:
 
@@ -106,15 +107,16 @@ Marcos:
 | Lapidação do RAG agêntico | 2026-10-28 | SPEC-042 e 044: o modo agêntico responde sem esbarrar na sobrecarga do provedor e acerta as perguntas que nomeiam um ramo. Depois disso, o índice, o perfil e o mapa de modelos congelam para a avaliação |
 | Avaliação | Cerca de 2026-11-08 (era 2026-11-05; a confirmar com o orientador) | O polimento (SPEC-048), a capacidade de ingestão (049), o golden validado, a tabela de resultados das quatro configurações e uma métrica por CBB |
 | Texto | Meados de novembro | As SPEC-045 (skill) e 047 (explicabilidade do RAG agêntico, desde 2026-10-31 a Parte B da 049) e os Caps. 4 e 5 com os números, entregues ao orientador |
-| Complementos | Depois da avaliação | A revisão da arquitetura (SPEC-034), indispensável para o humano |
+| Complementos | Depois da avaliação, salvo antecipação pelo humano | A revisão da arquitetura (SPEC-034), concluída antes da rodada em 2026-11-02, e a implantação no Fabroku (SPEC-054), antecipada em 2026-11-03 |
 | Bônus | Sem data | API com a CLI dos alunos (SPEC-035) e busca na web (041), nesta ordem, só com sobra depois do núcleo |
 
-Se atrasar, corte nesta ordem (roadmap de 2026-10-30, segundo):
+Se atrasar, corte nesta ordem (roadmap de 2026-10-30, segundo; revisto em 2026-11-03):
 
 1. O Bônus (SPEC-035 e 041).
 2. O recall do HNSW (critério opcional da SPEC-012).
 3. O RAGAS só na rodada completa, sem as repetições (SPEC-011).
-4. A revisão da arquitetura (SPEC-034) se reduz ao adaptador SQLite e à composição.
+
+A revisão da arquitetura (SPEC-034), antes o item 4, saiu da ordem de corte entregue inteira (2026-11-02). A implantação no Fabroku (SPEC-054) não entra no corte: é pequena, e o passo manual pode ficar adiado sem prender a avaliação.
 
 Não se cortam a SPEC-047 (desde 2026-10-31 a Parte B da 049), que é o foco da escrita, nem as SPEC-048, 004, 010, 031, 012 e 011, que fazem a tabela CBB → métrica. Histórico: a não regressão do embedder (SPEC-033) e a comparação entre os modos (SPEC-037) saíram no roadmap de 2026-10-30 (segundo); as SPEC-024, 008, 025, 042 e 044 saíram da ordem de corte entregues inteiras.
 
@@ -182,6 +184,17 @@ Revisão de 2026-11-02, a pedido do humano, que avaliou para o deploy um Postgre
 
 Riscos: nenhum novo. A SPEC-053 fica fora do caminho crítico da avaliação.
 
+Revisão de 2026-11-03, a pedido do humano, por orientação do orientador de publicar o artefato no Fabroku, a plataforma de deploy da Fábrica (Dokku):
+
+| Mudança | Motivo |
+| --- | --- |
+| A SPEC-054 (nova, F2) põe o app e o worker no Fabroku: `Procfile`, variáveis no painel e a seção de operação; o [ADR-0033](../adr/0033-implantacao-no-fabroku.md) (Proposto) complementa o ADR-0012 | O painel cria o app, dá domínio com HTTPS e faz deploy pelo push, mas não monta volumes; os volumes, o caminho do Dockerfile e o nginx ficam com o admin (pendência nova) |
+| O RNF10 sai de "Fora do roadmap" e passa para a SPEC-054 | O servidor deixou de ser desconhecido |
+| A SPEC-034 fica registrada como concluída antes da rodada (2026-11-02) e sai da ordem de corte | Fecha a pendência "SPEC-034 antes da rodada"; a tag do commit avaliado vem depois do merge da 048 |
+| A SPEC-048 vem antes da 052 | A 048 é F1, muda o que a SPEC-010 congela e não se corta; a 052 é documentação e só precisa vir antes do realinhamento da 012 e do Cap. 4, em sessões com pouca máquina |
+
+Ordem recomendada: 054 (a parte de código e documentos, enquanto o admin configura o Fabroku), 048, 052 em paralelo, 004, 010, 031 e 012, e 011. Riscos: o marco Avaliação (cerca de 2026-11-08) está a cinco dias e o golden não começou; a 054 consome de 1 a 2 h das cerca de 12 h; o deploy depende do admin e da RAM do servidor, desconhecida; com o app na `main`, o servidor não muda durante a rodada, que roda local.
+
 ### Fora do roadmap
 
 Requisitos vigentes que nenhuma spec cobre, com o motivo. Preenchido pelo `/roadmap`.
@@ -192,7 +205,6 @@ Requisitos vigentes que nenhuma spec cobre, com o motivo. Preenchido pelo `/road
 - **Não regressão do embedder ([SPEC-033](abandonadas/033-nao-regressao-embedder.md)):** item 2 da ordem de corte; o EmbeddingGemma 2 fica justificado pela literatura (ADR-0023).
 - **Busca híbrida ([SPEC-020](abandonadas/020-busca-hibrida.md)), MCP ([021](abandonadas/021-mcp.md)), chunking configurável ([023](abandonadas/023-chunking-configuravel.md)), embedder pelo admin ([027](abandonadas/027-provedor-embeddings.md)) e persona ([040](abandonadas/040-persona-usuario.md)):** fase de finalização; trabalhos futuros (roadmap de 2026-10-30, segundo).
 - **Diretivas do ADR-0029 (conexões com provedores cifradas no banco):** sem spec. Recomendação: depois da avaliação ou como trabalho futuro, porque mexem na composição e em segredos perto da rodada. A decisão segue na pendência "Quando implementar as diretivas do ADR-0029".
-- **RNF10 (HTTPS no endereço público):** depende do servidor da Fábrica, ainda desconhecido; a SPEC-049 dimensiona o servidor, sem instalá-lo.
 - **Ablação por etapa do modo agêntico** (só a busca por classe com uma chamada, sem os especialistas, sem o verificador): sugestão da SPEC-039. Custaria mais configurações na rodada e fica como trabalho futuro (roadmap de 2026-10-25, segundo).
 - **Postgres no lugar do SQLite (roadmap de 2026-11-02):** a arquitetura comporta a troca, porque o acesso passa por portas. Mas nenhum RF ou RNF a pede: são 2 processos e poucas dezenas de usuários, e o SQLite em WAL dá conta. O custo estimado é de 5 a 9 h, sem migrar os dados, que o humano aceita apagar: 23 migrações no outro dialeto, a fila com `FOR UPDATE SKIP LOCKED`, os gatilhos de `perfis`, os testes e um Postgres no CI. Também substitui o ADR-0008 e acrescenta uma dependência e um contêiner. O índice continuaria no Chroma; só o pgvector unificaria, e isso troca o índice avaliado. Trabalho futuro.
 - **Armazenamento de objetos (bucket) para a camada bruta (roadmap de 2026-11-02):** o clone do git precisa de sistema de arquivos (`git log`, `ls-tree`, `cat-file`), então só os JSON e os documentos iriam para o bucket, e o clone continuaria em disco. Os dados já ficam num lugar só, o volume `dados`, e somam cerca de 1 GB nos 46 repositórios. Trabalho futuro, com ADR que altere o 0009 se voltar.
