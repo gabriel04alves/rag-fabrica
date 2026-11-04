@@ -4,6 +4,8 @@
 
 ## Agora
 
+- **SPEC-055 aprovada (2026-11-04):** branch `fix/055-repositorios-indexados-no-projeto`, spec em `ativas/`, PR em rascunho. Pedido do humano: em Admin › Projetos, o campo "Repositórios" lista só os repositórios indexados (`ListarRepositorios`, já montado), e o vinculado sem índice continua no campo. A conferência de admin da página passa para `listar_usuarios`, e o "Como" do RF01 é atualizado. Duas tarefas, sem mudança no núcleo, migração ou ADR. **Próximo passo:** `/implementar`.
+
 - **Release v0.6.0 (2026-11-04):** PR #59 mergeado na `main`, tag `v0.6.0` no `a7cfc75` e `dev` realinhada. É a primeira versão no endereço público e a versão das entrevistas qualitativas com membros da Fábrica, combinadas com o orientador segundo o humano (`pendencias.md`, "Com o Fábio": falta o termo validado, a dispensa de CEP e o roteiro). O app 235 do Fabroku voltou a seguir a `main` e foi redeployado: o desvio temporário da SPEC-054 terminou.
 
 - **SPEC-054 concluída (2026-11-04):** spec em `finalizadas/`, PR #58 pronto para revisão. Verificada em `2005a04` (sete critérios; o 5, o passo manual no Fabroku, passou pelo relato do humano) e revisada uma vez, sem ajuste. Fora do plano, a CPU do worker no painel e os horários no fuso de São Paulo. Abertas, em `pendencias.md`: o sal do pseudônimo no log do Fabroku, bolsistas e repositórios privados no endereço público, e o aceite do ADR-0033. O app 235 segue a branch da entrega e volta para a `main` depois do `/release`, porque a `main` ainda não tem o `Procfile`.
