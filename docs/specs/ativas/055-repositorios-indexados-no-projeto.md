@@ -83,3 +83,6 @@ Preenchida pelo `/verificar`.
 Preenchida pelo `/revisar`.
 
 ## Desvios e notas
+
+- **Tarefa 2 (2026-11-04):** a referência da skill (`.claude/skills/tcc-rag-fabrica/references/requisitos.md`, RF01) repetia "a partir do inventário da organização" e foi alinhada ao `funcionais.md`, como manda a manutenção da skill.
+- **Tarefa 1 (2026-11-04):** o critério 4 já passava antes da mudança, porque o `listar_inventario` também confere o papel. O teste novo fica como guarda de regressão para a troca da conferência para o `listar_usuarios`.
