@@ -65,6 +65,24 @@ def test_conta_pendentes_e_mostra_o_job_em_execucao_com_a_ram():
     assert situacao.memoria_mb == 2100
 
 
+def test_mostra_a_cpu_do_worker_com_as_threads_e_os_nucleos():
+    fila = fakes.FilaFalsa()
+    _job(fila, "o/a")
+    atual = fila.proximo(AGORA - timedelta(minutes=10))
+    fila.registrar_progresso(
+        atual.id,
+        ProgressoIngestao(EtapaIngestao.EMBEDDING, 5, 40, 100, cpu_pct=195, threads=2, nucleos=8),
+        AGORA - timedelta(seconds=20),
+    )
+    situacao = _painel(fila)(ADMIN)
+    assert (situacao.cpu_pct, situacao.threads, situacao.nucleos) == (195, 2, 8)
+
+
+def test_sem_job_em_execucao_nao_ha_cpu():
+    situacao = _painel(fakes.FilaFalsa())(ADMIN)
+    assert (situacao.cpu_pct, situacao.threads, situacao.nucleos) == (None, None, None)
+
+
 def test_job_em_execucao_sem_progresso_ha_cinco_minutos_fica_sem_sinal():
     fila = fakes.FilaFalsa()
     _job(fila, "o/a")

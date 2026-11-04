@@ -385,7 +385,9 @@ def test_painel_mostra_fila_vazia_e_limites(app, estado):
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     assert not at.exception
     metricas = {m.label: m.value for m in at.metric}
-    assert metricas == {"No índice": "1", "Em execução": "0 de 1", "Na fila": "0 de 60", "RAM do worker": "—"}
+    assert metricas == {"No índice": "1", "Em execução": "0 de 1", "Na fila": "0 de 60", "RAM do worker": "—",
+        "CPU do worker": "—",
+    }
 
 
 def test_painel_mostra_job_em_execucao_com_ram_e_tempo(app, estado):
@@ -396,9 +398,36 @@ def test_painel_mostra_job_em_execucao_com_ram_e_tempo(app, estado):
     fila.registrar_progresso(job.id, replace(PROGRESSO, memoria_mb=2100), INSTANTE)
     at = app(servicos_falsos(catalogo=catalogo, fila=fila))
     metricas = {m.label: m.value for m in at.metric}
-    assert metricas == {"No índice": "1", "Em execução": "1 de 1", "Na fila": "1 de 60", "RAM do worker": "2.100 MB"}
+    assert metricas == {
+        "No índice": "1", "Em execução": "1 de 1", "Na fila": "1 de 60", "RAM do worker": "2.100 MB",
+        "CPU do worker": "—",
+    }
     assert "RAM 2.100 MB" in _textos(at.caption)
     assert len(at.get("progress")) == 1
+
+
+def test_painel_mostra_a_cpu_do_worker_contra_as_threads(app, estado):
+    """SPEC-054: a CPU ao lado da RAM diz se o gargalo é o número de threads."""
+    catalogo, fila = estado
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    job = fila.proximo(INSTANTE)
+    fila.registrar_progresso(job.id, replace(PROGRESSO, cpu_pct=195, threads=2, nucleos=8), INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    metricas = {m.label: m.value for m in at.metric}
+    assert metricas["CPU do worker"] == "195% de 200%"
+    assert "CPU 195%" in _textos(at.caption)
+    # Usa as 2 threads inteiras e há 8 núcleos: a página diz que subir as threads acelera.
+    assert "RAG_EMBEDDER_THREADS" in _textos(at.caption)
+
+
+def test_cpu_abaixo_das_threads_nao_sugere_subir(app, estado):
+    catalogo, fila = estado
+    fila.enfileirar(TipoJob.INGESTAO, {"repositorio": fakes.REPO.nome_completo}, "admin-local", INSTANTE)
+    job = fila.proximo(INSTANTE)
+    fila.registrar_progresso(job.id, replace(PROGRESSO, cpu_pct=60, threads=4, nucleos=8), INSTANTE)
+    at = app(servicos_falsos(catalogo=catalogo, fila=fila))
+    assert {m.label: m.value for m in at.metric}["CPU do worker"] == "60% de 400%"
+    assert "RAG_EMBEDDER_THREADS" not in _textos(at.caption)
 
 
 def test_ram_perto_do_teto_avisa(app, estado):

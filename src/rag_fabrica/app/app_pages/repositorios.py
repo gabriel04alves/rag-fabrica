@@ -23,6 +23,9 @@ from rag_fabrica.app.components import (
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.app.formatters import (
     acao_do_job,
+    ajuda_da_cpu,
+    cpu_do_worker,
+    dica_de_threads,
     resumo_do_erro,
     tabela_da_organizacao,
     tabela_jobs,
@@ -73,7 +76,7 @@ FALHA_RECENTE = timedelta(hours=24)
 
 
 def _metricas(situacao, indexados: int) -> None:
-    """Os quatro números do topo: índice, execução, fila e RAM do worker."""
+    """Os cinco números do topo: índice, execução, fila, RAM e CPU do worker."""
     ram = situacao.memoria_mb
     with st.container(horizontal=True):
         st.metric(
@@ -96,6 +99,8 @@ def _metricas(situacao, indexados: int) -> None:
                 else "Sem teto: defina RAG_WORKER_MEMORIA_MAX_MB para o worker parar o job antes do kernel."
             ),
         )
+        st.metric("CPU do worker", cpu_do_worker(situacao), border=True, help=ajuda_da_cpu(situacao))
+
 
 
 def _avisos_de_capacidade(situacao) -> None:
@@ -114,10 +119,12 @@ def _avisos_de_capacidade(situacao) -> None:
             "até o worker esvaziá-la.",
             title="Fila quase cheia",
         )
+    if dica := dica_de_threads(situacao):
+        st.caption(dica)
 
 
 def _job_em_execucao(execucao) -> None:
-    """O cartão de um job que o worker executa agora: progresso, tempo, RAM e falta de sinal."""
+    """O cartão de um job que o worker executa agora: progresso, tempo, RAM, CPU e falta de sinal."""
     job = execucao.job
     nome = job.parametros.get("repositorio") or acao_do_job(job)
     with st.container(border=True):
@@ -132,6 +139,8 @@ def _job_em_execucao(execucao) -> None:
         detalhes = [f"job {job.id}", f"há {duracao(execucao.decorrido)}"]
         if job.progresso and job.progresso.memoria_mb:
             detalhes.append(f"RAM {job.progresso.memoria_mb:,} MB".replace(",", "."))
+        if job.progresso and job.progresso.cpu_pct is not None:
+            detalhes.append(f"CPU {job.progresso.cpu_pct}%")
         st.caption(" · ".join(detalhes))
         if execucao.sem_sinal:
             st.error(
@@ -145,7 +154,7 @@ def _job_em_execucao(execucao) -> None:
 
 @st.fragment(run_every="5s")
 def painel_ingestao() -> None:
-    """A fila, a RAM e os jobs do worker ao vivo; o que parou e por quê fica à vista."""
+    """A fila, a RAM, a CPU e os jobs do worker ao vivo; o que parou e por quê fica à vista."""
     situacao = casos.painel_da_ingestao(usuario)
     indexados = sum(1 for e in casos.estado_dos_repositorios(usuario) if e.indexado)
     _metricas(situacao, indexados)

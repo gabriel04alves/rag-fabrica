@@ -38,6 +38,9 @@ class ProgressoIngestao:
     textos_embeddados: int = 0
     textos_total: int | None = None  # conhecido depois dos chunks
     memoria_mb: int | None = None  # RAM do worker neste instante (SPEC-049)
+    cpu_pct: int | None = None  # CPU do worker desde o aviso anterior; 100 é um núcleo (SPEC-054)
+    threads: int | None = None  # RAG_EMBEDDER_THREADS do worker; `None` é o padrão do PyTorch
+    nucleos: int | None = None  # núcleos que o processo do worker enxerga
 
     @property
     def fracao(self) -> float | None:

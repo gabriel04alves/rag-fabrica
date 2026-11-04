@@ -105,11 +105,12 @@ A página Admin › Repositórios atualiza a cada 5 s e mostra:
 | --- | --- |
 | Fila | Pendentes e em execução contra o limite. Perto do limite, o pedido seguinte é pulado. |
 | RAM do worker contra o teto | Perto do teto, o job vai parar. Suba o teto e a memória juntos, ou ingira o repositório sozinho. |
-| Job em execução | Etapa, textos embeddados, tempo e RAM. |
+| CPU do worker contra as threads | "195% de 200%": 100% é um núcleo. Perto do máximo, as threads estão cheias e a página sugere subir `RAG_EMBEDDER_THREADS` se o worker enxerga mais núcleos. Bem abaixo, o gargalo é o clone, a rede ou o servidor disputado. |
+| Job em execução | Etapa, textos embeddados, tempo, RAM e CPU. |
 | "Sem sinal" | Mais de 5 min sem progresso. É suspeita, não falha: um clone grande, um lote de textos longos ou a gravação no Chroma podem passar disso. Confira `docker compose logs worker` e `docker stats`. |
 | Falhas recentes | A mensagem inteira, inclusive memória e "interrompido". |
 
-No host, `docker stats` mostra CPU e memória de cada contêiner contra o limite.
+No host, `docker stats` mostra CPU e memória de cada contêiner contra o limite. No Fabroku, sem limite por app, os núcleos que o painel mostra são os do servidor inteiro: a CPU dos outros apps não aparece ali.
 
 ## Quando o worker morre
 

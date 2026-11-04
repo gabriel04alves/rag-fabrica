@@ -5,7 +5,7 @@ Entidades em linhas de tabela e rótulos de exibição, **sem Streamlit** (RNF06
 | Módulo | Responsabilidade |
 | --- | --- |
 | `rotulos.py` | Rótulos de papel, visibilidade, classe (com o código da tese), etapa da resposta e status do job. |
-| `jobs.py` | Pedidos ao worker e sincronizações em linhas; o erro do worker em uma linha; a duração do job em texto. |
+| `jobs.py` | Pedidos ao worker e sincronizações em linhas; o erro do worker em uma linha; a duração do job em texto; a CPU do worker contra as threads. |
 | `repositorios.py` | A organização, a situação no índice e os ramos de cada repositório. |
 | `documentos.py` | Os documentos enviados, sem o texto (RF18), e a situação de cada um. |
 | `projetos.py` | O resumo de cada projeto: acesso, repositórios e documentos. |

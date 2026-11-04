@@ -68,6 +68,9 @@ def progresso_json(progresso: ProgressoIngestao) -> dict[str, Any]:
         "textos_embeddados": progresso.textos_embeddados,
         "textos_total": progresso.textos_total,
         "memoria_mb": progresso.memoria_mb,
+        "cpu_pct": progresso.cpu_pct,
+        "threads": progresso.threads,
+        "nucleos": progresso.nucleos,
     }
 
 
@@ -81,6 +84,9 @@ def progresso(bruto: str | None) -> ProgressoIngestao | None:
         textos_embeddados=dados["textos_embeddados"],
         textos_total=dados["textos_total"],
         memoria_mb=dados.get("memoria_mb"),  # jobs gravados antes da SPEC-049 não têm
+        cpu_pct=dados.get("cpu_pct"),  # nem a CPU, antes da SPEC-054
+        threads=dados.get("threads"),
+        nucleos=dados.get("nucleos"),
     )
 
 

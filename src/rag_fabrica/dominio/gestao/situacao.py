@@ -27,3 +27,7 @@ class SituacaoDaIngestao:
     memoria_mb: int | None  # a última RAM que o worker gravou, se há job em execução
     em_execucao: list[JobEmExecucao]
     falhas: list[Job]  # as mais recentes primeiro, com a mensagem inteira
+    # A CPU do job com progresso mais recente, contra as threads e os núcleos (SPEC-054).
+    cpu_pct: int | None = None
+    threads: int | None = None
+    nucleos: int | None = None
