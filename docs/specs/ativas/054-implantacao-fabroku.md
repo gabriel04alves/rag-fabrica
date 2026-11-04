@@ -123,7 +123,25 @@ Fora do plano original, as tarefas 7 (CPU do worker no painel) e 8 (horários no
 
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+Revisada em 2026-11-04, no commit `2d0a0b9`.
+
+- **CBBs (KM):** A4, a plataforma. O artefato inteiro é uma ferramenta de KM, e o endereço público é onde a Fábrica o alcança. Entrega legítima, mas não central: serve só ao A4 e foi antecipada pelo humano, fora do caminho crítico (golden, SPEC-048, 049, 004 e 010). Não muda o que o artefato instrumenta.
+- **Objetivo e DSR:** avança a etapa de demonstração do DSR e abre caminho para a avaliação com bolsistas (objetivo 5), que segue condicionada às pendências abaixo. A rodada de avaliação continua no Compose, com o índice congelado (ADR-0033, item 5).
+- **Sem ressalva:** o RAG agêntico, a taxonomia e a classe Decisão, o `responder` da avaliação (RF19) e os segredos mascarados não foram tocados.
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| 1 e 7. Tarefas 7 (CPU) e 8 (fuso) sem RF ou RNF, e o "Fora do escopo" vedando mudança de código | Aceitar como está: os dois pedidos do humano já estão em "Desvios e notas" | Aceito |
+| 6. Sal do pseudônimo e e-mail do `RAG_ADMINS` em claro no log do Fabroku (RNF04) | Registrar como pendência; a primeira consulta já ocorreu com o sal atual | `pendencias.md`, "Sal do pseudônimo no Fabroku" |
+| 11. RNF05 diz "chaves só no `.env`", e no Fabroku ficam no painel | Aceitar como está: o ADR-0033 e esta spec declaram o desvio | Aceito, até o aceite do ADR-0033 |
+| 7. Bolsistas e repositórios privados com o endereço público no ar | Registrar como pendência: nenhum bolsista nem repositório privado entra até o termo e os provedores | `pendencias.md`, "Bolsistas e repositórios privados no endereço público" |
+
+**Para o texto (Cap. 4):**
+- A tabela Compose × Fabroku (`operacao-servidor.md`), com o motivo de manter os dois caminhos.
+- O desvio do RNF05, o achado do mascaramento do log como limitação de privacidade, e o pico de RAM sem limite (risco R1 de `capacidade.md`).
+- Os números de threads e tempo de ingestão (1 texto por segundo com 4 threads) e a CPU contra as threads como diagnóstico da lentidão.
+- A pergunta provável da banca: por que a avaliação roda no Compose e não no ambiente público. A resposta é a reprodutibilidade (máquina conhecida, índice congelado, perfil fixado).
+- Limitação: o painel de CPU mostra só o valor ao vivo, e o `resultado` do job não o guarda; as medidas de capacidade do Cap. 5 vêm de `capacidade.md`.
 
 ## Desvios e notas
 
