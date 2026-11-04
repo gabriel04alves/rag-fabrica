@@ -1,6 +1,6 @@
 # SPEC-055: Só repositórios indexados no vínculo do projeto
 
-- **Status:** Aprovada (2026-11-04)
+- **Status:** Em andamento
 - **Tipo:** fix
 - **Requisitos:** RF01; toca RF11
 - **CBBs (KM):** B2, B3
@@ -8,7 +8,7 @@
 - **Depende de:** nada
 - **Marco:** Complementos; pedida pelo humano (2026-11-04)
 - **Branch:** `fix/055-repositorios-indexados-no-projeto`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** #61
 
 ## Objetivo
 
