@@ -230,8 +230,8 @@ def test_job_em_execucao_mostra_barra_e_progresso(app, estado):
     barras = at.get("progress")
     assert len(barras) == 1
     assert barras[0].proto.value == 25
-    hora = INSTANTE.astimezone().strftime("%H:%M:%S")
-    assert barras[0].proto.text == f"fabrica-ifc/portal: embedding 300/1.200 textos · 2 ramos (atualizado às {hora})"
+    # 12 h UTC são 9 h em São Paulo, qualquer que seja o fuso da máquina que roda o teste.
+    assert barras[0].proto.text == "fabrica-ifc/portal: embedding 300/1.200 textos · 2 ramos (atualizado às 09:00:00)"
 
 
 def test_job_que_falhou_mantem_progresso_e_erro_sem_barra(app, estado):
