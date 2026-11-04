@@ -107,3 +107,27 @@ def test_pesos_do_embedder_local_ficam_num_volume_e_o_torch_e_so_cpu():
     pyproject = (RAIZ / "pyproject.toml").read_text(encoding="utf-8")
     assert 'torch = { index = "pytorch-cpu" }' in pyproject
     assert "download.pytorch.org/whl/cpu" in pyproject
+
+
+def _processos_do_procfile() -> dict[str, str]:
+    # SPEC-054: o Fabroku (Dokku) lê o `Procfile` da raiz; o Compose segue para a máquina local.
+    linhas = (RAIZ / "Procfile").read_text(encoding="utf-8").splitlines()
+    pares = (linha.split(":", 1) for linha in linhas if linha.strip() and not linha.startswith("#"))
+    return {nome.strip(): comando.strip() for nome, comando in pares}
+
+
+def test_procfile_declara_so_o_web_e_o_worker():
+    assert set(_processos_do_procfile()) == {"web", "worker"}
+
+
+def test_procfile_web_usa_as_opcoes_do_app_do_compose_com_a_porta_do_dokku():
+    web = _processos_do_procfile()["web"].split()
+    compose = _servicos_do_compose()["app"]["command"]
+    esperado = [
+        "--server.port=$PORT" if parte.startswith("--server.port=") else parte for parte in compose
+    ]
+    assert web == esperado
+
+
+def test_procfile_worker_e_o_comando_do_worker_do_compose():
+    assert _processos_do_procfile()["worker"].split() == _servicos_do_compose()["worker"]["command"]
