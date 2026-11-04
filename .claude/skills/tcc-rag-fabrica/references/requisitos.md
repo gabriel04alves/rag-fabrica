@@ -45,7 +45,7 @@ Desde 31/10/2026, `docs/requisitos/funcionais.md` traz a coluna "CBB (KM)" igual
 
 ### RF01 — Projetos com repositórios
 
-- **Como:** página de admin de projetos. O admin escolhe os repositórios a partir do inventário da organização. O projeto agrupa repositórios, o que é comum quando backend e frontend ficam separados. Pode ser renomeado, ter os repositórios trocados ou ser removido (SPEC-028).
+- **Como:** página de admin de projetos. O admin escolhe entre os repositórios já ingeridos; o inventário da organização alimenta a ingestão (SPEC-055). O projeto agrupa repositórios, o que é comum quando backend e frontend ficam separados. Pode ser renomeado, ter os repositórios trocados ou ser removido (SPEC-028).
 - **Aceite:** um projeto com dois repositórios aparece no seletor de escopo do chat.
 - **Para a tese:** o projeto é a unidade de escopo (KM B3) e a base da configuração Cruzado.
 
