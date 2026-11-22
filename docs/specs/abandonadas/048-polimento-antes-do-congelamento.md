@@ -1,6 +1,6 @@
 # SPEC-048: Polimento antes do congelamento: citação dentro de código, linha do tempo e trechos da abstenção
 
-- **Status:** Rascunho
+- **Status:** Abandonada (2026-11-22): o humano não congela as implementações antes da avaliação (roadmap de 2026-11-22, segundo); as três pendências seguem abertas em `memoria/pendencias.md`, como limitação ou trabalho futuro
 - **Tipo:** fix
 - **Requisitos:** RF12, RF14, RF16, RNF03
 - **CBBs (KM):** B4, B5

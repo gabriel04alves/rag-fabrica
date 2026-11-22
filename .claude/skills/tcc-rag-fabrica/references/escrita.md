@@ -63,7 +63,7 @@ A estrutura do Cap. 2 foi proposta em 18/10, com cerca de 26 páginas:
 |---|---|
 | 1. Introdução | Escrita e corrigida. Falta trocar KAM por KM, revisar os objetivos e ajustar a delimitação ("filtragem por metadados" virou uma collection por repositório) |
 | 2. Fundamentação teórica | Estrutura pronta, redação não começou. É o gargalo (peso 2,0 na rubrica) |
-| 3. Metodologia | DSR (Peffers et al., 2007). Falta: tipo de pesquisa, critério de escolha dos três projetos, instrumentos (golden, configurações, juiz), instrumento do diagnóstico dos CBBs A3, B1 e B6 do KM, delimitação da classe A4 e declaração do uso de IA |
+| 3. Metodologia | DSR (Peffers et al., 2007). Falta: tipo de pesquisa, critério de escolha dos dois projetos do golden (Painel e Fabroku), instrumentos (golden, configurações, juiz), instrumento do diagnóstico dos CBBs A3, B1 e B6 do KM, delimitação da classe A4 e declaração do uso de IA |
 | 4. Artefato | Separado ou fundido ao Cap. 3, pendente com o orientador. Exige os objetivos revisados. A base é a SPEC-047 |
 | 5. Resultados | Depende do golden e da rodada |
 | 6. Considerações finais | Responder à pergunta; recomendações de KM para a Fábrica (objetivo 6); trabalhos futuros |
