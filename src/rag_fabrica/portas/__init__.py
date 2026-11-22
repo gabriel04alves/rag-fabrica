@@ -15,7 +15,7 @@ from .coleta import (
     Organizacao,
     Rastreador,
 )
-from .conversas import Conversas, Feedbacks
+from .conversas import Compartilhamentos, Conversas, Feedbacks
 from .documentos import ArmazemDocumentos, Documentos, Extrator
 from .fila import Fila
 from .geracao import (
@@ -40,6 +40,7 @@ __all__ = [
     "CatalogoProjetos",
     "CatalogoRepositorios",
     "Coletor",
+    "Compartilhamentos",
     "Conversas",
     "Documentos",
     "Embedder",
