@@ -9,6 +9,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 
 from rag_fabrica.dominio import (
+    Compartilhamento,
     FilaCheia,
     AgendaSincronizacao,
     Arquivo,
@@ -523,8 +524,40 @@ class ConversasFalsas:
     def acrescentar(self, conversa_id, mensagens) -> None:
         self.por_conversa[conversa_id].extend(mensagens)
 
-    def mensagens(self, conversa_id) -> list:
-        return list(self.por_conversa[conversa_id])
+    def mensagens(self, conversa_id, ate=None) -> list:
+        # O id da mensagem no falso é a posição na conversa, a partir de 1.
+        todas = self.por_conversa[conversa_id]
+        return list(todas if ate is None else todas[:ate])
+
+    def ultima_mensagem(self, conversa_id) -> int | None:
+        return len(self.por_conversa[conversa_id]) or None
+
+
+class CompartilhamentosFalsos:
+    def __init__(self):
+        self.links: list[Compartilhamento] = []
+        self.hashes: dict[str, int] = {}
+
+    def criar(self, conversa_id, token_hash, ate_mensagem, criado_em) -> Compartilhamento:
+        if self.ativo_da_conversa(conversa_id):
+            raise AssertionError("dois links ativos na mesma conversa")  # o índice único do SQLite
+        link = Compartilhamento(len(self.links) + 1, conversa_id, ate_mensagem, criado_em)
+        self.links.append(link)
+        self.hashes[token_hash] = link.id
+        return link
+
+    def _por_id(self, compartilhamento_id) -> Compartilhamento:
+        return self.links[compartilhamento_id - 1]
+
+    def ativo_da_conversa(self, conversa_id) -> Compartilhamento | None:
+        return next((c for c in self.links if c.conversa_id == conversa_id and c.ativo), None)
+
+    def por_hash(self, token_hash) -> Compartilhamento | None:
+        id_ = self.hashes.get(token_hash)
+        return self._por_id(id_) if id_ else None
+
+    def revogar(self, compartilhamento_id, revogado_em) -> None:
+        self.links[compartilhamento_id - 1] = replace(self._por_id(compartilhamento_id), revogado_em=revogado_em)
 
 
 class FeedbacksFalsos:

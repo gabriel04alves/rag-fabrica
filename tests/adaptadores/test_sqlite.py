@@ -41,7 +41,7 @@ def test_banco_em_wal_com_migracoes_aplicadas(caminho):
     CatalogoSqlite(caminho)  # reabrir não reaplica
     with sqlite3.connect(caminho) as conexao:
         assert conexao.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
-        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 23
+        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 24
 
 
 def test_registrar_repositorio_insere_e_atualiza(caminho):

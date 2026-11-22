@@ -4,6 +4,13 @@ from datetime import UTC, datetime
 
 from rag_fabrica import composicao
 from rag_fabrica.aplicacao.gestao.catalogo import ListarRepositorios
+from rag_fabrica.aplicacao.chat.compartilhamento import (
+    AbrirCompartilhada,
+    CompartilhamentoDaConversa,
+    CompartilharConversa,
+    ContinuarCompartilhada,
+    RevogarCompartilhamento,
+)
 from rag_fabrica.aplicacao.chat.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
 from rag_fabrica.aplicacao.chat.feedback import AvaliarResposta, FeedbackDaConversa
 from rag_fabrica.aplicacao.gestao.documentos import (
@@ -71,6 +78,7 @@ def servicos_falsos(
     feedbacks=None,
     provedores=None,
     agenda=None,
+    compartilhamentos=None,
 ) -> composicao.ServicosApp:
     embedder = embedder or fakes.EmbedderFalso()
     indice = indice or fakes.IndiceFalso()
@@ -85,6 +93,7 @@ def servicos_falsos(
     feedbacks = feedbacks or fakes.FeedbacksFalsos(catalogo)
     provedores = provedores or fakes.ProvedoresFalsos()
     agenda = agenda or fakes.AgendaFalsa()
+    links = compartilhamentos if compartilhamentos is not None else fakes.CompartilhamentosFalsos()
     usuarios = usuarios if usuarios is not None else fakes.UsuariosFalsos(
         UsuarioCadastrado(
             composicao.ID_LOCAL, papel, True, datetime(2026, 10, 1, tzinfo=UTC),
@@ -135,6 +144,11 @@ def servicos_falsos(
         perguntar=Perguntar(conversas, catalogo, responder, pseudonimizador, relogio, documentos),
         avaliar_resposta=AvaliarResposta(feedbacks, pseudonimizador, relogio),
         feedback_da_conversa=FeedbackDaConversa(feedbacks, conversas, pseudonimizador),
+        compartilhar_conversa=CompartilharConversa(conversas, links, catalogo, pseudonimizador, relogio),
+        revogar_compartilhamento=RevogarCompartilhamento(conversas, links, pseudonimizador, relogio),
+        compartilhamento_da_conversa=CompartilhamentoDaConversa(conversas, links, pseudonimizador),
+        abrir_compartilhada=AbrirCompartilhada(conversas, links, catalogo),
+        continuar_compartilhada=ContinuarCompartilhada(conversas, links, catalogo, pseudonimizador, relogio),
         painel_de_uso=PainelDeUso(catalogo, relogio, composicao.FUSO),
         modo_login=modo_login,
         entrar=Entrar(usuarios),

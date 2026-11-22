@@ -177,6 +177,7 @@ Collections anteriores à SPEC-024, à SPEC-043, à SPEC-008 e à SPEC-025 podem
 | `documentos_projetos` | vínculo documento ↔ projeto | app | app | Escopo e permissão | — |
 | `conversas` | escopo fixo e título | app | app | Chat com histórico (SPEC-007) | usuário pseudônimo |
 | `mensagens` | histórico da conversa, com a resposta e as fontes | app | app | Idem | — |
+| `compartilhamentos` | link de conversa: hash do token, conversa, última mensagem incluída, criação e revogação; no máximo um ativo por conversa; sai em cascata com a conversa | app | app | Conversa compartilhada só leitura (RF20, SPEC-056, ADR-0034) | — (sem e-mail nem quem recebeu; o token só existe no link) |
 | `consultas` | registro de cada pergunta: escopo, ativos recuperados, perfil, modelo, embedder com a revisão, latência, tokens, resposta, fontes, abstenção e origem, modo, plano, veredito, ramo | app | app (painel); avaliação | Reprodutibilidade e métricas (RNF03, RF14, RF19, SPEC-013) | usuário pseudônimo |
 | `consultas_etapas` | uma linha por chamada ao LLM no modo multiagente | app | app | Explicar o caminho da resposta (SPEC-039) | erro mascarado |
 | `feedback` | um voto por consulta, com o comentário | app | app | Avaliação pelo usuário (SPEC-018) | usuário pseudônimo; comentário mascarado |
@@ -233,7 +234,7 @@ O que cada operação do worker apaga ou mantém. Todas rodam como job da fila (
 | Remoção de documento (job `remocao_documento`) | Apaga o original e as partes de **todas** as versões | Apaga os chunks do documento | Apaga `documentos` e, em cascata, `documentos_versoes` e `documentos_projetos` |
 | Expurgo de ramos | Fica no clone (o histórico é do git) | Sai na próxima sincronização, como na linha acima | `repositorios_ramos.no_indice` vira 0 |
 
-Nada apaga `consultas`, `consultas_etapas`, `conversas` nem `mensagens`: o registro é a base da avaliação e do painel (RNF03, RF19). Em `feedback`, só o voto retirado pelo usuário apaga a linha (`FeedbacksSqlite.retirar`). `perfis` também não se apaga, por gatilho.
+Nada apaga `consultas`, `consultas_etapas`, `conversas`, `mensagens` nem `compartilhamentos` (o link revogado fica, com a data): o registro é a base da avaliação e do painel (RNF03, RF19). Em `feedback`, só o voto retirado pelo usuário apaga a linha (`FeedbacksSqlite.retirar`). `perfis` também não se apaga, por gatilho.
 
 ## Manter este documento
 
