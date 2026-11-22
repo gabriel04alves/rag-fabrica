@@ -124,7 +124,7 @@ Nenhum contrato novo. Os atuais conferem que o núcleo não importa Streamlit ne
 
 ## Verificação
 
-**Data:** 2026-11-22. **Commit verificado:** `e1c4937`. Ressalva: o arquivo não rastreado `.claude/commands/gerar-relatorio.md`, anterior à entrega e alheio a ela, estava na árvore; o humano autorizou verificar assim.
+**Data:** 2026-11-22. **Commit verificado:** `e625c61`, verificação incremental a pedido do humano: de `e1c4937` a `e625c61` não mudou nada em `src/` nem em `tests/` (`git diff --stat` vazio), então o pytest, o `lint-imports` e os três passos manuais da rodada anterior (`e1c4937`) valem e não foram repetidos. Rodou-se de novo só o que mudou: `tests/arquitetura` e a conferência do aceite da exportação no RF20 (critério 9). Ressalva: o arquivo não rastreado `.claude/commands/gerar-relatorio.md`, anterior à entrega e alheio a ela, estava na árvore, como na rodada anterior.
 
 | # | Critério | Como | Resultado |
 | --- | --- | --- | --- |
@@ -136,7 +136,7 @@ Nenhum contrato novo. Os atuais conferem que o núcleo não importa Streamlit ne
 | 6 | "Continuar numa conversa minha", sem a consulta de origem, com o histórico usado na pergunta seguinte | Teste do caso de uso e passo manual (relato do humano) | Passou |
 | 7 | Nada liga quem recebe a quem compartilhou; token só como hash; nada em `consultas` | Testes do adaptador SQLite e dos casos de uso | Passou |
 | 8 | Três pontos na barra lateral: compartilhar e "Exportar .json" sem pseudônimo, `consulta_id` nem votos | `tests/app/test_exportacao.py` e passo manual (relato do humano) | Passou |
-| 9 | RF20, ADR-0034, `dados.md`, `visao-geral.md` e glossário | Conferência dos documentos (`grep` em `dados.md:180`, `funcionais.md`, glossário) | Passou |
+| 9 | RF20, ADR-0034, `dados.md`, `visao-geral.md` e glossário | Conferência dos documentos (`dados.md:180`, `funcionais.md`, glossário) e, nesta rodada, o aceite da exportação no RF20 (`funcionais.md` e `requisitos.md` da skill) | Passou |
 | 10 | `lint-imports` e `tests/arquitetura` | Comandos abaixo | Passou |
 | 11 | Testes passam | `uv run pytest` | Passou |
 
@@ -146,8 +146,9 @@ $ uv run pytest
 $ uv run lint-imports
 Interface e CLIs sem portas (R4, SPEC-034) KEPT
 Contracts: 16 kept, 0 broken.
-$ uv run pytest tests/arquitetura -q
-15 passed in 1.62s
+$ uv run pytest tests/arquitetura -q   # rodada em e625c61
+15 passed in 2.04s
+(pytest 1586 passed e lint-imports 16 kept: rodada em e1c4937, código idêntico)
 ```
 
 
