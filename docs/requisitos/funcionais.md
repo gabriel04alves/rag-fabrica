@@ -27,6 +27,7 @@ Fonte: [especificação de 2026-10-04](../contexto/2026-10-04-especificacao-arte
 | RF17 | O usuário avalia cada resposta | Análise | Should | B4 |
 | RF18 | Segredos são filtrados na ingestão | Análise | Must | A4 |
 | RF19 | A avaliação roda com índice e perfil congelados | Análise | Must | Avaliação |
+| RF20 | O usuário compartilha uma conversa por link interno, só leitura e revogável, e quem recebe pode continuá-la | Usuários | Could | B5 |
 
 A coluna CBB traz o código do KM do IT-CMF desde 2026-10-31 ([ADR-0030](../adr/0030-km-no-lugar-da-kam.md)); as specs finalizadas usam o da KAM, com a tradução em `.claude/skills/tcc-rag-fabrica/references/kam-e-km.md`, seção 3. "Avaliação" marca o requisito do método, sem CBB.
 
@@ -133,6 +134,12 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 - **Como:** a rodada congela o índice no SHA de cada repositório, fixa uma versão do perfil e pausa a sincronização.
 - **Aceite:** o relatório lista os SHAs e a versão, e repetir a rodada reproduz as métricas dentro da dispersão.
+
+### RF20 — Conversa compartilhada
+
+- **Origem:** feedback dos usuários, que pediram para compartilhar conversas entre si; escolhido pelo humano no roadmap de 2026-11-22 (SPEC-056, [ADR-0034](../adr/0034-conversa-compartilhada-por-link-interno.md)).
+- **Como:** o dono gera um link interno, com token aleatório guardado só como hash; cada conversa tem no máximo um link ativo. Quem abre precisa estar logado e ter permissão no projeto, conferida no núcleo, e vê a conversa só para leitura, até a mensagem do momento do compartilhamento, com as citações e sem os votos. "Continuar numa conversa minha" copia o histórico para uma conversa nova de quem recebeu. O dono revoga o link. Nada liga quem recebe a quem compartilhou (RNF04).
+- **Aceite:** quem tem permissão abre o link e continua a conversa, e a pergunta seguinte usa o histórico copiado; depois da revogação, o link mostra só a mensagem de link revogado.
 
 ## Fora do escopo
 
