@@ -1,6 +1,6 @@
 # Estado do projeto
 
-**Atualizado em:** 2026-11-04
+**Atualizado em:** 2026-11-22
 
 ## Agora
 
@@ -236,7 +236,7 @@
 
 ## Próximo passo
 
-`/plano 048`, depois a 052 em paralelo e o golden (SPEC-004); a tag do commit avaliado pela rodada quantitativa vem depois do merge da 048. Antes da primeira entrevista: validar o termo com o orientador, decidir o sal do pseudônimo no Fabroku e escrever o roteiro. Seguem com o humano: o aceite dos ADR-0032 e 0033, os provedores para projeto restrito, a revogação do primeiro token do GitHub colado no chat e o 401 na ingestão do `Fabroku_BackEnd`.
+`/plano 056` (compartilhamento de conversas, antecipado pelo humano no roadmap de 2026-11-22); depois `/plano 048`, a 052 em paralelo e o golden (SPEC-004); a tag do commit avaliado pela rodada quantitativa vem depois do merge da 048. Antes da primeira entrevista: validar o termo com o orientador, decidir o sal do pseudônimo no Fabroku e escrever o roteiro. Seguem com o humano: o aceite dos ADR-0032 e 0033, os provedores para projeto restrito, a revogação do primeiro token do GitHub colado no chat e o 401 na ingestão do `Fabroku_BackEnd`.
 
 ## Prazos conhecidos
 
@@ -379,3 +379,4 @@
 | 2026-11-04 | SPEC-055 concluída: só repositórios indexados no vínculo do projeto (PR #61) |
 | 2026-11-04 | SPEC-054 concluída: `Procfile`, guia de operação do Fabroku, CPU do worker no painel e horários no fuso de São Paulo (PR #58) |
 | 2026-11-04 | Tag `v0.6.0` na `main` (PR #59): release da `dev` com a SPEC-054; primeira versão no Fabroku e versão das entrevistas qualitativas |
+| 2026-11-22 | Roadmap revisto: SPEC-056 (compartilhamento de conversas por link interno, só leitura, revogável e com continuação), antecipada antes do fluxo de avaliação |
