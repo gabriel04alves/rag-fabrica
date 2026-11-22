@@ -29,6 +29,7 @@
 | Collection | Coleção do ChromaDB; há uma por repositório e uma de documentos enviados, filtrada pelo projeto |
 | Documento | Arquivo enviado pelo admin (PDF com texto, DOCX ou Markdown), guardado uma vez pelo hash e vinculado a projetos; classe A2 ou A4 (RF04, SPEC-016) |
 | Conversa | Sequência de perguntas e respostas de um usuário, salva com escopo fixo; trocar o escopo abre outra (RF06) |
+| Conversa compartilhada | Conversa aberta por link interno, só para leitura e como estava ao ser compartilhada; exige login e permissão no projeto, o dono revoga, e quem recebe pode continuá-la numa conversa própria (RF20, ADR-0034) |
 | Entrega | Unidade de trabalho do roadmap: uma spec, uma branch e um PR |
 | Escopo | Projeto, repositórios e documentos de uma conversa; fixo durante a conversa |
 | Fatia vertical | Primeira entrega que atravessa todas as camadas, de ingestão a resposta |
