@@ -39,7 +39,7 @@ Desde 31/10/2026, `docs/requisitos/funcionais.md` traz a coluna "CBB (KM)" igual
 | RF16 | Toda consulta é registrada, com painel de uso | Must | B4 vigente; pelo guia, insumo para B6 e B1 | C4 | Feito (SPEC-006, 013) |
 | RF17 | O usuário avalia cada resposta | Should | B4 vigente; pelo guia, B5 (votos) e insumo para B6 | C4 | Feito (SPEC-018) |
 | RF18 | Segredos são filtrados na ingestão e mascarados antes de gravar | Must | A4 | Suporte | Feito (SPEC-003, 014) |
-| RF19 | A avaliação roda com índice conferido e perfil fixado | Must | Avaliação | Avaliação | Não iniciado (SPEC-010) |
+| RF19 | A avaliação roda com índice conferido e perfil fixado | Must | Avaliação | Avaliação | Não iniciado (SPEC-057 e 058) |
 | RF20 | O usuário compartilha uma conversa por link interno, só leitura e revogável, e quem recebe pode continuá-la; o dono também a exporta em JSON | Could | B5 | — (posterior à KAM) | Em andamento (SPEC-056) |
 
 ## Detalhe
@@ -137,7 +137,7 @@ Desde 31/10/2026, `docs/requisitos/funcionais.md` traz a coluna "CBB (KM)" igual
 
   No modo agêntico, a resposta diz que não encontrou e pode ensinar o conceito geral só com `[geral]`, sem fontes; o registro continua marcando abstenção. Com um ramo nomeado sem evidência, a resposta diz onde o conteúdo aparece.
 - **Aceite:** as perguntas sobre projeto inexistente recebem abstenção.
-- **Para a avaliação:** a origem `politica` não conta como abstenção correta nem como erro (SPEC-031).
+- **Para a avaliação:** a origem `politica` não conta como abstenção correta nem como erro (SPEC-057).
 
 ### RF15 — Classificação na taxonomia
 
@@ -190,5 +190,5 @@ Desde 31/10/2026, `docs/requisitos/funcionais.md` traz a coluna "CBB (KM)" igual
 | RNF06 | Respostas em português, mesmo com código e issues em inglês | Regra no prompt, conferida nas respostas do golden |
 | RNF07 | Roda localmente via Docker Compose | Sobe numa máquina limpa com um comando. Risco: a RAM do embedder local (SPEC-049) |
 | RNF08 | Python 3.13 e Streamlit 1.59 ou superior, fixados no lock | Todas as bibliotecas críticas importam |
-| RNF09 | Latência medida por consulta | A meta sai da rodada, a partir da latência média e do p95 por configuração (SPEC-031) |
+| RNF09 | Latência medida por consulta | A meta sai da rodada, a partir da latência média e do p95 por configuração (SPEC-057 e 058) |
 | RNF10 | Com bolsistas, hospedagem com HTTPS | O login com Google funciona no endereço público; depende do servidor da Fábrica |

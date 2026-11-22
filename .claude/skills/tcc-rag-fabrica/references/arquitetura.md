@@ -59,7 +59,7 @@ Três processos Python usam o núcleo como biblioteca e compartilham o armazenam
 |---|---|---|---|---|
 | App Streamlit | Chat e páginas de admin | Chroma, SQLite | SQLite (conversas, consultas, jobs, perfis, usuários, feedback) e os documentos enviados no disco | Google (login), provedores de geração; embedder local em CPU |
 | Worker de ingestão | Consome a fila `jobs` e sincroniza pela agenda | SQLite, disco | Chroma, SQLite (jobs, ramos), disco (bruto) | GitHub (API e git); embedder local em CPU |
-| CLI de avaliação | Roda o golden nas configurações (SPEC-010) | Chroma, SQLite, golden | SQLite (rodadas) e relatórios | Provedores de geração e o juiz |
+| CLI de avaliação | Roda o golden nas configurações (SPEC-057) | Chroma, SQLite, golden | SQLite (rodadas) e relatórios | Provedores de geração e o juiz |
 
 O app nunca escreve no Chroma: quem indexa é sempre o worker. Isso evita escrita concorrente no índice e permite conferir o congelamento na avaliação. A CLI carrega o embedder, então a rodada roda com o app parado.
 
@@ -73,7 +73,7 @@ src/rag_fabrica/
 ├── adaptadores/   chroma, gemini, openai_compativel (Groq, Ollama), embedder_local (embedders em CPU), provedores, github/, git, documentos/, sistema/, sqlite/
 ├── composicao/    lê o .env (settings.py) e liga cada adaptador à sua porta
 ├── app/           Streamlit (entrada): app_pages/, components/ (peças que se repetem), formatters/ (dados → linhas, sem Streamlit)
-└── cli/           worker, rag-worker (entrada); a CLI de avaliação chega com a SPEC-010
+└── cli/           worker, rag-worker (entrada); a CLI de avaliação chega com a SPEC-057
 ```
 
 Os mesmos seis contextos (`ingestao`, `resposta`, `chat`, `gestao`, `contas`, `perfil`) são pastas no domínio e na aplicação, e a árvore de `tests/dominio/` e `tests/aplicacao/` os espelha (SPEC-034, R16). O contexto diz que capacidade do sistema o módulo atende; a camada diz o papel dele. A ordem entre contextos, de cima para baixo (cada um importa só os de baixo): no domínio, `gestao` → `chat | perfil | contas` → `resposta` → `ingestao` → `taxonomia`; na aplicação, `chat` → os demais, independentes entre si.

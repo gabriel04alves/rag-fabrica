@@ -82,13 +82,13 @@ A coluna Natureza separa o ajuste na ferramenta do método de avaliação (roadm
 | 28 | [015](finalizadas/015-sincronizacao-incremental.md) | Sincronização incremental e agendada | F2 | RF03 | B2 | SPEC-005, SPEC-024, SPEC-043 | Complementos | Concluída (2026-10-30) |
 | 29 | [045](finalizadas/045-alinhamento-documentos-rag-agentico.md) | Skill e documentos alinhados ao RAG agêntico como núcleo | Docs | Rastreio CBB → requisito (objetivo 2); toca RF02, RF07, RF09, RF11, RF14, RF16 | — | — | Texto (meados de novembro) | Concluída |
 | 30 | [047](abandonadas/047-explicabilidade-rag-agentico.md) | Explicabilidade do RAG agêntico: absorvida pela 049 (Parte B) em 2026-10-31 | Docs | Objetivos 2 e 4; toca RF06, RF12, RF13, RF14, RF16, RNF09 | A2, B4, B5 | — | Texto (meados de novembro) | Abandonada (absorvida pela 049) |
-| 31 | [048](backlog/048-polimento-antes-do-congelamento.md) | Polimento antes do congelamento: citação dentro de código, linha do tempo e trechos da abstenção | F1 | RF12, RF14, RF16, RNF03 | B4, B5 | `pendência: Contagem de commits e link da linha do tempo` | Avaliação (cerca de 2026-11-08) | Rascunho |
+| 31 | [048](abandonadas/048-polimento-antes-do-congelamento.md) | Polimento antes do congelamento: citação dentro de código, linha do tempo e trechos da abstenção | F1 | RF12, RF14, RF16, RNF03 | B4, B5 | `pendência: Contagem de commits e link da linha do tempo` | Avaliação | Abandonada (o humano não congela as implementações, 2026-11-22) |
 | 32 | [049](finalizadas/049-capacidade-ingestao.md) | Prontidão para o deploy: travas da ingestão, armazenamento, capacidade e explicabilidade (absorveu a 047) | F2 | RNF02, RNF07, RNF09; objetivos 2 e 4; toca RF02, RF03, RF06, RF12, RF13, RF14, RF16 | A2, A4, B2, B4, B5 | SPEC-048 (antecipada pelo humano em 2026-10-31) | Avaliação (cerca de 2026-11-08) | Concluída (2026-11-01) |
-| 33 | [004](backlog/004-golden.md) | Golden: formato, validador, ingestão final dos três projetos e importação do golden do humano | M | RF08 | B5, Avaliação | SPEC-048, SPEC-049, golden escrito pelo humano, `pendência: Golden`, `pendência: RF08` | Avaliação (cerca de 2026-11-08) | Rascunho |
-| 34 | [010](backlog/010-modo-avaliacao.md) | Modo avaliação: rodada congelada e retomável nas quatro configurações (Base, RAG agêntico, agêntico sem A3, Cruzado) | M | RF19, RNF03 | B3, B5, Avaliação | SPEC-004, `pendência: Calibração do limiar sem vazamento`, `pendência: "RAG sem A3" no modo multiagente`, `pendência: Gerador final igual entre as configurações` | Avaliação (cerca de 2026-11-08) | Rascunho |
-| 35 | [031](backlog/031-metricas-recuperacao.md) | Métricas sem juiz: recuperação, abstenção, custo, latência e reprodutibilidade | M | RF19, RF08, RNF03, RNF09 | B3, B4, B5, Avaliação | SPEC-010, `pendência: RF08` | Avaliação (cerca de 2026-11-08) | Rascunho |
-| 36 | [012](backlog/012-metricas-cbb.md) | Métricas descritivas por CBB (recall do HNSW opcional) | M | RF15 (acurácia), RF13, RF16 | A2, B2, B3, B4 | SPEC-010, SPEC-031, `pendência: Passo manual da SPEC-008` | Avaliação (cerca de 2026-11-08) | Rascunho |
-| 37 | [011](backlog/011-metricas-juiz.md) | Métricas com juiz (RAGAS): fidelidade e correção factual | M | RF19, RNF03 | B5, Avaliação | SPEC-010, `pendência: Juiz do RAGAS`, `pendência: Conhecimento geral na avaliação`, `pendência: Diagrama no golden e nas métricas`, `pendência: Nota fixa de ramo em andamento e a fidelidade` | Avaliação (cerca de 2026-11-08) | Rascunho |
+| 33 | [004](abandonadas/004-golden.md) | Golden: formato, validador, ingestão final e importação do golden do humano | M | RF08 | B5, Avaliação | — | Avaliação | Abandonada (absorvida pelas 057 e 058, 2026-11-22) |
+| 34 | [010](abandonadas/010-modo-avaliacao.md) | Modo avaliação: rodada congelada e retomável nas quatro configurações | M | RF19, RNF03 | B3, B5, Avaliação | — | Avaliação | Abandonada (absorvida pelas 057 e 058, 2026-11-22) |
+| 35 | [031](abandonadas/031-metricas-recuperacao.md) | Métricas sem juiz: recuperação, abstenção, custo, latência e reprodutibilidade | M | RF19, RF08, RNF03, RNF09 | B3, B4, B5, Avaliação | — | Avaliação | Abandonada (absorvida pelas 057 e 058, 2026-11-22) |
+| 36 | [012](backlog/012-metricas-cbb.md) | Métricas descritivas por CBB (recall do HNSW opcional) | M | RF15 (acurácia), RF13, RF16 | A2, B2, B3, B4 | SPEC-058, `pendência: Passo manual da SPEC-008`, `pendência: Definição de KM B4` | Avaliação (cerca de 2026-12-05); primeiro corte | Rascunho |
+| 37 | [011](abandonadas/011-metricas-juiz.md) | Métricas com juiz (RAGAS): fidelidade e correção factual | M | RF19, RNF03 | B5, Avaliação | — | Avaliação | Abandonada (absorvida pelas 057 e 058, 2026-11-22) |
 | 38 | [034](finalizadas/034-revisao-arquitetura.md) | Revisão da arquitetura: módulos por responsabilidade, acoplamento e dependências | F2 | RNF01, RNF08 | A4 | SPEC-011 (dispensada: antecipada pelo humano em 2026-11-01, antes da SPEC-004) | Complementos; antecipada pelo humano | Concluída |
 | 39 | [035](backlog/035-api-fastapi.md) | API FastAPI do núcleo e cliente de linha de comando para os alunos | F2 | Bônus; toca RF06, RF11, RF12, RF16, RNF01, RNF04, RNF05, RNF07 | A4, B5 | SPEC-034, `pendência: ADR-0024` | Bônus | Rascunho |
 | 40 | [041](backlog/041-busca-web.md) | Agente de referência externa: busca na internet com fonte marcada (`[web n]`), opt-in e desligada na avaliação | F1 | Bônus; toca RF12, RF18, RF19, RNF04, RNF05 | B5 | SPEC-039, SPEC-035, `pendência: Provedores gratuitos e projetos restritos` | Bônus | Rascunho |
@@ -98,6 +98,8 @@ A coluna Natureza separa o ajuste na ferramenta do método de avaliação (roadm
 | 44 | [054](finalizadas/054-implantacao-fabroku.md) | Implantação no Fabroku: Procfile, variáveis e operação | F2 | RNF07, RNF10, RNF05; toca RF02, RF11 | A4 | SPEC-014, SPEC-049, ADR-0033 (Proposto), `pendência: Configuração do Fabroku pelo admin` (só o passo manual) | Complementos; antecipada pelo humano (2026-11-03) | Concluída |
 | 45 | [055](finalizadas/055-repositorios-indexados-no-projeto.md) | Só repositórios indexados no vínculo do projeto | F2 | RF01; toca RF11 | B2, B3 | — | Complementos; pedida pelo humano (2026-11-04) | Concluída |
 | 46 | [056](finalizadas/056-compartilhamento-conversas.md) | Compartilhamento de conversas por link interno, só leitura, revogável e com continuação | F2 | RF20 (novo); toca RF06, RF11, RF12, RF16, RF18, RNF01, RNF04 | B5 | SPEC-007, SPEC-014, SPEC-022 | Complementos; antecipada pelo humano (2026-11-22) | Concluída (2026-11-22) |
+| 47 | [057](backlog/057-avaliacao-implementada.md) | Avaliação implementada contra saídas falsas: golden, rodada congelada, métricas sem juiz e com juiz, relatório de uso | M | RF08, RF19, RNF03, RNF09; toca RF16, RF17 | A4, B3, B4 (provisório), B5, Avaliação | `pendência: Gerador final igual entre as configurações`, `pendência: Juiz do RAGAS` | Avaliação (cerca de 2026-12-05) | Rascunho |
+| 48 | [058](backlog/058-rodada-e-resultados.md) | Rodada de avaliação e coleta dos resultados: cópia dos dados do teste, ingestão de Painel e Fabroku e relatório | M | RF19, RF08, RNF03, RNF09 | Avaliação | SPEC-057, fechamento do formulário (cerca de 2026-12-01) | Avaliação (cerca de 2026-12-05) | Rascunho |
 
 Marcos:
 
@@ -107,20 +109,17 @@ Marcos:
 | Núcleo | 2026-10-25 | Os requisitos Must no chat, consulta registrada em `consultas` e a entrega com Docker Compose; o golden foi para Avaliação (revisão de 2026-10-20) |
 | Melhoria das respostas | 2026-10-26 | Fechado com as SPEC-038, 032 e 025. A busca híbrida (SPEC-020) não começou e voltou ao Bônus (roadmap de 2026-10-25, segundo) |
 | Lapidação do RAG agêntico | 2026-10-28 | SPEC-042 e 044: o modo agêntico responde sem esbarrar na sobrecarga do provedor e acerta as perguntas que nomeiam um ramo. Depois disso, o índice, o perfil e o mapa de modelos congelam para a avaliação |
-| Avaliação | Cerca de 2026-11-08 (era 2026-11-05; a confirmar com o orientador) | O polimento (SPEC-048), a capacidade de ingestão (049), o golden validado, a tabela de resultados das quatro configurações e uma métrica por CBB |
-| Texto | Meados de novembro | As SPEC-045 (skill) e 047 (explicabilidade do RAG agêntico, desde 2026-10-31 a Parte B da 049) e os Caps. 4 e 5 com os números, entregues ao orientador |
+| Avaliação | Cerca de 2026-12-05 (era 2026-11-08; a confirmar com o orientador) | Dois resultados (roadmap de 2026-11-22, segundo). Naturalístico: o estudo com os membros da Fábrica na versão de teste em 12 projetos, medido pelo questionário e pelos registros de uso. Técnico: o golden de 50 perguntas em Painel e Fabroku, nas quatro configurações (SPEC-057 e 058), com o resultado central do RAG agêntico contra o sem A3 nas perguntas de A3; a SPEC-012 é o primeiro corte |
+| Texto | Depois da avaliação (era meados de novembro; nova data com o orientador) | As SPEC-045 (skill) e 047 (explicabilidade do RAG agêntico, desde 2026-10-31 a Parte B da 049) e os Caps. 4 e 5 com os números, entregues ao orientador |
 | Complementos | Depois da avaliação, salvo antecipação pelo humano | A revisão da arquitetura (SPEC-034), concluída antes da rodada em 2026-11-02, e a implantação no Fabroku (SPEC-054), antecipada em 2026-11-03; o compartilhamento de conversas (SPEC-056), antecipado em 2026-11-22 |
 | Bônus | Sem data | API com a CLI dos alunos (SPEC-035) e busca na web (041), nesta ordem, só com sobra depois do núcleo |
 
-Se atrasar, corte nesta ordem (roadmap de 2026-10-30, segundo; revisto em 2026-11-03):
+Se atrasar, corte nesta ordem (roadmap de 2026-11-22, segundo):
 
-1. O Bônus (SPEC-035 e 041).
-2. O recall do HNSW (critério opcional da SPEC-012).
-3. O RAGAS só na rodada completa, sem as repetições (SPEC-011).
+1. A SPEC-012 (métricas por CBB), por decisão do humano. Sem ela, faltam as contagens do KM B2 e a acurácia da classificação do KM B3; o acerto nas perguntas de autoria já sai da SPEC-057.
+2. O Bônus (SPEC-035 e 041), que não tem data e só entra com sobra.
 
-A revisão da arquitetura (SPEC-034), antes o item 4, saiu da ordem de corte entregue inteira (2026-11-02). A implantação no Fabroku (SPEC-054) não entra no corte: é pequena, e o passo manual pode ficar adiado sem prender a avaliação.
-
-Não se cortam a SPEC-047 (desde 2026-10-31 a Parte B da 049), que é o foco da escrita, nem as SPEC-048, 004, 010, 031, 012 e 011, que fazem a tabela CBB → métrica. Histórico: a não regressão do embedder (SPEC-033) e a comparação entre os modos (SPEC-037) saíram no roadmap de 2026-10-30 (segundo); as SPEC-024, 008, 025, 042 e 044 saíram da ordem de corte entregues inteiras.
+Não se cortam as SPEC-057 e 058: o RAGAS da 057 carrega o resultado central. Histórico: as repetições da rodada, antes o item 3, saíram em 2026-11-22; a SPEC-034 saiu da ordem de corte entregue inteira (2026-11-02); a implantação no Fabroku (SPEC-054) não entrou no corte; a não regressão do embedder (SPEC-033) e a comparação entre os modos (SPEC-037) saíram no roadmap de 2026-10-30 (segundo); as SPEC-024, 008, 025, 042 e 044 saíram da ordem de corte entregues inteiras.
 
 ### Ordem de execução
 
@@ -130,7 +129,7 @@ Decidido pelo humano na revisão da SPEC-029 (2026-10-20). A tabela acima regist
 | --- | --- |
 | Ambiente disponível | Na máquina do trabalho, com mais limite de recursos, entram entregas generalistas que o humano julgar razoáveis |
 | Aplicabilidade | A entrega precisa ser executável e verificável no ambiente da sessão |
-| Avaliação no fim | O fluxo crítico de avaliação (SPEC-004, 010, 031, 011 e 012) exige acompanhamento e fica para o fim |
+| Avaliação no fim | O fluxo crítico de avaliação (SPEC-057, 058 e 012, que absorveram as SPEC-004, 010, 031 e 011 em 2026-11-22) exige acompanhamento e fica para o fim |
 
 A [SPEC-013](finalizadas/013-painel-uso.md) (painel de uso) foi concluída em 2026-10-20. Revisão de 2026-10-20: a ordem recomendada é a [SPEC-009](finalizadas/009-docker-compose.md), que fecha o Núcleo, a [SPEC-030](finalizadas/030-usabilidade-interface.md) (usabilidade) e o fluxo de avaliação, que precisa começar até 2026-10-27. Risco: o marco Avaliação (2026-11-01) só se mantém se as pendências Gerador, Juiz do RAGAS, RF08, Golden e classe A3 fraca fecharem até cerca de 2026-10-25; está em [`pendencias.md`](../memoria/pendencias.md).
 
@@ -207,6 +206,23 @@ Revisão de 2026-11-22, a pedido do humano, para responder ao feedback dos usuá
 
 Ordem recomendada: 056, depois 048, 052 em paralelo, 004, 010, 031 e 012, e 011. Riscos: o marco Avaliação (cerca de 2026-11-08) e o texto de meados de novembro já passaram sem o fluxo crítico começar; a SPEC-056 tem 10 critérios e adia esse fluxo; a tabela nova guarda dados sem prazo de retenção (pendência "Retenção dos dados pessoais").
 
+Revisão de 2026-11-22 (segundo), a pedido do humano, com o golden de 50 perguntas pronto (`docs/eval/golden.jsonl`) e o estudo com os membros da Fábrica em andamento:
+
+| Mudança | Motivo |
+| --- | --- |
+| A avaliação passa a ter dois resultados. O naturalístico é o estudo com os membros da Fábrica na versão de teste em 12 projetos, medido pelo questionário (fora do software) e pelos registros de uso (`consultas` e `feedback`). O técnico é o golden | O estudo já está em andamento, com o formulário enviado nesta semana |
+| As SPEC-004, 010, 031 e 011 foram abandonadas, absorvidas pelas SPEC-057 (implementa tudo contra saídas falsas) e 058 (prepara o ambiente local, roda e coleta) | Pedido do humano: a preparação da avaliação em só duas specs. A 057 fica pronta antes do fechamento do formulário, e a rodada começa por volta de 2026-12-01 |
+| A SPEC-048 foi abandonada | O humano não congela as implementações antes da avaliação. A rodada registra o SHA do commit avaliado, sem tag; as três pendências da 048 seguem abertas |
+| O golden cobre dois projetos, Painel e Fabroku (não mais três): 12 perguntas de A1, 12 de A2, 16 de A3, 5 de A5 e 5 de abstenção. A leitura aceita `diretorio` opcional na autoria e SHA curto por prefixo, e o campo `esperado` prevalece sobre a categoria na pontuação | Decisão do humano, que escreveu o golden |
+| Rodada única, sem repetições, nas quatro configurações. No Cruzado, as perguntas do Painel vão ao escopo do Fabroku e vice-versa. No sem A3, saem o especialista do porquê, a classe A3 e a revalidação; a linha do tempo fica | Decisão do humano. A falta de repetição vira limitação do aceite do RF19 |
+| Recall@k e MRR no nível do ativo, com regra própria para a linha do tempo (presença no contexto fixo) e para a autoria (algum ativo A5 do repositório ou do diretório). Abstenção correta por origem, no Cruzado e no caso `fora_do_indice`, mais latência e tokens | Decisão do humano |
+| O RAGAS mede fidelidade e correção factual, com um juiz fora do mapa de papéis, temperatura 0 e prompt congelado. `[geral]`, mermaid e a nota de ramo saem antes do juiz da fidelidade | Decisão do humano; fecha três pendências |
+| O limiar fica o do perfil atual, sem calibração separada, declarado como limitação | Decisão do humano; fecha a pendência da calibração |
+| Antes de qualquer reingestão, ao fim da semana de teste, o Chroma e o `catalogo.db` são copiados (primeiro critério da SPEC-058) | Permite medir depois a fidelidade sobre as consultas reais |
+| A SPEC-012 é o primeiro corte; o marco Avaliação passa para cerca de 2026-12-05 | Decisão do humano; a rodada leva de 2 a 3 dias nas cotas gratuitas |
+
+Ordem recomendada: 057 (agora, contra saídas falsas), 052 em paralelo em sessões com pouca máquina, 058 a partir do fechamento do formulário (cerca de 2026-12-01) e 012, se sobrar prazo. Riscos: o 401 na ingestão do `Fabroku_BackEnd` bloqueia a 058 se continuar; a rodada leva de 2 a 3 dias nas cotas gratuitas; nenhum deploy no Fabroku durante a semana de teste, para não trocar a versão em uso; o resultado central fica com 14 perguntas de A3 (as duas com `esperado` pontuam pelo aviso ou pelo rótulo); a SPEC-057 tem 12 critérios, acima da regra, por pedido do humano; o texto de meados de novembro já passou e a data nova fica com o orientador.
+
 ### Fora do roadmap
 
 Requisitos vigentes que nenhuma spec cobre, com o motivo. Preenchido pelo `/roadmap`.
@@ -221,6 +237,10 @@ Requisitos vigentes que nenhuma spec cobre, com o motivo. Preenchido pelo `/road
 - **Postgres no lugar do SQLite (roadmap de 2026-11-02):** a arquitetura comporta a troca, porque o acesso passa por portas. Mas nenhum RF ou RNF a pede: são 2 processos e poucas dezenas de usuários, e o SQLite em WAL dá conta. O custo estimado é de 5 a 9 h, sem migrar os dados, que o humano aceita apagar: 23 migrações no outro dialeto, a fila com `FOR UPDATE SKIP LOCKED`, os gatilhos de `perfis`, os testes e um Postgres no CI. Também substitui o ADR-0008 e acrescenta uma dependência e um contêiner. O índice continuaria no Chroma; só o pgvector unificaria, e isso troca o índice avaliado. Trabalho futuro.
 - **Armazenamento de objetos (bucket) para a camada bruta (roadmap de 2026-11-02):** o clone do git precisa de sistema de arquivos (`git log`, `ls-tree`, `cat-file`), então só os JSON e os documentos iriam para o bucket, e o clone continuaria em disco. Os dados já ficam num lugar só, o volume `dados`, e somam cerca de 1 GB nos 46 repositórios. Trabalho futuro, com ADR que altere o 0009 se voltar.
 - **Compartilhamento por e-mail, exportação e link público (roadmap de 2026-11-22):** compartilhar com pessoas escolhidas pelo e-mail mostraria os e-mails dos usuários a quem não é admin e ligaria o pseudônimo a um e-mail (RNF04). Exportar a conversa em Markdown tiraria o conteúdo do controle de acesso; fica como sugestão na SPEC-056. O link público, sem login, exporia repositórios privados e projetos restritos.
+- **Repetições da rodada (roadmap de 2026-11-22, segundo):** a rodada é única, por decisão do humano. A dispersão pedida no aceite do RF19 fica como limitação declarada na SPEC-058.
+- **Calibração do limiar num conjunto separado (roadmap de 2026-11-22, segundo):** vale o limiar do perfil atual, declarado como limitação.
+- **Fidelidade sobre as consultas reais do teste (roadmap de 2026-11-22, segundo):** possível depois, com a cópia do Chroma e do `catalogo.db` feita na SPEC-058; sem spec.
+- **Correções da SPEC-048 (citação dentro de código, texto da linha do tempo e trechos da abstenção):** abandonada em 2026-11-22; as pendências seguem abertas como limitação ou trabalho futuro.
 - **O modo simples na rodada:** desde o roadmap de 2026-10-30 (segundo), não entra em nenhuma configuração; fica no código como queda do modo agêntico.
 
 ## Abertura pontual de 2026-10-30 — SPEC-050

@@ -4,6 +4,8 @@
 
 ## Agora
 
+- **Roadmap revisto (2026-11-22, segundo), branch `docs/roadmap-2026-11-22`:** o golden de 50 perguntas do humano (Painel e Fabroku) entrou em `docs/eval/golden.jsonl`. As SPEC-004, 010, 031 e 011 foram absorvidas pelas SPEC-057 (implementa a avaliação contra saídas falsas) e 058 (cópia dos dados do teste, ingestão, rodada e resultados). A SPEC-048 foi abandonada, porque o humano não congela as implementações. A SPEC-012 é o primeiro corte. A avaliação tem dois resultados, o naturalístico e o técnico, e o marco passou para cerca de 2026-12-05. **Próximo passo:** `/pr` do roadmap, `/merge` e `/plano 057`.
+
 - **SPEC-056 concluída (2026-11-22):** spec em `finalizadas/`, PR #64 pronto para revisão. RF20 (Could) e ADR-0034 Proposto: compartilhamento por link interno, só leitura e revogável, com continuação, e, a pedido do humano, os três pontos na barra lateral com compartilhar e exportar a conversa em `.json`. Verificada em `e625c61` (onze critérios; código idêntico ao de `e1c4937`) e revisada em `a5d7363`, sem ajuste. Abertas, em `pendencias.md`: o aceite do ADR-0034. **Próximo passo:** revisão no GitHub e `/merge`; depois, o fluxo de avaliação (SPEC-048, 004, 010).
 
 - **SPEC-056, tarefa 12 concluída (2026-11-22):** o aceite da exportação em JSON entrou no RF20 (`funcionais.md` e referência da skill), decisão da revisão acadêmica. Todas as tarefas feitas. **Próximo passo:** `/verificar` e `/revisar` de novo.
@@ -248,7 +250,7 @@
 
 ## Próximo passo
 
-`/plano 056` (compartilhamento de conversas, antecipado pelo humano no roadmap de 2026-11-22); depois `/plano 048`, a 052 em paralelo e o golden (SPEC-004); a tag do commit avaliado pela rodada quantitativa vem depois do merge da 048. Antes da primeira entrevista: validar o termo com o orientador, decidir o sal do pseudônimo no Fabroku e escrever o roteiro. Seguem com o humano: o aceite dos ADR-0032 e 0033, os provedores para projeto restrito, a revogação do primeiro token do GitHub colado no chat e o 401 na ingestão do `Fabroku_BackEnd`.
+`/plano 057` (avaliação implementada contra saídas falsas; roadmap de 2026-11-22, segundo), começando pelas duas decisões que ela pede ao humano: o gerador da Base e o modelo do juiz do RAGAS. A 052 segue em paralelo. A SPEC-058 começa com o fechamento do formulário do estudo (cerca de 2026-12-01): primeiro a cópia do Chroma e do `catalogo.db` do Fabroku, antes de qualquer reingestão. Nenhum deploy no Fabroku durante a semana de teste. Seguem com o humano: o aceite dos ADR-0032, 0033 e 0034, os provedores para projeto restrito, a revogação do primeiro token do GitHub colado no chat e o 401 na ingestão do `Fabroku_BackEnd`, que bloqueia a 058 se continuar.
 
 ## Prazos conhecidos
 
@@ -256,8 +258,9 @@
 - 2026-10-25: data-limite para o núcleo fechar (fechado em 2026-10-20, `v0.2.0`). A busca híbrida passou para o marco Melhoria das respostas (roadmap de 2026-10-22).
 - 2026-10-26: marco Melhoria das respostas (entregas F1 antes do congelamento do índice).
 - 2026-10-28: marco Lapidação do RAG agêntico (SPEC-042 e 044; depois disso, índice, perfil e modelos congelam).
-- Cerca de 2026-11-08 (era 2026-11-05, a confirmar com o orientador): marco Avaliação (tabela de resultados das quatro configurações e uma métrica por CBB; roadmap de 2026-10-30, segundo).
-- Meados de novembro de 2026: texto final com o orientador.
+- Cerca de 2026-12-01: fechamento do formulário do estudo com os membros da Fábrica; início da SPEC-058 (roadmap de 2026-11-22, segundo).
+- Cerca de 2026-12-05 (era 2026-11-08, a confirmar com o orientador): marco Avaliação, com o resultado naturalístico (questionário e registros de uso) e o técnico (golden de 50 perguntas em Painel e Fabroku, quatro configurações, rodada única).
+- Texto final com o orientador: era meados de novembro; a nova data fica com o orientador.
 
 ## Histórico
 
@@ -393,3 +396,4 @@
 | 2026-11-04 | Tag `v0.6.0` na `main` (PR #59): release da `dev` com a SPEC-054; primeira versão no Fabroku e versão das entrevistas qualitativas |
 | 2026-11-22 | Roadmap revisto: SPEC-056 (compartilhamento de conversas por link interno, só leitura, revogável e com continuação), antecipada antes do fluxo de avaliação |
 | 2026-11-22 | SPEC-056 concluída (PR #64): conversa compartilhada por link interno e exportação em JSON; RF20 e ADR-0034 (Proposto) |
+| 2026-11-22 | Roadmap revisto (segundo): golden de 50 perguntas em Painel e Fabroku; SPEC-057 e 058 absorvem as SPEC-004, 010, 031 e 011; SPEC-048 abandonada; avaliação com resultado naturalístico e técnico; marco Avaliação em cerca de 2026-12-05 |
