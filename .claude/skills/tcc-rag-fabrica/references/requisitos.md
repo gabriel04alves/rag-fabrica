@@ -40,7 +40,7 @@ Desde 31/10/2026, `docs/requisitos/funcionais.md` traz a coluna "CBB (KM)" igual
 | RF17 | O usuário avalia cada resposta | Should | B4 vigente; pelo guia, B5 (votos) e insumo para B6 | C4 | Feito (SPEC-018) |
 | RF18 | Segredos são filtrados na ingestão e mascarados antes de gravar | Must | A4 | Suporte | Feito (SPEC-003, 014) |
 | RF19 | A avaliação roda com índice conferido e perfil fixado | Must | Avaliação | Avaliação | Não iniciado (SPEC-010) |
-| RF20 | O usuário compartilha uma conversa por link interno, só leitura e revogável, e quem recebe pode continuá-la | Could | B5 | — (posterior à KAM) | Em andamento (SPEC-056) |
+| RF20 | O usuário compartilha uma conversa por link interno, só leitura e revogável, e quem recebe pode continuá-la; o dono também a exporta em JSON | Could | B5 | — (posterior à KAM) | Em andamento (SPEC-056) |
 
 ## Detalhe
 
@@ -174,7 +174,7 @@ Desde 31/10/2026, `docs/requisitos/funcionais.md` traz a coluna "CBB (KM)" igual
 
 ### RF20 — Conversa compartilhada
 
-- **Como:** link interno, só leitura, revogável, com a conversa como estava no compartilhamento; quem recebe precisa de login e de permissão no projeto, e pode continuar numa conversa própria (SPEC-056, ADR-0034 Proposto). Pedido dos usuários.
+- **Como:** link interno, só leitura, revogável, com a conversa como estava no compartilhamento; quem recebe precisa de login e de permissão no projeto, e pode continuar numa conversa própria (SPEC-056, ADR-0034 Proposto). O dono também exporta a conversa em `.json`, sem o pseudônimo nem os votos. Pedido dos usuários.
 - **Aceite:** quem tem permissão abre o link e continua a conversa; depois da revogação, o link não mostra conteúdo.
 - **Para a avaliação:** nenhuma métrica; entra no texto como mecanismo que instrumenta o KM B5.
 

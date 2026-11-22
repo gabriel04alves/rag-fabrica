@@ -17,7 +17,8 @@ Responde ao feedback dos usuários, que pediram um jeito de compartilhar convers
 ## Fora do escopo
 
 - Compartilhar com pessoas escolhidas pelo e-mail ou ter uma lista "Compartilhadas comigo" (opção B do roadmap de 2026-11-22). Mostraria os e-mails dos usuários a quem não é admin e ligaria o pseudônimo a um e-mail (RNF04).
-- Exportar a conversa em Markdown ou PDF (opção C). Fica como sugestão; a SPEC-051 já copia uma resposta de cada vez.
+- Exportar a conversa em Markdown ou PDF (opção C). Fica como sugestão; a SPEC-051 já copia uma resposta de cada vez. A exportação em JSON entrou depois, a pedido do humano (tarefa 11).
+- Importar uma conversa exportada.
 - Link público, sem login. O app tem repositórios privados e projetos restritos.
 - Expiração automática do link. Depende da pendência "Retenção dos dados pessoais".
 - Contar compartilhamentos e aberturas no painel de uso. Fica como sugestão: seria insumo para o KM B6.
@@ -35,6 +36,7 @@ Responde ao feedback dos usuários, que pediram um jeito de compartilhar convers
 - [ ] O dono revoga o link, e a abertura seguinte já falha (teste).
 - [ ] "Continuar numa conversa minha" cria, para quem recebeu, uma conversa nova com o projeto e os repositórios que seguem no projeto e no índice, e com o histórico copiado até a fotografia. As respostas copiadas não levam a consulta de origem, então não têm voto nem depurador. A pergunta seguinte usa esse histórico, como no aceite do RF06 ("e no frontend?") (teste e passo manual).
 - [ ] Nada liga quem recebe a quem compartilhou. A tabela nova não guarda e-mail nem quem recebeu, e a vista não mostra quem compartilhou. O token é aleatório, não sai de ids e é guardado só como hash. Abrir o link e continuar não gravam em `consultas`. As perguntas feitas na conversa continuada vão para `consultas` com o pseudônimo de quem pergunta (RNF04, RF16; teste).
+- [ ] Os três pontos ao lado de cada conversa na barra lateral abrem "Opções da conversa", com compartilhar e "Exportar .json". O JSON traz o título, o projeto, os repositórios, as mensagens com data e as fontes com link clicável e autoria pelo handle. Não traz o id pseudônimo, o `consulta_id` nem os votos (RF12, RF13, RNF04; teste e passo manual no navegador).
 - [ ] O RF20 está em `docs/requisitos/funcionais.md` e o ADR-0034 está em `docs/adr/` como Proposto. `docs/arquitetura/dados.md`, `docs/arquitetura/visao-geral.md` e `docs/memoria/glossario.md` registram a tabela nova e o termo "conversa compartilhada".
 - [ ] `uv run lint-imports` e `uv run pytest tests/arquitetura -v` passam (RNF01).
 - [ ] Testes passam.
@@ -73,7 +75,8 @@ Responde ao feedback dos usuários, que pediram um jeito de compartilhar convers
 ### Interface (RF12, RF07, RNF01)
 
 - `app/components/mensagens.py`: o corpo da mensagem (texto com mermaid, abstenção, fontes recolhidas) sai do `chat.py` para ser usado pelo chat e pela vista. O chat continua igual.
-- `chat.py`: no cabeçalho da conversa, um `st.popover("Compartilhar")` com a explicação e "Gerar link", que mostra o link num `st.code` (com botão de copiar) e o aviso de que ele não volta a aparecer. Com link ativo, mostra a data, "Gerar link novo" e "Revogar".
+- `chat.py`: no cabeçalho da conversa, um `st.popover("Compartilhar")` com a explicação e "Gerar link", que mostra o link num `st.code` (com botão de copiar) e o aviso de que ele não volta a aparecer. Com link ativo, mostra a data, "Gerar link novo" e "Revogar". *Substituído pelas tarefas 10 e 11: os três pontos na barra lateral.*
+- Tarefa 11 (exportação em JSON, pedido do humano em 2026-11-22): `app/menu_conversa.py` (os três pontos e o `st.dialog` "Opções da conversa"), `app/compartilhar.py` (a seção do link) e `app/exportar.py` (o `st.download_button`). O JSON é montado só no clique (`data` como função), a partir de `abrir_conversa`, que já confere o dono no núcleo; sem caso de uso novo. A serialização fica em `formatters/conversas.py` (`conversa_em_json`, `nome_do_arquivo`), sem Streamlit. Formato `rag-fabrica/conversa`, versão 1. O link do documento enviado ganha a origem de `st.context.url`, como o link compartilhado.
 - `app_pages/compartilhada.py`: página fora do menu, com `url_path="compartilhada"` em `main.py`, como a do documento. Lê `t`, chama `AbrirCompartilhada`, mostra a conversa sem votos nem depurador e o botão "Continuar numa conversa minha", que põe o id em `st.session_state.conversa_id` e vai para o chat.
 - `sessao._tela_entrar`: com `t` na URL, um aviso para abrir o link de novo depois de entrar.
 
@@ -115,6 +118,8 @@ Nenhum contrato novo. Os atuais conferem que o núcleo não importa Streamlit ne
 - [x] 7. Popover "Compartilhar" no chat, com o link de `st.context.url`. Teste `AppTest`.
 - [x] 8. Página `compartilhada.py`, rota em `main.py`, "Continuar numa conversa minha" e o aviso na tela de entrada. Testes `AppTest`: vista, mensagens de recusa, continuação.
 - [x] 9. `dados.md`, `visao-geral.md`, glossário e `aprendizados.md` (o `st.login` volta à raiz).
+- [x] 10. Ajuste estético, a pedido do humano: o compartilhamento sai do cabeçalho da conversa e vai para os três pontos ao lado de cada conversa na barra lateral, que abrem um diálogo. Testes `AppTest` e conferência no navegador.
+- [x] 11. Exportar a conversa em `.json` pelos três pontos, a pedido do humano (fora do escopo original). `menu_conversa.py`, `exportar.py`, `conversa_em_json` e `nome_do_arquivo`. Testes do formato e `AppTest` do botão; RF20, `visao-geral.md` e os READMEs.
 
 ## Verificação
 
@@ -131,4 +136,6 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - **Base da URL do link:** decidida no `/plano`: `st.context.url`, sem configuração nova (ver "Decisões do plano").
 - **Login e link (`/plano`, 2026-11-22):** conferido no código do Streamlit 1.66 que o callback do login redireciona para a raiz. O critério 2 passou a dizer que quem não estava logado recebe o aviso para abrir o link de novo, e isso entrou no "Fora do escopo".
 - **`/implementar` (2026-11-22), ajustes dentro do plano:** `_projeto` de `aplicacao/chat/conversas.py` virou `projeto_por_id`, público, porque o novo módulo o usa e a guarda de arquitetura recusa importar nome privado (N4: o módulo foi dividido). O teste do chat que conferia "nenhum popover" passou a filtrar pelo rótulo "Comentar", já que a conversa agora tem o popover "Compartilhar". O `_servicos` de `tests/app/test_chat.py` repassa argumentos extras ao `servicos_falsos`. O botão de compartilhar ficou em `app/compartilhar.py`, ao lado de `copiar.py`, em vez de dentro do `chat.py`, que caiu de 325 para 284 linhas.
+- **Três pontos na barra lateral (2026-11-22, tarefa 10, pedido do humano):** o `st.popover` do cabeçalho virou um botão `:material/more_vert:` ao lado de cada conversa, que abre o `st.dialog` "Compartilhar conversa". Diálogo, e não popover, porque o popover sempre mostra a seta (⋮⌄) e o conteúdo rodaria para cada conversa a cada rerun. O diálogo fica aberto pelo `session_state` e fecha no `on_dismiss`. Os avisos (revogado, erro) ficam dentro do diálogo: um `st.toast` no callback de um botão do diálogo, que reroda só o fragmento, deixou a página em branco. A linha é um `st.container(horizontal=True, wrap=False)`, porque o `st.columns` tem largura mínima de 128px e não cabe na barra. O ícone vai no rótulo do botão, que a guarda de rótulos não deixa vazio.
+- **Exportação em JSON (2026-11-22, tarefa 11, pedido do humano):** saiu do "Fora do escopo", que só citava Markdown e PDF. Entrou no RF20 como parte do compartilhamento (KM B5) em vez de virar RF próprio; se o humano preferir um RF21, é só separar. Ficam de fora do arquivo o pseudônimo, o `consulta_id` e os votos, e o depurador do modo desenvolvedor, como na vista compartilhada.
 - **Pendências que a entrega toca, sem travar:** "Retenção dos dados pessoais" (a tabela nova também guarda dados) e "Bolsistas e repositórios privados no endereço público".
