@@ -4,6 +4,8 @@
 
 ## Agora
 
+- **SPEC-056 concluída (2026-11-22):** spec em `finalizadas/`, PR #64 pronto para revisão. RF20 (Could) e ADR-0034 Proposto: compartilhamento por link interno, só leitura e revogável, com continuação, e, a pedido do humano, os três pontos na barra lateral com compartilhar e exportar a conversa em `.json`. Verificada em `e625c61` (onze critérios; código idêntico ao de `e1c4937`) e revisada em `a5d7363`, sem ajuste. Abertas, em `pendencias.md`: o aceite do ADR-0034. **Próximo passo:** revisão no GitHub e `/merge`; depois, o fluxo de avaliação (SPEC-048, 004, 010).
+
 - **SPEC-056, tarefa 12 concluída (2026-11-22):** o aceite da exportação em JSON entrou no RF20 (`funcionais.md` e referência da skill), decisão da revisão acadêmica. Todas as tarefas feitas. **Próximo passo:** `/verificar` e `/revisar` de novo.
 
 - **SPEC-056, tarefa 11 (2026-11-22), pedido do humano:** os três pontos de cada conversa abrem "Opções da conversa", com compartilhar e "Exportar .json" (`app/menu_conversa.py`, `app/exportar.py`, `conversa_em_json` em `formatters/conversas.py`). O JSON leva as mensagens e as fontes clicáveis, sem o pseudônimo, o `consulta_id` nem os votos. A exportação entrou no RF20, não num RF próprio. Suíte verde; 16 contratos. Falta baixar o arquivo no navegador (passo manual). **Próximo passo:** `/verificar`.
@@ -390,3 +392,4 @@
 | 2026-11-04 | SPEC-054 concluída: `Procfile`, guia de operação do Fabroku, CPU do worker no painel e horários no fuso de São Paulo (PR #58) |
 | 2026-11-04 | Tag `v0.6.0` na `main` (PR #59): release da `dev` com a SPEC-054; primeira versão no Fabroku e versão das entrevistas qualitativas |
 | 2026-11-22 | Roadmap revisto: SPEC-056 (compartilhamento de conversas por link interno, só leitura, revogável e com continuação), antecipada antes do fluxo de avaliação |
+| 2026-11-22 | SPEC-056 concluída (PR #64): conversa compartilhada por link interno e exportação em JSON; RF20 e ADR-0034 (Proposto) |
