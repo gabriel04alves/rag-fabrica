@@ -18,7 +18,8 @@ O banco operacional em SQLite, modo WAL (ADR-0008): projetos, repositórios, usu
 | `conversas.py` | Conversas e mensagens. |
 | `feedback.py` | Votos e comentários das consultas. |
 | `documentos.py` | Documentos, versões e vínculos. |
+| `compartilhamentos.py` | Links de conversa, guardados pelo hash do token (RF20). |
 
-A API de `rag_fabrica.adaptadores.sqlite` reexporta as oito classes anteriores.
+A API de `rag_fabrica.adaptadores.sqlite` reexporta as nove classes anteriores.
 Cada agregado do catálogo usa o mesmo `Banco`; `registrar_consulta` prepara
 ativos e fontes e insere consulta e etapas na mesma transação.

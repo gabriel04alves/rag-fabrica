@@ -69,10 +69,11 @@ class ConversasSqlite(Banco):
                 ],
             )
 
-    def mensagens(self, conversa_id: int) -> list[Mensagem]:
+    def mensagens(self, conversa_id: int, ate: int | None = None) -> list[Mensagem]:
         with closing(self.conectar()) as conexao:
             linhas = conexao.execute(
-                "SELECT * FROM mensagens WHERE conversa_id = ? ORDER BY id", (conversa_id,)
+                "SELECT * FROM mensagens WHERE conversa_id = ? AND (? IS NULL OR id <= ?) ORDER BY id",
+                (conversa_id, ate, ate),
             ).fetchall()
         return [
             Mensagem(
@@ -83,3 +84,10 @@ class ConversasSqlite(Banco):
             )
             for linha in linhas
         ]
+
+    def ultima_mensagem(self, conversa_id: int) -> int | None:
+        with closing(self.conectar()) as conexao:
+            linha = conexao.execute(
+                "SELECT MAX(id) AS ultima FROM mensagens WHERE conversa_id = ?", (conversa_id,)
+            ).fetchone()
+        return linha["ultima"]
