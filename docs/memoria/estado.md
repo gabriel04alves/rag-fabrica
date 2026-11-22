@@ -4,6 +4,8 @@
 
 ## Agora
 
+- **SPEC-056, tarefas concluídas (2026-11-22), PR #64 em rascunho:** RF20 (Could) e ADR-0034 Proposto; domínio, porta e migração `024_compartilhamentos.sql` (só o hash do token, um link ativo por conversa); casos de uso de compartilhar, revogar, estado, abrir e continuar em `aplicacao/chat/compartilhamento.py`; botão "Compartilhar" no chat (`app/compartilhar.py`), página `compartilhada` fora do menu e aviso na tela de entrada; corpo da mensagem em `components/mensagens.py`. Suíte: 1581 passed; 16 contratos. Falta o passo manual no navegador (critérios 2 e 6). **Próximo passo:** `/verificar`.
+
 - **SPEC-056 aprovada (2026-11-22):** branch `feat/056-compartilhamento-conversas`, spec em `ativas/`, PR em rascunho. Plano: link interno com token aleatório guardado só como hash (aparece uma vez), no máximo um link ativo por conversa, fotografia pelo id da última mensagem, base da URL por `st.context.url`, vista só leitura na página `compartilhada` e "Continuar numa conversa minha" sem a consulta de origem. O `st.login` volta à raiz do app (conferido no Streamlit 1.66): quem não estava logado recebe o aviso para abrir o link de novo. RF20 com prioridade Could (decisão do humano); ADR-0034 Proposto na tarefa 1. **Próximo passo:** `/implementar`.
 
 - **SPEC-055 concluída (2026-11-04):** spec em `finalizadas/`, PR #61 pronto para revisão. Admin › Projetos lista só os repositórios indexados, com o vinculado sem índice mantido no campo. Verificada em `99465a8` (oito critérios) e revisada em `9102130`, sem ajuste; o RF11 no núcleo foi aceito e o nome da página no `README.md` virou pendência. **Próximo passo:** revisão no GitHub e `/merge`.
