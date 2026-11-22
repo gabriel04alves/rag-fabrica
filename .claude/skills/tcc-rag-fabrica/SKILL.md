@@ -87,7 +87,7 @@ Gabriel tem pouco tempo diário e prazo curto. Comunique de forma direta, com ta
 | A diferença entre a KAM e o KM, por que o TCC trocou, a tabela lado a lado dos códigos, a armadilha dos códigos iguais e o reflexo da troca no repositório, na avaliação e no texto | `references/kam-e-km.md` |
 | Problema, pergunta de pesquisa, objetivos, DSR, fundamentação, memória organizacional, taxonomia A1–A5, levantamento dos repositórios | `references/contexto-academico.md` |
 | Os porquês da stack e da arquitetura, o fluxo agêntico, a ingestão em camadas, o índice | `references/arquitetura.md` (detalhes em `docs/arquitetura/`) |
-| RF01–RF19 e RNF01–RNF10 com o CBB do KM, o status e o critério de aceite | `references/requisitos.md` (vigentes em `docs/requisitos/`) |
+| RF01–RF20 e RNF01–RNF10 com o CBB do KM, o status e o critério de aceite | `references/requisitos.md` (vigentes em `docs/requisitos/`) |
 | Configurações, métricas, golden, juiz e reprodutibilidade | `references/avaliacao.md` (detalhes nas SPEC-004, 010, 031, 011 e 012) |
 | Decisões fechadas, propostas e pendentes; fora do escopo; trabalhos futuros; cronograma e ordem de corte | `references/decisoes.md` (vivos em `docs/memoria/pendencias.md` e `docs/specs/README.md`) |
 | Escrita no Overleaf: abntex2, citações, chaves bibtex, como escrever o KM e o artefato | `references/escrita.md` |
