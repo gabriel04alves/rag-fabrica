@@ -1,7 +1,9 @@
-"""Conversas: o filtro por título e projeto, sem acento e sem caixa, e a faixa de data da barra lateral (SPEC-030)."""
+"""Conversas: o filtro por título e projeto, sem acento e sem caixa, a faixa de data da barra lateral (SPEC-030)
+e o endereço do link compartilhado (RF20)."""
 
 import unicodedata
 from datetime import datetime
+from urllib.parse import urlsplit
 
 from rag_fabrica.dominio import Conversa
 
@@ -20,6 +22,16 @@ def faixa_de_data(quando: datetime, agora: datetime) -> str:
     if dias == 1:
         return "Ontem"
     return "Últimos 7 dias" if dias <= 7 else "Mais antigas"
+
+
+ROTA_COMPARTILHADA = "compartilhada"  # a página fora do menu que abre o link (RF20)
+
+
+def link_da_conversa(url: str | None, token: str) -> str:
+    """O link da conversa compartilhada na origem da URL que o navegador vê; sem ela, o caminho."""
+    partes = urlsplit(url or "")
+    origem = f"{partes.scheme}://{partes.netloc}" if partes.scheme and partes.netloc else ""
+    return f"{origem}/{ROTA_COMPARTILHADA}?t={token}"
 
 
 def _sem_acento(texto: str) -> str:

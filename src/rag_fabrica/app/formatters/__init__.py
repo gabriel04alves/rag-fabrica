@@ -48,11 +48,14 @@ from rag_fabrica.app.formatters.provedores import (
     tabela_provedores,
 )
 from rag_fabrica.app.formatters.conversas import (
+    ROTA_COMPARTILHADA,
     faixa_de_data,
     filtrar_conversas,
+    link_da_conversa,
 )
 
 __all__ = [
+    "ROTA_COMPARTILHADA",
     "ajuda_da_cpu",
     "cpu_do_worker",
     "dica_de_threads",
@@ -71,6 +74,7 @@ __all__ = [
     "duracao",
     "faixa_de_data",
     "filtrar_conversas",
+    "link_da_conversa",
     "resumo_do_erro",
     "rotulo_classe",
     "series_do_painel",

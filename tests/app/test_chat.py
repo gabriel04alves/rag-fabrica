@@ -29,6 +29,7 @@ def _servicos(
     gerador=None,
     papel: Papel = Papel.ADMIN,
     restritos: bool = False,
+    **extras,
 ) -> composicao.ServicosApp:
     embedder, indice, catalogo = fakes.EmbedderFalso(), fakes.IndiceFalso(), fakes.CatalogoFalso()
     if ingerido:
@@ -49,7 +50,8 @@ def _servicos(
         catalogo.definir_acesso(vazio.id, Visibilidade.RESTRITO, [composicao.ID_LOCAL])
         catalogo.definir_acesso(sigilo.id, Visibilidade.RESTRITO, ["outra@ifc.edu.br"])
     return servicos_falsos(
-        resposta=resposta, embedder=embedder, indice=indice, catalogo=catalogo, gerador=gerador, papel=papel
+        resposta=resposta, embedder=embedder, indice=indice, catalogo=catalogo, gerador=gerador, papel=papel,
+        **extras,
     )
 
 
@@ -265,7 +267,7 @@ def test_resposta_tem_feedback_e_o_voto_fica_ligado_a_consulta(app):
     assert not at.exception
     [feedback] = at.feedback
     assert feedback.value is None
-    assert not at.get("popover")  # o comentário só aparece depois do voto
+    assert all(p.proto.popover.label != "Comentar" for p in at.get("popover"))  # o comentário só aparece depois do voto
     feedback.set_value(1).run()
     assert not at.exception
     votos = _feedbacks(servicos).por_consulta

@@ -1,10 +1,10 @@
-"""Chat com conversas salvas e escopo fixo por conversa (RF06, RF12, RF14, RF17, B3)."""
+"""Chat com conversas salvas e escopo fixo por conversa (RF06, RF12, RF14, RF17, RF20, B3)."""
 
 from datetime import datetime
 
 import streamlit as st
 
-from rag_fabrica.app import depurador, sessao
+from rag_fabrica.app import compartilhar, depurador, sessao
 from rag_fabrica.app.copiar import copiar_resposta
 from rag_fabrica.app.components import (
     ESCOLHA,
@@ -202,11 +202,13 @@ principal = st.container()
 if conversa is not None:
     with principal:
         st.title(conversa.titulo)
-        # O escopo é fixo: para trocar, abre-se outra conversa (B3).
-        st.caption(
-            f":material/folder: {conversa.projeto} · "
-            + ", ".join(r.nome_completo for r in conversa.repositorios)
-        )
+        with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
+            # O escopo é fixo: para trocar, abre-se outra conversa (B3).
+            st.caption(
+                f":material/folder: {conversa.projeto} · "
+                + ", ".join(r.nome_completo for r in conversa.repositorios)
+            )
+            compartilhar.painel(casos, usuario, conversa)  # link só leitura e revogável (RF20)
         votos = casos.feedback_da_conversa(usuario, conversa.id)
         for posicao, mensagem in enumerate(mensagens):
             consulta_id = mensagem.resposta.consulta_id if mensagem.resposta else None
