@@ -80,7 +80,49 @@ Responde ao feedback dos usuários, que pediram um jeito de compartilhar convers
 - `app_pages/compartilhada.py`: página fora do menu, com `url_path="compartilhada"` em `main.py`, como a do documento. Lê `t`, chama `AbrirCompartilhada`, mostra a conversa sem votos nem depurador e o botão "Continuar numa conversa minha", que põe o id em `st.session_state.conversa_id` e vai para o chat.
 - `sessao._tela_entrar`: com `t` na URL, um aviso para abrir o link de novo depois de entrar.
 
-### Verificação
+### Verificação de cada critério
+
+| Critério | Como |
+| --- | --- |
+| 1, 4, 5, 7 | Testes dos casos de uso com os falsos (`tests/aplicacao/`) e do adaptador com SQLite em arquivo temporário (`tests/adaptadores/`) |
+| 2, 3 | Teste do caso de uso (fotografia) e `AppTest` da página com `at.query_params["t"]`; passo manual no navegador no `/verificar` |
+| 6 | Teste do caso de uso: a pergunta seguinte na conversa continuada passa o histórico copiado ao `responder` falso; passo manual |
+| 8 | Conferência dos documentos no `/verificar` |
+| 9, 10 | `uv run lint-imports`, `uv run pytest tests/arquitetura -v` e `uv run pytest` |
+
+### RF, CBB e métrica
+
+- O RF20 (novo) é o requisito; instrumenta o KM B5 (Compartilhamento). Toca o RF06 (histórico), o RF11 (permissão no núcleo), o RF12 (citações na vista), o RF16 e o RNF04 (pseudônimo, nada que ligue as pessoas) e o RF18 (o histórico já está mascarado).
+- Sem métrica da avaliação: a rodada não exercita a interface, e o `responder` não muda (RF19). No texto, entra como descrição do mecanismo.
+
+### Contratos do import-linter
+
+Nenhum contrato novo. Os atuais conferem que o núcleo não importa Streamlit nem SQLite e que a interface só chama casos de uso; `secrets` e `hashlib` são da biblioteca padrão. Sem dependência nova.
+
+### Riscos
+
+- O login perde o link: mitigado pelo aviso; quem já está logado (cookie de 30 dias) abre direto.
+- O link que aparece uma vez pode se perder: o dono gera outro, o que também revoga o anterior.
+- `chat.py` tem 325 linhas, perto do teto de 400 da catraca: a extração para `components/mensagens.py` vem antes do popover.
+- A tabela nova não tem prazo de retenção (pendência "Retenção dos dados pessoais"); guarda só o hash, a conversa e datas.
+- Projetos restritos e bolsistas no endereço público seguem travados pela pendência "Bolsistas e repositórios privados no endereço público"; a entrega respeita a regra, não a destrava.
+
+## Tarefas
+
+- [x] 1. RF20 em `docs/requisitos/funcionais.md` (resumo e detalhe, prioridade Could, decidida pelo humano no `/plano`) e na referência de requisitos da skill; ADR-0034 Proposto, no índice de `docs/adr/README.md`, e a linha do aceite em `pendencias.md`.
+- [x] 2. Domínio e portas: `Compartilhamento`, `ConversaCompartilhada`, as exceções, a porta `Compartilhamentos`, `ultima_mensagem` e o `ate` em `Conversas`; falsos em `tests/fakes.py`. Testes do domínio.
+- [x] 3. Migração `024_compartilhamentos.sql`, `CompartilhamentosSqlite` e os acréscimos em `ConversasSqlite`. Testes do adaptador, com o índice único parcial e a cascata.
+- [x] 4. Casos de uso em `aplicacao/chat/compartilhamento.py` e o escopo vigente extraído do `Perguntar`. Testes: dono, permissão, projeto removido, token inválido e revogado, fotografia, continuação com o histórico na pergunta seguinte, nada em `consultas`.
+- [x] 5. Composição: os casos de uso em `ServicosApp`. Teste da composição.
+- [x] 6. Extrair o corpo da mensagem do `chat.py` para `app/components/mensagens.py`, sem mudar o chat. Os testes do chat seguem passando.
+- [x] 7. Popover "Compartilhar" no chat, com o link de `st.context.url`. Teste `AppTest`.
+- [x] 8. Página `compartilhada.py`, rota em `main.py`, "Continuar numa conversa minha" e o aviso na tela de entrada. Testes `AppTest`: vista, mensagens de recusa, continuação.
+- [x] 9. `dados.md`, `visao-geral.md`, glossário e `aprendizados.md` (o `st.login` volta à raiz).
+- [x] 10. Ajuste estético, a pedido do humano: o compartilhamento sai do cabeçalho da conversa e vai para os três pontos ao lado de cada conversa na barra lateral, que abrem um diálogo. Testes `AppTest` e conferência no navegador.
+- [x] 11. Exportar a conversa em `.json` pelos três pontos, a pedido do humano (fora do escopo original). `menu_conversa.py`, `exportar.py`, `conversa_em_json` e `nome_do_arquivo`. Testes do formato e `AppTest` do botão; RF20, `visao-geral.md` e os READMEs.
+- [ ] 12. Acrescentar ao RF20 o critério de aceite da exportação em JSON (só o dono exporta; o arquivo leva as mensagens e as fontes clicáveis, sem o pseudônimo, o `consulta_id` nem os votos), em `docs/requisitos/funcionais.md` e em `references/requisitos.md` da skill. Decisão da revisão acadêmica.
+
+## Verificação
 
 **Data:** 2026-11-22. **Commit verificado:** `e1c4937`. Ressalva: o arquivo não rastreado `.claude/commands/gerar-relatorio.md`, anterior à entrega e alheio a ela, estava na árvore; o humano autorizou verificar assim.
 
@@ -108,9 +150,24 @@ $ uv run pytest tests/arquitetura -q
 15 passed in 1.62s
 ```
 
+
 ## Revisão acadêmica
 
-Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, pontos ponderados com o humano e a decisão de cada um, e o que a entrega rende para o texto.
+**Data:** 2026-11-22. **Commit revisado:** `c24ee8e`.
+
+**CBBs e objetivo:** instrumenta o KM B5 (Compartilhamento), pelo RF20; toca o KM B3 na permissão por projeto (ADR-0016). Serve à instanciação do artefato, na etapa de demonstração da DSR. Não muda o `responder`, o índice, a taxonomia nem a avaliação (RF19).
+
+**Passaram sem ressalva:** rastreio do compartilhamento ao RF20 e ao KM B5; RAG agêntico (nada tocado); taxonomia e A3; avaliação com o mesmo `responder`; reprodutibilidade e segredos (o histórico já está mascarado, RF18); escopo fechado; verbos de CBB ("instrumenta", sem "implementa").
+
+| Ponto | Decisão | Onde ficou |
+| --- | --- | --- |
+| A exportação em JSON contradiz o ADR-0034, que rejeita exportar porque tira o conteúdo do controle de acesso e da revogação | Aceitar como está | Aceito. Delimitação para o texto: só o dono exporta, o arquivo traz o que ele já lê, e o arquivo, uma vez baixado, escapa da revogação. O ADR-0034 não muda |
+| A exportação não tem requisito próprio | Critério no RF20 | Tarefa 12 |
+| A exportação está fora do caminho crítico (regra 10 da skill) | Aceitar como está | Aceito: pedido do humano, prioridade Could, esforço pequeno |
+| Nenhuma métrica mede compartilhar nem exportar | Aceitar como está | Aceito: a rodada não exercita a interface. Entra no texto como mecanismo do KM B5; a contagem no painel fica como sugestão (insumo para o KM B6) |
+| `SKILL.md` dizia "RF01–RF19" | Corrigido na revisão | `SKILL.md`, tabela "Onde está cada coisa" |
+
+**Para o texto:** a descrição do mecanismo de compartilhamento no Cap. 4 (link interno com token em hash, um link ativo por conversa, fotografia pela última mensagem, permissão conferida no núcleo a cada abertura, nada que ligue quem recebe a quem compartilhou), como instrumento do KM B5 sem métrica própria. Perguntas que a banca pode fazer: por que o link exige login e permissão em vez de ser público; o que impede o vazamento de repositório privado; por que a exportação em JSON não passa pela revogação.
 
 ## Desvios e notas
 
