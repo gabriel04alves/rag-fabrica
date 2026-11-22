@@ -71,6 +71,8 @@ def test_monta_worker_e_app(tmp_path):
     assert composicao.usuario_local().papel is Papel.ADMIN
     assert servicos.listar_projetos(composicao.usuario_local()) == []
     assert servicos.listar_conversas(composicao.usuario_local()) == []
+    with pytest.raises(ValueError, match="link"):  # a tabela dos links está no mesmo banco (RF20)
+        servicos.abrir_compartilhada(composicao.usuario_local(), "nao-existe")
     with pytest.raises(ValueError):  # o feedback lê `consultas` do mesmo banco (RF17)
         servicos.avaliar_resposta(composicao.usuario_local(), 1, None)
     assert servicos.painel_de_uso(composicao.usuario_local(), 7).por_dia[-1][1] == 0

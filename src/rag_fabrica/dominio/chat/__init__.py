@@ -6,6 +6,14 @@ from rag_fabrica.dominio.chat.conversa import (
     Mensagem,
     Conversa,
 )
+from rag_fabrica.dominio.chat.compartilhamento import (
+    Compartilhamento,
+    CompartilhamentoInvalido,
+    CompartilhamentoRevogado,
+    ConversaCompartilhada,
+    hash_do_token,
+    sem_consulta,
+)
 from rag_fabrica.dominio.chat.feedback import (
     TAMANHO_COMENTARIO,
     Voto,
@@ -13,6 +21,12 @@ from rag_fabrica.dominio.chat.feedback import (
 )
 
 __all__ = [
+    "Compartilhamento",
+    "CompartilhamentoInvalido",
+    "CompartilhamentoRevogado",
+    "ConversaCompartilhada",
+    "hash_do_token",
+    "sem_consulta",
     "TAMANHO_TITULO",
     "PapelMensagem",
     "Mensagem",

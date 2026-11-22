@@ -15,6 +15,14 @@ from rag_fabrica.dominio.contas.acesso import (
     email_valido,
     normalizar_email,
 )
+from rag_fabrica.dominio.chat.compartilhamento import (
+    Compartilhamento,
+    CompartilhamentoInvalido,
+    CompartilhamentoRevogado,
+    ConversaCompartilhada,
+    hash_do_token,
+    sem_consulta,
+)
 from rag_fabrica.dominio.chat.conversa import (
     Conversa,
     Mensagem,
@@ -91,6 +99,12 @@ from rag_fabrica.dominio.taxonomia import (
 )
 
 __all__ = [
+    "Compartilhamento",
+    "CompartilhamentoInvalido",
+    "CompartilhamentoRevogado",
+    "ConversaCompartilhada",
+    "hash_do_token",
+    "sem_consulta",
     "AcessoNegado",
     "CadastroInvalido",
     "Consentimento",

@@ -1,35 +1,34 @@
-"""Chat com conversas salvas e escopo fixo por conversa (RF06, RF12, RF14, RF17, B3)."""
+"""Chat com conversas salvas e escopo fixo por conversa (RF06, RF12, RF14, RF17, RF20, B3)."""
 
 from datetime import datetime
 
 import streamlit as st
 
-from rag_fabrica.app import depurador, sessao
+from rag_fabrica.app import depurador, menu_conversa, sessao
 from rag_fabrica.app.copiar import copiar_resposta
 from rag_fabrica.app.components import (
     ESCOLHA,
     ESCOLHAS,
+    AVATAR,
     ICONES,
-    com_selos,
     configuracoes,
+    corpo_da_mensagem,
     estado_vazio,
     falha,
     menu_da_conta,
     rotulo,
 )
 from rag_fabrica.app.servicos import servicos
-from rag_fabrica.app.formatters import NOME_CLASSE, filtrar_conversas
+from rag_fabrica.app.formatters import filtrar_conversas
 from rag_fabrica.app.formatters import faixa_de_data
 from rag_fabrica.composicao import FUSO, ModoLogin
 from rag_fabrica.dominio import (
     TAMANHO_COMENTARIO,
     AcessoNegado,
     Feedback,
-    Fonte,
     PapelMensagem,
     Resposta,
     Voto,
-    separar_diagramas,
 )
 
 casos = servicos()
@@ -37,21 +36,6 @@ usuario = sessao.usuario_atual()
 
 if "conversa_id" not in st.session_state:
     st.session_state.conversa_id = None  # None: o escopo ainda vai ser escolhido
-
-
-def _origem(fonte: Fonte) -> str:
-    # A organização é uma só: o nome do repositório basta e encurta o link.
-    return fonte.repositorio.nome if fonte.repositorio else fonte.origem
-
-
-def fontes_em_markdown(resposta: Resposta) -> str:
-    # A autoria vem pelo handle do GitHub, nunca pelo nome do git (RF13, RNF04).
-    linhas = [
-        f"{n}. [{_origem(f)} · {f.rotulo()}]({f.permalink()}) · {NOME_CLASSE[f.classe]}"
-        + (f" · por {', '.join(f.autores)}" if f.autores else "")
-        for n, f in enumerate(resposta.fontes, start=1)
-    ]
-    return "\n".join(linhas)
 
 
 def avaliar(consulta_id: int, voto: Voto | None, comentario: str) -> None:
@@ -93,40 +77,12 @@ def avaliacao(consulta_id: int, feedback: Feedback | None) -> None:
                     st.rerun()
 
 
-def texto_com_diagramas(texto: str) -> None:
-    """Texto em markdown e diagramas mermaid; o inválido aparece como código (RF07)."""
-    for segmento in separar_diagramas(texto):
-        if not segmento.diagrama:
-            if segmento.texto.strip():
-                st.markdown(com_selos(segmento.texto))
-        elif segmento.valido:
-            st.mermaid_chart(segmento.texto, alt="Diagrama da resposta")
-        else:
-            st.caption("O diagrama veio com erro de sintaxe; este é o código dele.")
-            st.code(segmento.texto, language="text")
-
-
-# Ícones no tom do tema, no lugar do vermelho e do laranja padrão (SPEC-030).
-AVATAR = {PapelMensagem.USUARIO.value: ":material/person:", PapelMensagem.ASSISTENTE.value: ":material/smart_toy:"}
-
-
 def mostrar(
     papel: str, texto: str, resposta: Resposta | None = None, feedback: Feedback | None = None,
     *, chave: str = "mensagem",
 ) -> None:
     with st.chat_message(papel, avatar=AVATAR[papel]):
-        if resposta and resposta.abstencao:
-            # A abstenção não é resposta: aviso próprio, sem fontes (RF14).
-            # No modo multiagente, ela pode ensinar o conceito geral, com o selo (ADR-0026).
-            st.info(com_selos(texto), icon=":material/search_off:")
-        else:
-            texto_com_diagramas(texto)
-            if resposta and resposta.fontes:
-                # Recolhidas, sem pesar mais que a resposta; os links seguem clicáveis (RF12, SPEC-030).
-                with st.expander(f"Fontes ({len(resposta.fontes)})", icon=":material/link:"):
-                    if not resposta.fontes_citadas:
-                        st.caption("O modelo não citou trechos; estas são as fontes consultadas.")
-                    st.markdown(fontes_em_markdown(resposta))
+        corpo_da_mensagem(texto, resposta)
         # A abstenção também se avalia; as respostas de antes da SPEC-018 não têm consulta.
         if papel == PapelMensagem.ASSISTENTE.value:
             esquerda, direita = st.columns([1, 1], vertical_alignment="center")
@@ -198,8 +154,14 @@ def lista_de_conversas() -> None:
         if (atual := faixa_de_data(conversa.criada_em, agora)) != faixa:
             faixa = atual
             lista.caption(faixa)
-        # Uma linha por conversa, alinhada à esquerda; o título longo termina em reticências.
-        lista.button(
+        # Uma linha por conversa: o título à esquerda, que termina em reticências se for longo,
+        # e os três pontos à direita, com compartilhar e exportar (RF20).
+        # Contêiner horizontal sem quebra: `st.columns` tem largura mínima e não cabe na barra.
+        linha = lista.container(
+            horizontal=True, wrap=False, vertical_alignment="center", horizontal_alignment="distribute", gap=None,
+        )
+        # O título num contêiner próprio, que encolhe, para o botão ficar à esquerda e cortar o texto.
+        linha.container(width="stretch").button(
             _pequeno(conversa.titulo),
             key=f"conversa-{conversa.id}",
             # O título inteiro na dica: o rótulo pode terminar em reticências.
@@ -210,6 +172,8 @@ def lista_de_conversas() -> None:
             wrap=False,
             type="tertiary" if conversa.id != st.session_state.conversa_id else "secondary",
         )
+        with linha:
+            menu_conversa.menu(casos, usuario, conversa)
 
 
 # A caixa fica desligada enquanto a resposta é gerada: sem pergunta dupla.

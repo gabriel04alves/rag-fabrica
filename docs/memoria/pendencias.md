@@ -201,4 +201,6 @@ Itens **[ABERTO]** e "Decidir com Gabriel" do [guia de conceitos](conceitos.md).
 
 - [ ] **ADR-0032 (SPEC-034, `/revisar` de 2026-11-02):** aceitar os [seis contextos e as regras de projeto R1 a R17](../adr/0032-contextos-e-regras-de-projeto.md), conferidos pelos 16 contratos do import-linter e por `tests/arquitetura/`, com catraca. Não muda o ADR-0005; só o humano marca como Aceito.
 
+- [ ] **ADR-0034 (SPEC-056, 2026-11-22):** aceitar a [conversa compartilhada por link interno](../adr/0034-conversa-compartilhada-por-link-interno.md), só leitura e revogável, que muda a regra de que só o dono abre a conversa e complementa o ADR-0016. Só o humano marca como Aceito.
+
 - [ ] **Depurador no chat (SPEC-050, `/revisar`, 2026-10-30):** a disposição do chat com o depurador ligado (conversa e campo de pergunta associados, painel legível, alternância sem perder rascunho) e os estados do depurador (vazio, ao vivo, conclusão, falha, troca de pergunta) saíram da SPEC-050 na refação do login. Se o humano quiser, vira spec própria; não é caminho crítico. **Disposição decidida pelo humano em 2026-10-31:** o rastro fica recolhido logo abaixo de cada resposta, e todo admin vê o depurador, sem interruptor; o painel à direita saiu. Os estados seguem abertos.

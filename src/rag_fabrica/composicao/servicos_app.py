@@ -13,12 +13,20 @@ from rag_fabrica.adaptadores.sistema.relogio import RelogioSistema
 from rag_fabrica.adaptadores.sqlite import (
     AgendaSqlite,
     CatalogoSqlite,
+    CompartilhamentosSqlite,
     ConversasSqlite,
     DocumentosSqlite,
     FeedbacksSqlite,
     FilaSqlite,
     PerfisSqlite,
     UsuariosSqlite,
+)
+from rag_fabrica.aplicacao.chat.compartilhamento import (
+    AbrirCompartilhada,
+    CompartilhamentoDaConversa,
+    CompartilharConversa,
+    ContinuarCompartilhada,
+    RevogarCompartilhamento,
 )
 from rag_fabrica.aplicacao.chat.conversas import AbrirConversa, IniciarConversa, ListarConversas, Perguntar
 from rag_fabrica.aplicacao.chat.feedback import AvaliarResposta, FeedbackDaConversa
@@ -131,6 +139,11 @@ class ServicosApp:
     perguntar: Perguntar
     avaliar_resposta: AvaliarResposta
     feedback_da_conversa: FeedbackDaConversa
+    compartilhar_conversa: CompartilharConversa
+    revogar_compartilhamento: RevogarCompartilhamento
+    compartilhamento_da_conversa: CompartilhamentoDaConversa
+    abrir_compartilhada: AbrirCompartilhada
+    continuar_compartilhada: ContinuarCompartilhada
     painel_de_uso: PainelDeUso
     modo_login: ModoLogin
     entrar: Entrar
@@ -161,6 +174,7 @@ class _Base:
     usuarios: UsuariosSqlite
     pseudonimizador: PseudonimizadorHmac
     conversas: ConversasSqlite
+    compartilhamentos: CompartilhamentosSqlite
     feedbacks: FeedbacksSqlite
     documentos: DocumentosSqlite
     armazem: ArmazemEmDisco
@@ -205,6 +219,7 @@ def _montar_base(config: Configuracao) -> _Base:
         usuarios=usuarios,
         pseudonimizador=PseudonimizadorHmac(config.sal_pseudonimo),
         conversas=ConversasSqlite(config.dir_dados / "catalogo.db"),
+        compartilhamentos=CompartilhamentosSqlite(config.dir_dados / "catalogo.db"),
         feedbacks=FeedbacksSqlite(config.dir_dados / "catalogo.db"),
         documentos=factories.documentos(config),
         armazem=factories.armazem(config),
@@ -315,6 +330,19 @@ def _chat(base: _Base, responder: Responder) -> dict[str, Any]:
         "perguntar": Perguntar(conversas, catalogo, responder, pseudonimizador, relogio, base.documentos),
         "avaliar_resposta": AvaliarResposta(base.feedbacks, pseudonimizador, relogio),
         "feedback_da_conversa": FeedbackDaConversa(base.feedbacks, conversas, pseudonimizador),
+        **_compartilhamento(base),
+    }
+
+
+def _compartilhamento(base: _Base) -> dict[str, Any]:
+    conversas, links, catalogo = base.conversas, base.compartilhamentos, base.catalogo
+    pseudonimizador, relogio = base.pseudonimizador, base.relogio
+    return {
+        "compartilhar_conversa": CompartilharConversa(conversas, links, catalogo, pseudonimizador, relogio),
+        "revogar_compartilhamento": RevogarCompartilhamento(conversas, links, pseudonimizador, relogio),
+        "compartilhamento_da_conversa": CompartilhamentoDaConversa(conversas, links, pseudonimizador),
+        "abrir_compartilhada": AbrirCompartilhada(conversas, links, catalogo),
+        "continuar_compartilhada": ContinuarCompartilhada(conversas, links, catalogo, pseudonimizador, relogio),
     }
 
 

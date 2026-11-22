@@ -28,8 +28,16 @@ from rag_fabrica.dominio import (
 from rag_fabrica.portas import CatalogoProjetos, CatalogoRepositorios, Conversas, Documentos, Observador, Pseudonimizador, Relogio
 
 
-def _projeto(catalogo: CatalogoProjetos, projeto_id: int) -> Projeto | None:
+def projeto_por_id(catalogo: CatalogoProjetos, projeto_id: int) -> Projeto | None:
     return next((p for p in catalogo.listar_projetos() if p.id == projeto_id), None)
+
+
+def escopo_vigente(
+    catalogo: CatalogoRepositorios, repositorios: Sequence[Repositorio], projeto: Projeto
+) -> list[RepositorioIndexado]:
+    """Os repositórios da conversa que seguem no projeto e no índice."""
+    indexados = {r.repositorio: r for r in catalogo.listar_repositorios()}
+    return [indexados[r] for r in repositorios if r in projeto.repositorios and r in indexados]
 
 
 class IniciarConversa:
@@ -44,7 +52,7 @@ class IniciarConversa:
     def __call__(
         self, usuario: Usuario, projeto_id: int, repositorios: Sequence[Repositorio], pergunta: str
     ) -> Conversa:
-        projeto = _projeto(self._catalogo, projeto_id)
+        projeto = projeto_por_id(self._catalogo, projeto_id)
         if projeto is None:
             raise ValueError(f"Projeto {projeto_id} não existe")
         exigir_permissao(projeto, usuario)
@@ -82,7 +90,7 @@ class AbrirConversa:
 
     def __call__(self, usuario: Usuario, conversa_id: int) -> tuple[Conversa, list[Mensagem]]:
         conversa = conversa_da_pessoa(self._conversas, self._pseudonimizador, usuario, conversa_id)
-        if projeto := _projeto(self._catalogo, conversa.projeto_id):
+        if projeto := projeto_por_id(self._catalogo, conversa.projeto_id):
             exigir_permissao(projeto, usuario)
         return conversa, self._conversas.mensagens(conversa.id)
 
@@ -120,11 +128,11 @@ class Perguntar:
         if observador is not None:
             exigir_admin(usuario)
         conversa = conversa_da_pessoa(self._conversas, self._pseudonimizador, usuario, conversa_id)
-        projeto = _projeto(self._catalogo, conversa.projeto_id)
+        projeto = projeto_por_id(self._catalogo, conversa.projeto_id)
         if projeto is None:
             raise ValueError(f"O projeto {conversa.projeto} foi removido; abra uma conversa nova")
         exigir_permissao(projeto, usuario)
-        escopo = self._escopo(conversa, projeto)
+        escopo = escopo_vigente(self._catalogo, conversa.repositorios, projeto)
         if not escopo:
             raise ValueError(
                 "Nenhum repositório desta conversa segue no projeto e no índice; abra uma conversa nova"
@@ -145,11 +153,3 @@ class Perguntar:
             ],
         )
         return resposta
-
-    def _escopo(self, conversa: Conversa, projeto: Projeto) -> list[RepositorioIndexado]:
-        indexados = {r.repositorio: r for r in self._catalogo.listar_repositorios()}
-        return [
-            indexados[r]
-            for r in conversa.repositorios
-            if r in projeto.repositorios and r in indexados
-        ]

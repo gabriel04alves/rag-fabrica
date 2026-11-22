@@ -30,6 +30,12 @@ from rag_fabrica.app.components.tabela import (
     cor_da_situacao,
     tabela,
 )
+from rag_fabrica.app.components.mensagens import (
+    AVATAR,
+    corpo_da_mensagem,
+    fontes_em_markdown,
+    texto_com_diagramas,
+)
 from rag_fabrica.app.components.estados import (
     aviso_modo_local,
     confirmar_remocao,
@@ -38,6 +44,7 @@ from rag_fabrica.app.components.estados import (
 )
 
 __all__ = [
+    "AVATAR",
     "CAMPOS",
     "CHAT",
     "COR_DISPONIVEL",
@@ -58,10 +65,13 @@ __all__ = [
     "com_selos",
     "configuracoes",
     "confirmar_remocao",
+    "corpo_da_mensagem",
     "cor_da_situacao",
     "estado_vazio",
     "falha",
+    "fontes_em_markdown",
     "menu_da_conta",
     "rotulo",
     "tabela",
+    "texto_com_diagramas",
 ]

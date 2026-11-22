@@ -8,5 +8,6 @@ from .fila import FilaSqlite
 from .conversas import ConversasSqlite
 from .feedback import FeedbacksSqlite
 from .documentos import DocumentosSqlite
+from .compartilhamentos import CompartilhamentosSqlite
 
-__all__ = ['CatalogoSqlite', 'PerfisSqlite', 'AgendaSqlite', 'UsuariosSqlite', 'FilaSqlite', 'ConversasSqlite', 'FeedbacksSqlite', 'DocumentosSqlite']
+__all__ = ['CatalogoSqlite', 'PerfisSqlite', 'AgendaSqlite', 'UsuariosSqlite', 'FilaSqlite', 'ConversasSqlite', 'FeedbacksSqlite', 'DocumentosSqlite', 'CompartilhamentosSqlite']
