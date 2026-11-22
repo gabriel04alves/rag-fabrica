@@ -113,7 +113,7 @@ Nenhum contrato novo. Os atuais conferem que o núcleo não importa Streamlit ne
 - [x] 5. Composição: os casos de uso em `ServicosApp`. Teste da composição.
 - [x] 6. Extrair o corpo da mensagem do `chat.py` para `app/components/mensagens.py`, sem mudar o chat. Os testes do chat seguem passando.
 - [x] 7. Popover "Compartilhar" no chat, com o link de `st.context.url`. Teste `AppTest`.
-- [ ] 8. Página `compartilhada.py`, rota em `main.py`, "Continuar numa conversa minha" e o aviso na tela de entrada. Testes `AppTest`: vista, mensagens de recusa, continuação.
+- [x] 8. Página `compartilhada.py`, rota em `main.py`, "Continuar numa conversa minha" e o aviso na tela de entrada. Testes `AppTest`: vista, mensagens de recusa, continuação.
 - [ ] 9. `dados.md`, `visao-geral.md`, glossário e `aprendizados.md` (o `st.login` volta à raiz).
 
 ## Verificação

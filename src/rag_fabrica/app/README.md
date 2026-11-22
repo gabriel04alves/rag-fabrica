@@ -13,7 +13,7 @@ A interface Streamlit. Só chama casos de uso (RNF01), e o trabalho longo vai pa
 | `formatters/` | Entidades em linhas de tabela e rótulos de exibição, sem Streamlit |
 | `compartilhar.py` | Botão "Compartilhar" da conversa: gerar, copiar e revogar o link só leitura (RF20) |
 | `copiar.py` | Botão de copiar a resposta, um componente que roda só no navegador (SPEC-051) |
-| `app_pages/` | As páginas: `chat.py`, `documento.py` (citação de documento), `conta.py` e as de admin (`repositorios.py`, `sincronizacao.py`, `projetos.py`, `documentos.py`, `usuarios.py`, `modelos.py`, `resposta.py`, `painel.py`) |
+| `app_pages/` | As páginas: `chat.py`, `documento.py` (citação de documento), `compartilhada.py` (link de conversa compartilhada), `conta.py` e as de admin (`repositorios.py`, `sincronizacao.py`, `projetos.py`, `documentos.py`, `usuarios.py`, `modelos.py`, `resposta.py`, `painel.py`) |
 | `.streamlit/config.toml` | Tema claro e escuro (SPEC-030) |
 
 As convenções de tela estão em [`docs/arquitetura/interface.md`](../../../docs/arquitetura/interface.md).

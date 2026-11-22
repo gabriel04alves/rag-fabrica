@@ -121,6 +121,12 @@ def _tela_entrar() -> None:
             with entrada:
                 st.html(arquivos / "apresentacao.html")
                 with st.container(width=360):
+                    if st.query_params.get("t"):
+                        # O login volta à raiz do app e perde o link (SPEC-056).
+                        st.info(
+                            "Você abriu o link de uma conversa compartilhada. Depois de entrar, abra o link de novo.",
+                            icon=":material/share:",
+                        )
                     if st.button("Entrar com Google", icon=":material/login:", type="primary", width="stretch"):
                         st.login(PROVEDOR)
                     st.caption(":material/lock: Acesso só para contas liberadas. Sem acesso? Peça o cadastro ao admin da Fábrica.")

@@ -11,6 +11,7 @@ import streamlit as st
 from rag_fabrica import composicao
 from rag_fabrica.app import sessao
 from rag_fabrica.app.components import CHAT, PAGINAS_ADMIN, PERFIL, aviso_modo_local, configuracoes, menu_da_conta
+from rag_fabrica.app.formatters import ROTA_COMPARTILHADA
 from rag_fabrica.app.servicos import servicos
 from rag_fabrica.dominio import ROTA_DOCUMENTO
 
@@ -37,6 +38,13 @@ paginas = {
             title="Documento",
             icon=":material/description:",
             url_path=ROTA_DOCUMENTO,
+        ),
+        # Fora do menu: o link que o dono compartilha leva a ela (RF20, SPEC-056).
+        st.Page(
+            "app_pages/compartilhada.py",
+            title="Conversa compartilhada",
+            icon=":material/share:",
+            url_path=ROTA_COMPARTILHADA,
         ),
     ],
     "Minha conta": [st.Page(PERFIL, title="Perfil", icon=":material/account_circle:")],
