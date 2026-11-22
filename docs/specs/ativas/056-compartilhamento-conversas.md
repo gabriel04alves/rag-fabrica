@@ -1,6 +1,6 @@
 # SPEC-056: Compartilhamento de conversas por link interno, só leitura, revogável e com continuação
 
-- **Status:** Aprovada (2026-11-22)
+- **Status:** Em andamento
 - **Tipo:** feat
 - **Requisitos:** RF20 (novo, escrito nesta entrega); toca RF06, RF11, RF12, RF16, RF18, RNF01, RNF04
 - **CBBs (KM):** B5
@@ -8,7 +8,7 @@
 - **Depende de:** SPEC-007, SPEC-014, SPEC-022 (concluídas)
 - **Marco:** Complementos; antecipada pelo humano (2026-11-22), antes do fluxo de avaliação
 - **Branch:** `feat/056-compartilhamento-conversas`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** #64
 
 ## Objetivo
 
