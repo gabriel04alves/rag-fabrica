@@ -110,7 +110,7 @@ Nenhum contrato novo. Os atuais conferem que o núcleo não importa Streamlit ne
 - [x] 2. Domínio e portas: `Compartilhamento`, `ConversaCompartilhada`, as exceções, a porta `Compartilhamentos`, `ultima_mensagem` e o `ate` em `Conversas`; falsos em `tests/fakes.py`. Testes do domínio.
 - [x] 3. Migração `024_compartilhamentos.sql`, `CompartilhamentosSqlite` e os acréscimos em `ConversasSqlite`. Testes do adaptador, com o índice único parcial e a cascata.
 - [x] 4. Casos de uso em `aplicacao/chat/compartilhamento.py` e o escopo vigente extraído do `Perguntar`. Testes: dono, permissão, projeto removido, token inválido e revogado, fotografia, continuação com o histórico na pergunta seguinte, nada em `consultas`.
-- [ ] 5. Composição: os casos de uso em `ServicosApp`. Teste da composição.
+- [x] 5. Composição: os casos de uso em `ServicosApp`. Teste da composição.
 - [ ] 6. Extrair o corpo da mensagem do `chat.py` para `app/components/mensagens.py`, sem mudar o chat. Os testes do chat seguem passando.
 - [ ] 7. Popover "Compartilhar" no chat, com o link de `st.context.url`. Teste `AppTest`.
 - [ ] 8. Página `compartilhada.py`, rota em `main.py`, "Continuar numa conversa minha" e o aviso na tela de entrada. Testes `AppTest`: vista, mensagens de recusa, continuação.
