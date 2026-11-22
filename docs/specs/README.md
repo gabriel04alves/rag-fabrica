@@ -97,6 +97,7 @@ A coluna Natureza separa o ajuste na ferramenta do método de avaliação (roadm
 | 43 | [053](finalizadas/053-registro-armazenamento-dados.md) | Registro do armazenamento de dados: o que se guarda, onde, para quê e quem usa | Docs | RNF07, RNF04, RNF05, RF18; toca RF03, RF15, RF16, RF19 | — | — | Texto (meados de novembro) | Concluída |
 | 44 | [054](finalizadas/054-implantacao-fabroku.md) | Implantação no Fabroku: Procfile, variáveis e operação | F2 | RNF07, RNF10, RNF05; toca RF02, RF11 | A4 | SPEC-014, SPEC-049, ADR-0033 (Proposto), `pendência: Configuração do Fabroku pelo admin` (só o passo manual) | Complementos; antecipada pelo humano (2026-11-03) | Concluída |
 | 45 | [055](finalizadas/055-repositorios-indexados-no-projeto.md) | Só repositórios indexados no vínculo do projeto | F2 | RF01; toca RF11 | B2, B3 | — | Complementos; pedida pelo humano (2026-11-04) | Concluída |
+| 46 | [056](backlog/056-compartilhamento-conversas.md) | Compartilhamento de conversas por link interno, só leitura, revogável e com continuação | F2 | RF20 (novo); toca RF06, RF11, RF12, RF16, RF18, RNF01, RNF04 | B5 | SPEC-007, SPEC-014, SPEC-022 | Complementos; antecipada pelo humano (2026-11-22) | Rascunho |
 
 Marcos:
 
@@ -108,7 +109,7 @@ Marcos:
 | Lapidação do RAG agêntico | 2026-10-28 | SPEC-042 e 044: o modo agêntico responde sem esbarrar na sobrecarga do provedor e acerta as perguntas que nomeiam um ramo. Depois disso, o índice, o perfil e o mapa de modelos congelam para a avaliação |
 | Avaliação | Cerca de 2026-11-08 (era 2026-11-05; a confirmar com o orientador) | O polimento (SPEC-048), a capacidade de ingestão (049), o golden validado, a tabela de resultados das quatro configurações e uma métrica por CBB |
 | Texto | Meados de novembro | As SPEC-045 (skill) e 047 (explicabilidade do RAG agêntico, desde 2026-10-31 a Parte B da 049) e os Caps. 4 e 5 com os números, entregues ao orientador |
-| Complementos | Depois da avaliação, salvo antecipação pelo humano | A revisão da arquitetura (SPEC-034), concluída antes da rodada em 2026-11-02, e a implantação no Fabroku (SPEC-054), antecipada em 2026-11-03 |
+| Complementos | Depois da avaliação, salvo antecipação pelo humano | A revisão da arquitetura (SPEC-034), concluída antes da rodada em 2026-11-02, e a implantação no Fabroku (SPEC-054), antecipada em 2026-11-03; o compartilhamento de conversas (SPEC-056), antecipado em 2026-11-22 |
 | Bônus | Sem data | API com a CLI dos alunos (SPEC-035) e busca na web (041), nesta ordem, só com sobra depois do núcleo |
 
 Se atrasar, corte nesta ordem (roadmap de 2026-10-30, segundo; revisto em 2026-11-03):
@@ -196,6 +197,16 @@ Revisão de 2026-11-03, a pedido do humano, por orientação do orientador de pu
 
 Ordem recomendada: 054 (a parte de código e documentos, enquanto o admin configura o Fabroku), 048, 052 em paralelo, 004, 010, 031 e 012, e 011. Riscos: o marco Avaliação (cerca de 2026-11-08) está a cinco dias e o golden não começou; a 054 consome de 1 a 2 h das cerca de 12 h; o deploy depende do admin e da RAM do servidor, desconhecida; com o app na `main`, o servidor não muda durante a rodada, que roda local.
 
+Revisão de 2026-11-22, a pedido do humano, para responder ao feedback dos usuários que pediram um jeito de compartilhar conversas entre si:
+
+| Mudança | Motivo |
+| --- | --- |
+| A SPEC-056 (nova, F2) põe um link interno na conversa. Quem abre precisa estar logado e ter permissão no projeto, vê a conversa só para leitura, como estava ao ser compartilhada, e pode continuá-la numa conversa própria. O dono revoga o link | É a opção que o humano escolheu entre quatro: segue o controle de acesso do ADR-0016 e não liga quem recebe a quem compartilhou (RNF04) |
+| O RF20 (novo) e o ADR-0034 (Proposto) são escritos dentro da SPEC-056 | A entrega muda a regra de que só o dono abre a conversa |
+| A SPEC-056 vem antes do fluxo de avaliação | Decisão do humano. É F2 e não muda as respostas avaliadas |
+
+Ordem recomendada: 056, depois 048, 052 em paralelo, 004, 010, 031 e 012, e 011. Riscos: o marco Avaliação (cerca de 2026-11-08) e o texto de meados de novembro já passaram sem o fluxo crítico começar; a SPEC-056 tem 10 critérios e adia esse fluxo; a tabela nova guarda dados sem prazo de retenção (pendência "Retenção dos dados pessoais").
+
 ### Fora do roadmap
 
 Requisitos vigentes que nenhuma spec cobre, com o motivo. Preenchido pelo `/roadmap`.
@@ -209,6 +220,7 @@ Requisitos vigentes que nenhuma spec cobre, com o motivo. Preenchido pelo `/road
 - **Ablação por etapa do modo agêntico** (só a busca por classe com uma chamada, sem os especialistas, sem o verificador): sugestão da SPEC-039. Custaria mais configurações na rodada e fica como trabalho futuro (roadmap de 2026-10-25, segundo).
 - **Postgres no lugar do SQLite (roadmap de 2026-11-02):** a arquitetura comporta a troca, porque o acesso passa por portas. Mas nenhum RF ou RNF a pede: são 2 processos e poucas dezenas de usuários, e o SQLite em WAL dá conta. O custo estimado é de 5 a 9 h, sem migrar os dados, que o humano aceita apagar: 23 migrações no outro dialeto, a fila com `FOR UPDATE SKIP LOCKED`, os gatilhos de `perfis`, os testes e um Postgres no CI. Também substitui o ADR-0008 e acrescenta uma dependência e um contêiner. O índice continuaria no Chroma; só o pgvector unificaria, e isso troca o índice avaliado. Trabalho futuro.
 - **Armazenamento de objetos (bucket) para a camada bruta (roadmap de 2026-11-02):** o clone do git precisa de sistema de arquivos (`git log`, `ls-tree`, `cat-file`), então só os JSON e os documentos iriam para o bucket, e o clone continuaria em disco. Os dados já ficam num lugar só, o volume `dados`, e somam cerca de 1 GB nos 46 repositórios. Trabalho futuro, com ADR que altere o 0009 se voltar.
+- **Compartilhamento por e-mail, exportação e link público (roadmap de 2026-11-22):** compartilhar com pessoas escolhidas pelo e-mail mostraria os e-mails dos usuários a quem não é admin e ligaria o pseudônimo a um e-mail (RNF04). Exportar a conversa em Markdown tiraria o conteúdo do controle de acesso; fica como sugestão na SPEC-056. O link público, sem login, exporia repositórios privados e projetos restritos.
 - **O modo simples na rodada:** desde o roadmap de 2026-10-30 (segundo), não entra em nenhuma configuração; fica no código como queda do modo agêntico.
 
 ## Abertura pontual de 2026-10-30 — SPEC-050
