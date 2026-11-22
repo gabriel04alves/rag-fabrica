@@ -4,6 +4,8 @@
 
 ## Agora
 
+- **SPEC-056, tarefa 12 concluída (2026-11-22):** o aceite da exportação em JSON entrou no RF20 (`funcionais.md` e referência da skill), decisão da revisão acadêmica. Todas as tarefas feitas. **Próximo passo:** `/verificar` e `/revisar` de novo.
+
 - **SPEC-056, tarefa 11 (2026-11-22), pedido do humano:** os três pontos de cada conversa abrem "Opções da conversa", com compartilhar e "Exportar .json" (`app/menu_conversa.py`, `app/exportar.py`, `conversa_em_json` em `formatters/conversas.py`). O JSON leva as mensagens e as fontes clicáveis, sem o pseudônimo, o `consulta_id` nem os votos. A exportação entrou no RF20, não num RF próprio. Suíte verde; 16 contratos. Falta baixar o arquivo no navegador (passo manual). **Próximo passo:** `/verificar`.
 
 - **SPEC-056, tarefa 10 (2026-11-22), ajuste estético pedido pelo humano:** o compartilhamento saiu do cabeçalho da conversa e foi para os três pontos ao lado de cada conversa na barra lateral, que abrem o diálogo "Compartilhar conversa" (`app/compartilhar.py`). Conferido no navegador (gerar, revogar, fechar e trocar de conversa). Suíte: 1582 passed; 16 contratos. **Próximo passo:** `/verificar`.

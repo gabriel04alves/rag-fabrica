@@ -120,7 +120,7 @@ Nenhum contrato novo. Os atuais conferem que o núcleo não importa Streamlit ne
 - [x] 9. `dados.md`, `visao-geral.md`, glossário e `aprendizados.md` (o `st.login` volta à raiz).
 - [x] 10. Ajuste estético, a pedido do humano: o compartilhamento sai do cabeçalho da conversa e vai para os três pontos ao lado de cada conversa na barra lateral, que abrem um diálogo. Testes `AppTest` e conferência no navegador.
 - [x] 11. Exportar a conversa em `.json` pelos três pontos, a pedido do humano (fora do escopo original). `menu_conversa.py`, `exportar.py`, `conversa_em_json` e `nome_do_arquivo`. Testes do formato e `AppTest` do botão; RF20, `visao-geral.md` e os READMEs.
-- [ ] 12. Acrescentar ao RF20 o critério de aceite da exportação em JSON (só o dono exporta; o arquivo leva as mensagens e as fontes clicáveis, sem o pseudônimo, o `consulta_id` nem os votos), em `docs/requisitos/funcionais.md` e em `references/requisitos.md` da skill. Decisão da revisão acadêmica.
+- [x] 12. Acrescentar ao RF20 o critério de aceite da exportação em JSON (só o dono exporta; o arquivo leva as mensagens e as fontes clicáveis, sem o pseudônimo, o `consulta_id` nem os votos), em `docs/requisitos/funcionais.md` e em `references/requisitos.md` da skill. Decisão da revisão acadêmica.
 
 ## Verificação
 

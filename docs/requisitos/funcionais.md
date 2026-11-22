@@ -139,7 +139,7 @@ RF08 fica sem prioridade até a resposta pendente. O RF11 virou Must em 2026-10-
 
 - **Origem:** feedback dos usuários, que pediram para compartilhar conversas entre si; escolhido pelo humano no roadmap de 2026-11-22 (SPEC-056, [ADR-0034](../adr/0034-conversa-compartilhada-por-link-interno.md)).
 - **Como:** o dono gera um link interno, com token aleatório guardado só como hash; cada conversa tem no máximo um link ativo. Quem abre precisa estar logado e ter permissão no projeto, conferida no núcleo, e vê a conversa só para leitura, até a mensagem do momento do compartilhamento, com as citações e sem os votos. "Continuar numa conversa minha" copia o histórico para uma conversa nova de quem recebeu. O dono revoga o link. Nada liga quem recebe a quem compartilhou (RNF04). Pelos três pontos da conversa, o dono também a exporta em `.json`, com as mensagens e as fontes clicáveis, sem o id pseudônimo nem os votos.
-- **Aceite:** quem tem permissão abre o link e continua a conversa, e a pergunta seguinte usa o histórico copiado; depois da revogação, o link mostra só a mensagem de link revogado.
+- **Aceite:** quem tem permissão abre o link e continua a conversa, e a pergunta seguinte usa o histórico copiado; depois da revogação, o link mostra só a mensagem de link revogado. O dono baixa a conversa em `.json`, com o título, o projeto, os repositórios, as mensagens com data e as fontes com link clicável e autoria pelo handle, e sem o id pseudônimo, o `consulta_id` nem os votos; quem não é o dono não exporta.
 
 ## Fora do escopo
 
