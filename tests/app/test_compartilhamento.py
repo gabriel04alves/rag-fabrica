@@ -16,10 +16,25 @@ def _botao(at, rotulo):
     return next(b for b in at.button if b.label == rotulo)
 
 
+def _abrir_menu(at):
+    """Clica nos três pontos da conversa atual na barra lateral, que abrem o diálogo."""
+    return at.sidebar.button(key=f"menu-conversa-{at.session_state.conversa_id}").click().run()
+
+
+def test_tres_pontos_na_barra_lateral_abrem_o_compartilhamento(app):
+    at = app(_servicos("ok [1]", compartilhamentos=fakes.CompartilhamentosFalsos()))
+    at.chat_input[0].set_value("Onde fica o login?").run()
+    assert not [b for b in at.button if b.label == "Gerar link"]  # nada no cabeçalho da conversa
+    _abrir_menu(at)
+    assert not at.exception
+    assert _botao(at, "Gerar link")
+
+
 def test_dono_gera_copia_e_revoga_o_link(app):
     links = fakes.CompartilhamentosFalsos()
     at = app(_servicos("O login está em `login` [1].", compartilhamentos=links))
     at.chat_input[0].set_value("Onde fica o login?").run()
+    _abrir_menu(at)
     _botao(at, "Gerar link").click().run()
     assert not at.exception
     [link] = links.links
@@ -30,6 +45,7 @@ def test_dono_gera_copia_e_revoga_o_link(app):
 
     _botao(at, "Revogar").click().run()
     assert not at.exception
+    assert any("Link revogado" in a.value for a in at.success)  # o aviso fica no diálogo
     assert not links.links[0].ativo
     assert not [c for c in at.code if "compartilhada?t=" in c.value]
     assert _botao(at, "Gerar link")
@@ -39,6 +55,7 @@ def test_gerar_link_novo_revoga_o_anterior(app):
     links = fakes.CompartilhamentosFalsos()
     at = app(_servicos("ok [1]", compartilhamentos=links))
     at.chat_input[0].set_value("Onde fica o login?").run()
+    _abrir_menu(at)
     _botao(at, "Gerar link").click().run()
     _botao(at, "Gerar link novo").click().run()
     assert not at.exception
@@ -50,6 +67,7 @@ PAGINA = "app_pages/compartilhada.py"
 
 def _compartilhar(at) -> str:
     """Gera o link pelo chat e devolve o token."""
+    _abrir_menu(at)
     _botao(at, "Gerar link").click().run()
     [codigo] = [c for c in at.code if "compartilhada?t=" in c.value]
     return codigo.value.split("t=")[1]

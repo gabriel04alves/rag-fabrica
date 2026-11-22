@@ -49,13 +49,17 @@ from rag_fabrica.app.formatters.provedores import (
 )
 from rag_fabrica.app.formatters.conversas import (
     ROTA_COMPARTILHADA,
+    conversa_em_json,
     faixa_de_data,
     filtrar_conversas,
     link_da_conversa,
+    nome_do_arquivo,
 )
 
 __all__ = [
     "ROTA_COMPARTILHADA",
+    "conversa_em_json",
+    "nome_do_arquivo",
     "ajuda_da_cpu",
     "cpu_do_worker",
     "dica_de_threads",

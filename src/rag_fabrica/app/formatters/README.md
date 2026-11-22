@@ -12,4 +12,4 @@ Entidades em linhas de tabela e rótulos de exibição, **sem Streamlit** (RNF06
 | `painel.py` | As séries do painel de uso e as consultas sem resposta, sem o texto da pergunta (RNF04). |
 | `usuarios.py` | Os usuários e o consentimento em texto. |
 | `provedores.py` | Os provedores de geração: a variável da chave e se ela existe, nunca o valor (RNF05). |
-| `conversas.py` | O filtro das conversas por título e projeto, sem acento, e a faixa de data da barra lateral. |
+| `conversas.py` | O filtro das conversas por título e projeto, sem acento, a faixa de data da barra lateral, o link compartilhado e a conversa em JSON, sem o pseudônimo nem os votos (RF20). |

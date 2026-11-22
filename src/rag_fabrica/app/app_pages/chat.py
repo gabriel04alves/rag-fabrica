@@ -4,7 +4,7 @@ from datetime import datetime
 
 import streamlit as st
 
-from rag_fabrica.app import compartilhar, depurador, sessao
+from rag_fabrica.app import depurador, menu_conversa, sessao
 from rag_fabrica.app.copiar import copiar_resposta
 from rag_fabrica.app.components import (
     ESCOLHA,
@@ -154,8 +154,14 @@ def lista_de_conversas() -> None:
         if (atual := faixa_de_data(conversa.criada_em, agora)) != faixa:
             faixa = atual
             lista.caption(faixa)
-        # Uma linha por conversa, alinhada à esquerda; o título longo termina em reticências.
-        lista.button(
+        # Uma linha por conversa: o título à esquerda, que termina em reticências se for longo,
+        # e os três pontos à direita, com compartilhar e exportar (RF20).
+        # Contêiner horizontal sem quebra: `st.columns` tem largura mínima e não cabe na barra.
+        linha = lista.container(
+            horizontal=True, wrap=False, vertical_alignment="center", horizontal_alignment="distribute", gap=None,
+        )
+        # O título num contêiner próprio, que encolhe, para o botão ficar à esquerda e cortar o texto.
+        linha.container(width="stretch").button(
             _pequeno(conversa.titulo),
             key=f"conversa-{conversa.id}",
             # O título inteiro na dica: o rótulo pode terminar em reticências.
@@ -166,6 +172,8 @@ def lista_de_conversas() -> None:
             wrap=False,
             type="tertiary" if conversa.id != st.session_state.conversa_id else "secondary",
         )
+        with linha:
+            menu_conversa.menu(casos, usuario, conversa)
 
 
 # A caixa fica desligada enquanto a resposta é gerada: sem pergunta dupla.
@@ -202,13 +210,11 @@ principal = st.container()
 if conversa is not None:
     with principal:
         st.title(conversa.titulo)
-        with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
-            # O escopo é fixo: para trocar, abre-se outra conversa (B3).
-            st.caption(
-                f":material/folder: {conversa.projeto} · "
-                + ", ".join(r.nome_completo for r in conversa.repositorios)
-            )
-            compartilhar.painel(casos, usuario, conversa)  # link só leitura e revogável (RF20)
+        # O escopo é fixo: para trocar, abre-se outra conversa (B3).
+        st.caption(
+            f":material/folder: {conversa.projeto} · "
+            + ", ".join(r.nome_completo for r in conversa.repositorios)
+        )
         votos = casos.feedback_da_conversa(usuario, conversa.id)
         for posicao, mensagem in enumerate(mensagens):
             consulta_id = mensagem.resposta.consulta_id if mensagem.resposta else None
