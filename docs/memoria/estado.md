@@ -4,6 +4,8 @@
 
 ## Agora
 
+- **SPEC-056 aprovada (2026-11-22):** branch `feat/056-compartilhamento-conversas`, spec em `ativas/`, PR em rascunho. Plano: link interno com token aleatório guardado só como hash (aparece uma vez), no máximo um link ativo por conversa, fotografia pelo id da última mensagem, base da URL por `st.context.url`, vista só leitura na página `compartilhada` e "Continuar numa conversa minha" sem a consulta de origem. O `st.login` volta à raiz do app (conferido no Streamlit 1.66): quem não estava logado recebe o aviso para abrir o link de novo. RF20 com prioridade Could (decisão do humano); ADR-0034 Proposto na tarefa 1. **Próximo passo:** `/implementar`.
+
 - **SPEC-055 concluída (2026-11-04):** spec em `finalizadas/`, PR #61 pronto para revisão. Admin › Projetos lista só os repositórios indexados, com o vinculado sem índice mantido no campo. Verificada em `99465a8` (oito critérios) e revisada em `9102130`, sem ajuste; o RF11 no núcleo foi aceito e o nome da página no `README.md` virou pendência. **Próximo passo:** revisão no GitHub e `/merge`.
 
 - **Release v0.6.0 (2026-11-04):** PR #59 mergeado na `main`, tag `v0.6.0` no `a7cfc75` e `dev` realinhada. É a primeira versão no endereço público e a versão das entrevistas qualitativas com membros da Fábrica, combinadas com o orientador segundo o humano (`pendencias.md`, "Com o Fábio": falta o termo validado, a dispensa de CEP e o roteiro). O app 235 do Fabroku voltou a seguir a `main` e foi redeployado: o desvio temporário da SPEC-054 terminou.
