@@ -154,7 +154,7 @@ $ uv run pytest tests/arquitetura -q   # rodada em e625c61
 
 ## Revisão acadêmica
 
-**Data:** 2026-11-22. **Commit revisado:** `c24ee8e`.
+**Data:** 2026-11-22. **Commit revisado:** `a5d7363`. Revisão incremental, a pedido do humano: a revisão completa foi feita em `c24ee8e`; de lá até `a5d7363` mudaram só o aceite da exportação no RF20 (tarefa 12, em `funcionais.md` e na referência da skill), a correção do `SKILL.md` e o registro da verificação, sem código. O aceite confere com o comportamento testado (só o dono exporta, sem pseudônimo, `consulta_id` nem votos) e nenhum ponto novo pediu decisão.
 
 **CBBs e objetivo:** instrumenta o KM B5 (Compartilhamento), pelo RF20; toca o KM B3 na permissão por projeto (ADR-0016). Serve à instanciação do artefato, na etapa de demonstração da DSR. Não muda o `responder`, o índice, a taxonomia nem a avaliação (RF19).
 
