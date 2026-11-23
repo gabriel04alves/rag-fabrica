@@ -13,12 +13,12 @@ from rag_fabrica.portas import Juiz, ProvedorIndisponivel
 
 
 def _juiz():
-    return JuizRagas("groq", "llama-3.3-70b-versatile", "https://exemplo", "segredo-xyz", pausa=0)
+    return JuizRagas("groq", "openai/gpt-oss-120b", "https://exemplo", "segredo-xyz", pausa=0)
 
 
 def test_cumpre_a_porta_sem_mostrar_a_chave():
     juiz = _juiz()
-    assert isinstance(juiz, Juiz) and juiz.identificador == "groq:llama-3.3-70b-versatile"
+    assert isinstance(juiz, Juiz) and juiz.identificador == "groq:openai/gpt-oss-120b"
     assert "segredo" not in repr(juiz) and os.environ["RAGAS_DO_NOT_TRACK"] == "true"
     assert juiz.versao["ragas"] == "0.4.3" and juiz.versao["temperatura"] == "0.0" and juiz.versao["prompts"]
 
@@ -37,14 +37,14 @@ def test_cota_vira_provedor_indisponivel(monkeypatch):
         raise openai.RateLimitError("limite", response=resposta, body=None)
 
     monkeypatch.setattr(JuizRagas, "_com_cliente", medir)
-    with pytest.raises(ProvedorIndisponivel, match="groq 429 llama") as erro:
+    with pytest.raises(ProvedorIndisponivel, match="groq 429 openai/gpt-oss-120b") as erro:
         _juiz().correcao_factual("r", "ref")
     assert "segredo" not in str(erro.value)
 
 
 @pytest.mark.integracao
-def test_chamada_real_ao_llama_na_groq():
-    """A tarefa 12 da SPEC-057: o RAGAS 0.4.3 com o modo JSON do `instructor` na Groq."""
+def test_chamada_real_ao_juiz_na_groq():
+    """A tarefa 12 da SPEC-057: o RAGAS 0.4.3 com o modo JSON do `instructor`, no juiz do ADR-0035."""
     from rag_fabrica.composicao import carregar_configuracao
     from rag_fabrica.composicao.servicos_avaliacao import juiz
 

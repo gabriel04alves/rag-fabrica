@@ -51,8 +51,8 @@ CHAVES = (
     "RAG_MODELO_JUIZ",
 )
 
-# O juiz do RAGAS (ADR-0035): o melhor modelo da Groq que a rodada não usa; plano B na Gemini.
-MODELO_JUIZ = "groq:llama-3.3-70b-versatile"
+# O juiz do RAGAS (ADR-0035): o maior modelo da Groq na conta, fora do mapa da rodada; plano B na Gemini.
+MODELO_JUIZ = "groq:openai/gpt-oss-120b"
 PROVEDORES_JUIZ = ("groq", "gemini")
 
 # O modelo de cada nível de esforço do modo multiagente, como `provedor:modelo` (ADR-0025).

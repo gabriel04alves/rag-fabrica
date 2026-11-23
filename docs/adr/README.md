@@ -56,6 +56,6 @@ Detalhe de implementação que cabe numa spec não precisa de ADR.
 | [0032](0032-contextos-e-regras-de-projeto.md) | Núcleo em seis contextos com ordem fixa; regras de projeto R1 a R17 conferidas por 16 contratos do import-linter e por `tests/arquitetura/`, com catraca | Proposto |
 | [0033](0033-implantacao-no-fabroku.md) | Implantação no Fabroku (Dokku) a partir da `main`, com volumes montados pelo admin e chaves nas variáveis do app; o Compose segue na máquina local; complementa o 0012 e desvia o RNF05 | Proposto |
 | [0034](0034-conversa-compartilhada-por-link-interno.md) | Conversa compartilhada por link interno, só leitura e revogável, com a permissão do projeto conferida no núcleo e a continuação numa conversa própria; complementa o 0016 | Proposto |
-| [0035](0035-juiz-ragas-llama-na-groq.md) | Juiz do RAGAS no `groq:llama-3.3-70b-versatile`, fora do mapa de papéis, com temperatura 0 e os prompts da versão fixada; plano B no `gemini-3.1-flash-lite`; complementa o 0004 | Proposto |
+| [0035](0035-juiz-ragas-llama-na-groq.md) | Juiz do RAGAS no `groq:openai/gpt-oss-120b` (o Llama 3.3 70B saiu da Groq; revisão de 2026-11-22), fora do mapa de papéis, com temperatura 0 e os prompts da versão fixada; plano B no `gemini-3.1-flash-lite`; complementa o 0004 | Proposto |
 
 Os ADRs 0007 a 0012 correspondem às escolhas "Assumido, confirmar" da especificação.

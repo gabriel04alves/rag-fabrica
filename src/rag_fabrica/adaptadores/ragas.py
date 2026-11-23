@@ -30,8 +30,9 @@ from rag_fabrica.portas import ProvedorIndisponivel  # noqa: E402
 URL_GEMINI_OPENAI = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
 TEMPERATURA = 0.0
-# As afirmações de uma resposta longa passam de 1.024 tokens, o padrão do RAGAS.
-MAXIMO_TOKENS = 4096
+# As afirmações de uma resposta longa passam de 1.024 tokens, o padrão do RAGAS, e o
+# modelo de raciocínio do juiz gasta parte da saída antes do JSON.
+MAXIMO_TOKENS = 8192
 
 
 class JuizRagas:

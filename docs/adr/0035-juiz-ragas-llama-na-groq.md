@@ -1,9 +1,10 @@
-# ADR-0035: Julgar a avaliação com o Llama 3.3 70B na Groq, fora do mapa de papéis
+# ADR-0035: Julgar a avaliação com o gpt-oss-120b na Groq, fora do mapa de papéis
 
 - **Status:** Proposto
 - **Data:** 2026-11-22
 - **Requisitos:** RF19, RNF03
 - **Origem:** `/plano` da [SPEC-057](../specs/ativas/057-avaliacao-implementada.md), decisão do humano; fecha a pendência "Juiz do RAGAS" e complementa o [ADR-0004](0004-ragas-versao-fixada.md)
+- **Revisão:** `/implementar` da SPEC-057, tarefa 12 (2026-11-22), decisão do humano: o Llama 3.3 70B saiu da Groq, e o juiz passou a ser o `groq:openai/gpt-oss-120b` (seção "Revisão de 2026-11-22")
 
 ## Contexto
 
@@ -30,6 +31,18 @@ O juiz do RAGAS é o `groq:llama-3.3-70b-versatile`, chamado pela API da Groq co
 - **Separação:** o caso de uso recusa o juiz igual a qualquer modelo do mapa da versão do perfil da rodada ou ao modelo do perfil.
 - **Registro:** o modelo, a temperatura, a versão do RAGAS e o hash dos prompts vão para o relatório e para a chave do cache dos julgamentos.
 - **Plano B:** se a cota da Groq não comportar o julgamento, nem no plano gratuito nem no Developer, o juiz passa a ser o `gemini:gemini-3.1-flash-lite` (estável e fora do mapa). A troca é antes do primeiro julgamento, e o texto declara o viés de mesma família dos especialistas.
+
+## Revisão de 2026-11-22
+
+Na tarefa 12 da SPEC-057, a chamada real ao `groq:llama-3.3-70b-versatile` deu 404 (`model_not_found`): a Groq o tirou da conta, que tem de texto só o `openai/gpt-oss-120b`, o `openai/gpt-oss-20b`, o `openai/gpt-oss-safeguard-20b`, o `qwen/qwen3.8-27b` e o `allam-2-7b`. O adaptador foi conferido com chamada real em dois candidatos, e os dois separaram a resposta fiel (1,0) da infiel (0,0), com correção factual 1,0: o `groq:openai/gpt-oss-120b` e o plano B, `gemini:gemini-3.1-flash-lite`.
+
+O humano escolheu o **`groq:openai/gpt-oss-120b`**, que fica no padrão de `RAG_MODELO_JUIZ`:
+
+- é o maior modelo de texto da conta e de outra família que o Qwen e a Gemini dos papéis;
+- como o contexto acima o lista entre os primários do mapa, a **versão do perfil da rodada (SPEC-058) não pode usá-lo em nenhum papel**: o julgamento recusa o juiz igual a um modelo do mapa ou ao do perfil. O perfil local de 2026-11-22 (versão 3) não o usa;
+- é modelo de raciocínio: gasta tokens antes do JSON, que contam na cota por minuto da Groq; o adaptador pede até 8.192 tokens de saída.
+
+O plano B continua o `gemini:gemini-3.1-flash-lite`, nas mesmas condições.
 
 ## Alternativas consideradas
 
