@@ -1,7 +1,7 @@
 """Portas do núcleo, reexportadas por área (ADR-0005)."""
 
 from .agenda import Agenda
-from .avaliacao import Ambiente, ArmazemAvaliacao, Juiz
+from .avaliacao import Ambiente, ArmazemAvaliacao, Juiz, LeituraUso
 from .catalogo import (
     Catalogo,
     CatalogoInventario,
@@ -55,6 +55,7 @@ __all__ = [
     "Identidades",
     "IndiceVetorial",
     "Juiz",
+    "LeituraUso",
     "ModeloEscolhido",
     "Observador",
     "Organizacao",

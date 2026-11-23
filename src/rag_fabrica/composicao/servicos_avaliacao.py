@@ -13,10 +13,12 @@ from rag_fabrica.adaptadores.sistema.ambiente import AmbienteLocal
 from rag_fabrica.adaptadores.sistema.pseudonimo import PseudonimizadorHmac
 from rag_fabrica.adaptadores.sistema.relogio import RelogioSistema
 from rag_fabrica.adaptadores.sqlite import PerfisSqlite
+from rag_fabrica.adaptadores.sqlite.uso import LeituraUsoSqlite
 from rag_fabrica.aplicacao.avaliacao.estimativa import EstimarRodada
 from rag_fabrica.aplicacao.avaliacao.julgamento import JulgarRodada
 from rag_fabrica.aplicacao.avaliacao.relatorio import GerarRelatorio
 from rag_fabrica.aplicacao.avaliacao.rodada import RodarAvaliacao
+from rag_fabrica.aplicacao.avaliacao.uso import RelatorioDeUso
 from rag_fabrica.aplicacao.avaliacao.validacao import ValidarGolden
 from rag_fabrica.aplicacao.resposta.responder import Responder
 from rag_fabrica.composicao import factories
@@ -106,3 +108,8 @@ def juiz(config: Configuracao):
 def montar_julgamento(config: Configuracao) -> JulgarRodada:
     """O juiz do RAGAS sobre as saídas guardadas; sem embedder nem índice."""
     return JulgarRodada(armazem(config), juiz(config), PerfisSqlite(config.dir_dados / "catalogo.db"), RelogioSistema())
+
+
+def montar_uso(banco: Path) -> RelatorioDeUso:
+    """A cópia do `catalogo.db` do teste, aberta só para leitura; não usa o `.env`."""
+    return RelatorioDeUso(LeituraUsoSqlite(banco))

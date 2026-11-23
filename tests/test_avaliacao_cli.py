@@ -190,3 +190,15 @@ def test_julgar_recusa_o_juiz_da_rodada(monkeypatch, capsys):
     monkeypatch.setattr(avaliacao, "montar_julgamento", lambda _: recusar)
     assert avaliacao.main(["julgar", "--rodada", "r1"]) == 1
     assert "versão 3" in capsys.readouterr().err
+
+
+def test_uso_le_a_copia_no_fuso_de_sao_paulo(monkeypatch, capsys, tmp_path):
+    from rag_fabrica.adaptadores.sqlite import CatalogoSqlite
+
+    banco = tmp_path / "copia.db"
+    CatalogoSqlite(banco)
+    assert avaliacao.main(["uso", "--banco", str(banco), "--desde", "2026-11-24", "--ate", "2026-11-30"]) == 0
+    saida = capsys.readouterr().out
+    assert "# Relatório de uso" in saida and "2026-11-24 00:00 a 2026-12-01 00:00" in saida
+    assert avaliacao.main(["uso", "--banco", str(tmp_path / "nada.db"), "--desde", "2026-11-24",
+                           "--ate", "2026-11-30"]) == 1

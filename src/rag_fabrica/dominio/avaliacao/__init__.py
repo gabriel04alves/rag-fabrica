@@ -56,6 +56,13 @@ from rag_fabrica.dominio.avaliacao.julgamento import (
     metricas_com_juiz,
     removido_por_configuracao,
 )
+from rag_fabrica.dominio.avaliacao.uso import (
+    SEM_PROJETO,
+    ConsultaDeUso,
+    RelatorioUso,
+    UsoDoGrupo,
+    agregar_uso,
+)
 from rag_fabrica.dominio.avaliacao.golden import (
     AtivoReferencia,
     Categoria,
@@ -70,6 +77,11 @@ from rag_fabrica.dominio.avaliacao.golden import (
 )
 
 __all__ = [
+    "SEM_PROJETO",
+    "ConsultaDeUso",
+    "RelatorioUso",
+    "UsoDoGrupo",
+    "agregar_uso",
     "ItemJulgamento",
     "Julgamento",
     "Metrica",

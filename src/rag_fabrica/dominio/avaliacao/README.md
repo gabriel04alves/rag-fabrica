@@ -12,3 +12,4 @@ O golden, a rodada e as métricas da avaliação, sem dependência de tecnologia
 | `metricas.py` | As métricas sem juiz, das saídas guardadas: Recall@k, MRR e tamanho efetivo; abstenção correta por caso e por origem, com a abstenção nas respondíveis ao lado; latência média e p95, chamadas e tokens por papel. |
 | `tratamento.py` | O que sai antes do juiz da fidelidade (frases com `[geral]`, bloco mermaid e notas fixas do núcleo) e quanto saiu de cada resposta. |
 | `julgamento.py` | O que vai ao juiz (a resposta tratada e os contextos na fidelidade; a resposta inteira e a referência na correção factual), a chave do cache, e as médias com juiz, com e sem as abstenções. |
+| `uso.py` | O relatório de uso do estudo naturalístico: consultas do chat por projeto, usuários distintos pelo pseudônimo, abstenção por origem, respostas avaliadas e votos positivos, sem texto (RNF04). |

@@ -4,6 +4,7 @@
     uv run rag-avaliacao rodar [--rodada ID] [--configuracoes base,agentico,sem-a3,cruzado] [--versao-perfil N] [--estimar]
     uv run rag-avaliacao julgar --rodada ID [--estimar]
     uv run rag-avaliacao relatorio --rodada ID
+    uv run rag-avaliacao uso --banco CAMINHO --desde AAAA-MM-DD --ate AAAA-MM-DD
 
 `validar` confere cada ativo de referência do golden (`RAG_GOLDEN`) contra o
 catálogo do índice: caminho em algum ramo, issue, PR, commit por prefixo,
@@ -26,14 +27,20 @@ juiz que é modelo da rodada. Sai com 2 numa pendência de cota: rode de novo.
 
 `relatorio` grava `relatorio.md` e `relatorio.json` na pasta da rodada, das
 saídas guardadas e do cache dos julgamentos, sem chamar o LLM nem o Chroma.
+
+`uso` lê uma cópia do `catalogo.db` da versão de teste, só para leitura, e
+imprime em Markdown as consultas do chat por projeto no período (as datas no
+fuso de São Paulo, o fim inclusive), sem o texto das perguntas nem dos
+comentários (RNF04).
 """
 
 import argparse
 import sys
 from collections import Counter
-from datetime import datetime
+from datetime import date, datetime, time, timedelta
+from pathlib import Path
 
-from rag_fabrica.composicao import carregar_configuracao
+from rag_fabrica.composicao import FUSO, carregar_configuracao
 from rag_fabrica.aplicacao.avaliacao.congelamento import RodadaRecusada
 from rag_fabrica.aplicacao.avaliacao.julgamento import JuizRecusado
 from rag_fabrica.composicao.servicos_avaliacao import (
@@ -41,6 +48,7 @@ from rag_fabrica.composicao.servicos_avaliacao import (
     montar_julgamento,
     montar_relatorio,
     montar_rodada,
+    montar_uso,
     montar_validacao,
 )
 from rag_fabrica.dominio.avaliacao import Configuracao, GoldenInvalido, Saida, SituacaoRodada
@@ -61,7 +69,13 @@ def main(argv: list[str] | None = None) -> int:
     julgar.add_argument("--estimar", action="store_true", help="Só mostra o que falta julgar, sem o LLM")
     relatorio = comandos.add_parser("relatorio", help="Grava o relatório da rodada, sem chamar o LLM")
     relatorio.add_argument("--rodada", required=True, help="Nome da rodada")
+    uso = comandos.add_parser("uso", help="Relatório de uso de uma cópia do banco, sem texto")
+    uso.add_argument("--banco", type=Path, required=True, help="A cópia do catalogo.db")
+    uso.add_argument("--desde", type=date.fromisoformat, required=True, help="AAAA-MM-DD, inclusive")
+    uso.add_argument("--ate", type=date.fromisoformat, required=True, help="AAAA-MM-DD, inclusive")
     args = parser.parse_args(argv)
+    if args.comando == "uso":
+        return _uso(args.banco, args.desde, args.ate)
     if args.comando == "relatorio":
         return _relatorio(args.rodada)
     if args.comando == "julgar":
@@ -80,6 +94,20 @@ def _configuracoes(texto: str) -> tuple[Configuracao, ...]:
         return tuple(Configuracao(c.strip()) for c in texto.split(",") if c.strip())
     except ValueError:
         raise argparse.ArgumentTypeError(f"use {', '.join(c.value for c in Configuracao)}") from None
+
+
+def _uso(banco: Path, desde: date, ate: date) -> int:
+    from rag_fabrica.aplicacao.avaliacao.uso import uso_em_markdown
+
+    inicio = datetime.combine(desde, time(), FUSO)
+    fim = datetime.combine(ate + timedelta(days=1), time(), FUSO)
+    try:
+        relatorio = montar_uso(banco)(inicio, fim)
+    except (FileNotFoundError, ValueError) as erro:
+        print(f"Relatório de uso: {erro}", file=sys.stderr)
+        return 1
+    print(uso_em_markdown(relatorio), end="")
+    return 0
 
 
 def _julgar(rodada: str, estimar: bool) -> int:

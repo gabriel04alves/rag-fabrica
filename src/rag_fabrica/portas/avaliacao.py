@@ -1,7 +1,10 @@
 """O que a avaliação lê e grava fora do índice: golden, rodadas e relatórios (SPEC-057)."""
 
 from collections.abc import Sequence
+from datetime import datetime
 from typing import Any, Protocol, runtime_checkable
+
+from rag_fabrica.dominio.avaliacao import ConsultaDeUso
 
 
 @runtime_checkable
@@ -83,4 +86,13 @@ class Juiz(Protocol):
 
     def correcao_factual(self, resposta: str, referencia: str) -> float | None:
         """O F1 das afirmações da resposta contra as da referência."""
+        ...
+
+
+@runtime_checkable
+class LeituraUso(Protocol):
+    """Uma cópia do banco de uso, só para leitura e sem migrar (SPEC-057)."""
+
+    def consultas(self, desde: datetime, ate: datetime) -> list[ConsultaDeUso]:
+        """As consultas do chat em `[desde, ate)`; sem a coluna `origem`, todas contam como chat."""
         ...
