@@ -49,6 +49,16 @@ dev = [
     "import-linter>=2.15",
     "pytest>=9.1.1",
 ]
+# O juiz da avaliação (ADR-0004, ADR-0035): versão fixada, porque mudá-la invalida a
+# comparação. Fica fora da imagem (`--no-group avaliacao` no Dockerfile); a rodada é local.
+avaliacao = [
+    "ragas==0.4.3",
+    # O ragas 0.4.3 importa `langchain_community.chat_models.vertexai`, que saiu no 0.4.2.
+    "langchain-community==0.4.1",
+]
+
+[tool.uv]
+default-groups = ["dev", "avaliacao"]
 
 [tool.importlinter]
 root_package = "rag_fabrica"

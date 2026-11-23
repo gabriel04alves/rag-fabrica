@@ -27,10 +27,10 @@ WORKDIR /app
 
 # Dependências numa camada própria, reaproveitada enquanto o lock não muda.
 COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --locked --no-dev --no-install-project
+RUN uv sync --locked --no-dev --no-group avaliacao --no-install-project
 
 COPY src ./src
-RUN uv sync --locked --no-dev
+RUN uv sync --locked --no-dev --no-group avaliacao
 
 # Usuário sem privilégio, dono de /dados, para o volume nascer com o dono certo.
 RUN useradd --create-home --uid 1000 rag \

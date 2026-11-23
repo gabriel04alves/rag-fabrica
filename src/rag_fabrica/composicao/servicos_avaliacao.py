@@ -8,6 +8,7 @@ from pathlib import Path
 
 from rag_fabrica.adaptadores.avaliacao import ArquivosAvaliacao
 from rag_fabrica.adaptadores.chroma import IndiceChroma
+from rag_fabrica.adaptadores.openai_compativel import URL_GROQ
 from rag_fabrica.adaptadores.sistema.ambiente import AmbienteLocal
 from rag_fabrica.adaptadores.sistema.pseudonimo import PseudonimizadorHmac
 from rag_fabrica.adaptadores.sistema.relogio import RelogioSistema
@@ -84,3 +85,18 @@ def montar_estimativa(config: Configuracao) -> EstimarRodada:
 def montar_relatorio(config: Configuracao) -> GerarRelatorio:
     """Sem embedder, índice nem LLM: só o golden, as saídas e o cache dos julgamentos."""
     return GerarRelatorio(armazem(config))
+
+
+def juiz(config: Configuracao):
+    """O juiz do RAGAS, com a chave do provedor; importado só aqui, porque o RAGAS é pesado.
+
+    A chave vai direto ao adaptador e nunca sai dele (RNF05).
+    """
+    from rag_fabrica.adaptadores.ragas import URL_GEMINI_OPENAI, JuizRagas
+
+    provedor, _, modelo = config.modelo_juiz.partition(":")
+    if provedor == "groq":
+        if not config.groq_api_key:
+            raise ConfiguracaoInvalida("Defina GROQ_API_KEY no .env para o juiz na Groq (veja o .env.example)")
+        return JuizRagas(provedor, modelo, URL_GROQ, config.groq_api_key)
+    return JuizRagas(provedor, modelo, URL_GEMINI_OPENAI, config.gemini_api_key)
