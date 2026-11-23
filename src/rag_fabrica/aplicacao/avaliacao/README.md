@@ -6,3 +6,4 @@ A avaliação do artefato: a rodada chama o mesmo `Responder` do chat, com hist�
 | --- | --- |
 | `golden.py` | `carregar_golden` e `catalogo_do_indice`: o golden lido pela porta e o catálogo dos repositórios dele, montado dos chunks do índice. |
 | `validacao.py` | `ValidarGolden`: confere cada ativo de referência e cada ramo do golden contra o catálogo (RF08). |
+| `congelamento.py` | A fila parada, o perfil com o compositor, a fotografia do índice (`fotografar`), o hash das instruções de cada configuração e o `RegistroRodada` (RF19, RNF03). |

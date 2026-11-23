@@ -17,7 +17,7 @@ A API continua reexportada por `rag_fabrica.portas`.
 | `usuarios.py` | `Usuarios` e `Pseudonimizador`: contas, consentimento e id opaco do log. |
 | `documentos.py` | `Documentos`, `ArmazemDocumentos` e `Extrator`: catálogo, originais e partes mascaradas. |
 | `relogio.py` | `Relogio`: tempo civil e monotônico. |
-| `avaliacao.py` | `ArmazemAvaliacao`: golden, rodadas e relatórios da avaliação (SPEC-057). |
+| `avaliacao.py` | `ArmazemAvaliacao` (golden, rodadas e relatórios) e `Ambiente` (commit, bibliotecas e data de coleta) da avaliação (SPEC-057). |
 
 Os casos de uso anotam o catálogo pelo agregado utilizado (R11). O `Responder`
 e o painel usam `RegistroConsultas`; ingestão e gestão dos repositórios usam

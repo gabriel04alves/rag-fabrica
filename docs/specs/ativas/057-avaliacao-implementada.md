@@ -210,7 +210,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 3. Registro da consulta: migração 025 (`origem` e `contexto`), `OrigemConsulta`, `Consulta.origem`, `Consulta.contexto` e `Consulta.notas`, o contexto fixo preenchido nos dois modos, `Responder.rastrear` e o painel só com as de chat; testes
 - [x] 4. Variante Base: `Variante`, `EstrategiaBase` com o modelo do compositor e o prompt da Base, `Pedido.variante`; testes de que a Base não busca nem lê o mapa
 - [x] 5. Variante sem A3: instruções do orquestrador com três agentes, plano filtrado, sem linha do tempo, revalidação do porquê ignorada, queda sem os tipos A3, hash por variante; testes
-- [ ] 6. Congelamento e registro da rodada: `Congelamento`, `RegistroRodada`, `aplicacao/avaliacao/congelamento.py`, adaptador `sistema/ambiente.py`; testes
+- [x] 6. Congelamento e registro da rodada: `Congelamento`, `RegistroRodada`, `aplicacao/avaliacao/congelamento.py`, adaptador `sistema/ambiente.py`; testes
 - [ ] 7. Execução retomável: `RodarAvaliacao` (escopos, Cruzado, usuário de avaliação, saídas, pendentes, conferência no fim), armazém das saídas, `montar_rodada` (multiagente, sem fallback), `rag-avaliacao rodar`; testes com gerador e índice falsos
 - [ ] 8. Estimativa: `rodar --estimar` com as chamadas previstas e máximas por modelo, só das pendentes; testes
 - [ ] 9. Métricas de recuperação: `referencias.py` e Recall@k, MRR e tamanho efetivo em `metricas.py`; testes por regra

@@ -6,6 +6,17 @@ from rag_fabrica.dominio.avaliacao.catalogo import (
     Problema,
     conferir_golden,
 )
+from rag_fabrica.dominio.avaliacao.rodada import (
+    Configuracao,
+    Congelamento,
+    DocumentoCongelado,
+    RamoCongelado,
+    RegistroRodada,
+    RepositorioCongelado,
+    SituacaoRodada,
+    escopos,
+    projeto_do_escopo,
+)
 from rag_fabrica.dominio.avaliacao.golden import (
     AtivoReferencia,
     Categoria,
@@ -20,6 +31,15 @@ from rag_fabrica.dominio.avaliacao.golden import (
 )
 
 __all__ = [
+    "Configuracao",
+    "Congelamento",
+    "DocumentoCongelado",
+    "RamoCongelado",
+    "RegistroRodada",
+    "RepositorioCongelado",
+    "SituacaoRodada",
+    "escopos",
+    "projeto_do_escopo",
     "CatalogoIndice",
     "CatalogoRepositorio",
     "Problema",
