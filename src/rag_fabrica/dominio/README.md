@@ -11,3 +11,4 @@ Entidades e regras sem dependência de tecnologia. `__init__.py` preserva as ree
 | `gestao/` | Entidades da operação administrativa e do worker. |
 | `contas/` | Acesso, papéis e consentimento. |
 | `perfil/` | Configuração versionada da resposta. |
+| `avaliacao/` | Golden, rodada e métricas da avaliação (SPEC-057). |

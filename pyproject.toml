@@ -94,6 +94,7 @@ name = "Ordem dos contextos do domínio (R16, SPEC-034)"
 type = "layers"
 containers = ["rag_fabrica.dominio"]
 layers = [
+    "avaliacao",
     "gestao",
     "chat | perfil | contas",
     "resposta",
@@ -106,7 +107,7 @@ name = "Ordem dos contextos da aplicação (R16, SPEC-034)"
 type = "layers"
 containers = ["rag_fabrica.aplicacao"]
 layers = [
-    "chat",
+    "chat | avaliacao",
     "resposta | ingestao | gestao | contas | perfil",
 ]
 

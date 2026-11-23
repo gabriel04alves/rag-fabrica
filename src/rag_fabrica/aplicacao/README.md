@@ -1,6 +1,6 @@
 # `aplicacao`
 
-Os casos de uso. Só usam `dominio` e `portas`; quem monta as dependências é a composição. A pasta tem os mesmos seis contextos do domínio (SPEC-034, R16); o contexto diz que capacidade do sistema o módulo atende.
+Os casos de uso. Só usam `dominio` e `portas`; quem monta as dependências é a composição. A pasta tem os mesmos sete contextos do domínio (SPEC-034, R16); o contexto diz que capacidade do sistema o módulo atende.
 
 | Módulo ou contexto | Responsabilidade |
 | --- | --- |
@@ -12,5 +12,6 @@ Os casos de uso. Só usam `dominio` e `portas`; quem monta as dependências é a
 | [`gestao/`](gestao/README.md) | O que o admin opera: repositórios, projetos, inventário, jobs, sincronização, documentos e painel. |
 | [`contas/`](contas/README.md) | Entrada, consentimento e usuários. |
 | [`perfil/`](perfil/README.md) | Perfil versionado e mapa de modelos por papel. |
+| [`avaliacao/`](avaliacao/README.md) | Golden, rodada pelo mesmo `Responder`, métricas e relatórios (RF19, SPEC-057). Só lê o índice. |
 
-A ordem entre os contextos é conferida pelo import-linter: `chat` importa dos demais; `resposta`, `ingestao`, `gestao`, `contas` e `perfil` são independentes entre si. A flag `MODO_MULTIAGENTE` escolhe a estratégia dentro do `Responder`. O `observador`, opcional, é o modo desenvolvedor e só aceita admin.
+A ordem entre os contextos é conferida pelo import-linter: `chat` e `avaliacao` importam dos demais; `resposta`, `ingestao`, `gestao`, `contas` e `perfil` são independentes entre si. A flag `MODO_MULTIAGENTE` escolhe a estratégia dentro do `Responder`. O `observador`, opcional, é o modo desenvolvedor e só aceita admin.

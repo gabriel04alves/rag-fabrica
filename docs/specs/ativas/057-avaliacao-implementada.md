@@ -205,7 +205,7 @@ O `ragas==0.4.3` entra fixado num grupo de dependências `avaliacao`, nos `defau
 
 Cada tarefa é um commit, com teste quando é código.
 
-- [ ] 1. Golden no núcleo: esquema, leitura e resolução do SHA (`dominio/avaliacao/golden.py`), pacotes `avaliacao` no domínio e na aplicação, `git mv` do golden para `avaliacao/` com o `README.md` do formato; testes de recusa e da distribuição do golden do humano
+- [x] 1. Golden no núcleo: esquema, leitura e resolução do SHA (`dominio/avaliacao/golden.py`), pacotes `avaliacao` no domínio e na aplicação, `git mv` do golden para `avaliacao/` com o `README.md` do formato; testes de recusa e da distribuição do golden do humano
 - [ ] 2. Validador: catálogo do índice (`dominio/avaliacao/catalogo.py`), `ValidarGolden`, porta e adaptador de arquivos (leitura do golden), composição, `rag-avaliacao validar`, script no `pyproject.toml` e os dois contratos novos do import-linter; testes com catálogo falso
 - [ ] 3. Registro da consulta: migração 025 (`origem` e `contexto`), `OrigemConsulta`, `Consulta.origem`, `Consulta.contexto` e `Consulta.notas`, o contexto fixo preenchido nos dois modos, `Responder.rastrear` e o painel só com as de chat; testes
 - [ ] 4. Variante Base: `Variante`, `EstrategiaBase` com o modelo do compositor e o prompt da Base, `Pedido.variante`; testes de que a Base não busca nem lê o mapa
