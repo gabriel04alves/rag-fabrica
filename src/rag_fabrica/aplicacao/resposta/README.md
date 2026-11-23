@@ -4,7 +4,7 @@ Da pergunta à resposta registrada. O mesmo caminho serve ao chat e à CLI de av
 
 | Módulo ou subpacote | Responsabilidade |
 | --- | --- |
-| `responder.py` | `Responder`, em passos: perfil, pedido (com a reescrita e o ramo), estratégia, sugestão de autores e fechamento (RF19). |
+| `responder.py` | `Responder`, em passos: perfil, pedido (com a reescrita e o ramo), estratégia, sugestão de autores e fechamento (RF19). `rastrear` devolve também a `Consulta` registrada, com a origem (chat ou avaliação), o contexto fixo e as notas do ramo (SPEC-057). |
 | `registro_consulta.py` | `montar_consulta` e o `Registrador`: grava a consulta, com sucesso ou erro, e avisa o fim ao modo desenvolvedor (RF16, RF18). |
 | `estrategia.py` | `Pedido` e `Registro`: o contrato entre o `Responder` e as estratégias. |
 | `recuperacao.py` | A busca nos repositórios: limiar, ramo, junção dos trechos e ordem cronológica (RF06, RF14). |

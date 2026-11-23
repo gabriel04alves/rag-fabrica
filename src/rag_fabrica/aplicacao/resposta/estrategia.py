@@ -4,7 +4,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
-from rag_fabrica.dominio import Documento, Mensagem, Perfil, Projeto, RepositorioIndexado, Trecho
+from rag_fabrica.dominio import Documento, Mensagem, OrigemConsulta, Perfil, Projeto, RepositorioIndexado, Trecho
 from rag_fabrica.dominio.resposta.agentes import Estilo, ModoResposta, PapelAgente
 from rag_fabrica.dominio.resposta.depuracao import EventoDepuracao, TipoEvento
 from rag_fabrica.portas import CadeiaModelos, ModeloEscolhido
@@ -53,6 +53,9 @@ class Registro:
     instrucoes_hash: str | None = None
     ramo: str | None = None  # o ramo que a pergunta nomeia (SPEC-044)
     ramo_situacao: str | None = None  # uma `SituacaoRamo`
+    origem: OrigemConsulta = OrigemConsulta.CHAT  # o chat ou a rodada de avaliação (SPEC-057)
+    contexto: list[Trecho] = field(default_factory=list)  # mapa e linha do tempo lidos, fora da busca
+    notas: list[str] = field(default_factory=list)  # o texto fixo que o núcleo acrescentou (ramo)
 
     def avisar(self, tipo: TipoEvento, titulo: str, papel: PapelAgente | None = None, **campos) -> None:
         """Um passo para o modo desenvolvedor; sem observador, nada acontece (SPEC-039)."""

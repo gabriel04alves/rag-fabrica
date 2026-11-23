@@ -32,13 +32,16 @@ class Registrador:
         registro: Registro,
         resposta: Resposta,
         observador: Observador | None,
-    ) -> Resposta:
-        """Registra a consulta e devolve a resposta com o id que liga o feedback do chat a ela (RF17)."""
-        consulta_id = self._registrar(usuario, escopo, perfil, inicio, registro, resposta)
+    ) -> tuple[Resposta, Consulta]:
+        """Registra a consulta e devolve a resposta com o id que liga o feedback do chat a ela (RF17).
+
+        Devolve também a `Consulta` gravada, que a rodada de avaliação guarda (SPEC-057).
+        """
+        consulta_id, consulta = self._registrar(usuario, escopo, perfil, inicio, registro, resposta)
         if observador:
             desfecho = "abstenção" if resposta.abstencao else f"{len(resposta.fontes)} fontes"
             registro.avisar(TipoEvento.FIM, "Fim", detalhe=f"{self._resumo(registro, inicio)} · {desfecho}")
-        return replace(resposta, consulta_id=consulta_id)
+        return replace(resposta, consulta_id=consulta_id), consulta
 
     def falha(
         self,
@@ -65,14 +68,14 @@ class Registrador:
         registro: Registro,
         resposta: Resposta | None = None,
         erro: Exception | None = None,
-    ) -> int:
+    ) -> tuple[int, Consulta]:
         latencia_ms = round((self._relogio.segundos() - inicio) * 1000)
         criada_em = self._relogio.agora()
         pseudonimo = self._pseudonimizador.pseudonimo(usuario.id)
         consulta = montar_consulta(
             registro, perfil, escopo, self._embedder, pseudonimo, latencia_ms, criada_em, resposta, erro
         )
-        return self._catalogo.registrar_consulta(consulta)
+        return self._catalogo.registrar_consulta(consulta), consulta
 
     def _resumo(self, registro: Registro, inicio: float) -> str:
         """O fim da pergunta no modo desenvolvedor; lê o relógio depois do registro, que não muda."""
@@ -125,6 +128,9 @@ def montar_consulta(
         ramo=registro.ramo,
         ramo_situacao=registro.ramo_situacao,
         etapas=[replace(e, erro=sem_segredos(e.erro)) if e.erro else e for e in registro.chamadas.etapas],
+        origem=registro.origem,
+        contexto=registro.contexto,
+        notas=list(registro.notas),
     )
 
 

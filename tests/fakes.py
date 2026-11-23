@@ -307,7 +307,7 @@ class CatalogoFalso:
         return [
             registrada(c, self.feedback.get(i))
             for i, c in enumerate(self.consultas, start=1)
-            if desde is None or c.criada_em >= desde
+            if (desde is None or c.criada_em >= desde) and c.origem.value == "chat"
         ]
 
     def salvar_inventario(self, linhas) -> None:

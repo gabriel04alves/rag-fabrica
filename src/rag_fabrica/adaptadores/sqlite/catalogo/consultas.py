@@ -1,11 +1,12 @@
 """Operações do catálogo SQLite para consultas."""
 
 import json
+import math
 import sqlite3
 from contextlib import closing
 from typing import Any
 from datetime import UTC, datetime
-from rag_fabrica.dominio import Resposta, Consulta, ConsultaRegistrada
+from rag_fabrica.dominio import Consulta, ConsultaRegistrada, OrigemConsulta, Resposta, Trecho
 from ..database import Banco
 from ..mappers import consulta_registrada, do_documento
 
@@ -14,7 +15,7 @@ class ConsultasSqlite(Banco):
     """Persistência de consultas sobre o banco operacional."""
 
     def registrar_consulta(self, consulta: Consulta) -> int:
-        ativos = self._ativos(consulta)
+        ativos = [self._ativo(t) for t in consulta.trechos]
         resposta = consulta.resposta
         fontes = self._fontes(resposta)
         with closing(self.conectar()) as conexao, conexao:
@@ -23,8 +24,9 @@ class ConsultasSqlite(Banco):
         return cursor.lastrowid
 
     @staticmethod
-    def _ativos(consulta: Consulta) -> list[dict[str, Any]]:
-        return [
+    def _ativo(t: Trecho) -> dict[str, Any]:
+        """Os metadados do trecho, sem o texto; o contexto fixo não tem distância (nula)."""
+        return (
             {
                 "repositorio": t.chunk.repositorio.nome_completo if t.chunk.repositorio else None,
                 "caminho": t.chunk.caminho,
@@ -37,12 +39,11 @@ class ConsultasSqlite(Banco):
                 "ramo": t.chunk.ramo,
                 "blob": t.chunk.blob,
                 "autores": list(t.chunk.autores),
-                "distancia": t.distancia,
+                "distancia": None if math.isnan(t.distancia) else t.distancia,
             }
             | ({"agente": t.agente} if t.agente else {})
             | do_documento(t.chunk)
-            for t in consulta.trechos
-        ]
+        )
 
     @staticmethod
     def _fontes(resposta: Resposta | None) -> str | None:
@@ -71,8 +72,8 @@ class ConsultasSqlite(Banco):
                      tokens_entrada, tokens_saida, erro, abstencao, projeto_id, projeto,
                      conversa_id, pergunta_reescrita, origem_abstencao,
                      embedder_revisao, embedder_dimensao, modo, plano, veredito, chamadas,
-                     instrucoes_hash, marcas_gerais, ramo, ramo_situacao)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     instrucoes_hash, marcas_gerais, ramo, ramo_situacao, origem, contexto)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
             (
                 consulta.criada_em.isoformat(),
@@ -106,6 +107,10 @@ class ConsultasSqlite(Banco):
                 consulta.marcas_gerais,
                 consulta.ramo,
                 consulta.ramo_situacao,
+                consulta.origem.value,
+                json.dumps([self._ativo(t) for t in consulta.contexto], ensure_ascii=False)
+                if consulta.contexto
+                else None,
             ),
         )
         return cursor
@@ -133,9 +138,11 @@ class ConsultasSqlite(Banco):
 
     def listar_consultas(self, desde: datetime | None) -> list[ConsultaRegistrada]:
         # O banco grava em UTC; a data inicial vai em UTC para a comparação de texto valer.
-        filtro, parametros = ("", ())
+        # As consultas da rodada de avaliação ficam fora do painel de uso (SPEC-057).
+        filtro, parametros = "WHERE c.origem = ?", (OrigemConsulta.CHAT.value,)
         if desde:
-            filtro, parametros = "WHERE c.criada_em >= ?", (desde.astimezone(UTC).isoformat(),)
+            filtro += " AND c.criada_em >= ?"
+            parametros += (desde.astimezone(UTC).isoformat(),)
         # Do feedback (RF17), só o voto e se há comentário: o texto não sai do banco.
         with closing(self.conectar()) as conexao:
             linhas = conexao.execute(

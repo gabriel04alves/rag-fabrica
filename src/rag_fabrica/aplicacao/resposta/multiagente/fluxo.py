@@ -155,6 +155,8 @@ class EstrategiaMultiagente:
             else []
         )
         linha = fontes.acrescentar(self._ferramentas.linha_do_tempo(pedido.escopo)) if plano.historico else []
+        # O contexto fixo vai para o registro numa lista própria, ao lado dos trechos (SPEC-057).
+        registro.contexto = [t for _, t in mapa + linha]
         for titulo, lidos in (("Mapa do repositório", mapa), ("Linha do tempo", linha)):
             if lidos:
                 registro.avisar(

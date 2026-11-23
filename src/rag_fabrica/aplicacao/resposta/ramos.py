@@ -116,14 +116,17 @@ def com_aviso_do_ramo(
     if not reconhecido.no_catalogo:
         registro.ramo_situacao = SituacaoRamo.INEXISTENTE
         aviso = aviso_inexistente(reconhecido.nome, pedido.escopo)
+        registro.notas.append(aviso)
         return replace(resposta, texto=f"{aviso}\n\n{resposta.texto}")
     texto = resposta.texto
     if faltam := sem_o_ramo(reconhecido.nome, pedido.escopo):
-        texto = f"{aviso_falta_em(reconhecido.nome, faltam)}\n\n{texto}"
+        registro.notas.append(aviso := aviso_falta_em(reconhecido.nome, faltam))
+        texto = f"{aviso}\n\n{texto}"
     # O ramo existe e a regra do ADR-0027 o deixou fora: só os commits e PRs dele estão no índice.
     fora, so_fora = fora_do_indice(reconhecido.nome, pedido.escopo)
     if fora:
-        texto = f"{aviso_fora_do_indice(reconhecido.nome, fora)}\n\n{texto}"
+        registro.notas.append(aviso := aviso_fora_do_indice(reconhecido.nome, fora))
+        texto = f"{aviso}\n\n{texto}"
     if so_fora:
         registro.ramo_situacao = SituacaoRamo.FORA_DO_INDICE
         return replace(resposta, texto=texto)
@@ -138,4 +141,5 @@ def com_aviso_do_ramo(
     else:
         registro.ramo_situacao = SituacaoRamo.SEM_CONTEUDO
         aviso = aviso_sem_conteudo(reconhecido.nome)
+    registro.notas.append(aviso)
     return replace(resposta, texto=f"{texto}\n\n{aviso}")

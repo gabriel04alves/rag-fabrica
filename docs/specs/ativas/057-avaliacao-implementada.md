@@ -207,7 +207,7 @@ Cada tarefa é um commit, com teste quando é código.
 
 - [x] 1. Golden no núcleo: esquema, leitura e resolução do SHA (`dominio/avaliacao/golden.py`), pacotes `avaliacao` no domínio e na aplicação, `git mv` do golden para `avaliacao/` com o `README.md` do formato; testes de recusa e da distribuição do golden do humano
 - [x] 2. Validador: catálogo do índice (`dominio/avaliacao/catalogo.py`), `ValidarGolden`, porta e adaptador de arquivos (leitura do golden), composição, `rag-avaliacao validar`, script no `pyproject.toml` e os dois contratos novos do import-linter; testes com catálogo falso
-- [ ] 3. Registro da consulta: migração 025 (`origem` e `contexto`), `OrigemConsulta`, `Consulta.origem`, `Consulta.contexto` e `Consulta.notas`, o contexto fixo preenchido nos dois modos, `Responder.rastrear` e o painel só com as de chat; testes
+- [x] 3. Registro da consulta: migração 025 (`origem` e `contexto`), `OrigemConsulta`, `Consulta.origem`, `Consulta.contexto` e `Consulta.notas`, o contexto fixo preenchido nos dois modos, `Responder.rastrear` e o painel só com as de chat; testes
 - [ ] 4. Variante Base: `Variante`, `EstrategiaBase` com o modelo do compositor e o prompt da Base, `Pedido.variante`; testes de que a Base não busca nem lê o mapa
 - [ ] 5. Variante sem A3: instruções do orquestrador com três agentes, plano filtrado, sem linha do tempo, revalidação do porquê ignorada, queda sem os tipos A3, hash por variante; testes
 - [ ] 6. Congelamento e registro da rodada: `Congelamento`, `RegistroRodada`, `aplicacao/avaliacao/congelamento.py`, adaptador `sistema/ambiente.py`; testes

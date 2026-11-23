@@ -73,6 +73,7 @@ class EstrategiaSimples:
             )
         # O registro fica na ordem da busca, que o MRR mede (SPEC-031).
         mapas = self.mapas(pedido.escopo, registro.trechos, pedido.ramo)
+        registro.contexto = mapas  # contexto fixo, fora dos trechos (SPEC-057)
         if mapas:
             registro.avisar(TipoEvento.BUSCA, "Mapa do repositório", detalhe="contexto, não evidência", trechos=tuple(mapas))
         contexto = em_ordem_cronologica(registro.trechos) + mapas
