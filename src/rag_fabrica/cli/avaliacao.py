@@ -1,7 +1,7 @@
 """CLI da avaliação: só lê o índice e chama os casos de uso (RF19, SPEC-057).
 
     uv run rag-avaliacao validar
-    uv run rag-avaliacao rodar [--rodada ID] [--configuracoes base,agentico,sem-a3,cruzado] [--versao-perfil N]
+    uv run rag-avaliacao rodar [--rodada ID] [--configuracoes base,agentico,sem-a3,cruzado] [--versao-perfil N] [--estimar]
 
 `validar` confere cada ativo de referência do golden (`RAG_GOLDEN`) contra o
 catálogo do índice: caminho em algum ramo, issue, PR, commit por prefixo,
@@ -13,7 +13,9 @@ modo multiagente e sem fallback (RF19), e guarda as saídas em
 `RAG_DIR_DADOS/avaliacao/<rodada>/`. Sem `--rodada`, começa uma rodada nova
 com a data e a hora no nome; com ela, retoma a rodada e refaz só as pendentes.
 Sai com 2 quando para numa pendência de cota ou sobrecarga: rode de novo
-depois. Carrega o embedder: rode com o app e o worker parados.
+depois. Carrega o embedder: rode com o app e o worker parados. `--estimar` só
+mostra as chamadas ao LLM previstas e máximas por modelo, das perguntas
+pendentes, sem chamar o LLM nem carregar o embedder.
 """
 
 import argparse
@@ -23,7 +25,7 @@ from datetime import datetime
 
 from rag_fabrica.composicao import carregar_configuracao
 from rag_fabrica.aplicacao.avaliacao.congelamento import RodadaRecusada
-from rag_fabrica.composicao.servicos_avaliacao import montar_rodada, montar_validacao
+from rag_fabrica.composicao.servicos_avaliacao import montar_estimativa, montar_rodada, montar_validacao
 from rag_fabrica.dominio.avaliacao import Configuracao, GoldenInvalido, Saida, SituacaoRodada
 
 
@@ -36,9 +38,12 @@ def main(argv: list[str] | None = None) -> int:
     rodar.add_argument("--configuracoes", type=_configuracoes, default=tuple(Configuracao),
                        help="Separadas por vírgula: base, agentico, sem-a3, cruzado")
     rodar.add_argument("--versao-perfil", type=int, help="Versão do perfil; sem ela, a ativa")
+    rodar.add_argument("--estimar", action="store_true", help="Só mostra as chamadas previstas, sem o LLM")
     args = parser.parse_args(argv)
     if args.comando == "validar":
         return _validar()
+    if args.comando == "rodar" and args.estimar:
+        return _estimar(args.rodada, args.configuracoes, args.versao_perfil)
     if args.comando == "rodar":
         return _rodar(args.rodada or datetime.now().strftime("%Y%m%d-%H%M%S"), args.configuracoes, args.versao_perfil)
     return 2  # pragma: no cover - o argparse exige um comando
@@ -49,6 +54,17 @@ def _configuracoes(texto: str) -> tuple[Configuracao, ...]:
         return tuple(Configuracao(c.strip()) for c in texto.split(",") if c.strip())
     except ValueError:
         raise argparse.ArgumentTypeError(f"use {', '.join(c.value for c in Configuracao)}") from None
+
+
+def _estimar(rodada: str | None, configuracoes: tuple[Configuracao, ...], versao_perfil: int | None) -> int:
+    estimativa = montar_estimativa(carregar_configuracao())(rodada, configuracoes, versao_perfil)
+    print(f"perfil versão {estimativa.perfil_versao}")
+    print("pendentes: " + ", ".join(f"{c.value} {n}" for c, n in estimativa.pendentes.items()))
+    print("chamadas ao LLM por modelo (previstas · máximas):")
+    for modelo in sorted(estimativa.maximas):
+        print(f"  {modelo}: {estimativa.previstas.get(modelo, 0):.0f} · {estimativa.maximas[modelo]}")
+    print(f"total: {estimativa.total_previsto:.0f} previstas, {estimativa.total_maximo} no máximo")
+    return 0
 
 
 def _rodar(rodada: str, configuracoes: tuple[Configuracao, ...], versao_perfil: int | None) -> int:

@@ -12,6 +12,7 @@ from rag_fabrica.adaptadores.sistema.ambiente import AmbienteLocal
 from rag_fabrica.adaptadores.sistema.pseudonimo import PseudonimizadorHmac
 from rag_fabrica.adaptadores.sistema.relogio import RelogioSistema
 from rag_fabrica.adaptadores.sqlite import PerfisSqlite
+from rag_fabrica.aplicacao.avaliacao.estimativa import EstimarRodada
 from rag_fabrica.aplicacao.avaliacao.rodada import RodarAvaliacao
 from rag_fabrica.aplicacao.avaliacao.validacao import ValidarGolden
 from rag_fabrica.aplicacao.resposta.responder import Responder
@@ -72,3 +73,8 @@ def montar_rodada(config: Configuracao) -> RodarAvaliacao:
         AmbienteLocal(Path.cwd(), config.dir_dados / "bruto"),
         relogio,
     )
+
+
+def montar_estimativa(config: Configuracao) -> EstimarRodada:
+    """Sem embedder nem índice: só o golden, as saídas e o perfil."""
+    return EstimarRodada(armazem(config), PerfisSqlite(config.dir_dados / "catalogo.db"))

@@ -128,3 +128,18 @@ def test_rodada_exige_o_sal(tmp_path):
     env.write_text(f"GEMINI_API_KEY=x\nRAG_DIR_DADOS={tmp_path / 'dados'}\n", encoding="utf-8")
     with pytest.raises(ConfiguracaoInvalida, match="RAG_SAL_PSEUDONIMO"):
         montar_rodada(carregar_configuracao(env))
+
+
+def test_rodar_estimar_nao_monta_a_rodada(monkeypatch, capsys):
+    from rag_fabrica.aplicacao.avaliacao.estimativa import Estimativa
+    from rag_fabrica.dominio.avaliacao import Configuracao
+
+    def estimar(rodada, configuracoes, versao):
+        return Estimativa(1, {Configuracao.BASE: 2}, {"groq:x": 2.0}, {"groq:x": 2}, 2.0, 2)
+
+    monkeypatch.setattr(avaliacao, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(avaliacao, "montar_estimativa", lambda _: estimar)
+    monkeypatch.setattr(avaliacao, "montar_rodada", lambda _: (_ for _ in ()).throw(AssertionError("carregou")))
+    assert avaliacao.main(["rodar", "--estimar", "--configuracoes", "base"]) == 0
+    saida = capsys.readouterr().out
+    assert "base 2" in saida and "groq:x: 2 · 2" in saida

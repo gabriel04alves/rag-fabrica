@@ -212,7 +212,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 5. Variante sem A3: instruções do orquestrador com três agentes, plano filtrado, sem linha do tempo, revalidação do porquê ignorada, queda sem os tipos A3, hash por variante; testes
 - [x] 6. Congelamento e registro da rodada: `Congelamento`, `RegistroRodada`, `aplicacao/avaliacao/congelamento.py`, adaptador `sistema/ambiente.py`; testes
 - [x] 7. Execução retomável: `RodarAvaliacao` (escopos, Cruzado, usuário de avaliação, saídas, pendentes, conferência no fim), armazém das saídas, `montar_rodada` (multiagente, sem fallback), `rag-avaliacao rodar`; testes com gerador e índice falsos
-- [ ] 8. Estimativa: `rodar --estimar` com as chamadas previstas e máximas por modelo, só das pendentes; testes
+- [x] 8. Estimativa: `rodar --estimar` com as chamadas previstas e máximas por modelo, só das pendentes; testes
 - [ ] 9. Métricas de recuperação: `referencias.py` e Recall@k, MRR e tamanho efetivo em `metricas.py`; testes por regra
 - [ ] 10. Métricas de abstenção e custo: abstenção correta por origem, `esperado`, abstenção nas respondíveis, latência, chamadas e tokens por papel; testes
 - [ ] 11. Relatório sem juiz: `relatorio.py` em Markdown e JSON, `rag-avaliacao relatorio`, sem LLM nem Chroma; testes
