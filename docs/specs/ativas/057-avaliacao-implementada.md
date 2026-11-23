@@ -1,6 +1,6 @@
 # SPEC-057: Avaliação implementada contra saídas falsas: golden, rodada congelada, métricas sem juiz e com juiz, relatório de uso
 
-- **Status:** Aprovada (2026-11-22)
+- **Status:** Em andamento (2026-11-22)
 - **Tipo:** feat
 - **Requisitos:** RF08, RF19, RNF03, RNF09; toca RF16 (origem da consulta) e RF17 (leitura dos votos no relatório de uso)
 - **CBBs (KM):** A4, B3, B4 (provisório), B5, Avaliação
@@ -8,7 +8,7 @@
 - **Depende de:** — (as pendências "Gerador final igual entre as configurações" e "Juiz do RAGAS" fecharam no `/plano`, em 2026-11-22)
 - **Marco:** Avaliação (cerca de 2026-12-05, a confirmar com o orientador)
 - **Branch:** `feat/057-avaliacao-implementada`
-- **PR:** preenchido pelo `/implementar`
+- **PR:** #67
 
 ## Objetivo
 
