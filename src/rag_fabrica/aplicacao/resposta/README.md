@@ -14,3 +14,4 @@ Da pergunta à resposta registrada. O mesmo caminho serve ao chat e à CLI de av
 | `chamadas.py` | Teto de chamadas ao LLM, etapas do registro e fallback da cadeia (ADR-0025, ADR-0028). |
 | `ramos.py` | O ramo nomeado na pergunta: reconhecimento, avisos e `com_aviso_do_ramo`, sem LLM (SPEC-044). |
 | [`multiagente/`](multiagente/README.md) | O modo multiagente: orquestrador, especialistas, compositor e verificador (ADR-0025). |
+| `base.py` | `EstrategiaBase`: a configuração Base da avaliação, uma chamada sem índice com o primário do compositor (SPEC-057). |

@@ -12,6 +12,7 @@ reexporta os símbolos públicos que os consumidores já importavam.
 | `veredito.py` | Veredito, SituacaoVeredito e VereditoInvalido, com uma revalidação. |
 | `etapa.py` | Etapa e SituacaoEtapa: registro de uma chamada ao LLM. |
 | `marcas.py` | MARCA_GERAL e contar_marcas_gerais para a atribuição de origem. |
+| `variante.py` | `Variante`: a completa do chat, a Base sem índice e a sem raciocínio (sem o porquê, a classe A3 e a linha do tempo), só pedidas pela avaliação (SPEC-057). |
 
 `plano.py` e `veredito.py` usam `leitura.ler_json` e `leitura.especialista`.
 Esses auxiliares perderam o prefixo privado ao passarem a ser compartilhados

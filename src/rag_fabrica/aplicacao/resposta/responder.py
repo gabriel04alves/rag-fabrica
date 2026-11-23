@@ -19,6 +19,7 @@ repositórios, buscados na collection de documentos com o filtro (SPEC-016).
 from collections.abc import Sequence
 from dataclasses import replace
 
+from rag_fabrica.aplicacao.resposta.base import EstrategiaBase
 from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
 from rag_fabrica.aplicacao.resposta.multiagente.ferramentas import Ferramentas
 from rag_fabrica.aplicacao.resposta.multiagente.fluxo import TETO_CHAMADAS, EstrategiaMultiagente
@@ -42,7 +43,7 @@ from rag_fabrica.dominio import (
     Trecho,
     Usuario,
 )
-from rag_fabrica.dominio.resposta.agentes import Esforco, ModoResposta, PapelAgente
+from rag_fabrica.dominio.resposta.agentes import Esforco, ModoResposta, PapelAgente, Variante
 from rag_fabrica.dominio.ingestao.autoria import SEM_CONTA
 from rag_fabrica.dominio.resposta.depuracao import TipoEvento
 from rag_fabrica.dominio.resposta.ramos import RamoReconhecido
@@ -135,11 +136,13 @@ class Responder:
         observador: Observador | None = None,
         versao_perfil: int | None = None,
         origem: OrigemConsulta = OrigemConsulta.CHAT,
+        variante: Variante = Variante.COMPLETA,
     ) -> tuple[Resposta, Consulta]:
         """O mesmo caminho do chat, devolvendo também a consulta registrada (RF19, SPEC-057).
 
         A rodada de avaliação guarda a consulta: os trechos por agente, o plano, as
-        etapas e o contexto fixo. A `origem` tira a consulta do painel de uso.
+        etapas e o contexto fixo. A `origem` tira a consulta do painel de uso, e a
+        `variante` escolhe a configuração; o chat não as muda.
         """
         if not escopo:
             raise ValueError("O escopo precisa de ao menos um repositório")
@@ -150,7 +153,7 @@ class Responder:
         registro = self._abrir_registro(pergunta, projeto, conversa_id, observador)
         registro.origem = origem
         try:
-            pedido, reconhecido = self._pedido(pergunta, escopo, historico, documentos, perfil, registro)
+            pedido, reconhecido = self._pedido(pergunta, escopo, historico, documentos, perfil, registro, variante)
             resposta = self._resposta(pedido, reconhecido, registro)
         except Exception as erro:
             self._registrador.falha(usuario, escopo, perfil, inicio, registro, observador, erro)
@@ -181,12 +184,16 @@ class Responder:
         documentos: Sequence[Documento],
         perfil: Perfil,
         registro: Registro,
+        variante: Variante = Variante.COMPLETA,
     ) -> tuple[Pedido, RamoReconhecido | None]:
-        """O que a estratégia recebe: modelos do perfil, pergunta (reescrita) e ramo nomeado."""
+        """O que a estratégia recebe: modelos do perfil, pergunta (reescrita) e ramo nomeado.
+
+        A Base não reconhece ramo: sem índice, não há aviso nem busca do ramo.
+        """
         padrao = ModeloEscolhido(self._gerador, perfil.parametros.modelo, perfil.parametros.modelo)
         cadeias = _cadeias(perfil, self._provedores)
         busca = self._reescrever(pergunta, historico, cadeias, padrao, registro)
-        reconhecido = reconhecer(pergunta, registro.reescrita, escopo)
+        reconhecido = reconhecer(pergunta, registro.reescrita, escopo) if variante.com_indice else None
         pedido = Pedido(
             pergunta=pergunta,
             busca=busca,
@@ -198,6 +205,7 @@ class Responder:
             padrao=padrao,
             cadeias=cadeias,
             ramo=reconhecido.nome if reconhecido and reconhecido.no_catalogo else None,
+            variante=variante,
         )
         return pedido, reconhecido
 
@@ -228,6 +236,8 @@ class Responder:
 
     def _resposta(self, pedido: Pedido, reconhecido: RamoReconhecido | None, registro: Registro) -> Resposta:
         """A estrategia escolhida pela flag responde; o núcleo acrescenta notas, aviso do ramo e sugestão."""
+        if not pedido.variante.com_indice:
+            return EstrategiaBase()(pedido, registro)  # sem índice: sem nota, aviso nem sugestão
         estrategia = self._multiagente if self._modo is ModoResposta.MULTIAGENTE else self._simples
         resposta = estrategia(pedido, registro)
         # Fonte de ramo em andamento: a nota vem do núcleo, nos dois modos (SPEC-043).

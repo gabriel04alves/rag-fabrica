@@ -24,6 +24,9 @@ from rag_fabrica.dominio.resposta.agentes.etapa import (
     SituacaoEtapa,
     Etapa,
 )
+from rag_fabrica.dominio.resposta.agentes.variante import (
+    Variante,
+)
 from rag_fabrica.dominio.resposta.agentes.marcas import (
     MARCA_GERAL,
     contar_marcas_gerais,
@@ -48,4 +51,5 @@ __all__ = [
     "Etapa",
     "MARCA_GERAL",
     "contar_marcas_gerais",
+    "Variante",
 ]

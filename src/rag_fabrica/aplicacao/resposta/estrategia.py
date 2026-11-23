@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
 from rag_fabrica.dominio import Documento, Mensagem, OrigemConsulta, Perfil, Projeto, RepositorioIndexado, Trecho
-from rag_fabrica.dominio.resposta.agentes import Estilo, ModoResposta, PapelAgente
+from rag_fabrica.dominio.resposta.agentes import Estilo, ModoResposta, PapelAgente, Variante
 from rag_fabrica.dominio.resposta.depuracao import EventoDepuracao, TipoEvento
 from rag_fabrica.portas import CadeiaModelos, ModeloEscolhido
 
@@ -28,6 +28,8 @@ class Pedido:
     cadeias: Mapping[PapelAgente, CadeiaModelos] = field(default_factory=dict)
     # O ramo do catálogo que a pergunta nomeia: a busca de arquivos fica nele (SPEC-044).
     ramo: str | None = None
+    # O chat usa sempre a completa; a rodada de avaliação pede as outras (SPEC-057).
+    variante: Variante = Variante.COMPLETA
 
     def modelo(self, papel: PapelAgente) -> CadeiaModelos | ModeloEscolhido:
         """A cadeia do papel no mapa; sem ela, o modelo do perfil."""

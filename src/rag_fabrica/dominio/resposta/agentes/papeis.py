@@ -54,6 +54,8 @@ class ModoResposta(StrEnum):
     MULTIAGENTE = "multiagente"
     # O orquestrador falhou ou devolveu plano inválido, e o modo simples respondeu.
     SIMPLES_POR_FALHA = "simples-por-falha"
+    # A configuração Base da avaliação: uma chamada, sem índice (SPEC-057).
+    BASE = "base"
 
 
 class Estilo(StrEnum):
