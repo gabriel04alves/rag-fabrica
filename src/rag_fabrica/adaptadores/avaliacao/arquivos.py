@@ -34,6 +34,12 @@ class ArquivosAvaliacao:
     def acrescentar_saida(self, rodada: str, saida: dict[str, Any]) -> None:
         self._acrescentar(self._pasta(rodada, criar=True) / "saidas.jsonl", saida)
 
+    def julgamentos(self, rodada: str) -> list[dict[str, Any]]:
+        return self._linhas(self._pasta(rodada) / "julgamentos.jsonl")
+
+    def acrescentar_julgamento(self, rodada: str, julgamento: dict[str, Any]) -> None:
+        self._acrescentar(self._pasta(rodada, criar=True) / "julgamentos.jsonl", julgamento)
+
     def gravar_relatorio(self, rodada: str, nome: str, texto: str) -> str:
         if nome not in ("relatorio.md", "relatorio.json"):
             raise ValueError(f"Relatório desconhecido: {nome}")

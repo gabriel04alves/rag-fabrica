@@ -45,6 +45,17 @@ from rag_fabrica.dominio.avaliacao.referencias import (
     ativos_distintos,
     chave_do_ativo,
 )
+from rag_fabrica.dominio.avaliacao.tratamento import Tratada, tratar
+from rag_fabrica.dominio.avaliacao.julgamento import (
+    ItemJulgamento,
+    Julgamento,
+    Metrica,
+    central,
+    itens_a_julgar,
+    julgamentos_do_juiz,
+    metricas_com_juiz,
+    removido_por_configuracao,
+)
 from rag_fabrica.dominio.avaliacao.golden import (
     AtivoReferencia,
     Categoria,
@@ -59,6 +70,16 @@ from rag_fabrica.dominio.avaliacao.golden import (
 )
 
 __all__ = [
+    "ItemJulgamento",
+    "Julgamento",
+    "Metrica",
+    "central",
+    "itens_a_julgar",
+    "julgamentos_do_juiz",
+    "metricas_com_juiz",
+    "removido_por_configuracao",
+    "Tratada",
+    "tratar",
     "TOTAL",
     "Abstencao",
     "Caso",

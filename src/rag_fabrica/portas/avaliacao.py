@@ -28,6 +28,14 @@ class ArmazemAvaliacao(Protocol):
         """Acrescenta uma linha e a leva ao disco antes de voltar: a rodada é retomável."""
         ...
 
+    def julgamentos(self, rodada: str) -> list[dict[str, Any]]:
+        """As linhas de `julgamentos.jsonl`, o cache do juiz."""
+        ...
+
+    def acrescentar_julgamento(self, rodada: str, julgamento: dict[str, Any]) -> None:
+        """Acrescenta um julgamento e o leva ao disco antes de voltar."""
+        ...
+
     def gravar_relatorio(self, rodada: str, nome: str, texto: str) -> str:
         """Grava `relatorio.md` ou `relatorio.json` na pasta da rodada e devolve onde ficou."""
         ...

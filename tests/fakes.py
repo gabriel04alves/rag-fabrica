@@ -803,6 +803,17 @@ class ArmazemAvaliacaoFalso:
 
         self.linhas.setdefault(rodada, []).append(json.dumps(saida, allow_nan=False))
 
+    def julgamentos(self, rodada):
+        import json
+
+        return [json.loads(l) for l in getattr(self, "linhas_julgamentos", {}).get(rodada, [])]
+
+    def acrescentar_julgamento(self, rodada, julgamento):
+        import json
+
+        self.linhas_julgamentos = getattr(self, "linhas_julgamentos", {})
+        self.linhas_julgamentos.setdefault(rodada, []).append(json.dumps(julgamento, allow_nan=False))
+
     def gravar_relatorio(self, rodada, nome, texto):
         self.relatorios = getattr(self, "relatorios", {})
         self.relatorios[(rodada, nome)] = texto

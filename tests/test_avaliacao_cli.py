@@ -160,3 +160,33 @@ def test_relatorio_de_rodada_inexistente(monkeypatch, capsys, tmp_path):
     monkeypatch.setattr(avaliacao, "carregar_configuracao", lambda: carregar_configuracao(env))
     assert avaliacao.main(["relatorio", "--rodada", "nada"]) == 1
     assert "não existe" in capsys.readouterr().err
+
+
+def test_julgar_e_estimar(monkeypatch, capsys):
+    from rag_fabrica.aplicacao.avaliacao.julgamento import EstimativaJulgamento, ResumoJulgamento
+
+    class Julgar:
+        def __call__(self, rodada, ao_julgar):
+            return ResumoJulgamento("groq:j", 3, 1, 2, 0, "p · base · correcao_factual")
+
+        def estimar(self, rodada):
+            return EstimativaJulgamento("groq:j", {"fidelidade": 2, "correcao_factual": 1}, 8, 900)
+
+    monkeypatch.setattr(avaliacao, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(avaliacao, "montar_julgamento", lambda _: Julgar())
+    assert avaliacao.main(["julgar", "--rodada", "r1", "--estimar"]) == 0
+    assert "8 chamadas" in capsys.readouterr().out
+    assert avaliacao.main(["julgar", "--rodada", "r1"]) == 2
+    assert "3 julgados" in capsys.readouterr().out
+
+
+def test_julgar_recusa_o_juiz_da_rodada(monkeypatch, capsys):
+    from rag_fabrica.aplicacao.avaliacao.julgamento import JuizRecusado
+
+    def recusar(rodada, ao_julgar):
+        raise JuizRecusado("O juiz groq:x é um modelo da versão 3 do perfil")
+
+    monkeypatch.setattr(avaliacao, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(avaliacao, "montar_julgamento", lambda _: recusar)
+    assert avaliacao.main(["julgar", "--rodada", "r1"]) == 1
+    assert "versão 3" in capsys.readouterr().err

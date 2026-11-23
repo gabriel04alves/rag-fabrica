@@ -2,6 +2,7 @@
 
     uv run rag-avaliacao validar
     uv run rag-avaliacao rodar [--rodada ID] [--configuracoes base,agentico,sem-a3,cruzado] [--versao-perfil N] [--estimar]
+    uv run rag-avaliacao julgar --rodada ID [--estimar]
     uv run rag-avaliacao relatorio --rodada ID
 
 `validar` confere cada ativo de referência do golden (`RAG_GOLDEN`) contra o
@@ -18,6 +19,11 @@ depois. Carrega o embedder: rode com o app e o worker parados. `--estimar` só
 mostra as chamadas ao LLM previstas e máximas por modelo, das perguntas
 pendentes, sem chamar o LLM nem carregar o embedder.
 
+`julgar` passa as saídas ao juiz do RAGAS (`RAG_MODELO_JUIZ`, ADR-0035): a
+fidelidade e a correção factual, com cache por entrada e por juiz. Recusa o
+juiz que é modelo da rodada. Sai com 2 numa pendência de cota: rode de novo.
+`--estimar` mostra os itens, as chamadas e os tokens que faltam, sem o LLM.
+
 `relatorio` grava `relatorio.md` e `relatorio.json` na pasta da rodada, das
 saídas guardadas e do cache dos julgamentos, sem chamar o LLM nem o Chroma.
 """
@@ -29,8 +35,10 @@ from datetime import datetime
 
 from rag_fabrica.composicao import carregar_configuracao
 from rag_fabrica.aplicacao.avaliacao.congelamento import RodadaRecusada
+from rag_fabrica.aplicacao.avaliacao.julgamento import JuizRecusado
 from rag_fabrica.composicao.servicos_avaliacao import (
     montar_estimativa,
+    montar_julgamento,
     montar_relatorio,
     montar_rodada,
     montar_validacao,
@@ -48,11 +56,16 @@ def main(argv: list[str] | None = None) -> int:
                        help="Separadas por vírgula: base, agentico, sem-a3, cruzado")
     rodar.add_argument("--versao-perfil", type=int, help="Versão do perfil; sem ela, a ativa")
     rodar.add_argument("--estimar", action="store_true", help="Só mostra as chamadas previstas, sem o LLM")
+    julgar = comandos.add_parser("julgar", help="Julga as saídas com o RAGAS, retomando o que falta")
+    julgar.add_argument("--rodada", required=True, help="Nome da rodada")
+    julgar.add_argument("--estimar", action="store_true", help="Só mostra o que falta julgar, sem o LLM")
     relatorio = comandos.add_parser("relatorio", help="Grava o relatório da rodada, sem chamar o LLM")
     relatorio.add_argument("--rodada", required=True, help="Nome da rodada")
     args = parser.parse_args(argv)
     if args.comando == "relatorio":
         return _relatorio(args.rodada)
+    if args.comando == "julgar":
+        return _julgar(args.rodada, args.estimar)
     if args.comando == "validar":
         return _validar()
     if args.comando == "rodar" and args.estimar:
@@ -67,6 +80,28 @@ def _configuracoes(texto: str) -> tuple[Configuracao, ...]:
         return tuple(Configuracao(c.strip()) for c in texto.split(",") if c.strip())
     except ValueError:
         raise argparse.ArgumentTypeError(f"use {', '.join(c.value for c in Configuracao)}") from None
+
+
+def _julgar(rodada: str, estimar: bool) -> int:
+    try:
+        julgar = montar_julgamento(carregar_configuracao())
+        if estimar:
+            e = julgar.estimar(rodada)
+            print(f"juiz {e.juiz}: " + ", ".join(f"{m} {n}" for m, n in e.itens.items()))
+            print(f"{e.chamadas} chamadas, cerca de {e.tokens_entrada} tokens de entrada")
+            return 0
+        resumo = julgar(rodada, lambda j: print(
+            f"{j.pergunta} · {j.configuracao.value} · {j.metrica.value} · {j.valor}", file=sys.stderr
+        ))
+    except (JuizRecusado, ValueError, GoldenInvalido) as erro:
+        print(str(erro), file=sys.stderr)
+        return 1
+    print(f"juiz {resumo.juiz}: {resumo.julgados} julgados, {resumo.sem_juiz} sem o juiz, "
+          f"{resumo.do_cache} do cache, {resumo.erros} com erro")
+    if resumo.pendente:
+        print(f"Parou na pendência {resumo.pendente}: rode de novo", file=sys.stderr)
+        return 2
+    return 0
 
 
 def _relatorio(rodada: str) -> int:

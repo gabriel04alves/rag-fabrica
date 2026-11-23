@@ -17,13 +17,19 @@ from rag_fabrica.dominio.avaliacao import (
     Abstencao,
     Configuracao,
     Custo,
+    Julgamento,
     Media,
     PerguntaGolden,
     RegistroRodada,
     Saida,
+    central,
+    itens_a_julgar,
+    julgamentos_do_juiz,
+    metricas_com_juiz,
     metricas_de_abstencao,
     metricas_de_custo,
     metricas_de_recuperacao,
+    removido_por_configuracao,
     ultimas,
 )
 from rag_fabrica.portas import ArmazemAvaliacao
@@ -53,7 +59,8 @@ class GerarRelatorio:
         registro = RegistroRodada.de_dict(dados_registro)
         perguntas = carregar_golden(self._armazem)
         todas = [Saida.de_dict(d) for d in self._armazem.saidas(rodada)]
-        dados = montar_dados(registro, perguntas, todas)
+        julgamentos = [Julgamento.de_dict(d) for d in self._armazem.julgamentos(rodada)]
+        dados = montar_dados(registro, perguntas, todas, julgamentos)
         markdown = em_markdown(dados)
         arquivos = (
             self._armazem.gravar_relatorio(rodada, "relatorio.md", markdown),
@@ -64,8 +71,15 @@ class GerarRelatorio:
         return Relatorio(dados, markdown, arquivos)
 
 
-def montar_dados(registro: RegistroRodada, perguntas: Sequence[PerguntaGolden], todas: Sequence[Saida]) -> dict:
+def montar_dados(
+    registro: RegistroRodada,
+    perguntas: Sequence[PerguntaGolden],
+    todas: Sequence[Saida],
+    julgamentos: Sequence[Julgamento] = (),
+) -> dict:
     feitas = ultimas(todas)
+    recuperacao = {nome: _medias(g) for nome, g in metricas_de_recuperacao(perguntas, feitas).items()}
+    com_juiz = _com_juiz(perguntas, feitas, julgamentos)
     situacoes = {c.value: Counter() for c in Configuracao}
     for saida in feitas.values():
         situacoes[saida.configuracao.value][saida.situacao.value] += 1
@@ -90,15 +104,51 @@ def montar_dados(registro: RegistroRodada, perguntas: Sequence[PerguntaGolden], 
         },
         "saidas": {c: dict(n) for c, n in situacoes.items()},
         "tentativas": len(todas),
-        "recuperacao": {
-            nome: _medias(grupos) for nome, grupos in metricas_de_recuperacao(perguntas, feitas).items()
-        },
+        "recuperacao": recuperacao,
         "abstencao": {
             c: {k: _abstencao(a) for k, a in casos.items()}
             for c, casos in metricas_de_abstencao(perguntas, feitas).items()
         },
         "custo": {c: _custo(x) for c, x in metricas_de_custo(feitas.values()).items()},
+        "juiz": com_juiz,
+        "central": _central(perguntas, feitas, julgamentos, recuperacao),
     }
+
+
+def _com_juiz(perguntas, feitas, julgamentos: Sequence[Julgamento]) -> dict:
+    """As médias do juiz mais recente no cache; recalcular não chama o LLM."""
+    julgados = julgamentos_do_juiz(julgamentos)
+    if not julgados:
+        return {}
+    exemplo = next(iter(julgados.values()))
+    itens = itens_a_julgar(perguntas, feitas)
+    return {
+        "modelo": exemplo.juiz,
+        "versao": dict(exemplo.versao),
+        "julgados": sum(1 for i in itens if i.chave in julgados),
+        "faltam": sum(1 for i in itens if i.chave not in julgados),
+        "metricas": {n: _medias(g) for n, g in metricas_com_juiz(perguntas, itens, julgados).items()},
+        "removido": removido_por_configuracao(j for j in julgados.values()),
+    }
+
+
+def _central(perguntas, feitas, julgamentos: Sequence[Julgamento], recuperacao: Mapping[str, Any]) -> dict:
+    """O RAG agêntico contra o sem A3 nas perguntas de A3 sem `esperado` (guia de conceitos, seção 6.1)."""
+    ids = set(central(perguntas))
+    so_a3 = [p for p in perguntas if p.id in ids]
+    julgados = julgamentos_do_juiz(julgamentos)
+    itens = itens_a_julgar(so_a3, feitas)
+    juiz = metricas_com_juiz(so_a3, itens, julgados) if julgados else {}
+    linhas = {}
+    for config in (Configuracao.AGENTICO.value, Configuracao.SEM_A3.value):
+        linha = {"perguntas": len(ids)}
+        for nome in ("fidelidade", "correcao_factual", "correcao_factual_respondidas"):
+            media = juiz.get(nome, {}).get(config, {}).get("total")
+            linha[nome] = {"n": media.n, "valor": media.valor} if media else None
+        for nome in ("recall", "mrr"):
+            linha[nome] = recuperacao.get(nome, {}).get(config, {}).get("A3")
+        linhas[config] = linha
+    return linhas
 
 
 def _medias(grupos: Mapping[str, Mapping[str, Media]]) -> dict:
@@ -135,6 +185,7 @@ def em_markdown(dados: Mapping[str, Any]) -> str:
     linhas += _secao_recuperacao(dados["recuperacao"])
     linhas += _secao_abstencao(dados["abstencao"])
     linhas += _secao_custo(dados["custo"])
+    linhas += _secao_juiz(dados.get("juiz") or {}, dados.get("central") or {})
     for secao in dados.get("secoes_extras", ()):
         linhas += ["", *secao]
     return "\n".join(linhas) + "\n"
@@ -189,6 +240,44 @@ def _secao_custo(custo: Mapping[str, Any]) -> list[str]:
         "",
         _tabela(["Configuração", "Papel", "chamadas", "tokens de entrada", "tokens de saída", "latência média (ms)"],
                 papeis),
+    ]
+
+
+def _secao_juiz(juiz: Mapping[str, Any], central_: Mapping[str, Any]) -> list[str]:
+    if not juiz:
+        return ["", "## Com juiz", "", "Sem julgamentos no cache: rode `rag-avaliacao julgar --rodada <nome>`."]
+    metricas = juiz["metricas"]
+    linhas = []
+    for config, cats in metricas.get("correcao_factual", {}).items():
+        for cat, m in cats.items():
+            fid = metricas.get("fidelidade", {}).get(config, {}).get(cat)
+            resp = metricas.get("correcao_factual_respondidas", {}).get(config, {}).get(cat)
+            linhas.append([config, cat, _num(fid["valor"]) if fid else "—", f"{_num(m['valor'])} ({m['n']})",
+                           f"{_num(resp['valor'])} ({resp['n']})" if resp else "—"])
+    removido = [[c, r["respostas"], _num(r["fracao_media"]), r["frases_gerais"], r["diagramas"], r["notas"]]
+                for c, r in juiz["removido"].items()]
+    def media(x):
+        return f"{_num(x['valor'])} ({x['n']})" if x else "—"
+    destaque = [[c, media(l["fidelidade"]), media(l["correcao_factual"]), media(l["correcao_factual_respondidas"]),
+                 media(l["recall"]), media(l["mrr"])] for c, l in central_.items()]
+    perguntas = next(iter(central_.values()), {}).get("perguntas", 0)
+    return [
+        "", "## Resultado central", "",
+        f"RAG agêntico contra o sem A3 nas {perguntas} perguntas de A3 sem `esperado`. A ablação tira a classe "
+        "Decisão e o caminho dela: os fatores ficam confundidos.",
+        "",
+        _tabela(["Configuração", "Fidelidade", "Correção factual (com abstenções)", "Correção factual (respondidas)",
+                 "Recall@k", "MRR"], destaque),
+        "", "## Com juiz", "",
+        f"Juiz `{juiz['modelo']}` · RAGAS {juiz['versao'].get('ragas')} · temperatura {juiz['versao'].get('temperatura')}"
+        f" · prompts `{juiz['versao'].get('prompts')}` · {juiz['julgados']} julgados, {juiz['faltam']} faltam.",
+        "A fidelidade vale só nas respostas que não se abstiveram, nas configurações com contexto. Na correção "
+        "factual, a abstenção conta 0; a coluna das respondidas a deixa de fora. Entre parênteses, o n.",
+        "",
+        _tabela(["Configuração", "Categoria", "Fidelidade", "Correção factual", "Correção (respondidas)"], linhas),
+        "", "Antes da fidelidade saíram as frases com `[geral]`, os diagramas e as notas fixas do núcleo:", "",
+        _tabela(["Configuração", "respostas", "fração média removida", "frases [geral]", "diagramas", "notas"],
+                removido),
     ]
 
 

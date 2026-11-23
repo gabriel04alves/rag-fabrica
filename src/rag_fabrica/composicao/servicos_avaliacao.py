@@ -14,6 +14,7 @@ from rag_fabrica.adaptadores.sistema.pseudonimo import PseudonimizadorHmac
 from rag_fabrica.adaptadores.sistema.relogio import RelogioSistema
 from rag_fabrica.adaptadores.sqlite import PerfisSqlite
 from rag_fabrica.aplicacao.avaliacao.estimativa import EstimarRodada
+from rag_fabrica.aplicacao.avaliacao.julgamento import JulgarRodada
 from rag_fabrica.aplicacao.avaliacao.relatorio import GerarRelatorio
 from rag_fabrica.aplicacao.avaliacao.rodada import RodarAvaliacao
 from rag_fabrica.aplicacao.avaliacao.validacao import ValidarGolden
@@ -100,3 +101,8 @@ def juiz(config: Configuracao):
             raise ConfiguracaoInvalida("Defina GROQ_API_KEY no .env para o juiz na Groq (veja o .env.example)")
         return JuizRagas(provedor, modelo, URL_GROQ, config.groq_api_key)
     return JuizRagas(provedor, modelo, URL_GEMINI_OPENAI, config.gemini_api_key)
+
+
+def montar_julgamento(config: Configuracao) -> JulgarRodada:
+    """O juiz do RAGAS sobre as saídas guardadas; sem embedder nem índice."""
+    return JulgarRodada(armazem(config), juiz(config), PerfisSqlite(config.dir_dados / "catalogo.db"), RelogioSistema())

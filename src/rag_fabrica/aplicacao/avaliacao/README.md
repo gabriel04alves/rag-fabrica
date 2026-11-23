@@ -10,3 +10,4 @@ A avaliação do artefato: a rodada chama o mesmo `Responder` do chat, com hist�
 | `rodada.py` | `RodarAvaliacao`: as quatro configurações pelo `Responder.rastrear`, com o escopo e os documentos de cada uma, as saídas guardadas, a pendência por cota e a conferência do congelamento no fim (RF19). |
 | `estimativa.py` | `EstimarRodada`: as chamadas previstas e máximas por modelo, só das perguntas pendentes, sem chamar o LLM (`rodar --estimar`). |
 | `relatorio.py` | `GerarRelatorio`: o relatório da rodada em Markdown e JSON, das saídas guardadas, sem chamar o LLM nem o Chroma. |
+| `julgamento.py` | `JulgarRodada`: a recusa do juiz que é modelo da rodada, os itens que faltam no cache, o juiz chamado pela porta e o `--estimar` com as chamadas e os tokens (ADR-0035). |
