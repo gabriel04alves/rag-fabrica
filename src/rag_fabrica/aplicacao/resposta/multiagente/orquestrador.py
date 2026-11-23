@@ -22,12 +22,14 @@ def planejar(
     pergunta: str,
     escopo: Sequence[RepositorioIndexado],
     documentos: Sequence[Documento],
+    instrucoes: str = INSTRUCOES_ORQUESTRADOR,
 ) -> Plano | None:
+    """`instrucoes` muda só na variante sem raciocínio da avaliação (SPEC-057)."""
     try:
         geracao = chamadas.gerar(
             PapelAgente.ORQUESTRADOR,
             escolhido,
-            INSTRUCOES_ORQUESTRADOR,
+            instrucoes,
             montar_plano(pergunta, escopo, documentos),
             TEMPERATURA_PLANO,
             formato_json=True,

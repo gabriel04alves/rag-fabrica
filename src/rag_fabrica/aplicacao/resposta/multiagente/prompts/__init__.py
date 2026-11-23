@@ -9,7 +9,7 @@ from .compositor import (
     montar_sem_evidencia,
 )
 from .especialistas import INSTRUCOES_ESPECIALISTA, montar_especialista
-from .orquestrador import INSTRUCOES_ORQUESTRADOR, montar_plano
+from .orquestrador import INSTRUCOES_ORQUESTRADOR, instrucoes_orquestrador, montar_plano
 from .verificador import INSTRUCOES_REVALIDACAO, INSTRUCOES_VERIFICADOR, montar_revalidacao, montar_verificacao
 
 __all__ = [
@@ -20,6 +20,7 @@ __all__ = [
     "INSTRUCOES_VERIFICADOR",
     "ROTULOS_PARTES",
     "instrucoes_compositor",
+    "instrucoes_orquestrador",
     "instrucoes_sem_evidencia",
     "montar_composicao",
     "montar_especialista",

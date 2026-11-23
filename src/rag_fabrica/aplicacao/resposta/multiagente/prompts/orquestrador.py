@@ -4,6 +4,7 @@ from collections.abc import Sequence
 
 from rag_fabrica.aplicacao.resposta.prompt import escapar
 from rag_fabrica.dominio import Documento, RepositorioIndexado
+from rag_fabrica.dominio.resposta.agentes import Variante
 
 
 INSTRUCOES_ORQUESTRADOR = """\
@@ -39,6 +40,30 @@ Responda só com um objeto JSON neste formato:
 {"agentes": [{"agente": "codigo", "subpergunta": "..."}], "mapa": false, \
 "historico": false, "risco": "nenhum"}
 """
+
+
+# O que sai das instruções na variante sem raciocínio: o agente do porquê e a marca de histórico.
+_SO_DO_PORQUE = (
+    "- porque: decisões, motivos e histórico (issues, PRs, commits e a linha do \
+tempo).\n",
+    "- \"historico\": true quando a pergunta é sobre o histórico, a evolução ou o que \
+mudou no projeto.\n",
+)
+
+
+def instrucoes_orquestrador(variante: Variante = Variante.COMPLETA) -> str:
+    """As instruções da variante: na sem raciocínio, três agentes e sem a marca de histórico (SPEC-057).
+
+    A troca faz parte da ablação do caminho da classe A3 e muda o hash registrado.
+    """
+    if variante is not Variante.SEM_RACIOCINIO:
+        return INSTRUCOES_ORQUESTRADOR
+    texto = INSTRUCOES_ORQUESTRADOR
+    for trecho in _SO_DO_PORQUE:
+        assert trecho in texto, trecho
+        texto = texto.replace(trecho, "")
+    texto = texto.replace("no máximo quatro", "no máximo três")
+    return texto.replace('"historico": false, ', "")
 
 
 def montar_plano(

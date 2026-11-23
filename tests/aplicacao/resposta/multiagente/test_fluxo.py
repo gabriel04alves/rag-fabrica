@@ -25,8 +25,8 @@ USUARIO = Usuario("ana@ifc.edu.br", Papel.USUARIO)
 
 
 def papel_das_instrucoes(instrucoes: str) -> str:
-    if instrucoes == INSTRUCOES_ORQUESTRADOR:
-        return "orquestrador"
+    if instrucoes == INSTRUCOES_ORQUESTRADOR or instrucoes.startswith("Você planeja a resposta"):
+        return "orquestrador"  # a variante sem raciocínio tem outras instruções (SPEC-057)
     for papel, texto in INSTRUCOES_ESPECIALISTA.items():
         if instrucoes == texto:
             return papel.value

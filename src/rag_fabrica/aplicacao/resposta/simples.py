@@ -32,7 +32,7 @@ from rag_fabrica.aplicacao.resposta.saida import (
     recusa_da_politica,
 )
 from rag_fabrica.aplicacao.segredos import contem_segredo
-from rag_fabrica.dominio import Documento, OrigemAbstencao, Perfil, RepositorioIndexado, Resposta, Trecho
+from rag_fabrica.dominio import Documento, OrigemAbstencao, Perfil, RepositorioIndexado, Resposta, TipoFonte, Trecho
 from rag_fabrica.dominio.resposta.agentes import PapelAgente
 from rag_fabrica.dominio.resposta.depuracao import TipoEvento
 from rag_fabrica.dominio.resposta.ramos import sem_ramo_no_texto
@@ -56,7 +56,7 @@ class EstrategiaSimples:
         politica = pedido.perfil.parametros.politica
         registro.instrucoes_hash = hash_simples(politica)
         registro.trechos, registro.proximos = self.recuperar(
-            pedido.busca, pedido.escopo, pedido.documentos, pedido.perfil, pedido.ramo
+            pedido.busca, pedido.escopo, pedido.documentos, pedido.perfil, pedido.ramo, pedido.variante.tipos_fora
         )
         registro.avisar(
             TipoEvento.BUSCA, "Busca",
@@ -122,17 +122,20 @@ class EstrategiaSimples:
         documentos: Sequence[Documento],
         perfil: Perfil,
         ramo: str | None = None,
+        fora: frozenset[TipoFonte] = frozenset(),
     ) -> tuple[list[Trecho], list[Trecho]]:
         """Os trechos abaixo do limiar e, para a sugestão de autores, os mais próximos de todos.
 
-        Com `ramo`, os arquivos vêm só desse ramo e o citam (SPEC-044).
+        Com `ramo`, os arquivos vêm só desse ramo e o citam (SPEC-044). Os tipos em
+        `fora` não entram na busca: a variante sem raciocínio tira os da classe A3 (SPEC-057).
         """
         k, limiar = perfil.parametros.top_k, perfil.parametros.limiar
         # Com o filtro, o nome do ramo não vai ao embedding: o ramo já está na busca.
         vetor = self._embedder.embeddar_consulta(sem_ramo_no_texto(pergunta, ramo) if ramo else pergunta)
         # Top-k de cada collection; acima do limiar, o trecho não é evidência e
         # fica fora do contexto (RF14).
-        todos = buscar_nos_repositorios(self._indice, escopo, vetor, k, limiar, ramo=ramo)
+        tipos = sorted(set(TipoFonte) - fora - {TipoFonte.DOCUMENTO}) if fora else None
+        todos = buscar_nos_repositorios(self._indice, escopo, vetor, k, limiar, tipos, ramo)
         # A collection de documentos é uma só; o filtro deixa só os do projeto.
         for colecao, ids in por_colecao(documentos).items():
             todos += self._indice.buscar(colecao, vetor, k, documentos=ids)

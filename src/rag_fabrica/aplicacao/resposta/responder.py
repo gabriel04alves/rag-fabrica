@@ -245,7 +245,12 @@ class Responder:
             registro.notas.append(nota)
             resposta = replace(resposta, texto=f"{resposta.texto}\n\n{nota}")
         if reconhecido:
-            resposta = com_aviso_do_ramo(resposta, reconhecido, pedido, registro, self._simples.recuperar)
+            fora = pedido.variante.tipos_fora
+
+            def recuperar(busca, escopo, documentos, perfil):
+                return self._simples.recuperar(busca, escopo, documentos, perfil, fora=fora)
+
+            resposta = com_aviso_do_ramo(resposta, reconhecido, pedido, registro, recuperar)
             registro.avisar(TipoEvento.DECISAO, "Ramo", detalhe=f"{registro.ramo} · {registro.ramo_situacao}")
         if resposta.abstencao and resposta.origem_abstencao is not OrigemAbstencao.POLITICA:
             # Na via do limiar, os mais próximos mesmo acima dele: é onde a pergunta caiu.
