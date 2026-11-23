@@ -4,3 +4,5 @@ A avaliação do artefato: a rodada chama o mesmo `Responder` do chat, com hist�
 
 | Módulo | Responsabilidade |
 | --- | --- |
+| `golden.py` | `carregar_golden` e `catalogo_do_indice`: o golden lido pela porta e o catálogo dos repositórios dele, montado dos chunks do índice. |
+| `validacao.py` | `ValidarGolden`: confere cada ativo de referência e cada ramo do golden contra o catálogo (RF08). |

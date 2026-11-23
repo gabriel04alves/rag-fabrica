@@ -14,3 +14,4 @@ Implementam as portas. É o único lugar com SDK externo, além da interface com
 | [`documentos/`](documentos/README.md) | `Extrator`, `ArmazemDocumentos` | Texto dos documentos enviados e o armazém em disco (RF04) |
 | [`sqlite/`](sqlite/README.md) | `Catalogo`, `Fila`, `Conversas`, `Perfis`, `Usuarios`, `Documentos`, `Feedbacks` | SQLite em WAL, com `catalogo/` por agregado, conversões em `mappers.py`, conexão em `database.py` e migrações (ADR-0008) |
 | [`sistema/`](sistema/README.md) | `Pseudonimizador`, `Relogio` | Id pseudônimo por HMAC (RNF04), relógio e memória do processo do worker (SPEC-049) |
+| [`avaliacao/`](avaliacao/README.md) | `ArmazemAvaliacao` | Golden no repositório e rodadas no volume, em JSON e JSONL (SPEC-057) |

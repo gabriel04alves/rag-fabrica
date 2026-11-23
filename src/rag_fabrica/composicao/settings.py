@@ -47,6 +47,7 @@ CHAVES = (
     "RAG_MODELO_REVALIDACAO",
     "GROQ_API_KEY",
     "OLLAMA_URL",
+    "RAG_GOLDEN",
 )
 
 # O modelo de cada nível de esforço do modo multiagente, como `provedor:modelo` (ADR-0025).
@@ -114,6 +115,8 @@ class Configuracao:
     worker_memoria_max_mb: int | None = None
     # Threads do PyTorch no embedder local; sem valor, o padrão dele (um por núcleo) (SPEC-049).
     embedder_threads: int | None = None
+    # O golden da avaliação, versionado no repositório (SPEC-057).
+    golden: Path = Path("avaliacao/golden.jsonl")
 
 
 def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
@@ -170,6 +173,7 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
         fila_maxima=_inteiro_positivo(valores, "RAG_FILA_MAXIMA", 60),
         worker_memoria_max_mb=_inteiro_positivo(valores, "RAG_WORKER_MEMORIA_MAX_MB", None),
         embedder_threads=_inteiro_positivo(valores, "RAG_EMBEDDER_THREADS", None),
+        golden=Path(valores.get("RAG_GOLDEN", "avaliacao/golden.jsonl")),
     )
 
 
