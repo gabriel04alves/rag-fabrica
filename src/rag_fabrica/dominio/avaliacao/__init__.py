@@ -17,6 +17,13 @@ from rag_fabrica.dominio.avaliacao.rodada import (
     escopos,
     projeto_do_escopo,
 )
+from rag_fabrica.dominio.avaliacao.saida import (
+    EtapaGuardada,
+    Saida,
+    SituacaoSaida,
+    TrechoGuardado,
+    ultimas,
+)
 from rag_fabrica.dominio.avaliacao.golden import (
     AtivoReferencia,
     Categoria,
@@ -31,6 +38,11 @@ from rag_fabrica.dominio.avaliacao.golden import (
 )
 
 __all__ = [
+    "EtapaGuardada",
+    "Saida",
+    "SituacaoSaida",
+    "TrechoGuardado",
+    "ultimas",
     "Configuracao",
     "Congelamento",
     "DocumentoCongelado",

@@ -770,3 +770,46 @@ class AgendaFalsa:
 
     def registrar_execucao(self, quando: datetime) -> None:
         self.agenda = replace(self.agenda, ultima_em=quando)
+
+
+class ArmazemAvaliacaoFalso:
+    """O golden e as rodadas em memória, com a mesma ida e volta em JSON do adaptador."""
+
+    def __init__(self, linhas_golden=()):
+        self.golden = list(linhas_golden)
+        self.registros: dict[str, str] = {}
+        self.linhas: dict[str, list[str]] = {}
+
+    def linhas_do_golden(self):
+        return list(self.golden)
+
+    def ler_registro(self, rodada):
+        import json
+
+        return json.loads(self.registros[rodada]) if rodada in self.registros else None
+
+    def gravar_registro(self, rodada, registro):
+        import json
+
+        self.registros[rodada] = json.dumps(registro, allow_nan=False)
+
+    def saidas(self, rodada):
+        import json
+
+        return [json.loads(l) for l in self.linhas.get(rodada, [])]
+
+    def acrescentar_saida(self, rodada, saida):
+        import json
+
+        self.linhas.setdefault(rodada, []).append(json.dumps(saida, allow_nan=False))
+
+
+class AmbienteFalso:
+    def commit(self):
+        return "c0ffee"
+
+    def bibliotecas(self):
+        return {"chromadb": "1.5.9"}
+
+    def coleta_discussoes(self, repositorio):
+        return "2026-11-30T12:00:00+00:00"

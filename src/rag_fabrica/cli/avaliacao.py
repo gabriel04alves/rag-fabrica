@@ -1,30 +1,74 @@
 """CLI da avaliação: só lê o índice e chama os casos de uso (RF19, SPEC-057).
 
     uv run rag-avaliacao validar
+    uv run rag-avaliacao rodar [--rodada ID] [--configuracoes base,agentico,sem-a3,cruzado] [--versao-perfil N]
 
 `validar` confere cada ativo de referência do golden (`RAG_GOLDEN`) contra o
 catálogo do índice: caminho em algum ramo, issue, PR, commit por prefixo,
 período da linha do tempo e diretório de autoria. Sai com 1 se houver problema
 grave; o aviso (o ativo do ramo fora do índice) não impede a rodada.
+
+`rodar` roda as quatro configurações pelo mesmo `responder` do app, com o
+modo multiagente e sem fallback (RF19), e guarda as saídas em
+`RAG_DIR_DADOS/avaliacao/<rodada>/`. Sem `--rodada`, começa uma rodada nova
+com a data e a hora no nome; com ela, retoma a rodada e refaz só as pendentes.
+Sai com 2 quando para numa pendência de cota ou sobrecarga: rode de novo
+depois. Carrega o embedder: rode com o app e o worker parados.
 """
 
 import argparse
 import sys
 from collections import Counter
+from datetime import datetime
 
 from rag_fabrica.composicao import carregar_configuracao
-from rag_fabrica.composicao.servicos_avaliacao import montar_validacao
-from rag_fabrica.dominio.avaliacao import GoldenInvalido
+from rag_fabrica.aplicacao.avaliacao.congelamento import RodadaRecusada
+from rag_fabrica.composicao.servicos_avaliacao import montar_rodada, montar_validacao
+from rag_fabrica.dominio.avaliacao import Configuracao, GoldenInvalido, Saida, SituacaoRodada
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="rag-avaliacao", description="Avaliação do RAG (SPEC-057)")
     comandos = parser.add_subparsers(dest="comando", required=True)
     comandos.add_parser("validar", help="Confere o golden contra o catálogo do índice")
+    rodar = comandos.add_parser("rodar", help="Roda as quatro configurações, retomando as pendentes")
+    rodar.add_argument("--rodada", help="Nome da rodada a retomar; sem ele, começa uma nova")
+    rodar.add_argument("--configuracoes", type=_configuracoes, default=tuple(Configuracao),
+                       help="Separadas por vírgula: base, agentico, sem-a3, cruzado")
+    rodar.add_argument("--versao-perfil", type=int, help="Versão do perfil; sem ela, a ativa")
     args = parser.parse_args(argv)
     if args.comando == "validar":
         return _validar()
+    if args.comando == "rodar":
+        return _rodar(args.rodada or datetime.now().strftime("%Y%m%d-%H%M%S"), args.configuracoes, args.versao_perfil)
     return 2  # pragma: no cover - o argparse exige um comando
+
+
+def _configuracoes(texto: str) -> tuple[Configuracao, ...]:
+    try:
+        return tuple(Configuracao(c.strip()) for c in texto.split(",") if c.strip())
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"use {', '.join(c.value for c in Configuracao)}") from None
+
+
+def _rodar(rodada: str, configuracoes: tuple[Configuracao, ...], versao_perfil: int | None) -> int:
+    def progresso(saida: Saida) -> None:
+        desfecho = saida.erro or ("abstenção" if saida.abstencao else f"{len(saida.fontes)} fontes")
+        print(f"{saida.pergunta} · {saida.configuracao.value} · {saida.situacao.value} · {desfecho}", file=sys.stderr)
+
+    try:
+        resumo = montar_rodada(carregar_configuracao())(rodada, configuracoes, versao_perfil, progresso)
+    except (RodadaRecusada, GoldenInvalido) as erro:
+        print(f"Rodada recusada: {erro}", file=sys.stderr)
+        return 1
+    print(f"rodada {resumo.rodada}: {resumo.respondidas} respondidas, {resumo.erros} com erro, "
+          f"{resumo.restantes} restantes, situação {resumo.situacao.value}")
+    for divergencia in resumo.divergencias:
+        print(f"divergência: {divergencia}")
+    if resumo.pendente:
+        print(f"Parou na pendência {resumo.pendente}: rode de novo com --rodada {resumo.rodada}", file=sys.stderr)
+        return 2
+    return 1 if resumo.situacao is SituacaoRodada.INVALIDA else 0
 
 
 def _validar() -> int:

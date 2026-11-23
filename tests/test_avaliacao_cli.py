@@ -53,3 +53,78 @@ def test_monta_a_validacao_com_o_golden_do_env(tmp_path):
     assert config.golden == golden
     validacao = montar_validacao(config)()
     assert validacao.perguntas == [] and validacao.valido
+
+
+def test_rodar_resume_e_sai_com_dois_na_pendencia(monkeypatch, capsys):
+    from rag_fabrica.aplicacao.avaliacao.rodada import ResumoRodada
+    from rag_fabrica.dominio.avaliacao import Configuracao, SituacaoRodada
+
+    pedidos = []
+
+    def rodar(rodada, configuracoes, versao, progresso):
+        pedidos.append((rodada, configuracoes, versao))
+        return ResumoRodada(rodada, 3, 0, "p-1 · base", 5, SituacaoRodada.EM_ANDAMENTO)
+
+    monkeypatch.setattr(avaliacao, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(avaliacao, "montar_rodada", lambda _: rodar)
+    assert avaliacao.main(["rodar", "--rodada", "r1", "--configuracoes", "base,cruzado"]) == 2
+    assert pedidos == [("r1", (Configuracao.BASE, Configuracao.CRUZADO), None)]
+    captura = capsys.readouterr()
+    assert "3 respondidas" in captura.out and "--rodada r1" in captura.err
+
+
+def test_rodar_concluida_sai_com_zero_e_nome_novo(monkeypatch, capsys):
+    from rag_fabrica.aplicacao.avaliacao.rodada import ResumoRodada
+    from rag_fabrica.dominio.avaliacao import SituacaoRodada
+
+    nomes = []
+
+    def rodar(rodada, configuracoes, versao, progresso):
+        nomes.append(rodada)
+        return ResumoRodada(rodada, 8, 0, None, 0, SituacaoRodada.CONCLUIDA)
+
+    monkeypatch.setattr(avaliacao, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(avaliacao, "montar_rodada", lambda _: rodar)
+    assert avaliacao.main(["rodar", "--versao-perfil", "3"]) == 0
+    assert len(nomes[0]) == len("20261201-101500")
+
+
+def test_rodar_recusada_sai_com_um(monkeypatch, capsys):
+    from rag_fabrica.aplicacao.avaliacao.congelamento import RodadaRecusada
+
+    def rodar(*_):
+        raise RodadaRecusada("Há 1 job pendente")
+
+    monkeypatch.setattr(avaliacao, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(avaliacao, "montar_rodada", lambda _: rodar)
+    assert avaliacao.main(["rodar"]) == 1
+    assert "1 job" in capsys.readouterr().err
+
+
+def test_monta_a_rodada_sem_fallback_no_multiagente(tmp_path, monkeypatch):
+    from rag_fabrica.composicao import factories
+    from rag_fabrica.composicao.servicos_avaliacao import montar_rodada
+    from rag_fabrica.dominio.resposta.agentes import ModoResposta
+    from tests import fakes
+
+    monkeypatch.setattr(factories, "embedder", lambda config: fakes.EmbedderFalso())
+    env = tmp_path / ".env"
+    env.write_text(
+        f"GEMINI_API_KEY=x\nRAG_DIR_DADOS={tmp_path / 'dados'}\nRAG_SAL_PSEUDONIMO=sal\nMODO_MULTIAGENTE=off\n",
+        encoding="utf-8",
+    )
+    rodada = montar_rodada(carregar_configuracao(env))
+    responder = rodada._responder
+    assert responder._modo is ModoResposta.MULTIAGENTE and responder._fallback is False
+
+
+def test_rodada_exige_o_sal(tmp_path):
+    import pytest
+
+    from rag_fabrica.composicao import ConfiguracaoInvalida
+    from rag_fabrica.composicao.servicos_avaliacao import montar_rodada
+
+    env = tmp_path / ".env"
+    env.write_text(f"GEMINI_API_KEY=x\nRAG_DIR_DADOS={tmp_path / 'dados'}\n", encoding="utf-8")
+    with pytest.raises(ConfiguracaoInvalida, match="RAG_SAL_PSEUDONIMO"):
+        montar_rodada(carregar_configuracao(env))

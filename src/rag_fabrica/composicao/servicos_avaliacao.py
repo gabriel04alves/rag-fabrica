@@ -4,18 +4,71 @@ A avaliação só lê o índice (RF19): nada aqui monta a ingestão nem o worker
 import-linter confere.
 """
 
+from pathlib import Path
+
 from rag_fabrica.adaptadores.avaliacao import ArquivosAvaliacao
 from rag_fabrica.adaptadores.chroma import IndiceChroma
+from rag_fabrica.adaptadores.sistema.ambiente import AmbienteLocal
+from rag_fabrica.adaptadores.sistema.pseudonimo import PseudonimizadorHmac
+from rag_fabrica.adaptadores.sistema.relogio import RelogioSistema
+from rag_fabrica.adaptadores.sqlite import PerfisSqlite
+from rag_fabrica.aplicacao.avaliacao.rodada import RodarAvaliacao
 from rag_fabrica.aplicacao.avaliacao.validacao import ValidarGolden
+from rag_fabrica.aplicacao.resposta.responder import Responder
 from rag_fabrica.composicao import factories
-from rag_fabrica.composicao.settings import Configuracao
+from rag_fabrica.composicao.settings import Configuracao, ConfiguracaoInvalida
+from rag_fabrica.dominio.resposta.agentes import ModoResposta
 
 
 def montar_validacao(config: Configuracao) -> ValidarGolden:
     """Sem embedder: a validação só lê os chunks do índice."""
     return ValidarGolden(
-        ArquivosAvaliacao(config.golden),
+        armazem(config),
         factories.catalogo(config),
         IndiceChroma(config.dir_dados / "chroma"),
         factories.documentos(config),
+    )
+
+
+def armazem(config: Configuracao) -> ArquivosAvaliacao:
+    """O golden versionado e as rodadas no volume, ao lado do índice (`RAG_DIR_DADOS/avaliacao`)."""
+    return ArquivosAvaliacao(config.golden, config.dir_dados / "avaliacao")
+
+
+def montar_rodada(config: Configuracao) -> RodarAvaliacao:
+    """O mesmo `Responder` do app, no modo multiagente e sem fallback entre modelos (RF19, ADR-0028).
+
+    Carrega o embedder, como o app e o worker: a rodada roda com os dois parados.
+    """
+    if not config.sal_pseudonimo:
+        raise ConfiguracaoInvalida("Defina RAG_SAL_PSEUDONIMO no .env (veja o .env.example)")
+    catalogo = factories.catalogo(config)
+    relogio = RelogioSistema()
+    perfis = PerfisSqlite(config.dir_dados / "catalogo.db")
+    indice = IndiceChroma(config.dir_dados / "chroma")
+    embedder = factories.embedder(config)
+    gemini = factories.gerador_gemini(config)
+    responder = Responder(
+        embedder=embedder,
+        indice=indice,
+        gerador=gemini,
+        catalogo=catalogo,
+        relogio=relogio,
+        perfis=perfis,
+        pseudonimizador=PseudonimizadorHmac(config.sal_pseudonimo),
+        modo=ModoResposta.MULTIAGENTE,
+        provedores=factories.provedores(config, gemini),
+        fallback=False,
+    )
+    return RodarAvaliacao(
+        armazem(config),
+        responder,
+        catalogo,
+        factories.documentos(config),
+        perfis,
+        factories.fila(config),
+        indice,
+        embedder,
+        AmbienteLocal(Path.cwd(), config.dir_dados / "bruto"),
+        relogio,
     )

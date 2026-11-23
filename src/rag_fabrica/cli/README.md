@@ -8,3 +8,4 @@ O worker `rag-worker` (`worker.py`), o único processo que escreve no ChromaDB, 
 | `rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]` | Ingere um repositório sem a fila, com o progresso no stderr |
 | `rag-worker reindexar` | Refaz da camada bruta todos os repositórios e documentos com o embedder de `RAG_EMBEDDER` |
 | `rag-avaliacao validar` | Confere o golden (`RAG_GOLDEN`) contra o catálogo do índice; sai com 1 se houver problema grave |
+| `rag-avaliacao rodar [--rodada ID] [--configuracoes ...] [--versao-perfil N]` | Roda as quatro configurações pelo mesmo `responder` do app, sem fallback, e retoma as pendentes; sai com 2 numa pendência de cota |
