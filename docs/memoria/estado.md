@@ -4,6 +4,8 @@
 
 ## Agora
 
+- **SPEC-057 aprovada (2026-11-22):** branch `feat/057-avaliacao-implementada`, spec em `ativas/`, PR em rascunho. Decisões do humano no `/plano`: a Base gera com o primário do compositor (fecha a pendência "Gerador final igual"); a linha do tempo sai do sem A3 com o especialista do porquê, como no guia (revisão da decisão do roadmap); o juiz do RAGAS é da Mistral, com o Large 4 ou, se a chave gratuita não o aceitar, o Small 4 ([ADR-0035](../adr/0035-juiz-ragas-na-mistral.md), Proposto). Plano: `Responder` com variante, origem e `rastrear`; migração 025 (`consultas.origem` e `consultas.contexto`); CLI `rag-avaliacao` (`validar`, `rodar`, `julgar`, `relatorio`, `uso`); rodada em `dados/avaliacao/<rodada>/`; `ragas==0.4.3` num grupo fora da imagem; 15 tarefas, cerca de 15 h, com o RAGAS (tarefas 12 e 13) como corte. Abertas, em `pendencias.md`: o aceite do ADR-0035 e os termos do plano gratuito da Mistral. **Próximo passo:** `/implementar`.
+
 - **Roadmap revisto (2026-11-22, segundo), branch `docs/roadmap-2026-11-22`:** o golden de 50 perguntas do humano (Painel e Fabroku) entrou em `docs/eval/golden.jsonl`. As SPEC-004, 010, 031 e 011 foram absorvidas pelas SPEC-057 (implementa a avaliação contra saídas falsas) e 058 (cópia dos dados do teste, ingestão, rodada e resultados). A SPEC-048 foi abandonada, porque o humano não congela as implementações. A SPEC-012 é o primeiro corte. A avaliação tem dois resultados, o naturalístico e o técnico, e o marco passou para cerca de 2026-12-05. **Próximo passo:** `/pr` do roadmap, `/merge` e `/plano 057`.
 
 - **SPEC-056 concluída (2026-11-22):** spec em `finalizadas/`, PR #64 pronto para revisão. RF20 (Could) e ADR-0034 Proposto: compartilhamento por link interno, só leitura e revogável, com continuação, e, a pedido do humano, os três pontos na barra lateral com compartilhar e exportar a conversa em `.json`. Verificada em `e625c61` (onze critérios; código idêntico ao de `e1c4937`) e revisada em `a5d7363`, sem ajuste. Abertas, em `pendencias.md`: o aceite do ADR-0034. **Próximo passo:** revisão no GitHub e `/merge`; depois, o fluxo de avaliação (SPEC-048, 004, 010).
@@ -250,7 +252,7 @@
 
 ## Próximo passo
 
-`/plano 057` (avaliação implementada contra saídas falsas; roadmap de 2026-11-22, segundo), começando pelas duas decisões que ela pede ao humano: o gerador da Base e o modelo do juiz do RAGAS. A 052 segue em paralelo. A SPEC-058 começa com o fechamento do formulário do estudo (cerca de 2026-12-01): primeiro a cópia do Chroma e do `catalogo.db` do Fabroku, antes de qualquer reingestão. Nenhum deploy no Fabroku durante a semana de teste. Seguem com o humano: o aceite dos ADR-0032, 0033 e 0034, os provedores para projeto restrito, a revogação do primeiro token do GitHub colado no chat e o 401 na ingestão do `Fabroku_BackEnd`, que bloqueia a 058 se continuar.
+`/implementar` da SPEC-057, na ordem das tarefas, com o RAGAS (tarefas 12 e 13) como corte se faltar prazo. Antes do julgamento real, o humano cria a `MISTRAL_API_KEY` e confere os termos do plano gratuito. A 052 segue em paralelo. A SPEC-058 começa com o fechamento do formulário do estudo (cerca de 2026-12-01): primeiro a cópia do Chroma e do `catalogo.db` do Fabroku, antes de qualquer reingestão. Nenhum deploy no Fabroku durante a semana de teste. Seguem com o humano: o aceite dos ADR-0032 a 0035, os provedores para projeto restrito, a revogação do primeiro token do GitHub colado no chat e o 401 na ingestão do `Fabroku_BackEnd`, que bloqueia a 058 se continuar.
 
 ## Prazos conhecidos
 
@@ -397,3 +399,5 @@
 | 2026-11-22 | Roadmap revisto: SPEC-056 (compartilhamento de conversas por link interno, só leitura, revogável e com continuação), antecipada antes do fluxo de avaliação |
 | 2026-11-22 | SPEC-056 concluída (PR #64): conversa compartilhada por link interno e exportação em JSON; RF20 e ADR-0034 (Proposto) |
 | 2026-11-22 | Roadmap revisto (segundo): golden de 50 perguntas em Painel e Fabroku; SPEC-057 e 058 absorvem as SPEC-004, 010, 031 e 011; SPEC-048 abandonada; avaliação com resultado naturalístico e técnico; marco Avaliação em cerca de 2026-12-05 |
+| 2026-11-22 | Tag `v0.7.0` na `main` (PR #65): release da `dev` com as SPEC-055 (e o hotfix) e 056 e o roadmap de 2026-11-22 |
+| 2026-11-22 | SPEC-057 aprovada: avaliação implementada contra saídas falsas; Base com o gerador do compositor, linha do tempo fora do sem A3, juiz na Mistral (ADR-0035) |
