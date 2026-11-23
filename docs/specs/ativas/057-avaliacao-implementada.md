@@ -4,7 +4,7 @@
 - **Tipo:** feat
 - **Requisitos:** RF08, RF19, RNF03, RNF09; toca RF16 (origem da consulta) e RF17 (leitura dos votos no relatório de uso)
 - **CBBs (KM):** A4, B3, B4 (provisório), B5, Avaliação
-- **ADRs relacionados:** ADR-0003, ADR-0004, ADR-0005, ADR-0028, [ADR-0025](../../adr/0025-modo-multiagente-implementacao-propria.md), [ADR-0026](../../adr/0026-resposta-aberta-com-atribuicao-de-origem.md) e [ADR-0035](../../adr/0035-juiz-ragas-na-mistral.md) (Propostos)
+- **ADRs relacionados:** ADR-0003, ADR-0004, ADR-0005, ADR-0028, [ADR-0025](../../adr/0025-modo-multiagente-implementacao-propria.md), [ADR-0026](../../adr/0026-resposta-aberta-com-atribuicao-de-origem.md) e [ADR-0035](../../adr/0035-juiz-ragas-llama-na-groq.md) (Propostos)
 - **Depende de:** — (as pendências "Gerador final igual entre as configurações" e "Juiz do RAGAS" fecharam no `/plano`, em 2026-11-22)
 - **Marco:** Avaliação (cerca de 2026-12-05, a confirmar com o orientador)
 - **Branch:** `feat/057-avaliacao-implementada`
@@ -53,7 +53,6 @@ O RAGAS trata o RAG agêntico como caixa-preta. Para cada pergunta, recebe a per
 - Bloquear jobs durante a rodada: o congelamento é conferido, não imposto.
 - Testes estatísticos: os resultados são descritivos.
 - Escrever ou corrigir perguntas do golden; a spec só lê, valida e aponta.
-- A Mistral como provedor do chat ou do mapa de papéis: ela entra só como juiz (ADR-0035).
 - Traduzir os prompts do RAGAS para o português (ADR-0035).
 
 ## Pronto quando
@@ -70,12 +69,12 @@ O RAGAS trata o RAG agêntico como caixa-preta. Para cada pergunta, recebe a per
   - Taxa de abstenção correta separada pela origem (`limiar` e `modelo`; `politica` não conta como acerto nem como erro), nas perguntas de abstenção, no Cruzado e nos casos com `esperado`: `fora_do_indice` acerta com o aviso, e `em_andamento`, com o rótulo. Ao lado, a abstenção nas perguntas respondíveis.
   - O campo `esperado` prevalece sobre a categoria na pontuação.
   - Latência média e p95, chamadas ao LLM e tokens por configuração e por papel (`consultas_etapas`).
-- [ ] **Juiz do RAGAS.** O RAGAS fica fixado no lock (ADR-0004). O juiz é um modelo da Mistral com versão fixa, fora do mapa de papéis da rodada, com temperatura 0 e os prompts da versão fixada, e os três ficam registrados (ADR-0035; teste que recusa juiz igual a algum papel). Antes do juiz da fidelidade, saem as frases com `[geral]`, o bloco mermaid e as notas fixas de ramo que o núcleo acrescenta, e o relatório registra quanto saiu de cada resposta. O juiz recebe os trechos de todos os agentes mais o contexto fixo (teste).
+- [ ] **Juiz do RAGAS.** O RAGAS fica fixado no lock (ADR-0004). O juiz é o `groq:llama-3.3-70b-versatile`, fora do mapa de papéis da rodada, com temperatura 0 e os prompts da versão fixada, e os três ficam registrados (ADR-0035; teste que recusa juiz igual a algum papel). Antes do juiz da fidelidade, saem as frases com `[geral]`, o bloco mermaid e as notas fixas de ramo que o núcleo acrescenta, e o relatório registra quanto saiu de cada resposta. O juiz recebe os trechos de todos os agentes mais o contexto fixo (teste).
 - [ ] **Relatório.** Traz a fidelidade nas configurações com contexto e a correção factual nas quatro, no total e por categoria, com o RAG agêntico contra o sem A3 nas perguntas de A3 em destaque. Os julgamentos ficam em cache por pergunta, resposta, contexto e versão do juiz; recalcular o relatório não chama o LLM (teste).
 - [ ] **Relatório de uso do estudo naturalístico.** Um comando lê uma cópia do `catalogo.db` num período, só para leitura, e traz as consultas de origem chat por projeto, os usuários distintos pelo pseudônimo, a abstenção por origem, as respostas avaliadas e a taxa de votos positivos. Não mostra o texto das perguntas nem dos comentários (RNF04, decisão da SPEC-013; teste com banco falso).
 - [ ] O `docs/arquitetura/dados.md` registra o golden, as rodadas, os julgamentos e os relatórios (pendência "`dados.md` e a avaliação"). A CLI só lê o Chroma (contrato do import-linter), `uv run lint-imports` passa (RNF01) e os testes passam.
 
-Mudanças no `/plano`: a tabela de configurações ganhou o gerador da Base e a linha do tempo saiu do sem A3 (decisões do humano, abaixo); a seção "Como o RAGAS entra" é nova; o critério da origem passou a cobrir o contexto fixo em `consultas`, que fecha a pendência "Mapa no registro da consulta" com a mesma migração; o critério do juiz nomeia a Mistral e o ADR-0035; as notas fixas de ramo que saem antes da fidelidade incluem os avisos do ramo nomeado, que também são texto do núcleo; a abstenção nas perguntas respondíveis entra ao lado da correta, porque sem ela um sistema que sempre se abstém acertaria tudo.
+Mudanças no `/plano`: a tabela de configurações ganhou o gerador da Base e a linha do tempo saiu do sem A3 (decisões do humano, abaixo); a seção "Como o RAGAS entra" é nova; o critério da origem passou a cobrir o contexto fixo em `consultas`, que fecha a pendência "Mapa no registro da consulta" com a mesma migração; o critério do juiz nomeia o modelo e o ADR-0035; as notas fixas de ramo que saem antes da fidelidade incluem os avisos do ramo nomeado, que também são texto do núcleo; a abstenção nas perguntas respondíveis entra ao lado da correta, porque sem ela um sistema que sempre se abstém acertaria tudo.
 
 ## Plano
 
@@ -85,7 +84,7 @@ Mudanças no `/plano`: a tabela de configurações ganhou o gerador da Base e a 
 | --- | --- |
 | Gerador final igual entre as configurações | A Base gera com o primário do papel compositor da versão do perfil da rodada, com a temperatura do perfil. A diferença para o agêntico fica só na arquitetura |
 | Linha do tempo na ablação (revista) | A linha do tempo sai junto com o especialista do porquê no sem A3, como diz o guia (seção 6.1): ela é classe A3 e é feita de títulos de PRs e issues. A decisão anterior de 22/11 ("fica") muda; a pendência registra a troca |
-| Juiz do RAGAS | Mistral AI, com o melhor modelo que o plano gratuito aceitar, com versão fixa: o Large 4 (`mistral-large-4-0`) ou, se a chave gratuita não aceitar, o Small 4 (`mistral-small-2603`). ADR-0035 Proposto |
+| Juiz do RAGAS | `groq:llama-3.3-70b-versatile`, o melhor modelo da Groq que a rodada não usa, de outra família que os papéis; plano B: `gemini:gemini-3.1-flash-lite`. ADR-0035 Proposto. A Mistral, escolhida antes, saiu porque a API é paga |
 
 Decididos pelo agente, para o humano ajustar na aprovação:
 
@@ -137,11 +136,11 @@ flowchart LR
 | Aplicação | `aplicacao/avaliacao/julgamento.py` | Tratamento, cache e chamada ao juiz, com a recusa do juiz do mapa | Fidelidade, correção factual |
 | Aplicação | `aplicacao/avaliacao/relatorio.py`, `uso.py` | Relatório da rodada em Markdown e JSON; relatório de uso | Cap. 5 |
 | Adaptadores | `adaptadores/avaliacao/arquivos.py` | Golden, registro e saídas em JSON e JSONL, no volume | RNF03 |
-| Adaptadores | `adaptadores/ragas.py` | `JuizRagas`: Faithfulness e FactualCorrectness (F1) do RAGAS 0.4.3, cliente compatível com a OpenAI apontado para a Mistral, temperatura 0, espera entre chamadas e repetição no 429 | ADR-0035 |
+| Adaptadores | `adaptadores/ragas.py` | `JuizRagas`: Faithfulness e FactualCorrectness (F1) do RAGAS 0.4.3, cliente compatível com a OpenAI apontado para a URL do provedor do juiz (a Groq), temperatura 0, espera entre chamadas e repetição no 429 | ADR-0035 |
 | Adaptadores | `adaptadores/sistema/ambiente.py` | SHA do commit (`git rev-parse`), versões das bibliotecas (`importlib.metadata`) e data de coleta das discussões (data do `.discussoes.json`) | RNF03 |
 | Adaptadores | `adaptadores/sqlite/uso.py` | Leitura da cópia do banco só para leitura (`mode=ro`), sem migrar, tolerante à falta da coluna `origem` | Relatório de uso |
 | Adaptadores | `adaptadores/sqlite/catalogo/consultas.py`, `mappers.py` | Grava `origem` e `contexto`; o painel lista só as de chat | RF16 |
-| Composição | `composicao/servicos_avaliacao.py`, `settings.py` | `montar_validacao`, `montar_rodada`, `montar_julgamento`, `montar_relatorio`, `montar_uso`; `RAG_GOLDEN`, `RAG_MODELO_JUIZ` e `MISTRAL_API_KEY` | RNF05 |
+| Composição | `composicao/servicos_avaliacao.py`, `settings.py` | `montar_validacao`, `montar_rodada`, `montar_julgamento`, `montar_relatorio`, `montar_uso`; `RAG_GOLDEN` e `RAG_MODELO_JUIZ` (`groq:` ou `gemini:`, com as chaves que já existem) | RNF05 |
 | CLI | `cli/avaliacao.py` (`rag-avaliacao`) | `validar`, `rodar [--estimar]`, `julgar [--estimar]`, `relatorio`, `uso --banco --desde --ate` | RF19 |
 
 Os pacotes novos têm `README.md` e `__init__.py` só com reexportação. Domínio e aplicação ganham o contexto `avaliacao` nos dois lados, como as guardas pedem (R16).
@@ -174,7 +173,7 @@ O `ragas==0.4.3` entra fixado num grupo de dependências `avaliacao`, nos `defau
 | Saídas e retomada | Teste: `ProvedorIndisponivel` deixa a pergunta pendente, e a execução seguinte a refaz com os mesmos modelos; teste do `--estimar` |
 | Origem e contexto fixo | Testes do adaptador SQLite, do painel sem as de avaliação e do contexto separado dos trechos nos dois modos |
 | Métricas sem juiz | Testes com saídas falsas, um por regra |
-| Juiz | Teste da recusa do juiz do mapa; testes do tratamento e do contexto entregue ao juiz falso; um teste `integracao` com a Mistral numa amostra |
+| Juiz | Teste da recusa do juiz do mapa; testes do tratamento e do contexto entregue ao juiz falso; um teste `integracao` com o Llama na Groq numa amostra |
 | Relatório | Teste: recalcular com o cache completo não chama o juiz |
 | Relatório de uso | Testes com banco falso no esquema atual e num anterior à migração 025 |
 | Docs e fronteiras | `uv run lint-imports`, `uv run pytest`, leitura do `dados.md` |
@@ -194,13 +193,13 @@ O `ragas==0.4.3` entra fixado num grupo de dependências `avaliacao`, nos `defau
 ### Riscos
 
 - **Tamanho:** 12 critérios e 15 tarefas, cerca de 15 h. Se faltar tempo antes de cerca de 2026-12-01, o corte natural são as tarefas 12 e 13 (RAGAS e relatório com juiz), que podem virar uma spec própria rodada depois da coleta.
-- **RAGAS com a Mistral:** a métrica do RAGAS 0.4 pede saída estruturada pelo `instructor`. A tarefa 12 começa com uma chamada real; se o modo de ferramentas falhar na Mistral, o adaptador usa o modo JSON do `instructor`.
-- **Plano gratuito da Mistral:** sem limites publicados, a chave pode exigir ativar a cobrança, e os dados podem ir para treino (pendência nova). O julgamento é retomável e mostra o custo antes.
+- **RAGAS com a Groq:** a métrica do RAGAS 0.4 pede saída estruturada pelo `instructor`. A tarefa 12 começa com uma chamada real; se o modo de ferramentas falhar no Llama, o adaptador usa o modo JSON do `instructor`.
+- **Cota da Groq:** fontes de terceiros falam em cerca de 12 mil tokens por minuto e 100 mil por dia no gratuito; a chamada de fidelidade chega a 15 mil, e a rodada levaria semanas. O valor real está no console (pendência nova). Saídas: o plano Developer (poucos dólares) ou o plano B na Gemini. O julgamento é retomável e mostra o custo antes.
 - **A Base não cita fonte:** é exceção ao RF12 só na avaliação, declarada; o chat não tem como pedir a variante.
 - **O sem A3 muda as instruções do orquestrador:** é parte da ablação do caminho e fica no hash registrado.
 - **O perfil precisa do papel compositor:** a rodada recusa uma versão do perfil sem mapa ou sem o compositor.
 - **A cópia do banco de produção** pode não ter a coluna `origem`, se o deploy não acontecer antes do teste: o relatório de uso trata tudo como chat, porque a avaliação roda local.
-- **Contexto grande na fidelidade:** os trechos de todos os agentes chegam a cerca de 15 mil tokens por chamada; o Large 4 tem 1 milhão de contexto.
+- **Contexto grande na fidelidade:** os trechos de todos os agentes chegam a cerca de 15 mil tokens por chamada; o Llama 3.3 70B tem 131 mil de contexto.
 
 ## Tarefas
 
@@ -217,7 +216,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [ ] 9. Métricas de recuperação: `referencias.py` e Recall@k, MRR e tamanho efetivo em `metricas.py`; testes por regra
 - [ ] 10. Métricas de abstenção e custo: abstenção correta por origem, `esperado`, abstenção nas respondíveis, latência, chamadas e tokens por papel; testes
 - [ ] 11. Relatório sem juiz: `relatorio.py` em Markdown e JSON, `rag-avaliacao relatorio`, sem LLM nem Chroma; testes
-- [ ] 12. Juiz: grupo `avaliacao` com o `ragas==0.4.3`, `Dockerfile`, `settings.py` e `.env.example` (`RAG_MODELO_JUIZ`, `MISTRAL_API_KEY`), porta `Juiz`, `adaptadores/ragas.py`, chamada real que escolhe o modelo (Large 4 ou Small 4) e o registra na spec; teste `integracao`
+- [ ] 12. Juiz: grupo `avaliacao` com o `ragas==0.4.3`, `Dockerfile`, `settings.py` e `.env.example` (`RAG_MODELO_JUIZ`), porta `Juiz`, `adaptadores/ragas.py`, chamada real com o `groq:llama-3.3-70b-versatile` registrada na spec; teste `integracao`
 - [ ] 13. Julgamento e relatório com juiz: `tratamento.py`, `julgamento.py` (recusa do juiz do mapa, contextos, cache, `--estimar`), fidelidade e correção factual no relatório com o resultado central em destaque; testes com juiz falso
 - [ ] 14. Relatório de uso: `adaptadores/sqlite/uso.py`, `dominio/avaliacao/uso.py`, `aplicacao/avaliacao/uso.py`, `rag-avaliacao uso`; testes com banco falso nos dois esquemas
 - [ ] 15. Docs: `dados.md`, `visao-geral.md`, comandos do `AGENTS.md`, `README.md` dos pacotes, referências da skill (`avaliacao.md`, `decisoes.md`, `SKILL.md`) com a linha do tempo fora do sem A3 e o golden em `avaliacao/`; `uv run lint-imports` e `uv run pytest`
@@ -234,7 +233,7 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 - Criada no roadmap de 2026-11-22 (segundo), a pedido do humano, que quis a preparação da avaliação em só duas specs: esta implementa, e a SPEC-058 roda e coleta. Tem 12 critérios, acima dos cerca de 10 da regra, por esse pedido. Se faltar prazo, o corte natural é separar o RAGAS (tarefas 12 e 13).
 - Decisões do humano no roadmap, que fecham pendências: o limiar é o do perfil atual, sem calibração separada; o sem A3 tira o especialista do porquê, a classe A3 e a revalidação; `[geral]`, mermaid e a nota de ramo saem antes do juiz da fidelidade; a rodada é única; o golden cobre dois projetos.
-- `/plano` (2026-11-22): o humano trocou a decisão do roadmap sobre a linha do tempo. Ela sai do sem A3 com o especialista do porquê, porque só ele a lia e porque ela é classe A3. Fica alinhado ao guia de conceitos (seção 6.1). Na Base, o gerador é o do compositor, e o juiz é da Mistral (ADR-0035).
+- `/plano` (2026-11-22): o humano trocou a decisão do roadmap sobre a linha do tempo. Ela sai do sem A3 com o especialista do porquê, porque só ele a lia e porque ela é classe A3. Fica alinhado ao guia de conceitos (seção 6.1). Na Base, o gerador é o do compositor. O juiz foi primeiro a Mistral, que saiu por ser paga; ficou o `groq:llama-3.3-70b-versatile` (ADR-0035).
 - O golden tem duas perguntas de A3 com `esperado` (`painel-a3-008`, `fora_do_indice`; `fabroku-a3-008`, `em_andamento`). Como o `esperado` prevalece, o resultado central fica com 14 perguntas de A3.
 - Custo previsto na rodada: cerca de 600 chamadas ao LLM da rodada (Base 1, agêntico cerca de 5, sem A3 cerca de 4, Cruzado cerca de 2, por pergunta) e cerca de 700 do juiz (2 por resposta na fidelidade, 4 na correção factual), com 2 a 3 milhões de tokens.
 - Sugestão fora do escopo, da antiga SPEC-031: as falhas do modo agêntico (quedas para o modo simples, respostas sem verificação, revalidações) como descrição do artefato. Os dados ficam nas saídas guardadas.
