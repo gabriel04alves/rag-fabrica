@@ -34,6 +34,13 @@ class ArquivosAvaliacao:
     def acrescentar_saida(self, rodada: str, saida: dict[str, Any]) -> None:
         self._acrescentar(self._pasta(rodada, criar=True) / "saidas.jsonl", saida)
 
+    def gravar_relatorio(self, rodada: str, nome: str, texto: str) -> str:
+        if nome not in ("relatorio.md", "relatorio.json"):
+            raise ValueError(f"Relatório desconhecido: {nome}")
+        arquivo = self._pasta(rodada, criar=True) / nome
+        self._gravar(arquivo, texto)
+        return str(arquivo)
+
     def _pasta(self, rodada: str, criar: bool = False) -> Path:
         if self._dir_rodadas is None:
             raise RuntimeError("A composição não deu a pasta das rodadas")

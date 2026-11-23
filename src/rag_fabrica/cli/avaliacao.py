@@ -2,6 +2,7 @@
 
     uv run rag-avaliacao validar
     uv run rag-avaliacao rodar [--rodada ID] [--configuracoes base,agentico,sem-a3,cruzado] [--versao-perfil N] [--estimar]
+    uv run rag-avaliacao relatorio --rodada ID
 
 `validar` confere cada ativo de referência do golden (`RAG_GOLDEN`) contra o
 catálogo do índice: caminho em algum ramo, issue, PR, commit por prefixo,
@@ -16,6 +17,9 @@ Sai com 2 quando para numa pendência de cota ou sobrecarga: rode de novo
 depois. Carrega o embedder: rode com o app e o worker parados. `--estimar` só
 mostra as chamadas ao LLM previstas e máximas por modelo, das perguntas
 pendentes, sem chamar o LLM nem carregar o embedder.
+
+`relatorio` grava `relatorio.md` e `relatorio.json` na pasta da rodada, das
+saídas guardadas e do cache dos julgamentos, sem chamar o LLM nem o Chroma.
 """
 
 import argparse
@@ -25,7 +29,12 @@ from datetime import datetime
 
 from rag_fabrica.composicao import carregar_configuracao
 from rag_fabrica.aplicacao.avaliacao.congelamento import RodadaRecusada
-from rag_fabrica.composicao.servicos_avaliacao import montar_estimativa, montar_rodada, montar_validacao
+from rag_fabrica.composicao.servicos_avaliacao import (
+    montar_estimativa,
+    montar_relatorio,
+    montar_rodada,
+    montar_validacao,
+)
 from rag_fabrica.dominio.avaliacao import Configuracao, GoldenInvalido, Saida, SituacaoRodada
 
 
@@ -39,7 +48,11 @@ def main(argv: list[str] | None = None) -> int:
                        help="Separadas por vírgula: base, agentico, sem-a3, cruzado")
     rodar.add_argument("--versao-perfil", type=int, help="Versão do perfil; sem ela, a ativa")
     rodar.add_argument("--estimar", action="store_true", help="Só mostra as chamadas previstas, sem o LLM")
+    relatorio = comandos.add_parser("relatorio", help="Grava o relatório da rodada, sem chamar o LLM")
+    relatorio.add_argument("--rodada", required=True, help="Nome da rodada")
     args = parser.parse_args(argv)
+    if args.comando == "relatorio":
+        return _relatorio(args.rodada)
     if args.comando == "validar":
         return _validar()
     if args.comando == "rodar" and args.estimar:
@@ -54,6 +67,17 @@ def _configuracoes(texto: str) -> tuple[Configuracao, ...]:
         return tuple(Configuracao(c.strip()) for c in texto.split(",") if c.strip())
     except ValueError:
         raise argparse.ArgumentTypeError(f"use {', '.join(c.value for c in Configuracao)}") from None
+
+
+def _relatorio(rodada: str) -> int:
+    try:
+        relatorio = montar_relatorio(carregar_configuracao())(rodada)
+    except (ValueError, GoldenInvalido) as erro:
+        print(str(erro), file=sys.stderr)
+        return 1
+    for arquivo in relatorio.arquivos:
+        print(arquivo)
+    return 0
 
 
 def _estimar(rodada: str | None, configuracoes: tuple[Configuracao, ...], versao_perfil: int | None) -> int:

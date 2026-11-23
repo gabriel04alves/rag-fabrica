@@ -37,3 +37,11 @@ def test_nome_de_rodada_nao_sai_da_pasta(tmp_path, nome):
 def test_nan_nao_vira_json(tmp_path):
     with pytest.raises(ValueError):
         ArquivosAvaliacao(tmp_path / "g.jsonl", tmp_path).acrescentar_saida("r1", {"d": float("nan")})
+
+
+def test_relatorios_so_com_os_dois_nomes(tmp_path):
+    arquivos = ArquivosAvaliacao(tmp_path / "g.jsonl", tmp_path)
+    caminho = arquivos.gravar_relatorio("r1", "relatorio.md", "# ok\n")
+    assert (tmp_path / "r1" / "relatorio.md").read_text(encoding="utf-8") == "# ok\n" and caminho.endswith(".md")
+    with pytest.raises(ValueError):
+        arquivos.gravar_relatorio("r1", "../x.md", "")

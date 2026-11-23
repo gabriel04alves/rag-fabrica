@@ -27,6 +27,10 @@ class ArmazemAvaliacao(Protocol):
         """Acrescenta uma linha e a leva ao disco antes de voltar: a rodada é retomável."""
         ...
 
+    def gravar_relatorio(self, rodada: str, nome: str, texto: str) -> str:
+        """Grava `relatorio.md` ou `relatorio.json` na pasta da rodada e devolve onde ficou."""
+        ...
+
 
 @runtime_checkable
 class Ambiente(Protocol):

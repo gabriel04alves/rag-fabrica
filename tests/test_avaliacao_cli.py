@@ -143,3 +143,20 @@ def test_rodar_estimar_nao_monta_a_rodada(monkeypatch, capsys):
     assert avaliacao.main(["rodar", "--estimar", "--configuracoes", "base"]) == 0
     saida = capsys.readouterr().out
     assert "base 2" in saida and "groq:x: 2 · 2" in saida
+
+
+def test_relatorio_imprime_os_arquivos(monkeypatch, capsys):
+    from rag_fabrica.aplicacao.avaliacao.relatorio import Relatorio
+
+    monkeypatch.setattr(avaliacao, "carregar_configuracao", lambda: None)
+    monkeypatch.setattr(avaliacao, "montar_relatorio", lambda _: lambda rodada: Relatorio({}, "", (f"{rodada}/relatorio.md",)))
+    assert avaliacao.main(["relatorio", "--rodada", "r1"]) == 0
+    assert "r1/relatorio.md" in capsys.readouterr().out
+
+
+def test_relatorio_de_rodada_inexistente(monkeypatch, capsys, tmp_path):
+    env = tmp_path / ".env"
+    env.write_text(f"GEMINI_API_KEY=x\nRAG_DIR_DADOS={tmp_path}\n", encoding="utf-8")
+    monkeypatch.setattr(avaliacao, "carregar_configuracao", lambda: carregar_configuracao(env))
+    assert avaliacao.main(["relatorio", "--rodada", "nada"]) == 1
+    assert "não existe" in capsys.readouterr().err

@@ -803,6 +803,11 @@ class ArmazemAvaliacaoFalso:
 
         self.linhas.setdefault(rodada, []).append(json.dumps(saida, allow_nan=False))
 
+    def gravar_relatorio(self, rodada, nome, texto):
+        self.relatorios = getattr(self, "relatorios", {})
+        self.relatorios[(rodada, nome)] = texto
+        return f"{rodada}/{nome}"
+
 
 class AmbienteFalso:
     def commit(self):
