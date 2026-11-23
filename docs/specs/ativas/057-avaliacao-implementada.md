@@ -219,7 +219,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 12. Juiz: grupo `avaliacao` com o `ragas==0.4.3`, `Dockerfile`, `settings.py` e `.env.example` (`RAG_MODELO_JUIZ`), porta `Juiz`, `adaptadores/ragas.py`, chamada real com o juiz registrada na spec (o `groq:llama-3.3-70b-versatile` saiu da Groq; ficou o `groq:openai/gpt-oss-120b`); teste `integracao`
 - [x] 13. Julgamento e relatório com juiz: `tratamento.py`, `julgamento.py` (recusa do juiz do mapa, contextos, cache, `--estimar`), fidelidade e correção factual no relatório com o resultado central em destaque; testes com juiz falso
 - [x] 14. Relatório de uso: `adaptadores/sqlite/uso.py`, `dominio/avaliacao/uso.py`, `aplicacao/avaliacao/uso.py`, `rag-avaliacao uso`; testes com banco falso nos dois esquemas
-- [ ] 15. Docs: `dados.md`, `visao-geral.md`, comandos do `AGENTS.md`, `README.md` dos pacotes, referências da skill (`avaliacao.md`, `decisoes.md`, `SKILL.md`) com a linha do tempo fora do sem A3 e o golden em `avaliacao/`; `uv run lint-imports` e `uv run pytest`
+- [x] 15. Docs: `dados.md`, `visao-geral.md`, comandos do `AGENTS.md`, `README.md` dos pacotes, referências da skill (`avaliacao.md`, `decisoes.md`, `SKILL.md`) com a linha do tempo fora do sem A3 e o golden em `avaliacao/`; `uv run lint-imports` e `uv run pytest`
 
 ## Verificação
 

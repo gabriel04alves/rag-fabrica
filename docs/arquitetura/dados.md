@@ -1,6 +1,6 @@
 # Armazenamento de dados
 
-**Status:** conferido contra o código em 2026-11-02 (SPEC-053), até a migração 023.
+**Status:** conferido contra o código em 2026-11-02 (SPEC-053), até a migração 023; a migração 025 e a avaliação entraram em 2026-11-22 (SPEC-057).
 
 Este documento registra cada lugar onde o sistema guarda dados: o que é, onde fica, o formato, quem escreve e quem lê, para que serve, se pode ser refeito e que dado sensível guarda. Serve para operar o servidor, para descrever a instanciação no Cap. 4 e para quem assumir o sistema.
 
@@ -17,6 +17,7 @@ Tudo o que não se baixa de novo fica no volume `dados`, montado em `/dados` no 
 │   ├── <owner>/<nome>.discussoes.json
 │   ├── <owner>/<nome>.autores.json
 │   └── documentos/             documentos enviados, pelo hash
+├── avaliacao/<rodada>/         rodada de avaliação (SPEC-057), só na máquina local
 ├── chroma/                     índice vetorial (ADR-0003)
 └── catalogo.db                 banco operacional, SQLite em WAL (ADR-0008)
 /modelos                        pesos do embedder local (ADR-0023)
@@ -31,6 +32,8 @@ Tudo o que não se baixa de novo fica no volume `dados`, montado em `/dados` no 
 | Camada prata | memória do worker | objetos `Ativo` | worker | worker | Sim, da camada bruta, a cada ingestão |
 | Índice | `/dados/chroma/` | ChromaDB (SQLite e segmentos HNSW) | só o worker | app, worker | Sim, da camada bruta (`rag-worker reindexar`) |
 | Banco operacional | `/dados/catalogo.db` (com `-wal` e `-shm`) | SQLite | app, worker | app, worker | **Não**: usuários, consultas e perfis só existem aqui |
+| Golden | `avaliacao/golden.jsonl`, no repositório | JSONL, uma pergunta por linha | o autor, à mão | CLI de avaliação | Não: versionado no git |
+| Rodada de avaliação | `/dados/avaliacao/<rodada>/` | `registro.json`, `saidas.jsonl`, `julgamentos.jsonl`, `relatorio.md` e `relatorio.json` | CLI de avaliação | CLI de avaliação | Em parte: o relatório sai das saídas e do cache sem o LLM; as saídas e os julgamentos custam chamadas ao LLM |
 | Pesos do embedder | `/modelos` (`HF_HOME`) | cache do Hugging Face | app, worker (no primeiro uso) | app, worker | Sim, baixam de novo |
 | Logs | Docker, `json-file` | texto | app, worker | operador | Não precisam: rotação de 3 arquivos de 10 MB |
 | Configuração | `.env` na raiz | `CHAVE=valor` | operador | só `composicao/settings.py` | Não: guarda os segredos |
@@ -50,7 +53,7 @@ flowchart LR
     CO --- DB
 ```
 
-A CLI de avaliação (SPEC-010) usará o mesmo `responder`, só lendo o índice, que fica congelado durante a rodada (RF19).
+A CLI de avaliação (`rag-avaliacao`, SPEC-057) usa o mesmo `responder`, só lendo o índice, e grava as consultas com a origem `avaliacao`, fora do painel de uso. O congelamento do índice durante a rodada é conferido no fim, não imposto (RF19); a seção [Avaliação](#avaliação) traz os arquivos.
 
 ## Camada bruta
 
@@ -104,7 +107,7 @@ A camada bruta guarda o que veio de fora como veio, para que a ingestão possa s
 ## Índice (ChromaDB)
 
 - **Onde:** `/dados/chroma/`, pelo cliente persistente do Chroma (`adaptadores/chroma.py`, `IndiceChroma`).
-- **Escreve:** só o worker (ingestão, sincronização, indexação de documento, remoção). **Lê:** o app, no `responder`; a CLI de avaliação vai ler.
+- **Escreve:** só o worker (ingestão, sincronização, indexação de documento, remoção). **Lê:** o app, no `responder`, e a CLI de avaliação, no mesmo `responder` e no validador do golden (um contrato do import-linter impede a avaliação de chegar à ingestão).
 - **Para quê:** a busca semântica do `responder` (RF05, RF12) e a fonte clicável de cada resposta.
 - **Refeito:** sim, da camada bruta, com `rag-worker reindexar` ([ADR-0009](../adr/0009-camada-bruta-em-disco.md)).
 - **Dado sensível:** nenhum segredo (o texto já vem mascarado) e nenhum e-mail (os autores são handles).
@@ -178,7 +181,7 @@ Collections anteriores à SPEC-024, à SPEC-043, à SPEC-008 e à SPEC-025 podem
 | `conversas` | escopo fixo e título | app | app | Chat com histórico (SPEC-007) | usuário pseudônimo |
 | `mensagens` | histórico da conversa, com a resposta e as fontes | app | app | Idem | — |
 | `compartilhamentos` | link de conversa: hash do token, conversa, última mensagem incluída, criação e revogação; no máximo um ativo por conversa; sai em cascata com a conversa | app | app | Conversa compartilhada só leitura (RF20, SPEC-056, ADR-0034) | — (sem e-mail nem quem recebeu; o token só existe no link) |
-| `consultas` | registro de cada pergunta: escopo, ativos recuperados, perfil, modelo, embedder com a revisão, latência, tokens, resposta, fontes, abstenção e origem, modo, plano, veredito, ramo | app | app (painel); avaliação | Reprodutibilidade e métricas (RNF03, RF14, RF19, SPEC-013) | usuário pseudônimo |
+| `consultas` | registro de cada pergunta: escopo, ativos recuperados, perfil, modelo, embedder com a revisão, latência, tokens, resposta, fontes, abstenção e origem, modo, plano, veredito, ramo; desde a migração 025, a `origem` (`chat` ou `avaliacao`) e o `contexto` fixo lido (mapa e linha do tempo, no formato de `ativos`, separado dos recuperados) | app; CLI de avaliação | app (painel, só as de `chat`); relatório de uso | Reprodutibilidade e métricas (RNF03, RF14, RF19, SPEC-013, SPEC-057) | usuário pseudônimo |
 | `consultas_etapas` | uma linha por chamada ao LLM no modo multiagente | app | app | Explicar o caminho da resposta (SPEC-039) | erro mascarado |
 | `feedback` | um voto por consulta, com o comentário | app | app | Avaliação pelo usuário (SPEC-018) | usuário pseudônimo; comentário mascarado |
 
@@ -209,13 +212,26 @@ O detalhe das colunas está nas migrações, com um comentário por coluna.
 - **Refeito:** não; guarde-o fora do servidor. Perder o sal do pseudônimo quebra o vínculo entre o usuário e as suas conversas, consultas e votos.
 - **Dado sensível:** todos os segredos do sistema.
 
+## Avaliação
+
+O golden é do autor e fica versionado em `avaliacao/golden.jsonl`, com o formato em `avaliacao/README.md`; `RAG_GOLDEN` aponta para outro arquivo. A rodada (SPEC-057) roda na máquina local, com o app e o worker parados, e grava em `RAG_DIR_DADOS/avaliacao/<rodada>/`:
+
+| Arquivo | Conteúdo | Escreve | Lê | Para quê | Dado sensível |
+| --- | --- | --- | --- | --- | --- |
+| `registro.json` | o commit do código, a versão do perfil com o limiar, o top-k, a temperatura e o mapa papel → modelo, a política (se houver), o hash das instruções de cada configuração, as bibliotecas, o HNSW de cada collection, o embedder, a data de coleta das discussões, o escopo de cada pergunta em cada configuração e o congelamento (SHAs, ramos, documentos e perfil) no início e no fim, com a situação | `rag-avaliacao rodar` | `rodar`, `julgar`, `relatorio` | Reproduzir a rodada (RNF03, RF19) | — |
+| `saidas.jsonl` | uma linha por tentativa de configuração e pergunta: a resposta bruta, os trechos por agente com o texto, o contexto fixo com o texto, as notas do núcleo, o plano, as etapas, a latência e os tokens; a pendente fica com o erro | `rodar` | `julgar`, `relatorio` | Métricas sem juiz e entrada do juiz, sem chamar o LLM nem o Chroma | — (o texto já vem mascarado da ingestão; autoria pelo handle) |
+| `julgamentos.jsonl` | o cache do juiz: a chave da entrada (pergunta, resposta e contexto ou referência), a métrica, o valor, o juiz com a versão do RAGAS, a temperatura e o hash dos prompts, e o que o tratamento tirou | `rag-avaliacao julgar` | `julgar`, `relatorio` | Fidelidade e correção factual (ADR-0004, ADR-0035) | — |
+| `relatorio.md`, `relatorio.json` | as métricas por configuração e categoria, o resultado central e o custo por papel | `rag-avaliacao relatorio` | o autor | Cap. 5 | — |
+
+O relatório de uso do estudo naturalístico (`rag-avaliacao uso`) lê uma cópia do `catalogo.db` da versão de teste, só para leitura (`mode=ro`) e sem migrar, e imprime as contagens em Markdown, sem o texto das perguntas nem dos comentários (RNF04). A SPEC-058 versiona o registro e o relatório da rodada real.
+
 ## Dados sensíveis
 
 | Dado | Onde fica | Regra |
 | --- | --- | --- |
 | E-mail de usuário | `usuarios`, `projetos_usuarios`, `jobs.solicitado_por`, `agenda_sincronizacao.alterada_por` | Nunca no log de consultas, nas conversas nem no voto, que usam o pseudônimo (RNF04) |
 | E-mail de autor de commit | Só no histórico do clone | O índice e a resposta usam o handle do GitHub (RF13, RNF04) |
-| Usuário pseudônimo | `consultas`, `conversas`, `feedback` | HMAC-SHA256 com o sal do `.env` (`adaptadores/sistema/pseudonimo.py`) |
+| Usuário pseudônimo | `consultas`, `conversas`, `feedback` | HMAC-SHA256 com o sal do `.env` (`adaptadores/sistema/pseudonimo.py`). O relatório de uso só conta os distintos |
 | Segredo em código, issue ou documento | Clone, `.discussoes.json` e original do documento, como vieram | Mascarado na camada prata, antes do embedding; nunca no índice nem na resposta (RF18) |
 | Chaves e token | `.env` | Só `composicao/settings.py` lê (RNF05) |
 

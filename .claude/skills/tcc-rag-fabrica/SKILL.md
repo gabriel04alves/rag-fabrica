@@ -109,7 +109,7 @@ Gabriel tem pouco tempo diário e prazo curto. Comunique de forma direta, com ta
 | Projeto | Unidade de escopo: agrupa repositórios e documentos. Pode ser aberto ou restrito (ADR-0016). Uma conversa nunca mistura projetos |
 | Collection | Uma por repositório no Chroma, mais uma de documentos |
 | Camadas bruta, prata e índice | Bruta: clones e JSON em disco. Prata: ativos classificados na memória do worker. Índice: chunks e vetores no Chroma |
-| Golden | 50 perguntas com resposta e ativos de referência, em Painel e Fabroku, escritas pelo Gabriel (`docs/eval/golden.jsonl`; leitura na SPEC-057) |
+| Golden | 50 perguntas com resposta e ativos de referência, em Painel e Fabroku, escritas pelo Gabriel (`avaliacao/golden.jsonl`, lido e validado pela SPEC-057) |
 | Base, agêntico, agêntico sem A3, Cruzado | As quatro configurações da avaliação (SPEC-057), numa rodada única: piso de referência, o artefato, a ablação da classe Decisão e do seu caminho, e o controle negativo |
 | Abstenção | Resposta sem evidência suficiente ou recusa pela política, com a origem registrada; não é falha técnica |
 | Perfil | Configuração versionada: mapa de modelos por papel, temperatura, top-k, limiar e política de resposta |

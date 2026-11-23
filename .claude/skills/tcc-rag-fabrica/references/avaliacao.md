@@ -35,7 +35,7 @@ O RAG agêntico é o artefato avaliado. O modo simples não entra em nenhuma con
 
 - **O controle Cruzado não é opcional:** sem ele, qualquer vantagem do RAG fica confundida com a assimetria entre os corpora. Na configuração Cruzado, a resposta certa é a abstenção.
 - **Todas passam pelo mesmo `responder`,** com histórico vazio, a versão do perfil fixada e sem fallback entre modelos (RF19, ADR-0028).
-- **"Sem A3" no modo agêntico (decidido em 22/11):** saem o especialista do porquê, a classe A3 e a revalidação; a linha do tempo fica, como contexto fixo.
+- **"Sem A3" no modo agêntico (decidido em 22/11, revisto no `/plano` da SPEC-057):** saem o especialista do porquê, a classe A3, a revalidação e a linha do tempo, que é classe A3 e só o porquê lia. O orquestrador recebe instruções com três agentes e sem a marca de histórico, e a queda para o modo simples busca sem os tipos A3; o hash das instruções muda e fica registrado.
 - **Cruzado (decidido em 22/11):** as perguntas do Painel vão ao escopo do Fabroku, e as do Fabroku ao do Painel.
 - **Repetições (decidido em 22/11):** nenhuma. As quatro configurações rodam uma vez; a falta da dispersão que o aceite do RF19 pede é limitação declarada.
 - **Classes presentes:** o relatório declara as classes de cada configuração. O mapa do repositório (classe A1) vai como contexto fixo, fora do top-k e fora do Recall@k, mas o juiz o vê. A classe A5 (autoria) fica em todas as configurações com índice.
@@ -84,13 +84,13 @@ Desde 31/10/2026, as SPEC-012 e 031 nomeiam os CBBs pelo KM (`km-itcmf.md`, seç
 - **Perguntas de ramo:** 1 ou 2 que nomeiam o `dev`, 1 com conteúdo só num ramo em andamento e 1 que nomeia um ramo fora do índice. Assim o rótulo e o aviso dos ramos ganham número.
 - **Dois projetos, Painel e Fabroku** (22/11; eram três), não repositórios. O golden guarda os repositórios do escopo de cada pergunta, para que uma edição do projeto não mude o escopo sem rastro.
 - **Referências no nível do ativo:** caminho e intervalo de linhas, número da issue ou do PR, SHA do commit, período da linha do tempo, nome e página (PDF) ou seção (DOCX, Markdown) do documento. Nunca o id do chunk: qualquer mudança de chunking quebraria o gabarito. Qualquer versão do mesmo caminho, de qualquer ramo, conta como acerto.
-- **Formato:** JSONL, hoje em `docs/eval/golden.jsonl`; a SPEC-057 o leva para `avaliacao/golden.jsonl`. O formato da antiga SPEC-004 vale, com `diretorio` opcional na autoria, SHA curto por prefixo, e o campo `esperado` (`fora_do_indice`, `em_andamento`) prevalecendo sobre a categoria na pontuação.
+- **Formato:** JSONL em `avaliacao/golden.jsonl` (SPEC-057), com o formato em `avaliacao/README.md` e `rag-avaliacao validar` contra o catálogo do índice. O formato da antiga SPEC-004 vale, com `diretorio` opcional na autoria, SHA curto por prefixo, e o campo `esperado` (`fora_do_indice`, `em_andamento`) prevalecendo sobre a categoria na pontuação.
 - **Regras do recall (22/11):** a linha do tempo conta pela presença no contexto fixo; a autoria conta com algum ativo A5 do repositório ou do diretório.
 - **Limiar (decidido em 22/11):** o do perfil atual, sem calibração separada, declarado como limitação.
 
 ## 5. Juiz, congelamento e reprodutibilidade
 
-- **Juiz diferente de todos os modelos dos papéis da rodada,** não só do gerador. Fica congelado em modelo, prompt e temperatura e documentado em apêndice. Custa de 2 a 4 chamadas por resposta; o `/plano` da SPEC-057 estima o total antes de escolher.
+- **Juiz diferente de todos os modelos dos papéis da rodada,** não só do gerador: o `groq:openai/gpt-oss-120b` (ADR-0035, revisto em 22/11, quando o Llama 3.3 70B saiu da Groq), e o julgamento recusa o juiz que está no mapa da versão do perfil da rodada. Fica congelado em modelo, prompts do RAGAS 0.4.3 (em inglês) e temperatura 0, registrados no cache e no relatório. Custa 2 chamadas por fidelidade e 4 por correção factual; `rag-avaliacao julgar --estimar` mostra o total antes.
 - **RAGAS com versão fixada no lock** (ADR-0004): as métricas mudam entre versões. Trocar depois da primeira rodada exige ADR.
 - **Congelamento conferido, não imposto:** a rodada não começa com job pendente. Ela grava no início e confere no fim os SHAs, o escopo de documentos (id, versão e hash) e a versão do perfil. Uma divergência marca a rodada como inválida.
 - **O registro da rodada lista:**
