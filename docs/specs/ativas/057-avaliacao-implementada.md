@@ -213,7 +213,7 @@ Cada tarefa é um commit, com teste quando é código.
 - [x] 6. Congelamento e registro da rodada: `Congelamento`, `RegistroRodada`, `aplicacao/avaliacao/congelamento.py`, adaptador `sistema/ambiente.py`; testes
 - [x] 7. Execução retomável: `RodarAvaliacao` (escopos, Cruzado, usuário de avaliação, saídas, pendentes, conferência no fim), armazém das saídas, `montar_rodada` (multiagente, sem fallback), `rag-avaliacao rodar`; testes com gerador e índice falsos
 - [x] 8. Estimativa: `rodar --estimar` com as chamadas previstas e máximas por modelo, só das pendentes; testes
-- [ ] 9. Métricas de recuperação: `referencias.py` e Recall@k, MRR e tamanho efetivo em `metricas.py`; testes por regra
+- [x] 9. Métricas de recuperação: `referencias.py` e Recall@k, MRR e tamanho efetivo em `metricas.py`; testes por regra
 - [ ] 10. Métricas de abstenção e custo: abstenção correta por origem, `esperado`, abstenção nas respondíveis, latência, chamadas e tokens por papel; testes
 - [ ] 11. Relatório sem juiz: `relatorio.py` em Markdown e JSON, `rag-avaliacao relatorio`, sem LLM nem Chroma; testes
 - [ ] 12. Juiz: grupo `avaliacao` com o `ragas==0.4.3`, `Dockerfile`, `settings.py` e `.env.example` (`RAG_MODELO_JUIZ`), porta `Juiz`, `adaptadores/ragas.py`, chamada real com o `groq:llama-3.3-70b-versatile` registrada na spec; teste `integracao`
@@ -242,3 +242,4 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 - `/implementar`, tarefa 3: a classe `Responder` passou de 200 linhas (R7); `_perfil_da_pergunta`, `_cadeias` e `_exigir_mesmo_embedder` viraram funções do módulo. Na tarefa 5, pelo mesmo motivo, `_analisar` saiu da `EstrategiaMultiagente`. Nenhum comportamento mudou.
 - `/implementar`, tarefa 4: o `ModoResposta` ganhou `base`, para que o registro diga que a Base respondeu. A chamada única da Base fica no papel `resposta`, com o modelo do compositor.
 - `/implementar`, tarefa 7: a `Saida` ficou em `dominio/avaliacao/saida.py`, e não em `rodada.py`, para separar a linha de cada tentativa do registro da rodada. A primeira pendência de cota para a execução, para não gastar a cota nas perguntas seguintes; a falha que não é de cota fica como `erro`, registrada e não refeita. O commit do código registrado leva `+sujo` quando há mudança não commitada.
+- `/implementar`, tarefa 9: o recall é a fração dos ativos de referência achados no conjunto registrado inteiro (o k efetivo, que vai ao lado), com os chunks do mesmo arquivo contados como um ativo. O mapa, como a linha do tempo, conta pela presença no contexto fixo e fica fora do MRR (o golden não tem referência de mapa). As perguntas com `esperado` ficam fora do recall e do MRR: são pontuadas pelo aviso ou pelo rótulo.

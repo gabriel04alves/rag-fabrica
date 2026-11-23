@@ -24,6 +24,20 @@ from rag_fabrica.dominio.avaliacao.saida import (
     TrechoGuardado,
     ultimas,
 )
+from rag_fabrica.dominio.avaliacao.metricas import (
+    TOTAL,
+    Media,
+    RecuperacaoDaPergunta,
+    metricas_de_recuperacao,
+    por_grupo,
+    recuperacao,
+)
+from rag_fabrica.dominio.avaliacao.referencias import (
+    DO_CONTEXTO,
+    acerta,
+    ativos_distintos,
+    chave_do_ativo,
+)
 from rag_fabrica.dominio.avaliacao.golden import (
     AtivoReferencia,
     Categoria,
@@ -38,6 +52,16 @@ from rag_fabrica.dominio.avaliacao.golden import (
 )
 
 __all__ = [
+    "TOTAL",
+    "Media",
+    "RecuperacaoDaPergunta",
+    "metricas_de_recuperacao",
+    "por_grupo",
+    "recuperacao",
+    "DO_CONTEXTO",
+    "acerta",
+    "ativos_distintos",
+    "chave_do_ativo",
     "EtapaGuardada",
     "Saida",
     "SituacaoSaida",
