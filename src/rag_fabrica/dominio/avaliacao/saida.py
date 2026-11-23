@@ -110,6 +110,7 @@ class Saida:
     consulta_id: int | None = None
     marcas_gerais: int | None = None
     autores_sugeridos: tuple[str, ...] = field(default=())
+    fontes_em_andamento: int = 0  # fontes citadas de ramo em andamento: o rótulo do `em_andamento`
 
     @property
     def chave(self) -> tuple[str, Configuracao]:
@@ -148,6 +149,7 @@ class Saida:
             consulta_id=consulta_id,
             marcas_gerais=consulta.marcas_gerais,
             autores_sugeridos=resposta.autores_sugeridos,
+            fontes_em_andamento=sum(1 for f in resposta.fontes if f.em_andamento),
         )
 
     def como_dict(self) -> dict[str, Any]:

@@ -26,7 +26,14 @@ from rag_fabrica.dominio.avaliacao.saida import (
 )
 from rag_fabrica.dominio.avaliacao.metricas import (
     TOTAL,
+    Abstencao,
+    Caso,
+    Custo,
     Media,
+    acertou,
+    caso,
+    metricas_de_abstencao,
+    metricas_de_custo,
     RecuperacaoDaPergunta,
     metricas_de_recuperacao,
     por_grupo,
@@ -53,7 +60,14 @@ from rag_fabrica.dominio.avaliacao.golden import (
 
 __all__ = [
     "TOTAL",
+    "Abstencao",
+    "Caso",
+    "Custo",
     "Media",
+    "acertou",
+    "caso",
+    "metricas_de_abstencao",
+    "metricas_de_custo",
     "RecuperacaoDaPergunta",
     "metricas_de_recuperacao",
     "por_grupo",
