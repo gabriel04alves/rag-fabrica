@@ -57,22 +57,22 @@ O RAGAS trata o RAG agêntico como caixa-preta. Para cada pergunta, recebe a per
 
 ## Pronto quando
 
-- [ ] **Leitura do golden.** O esquema fica no núcleo. A leitura do JSONL recusa linha fora dele, `id` repetido e categoria desconhecida, apontando a linha. Ela aceita `ramo`, `esperado` e `diretorio` opcional no ativo de autoria, e resolve o SHA curto por prefixo contra o catálogo, recusando prefixo ambíguo. O golden do humano sai de `docs/eval/golden.jsonl` para `avaliacao/golden.jsonl` e passa na leitura, com a distribuição por projeto e por categoria (teste).
-- [ ] **Validador contra o catálogo.** Um comando confere cada ativo de referência contra o catálogo do índice: caminho em algum ramo, issue, PR, commit por prefixo, período da linha do tempo e diretório de autoria. Com `esperado = fora_do_indice`, o ativo do ramo pode faltar (teste com catálogo falso).
-- [ ] **CLI de avaliação.** Um comando roda as quatro configurações acima, uma vez, pelo mesmo `responder` do app, com histórico vazio, a versão do perfil fixada e sem fallback entre modelos (RF19, ADR-0028). Ele aplica a regra do sem A3 e a troca de escopo do Cruzado da tabela; a Base não recebe índice nem mapa e gera com o primário do compositor (teste com gerador falso).
-- [ ] **Congelamento conferido.** A rodada não começa com job pendente ou em execução. Ela grava no início e confere no fim os SHAs de cada repositório, o escopo de documentos (id, versão e hash) e a versão do perfil, e uma divergência a marca como inválida. O limiar do perfil fica registrado, e o texto da política vai para o registro se não for vazio (teste).
-- [ ] **Registro da rodada (RNF03).** Grava o SHA do commit do código avaliado, os SHAs e os ramos indexados com a classe, a data de coleta das issues e dos PRs, os repositórios do escopo de cada pergunta, a versão do perfil e o mapa papel → modelo, o hash das instruções de cada configuração, as versões das bibliotecas e os parâmetros do HNSW (teste).
-- [ ] **Saídas guardadas e retomada.** Ficam guardados a resposta bruta, os trechos recuperados por agente, o plano e as etapas. O mapa e a linha do tempo, quando entram como contexto fixo, ficam separados dos trechos. Uma pergunta que falha por cota ou sobrecarga fica pendente e é refeita na execução seguinte, com os mesmos modelos. `--estimar` mostra as chamadas previstas por modelo (teste).
-- [ ] **Origem e contexto fixo da consulta.** Cada consulta grava a origem, chat ou avaliação, e as da avaliação ficam fora do painel de uso. O contexto fixo (mapa e linha do tempo) vai para uma coluna própria, separado dos trechos recuperados (pendência "Mapa no registro da consulta"; teste).
-- [ ] **Métricas sem juiz.** São calculadas das saídas guardadas, sem chamar o LLM nem o Chroma (teste com saídas falsas):
+- [x] **Leitura do golden.** O esquema fica no núcleo. A leitura do JSONL recusa linha fora dele, `id` repetido e categoria desconhecida, apontando a linha. Ela aceita `ramo`, `esperado` e `diretorio` opcional no ativo de autoria, e resolve o SHA curto por prefixo contra o catálogo, recusando prefixo ambíguo. O golden do humano sai de `docs/eval/golden.jsonl` para `avaliacao/golden.jsonl` e passa na leitura, com a distribuição por projeto e por categoria (teste).
+- [x] **Validador contra o catálogo.** Um comando confere cada ativo de referência contra o catálogo do índice: caminho em algum ramo, issue, PR, commit por prefixo, período da linha do tempo e diretório de autoria. Com `esperado = fora_do_indice`, o ativo do ramo pode faltar (teste com catálogo falso).
+- [x] **CLI de avaliação.** Um comando roda as quatro configurações acima, uma vez, pelo mesmo `responder` do app, com histórico vazio, a versão do perfil fixada e sem fallback entre modelos (RF19, ADR-0028). Ele aplica a regra do sem A3 e a troca de escopo do Cruzado da tabela; a Base não recebe índice nem mapa e gera com o primário do compositor (teste com gerador falso).
+- [x] **Congelamento conferido.** A rodada não começa com job pendente ou em execução. Ela grava no início e confere no fim os SHAs de cada repositório, o escopo de documentos (id, versão e hash) e a versão do perfil, e uma divergência a marca como inválida. O limiar do perfil fica registrado, e o texto da política vai para o registro se não for vazio (teste).
+- [x] **Registro da rodada (RNF03).** Grava o SHA do commit do código avaliado, os SHAs e os ramos indexados com a classe, a data de coleta das issues e dos PRs, os repositórios do escopo de cada pergunta, a versão do perfil e o mapa papel → modelo, o hash das instruções de cada configuração, as versões das bibliotecas e os parâmetros do HNSW (teste).
+- [x] **Saídas guardadas e retomada.** Ficam guardados a resposta bruta, os trechos recuperados por agente, o plano e as etapas. O mapa e a linha do tempo, quando entram como contexto fixo, ficam separados dos trechos. Uma pergunta que falha por cota ou sobrecarga fica pendente e é refeita na execução seguinte, com os mesmos modelos. `--estimar` mostra as chamadas previstas por modelo (teste).
+- [x] **Origem e contexto fixo da consulta.** Cada consulta grava a origem, chat ou avaliação, e as da avaliação ficam fora do painel de uso. O contexto fixo (mapa e linha do tempo) vai para uma coluna própria, separado dos trechos recuperados (pendência "Mapa no registro da consulta"; teste).
+- [x] **Métricas sem juiz.** São calculadas das saídas guardadas, sem chamar o LLM nem o Chroma (teste com saídas falsas):
   - Recall@k e MRR no nível do ativo, por configuração e por categoria. Qualquer versão do mesmo caminho conta como acerto. A linha do tempo conta pela presença no contexto fixo. A autoria conta com algum ativo A5 do repositório ou, havendo `diretorio`, do diretório. O tamanho efetivo do conjunto recuperado vai ao lado.
   - Taxa de abstenção correta separada pela origem (`limiar` e `modelo`; `politica` não conta como acerto nem como erro), nas perguntas de abstenção, no Cruzado e nos casos com `esperado`: `fora_do_indice` acerta com o aviso, e `em_andamento`, com o rótulo. Ao lado, a abstenção nas perguntas respondíveis.
   - O campo `esperado` prevalece sobre a categoria na pontuação.
   - Latência média e p95, chamadas ao LLM e tokens por configuração e por papel (`consultas_etapas`).
-- [ ] **Juiz do RAGAS.** O RAGAS fica fixado no lock (ADR-0004). O juiz é o `groq:openai/gpt-oss-120b` (revisão do ADR-0035 na tarefa 12), fora do mapa de papéis da rodada, com temperatura 0 e os prompts da versão fixada, e os três ficam registrados (ADR-0035; teste que recusa juiz igual a algum papel). Antes do juiz da fidelidade, saem as frases com `[geral]`, o bloco mermaid e as notas fixas de ramo que o núcleo acrescenta, e o relatório registra quanto saiu de cada resposta. O juiz recebe os trechos de todos os agentes mais o contexto fixo (teste).
-- [ ] **Relatório.** Traz a fidelidade nas configurações com contexto e a correção factual nas quatro, no total e por categoria, com o RAG agêntico contra o sem A3 nas perguntas de A3 em destaque. Os julgamentos ficam em cache por pergunta, resposta, contexto e versão do juiz; recalcular o relatório não chama o LLM (teste).
-- [ ] **Relatório de uso do estudo naturalístico.** Um comando lê uma cópia do `catalogo.db` num período, só para leitura, e traz as consultas de origem chat por projeto, os usuários distintos pelo pseudônimo, a abstenção por origem, as respostas avaliadas e a taxa de votos positivos. Não mostra o texto das perguntas nem dos comentários (RNF04, decisão da SPEC-013; teste com banco falso).
-- [ ] O `docs/arquitetura/dados.md` registra o golden, as rodadas, os julgamentos e os relatórios (pendência "`dados.md` e a avaliação"). A CLI só lê o Chroma (contrato do import-linter), `uv run lint-imports` passa (RNF01) e os testes passam.
+- [x] **Juiz do RAGAS.** O RAGAS fica fixado no lock (ADR-0004). O juiz é o `groq:openai/gpt-oss-120b` (revisão do ADR-0035 na tarefa 12), fora do mapa de papéis da rodada, com temperatura 0 e os prompts da versão fixada, e os três ficam registrados (ADR-0035; teste que recusa juiz igual a algum papel). Antes do juiz da fidelidade, saem as frases com `[geral]`, o bloco mermaid e as notas fixas de ramo que o núcleo acrescenta, e o relatório registra quanto saiu de cada resposta. O juiz recebe os trechos de todos os agentes mais o contexto fixo (teste).
+- [x] **Relatório.** Traz a fidelidade nas configurações com contexto e a correção factual nas quatro, no total e por categoria, com o RAG agêntico contra o sem A3 nas perguntas de A3 em destaque. Os julgamentos ficam em cache por pergunta, resposta, contexto e versão do juiz; recalcular o relatório não chama o LLM (teste).
+- [x] **Relatório de uso do estudo naturalístico.** Um comando lê uma cópia do `catalogo.db` num período, só para leitura, e traz as consultas de origem chat por projeto, os usuários distintos pelo pseudônimo, a abstenção por origem, as respostas avaliadas e a taxa de votos positivos. Não mostra o texto das perguntas nem dos comentários (RNF04, decisão da SPEC-013; teste com banco falso).
+- [x] O `docs/arquitetura/dados.md` registra o golden, as rodadas, os julgamentos e os relatórios (pendência "`dados.md` e a avaliação"). A CLI só lê o Chroma (contrato do import-linter), `uv run lint-imports` passa (RNF01) e os testes passam.
 
 Mudanças no `/plano`: a tabela de configurações ganhou o gerador da Base e a linha do tempo saiu do sem A3 (decisões do humano, abaixo); a seção "Como o RAGAS entra" é nova; o critério da origem passou a cobrir o contexto fixo em `consultas`, que fecha a pendência "Mapa no registro da consulta" com a mesma migração; o critério do juiz nomeia o modelo e o ADR-0035; as notas fixas de ramo que saem antes da fidelidade incluem os avisos do ramo nomeado, que também são texto do núcleo; a abstenção nas perguntas respondíveis entra ao lado da correta, porque sem ela um sistema que sempre se abstém acertaria tudo.
 
@@ -223,7 +223,32 @@ Cada tarefa é um commit, com teste quando é código.
 
 ## Verificação
 
-Preenchida pelo `/verificar`: data, commit verificado, resultado de cada critério e um trecho da saída real.
+**2026-11-24, commit `c2e4c03`.** Árvore limpa; `uv sync`, `uv run pytest` e `uv run lint-imports`. Todos os critérios são por teste ou comando; nenhum é passo manual.
+
+| Critério | Como | Resultado |
+| --- | --- | --- |
+| Leitura do golden | `pytest -k golden` (inclui a distribuição do golden do humano em `avaliacao/golden.jsonl`) | Passou: 29 testes |
+| Validador contra o catálogo | `pytest -k "catalogo or validar"`; `rag-avaliacao --help` lista `validar` | Passou: 31 testes |
+| CLI de avaliação | `pytest -k "base or sem_a3 or variante or cruzado or historico"`; `tests/aplicacao/avaliacao/test_rodada.py` | Passou: 40 testes |
+| Congelamento conferido | `pytest -k congel` (`test_congelamento.py`) | Passou: 4 testes |
+| Registro da rodada (RNF03) | `pytest -k registro` | Passou: 16 testes |
+| Saídas guardadas e retomada | `pytest -k "retom or pendente or estimar or saidas"` | Passou: 25 testes |
+| Origem e contexto fixo | `pytest -k "origem or contexto"`; `test_sqlite_consultas.py` | Passou: 34 testes |
+| Métricas sem juiz | `pytest -k "recall or mrr or abstencao or latencia or custo"` | Passou: 35 testes |
+| Juiz do RAGAS | `pytest -k "juiz or ragas or tratamento or geral or mermaid"`; contrato "RAGAS só no adaptador do juiz"; chamada real registrada na tarefa 12 (`-m integracao` não rodou de novo aqui) | Passou: 24 testes |
+| Relatório | `pytest -k "cache or relatorio or central"` | Passou: 8 testes |
+| Relatório de uso | `pytest -k uso` (`test_sqlite_uso.py`, banco falso nos dois esquemas) | Passou: 16 testes |
+| `dados.md`, contratos e testes | leitura de `docs/arquitetura/dados.md` (golden, rodada, julgamentos, relatório, `consultas.origem`); `lint-imports`; suíte | Passou |
+
+Pastas de avaliação: `tests/dominio/avaliacao` e `tests/aplicacao/avaliacao`, 91 passed; adaptadores da avaliação, 25 passed.
+
+```text
+1730 passed, 5 deselected, 5 warnings in 102.55s (0:01:42)
+
+A avaliação só lê o índice (RF19) KEPT
+RAGAS só no adaptador do juiz (ADR-0004, ADR-0035) KEPT
+Contracts: 18 kept, 0 broken.
+```
 
 ## Revisão acadêmica
 
