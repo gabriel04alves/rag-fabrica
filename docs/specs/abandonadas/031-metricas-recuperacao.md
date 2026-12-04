@@ -1,6 +1,6 @@
 # SPEC-031: Métricas sem juiz: recuperação, abstenção, custo, latência e reprodutibilidade
 
-- **Status:** Rascunho
+- **Status:** Abandonada (2026-11-22): absorvida pelas [SPEC-057](../backlog/057-avaliacao-implementada.md) (implementação contra saídas falsas) e [SPEC-058](../backlog/058-rodada-e-resultados.md) (rodada e resultados), por pedido do humano no roadmap de 2026-11-22 (segundo)
 - **Tipo:** feat
 - **Requisitos:** RF19, RF08, RNF03, RNF09
 - **CBBs (KM):** B3, B4, B5, Avaliação

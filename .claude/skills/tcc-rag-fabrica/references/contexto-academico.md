@@ -27,7 +27,7 @@ A proposta submetida em junho de 2026 ("Sistema de Recuperação Semântica para
 | Curso | Bacharelado em Sistemas de Informação, IFC Campus Araquari |
 | Orientador | Prof. Fábio Longo de Moura, primeiro autor de Moura et al. (2021) |
 | Objeto empírico | Fábrica de Software do IFC Araquari, com equipes de bolsistas que se renovam |
-| Marco Avaliação | Por volta de 08/11/2026, a confirmar com o orientador |
+| Marco Avaliação | Por volta de 05/12/2026 (era 08/11), a confirmar com o orientador |
 | Texto final | Com o orientador em meados de novembro: o regimento exige a versão final 15 dias antes da apresentação |
 | Defesa | Dezembro de 2026. Gabriel aceita concluir até fevereiro de 2027, e o orientador ofereceu apoio nas férias. O calendário (antes da parada de dezembro, nas férias ou no 2027.1) está pendente com o orientador |
 | Metas do autor | Nota de 90% ou mais; um trabalho relevante e bem elaborado, que sintetize conceitos sem precisar ser inovador |
@@ -75,7 +75,7 @@ O ciclo segue as seis etapas de Peffers et al. (2007):
 | 1. Problema e motivação | Perda de conhecimento com a rotatividade e curva íngreme para entrar em projetos legados (Cap. 1) |
 | 2. Objetivos da solução | Requisitos derivados dos CBBs do KM: 19 RF e 10 RNF |
 | 3. Projeto e desenvolvimento | O artefato descrito em `arquitetura.md`, construído em specs com o Claude Code (SDD) |
-| 4. Demonstração | Ingestão dos três projetos do golden e uso pelo chat |
+| 4. Demonstração | Ingestão dos dois projetos do golden (Painel e Fabroku) e uso pelo chat na versão de teste em 12 projetos |
 | 5. Avaliação | Golden com RAGAS, métricas sem juiz e métricas descritivas por CBB |
 | 6. Comunicação | Texto e defesa |
 
@@ -175,7 +175,7 @@ Medidas por repositório: arquivos e linhas depois do filtro de ruído; README, 
 | 10 a 29 | Menos perguntas de A3, mais de A2; orientador avisado |
 | Menos de 10 | Orientador avisado já; o diferencial migra para mensagens de commit e proveniência, e o resultado central sai por tipo de fonte |
 
-Os três projetos do golden ainda não foram escolhidos. Segundo o Gabriel, o fabricaPainel é quase certo. Os já ingeridos (fabricaTransparencia, fabricaNeeds_backEnd, FabricaAD_backend) poupam tempo, se passarem no teste da classe A3.
+Atualização de 22/11/2026: o golden cobre dois projetos, Painel (2 repositórios) e Fabroku (5 repositórios), escolhidos pelo Gabriel. Antes, previam-se três projetos, com o fabricaPainel quase certo.
 
 ## 9. Como falar dos resultados
 

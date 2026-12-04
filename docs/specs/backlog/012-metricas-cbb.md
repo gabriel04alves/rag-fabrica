@@ -5,8 +5,8 @@
 - **Requisitos:** RF15 (acurácia), RF13, RF16
 - **CBBs (KM):** A2, B2, B3, B4
 - **ADRs relacionados:** ADR-0003, ADR-0004, ADR-0025 (Proposto)
-- **Depende de:** SPEC-010, SPEC-031, `pendência: Passo manual da SPEC-008`
-- **Marco:** Avaliação (cerca de 2026-11-08, a confirmar com o orientador)
+- **Depende de:** SPEC-058, `pendência: Passo manual da SPEC-008`, `pendência: Definição de KM B4`
+- **Marco:** Avaliação (cerca de 2026-12-05, a confirmar com o orientador); primeiro corte
 - **Branch:** preenchida pelo `/plano`
 - **PR:** preenchido pelo `/implementar`
 
@@ -55,3 +55,4 @@ Preenchida pelo `/revisar`: data, commit revisado, CBBs e objetivo atendidos, po
 
 - Roadmap de 2026-10-25 (segundo): o KAM C4 (KM B4) ganhou os agentes acionados pelo plano no modo agêntico. Passou a depender do passo manual da SPEC-008, que mede a base do KAM B4 (KM A2).
 - Roadmap de 2026-10-30 (segundo): latência e tokens foram para a SPEC-031, que já os calcula por papel. O recall do HNSW virou opcional e é o primeiro corte. Pode ser escrita enquanto a rodada roda.
+- Roadmap de 2026-11-22 (segundo): passou a depender da SPEC-058, que guarda as saídas da rodada (as SPEC-010 e 031 foram absorvidas pelas SPEC-057 e 058), e é o primeiro corte, por decisão do humano. O acerto nas perguntas de autoria (KM A2) já sai do Recall@k da categoria A5 na SPEC-057. Sem esta spec, faltam as contagens do KM B2 e a acurácia da classificação do KM B3. O KM B4 segue a pendência "Definição de KM B4"; pelo guia, a fidelidade e a correção factual nas perguntas de A3 já saem da SPEC-057.

@@ -1,6 +1,6 @@
 # SPEC-004: Golden: formato, validador, ingestão final dos três projetos e importação do golden do humano
 
-- **Status:** Rascunho
+- **Status:** Abandonada (2026-11-22): absorvida pelas [SPEC-057](../backlog/057-avaliacao-implementada.md) (implementação contra saídas falsas) e [SPEC-058](../backlog/058-rodada-e-resultados.md) (rodada e resultados), por pedido do humano no roadmap de 2026-11-22 (segundo)
 - **Tipo:** feat
 - **Requisitos:** RF08
 - **CBBs (KM):** B5, Avaliação

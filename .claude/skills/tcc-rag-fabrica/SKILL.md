@@ -7,7 +7,7 @@ description: Contexto e regras do TCC de Gabriel Alves (BSI, IFC Araquari), um R
 
 Esta skill dá o contexto do TCC para que cada decisão de código ou de texto sirva à pesquisa. O sistema não é um chatbot sobre repositórios. É a instanciação de um método, o rastreio CBB → requisito → funcionalidade → métrica, e é avaliado por esse método. Tudo o que for construído precisa caber nessa cadeia.
 
-Consolidado em 31/10/2026, depois do roadmap de 30/10 (segundo) e da troca da KAM pelo KM no repositório. Esta skill dá o porquê acadêmico. Nos conceitos (IT-CMF, KAM e KM, relação de cada CBB com o artefato, taxonomia, condições de avaliação, convenções de escrita) manda o guia canônico `docs/memoria/conceitos.md`, exceto no que ele marca como **[ABERTO]**; leia-o antes de escrever texto do TCC ou de revisar documentos. Nos detalhes de implementação mandam os documentos do repositório, nesta ordem: `AGENTS.md`, os ADRs aceitos, a spec ativa, `docs/arquitetura/visao-geral.md` e `docs/requisitos/`. Se divergirem da skill, aponte a divergência em vez de escolher em silêncio.
+Consolidado em 31/10/2026, depois do roadmap de 30/10 (segundo), e revisto em 22/11/2026 na avaliação (roadmap de 22/11, segundo) e da troca da KAM pelo KM no repositório. Esta skill dá o porquê acadêmico. Nos conceitos (IT-CMF, KAM e KM, relação de cada CBB com o artefato, taxonomia, condições de avaliação, convenções de escrita) manda o guia canônico `docs/memoria/conceitos.md`, exceto no que ele marca como **[ABERTO]**; leia-o antes de escrever texto do TCC ou de revisar documentos. Nos detalhes de implementação mandam os documentos do repositório, nesta ordem: `AGENTS.md`, os ADRs aceitos, a spec ativa, `docs/arquitetura/visao-geral.md` e `docs/requisitos/`. Se divergirem da skill, aponte a divergência em vez de escolher em silêncio.
 
 ## O trabalho em um minuto
 
@@ -25,8 +25,8 @@ Consolidado em 31/10/2026, depois do roadmap de 30/10 (segundo) e da troca da KA
 - **Diferencial:** a classe Decisão (A3: issues, PRs, mensagens de commit) guarda o porquê. Um agente de código com checkout local lê código e docs, não lê a classe Decisão nem a Autoria (A5).
 - **Fase:** finalização. Restam cerca de 12 h de desenvolvimento; o foco passou para a avaliação, a compreensão do que foi feito e a escrita.
 - **Prazos:**
-  - marco Avaliação por volta de 08/11/2026, a confirmar com o orientador;
-  - texto com o orientador em meados de novembro, porque o regimento exige a versão final 15 dias antes da defesa;
+  - marco Avaliação por volta de 05/12/2026 (era 08/11), a confirmar com o orientador;
+  - texto com o orientador depois da avaliação (era meados de novembro; nova data com o orientador), porque o regimento exige a versão final 15 dias antes da defesa;
   - defesa em dezembro de 2026. Gabriel aceita concluir até fevereiro de 2027; o calendário está pendente com o orientador.
 
 ## O que mudou e o agente precisa saber
@@ -74,7 +74,7 @@ Cada regra tem um motivo. Se uma tarefa parecer exigir quebrar uma delas, pare e
 Gabriel tem pouco tempo diário e prazo curto. Comunique de forma direta, com tabelas e listas, e priorize o caminho crítico:
 
 1. golden;
-2. SPEC-048, 049, 004 e 010;
+2. SPEC-057 (já, contra saídas falsas) e 058 (a partir de cerca de 01/12);
 3. métricas;
 4. Caps. 4 e 5.
 
@@ -88,7 +88,7 @@ Gabriel tem pouco tempo diário e prazo curto. Comunique de forma direta, com ta
 | Problema, pergunta de pesquisa, objetivos, DSR, fundamentação, memória organizacional, taxonomia A1–A5, levantamento dos repositórios | `references/contexto-academico.md` |
 | Os porquês da stack e da arquitetura, o fluxo agêntico, a ingestão em camadas, o índice | `references/arquitetura.md` (detalhes em `docs/arquitetura/`) |
 | RF01–RF20 e RNF01–RNF10 com o CBB do KM, o status e o critério de aceite | `references/requisitos.md` (vigentes em `docs/requisitos/`) |
-| Configurações, métricas, golden, juiz e reprodutibilidade | `references/avaliacao.md` (detalhes nas SPEC-004, 010, 031, 011 e 012) |
+| Configurações, métricas, golden, juiz e reprodutibilidade | `references/avaliacao.md` (detalhes nas SPEC-057, 058 e 012) |
 | Decisões fechadas, propostas e pendentes; fora do escopo; trabalhos futuros; cronograma e ordem de corte | `references/decisoes.md` (vivos em `docs/memoria/pendencias.md` e `docs/specs/README.md`) |
 | Escrita no Overleaf: abntex2, citações, chaves bibtex, como escrever o KM e o artefato | `references/escrita.md` |
 
@@ -109,8 +109,8 @@ Gabriel tem pouco tempo diário e prazo curto. Comunique de forma direta, com ta
 | Projeto | Unidade de escopo: agrupa repositórios e documentos. Pode ser aberto ou restrito (ADR-0016). Uma conversa nunca mistura projetos |
 | Collection | Uma por repositório no Chroma, mais uma de documentos |
 | Camadas bruta, prata e índice | Bruta: clones e JSON em disco. Prata: ativos classificados na memória do worker. Índice: chunks e vetores no Chroma |
-| Golden | 50 perguntas com resposta e ativos de referência, escritas pelo Gabriel no formato da SPEC-004 |
-| Base, agêntico, agêntico sem A3, Cruzado | As quatro configurações da avaliação (SPEC-010): piso de referência, o artefato, a ablação da classe Decisão e do seu caminho, e o controle negativo |
+| Golden | 50 perguntas com resposta e ativos de referência, em Painel e Fabroku, escritas pelo Gabriel (`docs/eval/golden.jsonl`; leitura na SPEC-057) |
+| Base, agêntico, agêntico sem A3, Cruzado | As quatro configurações da avaliação (SPEC-057), numa rodada única: piso de referência, o artefato, a ablação da classe Decisão e do seu caminho, e o controle negativo |
 | Abstenção | Resposta sem evidência suficiente ou recusa pela política, com a origem registrada; não é falha técnica |
 | Perfil | Configuração versionada: mapa de modelos por papel, temperatura, top-k, limiar e política de resposta |
 

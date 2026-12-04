@@ -1,6 +1,6 @@
 # Avaliação
 
-Consolidado em 30/10/2026, a partir do roadmap de 30/10 (segundo) e das SPEC-004, 010, 031, 011 e 012, todas em rascunho no backlog. Os detalhes de implementação estão nas specs; aqui fica o porquê.
+Consolidado em 30/10/2026 e revisto em 22/11/2026, a partir do roadmap de 22/11 (segundo) e das SPEC-057 (implementa a avaliação contra saídas falsas), 058 (rodada e resultados) e 012, no backlog. As SPEC-004, 010, 031 e 011 foram absorvidas pelas 057 e 058. Os detalhes de implementação estão nas specs; aqui fica o porquê.
 
 Avaliação completa, aqui, não é comparar muitas técnicas. É a tabela CBB do KM → métrica preenchida com números medidos, mais o resultado central e os controles de validade.
 
@@ -35,8 +35,9 @@ O RAG agêntico é o artefato avaliado. O modo simples não entra em nenhuma con
 
 - **O controle Cruzado não é opcional:** sem ele, qualquer vantagem do RAG fica confundida com a assimetria entre os corpora. Na configuração Cruzado, a resposta certa é a abstenção.
 - **Todas passam pelo mesmo `responder`,** com histórico vazio, a versão do perfil fixada e sem fallback entre modelos (RF19, ADR-0028).
-- **"Sem A3" no modo agêntico está pendente.** A proposta da SPEC-010 é desligar o especialista do porquê, a linha do tempo e a revalidação da classe A3. Também está pendente se a linha do tempo, que registra "quando" e não "porquê", sai junto.
-- **Repetições:** as quatro configurações rodam uma vez. O agêntico e o sem A3 rodam mais duas, para a dispersão e para o RF19. Reporte média e desvio onde houve repetição.
+- **"Sem A3" no modo agêntico (decidido em 22/11):** saem o especialista do porquê, a classe A3 e a revalidação; a linha do tempo fica, como contexto fixo.
+- **Cruzado (decidido em 22/11):** as perguntas do Painel vão ao escopo do Fabroku, e as do Fabroku ao do Painel.
+- **Repetições (decidido em 22/11):** nenhuma. As quatro configurações rodam uma vez; a falta da dispersão que o aceite do RF19 pede é limitação declarada.
 - **Classes presentes:** o relatório declara as classes de cada configuração. O mapa do repositório (classe A1) vai como contexto fixo, fora do top-k e fora do Recall@k, mas o juiz o vê. A classe A5 (autoria) fica em todas as configurações com índice.
 - **Gerador final:** a Base usa o modelo do perfil, e o agêntico compõe com o modelo do papel. Usar o mesmo modelo ou declarar a diferença é pendência.
 - **Custo:** a rodada é retomável, porque uma pergunta que falha por cota ou sobrecarga é refeita com os mesmos modelos. `--estimar` mostra as chamadas previstas por modelo. A CLI carrega o embedder, então a rodada roda com o app parado.
@@ -56,11 +57,11 @@ O RAG agêntico é o artefato avaliado. O modo simples não entra em nenhuma con
 | Uso | Classes recuperadas e agentes acionados por categoria de pergunta; taxa de votos positivos | Não | 012 | B4 (C4) |
 | Índice | Recall do HNSW contra o top-k exato por busca exaustiva, meta acima de 0,95 | Não | 012, opcional | B3 (B3) |
 
-Desde 31/10/2026, as SPEC-012 e 031 nomeiam os CBBs pelo KM (`km-itcmf.md`, seção 5). A métrica do KM A4 já sai da SPEC-031; não precisa de spec nova.
+Desde 31/10/2026, as SPEC-012 e 031 nomeiam os CBBs pelo KM (`km-itcmf.md`, seção 5). A métrica do KM A4 já sai da SPEC-057 (antes 031); não precisa de spec nova.
 
 **Realinhamento pendente (guia, seção 6.3, padrão provisório):** a coluna de CBB acima segue a SPEC-012 e a migração de 31/10, que usaram encaixes corrigidos depois. Pelo guia: KM B4 é fidelidade e correção factual nas perguntas de "por quê" com evidência de mais de uma classe; o uso (classes recuperadas, agentes acionados, votos, lacunas) é insumo para KM B6 e B1; a citação válida por resposta, a abstenção correta e os votos vão para KM B5; a capacidade da ingestão entra no KM A4. Hoje há três definições de KM B4 (ADR-0030, SPEC-012 e IVI); vale a do guia. A SPEC-052 aponta, e a SPEC-012 realinha.
 
-**Ameaças à validade que o texto declara (guia, seção 6.2):** a ablação sem a classe Decisão mistura conteúdo e caminho; o golden foi preparado pelo autor com apoio de IA (validar uma amostra é **[ABERTO]**); o limiar precisa ser calibrado num conjunto separado do golden (**[ABERTO]**); o tratamento de `[geral]` pelo juiz está pendente (SPEC-011); a amostra é pequena (cerca de 50 perguntas, 3 projetos), então os resultados são descritivos; a unidade do recall é o ativo, não o chunk, e o tamanho do conjunto recuperado varia.
+**Ameaças à validade que o texto declara (guia, seção 6.2):** a ablação sem a classe Decisão mistura conteúdo e caminho; o golden foi preparado pelo autor com apoio de IA (validar uma amostra é **[ABERTO]**); o limiar é o do perfil atual, sem calibração separada (decisão do Gabriel em 22/11; o guia ainda marca **[ABERTO]**); as frases `[geral]` saem antes do juiz da fidelidade (22/11); a rodada é única, sem a dispersão do RF19 (22/11); a amostra é pequena (50 perguntas, 2 projetos), então os resultados são descritivos; a unidade do recall é o ativo, não o chunk, e o tamanho do conjunto recuperado varia.
 
 **Cuidados de interpretação:**
 
@@ -71,7 +72,7 @@ Desde 31/10/2026, as SPEC-012 e 031 nomeiam os CBBs pelo KM (`km-itcmf.md`, seç
 
 ## 4. Golden dataset
 
-- **Quem escreve:** o Gabriel, fora do repositório, já no formato da SPEC-004. A spec fixa o formato, valida contra o catálogo do índice final e importa. Ela não escreve perguntas.
+- **Quem escreve:** o Gabriel, fora do repositório, no formato da antiga SPEC-004. A SPEC-057 lê, valida contra o catálogo e importa; a SPEC-058 valida contra o índice real. Nenhuma escreve perguntas.
 - **50 perguntas:**
   - 12 de A1 (onde está);
   - 12 de A2 (como fazer);
@@ -81,14 +82,15 @@ Desde 31/10/2026, as SPEC-012 e 031 nomeiam os CBBs pelo KM (`km-itcmf.md`, seç
 
   A divisão pode mudar com o teste da classe A3 (`contexto-academico.md`, seção 8).
 - **Perguntas de ramo:** 1 ou 2 que nomeiam o `dev`, 1 com conteúdo só num ramo em andamento e 1 que nomeia um ramo fora do índice. Assim o rótulo e o aviso dos ramos ganham número.
-- **Três projetos**, não três repositórios. O golden guarda os repositórios do escopo de cada pergunta, para que uma edição do projeto não mude o escopo sem rastro.
+- **Dois projetos, Painel e Fabroku** (22/11; eram três), não repositórios. O golden guarda os repositórios do escopo de cada pergunta, para que uma edição do projeto não mude o escopo sem rastro.
 - **Referências no nível do ativo:** caminho e intervalo de linhas, número da issue ou do PR, SHA do commit, período da linha do tempo, nome e página (PDF) ou seção (DOCX, Markdown) do documento. Nunca o id do chunk: qualquer mudança de chunking quebraria o gabarito. Qualquer versão do mesmo caminho, de qualquer ramo, conta como acerto.
-- **Formato:** JSONL em `avaliacao/golden.jsonl`, com os campos obrigatórios e opcionais da SPEC-004. O `/plano` só pode acrescentar campos opcionais.
-- **Calibração do limiar:** num conjunto separado, com o mesmo formato e sem sobreposição com o golden. Calibrar no golden infla a abstenção correta e o Cruzado.
+- **Formato:** JSONL, hoje em `docs/eval/golden.jsonl`; a SPEC-057 o leva para `avaliacao/golden.jsonl`. O formato da antiga SPEC-004 vale, com `diretorio` opcional na autoria, SHA curto por prefixo, e o campo `esperado` (`fora_do_indice`, `em_andamento`) prevalecendo sobre a categoria na pontuação.
+- **Regras do recall (22/11):** a linha do tempo conta pela presença no contexto fixo; a autoria conta com algum ativo A5 do repositório ou do diretório.
+- **Limiar (decidido em 22/11):** o do perfil atual, sem calibração separada, declarado como limitação.
 
 ## 5. Juiz, congelamento e reprodutibilidade
 
-- **Juiz diferente de todos os modelos dos papéis da rodada,** não só do gerador. Fica congelado em modelo, prompt e temperatura e documentado em apêndice. Custa de 2 a 4 chamadas por resposta; o `/plano` da SPEC-011 estima o total antes de escolher.
+- **Juiz diferente de todos os modelos dos papéis da rodada,** não só do gerador. Fica congelado em modelo, prompt e temperatura e documentado em apêndice. Custa de 2 a 4 chamadas por resposta; o `/plano` da SPEC-057 estima o total antes de escolher.
 - **RAGAS com versão fixada no lock** (ADR-0004): as métricas mudam entre versões. Trocar depois da primeira rodada exige ADR.
 - **Congelamento conferido, não imposto:** a rodada não começa com job pendente. Ela grava no início e confere no fim os SHAs, o escopo de documentos (id, versão e hash) e a versão do perfil. Uma divergência marca a rodada como inválida.
 - **O registro da rodada lista:**
@@ -107,11 +109,11 @@ Desde 31/10/2026, as SPEC-012 e 031 nomeiam os CBBs pelo KM (`km-itcmf.md`, seç
 
   Assim dá para recalcular as métricas sem chamar o LLM de novo. O cache dos julgamentos por pergunta, resposta, contexto e versão do juiz evita pagar duas vezes.
 - **HNSW congelado:** os mesmos parâmetros em todas as configurações, registrados.
-- **Tag:** depois do merge da SPEC-048, o commit avaliado vira uma tag (RNF03).
+- **Commit avaliado:** a rodada registra o SHA do commit do código (RNF03). A tag depois da SPEC-048 saiu: a 048 foi abandonada em 22/11.
 
 ## 6. O que sai da resposta antes do juiz
 
-O juiz da fidelidade veria como afirmação sem fonte três coisas que existem por desenho. O tratamento de cada uma está pendente e se decide na SPEC-011; o relatório declara a regra e quanto de cada resposta saiu.
+O juiz da fidelidade veria como afirmação sem fonte três coisas que existem por desenho. Decidido em 22/11: as três saem antes do juiz da fidelidade (SPEC-057); o relatório declara a regra e quanto de cada resposta saiu. O juiz fica fora do mapa de papéis, com temperatura 0 e prompt congelado.
 
 | Elemento | Origem | Proposta |
 |---|---|---|
@@ -122,6 +124,8 @@ O juiz da fidelidade veria como afirmação sem fonte três coisas que existem p
 A taxa de abstenção continua medida pela marca `abstencao`, que vale nos dois modos.
 
 ## 7. Avaliação com bolsistas
+
+**Atualização de 2026-11-22 (roadmap, segundo):** o estudo com os membros da Fábrica está em andamento, na versão de teste em 12 projetos, e é o resultado naturalístico da avaliação. Ele é medido pelo questionário (formulário enviado na semana de 22/11) e pelos registros de uso (`consultas` e `feedback`), num relatório de uso da SPEC-057 rodado sobre a cópia dos dados da SPEC-058. Antes de qualquer reingestão, o Chroma e o `catalogo.db` são copiados, para permitir medir depois a fidelidade sobre as consultas reais.
 
 **Atualização de 2026-11-04 (release v0.6.0):** segundo o Gabriel, combinada com o orientador uma avaliação qualitativa por entrevistas com membros da Fábrica, sobre a v0.6.0 no endereço público (Fabroku). O termo validado, a dispensa de CEP e o roteiro seguem em `docs/memoria/pendencias.md`. O texto abaixo é o plano anterior.
 

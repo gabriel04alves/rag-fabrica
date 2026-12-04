@@ -1,6 +1,6 @@
 # Decisões
 
-Consolidado em 30/10/2026. Este arquivo resume as decisões que mais pesam na tese, para que o agente não as reabra. As fontes vivas são:
+Consolidado em 30/10/2026 e revisto em 22/11/2026 (roadmap, segundo). Este arquivo resume as decisões que mais pesam na tese, para que o agente não as reabra. As fontes vivas são:
 
 - `docs/adr/README.md`, o índice dos ADRs;
 - `docs/memoria/pendencias.md`, as decisões abertas;
@@ -40,8 +40,9 @@ Se divergirem daqui, valem elas; aponte a divergência. Quando uma pendência fe
 | Embedder local: EmbeddingGemma 2 em CPU, 768 dimensões; Harrier-0.6b como alternativa | ADR-0023, que substituiu o 0020. A cota diária saiu da ingestão. A não regressão contra o Gemini (SPEC-033) foi abandonada: a escolha fica justificada pela literatura |
 | Nenhum acoplamento a modelo ou provedor; cadeia de modelos por papel no perfil versionado; fallback só na sobrecarga e nunca na avaliação | ADR-0021, ADR-0018 e ADR-0028 |
 | Upload de documentos: o admin escolhe a classe A2 ou A4 | SPEC-016, decisão do humano contra a recomendação. O ADR-0022 ainda é Proposto |
-| Rodada de avaliação: quatro configurações, uma rodada completa e mais duas repetições do agêntico e do sem A3; o congelamento é conferido, não imposto | Roadmap de 30/10 (segundo), SPEC-010 |
-| O golden é escrito pelo Gabriel fora do repositório, no formato da SPEC-004, com referências no nível do ativo | Roadmap de 30/10 (segundo). Qualquer versão do mesmo caminho conta como acerto (revisão da SPEC-024) |
+| Rodada de avaliação: quatro configurações, uma rodada única, sem repetições; o congelamento é conferido, não imposto | Roadmap de 22/11 (segundo), decisão do Gabriel, SPEC-057 e 058. Era uma rodada completa mais duas repetições (30/10) |
+| O golden é escrito pelo Gabriel fora do repositório, com referências no nível do ativo: 50 perguntas em dois projetos, Painel e Fabroku (`docs/eval/golden.jsonl`, levado para `avaliacao/` pela SPEC-057) | Roadmap de 22/11 (segundo). Qualquer versão do mesmo caminho conta como acerto (revisão da SPEC-024); o campo `esperado` prevalece sobre a categoria |
+| Sem A3: saem o especialista do porquê, a classe A3 e a revalidação; a linha do tempo fica. Limiar do perfil atual, sem calibração separada, declarado como limitação. `[geral]`, mermaid e nota de ramo saem antes do juiz da fidelidade; o juiz fica fora do mapa de papéis, com temperatura 0 e prompt congelado | Roadmap de 22/11 (segundo), decisões do Gabriel |
 | Comparação de embeddings e de chunkings fora do escopo | Respondem outra pergunta de pesquisa e dobrariam a indexação |
 | Os objetivos específicos são revisados antes do Cap. 4 | Resultado sem objetivo correspondente é penalizado na rubrica (item VI) |
 | Harness engineering só como seção de apoio, de 2 a 3 páginas | Decidido em 07/09; falta o orientador confirmar que é delimitação, não comparação |
@@ -65,14 +66,10 @@ Só o humano marca um ADR como Aceito. Enquanto for Proposto, siga a decisão e 
 
 Resumo das que mexem na avaliação ou no texto. A lista completa, com o histórico, está em `docs/memoria/pendencias.md`.
 
-- [ ] **Juiz do RAGAS:** escolher um modelo diferente de todos os modelos dos papéis da rodada, congelado em prompt e temperatura.
-- [ ] **Mapa de modelos da rodada:** a análise da SPEC-042 recomenda o mapa G, com o compositor na Groq. A SPEC-010 fixa a versão do perfil e grava o mapa.
-- [ ] **Gerador final da Base:** a Base usa o modelo do perfil, e o agêntico compõe com outro modelo. A Base passa a usar o papel `resposta`, ou o texto declara a diferença como delimitação? Decidir no `/plano` da SPEC-010.
-- [ ] **"Sem A3" no modo agêntico:** a proposta da SPEC-010 é desligar o especialista do porquê, a linha do tempo e a revalidação da classe A3.
-- [ ] **Linha do tempo na ablação:** ela é A3, mas registra "quando", não "porquê". Manter no filtro e documentar, ou tirar.
-- [ ] **Calibração do limiar sem vazamento:** num conjunto separado do golden, com perguntas legítimas e fora do domínio em mais de um projeto.
-- [ ] **O que sai antes do juiz da fidelidade:** frases `[geral]`, bloco mermaid e nota fixa de ramo em andamento (SPEC-011).
-- [ ] **Golden:** escolher os três projetos, trocar "3 repositórios" por "3 projetos" e incluir perguntas de ramo e de histórico.
+- [ ] **Juiz do RAGAS:** escolher o modelo, fora do mapa de papéis da rodada (temperatura 0 e prompt congelado já decididos), no `/plano` da SPEC-057.
+- [ ] **Mapa de modelos da rodada:** a análise da SPEC-042 recomenda o mapa G, com o compositor na Groq. A SPEC-057 fixa a versão do perfil e grava o mapa.
+- [ ] **Gerador final da Base:** a Base usa o modelo do perfil, e o agêntico compõe com outro modelo. A Base passa a usar o papel `resposta`, ou o texto declara a diferença como delimitação? Decidir no `/plano` da SPEC-057.
+- [ ] **RF19 sem repetição:** a rodada é única; mudar o texto do aceite ou manter a limitação.
 - [ ] **RF08:** confirmar a leitura "tipos de pergunta da taxonomia".
 - [ ] **RF05:** confirmar que os livros saem do escopo.
 - [ ] **RAM do embedder local:** app e worker carregam o modelo cada um. A SPEC-049 traz a medida para decidir antes da demonstração.
@@ -91,7 +88,7 @@ Enquanto uma pendência estiver aberta, siga a recomendação registrada, marque
 - [ ] **Classe A3 fraca:** o resultado central sai separado por tipo de fonte (discussões e commits)?
 - [ ] **Classe A4 pelo upload:** o Cap. 3 reescreve a delimitação? O golden tem perguntas de A4?
 - [ ] **Lacunas sem o texto da pergunta (objetivo 6):** análise só por projeto e classe, ou uma leitura anonimizada fora do app?
-- [ ] **Calendário:** defesa antes da parada de dezembro, nas férias ou no 2027.1; marco Avaliação por volta de 08/11.
+- [ ] **Calendário:** defesa antes da parada de dezembro, nas férias ou no 2027.1; marco Avaliação por volta de 05/12 (era 08/11; roadmap de 22/11, segundo).
 - [ ] **Estrutura:** Cap. 4 separado ou fundido ao Cap. 3.
 - [ ] **Fontes:** aceitação de preprints e literatura cinzenta (harness engineering e o KM).
 - [ ] **Harness:** confirmar que a seção é de delimitação, não comparativa.
@@ -134,39 +131,35 @@ Cada item fica escrito como delimitação justificada, não como omissão.
 
 ## 6. Cronograma e ordem de corte
 
-Roadmap de 30/10/2026 (segundo), revisto em 03/11/2026. A fonte viva é `docs/specs/README.md`.
+Roadmap de 22/11/2026 (segundo). A fonte viva é `docs/specs/README.md`.
 
 | Marco | Data | Fecha com |
 |---|---|---|
-| Avaliação | Por volta de 08/11/2026, a confirmar com o orientador | Polimento (SPEC-048), capacidade de ingestão (049), golden validado (004), rodada (010) e métricas (031, 012, 011): a tabela de resultados das quatro configurações e uma métrica por CBB |
-| Texto | Meados de novembro | Skill alinhada (SPEC-045), explicabilidade do RAG agêntico (047) e os Caps. 4 e 5 com os números |
-| Complementos | Depois da avaliação, salvo antecipação | Revisão da arquitetura (SPEC-034), concluída antes da rodada em 02/11; implantação no Fabroku (SPEC-054, ADR-0033 Proposto), antecipada em 03/11 |
+| Avaliação | Por volta de 05/12/2026, a confirmar com o orientador | Dois resultados. Naturalístico: o estudo com os membros da Fábrica na versão de teste em 12 projetos, pelo questionário e pelos registros de uso. Técnico: o golden nas quatro configurações (SPEC-057, que implementa contra saídas falsas, e 058, que roda e coleta), com o resultado central do agêntico contra o sem A3 nas perguntas de A3 |
+| Texto | Depois da avaliação; data com o orientador (era meados de novembro) | Skill alinhada (SPEC-045), explicabilidade do RAG agêntico (047) e os Caps. 4 e 5 com os números |
+| Complementos | Depois da avaliação, salvo antecipação | SPEC-034, 054 e 056, antecipadas |
 | Bônus | Sem data | SPEC-035 e 041 |
 
-**Ordem recomendada (03/11):**
+As SPEC-004, 010, 031 e 011 foram absorvidas pelas 057 e 058; a SPEC-048 foi abandonada, porque o Gabriel não congela as implementações (a rodada registra o SHA do commit avaliado, sem tag).
 
-1. SPEC-054, enquanto o admin do Fabroku configura volumes, Dockerfile e nginx;
-2. SPEC-048, com a 052 em sessões com pouca máquina, enquanto o Gabriel escreve o golden;
-3. SPEC-004;
-4. SPEC-010, com a rodada em segundo plano, na máquina local;
-5. SPEC-031 e 012, contra saídas falsas durante a rodada;
-6. SPEC-011.
+**Ordem recomendada (22/11):**
 
-Depois do merge da 048, um `/release` faz do commit avaliado uma tag (RNF03); a SPEC-034 já está nele.
+1. SPEC-057, já, contra saídas falsas, com a 052 em sessões com pouca máquina;
+2. SPEC-058, a partir do fechamento do formulário (cerca de 01/12): primeiro a cópia do Chroma e do `catalogo.db` do Fabroku, antes de qualquer reingestão;
+3. SPEC-012, se sobrar prazo.
 
 **Se atrasar, corte nesta ordem:**
 
-1. o Bônus (SPEC-035 e 041);
-2. o recall do HNSW, critério opcional da SPEC-012;
-3. o RAGAS só na rodada completa, sem as repetições (SPEC-011).
+1. a SPEC-012 (decisão do Gabriel);
+2. o Bônus (SPEC-035 e 041).
 
-A SPEC-034 saiu do corte entregue inteira; a SPEC-054 não entra no corte, e o passo manual dela pode ficar adiado.
-
-Não se cortam a SPEC-047, que é o foco da escrita, nem as SPEC-048, 004, 010, 031, 012 e 011, que fazem a tabela CBB → métrica.
+Não se cortam a SPEC-047 (Parte B da 049, já concluída) nem as SPEC-057 e 058: o RAGAS carrega o resultado central.
 
 **Riscos principais:**
 
-- o golden está no caminho crítico e não começou;
-- o juiz não foi escolhido;
-- o objetivo 5 segue com o orientador;
+- o 401 na ingestão do `Fabroku_BackEnd` bloqueia a SPEC-058, se continuar;
+- a rodada leva de 2 a 3 dias nas cotas gratuitas;
+- nenhum deploy no Fabroku durante a semana de teste;
+- o juiz e o gerador da Base se decidem no `/plano` da SPEC-057;
+- o resultado central fica com 14 perguntas de A3;
 - os passos manuais adiados (SPEC-008, 015, 017, 029 e 043) somam cerca de 1 h, e o da 008 bloqueia a SPEC-012.
