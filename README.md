@@ -8,19 +8,17 @@ Um assistente que responde perguntas sobre os projetos da organização a partir
 - **Respostas com fonte:** toda resposta cita link permanente do GitHub, issue, PR ou documento; sem evidência, o sistema se abstém.
 - **Autoria:** mostra quem trabalhou nos arquivos citados, pelo handle do GitHub, e responde "quem sabe sobre X".
 - **Administração:** o admin cria projetos, associa repositórios, dispara sincronização e reindexação, envia documentos e ajusta o perfil do modelo.
-- **Avaliação reproduzível:** um conjunto de perguntas de referência ([`docs/eval/golden.jsonl`](docs/eval/golden.jsonl)) mede a qualidade das respostas com o RAGAS, sobre índice e perfil congelados.
 
 A lista completa de requisitos está em [`docs/requisitos/`](docs/requisitos/).
 
 ## Arquitetura
 
-Um app Streamlit sobre um núcleo de portas e adaptadores, com um worker de ingestão e uma CLI de avaliação, sobre ChromaDB e SQLite locais.
+Um app Streamlit sobre um núcleo de portas e adaptadores, com um worker de ingestão, sobre ChromaDB e SQLite locais.
 
 ```mermaid
 flowchart LR
     app[App Streamlit] --> nucleo[Núcleo<br/>casos de uso e portas]
     worker[Worker de ingestão] --> nucleo
-    cli[CLI de avaliação] --> nucleo
     nucleo --> adapt[Adaptadores]
     adapt --> chroma[(ChromaDB)]
     adapt --> sqlite[(SQLite WAL)]
@@ -30,7 +28,7 @@ flowchart LR
     adapt --> github[[GitHub API + git]]
 ```
 
-Só o worker escreve no índice; o app e a CLI só leem. Detalhes em [`docs/arquitetura/visao-geral.md`](docs/arquitetura/visao-geral.md).
+Só o worker escreve no índice; o app só lê. Detalhes em [`docs/arquitetura/visao-geral.md`](docs/arquitetura/visao-geral.md).
 
 ## Fluxo de uma pergunta
 
@@ -76,7 +74,6 @@ O teto é de 9 chamadas ao LLM por pergunta. O fluxograma detalhado, com o model
 | Dados operacionais | SQLite em modo WAL |
 | Embeddings | EmbeddingGemma 2 local em CPU, 768 dimensões; Harrier-0.6b como alternativa (`RAG_EMBEDDER`) |
 | Geração | Gemini Flash, com Groq e Ollama pela API compatível com a OpenAI no modo multiagente; o modelo de cada papel fica no perfil |
-| Avaliação | RAGAS, versão fixada |
 | Arquitetura | Portas e adaptadores, fronteiras checadas pelo import-linter |
 | Entrega | Docker Compose |
 
@@ -304,7 +301,6 @@ Os dados locais (clones, Chroma e `catalogo.db`) ficam em `dados/`, fora do Git.
     ├── requisitos/      # requisitos funcionais e não funcionais
     ├── adr/             # decisões de arquitetura numeradas
     ├── specs/           # especificação de cada entrega, com critério de aceite
-    ├── eval/            # conjunto de perguntas de referência para a avaliação
     ├── processo/        # fluxo de Git e operação do servidor
     └── memoria/         # glossário e notas do projeto
 ```
