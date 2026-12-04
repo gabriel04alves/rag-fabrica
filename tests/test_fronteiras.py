@@ -226,3 +226,24 @@ def test_multiagente_importando_o_modo_simples_quebra_contrato(tmp_path, modulo)
     assert resultado.returncode != 0
     assert "Multiagente sem o modo simples, salvo o fluxo (SPEC-034) BROKEN" in resultado.stdout
     assert f"multiagente.{modulo} -> rag_fabrica.aplicacao.resposta.simples" in " ".join(resultado.stdout.split())
+
+
+def test_avaliacao_que_monta_a_ingestao_quebra_o_contrato(tmp_path):
+    """RF19: a avaliação só lê o índice; nem indiretamente chega à ingestão."""
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    (tmp_path / "rag_fabrica" / "aplicacao" / "avaliacao" / "infratora.py").write_text(
+        "from rag_fabrica.aplicacao.ingestao.ingerir import Ingerir\n"
+    )
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "A avaliação só lê o índice" in resultado.stdout
+
+
+@pytest.mark.parametrize("modulo", ["ragas", "instructor", "langchain_core"])
+def test_ragas_fora_do_adaptador_quebra_o_contrato(tmp_path, modulo):
+    """ADR-0004 e ADR-0035: o RAGAS fica atrás da porta do juiz."""
+    shutil.copytree(RAIZ / "src" / "rag_fabrica", tmp_path / "rag_fabrica")
+    (tmp_path / "rag_fabrica" / "aplicacao" / "avaliacao" / "infratora.py").write_text(f"import {modulo}\n")
+    resultado = _lint_imports(tmp_path)
+    assert resultado.returncode != 0
+    assert "RAGAS só no adaptador do juiz" in resultado.stdout

@@ -51,6 +51,8 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 - **2026-11-22:** no Streamlit 1.66, o callback do `st.login` redireciona sempre para a raiz do app (`starlette_auth_routes._redirect_to_base`), e o `st.login` não aceita destino: a página e os parâmetros da URL de antes do login se perdem. Um link interno aberto sem login precisa ser aberto de novo depois de entrar (SPEC-056). O `st.context.url` dá a URL que o navegador vê, útil para montar um link absoluto atrás de proxy.
 - **2026-11-22:** no `AppTest` do Streamlit 1.66, `at.get("popover")` devolve todos os popovers da página; para conferir um só, filtre por `p.proto.popover.label`. Um teste que contava popovers quebra quando outra entrega acrescenta um (SPEC-056).
 
+- **2026-11-22:** o `ragas==0.4.3` não importa com o `langchain-community` 0.4.2 (2026-05), que tirou `langchain_community.chat_models.vertexai`: fixe o `langchain-community==0.4.1` no grupo `avaliacao`. O RAGAS manda telemetria a `t.explodinggradients.com` por padrão; `RAGAS_DO_NOT_TRACK=true` a desliga, e precisa estar no ambiente antes da primeira chamada (a leitura fica em `lru_cache`). Para o provedor `openai`, o `llm_factory` usa o modo JSON do `instructor`; com um `AsyncOpenAI` apontado para outra URL (Groq, Gemini), funciona com qualquer API compatível. O `AsyncOpenAI` fica preso ao laço do `asyncio.run`: crie um cliente por medida (SPEC-057).
+
 ## Modelos
 
 - **2026-10-04:** o Gemini Embedding 2 só existe como preview na Gemini API ([modelo](https://ai.google.dev/gemini-api/docs/models/gemini-embedding-2-preview)). O `gemini-embedding-001` limita o chunk a 2.048 tokens.
@@ -65,6 +67,7 @@ Fatos que custaram tempo para descobrir, ou que custariam se fossem esquecidos. 
 
 - **2026-10-25:** a Groq tira modelos do ar sem aviso no código: o `llama-3.1-8b-instant` passou a responder 404. Antes de fixar um modelo em teste ou no `.env`, liste os da conta com `GET https://api.groq.com/openai/v1/models` (com a chave no cabeçalho). Em 2026-10-25, os de texto eram `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, `qwen/qwen3.8-27b` e `allam-2-7b`; o teste de integração usa o `openai/gpt-oss-20b`, que aceita o modo JSON (SPEC-039).
 - **2026-10-25:** a Groq limita cada modelo por minuto e por dia, em requisições (RPM, RPD) e em tokens (TPM, TPD, com tetos separados de entrada e saída). A página pública ([Rate Limits](https://console.groq.com/docs/rate-limits)) não mostra mais os números do plano gratuito; os valores da conta ficam em Settings › Limits do console. No modo multiagente, os especialistas em paralelo somam tokens no mesmo minuto: o 429 traz `Retry-After`, que o `GeradorOpenAICompativel` respeita até 60 s. Conferir os limites da conta no passo manual da SPEC-039 e registrar aqui.
+- **2026-11-22:** a Groq tirou o `llama-3.3-70b-versatile` da conta (404 `model_not_found`), e o juiz passou a ser o `openai/gpt-oss-120b`; a lista de texto era `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `openai/gpt-oss-safeguard-20b`, `qwen/qwen3.8-27b` e `allam-2-7b`. Confira a lista antes de fixar o juiz (SPEC-057).
 - **2026-10-25:** o modo JSON das APIs compatíveis com a OpenAI (`response_format: {"type": "json_object"}`) pede que a palavra "JSON" apareça nas mensagens; as instruções do orquestrador e do verificador a trazem (SPEC-039).
 
 ## Processo

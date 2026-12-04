@@ -86,7 +86,10 @@ class RegistroConsultas(Protocol):
         ...
 
     def listar_consultas(self, desde: datetime | None) -> list[ConsultaRegistrada]:
-        """Consultas criadas a partir de `desde`, ou todas; só leitura (RF16)."""
+        """Consultas do chat criadas a partir de `desde`, ou todas; só leitura (RF16).
+
+        As da rodada de avaliação ficam de fora (SPEC-057).
+        """
         ...
 
 

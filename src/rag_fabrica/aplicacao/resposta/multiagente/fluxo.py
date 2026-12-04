@@ -19,10 +19,10 @@ from rag_fabrica.aplicacao.resposta.multiagente.ferramentas import Ferramentas, 
 from rag_fabrica.aplicacao.resposta.multiagente.orquestrador import planejar
 from rag_fabrica.aplicacao.resposta.multiagente.prompts import (
     INSTRUCOES_ESPECIALISTA,
-    INSTRUCOES_ORQUESTRADOR,
     INSTRUCOES_REVALIDACAO,
     INSTRUCOES_VERIFICADOR,
     instrucoes_compositor,
+    instrucoes_orquestrador,
     instrucoes_sem_evidencia,
 )
 from rag_fabrica.aplicacao.resposta.multiagente.verificador import Verificacao, verificar
@@ -41,6 +41,7 @@ from rag_fabrica.dominio.resposta.agentes import (
     SituacaoEtapa,
     SituacaoVeredito,
     TarefaAgente,
+    Variante,
 )
 from rag_fabrica.dominio.ingestao.autoria import SEM_CONTA
 from rag_fabrica.dominio.resposta.depuracao import TipoEvento
@@ -49,15 +50,17 @@ from rag_fabrica.dominio.resposta.depuracao import TipoEvento
 TETO_CHAMADAS = 9
 
 
-def hash_multiagente(estilo: Estilo, politica: str = "") -> str:
+def hash_multiagente(estilo: Estilo, politica: str = "", variante: Variante = Variante.COMPLETA) -> str:
     """O hash de todas as instruções do modo, para o registro de cada consulta (RNF03).
 
     Sem política, é o de antes da SPEC-017; com ela, entra a moldura (ver `hash_instrucoes`).
+    Na variante sem raciocínio, entram as instruções dela e só os especialistas que ela usa
+    (SPEC-057); na completa, o hash é o de antes.
     """
     return hash_instrucoes(
         INSTRUCOES_REESCRITA,
-        INSTRUCOES_ORQUESTRADOR,
-        *INSTRUCOES_ESPECIALISTA.values(),
+        instrucoes_orquestrador(variante),
+        *(texto for papel, texto in INSTRUCOES_ESPECIALISTA.items() if papel in variante.especialistas),
         instrucoes_compositor(estilo),
         instrucoes_sem_evidencia(estilo),
         INSTRUCOES_VERIFICADOR,
@@ -74,7 +77,7 @@ class EstrategiaMultiagente:
     def __call__(self, pedido: Pedido, registro: Registro) -> Resposta:
         registro.modo = ModoResposta.MULTIAGENTE
         politica = pedido.perfil.parametros.politica
-        registro.instrucoes_hash = hash_multiagente(pedido.estilo, politica)
+        registro.instrucoes_hash = hash_multiagente(pedido.estilo, politica, pedido.variante)
         escolher = pedido.modelo  # o mapa da versão do perfil lida no início da pergunta (SPEC-026)
         plano = self._planejar(pedido, registro, escolher)
         if plano is None:
@@ -88,7 +91,7 @@ class EstrategiaMultiagente:
             return self._sem_evidencia(pedido, registro, escolher, OrigemAbstencao.LIMIAR, politica)
         mapa, linha = self._ler_contexto(plano, fontes, pedido, registro)
         contextos = {PapelAgente.CODIGO: mapa, PapelAgente.PORQUE: linha}
-        partes = self._analisar(plano, evidencias, contextos, pedido, registro, escolher)
+        partes = _analisar(plano, evidencias, contextos, pedido, registro, escolher)
         if not any(p.analise for p in partes):
             if all(p.situacao is SituacaoEtapa.FALHA for p in partes if p.numerados):
                 # Todos os especialistas com evidência falharam: o modo simples ainda pode responder.
@@ -112,12 +115,16 @@ class EstrategiaMultiagente:
 
     def _planejar(self, pedido: Pedido, registro: Registro, escolher) -> Plano | None:
         """O orquestrador planeja; o histórico acrescenta o especialista do porquê (SPEC-025)."""
+        variante = pedido.variante
         plano = planejar(
-            registro.chamadas, escolher(PapelAgente.ORQUESTRADOR), pedido.busca, pedido.escopo, pedido.documentos
+            registro.chamadas, escolher(PapelAgente.ORQUESTRADOR), pedido.busca, pedido.escopo, pedido.documentos,
+            instrucoes_orquestrador(variante),
         )
         if plano is None:
             return None
-        plano = _com_historico(plano, pedido.busca)
+        plano = _na_variante(_com_historico(plano, pedido.busca) if variante.linha_do_tempo else plano, variante)
+        if plano is None:
+            return None
         registro.plano = plano.como_dict()
         registro.avisar(TipoEvento.DECISAO, "Plano", PapelAgente.ORQUESTRADOR, saida=_json(registro.plano))
         return plano
@@ -155,35 +162,14 @@ class EstrategiaMultiagente:
             else []
         )
         linha = fontes.acrescentar(self._ferramentas.linha_do_tempo(pedido.escopo)) if plano.historico else []
+        # O contexto fixo vai para o registro numa lista própria, ao lado dos trechos (SPEC-057).
+        registro.contexto = [t for _, t in mapa + linha]
         for titulo, lidos in (("Mapa do repositório", mapa), ("Linha do tempo", linha)):
             if lidos:
                 registro.avisar(
                     TipoEvento.BUSCA, titulo, detalhe="contexto, não evidência", trechos=tuple(t for _, t in lidos)
                 )
         return mapa, linha
-
-    def _analisar(
-        self,
-        plano: Plano,
-        evidencias: dict[PapelAgente, list[tuple[int, Trecho]]],
-        contextos: dict[PapelAgente, list[tuple[int, Trecho]]],
-        pedido: Pedido,
-        registro: Registro,
-        escolher,
-    ) -> list[Parte]:
-        """Os especialistas analisam em paralelo, cada um com a sua evidência e o seu contexto."""
-        encomendas = [
-            Encomenda(
-                tarefa,
-                tuple(evidencias[tarefa.papel]),
-                tuple(par for par in contextos.get(tarefa.papel, []) if par not in evidencias[tarefa.papel]),
-                _autores_de_outros(evidencias, tarefa.papel) if tarefa.papel is PapelAgente.AUTORIA else (),
-                pedido.ramo,
-            )
-            for tarefa in plano.tarefas
-        ]
-        temperatura = pedido.perfil.parametros.temperatura
-        return analisar(registro.chamadas, escolher, encomendas, pedido.ramos_padrao, temperatura, plano.risco)
 
     def _compor(
         self,
@@ -215,6 +201,10 @@ class EstrategiaMultiagente:
         """O verificador confere a resposta e pode pedir uma revalidação, com busca dirigida."""
 
         def buscar(tarefa: TarefaAgente) -> list[tuple[int, Trecho]]:
+            if tarefa.papel not in pedido.variante.especialistas:
+                # A revalidação do porquê é ignorada na variante sem raciocínio (SPEC-057).
+                registro.avisar(TipoEvento.DECISAO, "Revalidação ignorada", tarefa.papel, detalhe=tarefa.papel.value)
+                return []
             evidencia, _ = self._ferramentas.buscar(
                 tarefa.papel, tarefa.subpergunta, pedido.escopo, pedido.documentos, pedido.perfil, pedido.ramo
             )
@@ -272,6 +262,40 @@ def _com_historico(plano: Plano, busca: str) -> Plano:
         return plano
     tarefas = plano.tarefas + (TarefaAgente(PapelAgente.PORQUE, busca),)
     return Plano(tarefas, plano.mapa, plano.historico, plano.risco)
+
+
+def _na_variante(plano: Plano, variante: Variante) -> Plano | None:
+    """O plano sem os especialistas que a variante tira; sem nenhum, `None` (modo simples)."""
+    tarefas = tuple(t for t in plano.tarefas if t.papel in variante.especialistas)
+    if not tarefas:
+        return None
+    historico = plano.historico and variante.linha_do_tempo
+    if tarefas == plano.tarefas and historico == plano.historico:
+        return plano
+    return Plano(tarefas, plano.mapa, historico, plano.risco)
+
+
+def _analisar(
+    plano: Plano,
+    evidencias: dict[PapelAgente, list[tuple[int, Trecho]]],
+    contextos: dict[PapelAgente, list[tuple[int, Trecho]]],
+    pedido: Pedido,
+    registro: Registro,
+    escolher,
+) -> list[Parte]:
+    """Os especialistas analisam em paralelo, cada um com a sua evidência e o seu contexto."""
+    encomendas = [
+        Encomenda(
+            tarefa,
+            tuple(evidencias[tarefa.papel]),
+            tuple(par for par in contextos.get(tarefa.papel, []) if par not in evidencias[tarefa.papel]),
+            _autores_de_outros(evidencias, tarefa.papel) if tarefa.papel is PapelAgente.AUTORIA else (),
+            pedido.ramo,
+        )
+        for tarefa in plano.tarefas
+    ]
+    temperatura = pedido.perfil.parametros.temperatura
+    return analisar(registro.chamadas, escolher, encomendas, pedido.ramos_padrao, temperatura, plano.risco)
 
 
 def _autores_de_outros(

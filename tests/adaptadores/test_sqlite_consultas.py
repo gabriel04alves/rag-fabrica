@@ -175,3 +175,35 @@ def test_registra_o_ramo_pedido_e_a_situacao(catalogo, tmp_path):
             "SELECT ramo, ramo_situacao FROM consultas WHERE id IN (?, ?) ORDER BY id", (com_ramo, sem_ramo)
         ).fetchall()
     assert linhas == [("dev", "em_outro_ramo"), (None, None)]
+
+
+def test_origem_e_contexto_fixo_ficam_em_colunas_proprias_e_o_painel_le_so_o_chat(catalogo, tmp_path):
+    import math
+
+    from rag_fabrica.dominio import OrigemConsulta, TipoFonte
+
+    mapa = Trecho(fakes.chunk("mapa", "Mapa", ClasseAtivo.CODIGO, TipoFonte.MAPA), math.nan)
+    trecho = Trecho(fakes.chunk("src/app.py", "x = 1"), 0.1)
+    catalogo.registrar_consulta(_consulta("chat", trechos=[trecho], contexto=[mapa]))
+    avaliacao = catalogo.registrar_consulta(_consulta("rodada", origem=OrigemConsulta.AVALIACAO))
+    with sqlite3.connect(tmp_path / "catalogo.db") as conexao:
+        linhas = conexao.execute("SELECT origem, ativos, contexto FROM consultas ORDER BY id").fetchall()
+    assert [l[0] for l in linhas] == ["chat", "avaliacao"]
+    assert [a["caminho"] for a in json.loads(linhas[0][1])] == ["src/app.py"]
+    [contexto] = json.loads(linhas[0][2])
+    assert contexto["tipo_fonte"] == "mapa" and contexto["distancia"] is None and "texto" not in contexto
+    assert linhas[1][2] is None and avaliacao == 2
+    assert len(catalogo.listar_consultas(None)) == 1
+    assert len(catalogo.listar_consultas(INSTANTE - timedelta(days=1))) == 1
+
+
+def test_linha_gravada_sem_origem_fica_como_chat(catalogo, tmp_path):
+    """A migração 025 dá `chat` às consultas antigas, que não tinham a coluna."""
+    with sqlite3.connect(tmp_path / "catalogo.db") as conexao:
+        conexao.execute(
+            "INSERT INTO consultas (criada_em, pergunta, escopo, ativos, modelo, latencia_ms) "
+            "VALUES (?, 'antiga', '[]', '[]', 'm', 1)",
+            (INSTANTE.isoformat(),),
+        )
+        assert conexao.execute("SELECT origem, contexto FROM consultas").fetchone() == ("chat", None)
+    assert len(catalogo.listar_consultas(None)) == 1

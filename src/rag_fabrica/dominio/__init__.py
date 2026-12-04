@@ -77,7 +77,7 @@ from rag_fabrica.dominio.gestao.projetos import Projeto, Visibilidade, expostos
 from rag_fabrica.dominio.ingestao.captura import Arquivo, Captura, Comentario, Discussao, MensagemCommit
 from rag_fabrica.dominio.ingestao.ativo import Ativo
 from rag_fabrica.dominio.ingestao.chunk import Chunk, Estimativa, RepositorioIndexado, ResultadoIngestao
-from rag_fabrica.dominio.resposta.consulta import Consulta
+from rag_fabrica.dominio.resposta.consulta import Consulta, OrigemConsulta
 from rag_fabrica.dominio.ingestao.fontes import Fonte, TipoFonte
 from rag_fabrica.dominio.resposta.resposta import Geracao, OrigemAbstencao, Resposta
 from rag_fabrica.dominio.ingestao.repositorio import Repositorio
@@ -174,6 +174,7 @@ __all__ = [
     "Chunk",
     "Comentario",
     "Consulta",
+    "OrigemConsulta",
     "Discussao",
     "Estimativa",
     "Fonte",

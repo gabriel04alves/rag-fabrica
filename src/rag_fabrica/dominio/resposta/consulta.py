@@ -2,11 +2,19 @@
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from enum import StrEnum
 from typing import Any
 
 from rag_fabrica.dominio.resposta.agentes import Etapa
 from rag_fabrica.dominio.resposta.resposta import Resposta
 from rag_fabrica.dominio.resposta.trecho import Trecho
+
+
+class OrigemConsulta(StrEnum):
+    """Quem fez a pergunta: o chat ou a rodada de avaliação, que fica fora do painel (SPEC-057)."""
+
+    CHAT = "chat"
+    AVALIACAO = "avaliacao"
 
 
 @dataclass(frozen=True)
@@ -43,3 +51,8 @@ class Consulta:
     ramo: str | None = None
     ramo_situacao: str | None = None  # uma `SituacaoRamo`
     etapas: list["Etapa"] = field(default_factory=list)
+    # Desde a SPEC-057: a origem, o contexto fixo lido (mapa e linha do tempo), fora dos
+    # trechos recuperados, e as notas fixas que o núcleo acrescentou ao texto (ramo).
+    origem: OrigemConsulta = OrigemConsulta.CHAT
+    contexto: list[Trecho] = field(default_factory=list)
+    notas: list[str] = field(default_factory=list)

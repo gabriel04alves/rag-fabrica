@@ -71,12 +71,17 @@ Atualize esta seção se os comandos mudarem.
 ```sh
 uv sync                                          # instala dependências
 uv run pytest                                    # testes, sem rede (CI)
-uv run pytest -m integracao                      # testes que chamam a Gemini API ou carregam os pesos dos embedders locais
+uv run pytest -m integracao                      # testes que chamam a Gemini API, o juiz do RAGAS na Groq ou carregam os pesos dos embedders locais
 uv run lint-imports                              # fronteiras da arquitetura
 uv run python scripts/medir_arquitetura.py         # retrato estático da arquitetura (SPEC-034)
 uv run rag-worker executar [--uma-vez]           # worker: consome a fila jobs e, a cada volta, enfileira a sincronização se a agenda venceu
 uv run rag-worker ingerir <owner/repo> [--reprocessar] [--estimar]  # worker: ingere um repositório, sem a fila, com o progresso no stderr; --reprocessar lê só o disco; --estimar só conta o custo
 uv run rag-worker reindexar                      # worker: refaz da camada bruta todos os repositórios e documentos com o embedder de RAG_EMBEDDER
+uv run rag-avaliacao validar                     # avaliação: confere o golden (avaliacao/golden.jsonl) contra o catálogo do índice
+uv run rag-avaliacao rodar [--rodada ID] [--estimar]  # avaliação: as quatro configurações pelo responder, retomável; app e worker parados
+uv run rag-avaliacao julgar --rodada ID [--estimar]  # avaliação: fidelidade e correção factual com o juiz do RAGAS (RAG_MODELO_JUIZ), com cache
+uv run rag-avaliacao relatorio --rodada ID       # avaliação: relatorio.md e relatorio.json, sem chamar o LLM
+uv run rag-avaliacao uso --banco <copia.db> --desde AAAA-MM-DD --ate AAAA-MM-DD  # avaliação: relatório de uso, sem texto
 uv run streamlit run src/rag_fabrica/app/servidor.py  # app, pelo lançador que entrega o login ao Streamlit; sem Google, RAG_LOGIN=local no .env
 docker compose -f docker/compose.yaml up --build -d  # app (localhost:8501) e worker em contêiner, com o volume dados
 docker compose -f docker/compose.yaml run --rm worker rag-worker ingerir <owner/repo>  # CLI do worker no contêiner

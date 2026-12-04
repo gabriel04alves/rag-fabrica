@@ -22,6 +22,7 @@ dependencies = [
 
 [project.scripts]
 rag-worker = "rag_fabrica.cli.worker:main"
+rag-avaliacao = "rag_fabrica.cli.avaliacao:main"
 
 # O PyTorch vem só para CPU (ADR-0023): a wheel padrão do PyPI traz CUDA e
 # acrescenta gigabytes à imagem sem uso.
@@ -48,6 +49,16 @@ dev = [
     "import-linter>=2.15",
     "pytest>=9.1.1",
 ]
+# O juiz da avaliação (ADR-0004, ADR-0035): versão fixada, porque mudá-la invalida a
+# comparação. Fica fora da imagem (`--no-group avaliacao` no Dockerfile); a rodada é local.
+avaliacao = [
+    "ragas==0.4.3",
+    # O ragas 0.4.3 importa `langchain_community.chat_models.vertexai`, que saiu no 0.4.2.
+    "langchain-community==0.4.1",
+]
+
+[tool.uv]
+default-groups = ["dev", "avaliacao"]
 
 [tool.importlinter]
 root_package = "rag_fabrica"
@@ -94,6 +105,7 @@ name = "Ordem dos contextos do domínio (R16, SPEC-034)"
 type = "layers"
 containers = ["rag_fabrica.dominio"]
 layers = [
+    "avaliacao",
     "gestao",
     "chat | perfil | contas",
     "resposta",
@@ -106,7 +118,7 @@ name = "Ordem dos contextos da aplicação (R16, SPEC-034)"
 type = "layers"
 containers = ["rag_fabrica.aplicacao"]
 layers = [
-    "chat",
+    "chat | avaliacao",
     "resposta | ingestao | gestao | contas | perfil",
 ]
 
@@ -215,4 +227,24 @@ name = "Interface e CLIs sem portas (R4, SPEC-034)"
 type = "forbidden"
 source_modules = ["rag_fabrica.app", "rag_fabrica.cli"]
 forbidden_modules = ["rag_fabrica.portas"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "A avaliação só lê o índice (RF19)"
+type = "forbidden"
+source_modules = ["rag_fabrica.aplicacao.avaliacao", "rag_fabrica.composicao.servicos_avaliacao"]
+forbidden_modules = ["rag_fabrica.aplicacao.ingestao", "rag_fabrica.composicao.servicos_worker"]
+
+[[tool.importlinter.contracts]]
+name = "RAGAS só no adaptador do juiz (ADR-0004, ADR-0035)"
+type = "forbidden"
+source_modules = [
+    "rag_fabrica.dominio",
+    "rag_fabrica.portas",
+    "rag_fabrica.aplicacao",
+    "rag_fabrica.app",
+    "rag_fabrica.cli",
+    "rag_fabrica.composicao",
+]
+forbidden_modules = ["ragas", "instructor", "langchain", "langchain_core"]
 allow_indirect_imports = true

@@ -22,6 +22,7 @@ from rag_fabrica.dominio.resposta.agentes import (
 )
 from rag_fabrica.dominio.resposta.consulta import (
     Consulta,
+    OrigemConsulta,
 )
 from rag_fabrica.dominio.resposta.depuracao import (
     TipoEvento,
@@ -70,6 +71,7 @@ __all__ = [
     "SituacaoEtapa",
     "Etapa",
     "Consulta",
+    "OrigemConsulta",
     "TipoEvento",
     "EventoDepuracao",
     "LINHAS_MAXIMAS",

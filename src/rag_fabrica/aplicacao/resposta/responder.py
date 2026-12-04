@@ -19,6 +19,7 @@ repositórios, buscados na collection de documentos com o filtro (SPEC-016).
 from collections.abc import Sequence
 from dataclasses import replace
 
+from rag_fabrica.aplicacao.resposta.base import EstrategiaBase
 from rag_fabrica.aplicacao.resposta.chamadas import Chamadas
 from rag_fabrica.aplicacao.resposta.multiagente.ferramentas import Ferramentas
 from rag_fabrica.aplicacao.resposta.multiagente.fluxo import TETO_CHAMADAS, EstrategiaMultiagente
@@ -31,8 +32,10 @@ from rag_fabrica.aplicacao.resposta.saida import RESPOSTA_SEM_TRECHOS
 from rag_fabrica.aplicacao.resposta.simples import EstrategiaSimples
 from rag_fabrica.dominio import (
     Documento,
+    Consulta,
     Mensagem,
     OrigemAbstencao,
+    OrigemConsulta,
     Perfil,
     Projeto,
     RepositorioIndexado,
@@ -40,7 +43,7 @@ from rag_fabrica.dominio import (
     Trecho,
     Usuario,
 )
-from rag_fabrica.dominio.resposta.agentes import Esforco, ModoResposta, PapelAgente
+from rag_fabrica.dominio.resposta.agentes import Esforco, ModoResposta, PapelAgente, Variante
 from rag_fabrica.dominio.ingestao.autoria import SEM_CONTA
 from rag_fabrica.dominio.resposta.depuracao import TipoEvento
 from rag_fabrica.dominio.resposta.ramos import RamoReconhecido
@@ -116,32 +119,46 @@ class Responder:
         Com `versao_perfil`, a pergunta usa aquela versão, e não a ativa, como a
         rodada de avaliação (RF19, SPEC-026).
         """
+        resposta, _ = self.rastrear(
+            usuario, pergunta, escopo, historico, projeto, conversa_id, documentos, observador, versao_perfil
+        )
+        return resposta
+
+    def rastrear(
+        self,
+        usuario: Usuario,
+        pergunta: str,
+        escopo: Sequence[RepositorioIndexado],
+        historico: Sequence[Mensagem] = (),
+        projeto: Projeto | None = None,
+        conversa_id: int | None = None,
+        documentos: Sequence[Documento] = (),
+        observador: Observador | None = None,
+        versao_perfil: int | None = None,
+        origem: OrigemConsulta = OrigemConsulta.CHAT,
+        variante: Variante = Variante.COMPLETA,
+    ) -> tuple[Resposta, Consulta]:
+        """O mesmo caminho do chat, devolvendo também a consulta registrada (RF19, SPEC-057).
+
+        A rodada de avaliação guarda a consulta: os trechos por agente, o plano, as
+        etapas e o contexto fixo. A `origem` tira a consulta do painel de uso, e a
+        `variante` escolhe a configuração; o chat não as muda.
+        """
         if not escopo:
             raise ValueError("O escopo precisa de ao menos um repositório")
         documentos = [d for d in documentos if d.indexado]
-        self._exigir_mesmo_embedder(escopo, documentos)
-        perfil = self._perfil_da_pergunta(versao_perfil)
+        _exigir_mesmo_embedder(self._embedder, escopo, documentos)
+        perfil = _perfil_da_pergunta(self._perfis, versao_perfil)
         inicio = self._relogio.segundos()
         registro = self._abrir_registro(pergunta, projeto, conversa_id, observador)
+        registro.origem = origem
         try:
-            pedido, reconhecido = self._pedido(pergunta, escopo, historico, documentos, perfil, registro)
+            pedido, reconhecido = self._pedido(pergunta, escopo, historico, documentos, perfil, registro, variante)
             resposta = self._resposta(pedido, reconhecido, registro)
         except Exception as erro:
             self._registrador.falha(usuario, escopo, perfil, inicio, registro, observador, erro)
             raise
         return self._registrador.sucesso(usuario, escopo, perfil, inicio, registro, resposta, observador)
-
-    def _perfil_da_pergunta(self, versao_perfil: int | None) -> Perfil:
-        """Uma leitura só: uma versão criada no meio da pergunta não mistura dois mapas (RNF03)."""
-        if versao_perfil is not None:
-            perfil = self._perfis.obter(versao_perfil)
-            if perfil is None:
-                raise ValueError(f"A versão {versao_perfil} do perfil não existe")
-            return perfil
-        perfil = self._perfis.ativo()
-        if perfil is None:
-            raise RuntimeError("Nenhuma versão do perfil: a composição semeia a primeira")
-        return perfil
 
     def _abrir_registro(
         self, pergunta: str, projeto: Projeto | None, conversa_id: int | None, observador: Observador | None
@@ -167,12 +184,16 @@ class Responder:
         documentos: Sequence[Documento],
         perfil: Perfil,
         registro: Registro,
+        variante: Variante = Variante.COMPLETA,
     ) -> tuple[Pedido, RamoReconhecido | None]:
-        """O que a estratégia recebe: modelos do perfil, pergunta (reescrita) e ramo nomeado."""
-        padrao = self._do_perfil(perfil)
-        cadeias = self._cadeias(perfil)
+        """O que a estratégia recebe: modelos do perfil, pergunta (reescrita) e ramo nomeado.
+
+        A Base não reconhece ramo: sem índice, não há aviso nem busca do ramo.
+        """
+        padrao = ModeloEscolhido(self._gerador, perfil.parametros.modelo, perfil.parametros.modelo)
+        cadeias = _cadeias(perfil, self._provedores)
         busca = self._reescrever(pergunta, historico, cadeias, padrao, registro)
-        reconhecido = reconhecer(pergunta, registro.reescrita, escopo)
+        reconhecido = reconhecer(pergunta, registro.reescrita, escopo) if variante.com_indice else None
         pedido = Pedido(
             pergunta=pergunta,
             busca=busca,
@@ -184,6 +205,7 @@ class Responder:
             padrao=padrao,
             cadeias=cadeias,
             ramo=reconhecido.nome if reconhecido and reconhecido.no_catalogo else None,
+            variante=variante,
         )
         return pedido, reconhecido
 
@@ -214,50 +236,27 @@ class Responder:
 
     def _resposta(self, pedido: Pedido, reconhecido: RamoReconhecido | None, registro: Registro) -> Resposta:
         """A estrategia escolhida pela flag responde; o núcleo acrescenta notas, aviso do ramo e sugestão."""
+        if not pedido.variante.com_indice:
+            return EstrategiaBase()(pedido, registro)  # sem índice: sem nota, aviso nem sugestão
         estrategia = self._multiagente if self._modo is ModoResposta.MULTIAGENTE else self._simples
         resposta = estrategia(pedido, registro)
         # Fonte de ramo em andamento: a nota vem do núcleo, nos dois modos (SPEC-043).
         if not resposta.abstencao and (nota := nota_em_andamento(resposta.fontes)):
+            registro.notas.append(nota)
             resposta = replace(resposta, texto=f"{resposta.texto}\n\n{nota}")
         if reconhecido:
-            resposta = com_aviso_do_ramo(resposta, reconhecido, pedido, registro, self._simples.recuperar)
+            fora = pedido.variante.tipos_fora
+
+            def recuperar(busca, escopo, documentos, perfil):
+                return self._simples.recuperar(busca, escopo, documentos, perfil, fora=fora)
+
+            resposta = com_aviso_do_ramo(resposta, reconhecido, pedido, registro, recuperar)
             registro.avisar(TipoEvento.DECISAO, "Ramo", detalhe=f"{registro.ramo} · {registro.ramo_situacao}")
         if resposta.abstencao and resposta.origem_abstencao is not OrigemAbstencao.POLITICA:
             # Na via do limiar, os mais próximos mesmo acima dele: é onde a pergunta caiu.
             # A recusa da política não aponta ninguém: o tema é o que ela proíbe (SPEC-017).
             resposta = _com_sugestao(resposta, registro.trechos or registro.proximos)
         return resposta
-
-    def _do_perfil(self, perfil: Perfil) -> ModeloEscolhido:
-        modelo = perfil.parametros.modelo
-        return ModeloEscolhido(self._gerador, modelo, modelo)
-
-    def _cadeias(self, perfil: Perfil) -> dict[PapelAgente, CadeiaModelos]:
-        """As cadeias do mapa da versão; o provedor sem chave é recusado pelos provedores (RNF05)."""
-        mapa = perfil.parametros.modelos
-        if mapa is None:
-            return {}
-        if self._provedores is None:
-            raise RuntimeError("O perfil tem mapa de modelos, mas a composição não deu os provedores")
-        return {
-            papel: CadeiaModelos(tuple(self._provedores.modelo(i) for i in cadeia)) for papel, cadeia in mapa.cadeias
-        }
-
-    def _exigir_mesmo_embedder(
-        self, escopo: Sequence[RepositorioIndexado], documentos: Sequence[Documento]
-    ) -> None:
-        """Vetores de modelos diferentes não se comparam, e a busca erraria sem aviso.
-
-        O nome da collection traz o embedder entre `__` (`nome_colecao`, ADR-0003).
-        """
-        marca = f"__{self._embedder.nome}__"
-        outros = [r.repositorio.nome_completo for r in escopo if marca not in r.colecao]
-        outros += [d.nome for d in documentos if marca not in (d.colecao or "")]
-        if outros:
-            raise ValueError(
-                f"Índice gerado por outro modelo de embedding em {', '.join(outros)}: "
-                f"refaça o índice com `rag-worker reindexar`."
-            )
 
 
 def _com_sugestao(resposta: Resposta, trechos: Sequence[Trecho]) -> Resposta:
@@ -285,3 +284,43 @@ def _ramos_padrao(escopo: Sequence[RepositorioIndexado]) -> dict[str, str]:
         for r in escopo
         if (padrao := next((ramo for ramo in r.ramos if ramo.padrao), None))
     }
+
+
+def _perfil_da_pergunta(perfis: Perfis, versao_perfil: int | None) -> Perfil:
+    """Uma leitura só: uma versão criada no meio da pergunta não mistura dois mapas (RNF03)."""
+    if versao_perfil is not None:
+        perfil = perfis.obter(versao_perfil)
+        if perfil is None:
+            raise ValueError(f"A versão {versao_perfil} do perfil não existe")
+        return perfil
+    perfil = perfis.ativo()
+    if perfil is None:
+        raise RuntimeError("Nenhuma versão do perfil: a composição semeia a primeira")
+    return perfil
+
+
+def _cadeias(perfil: Perfil, provedores: ProvedoresGeracao | None) -> dict[PapelAgente, CadeiaModelos]:
+    """As cadeias do mapa da versão; o provedor sem chave é recusado pelos provedores (RNF05)."""
+    mapa = perfil.parametros.modelos
+    if mapa is None:
+        return {}
+    if provedores is None:
+        raise RuntimeError("O perfil tem mapa de modelos, mas a composição não deu os provedores")
+    return {papel: CadeiaModelos(tuple(provedores.modelo(i) for i in cadeia)) for papel, cadeia in mapa.cadeias}
+
+
+def _exigir_mesmo_embedder(
+    embedder: Embedder, escopo: Sequence[RepositorioIndexado], documentos: Sequence[Documento]
+) -> None:
+    """Vetores de modelos diferentes não se comparam, e a busca erraria sem aviso.
+
+    O nome da collection traz o embedder entre `__` (`nome_colecao`, ADR-0003).
+    """
+    marca = f"__{embedder.nome}__"
+    outros = [r.repositorio.nome_completo for r in escopo if marca not in r.colecao]
+    outros += [d.nome for d in documentos if marca not in (d.colecao or "")]
+    if outros:
+        raise ValueError(
+            f"Índice gerado por outro modelo de embedding em {', '.join(outros)}: "
+            f"refaça o índice com `rag-worker reindexar`."
+        )

@@ -47,7 +47,13 @@ CHAVES = (
     "RAG_MODELO_REVALIDACAO",
     "GROQ_API_KEY",
     "OLLAMA_URL",
+    "RAG_GOLDEN",
+    "RAG_MODELO_JUIZ",
 )
+
+# O juiz do RAGAS (ADR-0035): o maior modelo da Groq na conta, fora do mapa da rodada; plano B na Gemini.
+MODELO_JUIZ = "groq:openai/gpt-oss-120b"
+PROVEDORES_JUIZ = ("groq", "gemini")
 
 # O modelo de cada nível de esforço do modo multiagente, como `provedor:modelo` (ADR-0025).
 VARIAVEIS_ESFORCO = {
@@ -114,6 +120,9 @@ class Configuracao:
     worker_memoria_max_mb: int | None = None
     # Threads do PyTorch no embedder local; sem valor, o padrão dele (um por núcleo) (SPEC-049).
     embedder_threads: int | None = None
+    # O golden da avaliação, versionado no repositório (SPEC-057).
+    golden: Path = Path("avaliacao/golden.jsonl")
+    modelo_juiz: str = MODELO_JUIZ  # `provedor:modelo`, fora do mapa de papéis da rodada
 
 
 def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
@@ -170,7 +179,18 @@ def carregar_configuracao(caminho_env: Path = Path(".env")) -> Configuracao:
         fila_maxima=_inteiro_positivo(valores, "RAG_FILA_MAXIMA", 60),
         worker_memoria_max_mb=_inteiro_positivo(valores, "RAG_WORKER_MEMORIA_MAX_MB", None),
         embedder_threads=_inteiro_positivo(valores, "RAG_EMBEDDER_THREADS", None),
+        golden=Path(valores.get("RAG_GOLDEN", "avaliacao/golden.jsonl")),
+        modelo_juiz=_modelo_juiz(valores),
     )
+
+
+def _modelo_juiz(valores: dict[str, str]) -> str:
+    """`groq:<modelo>` ou `gemini:<modelo>`; a chave só é exigida ao montar o juiz."""
+    valor = valores.get("RAG_MODELO_JUIZ", MODELO_JUIZ).strip()
+    provedor, _, modelo = valor.partition(":")
+    if provedor.strip().lower() not in PROVEDORES_JUIZ or not modelo.strip():
+        raise ConfiguracaoInvalida("RAG_MODELO_JUIZ aceita groq:<modelo> ou gemini:<modelo> (veja o .env.example)")
+    return f"{provedor.strip().lower()}:{modelo.strip()}"
 
 
 def _inteiro_positivo(valores: dict[str, str], variavel: str, padrao: int | None) -> int | None:

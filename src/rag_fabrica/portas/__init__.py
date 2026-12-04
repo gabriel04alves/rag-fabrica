@@ -1,6 +1,7 @@
 """Portas do núcleo, reexportadas por área (ADR-0005)."""
 
 from .agenda import Agenda
+from .avaliacao import Ambiente, ArmazemAvaliacao, Juiz, LeituraUso
 from .catalogo import (
     Catalogo,
     CatalogoInventario,
@@ -33,6 +34,8 @@ from .usuarios import Pseudonimizador, Usuarios
 
 __all__ = [
     "Agenda",
+    "Ambiente",
+    "ArmazemAvaliacao",
     "ArmazemDocumentos",
     "CadeiaModelos",
     "Catalogo",
@@ -51,6 +54,8 @@ __all__ = [
     "Historico",
     "Identidades",
     "IndiceVetorial",
+    "Juiz",
+    "LeituraUso",
     "ModeloEscolhido",
     "Observador",
     "Organizacao",
